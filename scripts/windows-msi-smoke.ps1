@@ -9,16 +9,23 @@
 # product is not installed. GitHub's Windows runners are both. Do not run it on
 # a machine where you use Notepatra: it uninstalls the product it installed.
 #
-# Install: msiexec /i <msi> /qn /norestart /l*v, plus
-# WIXUI_EXITDIALOGOPTIONALCHECKBOX=0 because windows.wxs runs LaunchApplication
-# in InstallExecuteSequence, so a silent install would otherwise start the app.
-# Checks after install: exit code 0; every file of -BundleDir is in
-# %ProgramFiles%\<ProductName> with the same size (so nothing was dropped from
-# the harvest); notepatra.exe's FileVersion; the all-users Start Menu shortcut;
-# the ProgId and the "Edit with <ProductName>" verb; the install folder on the
-# machine PATH; then scripts/windows-launch-smoke.ps1 starts the installed exe.
+# Install: msiexec /i <msi> /qn /norestart /l*v, with NO property overrides:
+# exactly what winget, SCCM and Intune run.
+# Checks after install: exit code 0; no notepatra.exe was started by the silent
+# install (the launch belongs to the full-UI Finish button only); every file of
+# -BundleDir is in %ProgramFiles%\<ProductName> with the same size (so nothing
+# was dropped from the harvest); notepatra.exe's FileVersion; the all-users
+# Start Menu shortcut; the ProgId and the "Edit with <ProductName>" verb; the
+# install folder on the machine PATH; HKLM\SOFTWARE\Prateek Singh\<ProductName>
+# InstallDir and the Add/Remove Programs InstallLocation (both read by the
+# in-app updater); then scripts/windows-launch-smoke.ps1 starts the installed
+# exe. With -KindProbe <test_updater.exe>, that binary is run from inside the
+# install folder (NOTEPATRA_EXPECT_INSTALL_KIND=msi) twice: as installed, and
+# again with InstallDir deleted and InstallLocation emptied, which is what an
+# MSI before v0.1.137 leaves; both must detect "msi". The copy is deleted
+# before the uninstall.
 # Uninstall: msiexec /x <msi> /qn; exit code 0; the folder, shortcut, ProgId,
-# verb and PATH entry are all gone.
+# verb, InstallDir value and PATH entry are all gone.
 # Each msiexec call has a timeout; 1618 (another install running) is retried.
 # UNEXECUTED when written (authored on Linux); first real run is in CI.
 param(
@@ -29,7 +36,8 @@ param(
     [Parameter(Mandatory = $true)][string]$ExpectFileVersion,
     [string]$LogDir = (Join-Path ([System.IO.Path]::GetTempPath()) 'msi-smoke'),
     [int]$Seconds = 8,
-    [int]$MsiexecTimeoutSec = 600
+    [int]$MsiexecTimeoutSec = 600,
+    [string]$KindProbe = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -47,6 +55,9 @@ $exe = Join-Path $installDir 'notepatra.exe'
 $shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\$ProductName\$ProductName.lnk"
 $progIdKey = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\$ProgId"
 $editVerbKey = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\*\shell\Edit with $ProductName\command"
+$markerKey = "Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Prateek Singh\$ProductName"
+$arpRoot = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+if ($KindProbe -and -not (Test-Path -LiteralPath $KindProbe -PathType Leaf)) { Write-Host "ERROR: -KindProbe $KindProbe does not exist"; exit 2 }
 
 $failures = New-Object System.Collections.Generic.List[string]
 function Check([bool]$ok, [string]$what) {
@@ -76,6 +87,25 @@ function Invoke-Msiexec([string[]]$verb, [string]$log) {
     }
     return 1618
 }
+function Get-MarkerDir {
+    $p = Get-ItemProperty -LiteralPath $markerKey -Name InstallDir -ErrorAction SilentlyContinue
+    if ($p) { return [string]$p.InstallDir } else { return $null }
+}
+function Get-ArpEntries {
+    @(Get-ChildItem -LiteralPath $arpRoot -ErrorAction SilentlyContinue |
+        ForEach-Object { Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue } |
+        Where-Object { $_.DisplayName -eq $ProductName -and $_.WindowsInstaller -eq 1 })
+}
+function Invoke-KindProbe([string]$what) {
+    $probe = Join-Path $installDir 'test_updater.exe'
+    $env:NOTEPATRA_EXPECT_INSTALL_KIND = 'msi'
+    $env:QT_QPA_PLATFORM = 'offscreen'
+    $out = & $probe 2>&1
+    $code = $LASTEXITCODE
+    Remove-Item Env:NOTEPATRA_EXPECT_INSTALL_KIND, Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+    $out | Where-Object { "$_" -match 'install kind|FAIL|Summary' } | ForEach-Object { Write-Host "    | $_" }
+    Check ($code -eq 0) "updater detects this MSI install ($what): test_updater.exe from $installDir exit $code"
+}
 function Show-Log([string]$log) {
     if (-not (Test-Path -LiteralPath $log)) { Write-Host "  (no log at $log)"; return }
     Select-String -LiteralPath $log -Pattern @(
@@ -92,14 +122,26 @@ if (Test-Path -LiteralPath $installDir) {
 }
 
 # ── install ──
+$preIds = @(Get-Process -Name notepatra -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
 $t0 = Get-Date
-$code = Invoke-Msiexec @('/i', "`"$Msi`"", 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0') $installLog
+$code = Invoke-Msiexec @('/i', "`"$Msi`"") $installLog
 Write-Host "  install exit code $code after $([int]((Get-Date) - $t0).TotalSeconds)s"
 Show-Log $installLog
 if ($code -ne 0) {
     Write-Host "::error::msiexec /i $([System.IO.Path]::GetFileName($Msi)) returned $code (0 required; 1603 = fatal error, 3010 = reboot required, -1 = timeout); log: $installLog"
     exit 1
 }
+
+# A silent install must not start the app. WixShellExec returns as soon as
+# the process is created, so wait a little before looking.
+Start-Sleep -Seconds 5
+$started = @(Get-Process -Name notepatra -ErrorAction SilentlyContinue | Where-Object { $preIds -notcontains $_.Id })
+foreach ($proc in $started) {
+    $procPath = try { $proc.Path } catch { '?' }
+    Write-Host "    started by the silent install: notepatra pid $($proc.Id) $procPath"
+    Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+}
+Check ($started.Count -eq 0) "silent install started no notepatra.exe (found $($started.Count))"
 
 Check (Test-Path -LiteralPath $exe -PathType Leaf) "installed $exe"
 $missing = New-Object System.Collections.Generic.List[string]
@@ -121,10 +163,25 @@ Check (Test-Path -LiteralPath $shortcut) "Start Menu shortcut $shortcut"
 Check (Test-Path -LiteralPath $progIdKey) "file-association ProgId HKLM\SOFTWARE\Classes\$ProgId"
 Check (Test-Path -LiteralPath $editVerbKey) "context-menu verb 'Edit with $ProductName'"
 Check (OnMachinePath) "$installDir on the machine PATH"
+$markerDir = Get-MarkerDir
+Check ($markerDir -and $markerDir.TrimEnd('\') -ieq $installDir) "HKLM\SOFTWARE\Prateek Singh\$ProductName InstallDir = '$markerDir'"
+$arp = Get-ArpEntries
+foreach ($e in $arp) { Write-Host "    Add/Remove Programs: $($e.PSChildName) $($e.DisplayName) $($e.DisplayVersion) InstallLocation='$($e.InstallLocation)'" }
+Check ($arp.Count -eq 1 -and "$($arp[0].InstallLocation)".TrimEnd('\') -ieq $installDir) "one Add/Remove Programs entry, InstallLocation = $installDir"
 
 if (Test-Path -LiteralPath $exe) {
     & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'windows-launch-smoke.ps1') -Exe $exe -Seconds $Seconds
     Check ($LASTEXITCODE -eq 0) "installed app starts and stays up for ${Seconds}s (windows-launch-smoke.ps1)"
+}
+
+if ($KindProbe -and (Test-Path -LiteralPath $exe)) {
+    Copy-Item -LiteralPath $KindProbe -Destination (Join-Path $installDir 'test_updater.exe') -Force
+    Invoke-KindProbe 'as installed'
+    # What an MSI before v0.1.137 leaves: no InstallDir, empty InstallLocation.
+    Remove-ItemProperty -LiteralPath $markerKey -Name InstallDir -ErrorAction SilentlyContinue
+    foreach ($e in $arp) { Set-ItemProperty -LiteralPath $e.PSPath -Name InstallLocation -Value '' }
+    Invoke-KindProbe 'registry as an MSI before v0.1.137 leaves it'
+    Remove-Item -LiteralPath (Join-Path $installDir 'test_updater.exe') -Force
 }
 
 # Anything still running from the install folder would block the uninstall.
@@ -146,6 +203,8 @@ Check (-not (Test-Path -LiteralPath $installDir)) "install folder $installDir re
 Check (-not (Test-Path -LiteralPath $shortcut)) "Start Menu shortcut removed"
 Check (-not (Test-Path -LiteralPath $progIdKey)) "ProgId $ProgId removed"
 Check (-not (Test-Path -LiteralPath $editVerbKey)) "context-menu verb removed"
+Check (-not (Get-MarkerDir)) "InstallDir value removed"
+Check ((Get-ArpEntries).Count -eq 0) "Add/Remove Programs entry removed"
 Check (-not (OnMachinePath)) "$installDir removed from the machine PATH"
 if (Test-Path -LiteralPath $installDir) {
     Get-ChildItem -LiteralPath $installDir -Recurse -Force | Select-Object -First 20 |

@@ -130,6 +130,17 @@ check "build.yml: Lite/Full/Local AI MSIs built by windows-build-msi.ps1, instal
        \$(grep -cE 'Msi = \"notepatra-(full-|local-ai-)?\\\$v\.msi\"' .github/workflows/build.yml) -eq 3 ]] &&
      grep -qF -- '-t installers\\heat-exclude-main-exe.xsl' scripts/windows-build-msi.ps1 &&
      ! awk '/^      - name: /{m=(\$0 ~ /MSI|cloud-free/)} m && /^        continue-on-error:/{f=1} END{exit !f}' .github/workflows/build.yml"
+# v0.1.137: a silent MSI install (winget, SCCM, msiexec /qn) must not start the
+# app. LaunchApplication runs only from the full-UI ExitDialog Finish button;
+# the smoke installs with no property override and asserts no notepatra.exe
+# appeared, and proves the updater's MSI detection from the install folder.
+check "windows.wxs: app launch only from the ExitDialog Finish button; MSI smoke asserts a silent install starts nothing" \
+    "grep -qF 'Publish Dialog=\"ExitDialog\" Control=\"Finish\" Event=\"DoAction\"' installers/windows.wxs &&
+     ! grep -qF 'Custom Action=\"LaunchApplication\"' installers/windows.wxs &&
+     ! grep -qF 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0' scripts/windows-msi-smoke.ps1 &&
+     grep -qF 'silent install started no notepatra.exe' scripts/windows-msi-smoke.ps1 &&
+     grep -qF -- '-KindProbe build\\Release\\test_updater.exe' .github/workflows/build.yml &&
+     grep -qF 'Name=\"InstallDir\"' installers/windows.wxs"
 
 echo
 echo "── download-size byte cross-check (vs GitHub release artifacts) ──"

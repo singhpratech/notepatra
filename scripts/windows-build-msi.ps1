@@ -14,7 +14,13 @@
 # associations, shell verbs, PATH). heat harvests the whole bundle, so
 # installers/heat-exclude-main-exe.xsl removes the harvested copy; the check
 # below then fails the build if ANY file windows.wxs authors is still harvested
-# (ICE30: one file, two components), before light even runs.
+# (ICE30: one file, two components), before light even runs. The authored
+# files are read the way candle will see them: <?ifdef?> / <?ifndef?> /
+# <?else?> / <?endif?> and <?define?> are evaluated with this build's defines
+# (NoCloud when -NoCloud), so a File authored for one flavor only is counted
+# for that flavor only. A File under a condition this script cannot evaluate
+# (<?if expr?>, <?elseif?>) fails the build with a clear message instead of
+# being counted wrongly.
 #
 # On any failure the -Out file is deleted, so a half-linked or ICE-failed MSI
 # can never be uploaded. Exit 0 = MSI built and validated by light's ICEs.
@@ -72,8 +78,64 @@ if ($LASTEXITCODE -ne 0) { Fail "heat.exe failed (exit $LASTEXITCODE) for $Bundl
 
 # 2. No file may be both authored in windows.wxs and harvested.
 $ns = @{ w = 'http://schemas.microsoft.com/wix/2006/wi' }
-$authored = @(Select-Xml -Path installers\windows.wxs -XPath '//w:File/@Source' -Namespace $ns |
-    ForEach-Object { $_.Node.Value.ToLowerInvariant() })
+
+# The File/@Source values candle will compile from $Path with these defines.
+# Line-based: every preprocessor instruction in windows.wxs sits on its own
+# line. Comments are skipped (a "<?" inside one is text, not an instruction).
+function Get-AuthoredFileSources([string]$Path, [string[]]$Defines) {
+    $defined = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($d in $Defines) { [void]$defined.Add($d) }
+    $stack = New-Object System.Collections.Generic.List[hashtable]
+    $kept = New-Object System.Text.StringBuilder
+    $inComment = $false
+    $n = 0
+    foreach ($line in [System.IO.File]::ReadAllLines((Resolve-Path -LiteralPath $Path).Path)) {
+        $n++
+        $wasInComment = $inComment
+        $opens = ([regex]::Matches($line, '<!--')).Count
+        $closes = ([regex]::Matches($line, '-->')).Count
+        if ($opens -gt $closes) { $inComment = $true } elseif ($closes -gt $opens) { $inComment = $false }
+        $active = -not ($stack | Where-Object { -not $_.Active })
+        $unknown = [bool]($stack | Where-Object { -not $_.Known })
+        $t = $line.Trim()
+        if (-not $wasInComment -and $t.StartsWith('<?') -and -not $t.StartsWith('<?xml ')) {
+            if ($t -match '^<\?(ifdef|ifndef)\s+([A-Za-z_][\w.]*)\s*\?>$') {
+                $is = $defined.Contains($Matches[2])
+                $stack.Add(@{ Active = $(if ($Matches[1] -eq 'ifdef') { $is } else { -not $is }); Known = $true })
+            } elseif ($t -match '^<\?if\s') {
+                $stack.Add(@{ Active = $true; Known = $false })
+            } elseif ($t -match '^<\?elseif\s') {
+                if ($stack.Count -eq 0) { Fail "${Path}:${n}: <?elseif?> without <?if?>" }
+                $stack[$stack.Count - 1].Known = $false
+                $stack[$stack.Count - 1].Active = $true
+            } elseif ($t -match '^<\?else\s*\?>$') {
+                if ($stack.Count -eq 0) { Fail "${Path}:${n}: <?else?> without <?if?>" }
+                $top = $stack[$stack.Count - 1]
+                $top.Active = $(if ($top.Known) { -not $top.Active } else { $true })
+            } elseif ($t -match '^<\?endif\s*\?>$') {
+                if ($stack.Count -eq 0) { Fail "${Path}:${n}: <?endif?> without <?if?>" }
+                $stack.RemoveAt($stack.Count - 1)
+            } elseif ($t -match '^<\?define\s+([A-Za-z_][\w.]*)\s*=') {
+                if ($active -and -not $unknown) { [void]$defined.Add($Matches[1]) }
+            } else {
+                Fail "${Path}:${n}: windows-build-msi.ps1 cannot evaluate '$t'; extend Get-AuthoredFileSources or keep File elements out of it"
+            }
+            continue
+        }
+        if ($unknown -and -not $wasInComment -and $line -match '<File[\s>/]') {
+            Fail "${Path}:${n}: a File element under <?if?>/<?elseif?>, which windows-build-msi.ps1 cannot evaluate; the bundle count below would be wrong. Use <?ifdef?>/<?ifndef?> or extend Get-AuthoredFileSources"
+        }
+        if ($active) { [void]$kept.AppendLine($line) }
+    }
+    if ($stack.Count -ne 0) { Fail "${Path}: $($stack.Count) unclosed <?if...?> block(s)" }
+    $doc = New-Object System.Xml.XmlDocument
+    $doc.LoadXml($kept.ToString())
+    @(Select-Xml -Xml $doc -XPath '//w:File/@Source' -Namespace $ns | ForEach-Object { $_.Node.Value.ToLowerInvariant() })
+}
+
+# The same defines candle gets below (-dVersion, -dSourceDir, -dNoCloud).
+$wxsDefines = @('Version', 'SourceDir') + $(if ($NoCloud) { @('NoCloud') } else { @() })
+$authored = @(Get-AuthoredFileSources 'installers\windows.wxs' $wxsDefines)
 $harvested = @(Select-Xml -Path $harvest -XPath '//w:File/@Source' -Namespace $ns |
     ForEach-Object { $_.Node.Value.ToLowerInvariant() })
 $components = @(Select-Xml -Path $harvest -XPath '//w:Component/@Id' -Namespace $ns | ForEach-Object { $_.Node.Value })
