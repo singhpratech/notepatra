@@ -26,10 +26,11 @@
 //     0, negative, non-numeric or absurd values mean unknown.
 //
 // Estimate (estimateTokens): a rough imitation of a BPE tokenizer (words,
-// digit groups, punctuation runs, random-looking runs, multi-byte
-// characters), calibrated against cl100k counts of typical content and kept
-// within [0.85, 1.5] of them (test_ai_context_budget). No tokenizer, no
-// per-model constants. Images count a fixed kImageTokens each.
+// digits, punctuation runs, random-looking runs, multi-byte characters) that
+// must not count less than 0.90 of cl100k, o200k or Qwen counts of any
+// content class (test_ai_context_budget). No tokenizer, no per-model
+// constants. Images count a fixed kImageTokens each. What a server reports
+// as the real prompt size corrects it further (planRequest's factor).
 //
 // Reply room: min(2048, window / 4), at least 256, is kept free for the
 // reply. A request that is over that budget but still leaves kMinReply is
@@ -109,30 +110,49 @@ inline bool isRunChar(uchar c) {  // base64 / id alphabet
 inline bool isLower(uchar c) { return c >= 'a' && c <= 'z'; }
 inline bool isUpper(uchar c) { return c >= 'A' && c <= 'Z'; }
 
-// One camel-case piece of a word, in hundredths of a token: a common word is
-// one token; a piece with few vowels (random letters: base64, keys) costs
-// about 1.6 letters a token.
+inline bool isVowel(uchar c) {
+    switch (c | 0x20) {
+    case 'a': case 'e': case 'i': case 'o': case 'u': case 'y': return true;
+    default: return false;
+    }
+}
+
+// One camel-case piece of a word, in hundredths of a token. A common word is
+// one token. A piece with few vowels (random letters: base64, keys) costs
+// about 1.6 letters a token. From 8 letters on, no piece counts less than
+// 3.5 letters a token (compounds, words run together like hashtags), or 1.8
+// letters a token when it does not read like words: under 30 % vowels, or
+// many runs of 3 consonants (random letters, DNA, protein codes).
 inline qint64 letterPieceCost(const uchar *w, int n) {
     if (n <= 3) return 100;
-    int vowels = 0;
+    int vowels = 0, clusters = 0, run = 0;
     for (int k = 0; k < n; ++k) {
-        switch (w[k] | 0x20) {
-        case 'a': case 'e': case 'i': case 'o': case 'u': case 'y': ++vowels; break;
-        default: break;
+        if (isVowel(w[k])) {
+            ++vowels;
+            run = 0;
+        } else if (++run == 3) {
+            ++clusters;
         }
     }
     if (vowels * 5 < n) return qint64(n) * 125 / 2;
-    return 100 + qint64((n - 1) / 10) * 100;
+    const qint64 words = 100 + qint64((n - 1) / 10) * 100;
+    if (n < 8) return words;
+    if (vowels * 10 < n * 3 || clusters * 6 > n) return qMax(words, qint64(n) * 500 / 9);
+    return qMax(words, qint64(n) * 200 / 7);
 }
 
-// A rough BPE imitation, calibrated on cl100k counts of typical content
-// (see test_ai_context_budget): words and camel-case pieces ~1 token, digit
-// runs 3 digits a token, punctuation runs 2 characters a token, a single
-// space joins the next word, a JSON escape is a token of its own (letters
-// after it start a new word), long random-looking runs of
-// [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5 bytes a token, 2-byte
-// characters (accented Latin, Cyrillic) 0.45, 3-byte characters (CJK,
-// Indic) 1.25, 4-byte characters (emoji) 2.
+// A rough BPE imitation that must not count less than common tokenizers
+// (cl100k, o200k, Qwen; see test_ai_context_budget): words and camel-case
+// pieces ~1 token (long ones see letterPieceCost), every ASCII digit one
+// token (some tokenizers split every digit), punctuation runs 2 characters
+// a token (a long run of one repeated character, like "=====", 32 a
+// token), a single space joins the next word, long space runs 64 a token,
+// a JSON escape is a token of its own (letters after it start a new word),
+// long random-looking runs of [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5
+// bytes a token and their digits one each, 2-byte characters 0.45 (Latin,
+// Greek, Cyrillic) or about 1 (Hebrew, Arabic and later scripts, which
+// tokenizers merge far less), 3-byte characters (CJK, Indic) 1.25, 4-byte
+// characters (emoji) 2.6.
 inline int estimateTokens(const QByteArray &utf8) {
     const int n = int(utf8.size());
     if (n <= 0) return 0;
@@ -142,8 +162,10 @@ inline int estimateTokens(const QByteArray &utf8) {
     while (i < n) {
         const uchar c = p[i];
         if (c >= 0x80) {
-            if (c >= 0xF0) { t += 200; i += 4; }
+            if (c >= 0xF0) { t += 260; i += 4; }
             else if (c >= 0xE0) { t += 125; i += 3; }
+            else if (c >= 0xD8) { t += 95; i += 2; }   // Arabic, Syriac, ...
+            else if (c >= 0xD6) { t += 110; i += 2; }  // Hebrew, Armenian
             else if (c >= 0xC0) { t += 45; i += 2; }
             else ++i;  // stray continuation byte
             continue;
@@ -161,7 +183,9 @@ inline int estimateTokens(const QByteArray &utf8) {
                         ++pieces;
                 }
                 if (double(j - i) / qMax(1, pieces) < 3.0) {  // random-looking
-                    t += qint64(j - i) * 200 / 3;
+                    int digits = 0;
+                    for (int k = i; k < j; ++k) digits += isAsciiDigit(p[k]) ? 1 : 0;
+                    t += qint64(j - i - digits) * 200 / 3 + qint64(digits) * 100;
                     i = j;
                     continue;
                 }
@@ -187,7 +211,7 @@ inline int estimateTokens(const QByteArray &utf8) {
         if (isAsciiDigit(c)) {
             int j = i;
             while (j < n && isAsciiDigit(p[j])) ++j;
-            t += qint64((j - i + 2) / 3) * 100;
+            t += qint64(j - i) * 100;
             i = j;
             continue;
         }
@@ -199,7 +223,7 @@ inline int estimateTokens(const QByteArray &utf8) {
             }
             const int len = j - i;
             if (!(len == 1 && c == ' '))
-                t += qint64(qMax(1, newlines) + (len > 16 ? 1 : 0)) * 100;
+                t += qint64(qMax(1, newlines) + (len > 16 ? 1 : 0) + len / 64) * 100;
             i = j;
             continue;
         }
@@ -211,7 +235,15 @@ inline int estimateTokens(const QByteArray &utf8) {
         int j = i;
         while (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j]) && !isAsciiSpace(p[j]) && p[j] != '\\')
             ++j;
-        t += qint64((j - i + 1) / 2) * 100;
+        int other = 0;
+        for (int k = i; k < j;) {
+            int m = k;
+            while (m < j && p[m] == p[k]) ++m;
+            if (m - k > 8) t += qint64((m - k + 31) / 32) * 100;  // "=====" etc.
+            else other += m - k;
+            k = m;
+        }
+        t += qint64((other + 1) / 2) * 100;
         i = j;
     }
     return int((t + 99) / 100);
@@ -439,6 +471,18 @@ inline const QString &lineCutMarker() {
     static const QString m = QStringLiteral("  ⟪line cut: too long to show here⟫");
     return m;
 }
+// A result shrunk so far that it shows none of what it was cut from (a
+// read_file line cut to nothing, or an empty first part).
+inline bool showsNothing(const QString &content) {
+    const QJsonObject root = QJsonDocument::fromJson(content.toUtf8()).object();
+    if (root.contains(QStringLiteral("partial")))
+        return root.value(QStringLiteral("partial")).toString().trimmed().isEmpty();
+    const QJsonObject res = root.value(QStringLiteral("result")).toObject();
+    if (!res.value(QStringLiteral("line_cut")).toBool()) return false;
+    QString c = res.value(QStringLiteral("content")).toString();
+    c.remove(lineCutMarker());
+    return c.trimmed().isEmpty();
+}
 
 // Shrink one tool result (the JSON text the model receives) so it costs at
 // most maxTokens as sent. A read_file result keeps its shape: its content is
@@ -458,10 +502,16 @@ inline QString shrinkToolResult(const QString &content, int maxTokens) {
     if (root.value(QStringLiteral("ok")).toBool() && body.isString()
         && res.contains(QStringLiteral("lines_emitted"))) {
         const int offset = qMax(1, res.value(QStringLiteral("offset")).toInt(1));
-        const QString text = keepablePrefix(body.toString(), maxTokens);
+        // A result cut before: its line is cut again from what was kept.
+        QString full = body.toString();
+        const QString cutTail = lineCutMarker() + QLatin1Char('\n');
+        if (res.value(QStringLiteral("line_cut")).toBool() && full.endsWith(cutTail))
+            full.chop(cutTail.size());
+        const QString text = keepablePrefix(full, maxTokens);
         const QVector<int> ends = lineEnds(text);
         auto build = [&](const QString &kept, int lines, bool lineCut) {
             QJsonObject r = res;
+            r.remove(QStringLiteral("line_cut"));  // set again only when true now
             const int next = offset + qMax(1, lines);
             r[QStringLiteral("content")] = kept;
             r[QStringLiteral("lines_emitted")] = qMax(lines, lineCut ? 1 : 0);
@@ -548,6 +598,18 @@ inline QJsonObject omitLargeArgs(const QJsonObject &args, int maxChars = 160) {
     return out;
 }
 
+// The sentence added to a round's note when some of its results are left
+// out: in the final round, to say so; in a tool round, how to get them.
+inline QString notShownSentence(int notShown, int of, bool answerNow) {
+    return answerNow
+        ? QStringLiteral("%1 of the %2 tool results above could not be shown: too large "
+                         "for this model's window. Say so if they matter for the answer.")
+              .arg(notShown).arg(of)
+        : QStringLiteral("%1 of the %2 tool results above could not be shown: too large "
+                         "for this model's window. If you need them, ask for less (a "
+                         "narrower range, pattern or query).")
+              .arg(notShown).arg(of);
+}
 inline const QString &notShownNote() {
     static const QString n = QStringLiteral("not shown: too large for this model's window");
     return n;
@@ -877,11 +939,30 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
     }
     collapseElided();
 
-    // (a2) still over the room the reply needs: the newest round's calls
-    // lose their large arguments (a write_file's content, already written
-    // and answered); their results and other arguments stay, and the call
-    // says which argument was left out. Short ones (a query's SQL) stay.
-    if (total > roomTarget) {
+    // (b) earlier turns, oldest first, as whole user+assistant pairs: never
+    // index 0 when it is the system prompt, never the current user message
+    // or anything after it, and never leave a non-user message first.
+    const int firstHistory =
+        (!messages.isEmpty() && roleOf(0) == QLatin1String("system")) ? 1 : 0;
+    while (total > budget && currentUserIndex > firstHistory) {
+        removeMsg(firstHistory);
+        --currentUserIndex;
+        ++r.dropped;
+        while (currentUserIndex > firstHistory && roleOf(firstHistory) != QLatin1String("user")) {
+            removeMsg(firstHistory);
+            --currentUserIndex;
+            ++r.dropped;
+        }
+    }
+
+    // (a2) still over the room the reply needs once no earlier turn is left
+    // to drop: the newest round's calls lose their long arguments (a
+    // write_file's content, already written and answered); their results and
+    // other arguments stay, and the call says which argument was left out.
+    // Short ones (a query's SQL) stay. After (b) and against the same budget
+    // as (b) and (d), so a larger window never keeps less: history goes
+    // first, then written content, then the newest results are cut.
+    if (total > budget) {
         const QVector<Round> rs = rounds();
         if (!rs.isEmpty()) {
             const int a = rs.last().assistant;
@@ -907,22 +988,6 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
                 setMsg(a, am);
                 r.argsOmitted += omitted;
             }
-        }
-    }
-
-    // (b) earlier turns, oldest first, as whole user+assistant pairs: never
-    // index 0 when it is the system prompt, never the current user message
-    // or anything after it, and never leave a non-user message first.
-    const int firstHistory =
-        (!messages.isEmpty() && roleOf(0) == QLatin1String("system")) ? 1 : 0;
-    while (total > budget && currentUserIndex > firstHistory) {
-        removeMsg(firstHistory);
-        --currentUserIndex;
-        ++r.dropped;
-        while (currentUserIndex > firstHistory && roleOf(firstHistory) != QLatin1String("user")) {
-            removeMsg(firstHistory);
-            --currentUserIndex;
-            ++r.dropped;
         }
     }
 
@@ -977,181 +1042,183 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
         }
     }
 
+    // Drops summary lines, oldest first, until enough() (or none are left);
+    // the count of steps not shown stays while the total is within
+    // countLimit.
+    auto trimSummary = [&](auto enough, int countLimit) {
+        QStringList lines = takeSummary();
+        int hidden = 0;
+        const QString tail = QStringLiteral(" step(s) not shown");
+        if (!lines.isEmpty() && lines.first().endsWith(tail)) {
+            hidden = lines.first().mid(summaryPrefix().size()).section(QLatin1Char(' '), 0, 0).toInt();
+            lines.removeFirst();
+        }
+        auto countLine = [&]() { return summaryPrefix() + QString::number(hidden) + tail; };
+        while (true) {
+            QStringList shown = lines;
+            if (hidden > 0) shown.prepend(countLine());
+            putSummary(shown);
+            if (enough() || shown.isEmpty()) break;
+            takeSummary();
+            if (lines.isEmpty()) {
+                putSummary(QStringList{countLine()});
+                if (total > countLimit) takeSummary();  // not even the count fits
+                break;
+            }
+            lines.removeFirst();
+            ++hidden;
+        }
+    };
+
+    // The newest batch (the only round left) against `limit`: keeps as many
+    // of its results as fit, from the front, each cut evenly to at most
+    // capEach and to no less than minEach (a result cut below that would
+    // show next to nothing), and leaves the others out: their calls go from
+    // the round, each is listed as one summary line "<call>, not shown: too
+    // large for this model's window", and the round's note says how many.
+    // At most maxKeep stay. Returns false, changing nothing, when not even
+    // one fits.
+    auto keepNewest = [&](int limit, int minEach, int maxKeep, int capEach, bool answerNow) {
+        const QVector<Round> rs = rounds();
+        const QVector<int> newest = newestTools();
+        if (rs.size() != 1 || newest.isEmpty()) return false;
+        const Round rd = rs.first();
+        const int n = newest.size();
+        const QJsonArray calls = messages.at(rd.assistant).toObject().value(kToolCalls).toArray();
+        QVector<int> callIdx, lineCost, callCost;
+        QStringList lines;
+        int newestTokens = 0;
+        for (int j = 0; j < n; ++j) {
+            int c = 0;
+            for (int t = rd.assistant + 1; t < newest[j]; ++t) c += roleOf(t) == QLatin1String("tool");
+            callIdx.append(c);
+            const auto nc = callOf(rd.assistant, c);
+            lines << summaryLine(toolName(messages.at(newest[j]).toObject(), nc.first), nc.second,
+                                 notShownNote());
+            lineCost.append(estimateTokens(lines.last()) + 1);
+            callCost.append(estimateTokens(QString::fromUtf8(
+                QJsonDocument(calls.at(c).toObject()).toJson(QJsonDocument::Compact))));
+            newestTokens += sizes[newest[j]];
+        }
+        const int rest = total - newestTokens;
+        auto notShownSay = [answerNow](int notShown, int of) {
+            return notShownSentence(notShown, of, answerNow);
+        };
+        // The sentence added to the note (+2: "\n\n").
+        const int noteAllowance = estimateTokens(notShownSay(n, n)) + 2;
+        // Room for the kept results when the first k are kept.
+        auto roomFor = [&](int k) {
+            int room = limit - rest - (k < n ? noteAllowance : 0);
+            for (int j = k; j < n; ++j) room -= lineCost[j] - callCost[j];
+            return room;
+        };
+        // k fit when each, cut to at most minEach, fits.
+        auto fitsWith = [&](int k) {
+            int need = 0;
+            for (int j = 0; j < k; ++j) need += qMin(sizes[newest[j]], minEach);
+            return need <= roomFor(k);
+        };
+        // The largest size every kept result may have so that all fit:
+        // smaller ones stay whole, larger ones are cut to it, evenly.
+        auto capFor = [&](int k) {
+            QVector<int> sz;
+            for (int j = 0; j < k; ++j) sz.append(sizes[newest[j]]);
+            std::sort(sz.begin(), sz.end());
+            int room = roomFor(k);
+            for (int i = 0; i < sz.size(); ++i) {
+                const int share = room / (sz.size() - i);
+                if (sz[i] > share) return share;
+                room -= sz[i];
+            }
+            return INT_MAX;
+        };
+        auto apply = [&](int keep) {
+            const int each = qMin(capFor(keep), capEach);
+            for (int j = 0; j < keep; ++j)
+                if (sizes[newest[j]] > each && each < qMin(minEach, capEach)) return false;
+            for (int j = n - 1; j >= keep; --j) {  // from the end: indices stay valid
+                const auto nc = callOf(rd.assistant, callIdx[j]);
+                reportCall(toolName(messages.at(newest[j]).toObject(), nc.first), nc.second);
+                removeMsg(newest[j]);
+                ++r.notShown;
+            }
+            if (keep < n) {
+                QJsonObject a = messages.at(rd.assistant).toObject();
+                QJsonArray left;
+                for (int c = 0; c < calls.size(); ++c)
+                    if (!callIdx.mid(keep).contains(c)) left.append(calls.at(c));
+                a[kToolCalls] = left;
+                setMsg(rd.assistant, a);
+            }
+            for (int j = 0; j < keep; ++j) {
+                const int i = newest[j];
+                if (sizes[i] <= each) continue;
+                QJsonObject m = messages.at(i).toObject();
+                const QString c = m.value(kContent).toString();
+                const int wrapper = sizes[i] - resultTokens(c);
+                const QString cut = shrinkToolResult(c, qMax(1, each - wrapper - 2));
+                // Kept means shown: a result cut to nothing is not kept.
+                if (showsNothing(cut) && !showsNothing(c)) return false;
+                m[kContent] = cut;
+                setMsg(i, m);
+                ++r.shrunk;
+            }
+            if (keep == n) return true;
+            putSummary(takeSummary() + lines.mid(keep));
+            // The round's note (e.g. "answer from the tool results above")
+            // must not promise what is not there.
+            const QString say = notShownSay(n - keep, n);
+            const Round last = rounds().last();
+            int noteAt = -1;
+            for (int i = last.end - 1; i > last.assistant; --i)
+                if (roleOf(i) == QLatin1String("system")) { noteAt = i; break; }
+            if (noteAt >= 0) {
+                QJsonObject m = messages.at(noteAt).toObject();
+                m[kContent] = m.value(kContent).toString() + QStringLiteral("\n\n") + say;
+                setMsg(noteAt, m);
+            } else {
+                insertMsg(last.end, QJsonObject{{kRole, QStringLiteral("system")}, {kContent, say}});
+            }
+            return true;
+        };
+        // The estimate is checked, starting one above it: a k that does not
+        // fit after all is undone and the next smaller one tried.
+        const QJsonArray snapMessages = messages;
+        const QVector<int> snapSizes = sizes;
+        const int snapTotal = total;
+        const FitReport snapR = r;
+        int guess = 0;
+        for (int k = qMin(n, maxKeep); k >= 1 && !guess; --k)
+            if (fitsWith(k)) guess = k;
+        for (int k = qMin(qMin(n, maxKeep), guess + 1); k >= 1; --k) {
+            if (apply(k) && total <= limit) return true;
+            messages = snapMessages;
+            sizes = snapSizes;
+            total = snapTotal;
+            r = snapR;
+        }
+        return false;
+    };
+
     // (e) final round still over the room it aims to leave for the reply
     // (the full reserve). Older rounds collapse first; then summary lines of
     // earlier steps go, oldest first (their count stays); then the newest
     // results shrink below their floor, evenly; then whole calls are left
-    // out from the end of the batch, each listed as one line "<call>, not
-    // shown: too large for this model's window" ahead of the round, keeping
-    // as many results as fit, and the round's note says so. When not even
-    // one fits that room, the first result alone is kept, cut to its floor,
-    // within the hard limit. The newest round
+    // out from the end of the batch (keepNewest), keeping as many results
+    // as fit. When not even one fits that room, the first result alone is
+    // kept, cut to its floor, within the hard limit. The newest round
     // collapses only when not even one result fits the hard limit; then
     // summary lines go, oldest first.
     if (finalRound && total > roomTarget) {
-        // Drops summary lines, oldest first, until enough() (or none are
-        // left); the count of steps not shown stays while it fits the hard
-        // limit.
-        auto trimSummary = [&](auto enough) {
-            QStringList lines = takeSummary();
-            int hidden = 0;
-            const QString tail = QStringLiteral(" step(s) not shown");
-            if (!lines.isEmpty() && lines.first().endsWith(tail)) {
-                hidden = lines.first().mid(summaryPrefix().size()).section(QLatin1Char(' '), 0, 0).toInt();
-                lines.removeFirst();
-            }
-            auto countLine = [&]() { return summaryPrefix() + QString::number(hidden) + tail; };
-            while (true) {
-                QStringList shown = lines;
-                if (hidden > 0) shown.prepend(countLine());
-                putSummary(shown);
-                if (enough() || shown.isEmpty()) break;
-                takeSummary();
-                if (lines.isEmpty()) {
-                    putSummary(QStringList{countLine()});
-                    if (total > hardBudget) takeSummary();  // not even the count fits
-                    break;
-                }
-                lines.removeFirst();
-                ++hidden;
-            }
-        };
         const int minEach = kMinToolResultTokens / 2 + 24;
         while (total > roomTarget && rounds().size() >= 2) collapseOldest(false);
-        const QVector<Round> rs = rounds();
-        const QVector<int> newest = newestTools();
-        if (total > roomTarget && rs.size() == 1 && !newest.isEmpty()) {
-            const Round rd = rs.first();
-            const int n = newest.size();
-            const QJsonArray calls = messages.at(rd.assistant).toObject().value(kToolCalls).toArray();
-            QVector<int> callIdx, lineCost, callCost;
-            QStringList lines;
-            int newestTokens = 0;
-            for (int j = 0; j < n; ++j) {
-                int c = 0;
-                for (int t = rd.assistant + 1; t < newest[j]; ++t) c += roleOf(t) == QLatin1String("tool");
-                callIdx.append(c);
-                const auto nc = callOf(rd.assistant, c);
-                lines << summaryLine(toolName(messages.at(newest[j]).toObject(), nc.first), nc.second,
-                                     notShownNote());
-                lineCost.append(estimateTokens(lines.last()) + 1);
-                callCost.append(estimateTokens(QString::fromUtf8(
-                    QJsonDocument(calls.at(c).toObject()).toJson(QJsonDocument::Compact))));
-                newestTokens += sizes[newest[j]];
-            }
+        if (total > roomTarget && rounds().size() == 1 && !newestTools().isEmpty()) {
             // Summary lines of earlier steps give way before any of the
             // newest results is cut or left out: those are what the answer
             // is built on.
-            trimSummary([&]() { return total <= roomTarget; });
-            const int rest = total - newestTokens;
-            int limit = roomTarget;  // then hardBudget, when nothing fits it
-            // In that fallback only the first result stays, cut to its floor,
-            // so the reply gives up no more room than that one result needs.
-            int maxKeep = n;
-            int capEach = INT_MAX;
-            auto notShownSay = [](int notShown, int of) {
-                return QStringLiteral(
-                           "%1 of the %2 tool results above could not be shown: too large for this "
-                           "model's window. Say so if they matter for the answer.")
-                    .arg(notShown).arg(of);
-            };
-            // The sentence added to the note (+2: "\n\n").
-            const int noteAllowance = estimateTokens(notShownSay(n, n)) + 2;
-            // Room for the kept results when the first k are kept.
-            auto roomFor = [&](int k) {
-                int room = limit - rest - (k < n ? noteAllowance : 0);
-                for (int j = k; j < n; ++j) room -= lineCost[j] - callCost[j];
-                return room;
-            };
-            // k fit when each, cut to at most minEach, fits.
-            auto fitsWith = [&](int k) {
-                int need = 0;
-                for (int j = 0; j < k; ++j) need += qMin(sizes[newest[j]], minEach);
-                return need <= roomFor(k);
-            };
-            // The largest size every kept result may have so that all fit:
-            // smaller ones stay whole, larger ones are cut to it, evenly.
-            auto capFor = [&](int k) {
-                QVector<int> sz;
-                for (int j = 0; j < k; ++j) sz.append(sizes[newest[j]]);
-                std::sort(sz.begin(), sz.end());
-                int room = roomFor(k);
-                for (int i = 0; i < sz.size(); ++i) {
-                    const int share = room / (sz.size() - i);
-                    if (sz[i] > share) return share;
-                    room -= sz[i];
-                }
-                return INT_MAX;
-            };
-            auto apply = [&](int keep) {
-                const int each = qMin(capFor(keep), capEach);
-                for (int j = n - 1; j >= keep; --j) {  // from the end: indices stay valid
-                    const auto nc = callOf(rd.assistant, callIdx[j]);
-                    reportCall(toolName(messages.at(newest[j]).toObject(), nc.first), nc.second);
-                    removeMsg(newest[j]);
-                    ++r.notShown;
-                }
-                if (keep < n) {
-                    QJsonObject a = messages.at(rd.assistant).toObject();
-                    QJsonArray left;
-                    for (int c = 0; c < calls.size(); ++c)
-                        if (!callIdx.mid(keep).contains(c)) left.append(calls.at(c));
-                    a[kToolCalls] = left;
-                    setMsg(rd.assistant, a);
-                }
-                for (int j = 0; j < keep; ++j) {
-                    const int i = newest[j];
-                    if (sizes[i] <= each) continue;
-                    QJsonObject m = messages.at(i).toObject();
-                    const QString c = m.value(kContent).toString();
-                    const int wrapper = sizes[i] - resultTokens(c);
-                    m[kContent] = shrinkToolResult(c, qMax(1, each - wrapper - 2));
-                    setMsg(i, m);
-                    ++r.shrunk;
-                }
-                if (keep == n) return;
-                putSummary(takeSummary() + lines.mid(keep));
-                // The round's note (e.g. "answer from the tool results
-                // above") must not promise what is not there.
-                const QString say = notShownSay(n - keep, n);
-                const Round last = rounds().last();
-                int noteAt = -1;
-                for (int i = last.end - 1; i > last.assistant; --i)
-                    if (roleOf(i) == QLatin1String("system")) { noteAt = i; break; }
-                if (noteAt >= 0) {
-                    QJsonObject m = messages.at(noteAt).toObject();
-                    m[kContent] = m.value(kContent).toString() + QStringLiteral("\n\n") + say;
-                    setMsg(noteAt, m);
-                } else {
-                    insertMsg(last.end, QJsonObject{{kRole, QStringLiteral("system")}, {kContent, say}});
-                }
-            };
-            // The estimate is checked, starting one above it: a k that does
-            // not fit after all is undone and the next smaller one tried.
-            const QJsonArray snapMessages = messages;
-            const QVector<int> snapSizes = sizes;
-            const int snapTotal = total;
-            const FitReport snapR = r;
-            auto keepAsManyAsFit = [&]() {
-                int guess = 0;
-                for (int k = maxKeep; k >= 1 && !guess; --k)
-                    if (fitsWith(k)) guess = k;
-                for (int k = qMin(maxKeep, guess + 1); k >= 1; --k) {
-                    apply(k);
-                    if (total <= limit) return true;
-                    messages = snapMessages;
-                    sizes = snapSizes;
-                    total = snapTotal;
-                    r = snapR;
-                }
-                return false;
-            };
-            if (!keepAsManyAsFit() && limit < hardBudget) {
-                limit = hardBudget;
-                maxKeep = 1;
-                capEach = minEach;
-                keepAsManyAsFit();
-            }
+            trimSummary([&]() { return total <= roomTarget; }, hardBudget);
+            if (!keepNewest(roomTarget, minEach, INT_MAX, INT_MAX, true))
+                keepNewest(hardBudget, minEach, 1, minEach, true);
         }
         if (total > hardBudget && !rounds().isEmpty()) {
             collapseOldest(true);
@@ -1174,7 +1241,26 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
             }
         }
         // What is still over the reply's room: summary lines give way.
-        if (total > roomTarget) trimSummary([&]() { return total <= roomTarget; });
+        if (total > roomTarget) trimSummary([&]() { return total <= roomTarget; }, hardBudget);
+    }
+
+    // (f) a tool round still over the room it leaves for the reply
+    // (min(reserve, 1024)) with the newest results at their floor: summary
+    // lines of earlier steps go first, then whole results from the end of
+    // the newest batch (keepNewest at the floor), each listed as "not shown"
+    // so the model can ask for less; the count of earlier steps goes last.
+    // At least one result stays; when even that does not fit, the caller
+    // makes this the final round (planRequest).
+    if (!finalRound && total > roomTarget) {
+        while (total > roomTarget && rounds().size() >= 2) collapseOldest(false);
+        if (rounds().size() == 1 && !newestTools().isEmpty()) {
+            auto enough = [&]() { return total <= roomTarget; };
+            trimSummary(enough, hardBudget);
+            if (total > roomTarget && !keepNewest(roomTarget, floorMsg, INT_MAX, INT_MAX, false)) {
+                trimSummary(enough, roomTarget);
+                if (total > roomTarget) keepNewest(roomTarget, floorMsg, INT_MAX, INT_MAX, false);
+            }
+        }
     }
 
     r.after = total;
@@ -1198,6 +1284,131 @@ inline QString contextFullNote() {
         "This turn has grown too long for the model's context window, so no tools are "
         "available for this reply. Answer the user's request now from the tool results "
         "above. If something is still unknown, say what it is and what you would check next.");
+}
+
+// The history in a wire's shape: tool_calls[].function.arguments is a
+// JSON-encoded string on the OpenAI-compatible wire and an object on
+// Ollama's. The conversation is kept in the shape of the wire it is sent on,
+// so the size estimate is taken over what is actually sent.
+inline QJsonArray wireShapedMessages(const QJsonArray &messages, bool stringArgs) {
+    QJsonArray out;
+    for (const QJsonValue &v : messages) {
+        QJsonObject m = v.toObject();
+        const QJsonValue tcv = m.value(QStringLiteral("tool_calls"));
+        if (tcv.isArray()) {
+            QJsonArray calls = tcv.toArray();
+            for (int i = 0; i < calls.size(); ++i) {
+                QJsonObject c = calls.at(i).toObject();
+                QJsonObject fn = c.value(QStringLiteral("function")).toObject();
+                const QJsonValue a = fn.value(QStringLiteral("arguments"));
+                if (stringArgs && !a.isString())
+                    fn[QStringLiteral("arguments")] = QString::fromUtf8(
+                        QJsonDocument(a.toObject()).toJson(QJsonDocument::Compact));
+                else if (!stringArgs && a.isString())
+                    fn[QStringLiteral("arguments")] =
+                        QJsonDocument::fromJson(a.toString().toUtf8()).object();
+                c[QStringLiteral("function")] = fn;
+                calls[i] = c;
+            }
+            m[QStringLiteral("tool_calls")] = calls;
+        }
+        out.append(m);
+    }
+    return out;
+}
+
+// ── Planning one request ────────────────────────────────────────────────
+// What the server reports as the real prompt size, divided by the estimate,
+// for one backend, server and model: the largest ratio seen in this session
+// (requests estimated at kFactorMinTokens or more), within [1, 3]. Every
+// estimate is multiplied by it, so a tokenizer that counts more than the
+// estimate shrinks what is kept instead of overflowing the window.
+constexpr int kFactorMinTokens = 200;
+constexpr double kFactorMax = 3.0;
+inline double nextEstimateFactor(double factor, int estimated, int reported) {
+    factor = qBound(1.0, factor, kFactorMax);
+    if (estimated < kFactorMinTokens || reported <= 0) return factor;
+    return qBound(factor, double(reported) / double(estimated), kFactorMax);
+}
+// A budget for estimated tokens when the real count is `factor` times the
+// estimate: (budget + tool definitions) shrinks by the factor.
+inline int scaledBudget(int budget, int toolTokens, double factor) {
+    if (factor <= 1.0) return budget;
+    return qMax(0, int(std::floor(double(budget + toolTokens) / factor)) - toolTokens);
+}
+
+struct RequestPlan {
+    bool refused = false;     // not sendable: the parts never trimmed do not fit
+    bool forced = false;      // a tool round became the final, tool-less round
+    bool offerTools = false;  // whether the request offers tools after planning
+    int toolTokens = 0;       // the tool definitions in the body (estimate)
+    int essentials = 0;       // system prompt + user message (+ a note's room)
+    int budget = 0, hard = 0, room = 0;  // what fitMessages was given
+    int replyTokens = kMaxReply;         // num_predict / max_tokens
+    FitReport report;
+};
+
+// Everything decided before a request is sent, for a known window (0 =
+// unknown: nothing is trimmed). `defsOffered` / `defsFinal`: the estimate
+// of the tool definitions in the body of a request that offers tools / of
+// the final, tool-less one (the OpenAI-compatible wire keeps them, with
+// tool_choice none). `mayForceFinal`: a continuation of a turn, which is
+// never refused but ends as the final round instead.
+//
+// Reply room guarantee: a request that offers tools leaves at least
+// min(reserve, kToolRoundReply) for the reply whenever the system prompt,
+// the tool definitions, the user's message, the newest round's notes, the
+// text the model sent with its calls, its first call with one result at its
+// floor, and one "not shown" line (and
+// the note's sentence) for each other result of that round fit with that
+// room. Otherwise the first request of a turn is refused, and a
+// continuation becomes the final round. Every request leaves at least
+// min(512, reserve) for the reply.
+inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int window,
+                               int defsOffered, int defsFinal, bool offerTools,
+                               bool mayForceFinal, double factor = 1.0,
+                               const QString &forcedNote = QString()) {
+    RequestPlan p;
+    p.offerTools = offerTools;
+    if (window <= 0) return p;
+    const double f = qBound(1.0, factor, kFactorMax);
+    auto setBudgets = [&](int defs, bool finalRound) {
+        p.toolTokens = defs;
+        p.budget = scaledBudget(promptBudget(window, defs), defs, f);
+        p.hard = scaledBudget(hardPromptBudget(window, defs), defs, f);
+        p.room = scaledBudget(roomBudget(window, defs, finalRound), defs, f);
+    };
+    setBudgets(offerTools ? defsOffered : defsFinal, !offerTools);
+    if (!mayForceFinal) {
+        // First request of a turn: the parts that are never trimmed must
+        // fit; where the final round keeps the definitions, with room for
+        // its notes too, so no later round can be refused.
+        const bool finalKeepsTools = p.toolTokens > 0 && defsFinal > 0;
+        p.essentials = essentialTokens(messages, currentUserIndex) +
+                       (finalKeepsTools ? kNoteAllowance : 0);
+        if (p.essentials > (offerTools ? p.room : p.hard)) {
+            p.refused = true;
+            return p;
+        }
+    }
+    const QJsonArray untrimmed = messages;
+    const int untrimmedUser = currentUserIndex;
+    p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, !offerTools, p.room);
+    if (offerTools && mayForceFinal && (!p.report.fitsHard || p.report.after > p.room)) {
+        // Another tool round cannot leave its reply the room: answer now
+        // with what was gathered, from the untrimmed messages.
+        p.forced = true;
+        p.offerTools = false;
+        messages = untrimmed;
+        currentUserIndex = untrimmedUser;
+        messages.append(QJsonObject{{QStringLiteral("role"), QStringLiteral("system")},
+                                    {QStringLiteral("content"),
+                                     forcedNote.isEmpty() ? contextFullNote() : forcedNote}});
+        setBudgets(defsFinal, true);
+        p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, true, p.room);
+    }
+    p.replyTokens = replyTokens(window, int(std::ceil(f * (p.report.after + p.toolTokens))), 0);
+    return p;
 }
 
 }  // namespace AiContextBudget

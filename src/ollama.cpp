@@ -167,37 +167,6 @@ OllamaClient::OllamaClient(QObject *parent) : QObject(parent) {
         : cfg.aiBaseUrl;
 }
 
-// The history in a wire's shape: tool_calls[].function.arguments is a
-// JSON-encoded string on the OpenAI-compatible wire and an object on
-// Ollama's. m_messages is kept in the shape of the wire it is sent on, so the
-// size estimate is taken over what is actually sent.
-static QJsonArray wireShapedMessages(const QJsonArray &messages, bool stringArgs) {
-    QJsonArray out;
-    for (const QJsonValue &v : messages) {
-        QJsonObject m = v.toObject();
-        const QJsonValue tcv = m.value(QStringLiteral("tool_calls"));
-        if (tcv.isArray()) {
-            QJsonArray calls = tcv.toArray();
-            for (int i = 0; i < calls.size(); ++i) {
-                QJsonObject c = calls.at(i).toObject();
-                QJsonObject fn = c.value(QStringLiteral("function")).toObject();
-                const QJsonValue a = fn.value(QStringLiteral("arguments"));
-                if (stringArgs && !a.isString())
-                    fn[QStringLiteral("arguments")] = QString::fromUtf8(
-                        QJsonDocument(a.toObject()).toJson(QJsonDocument::Compact));
-                else if (!stringArgs && a.isString())
-                    fn[QStringLiteral("arguments")] =
-                        QJsonDocument::fromJson(a.toString().toUtf8()).object();
-                c[QStringLiteral("function")] = fn;
-                calls[i] = c;
-            }
-            m[QStringLiteral("tool_calls")] = calls;
-        }
-        out.append(m);
-    }
-    return out;
-}
-
 // v0.1.98 — OpenAI-compat base normaliser. The AI panel stores cloud base
 // URLs WITH a "/v1" suffix (https://openrouter.ai/api/v1, https://api.openai.com/v1,
 // https://ollama.com/v1), but every OpenAI endpoint we build appends
@@ -409,6 +378,32 @@ bool OllamaClient::windowLimitedBySettings() const {
     return reported.trained > 0 && reported.trained > contextWindow(m_lastFitGenerate);
 }
 
+// Which limit sets `window`, in words: the user's own Context limit, the
+// app's default (a local model whose trained length is larger, or not known
+// yet), or the model's own window.
+QString OllamaClient::windowDescription(int window) const {
+    const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
+    const int cap = Config::instance().aiContextCap;
+    if (m_backend == Ollama) {
+        if (cap > 0 && window == qBound(AiContextBudget::kMinWindow, cap, AiContextBudget::kMaxWindow)
+            && (reported.trained <= 0 || reported.trained > window))
+            return tr("your Context limit of %1 tokens").arg(window);
+        if (reported.trained <= 0 || reported.trained > window)
+            return tr("the app's default %1-token window for local models").arg(window);
+    }
+    return tr("the model's %1-token context window").arg(window);
+}
+
+// How the window could be made larger, as remedies for a refusal.
+QStringList OllamaClient::windowRemedy() const {
+    QStringList out;
+    if (windowLimitedBySettings())
+        out << tr("raise the Context limit in AI Settings (the model is trained on %1 tokens)")
+                   .arg(reportedWindow(m_model).trained);
+    out << tr("pick a model with a larger context window");
+    return out;
+}
+
 QString OllamaClient::normalisedBaseUrl(const QString &url) {
     QUrl u(url.trimmed());
     if (!u.isValid() || u.host().isEmpty()) {
@@ -458,13 +453,17 @@ QString OllamaClient::backendTag() const {
 
 // Before every chat request: estimate the prompt and, when it is over the
 // window minus the reply room and the tool definitions, trim it
-// (fitMessages). The tool definitions count whenever they are in the body.
+// (AiContextBudget::planRequest, which says what is kept and why). The tool
+// definitions count whenever they are in the body; every estimate is
+// multiplied by what this server reported for earlier requests of the model
+// (estimateFactor).
 //
-// Never refuses in the middle of a turn: when a tool round still cannot fit
-// (mayForceFinal), it becomes the final, tool-less round (offerTools is set
-// to false, a note asks for the answer, forcedFinalRound() is emitted). It
-// refuses only on the first request of a turn, and only when the system
-// prompt, the tool definitions and the user's message alone cannot fit.
+// Never refuses in the middle of a turn: when a tool round cannot leave its
+// reply the room (mayForceFinal), it becomes the final, tool-less round
+// (offerTools is set to false, a note asks for the answer,
+// forcedFinalRound() is emitted). It refuses only on the first request of a
+// turn, when the system prompt, the tool definitions and the user's message
+// alone cannot fit with the reply's room.
 //
 // Returns the window (num_ctx) to send, 0 when the window is unknown
 // (nothing trimmed), or -1 when refused: then error() has been emitted and
@@ -477,77 +476,61 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
     m_sentNumCtx = window;
     m_lastElided = 0;
     m_replyTokens = kMaxReply;
+    m_lastEstimate = 0;
     m_messages = wireShapedMessages(m_messages, m_backend != Ollama);
     if (window <= 0) return 0;  // unknown: no caps, no cuts, no trimming
 
-    int toolTokens = toolsInBody(offerTools) ? estimateJsonTokens(m_lastTools) : 0;
-    if (!mayForceFinal) {
-        // First request of a turn: can the parts that are never trimmed fit?
+    const int defsOffered = toolsInBody(true) ? estimateJsonTokens(m_lastTools) : 0;
+    const int defsFinal = toolsInBody(false) ? estimateJsonTokens(m_lastTools) : 0;
+    const QString key = capsKey(m_model);
+    const double factor = m_estimateFactors.value(key, 1.0);
+    const RequestPlan p = planRequest(m_messages, m_currentUserIndex, window, defsOffered, defsFinal,
+                                      offerTools, mayForceFinal, factor);
+    if (p.refused) {
         const int userTokens = (m_currentUserIndex >= 0 && m_currentUserIndex < m_messages.size())
             ? messageTokens(m_messages.at(m_currentUserIndex).toObject()) : 0;
-        // Where the final round keeps the tool definitions (OpenAI wire),
-        // leave room for its notes too, so no later round can be refused.
-        const bool finalKeepsTools = toolTokens > 0 && toolsInBody(false);
-        const int essentials = essentialTokens(m_messages, m_currentUserIndex) +
-                               (finalKeepsTools ? kNoteAllowance : 0);
-        const int hard = hardPromptBudget(window, toolTokens);
-        if (essentials > hard) {
-            QStringList remedies;
-            if (toolTokens > 0)
-                remedies << tr("switch to Chat mode (not Coding or Data), which sends no tool "
-                               "definitions");
-            if (userTokens > window / 4)
-                remedies << tr("send a shorter message");
-            if (windowLimitedBySettings())
-                remedies << tr("raise the Context limit in AI Settings");
-            remedies << tr("pick a model with a larger context window");
-            const QString what = toolTokens > 0
-                ? tr("the system prompt, the tool definitions and your message")
-                : tr("the system prompt and your message");
-            m_done = true;
-            emit error(tr("This request was not sent: %1 need about %2 tokens, more than the "
-                          "model's %3-token context window leaves after room for the reply. "
-                          "To fix it, %4.")
-                           .arg(what)
-                           .arg(essentials + toolTokens)
-                           .arg(window)
-                           .arg(remedies.join(tr(", or "))));
-            return -1;
-        }
+        QStringList remedies;
+        if (p.toolTokens > 0)
+            remedies << tr("switch to Chat mode (not Coding or Data), which sends no tool "
+                           "definitions");
+        if (userTokens > window / 4)
+            remedies << tr("send a shorter message");
+        remedies << windowRemedy();
+        const QString what = p.toolTokens > 0
+            ? tr("the system prompt, the tool definitions and your message")
+            : tr("the system prompt and your message");
+        m_done = true;
+        emit error(tr("This request was not sent: %1 need about %2 tokens, more than %3 "
+                      "leaves after room for the reply. To fix it, %4.")
+                       .arg(what)
+                       .arg(int(std::ceil(factor * (p.essentials + p.toolTokens))))
+                       .arg(windowDescription(window))
+                       .arg(remedies.join(tr(", or "))));
+        return -1;
     }
-
-    const QJsonArray untrimmed = m_messages;
-    const int untrimmedUser = m_currentUserIndex;
-    FitReport r = fitMessages(m_messages, m_currentUserIndex, promptBudget(window, toolTokens),
-                              hardPromptBudget(window, toolTokens), !offerTools,
-                              roomBudget(window, toolTokens, !offerTools));
-    bool forced = false;
-    if (!r.fitsHard && offerTools && mayForceFinal) {
-        // Too long for another tool round: answer now with what we have.
-        // Fit again from the untrimmed messages, with the room the
-        // tool-less request has (Ollama sends no definitions then).
-        forced = true;
-        offerTools = false;
-        m_messages = untrimmed;
-        m_currentUserIndex = untrimmedUser;
-        QJsonObject note;
-        note["role"] = "system";
-        note["content"] = contextFullNote();
-        m_messages.append(note);
-        toolTokens = toolsInBody(false) ? estimateJsonTokens(m_lastTools) : 0;
-        r = fitMessages(m_messages, m_currentUserIndex, promptBudget(window, toolTokens),
-                        hardPromptBudget(window, toolTokens), true,
-                        roomBudget(window, toolTokens, true));
-    }
+    offerTools = p.offerTools;
+    const FitReport &r = p.report;
     m_lastElided = r.elided;
     const int shrunk = r.shrunk + insertionCuts;
     if (r.elided > 0 || r.dropped > 0 || shrunk > 0 || r.collapsed > 0 || r.notShown > 0
         || r.argsOmitted > 0)
         emit contextTrimmed(r.elided, r.dropped, shrunk, r.collapsed, r.notShown, r.argsOmitted,
                             r.elidedCalls);
-    if (forced) emit forcedFinalRound();
-    m_replyTokens = replyTokens(window, r.after, toolTokens);
+    if (p.forced) emit forcedFinalRound();
+    m_replyTokens = p.replyTokens;
+    m_lastEstimate = r.after + p.toolTokens;
+    m_lastEstimateKey = key;
     return window;
+}
+
+// A response reported the real prompt size of the request in flight: the
+// model's correction factor follows it (never down, within [1, 3]).
+void OllamaClient::noteReportedPromptTokens(int reported) {
+    if (m_lastEstimateKey.isEmpty() || m_lastEstimate <= 0) return;
+    const double before = m_estimateFactors.value(m_lastEstimateKey, 1.0);
+    const double after = AiContextBudget::nextEstimateFactor(before, m_lastEstimate, reported);
+    if (after > before) m_estimateFactors.insert(m_lastEstimateKey, after);
+    m_lastEstimate = 0;
 }
 
 void OllamaClient::listModels() {
@@ -634,6 +617,9 @@ void OllamaClient::listModels() {
                 // OpenAI-compat /v1/models format: {"data": [{"id": "..."}, ...]}
                 const QJsonValue dv = root.value("data");
                 const QJsonArray dataArr = dv.isArray() ? dv.toArray() : QJsonArray();  // hardening: type-check
+                // A fresh list: what this server's models reported is measured again.
+                for (auto it = m_estimateFactors.begin(); it != m_estimateFactors.end();)
+                    it = it.key().startsWith(windowKeyBase) ? m_estimateFactors.erase(it) : it + 1;
                 for (const QJsonValue &v : dataArr) {
                     if (!v.isObject()) continue;  // hardening: skip malformed entries
                     QString id = v.toObject().value("id").toString();
@@ -722,6 +708,7 @@ void OllamaClient::showModel(const QString &name) {
             AiContextBudget::windowFromOllamaShow(doc.object());
         if (w.known()) m_reportedWindows.insert(key, w);
         else m_reportedWindows.remove(key);
+        m_estimateFactors.remove(key);  // a fresh answer: measure again
         QStringList caps;
         const QJsonValue cv = doc.object().value("capabilities");
         if (cv.isArray()) {  // hardening: verify capabilities really is array
@@ -1384,6 +1371,7 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
             const QString text = m_fullResponse;
             const quint64 seq = m_requestSeq;
             const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
+            if (promptTokens > 0) noteReportedPromptTokens(promptTokens);
             // A prompt that filled num_ctx was cut by Ollama from the front.
             // That is about this request's prompt, whatever happens next.
             if (AiContextBudget::promptLikelyTruncated(promptTokens, numCtx))
@@ -1642,6 +1630,7 @@ void OllamaClient::emitOpenAiEnd(const QString &truncatedReason) {
     const quint64 seq = m_requestSeq;
     const QString bt = backendTag();
     const QString model = m_model, mode = m_mode;
+    if (promptTokens > 0) noteReportedPromptTokens(promptTokens);
     emit finished(text);
     emit responseStats(promptTokens, evalTokens, elapsed);
     AiInteractionLog::recordAssistant(bt, model, mode, text, promptTokens, evalTokens,

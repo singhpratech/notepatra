@@ -598,6 +598,28 @@ static void testAssistantTextKept(const QString &ws) {
     delete panel;
 }
 
+static QJsonObject parseObj(const QString &s);
+// Successful tool outcomes a request carries: results shown (or elided, which
+// keep "status") and calls collapsed into "earlier in this turn" lines.
+static int okOutcomes(const QJsonObject &body, int *notOk = nullptr) {
+    int ok = 0, bad = 0;
+    for (const QJsonValue &m : body.value("messages").toArray()) {
+        const QJsonObject mo = m.toObject();
+        const QString role = mo.value("role").toString();
+        if (role == QLatin1String("tool")) {
+            const QJsonObject res = parseObj(mo.value("content").toString());
+            (res.value("ok").toBool() || res.value("status").toString() == QLatin1String("ok")
+                 ? ok : bad)++;
+        } else if (role == QLatin1String("assistant")) {
+            for (const QString &line : mo.value("content").toString().split(QLatin1Char('\n')))
+                if (line.startsWith(AiContextBudget::summaryPrefix()) && !line.contains(QLatin1String("not shown")))
+                    (line.endsWith(QLatin1String(", ok")) ? ok : bad)++;
+        }
+    }
+    if (notOk) *notOk = bad;
+    return ok;
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // C4 — a model making steady progress, one distinct successful call per
 // message, gets the whole 25-call budget before the final tool-less request
@@ -633,18 +655,9 @@ static void testSteadyOneCallPerMessage(const QString &ws) {
           !reqs.isEmpty() && !reqs.last().body.contains("tools")
               && reqs.size() == withTools + 1);
     int okResults = 0, badResults = 0;
-    if (!reqs.isEmpty()) {
-        for (const QJsonValue &m : reqs.last().body.value("messages").toArray()) {
-            const QJsonObject mo = m.toObject();
-            if (mo.value("role").toString() != QLatin1String("tool")) continue;
-            const QJsonObject res = QJsonDocument::fromJson(
-                mo.value("content").toString().toUtf8()).object();
-            // An elided result keeps its outcome as "status".
-            (res.value("ok").toBool() || res.value("status").toString() == QLatin1String("ok")
-                 ? okResults : badResults)++;
-        }
-    }
-    check(QStringLiteral("the final request carries 25 successful results (%1 ok, %2 not)")
+    // Shown, elided (keeps "status") or collapsed into a summary line.
+    if (!reqs.isEmpty()) okResults = okOutcomes(reqs.last().body, &badResults);
+    check(QStringLiteral("the final request carries 25 successful outcomes (%1 ok, %2 not)")
               .arg(okResults).arg(badResults),
           okResults == AgentTurnBudget::kMaxToolCalls && badResults == 0);
     check("the final answer ended the turn",
@@ -795,8 +808,8 @@ static void testWindowFromBackend(const QString &ws) {
     }
     int n = firstNumCtx(ws, showWithWindow(32768), 0);
     check(QStringLiteral("default: model reports 32768 -> today's 8192 (%1)").arg(n), n == 8192);
-    n = firstNumCtx(ws, showWithWindow(4096), 0);
-    check(QStringLiteral("default: model reports 4096 -> its real 4096 (%1)").arg(n), n == 4096);
+    n = firstNumCtx(ws, showWithWindow(6144), 0);
+    check(QStringLiteral("default: model reports 6144 -> its real 6144 (%1)").arg(n), n == 6144);
     n = firstNumCtx(ws, showWithWindow(0), 0);
     check(QStringLiteral("default: nothing reported -> 8192 (%1)").arg(n), n == 8192);
     n = firstNumCtx(ws, showWithWindow(131072), 32768);
@@ -1141,7 +1154,7 @@ static void testDoneReasonNotices(const QString &ws) {
         // The model's own small window binds: no "raise the Context limit".
         MockOllama mock;
         mock.start();
-        mock.showReply = showWithWindow(4096);
+        mock.showReply = showWithWindow(6144);
         mock.chatHandler = [](const QJsonObject &body) {
             const int numCtx = body.value("options").toObject().value("num_ctx").toInt();
             return chatReply(QStringLiteral("an answer"), QJsonArray(),
@@ -1497,12 +1510,7 @@ static void testSlowQueryReplyLifetime(const QString &ws) {
               .arg(onlyRecorded).arg(callsSeen),
           callsSeen == 3 && onlyRecorded == 3);
     const auto reqs = mock.chatRequests();
-    int okResults = 0;
-    if (!reqs.isEmpty())
-        for (const QJsonValue &m : reqs.last().body.value("messages").toArray())
-            if (m.toObject().value("role").toString() == "tool"
-                && parseObj(m.toObject().value("content").toString()).value("ok").toBool())
-                ++okResults;
+    const int okResults = reqs.isEmpty() ? 0 : okOutcomes(reqs.last().body);
     check(QStringLiteral("all three slow queries ran and were sent back (%1 requests, %2 ok)")
               .arg(reqs.size()).arg(okResults),
           reqs.size() == 4 && okResults == 3);
@@ -1556,43 +1564,11 @@ static void testSmallWindows(const QString &ws) {
         check(QStringLiteral("%1 Chat: requests fit %2").arg(window).arg(wc.firstBad), wc.allFit);
         delete panel;
     }
-    {
-        // Coding (Ask, read-only tools) at 4096: first message sent with
-        // tools; the read_file round ends with an answer.
-        MockOllama mock;
-        mock.start();
-        mock.showReply = showWithWindow(4096);
-        mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
-            bool hasTool = false;
-            for (const QJsonValue &m : body.value("messages").toArray())
-                if (m.toObject().value("role").toString() == "tool") hasTool = true;
-            if (!hasTool && body.contains("tools"))
-                return chatReply(QString(), QJsonArray{toolCall("read_file", QJsonObject{{"path", "big1.txt"}})});
-            return chatReply(QStringLiteral("CODING ANSWER"), QJsonArray());
-        };
-        writeBigFiles(ws);
-        AIPanel *panel = makePanel(mock, ws);
-        panel->show();
-        AIPanelTestAccess::setCodingAsk(panel);
-        QString errorSeen;
-        QObject ctx;
-        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
-                         [&](const QString &m) { errorSeen = m; });
-        AIPanelTestAccess::send(panel, QStringLiteral("What is in big1.txt?"));
-        check("4096 Coding: the turn ended", waitForTurnEnd(panel, mock));
-        const auto reqs = mock.chatRequests();
-        check(QStringLiteral("4096 Coding: first message sent with tools (%1 requests)").arg(reqs.size()),
-              !reqs.isEmpty() && reqs.first().body.contains("tools"));
-        check(QStringLiteral("4096 Coding: the read_file round answered, no error (\"%1\")")
-                  .arg(errorSeen.left(80)),
-              errorSeen.isEmpty() && reqs.size() >= 2
-                  && AIPanelTestAccess::lastAssistantText(panel).contains("CODING ANSWER"));
-        const WireCheck wc = checkRequests(reqs);
-        check(QStringLiteral("4096 Coding: requests fit %1").arg(wc.firstBad), wc.allFit);
-        delete panel;
-    }
     struct Refuse { const char *name; int window; int userCap; bool data; bool agent; bool raise; };
+    // A request offering tools must leave min(reserve, 1024) for the reply:
+    // at 4096 the read-only tools and the prompt do not.
     const QVector<Refuse> refusals{
+        {"4096 Coding", 4096, 0, false, false, false},
         {"2048 Coding", 2048, 0, false, false, false},
         {"4096 Data", 4096, 0, true, false, false},
         {"2048 Data", 2048, 0, true, false, false},
@@ -1623,23 +1599,27 @@ static void testSmallWindows(const QString &ws) {
               refusal.contains("raise the Context limit") == c.raise);
         check(QStringLiteral("%1: never blames a message that is short").arg(c.name),
               !refusal.contains("shorter message"));
+        // The limit that binds is named: the user's own, or the model's.
+        const QString limit = c.raise ? QStringLiteral("your Context limit of %1 tokens").arg(c.userCap)
+                                      : QStringLiteral("the model's %1-token context window").arg(c.window);
+        check(QStringLiteral("%1: names the limit (\"%2\")").arg(c.name, limit), refusal.contains(limit));
         Config::instance().aiContextCap = 0;
         delete panel;
     }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// D8b — a tool round that cannot fit with the tool definitions even with
-// every result at its floor (ten reads at once on a 5000-token window)
-// becomes the final, tool-less round instead of an error; a call in its
-// reply is not run, and the user is told why.
+// D8b — a tool round that cannot leave its reply room with the tool
+// definitions even with one result at its floor (ten reads at once on a
+// 4600-token window) becomes the final, tool-less round instead of an
+// error; a call in its reply is not run, and the user is told why.
 // ═══════════════════════════════════════════════════════════════════════
 static void testForcedFinalRound(const QString &ws) {
     std::printf("\n=== D8b: a round too big for tools becomes the final round ===\n");
     writeBigFiles(ws);
     MockOllama mock;
     mock.start();
-    mock.showReply = showWithWindow(5000);
+    mock.showReply = showWithWindow(4600);
     mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
         bool hasTool = false;
         for (const QJsonValue &m : body.value("messages").toArray())
@@ -1690,6 +1670,74 @@ static void testForcedFinalRound(const QString &ws) {
     const QString notice = noticeText(panel, QStringLiteral("contextNotice"));
     check(QStringLiteral("the user is told why: \"%1\"").arg(notice.left(120)),
           notice.contains("too long to keep using tools") && !hasDigit(notice));
+    delete panel;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// D8c — ten reads at once on a 5000-token window: one result at its floor
+// fits with the tool round's reply room, ten do not. The round keeps tools;
+// the results kept come first, the others are listed as not shown, and the
+// reply keeps min(reserve, 1024).
+// ═══════════════════════════════════════════════════════════════════════
+static void testNotShownToolRound(const QString &ws) {
+    std::printf("\n=== D8c: a tool round leaves out whole results to keep its reply room ===\n");
+    writeBigFiles(ws);
+    MockOllama mock;
+    mock.start();
+    mock.showReply = showWithWindow(5000);
+    mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
+        bool hasTool = false;
+        for (const QJsonValue &m : body.value("messages").toArray())
+            if (m.toObject().value("role").toString() == "tool") hasTool = true;
+        if (!hasTool) {
+            QJsonArray calls;
+            for (int i = 0; i < 10; ++i)
+                calls.append(toolCall("read_file", QJsonObject{{"path", QStringLiteral("big%1.txt").arg(1 + i % 6)},
+                                                               {"offset", 1 + i * 100}}));
+            return chatReply(QString(), calls);
+        }
+        return chatReply(QStringLiteral("PARTIAL ANSWER"), QJsonArray());
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    panel->show();
+    AIPanelTestAccess::setCodingAsk(panel);
+    QString errorSeen;
+    QObject ctx;
+    QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                     [&](const QString &m) { errorSeen = m; });
+    AIPanelTestAccess::send(panel, QStringLiteral("Read these ten parts."));
+    check("the turn ended", waitForTurnEnd(panel, mock));
+    const auto reqs = mock.chatRequests();
+    check(QStringLiteral("no error (\"%1\")").arg(errorSeen.left(80)), errorSeen.isEmpty());
+    check(QStringLiteral("two requests (%1)").arg(reqs.size()), reqs.size() == 2);
+    if (reqs.size() >= 2) {
+        const QJsonObject body = reqs.at(1).body;
+        int results = 0, calls = 0, listed = 0;
+        bool said = false;
+        for (const QJsonValue &m : body.value("messages").toArray()) {
+            const QJsonObject o = m.toObject();
+            const QString role = o.value("role").toString();
+            if (role == "tool") ++results;
+            if (role == "assistant") {
+                calls += o.value("tool_calls").toArray().size();
+                listed += o.value("content").toString().count(QStringLiteral(", not shown"));
+            }
+            if (role == "system" && o.value("content").toString().contains("could not be shown")
+                && o.value("content").toString().contains("ask for less"))
+                said = true;
+        }
+        const int reply = body.value("options").toObject().value("num_predict").toInt();
+        check("the second request still offers tools", body.contains("tools"));
+        check(QStringLiteral("some results kept, the rest listed (%1 kept, %2 listed)").arg(results).arg(listed),
+              results >= 1 && results < 10 && results + listed == 10);
+        check(QStringLiteral("every kept result has its call, no other (%1 calls)").arg(calls), calls == results);
+        check("the model is told, and how to get them", said);
+        check(QStringLiteral("the reply keeps >= 1024 (%1)").arg(reply), reply >= 1024);
+        const WireCheck wc = checkRequests(reqs);
+        check(QStringLiteral("both requests fit %1").arg(wc.firstBad), wc.allFit && wc.pairsOk);
+    }
+    check("it ended with the model's answer",
+          AIPanelTestAccess::lastAssistantText(panel).contains("PARTIAL ANSWER"));
     delete panel;
 }
 
@@ -1851,6 +1899,101 @@ static void testOpenAiStatsAfterFinished(const QString &ws) {
           !prompts.isEmpty() && prompts.first() == 111);
     check("stats of the answer reported too", prompts.contains(222));
     delete panel;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// K — the estimate learns from the server: a reported prompt size larger
+// than the estimate raises a per-(backend, server, model) factor that every
+// later fit multiplies its estimates by; never below 1, at most 3, reset
+// when the model's details are asked again.
+// ═══════════════════════════════════════════════════════════════════════
+static int sentEstimate(const QJsonObject &body) {
+    int e = AiContextBudget::estimateMessagesTokens(body.value("messages").toArray());
+    if (body.contains("tools")) e += AiContextBudget::estimateJsonTokens(body.value("tools").toArray());
+    return e;
+}
+
+static void testEstimateFactor(const QString &) {
+    std::printf("\n=== K: reported prompt sizes correct the estimate, per model ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    double ratio = 2.0;
+    mock.showReply = showWithWindow(8192);
+    mock.chatHandler = [&ratio](const QJsonObject &body) {
+        return chatReply(QStringLiteral("ok"), QJsonArray(),
+                         QJsonObject{{"prompt_eval_count", int(ratio * sentEstimate(body))}});
+    };
+    OllamaClient client;
+    client.setBackend(OllamaClient::Ollama);
+    client.setBaseUrl(mock.url());
+    QJsonArray prior;
+    for (int i = 0; i < 30; ++i) {
+        prior.append(QJsonObject{{"role", "user"}, {"content", QStringLiteral("question %1 ").arg(i) + QString(1200, 'q').replace(QStringLiteral("qqqq"), QStringLiteral("word "))}});
+        prior.append(QJsonObject{{"role", "assistant"}, {"content", QStringLiteral("answer %1 ").arg(i) + QString(1200, 'a').replace(QStringLiteral("aaaa"), QStringLiteral("text "))}});
+    }
+    auto ask = [&](const QString &model) {
+        client.setModel(model);
+        AiContextBudget::ReportedWindow w;
+        w.trained = 8192;
+        client.setReportedWindow(model, w);
+        const int before = mock.chatRequests().size();
+        QEventLoop loop;
+        QTimer::singleShot(10000, &loop, &QEventLoop::quit);
+        QObject ctx;
+        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { loop.quit(); });
+        QObject::connect(&client, &OllamaClient::error, &ctx, [&](const QString &) { loop.quit(); });
+        client.generate(QStringLiteral("and now?"), QStringLiteral("You answer."), false, QStringList(),
+                        QJsonArray(), prior);
+        loop.exec();
+        settle(50);
+        const auto reqs = mock.chatRequests();
+        return reqs.size() > before ? reqs.last().body : QJsonObject();
+    };
+    const QJsonObject first = ask(QStringLiteral("model-a"));
+    const int kept1 = sentEstimate(first);
+    check(QStringLiteral("model-a: the factor follows the report (%1)").arg(client.estimateFactor("model-a")),
+          qAbs(client.estimateFactor("model-a") - 2.0) < 0.01);
+    const QJsonObject second = ask(QStringLiteral("model-a"));
+    const int kept2 = sentEstimate(second);
+    const int reply2 = second.value("options").toObject().value("num_predict").toInt();
+    check(QStringLiteral("model-a: the next request keeps about half (%1 -> %2 tokens)").arg(kept1).arg(kept2),
+          kept1 > 2000 && kept2 >= kept1 * 4 / 10 && kept2 <= kept1 * 6 / 10);
+    check(QStringLiteral("model-a: twice its estimate still leaves the reply its room (2 x %1 + %2 <= 8192)")
+              .arg(kept2).arg(reply2),
+          2 * kept2 + reply2 <= 8192 && reply2 >= 1024);
+    check("another model starts from 1", client.estimateFactor("model-b") == 1.0);
+    const QJsonObject other = ask(QStringLiteral("model-b"));
+    check(QStringLiteral("model-b: kept like model-a's first request (%1 vs %2)").arg(sentEstimate(other)).arg(kept1),
+          sentEstimate(other) == kept1);
+    // A server counting fewer tokens than the estimate never lowers it.
+    ratio = 0.5;
+    ask(QStringLiteral("model-c"));
+    check(QStringLiteral("never below 1 (%1)").arg(client.estimateFactor("model-c")),
+          client.estimateFactor("model-c") == 1.0);
+    // At most 3.
+    ratio = 10.0;
+    ask(QStringLiteral("model-d"));
+    check(QStringLiteral("at most 3 (%1)").arg(client.estimateFactor("model-d")),
+          client.estimateFactor("model-d") == 3.0);
+    // Asking the model's details again starts over.
+    {
+        QEventLoop loop;
+        QTimer::singleShot(10000, &loop, &QEventLoop::quit);
+        QObject ctx;
+        QObject::connect(&client, &OllamaClient::modelCapabilitiesLoaded, &ctx,
+                         [&](const QString &, const QStringList &, const QString &) { loop.quit(); });
+        QObject::connect(&client, &OllamaClient::modelCapabilitiesError, &ctx,
+                         [&](const QString &, const QString &, const QString &) { loop.quit(); });
+        client.setModel(QStringLiteral("model-a"));
+        client.showModel(QStringLiteral("model-a"));
+        loop.exec();
+    }
+    check(QStringLiteral("model-a: reset when its details are asked again (%1)").arg(client.estimateFactor("model-a")),
+          client.estimateFactor("model-a") == 1.0);
+    check("model-d keeps its own", client.estimateFactor("model-d") == 3.0);
+    // Another server, same model name: its own factor.
+    client.setBaseUrl(QStringLiteral("http://127.0.0.1:1"));
+    check("another server starts from 1", client.estimateFactor("model-d") == 1.0);
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -2356,8 +2499,24 @@ static void testReplyRoomGrid(const QString &ws) {
                     check(tag + QStringLiteral(" tool rounds keep >= %1 for the reply (min %2)")
                                     .arg(wantTool).arg(row.minTool),
                           row.tools == 0 || row.minTool >= wantTool);
-                    check(tag + QStringLiteral(" the final answer keeps >= %1 (min %2)").arg(reserve).arg(row.minFinal),
-                          row.minFinal >= reserve);
+                    // The final round leaves the full reserve when its system
+                    // prompt, user message, tool definitions and the newest
+                    // call with one short result fit with it; otherwise the
+                    // hard limit's min(512, reserve).
+                    int finalEss = 0;
+                    for (const auto &r : reqs) {
+                        if (toolRound(r.body)) continue;
+                        int e = r.body.contains("tools") ? AiContextBudget::estimateJsonTokens(r.body.value("tools").toArray()) : 0;
+                        for (const QJsonValue &m : r.body.value("messages").toArray())
+                            if (m.toObject().value("role").toString() == "system" || m.toObject().value("role").toString() == "user")
+                                e += AiContextBudget::messageTokens(m.toObject());
+                        finalEss = qMax(finalEss, e + 400);
+                    }
+                    const bool tight = finalEss > AiContextBudget::promptBudget(window, 0);
+                    const int wantFinal = tight ? qMin(512, reserve) : reserve;
+                    check(tag + QStringLiteral(" the final answer keeps >= %1 (min %2%3)").arg(wantFinal).arg(row.minFinal)
+                                    .arg(tight ? QStringLiteral(", essentials leave less than the reserve") : QString()),
+                          row.minFinal >= wantFinal);
                 }
                 table.append(row);
                 delete panel;
@@ -2510,6 +2669,8 @@ int main(int argc, char *argv[]) {
     testSlowQueryReplyLifetime(ws.path());
     testSmallWindows(ws.path());
     testForcedFinalRound(ws.path());
+    testNotShownToolRound(ws.path());
+    testEstimateFactor(ws.path());
     testOpenAiFinalRoundBudget(ws.path());
     testInsertionCutReported(ws.path());
     testReadFileNotCutTwice(ws.path());

@@ -1210,6 +1210,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_context_budget.
     set_tests_properties(test_ai_context_budget PROPERTIES LABELS "unit;ai" TIMEOUT 60)
 endif()
 
+# Property test of the request fitting (planRequest / fitMessages): random
+# conversations from fixed seeds, checked for protocol validity, overflow,
+# the tool-round reply room, idempotence and monotonicity.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_fit_fuzz.cpp")
+    add_executable(test_ai_fit_fuzz
+        test_ai_fit_fuzz.cpp
+        src/ai_context_budget.h
+    )
+    target_include_directories(test_ai_fit_fuzz PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_fit_fuzz PRIVATE Qt5::Core)
+    add_test(NAME test_ai_fit_fuzz COMMAND $<TARGET_FILE:test_ai_fit_fuzz>)
+    set_tests_properties(test_ai_fit_fuzz PROPERTIES LABELS "unit;ai" TIMEOUT 300)
+endif()
+
 # v0.1.37 — comprehensive lexer-coverage check. Walks every QsciLexer
 # subclass + every Notepatra-local lexer, applies palette in Light /
 # Dark / Monokai, and asserts no non-Default style falls through to

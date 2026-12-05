@@ -65,6 +65,16 @@ public:
     // length is known and larger than the window of the last request
     // fitted (/api/chat or /api/generate).
     bool windowLimitedBySettings() const;
+    // Which limit sets `window`, in words (the user's Context limit, the
+    // app's default for local models, or the model's own window), and what
+    // would make it larger: for a refusal.
+    QString windowDescription(int window) const;
+    QStringList windowRemedy() const;
+    // What the server's reported prompt sizes taught about this model's
+    // tokenizer: the estimate is multiplied by it (1 when nothing is known).
+    double estimateFactor(const QString &model) const {
+        return m_estimateFactors.value(capsKey(model), 1.0);
+    }
     // Last request's trimming (tests + diagnostics).
     int lastNumCtx() const { return m_sentNumCtx; }
     int lastReplyTokens() const { return m_replyTokens; }
@@ -272,6 +282,13 @@ private:
     int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
     bool m_lastFitGenerate = false;  // the last request fitted was an /api/generate one
+    // capsKey(model) -> the largest real / estimated prompt size reported
+    // this session (AiContextBudget::nextEstimateFactor); reset when the
+    // model's details are asked again.
+    QHash<QString, double> m_estimateFactors;
+    int m_lastEstimate = 0;        // estimate of the request in flight (messages + tools)
+    QString m_lastEstimateKey;     // capsKey of that request
+    void noteReportedPromptTokens(int reported);
     int m_lastElided = 0;
     int m_replyTokens = AiContextBudget::kMaxReply;  // num_predict / max_tokens to send
     QString m_doneReason;         // Ollama done_reason of the last reply

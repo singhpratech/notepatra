@@ -19,6 +19,7 @@
 #include <QJsonObject>
 
 #include <array>
+#include <iterator>
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
@@ -231,29 +232,62 @@ int main(int argc, char **argv) {
     {
         std::printf("\n-- estimate --\n");
         check("estimate: empty is 0", estimateTokens(QString()) == 0);
-        // Calibration: estimate / proxy count within [0.85, 1.5] for every
-        // content class, on the raw text and on the JSON-escaped text a tool
-        // result becomes. The samples and the proxy counts are fixed: they
-        // come from a review of this estimator (cl100k counts of each file
-        // from a BPE run over the cl100k rank file; o200k counts beside them).
-        // The cl100k count is the target; o200k counts CJK, Cyrillic and
-        // Hindi much lower, which no estimate keeping CJK at >= 1 token a
-        // character can match. Files with CR bytes (a CRLF checkout) are
+        // The estimate must never count less than 0.90 of any of three
+        // reference tokenizers on any content class, on the raw text and on
+        // the JSON-escaped text a tool result becomes; it may count more, up
+        // to 2.5 times the largest of the three (tokenizers disagree by up to
+        // 3.4 times: Hindi on cl100k against o200k). The counts are fixed:
+        // they come from an offline review of this estimator that ran each
+        // file through the published vocabularies of Qwen3 (tokenizer.json),
+        // cl100k and o200k (tiktoken rank files), raw and JSON-escaped, with
+        // no model and no network. Files with CR bytes (a CRLF checkout) are
         // read with the CRs removed, as they were counted.
-        struct Sample { const char *file; int cl100k; int o200k; };
+        struct Counts { int qwen3, cl100k, o200k; };
+        struct Sample { const char *file; Counts raw, escaped; };
         const Sample samples[] = {
-            {"base64.txt", 8618, 8207},       {"cjk.txt", 3440, 2241},
-            {"cpp_code.txt", 2831, 2823},     {"csv_floats.txt", 6061, 6061},
-            {"cyrillic.txt", 1681, 1361},     {"emoji.txt", 1951, 1351},
-            {"french.txt", 1681, 1441},       {"hashes.txt", 5910, 5928},
-            {"hindi.txt", 4401, 2401},        {"java_longids.txt", 1535, 1599},
-            {"md_table.txt", 4216, 4216},     {"minjs.txt", 4212, 4272},
-            {"prose_en.txt", 2953, 2967},     {"python_indented.txt", 2216, 2216},
-            {"sql_json_rows.txt", 5221, 5222}, {"urls.txt", 4234, 4231},
-            {"uuids.txt", 7044, 7036},        {"whitespace_json_pretty.txt", 2527, 2527},
-            {"yaml_ci.txt", 843, 844},
+            {"arabic.txt", {783, 1601, 602}, {783, 1601, 602}},
+            {"base32.txt", {6840, 6529, 6342}, {6840, 6529, 6342}},
+            {"base64.txt", {8913, 8618, 8207}, {8913, 8618, 8207}},
+            {"bignums.txt", {10442, 3993, 3993}, {10442, 3993, 3993}},
+            {"cjk.txt", {2240, 3440, 2241}, {2240, 3440, 2241}},
+            {"cpp_code.txt", {2853, 2831, 2817}, {3180, 3158, 3149}},
+            {"csv_floats.txt", {12000, 6061, 6061}, {12000, 6061, 6061}},
+            {"csv_floats2.txt", {26272, 12171, 12171}, {26272, 12171, 12171}},
+            {"cyrillic.txt", {1681, 1681, 1361}, {1681, 1681, 1361}},
+            {"dna_fasta.txt", {6426, 6426, 6441}, {6426, 6426, 6441}},
+            {"emoji.txt", {1501, 1951, 1351}, {1501, 1951, 1351}},
+            {"emoji_chat.txt", {2430, 3304, 2432}, {2430, 3304, 2432}},
+            {"french.txt", {1621, 1681, 1441}, {1621, 1681, 1441}},
+            {"german_compounds.txt", {2762, 2802, 1802}, {2762, 2802, 1802}},
+            {"hashes.txt", {8907, 5910, 5928}, {8917, 5920, 5933}},
+            {"hashtags.txt", {3199, 3199, 3076}, {3199, 3199, 3076}},
+            {"hebrew.txt", {850, 2100, 826}, {850, 2100, 826}},
+            {"hex_lines.txt", {14359, 9376, 9404}, {14367, 9384, 9406}},
+            {"hex_onerun.txt", {14089, 9046, 9074}, {14089, 9046, 9074}},
+            {"hindi.txt", {4080, 4401, 1281}, {4080, 4401, 1281}},
+            {"java_longids.txt", {1535, 1535, 1599}, {1639, 1639, 1703}},
+            {"json_min.txt", {6229, 4002, 4002}, {6428, 4201, 4201}},
+            {"md_table.txt", {5962, 4216, 4216}, {6263, 4517, 4517}},
+            {"minjs.txt", {4222, 4212, 4272}, {4253, 4243, 4301}},
+            {"prose_en.txt", {3028, 2953, 2964}, {3035, 2960, 2970}},
+            {"python_indented.txt", {2475, 2216, 2216}, {2763, 2504, 2504}},
+            {"rand_lower.txt", {4947, 4947, 4745}, {4947, 4947, 4745}},
+            {"rand_lower_nospace.txt", {4316, 4316, 4132}, {4316, 4316, 4132}},
+            {"rep_eq.txt", {33, 36, 35}, {38, 41, 40}},
+            {"rep_spaces.txt", {16, 31, 32}, {16, 31, 32}},
+            {"sql_json_rows.txt", {9062, 5221, 5222}, {9067, 5226, 5226}},
+            {"thai.txt", {940, 2560, 740}, {940, 2560, 740}},
+            {"toolres_sql.txt", {8150, 5560, 5860}, {8755, 6165, 6165}},
+            {"urls.txt", {4972, 4234, 4231}, {4972, 4234, 4231}},
+            {"uuid_list.txt", {9802, 7085, 7075}, {9811, 7094, 7080}},
+            {"uuids.txt", {9806, 7044, 7036}, {9813, 7051, 7040}},
+            {"whitespace_json_pretty.txt", {2608, 2527, 2527}, {3277, 3196, 3271}},
+            {"yaml_ci.txt", {887, 843, 844}, {937, 893, 894}},
         };
+        auto most = [](const Counts &c) { return qMax(c.qwen3, qMax(c.cl100k, c.o200k)); };
         int read = 0;
+        double lowest = 9.0;
+        QString lowestAt;
         for (const Sample &sm : samples) {
             QFile f(QStringLiteral(NOTEPATRA_TOKEN_SAMPLES "/") + QLatin1String(sm.file));
             if (!f.open(QIODevice::ReadOnly)) {
@@ -265,18 +299,35 @@ int main(int argc, char **argv) {
             raw.replace("\r", "");
             const int r = estimateTokens(raw);
             const int e = resultTokens(QString::fromUtf8(raw));
-            const double rr = double(r) / sm.cl100k, er = double(e) / sm.cl100k;
-            check(QStringLiteral("estimate: %1 raw %2 / %3 = %4, escaped %5 = %6")
-                      .arg(sm.file).arg(r).arg(sm.cl100k).arg(rr, 0, 'f', 2).arg(e)
-                      .arg(er, 0, 'f', 2),
-                  rr >= 0.85 && rr <= 1.5 && er >= 0.85 && er <= 1.5);
+            const double rr = double(r) / most(sm.raw), er = double(e) / most(sm.escaped);
+            const double low = qMin(rr, er);
+            if (low < lowest) {
+                lowest = low;
+                lowestAt = QLatin1String(sm.file);
+            }
+            check(QStringLiteral("estimate: %1 raw %2 = %3 of the largest count (Qwen3 %4, cl100k %5, "
+                                 "o200k %6), escaped %7 = %8")
+                      .arg(sm.file).arg(r).arg(rr, 0, 'f', 2).arg(sm.raw.qwen3).arg(sm.raw.cl100k)
+                      .arg(sm.raw.o200k).arg(e).arg(er, 0, 'f', 2),
+                  rr >= 0.90 && er >= 0.90 && rr <= 2.5 && er <= 2.5);
         }
-        check(QStringLiteral("estimate: all %1 samples read").arg(read), read == 19);
+        check(QStringLiteral("estimate: all %1 samples read").arg(read), read == int(std::size(samples)));
+        std::printf("  [info] lowest estimate / largest count: %.2f (%s)\n", lowest, qPrintable(lowestAt));
         // Unit rules.
         check("estimate: a word is one token", estimateTokens(QByteArray("hello")) == 1);
         check("estimate: a single space joins the next word",
               estimateTokens(QByteArray("hello world")) == 2);
-        check("estimate: digits, three a token", estimateTokens(QByteArray("123456789")) == 3);
+        check("estimate: every digit is a token", estimateTokens(QByteArray("123456789")) == 9);
+        check("estimate: digits in a float column each a token",
+              estimateTokens(QByteArray("3.14159,2.71828")) == 12 + 3);
+        check("estimate: a long word is not one token",
+              estimateTokens(QByteArray("Donaudampfschifffahrtsgesellschaft")) >= 9);
+        check("estimate: random letters about 1.8 a token",
+              estimateTokens(QByteArray("qzxvbnmlkjhgfdsptrwcvbnmqwrtzpsd")) >= 17);
+        check("estimate: a run of one repeated character is cheap",
+              estimateTokens(QByteArray(320, '=')) == 10);
+        check("estimate: Hebrew letters about a token each",
+              estimateTokens(QString::fromUtf8("\xD7\xA9").repeated(100)) == 110);
         const QString cjk = QString::fromUtf8("\xE6\xBC\xA2\xE5\xAD\x97\xE3\x83\x86\xE3\x82\xAD"
                                               "\xE3\x82\xB9\xE3\x83\x88").repeated(100);  // 600 chars
         const int cjkT = estimateTokens(cjk);
@@ -937,9 +988,75 @@ int main(int argc, char **argv) {
                                                       && !isElided(m.at(4).toObject()));
         QJsonArray m2 = build();
         int cur2 = 1;
-        const FitReport r2 = fitMessages(m2, cur2, total - 400, total + 1000, false, total + 1000);
-        check("room enough: the newest call is untouched",
+        const FitReport r2 = fitMessages(m2, cur2, total + 10, total + 1000, false, total + 1000);
+        check("within the budget: the newest call is untouched",
               r2.argsOmitted == 0 && m2.at(2).toObject() == build().at(2).toObject());
+        // An earlier question and answer go before the written content: a
+        // larger window never keeps less (the same budget decides both).
+        QJsonArray m3 = build();
+        m3.insert(1, msg("user", "an earlier question " + filler(400)));
+        m3.insert(2, msg("assistant", "an earlier answer " + filler(400)));
+        int cur3 = 3;
+        const int total3 = estimateMessagesTokens(m3);
+        const int pair = messageTokens(m3.at(1).toObject()) + messageTokens(m3.at(2).toObject());
+        const FitReport r3 = fitMessages(m3, cur3, total3 - pair + 5, total3 + 1000, false, total3 + 1000);
+        check(QStringLiteral("history goes first: the earlier pair is dropped (%1), the content stays (%2 omitted)")
+                  .arg(r3.dropped).arg(r3.argsOmitted),
+              r3.dropped == 2 && r3.argsOmitted == 0 && m3.at(2).toObject() == build().at(2).toObject());
+        // Two rounds in the turn: over the budget, the older round's result
+        // is elided and the round collapses to a summary line first (steps a
+        // and collapseElided), so only the newest round is left when its
+        // call's long content goes.
+        QJsonArray m4{msg("system", filler(2000)), msg("user", "WRITE TWO")};
+        for (const char *f : {"one.cpp", "two.cpp"}) {
+            const bool newest = QByteArray(f) == "two.cpp";
+            m4.append(assistantCall("write_file", QJsonObject{{"path", f}, {"content", filler(newest ? 3000 : 400)}},
+                                    QString("w_") + f));
+            m4.append(toolMsgContent("write_file", okResult(QJsonObject{{"path", f}, {"bytes_written", 3000}})));
+        }
+        int cur4 = 1;
+        const int total4 = estimateMessagesTokens(m4);
+        const FitReport r4 = fitMessages(m4, cur4, total4 - 400, total4 + 2000, false, total4 + 2000);
+        auto argsAt = [&](int i) {
+            return m4.at(i).toObject().value("tool_calls").toArray().at(0).toObject()
+                .value("function").toObject().value("arguments").toObject();
+        };
+        const QString older = m4.at(2).toObject().value("content").toString();
+        check(QStringLiteral("two rounds: the older one is a summary line, the newest call's content goes (%1 omitted)")
+                  .arg(r4.argsOmitted),
+              r4.argsOmitted == 1 && m4.size() == 4 && older.contains("write_file path=one.cpp, ok")
+                  && !argsAt(2).contains("content") && argsAt(2).value("path").toString() == "two.cpp"
+                  && argsAt(2).value("_omitted").toString().startsWith("content, "));
+    }
+
+    // ── The correction factor from reported prompt sizes ──
+    {
+        std::printf("\n-- correction factor --\n");
+        check("reported twice the estimate -> 2", nextEstimateFactor(1.0, 1000, 2000) == 2.0);
+        check("never goes down", nextEstimateFactor(2.0, 1000, 1500) == 2.0);
+        check("never below 1", nextEstimateFactor(1.0, 1000, 400) == 1.0);
+        check("at most 3", nextEstimateFactor(1.0, 1000, 9000) == 3.0);
+        check("a small request (estimate < 200) teaches nothing", nextEstimateFactor(1.0, 150, 600) == 1.0);
+        check("no report teaches nothing", nextEstimateFactor(1.5, 1000, 0) == 1.5);
+        check("scaled budget: (budget + tools) / factor - tools", scaledBudget(5000, 1000, 2.0) == 2000);
+        check("factor 1 leaves the budget", scaledBudget(5000, 1000, 1.0) == 5000);
+        // planRequest: twice the factor keeps about half, and what is sent
+        // still fits when the real count is twice the estimate.
+        QJsonArray base{msg("system", filler(400))};
+        for (int i = 0; i < 40; ++i) {
+            base.append(msg("user", "question " + filler(300)));
+            base.append(msg("assistant", "answer " + filler(300)));
+        }
+        base.append(msg("user", "NOW"));
+        QJsonArray m1 = base, m2 = base;
+        int c1 = m1.size() - 1, c2 = m2.size() - 1;
+        const RequestPlan p1 = planRequest(m1, c1, 8192, 0, 0, false, false, 1.0);
+        const RequestPlan p2 = planRequest(m2, c2, 8192, 0, 0, false, false, 2.0);
+        check(QStringLiteral("factor 2 keeps about half (%1 -> %2)").arg(p1.report.after).arg(p2.report.after),
+              p2.report.after * 10 >= p1.report.after * 4 && p2.report.after * 10 <= p1.report.after * 6);
+        check(QStringLiteral("factor 2: twice the estimate and the reply fit (2 x %1 + %2 <= 8192)")
+                  .arg(p2.report.after).arg(p2.replyTokens),
+              2 * p2.report.after + p2.replyTokens <= 8192 && p2.replyTokens == replyReserve(8192));
     }
 
     // ── Final round: summary lines give way to the reply before results ──
