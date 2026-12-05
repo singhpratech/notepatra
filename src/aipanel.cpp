@@ -1062,9 +1062,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         m_shareFileCheck->setToolTip(on
             ? "ON — the AI can see your currently-open file (path, language, "
               "and content) and any other open editor tabs. Click to revoke."
-            : "OFF — the AI is BLIND to your open file. It can't read your "
-              "code, paths, or filenames unless you explicitly include them "
-              "in your message. Click to grant access.");
+            : "OFF — your open file is not attached to your messages, and the "
+              "AI is not told which file is open. With a workspace folder open "
+              "and a model that supports tools, it can still read files in "
+              "that folder with its read tools when it needs to. Click to "
+              "attach the open file automatically.");
     };
     applyShareCheckStyle();
     connect(m_shareFileCheck, &QCheckBox::toggled, this,
@@ -1073,8 +1075,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             Config::instance().save();
             applyShareCheckStyle();
             setStatus(on
-                ? "File access granted — AI can now see your open editor tab"
-                : "File access revoked — AI is blind to your open file",
+                ? "Open file is now attached to AI messages"
+                : "Open file is no longer attached to AI messages",
                 false);
         });
     modeRow->addWidget(m_shareFileCheck);
@@ -3157,9 +3159,8 @@ void AIPanel::refreshContextChips() {
         // demand via the read_file / search tools (a workspace + tools-capable
         // model). Be honest about that rather than misleadingly saying "none".
         const bool hasWorkspace = !m_workspaceRoot.isEmpty();
-        const bool toolMode = codingMode && hasWorkspace
-            && ((m_composeSegBtn && m_composeSegBtn->isChecked())
-                || (m_agentSegBtn && m_agentSegBtn->isChecked()));
+        // Every Coding segment (Ask included) carries the read tools.
+        const bool toolMode = codingMode && hasWorkspace;
         if (toolMode) {
             m_contextChip->setText(tr("AI reads files on demand  ▸"));
             m_contextChip->setToolTip(tr("In Coding mode the AI reads your workspace "
@@ -3478,6 +3479,11 @@ void AIPanel::sendPrompt(const QString &action) {
     // list instead of touching disk directly.
     const bool composerActive = (intent == AiSystemPrompt::Intent::CodingStrict)
         && m_chatModeSegment == ChatModeSegment::Compose;
+    // The Ask segment (and Data mode) get a read-only tool list (the write tools
+    // are stripped below); the prompt must not document write tools there.
+    const bool promptWriteTools =
+        codingMode && (m_chatModeSegment == ChatModeSegment::Compose
+                       || m_chatModeSegment == ChatModeSegment::Agent);
     QString systemPrompt;
     if (intent == AiSystemPrompt::Intent::DataAnalyst) {
         // Pull .notepatra/data-analyst.md (if present) so the model gets
@@ -3532,9 +3538,10 @@ void AIPanel::sendPrompt(const QString &action) {
         }
 
         systemPrompt = AiSystemPrompt::buildWithProjectContext(
-            intent, m_language, willUseTools, projectCtx, composerActive);
+            intent, m_language, willUseTools, projectCtx, composerActive, promptWriteTools);
     } else {
-        systemPrompt = AiSystemPrompt::build(intent, m_language, willUseTools, composerActive);
+        systemPrompt = AiSystemPrompt::build(intent, m_language, willUseTools, composerActive,
+                                             promptWriteTools);
     }
 
     // v0.1.40 — JSON / HTML / SQL "fix my X" intent detection. When the
@@ -3577,96 +3584,30 @@ void AIPanel::sendPrompt(const QString &action) {
     const bool shareFileToggle = Config::instance().aiShareOpenFile;
     const bool aiCanSeeFile    = codingModeOn && shareFileToggle;
 
-    // File awareness in the system prompt. Two cases:
-    //   * AI can see the file (Coding Mode + Share File toggle ON): pin
-    //     a short "Currently open: foo.py" line so phrases like "this
-    //     function" disambiguate without burning tokens.
-    //   * AI is blind (Chat / Data mode, OR Coding Mode with toggle OFF):
-    //     pin a DIFFERENT line — tell the model the user has hidden the
-    //     file, and that if asked it should guide them to flip the toggle
-    //     and switch to Coding mode. This is what makes "can you see
-    //     this file?" → "no, but I can if you check 🔒 Share file in the
-    //     AI panel and switch to Coding mode" — exactly the safety UX.
-    // v0.1.70 — distinguish three states: (a) sharing OFF → blind mode,
-    // (b) sharing ON + file open → AI sees file, (c) sharing ON but NO
-    // editor file open → AI must know this is the case, NOT that
-    // sharing is off (otherwise it tells the user to "enable sharing"
-    // when sharing is already on, which is the bug captured in
-    // kashot_20260511_002609.png).
-    if (aiCanSeeFile && m_currentFilePath.isEmpty() && m_currentFileText.isEmpty()) {
-        QString openLine =
-            "\n\nFile-access policy: Share-file toggle is ON (the user has "
-            "granted you visibility), BUT no editor file is currently open "
-            "in their workspace — the active tab is the Welcome tab or an "
-            "empty new buffer. Do NOT tell the user to enable sharing — it "
-            "is already enabled. If the user asks something that implies "
-            "reading a file (\"explain this code\", \"how about now\"), "
-            "respond: \"Sharing is on, but you don't have a file open in "
-            "the editor right now. Open a file (Ctrl+O or File > Open) and "
-            "I can read it.\"";
-        systemPrompt += openLine;
-    } else if (aiCanSeeFile && (!m_currentFilePath.isEmpty() || !m_currentFileText.isEmpty())) {
-        QString openLine = "\n\nUser's currently-open editor tab: ";
+    // File awareness in the system prompt: AiSystemPrompt::fileAccessLayer
+    // (pure; see there for the cases). With workspace read tools attached the
+    // model is told it can read workspace files, never that it is "blind".
+    {
+        AiSystemPrompt::FileAccess fa;
+        fa.toolsActive  = willUseTools;
+        fa.codingMode   = codingModeOn;
+        fa.shareToggle  = shareFileToggle;
+        fa.hasFile      = !m_currentFilePath.isEmpty() || !m_currentFileText.isEmpty();
         if (!m_currentFilePath.isEmpty()) {
-            QFileInfo fi(m_currentFilePath);
             QString shown = m_currentFilePath;
-            if (!m_workspaceRoot.isEmpty()
-                && shown.startsWith(m_workspaceRoot)) {
+            if (!m_workspaceRoot.isEmpty() && shown.startsWith(m_workspaceRoot)) {
                 shown = shown.mid(m_workspaceRoot.size());
                 if (shown.startsWith('/')) shown.remove(0, 1);
             } else {
-                shown = fi.fileName();
+                shown = QFileInfo(m_currentFilePath).fileName();
             }
-            openLine += shown;
-        } else {
-            openLine += "(unsaved buffer)";
+            fa.shownPath = shown;
         }
-        if (!m_language.isEmpty()) openLine += " · " + m_language;
-        const int lineCount = m_currentFileText.count('\n') + 1;
-        const int byteSize  = m_currentFileText.toUtf8().size();
-        if (byteSize > 0) {
-            openLine += QString(" · %1 lines · %2 bytes")
-                            .arg(lineCount).arg(byteSize);
-        }
-        if (m_contextIsSelection && !m_context.isEmpty()) {
-            openLine += " · user has a selection highlighted";
-        }
-        openLine += ". When the user says \"this file\", \"this code\", or "
-                    "asks about something without naming a file, they mean "
-                    "this one. Use read_file (if available) or rely on any "
-                    "workspace context already attached.";
-        systemPrompt += openLine;
-    } else {
-        // Privacy mode active. The model knows nothing about the editor
-        // contents — and crucially, must KNOW it knows nothing so it
-        // doesn't hallucinate. Plus an explicit instruction: if the user
-        // asks "can you see this file?" guide them to flip the toggle.
-        QString blindLine =
-            "\n\nFile-access policy: the user has NOT shared their open "
-            "editor file with you. You have no visibility into the file's "
-            "name, path, or content. ";
-        if (codingModeOn) {
-            blindLine +=
-                "Coding mode IS active, but the safety toggle "
-                "(Auto-attach open file) is OFF — the user must enable "
-                "it for you to see the file. ";
-        } else {
-            blindLine +=
-                "The user is in Chat mode or Data mode; only Coding mode "
-                "can access the open file, and only when the "
-                "Auto-attach open file toggle is enabled. ";
-        }
-        blindLine +=
-            "If the user asks something like \"can you see this file?\", "
-            "\"explain this code\", \"what does this function do\", or any "
-            "question that implies you should be reading their editor "
-            "buffer, do NOT guess or pretend. Answer plainly: \"I can't "
-            "see your open file right now — your privacy toggle is on. "
-            "To grant me access, switch the AI panel to Coding mode and "
-            "enable the Auto-attach open file toggle (it'll turn green and "
-            "read Auto-attaching open file).\" Keep that guidance short "
-            "and friendly.";
-        systemPrompt += blindLine;
+        fa.language     = m_language;
+        fa.lineCount    = m_currentFileText.count('\n') + 1;
+        fa.byteSize     = m_currentFileText.toUtf8().size();
+        fa.hasSelection = m_contextIsSelection && !m_context.isEmpty();
+        systemPrompt += AiSystemPrompt::fileAccessLayer(fa);
     }
 
     // Build the prompt + the user-visible prompt label (just the action name
