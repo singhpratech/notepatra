@@ -13,6 +13,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -1958,6 +1959,55 @@ int main(int argc, char *argv[]) {
         const QString capped = AgentRepeatGuard::forcedFinalText(QString(), many);
         check("forcedFinalText: long logs are capped with an '… and N more' tail",
               capped.contains("and 8 more"));
+    }
+
+    // ── Required arguments: missing, mistyped or empty → invalid_args, not run ──
+    {
+        QTemporaryDir reqDir;
+        const QString rws = reqDir.path();
+        auto run = [&](const char *name, const QJsonObject &args) {
+            AiTools::ToolCall call;
+            call.name = QString::fromLatin1(name);
+            call.args = args;
+            return AiTools::execute(call, rws);
+        };
+        AiTools::ToolResult r = run("write_file", QJsonObject{{"path", "nocontent.txt"}});
+        check("write_file without content: invalid_args", r.isError && r.errorKind == "invalid_args");
+        check("  names the missing argument", r.content.contains("content"));
+        check("  no file was written", !QFile::exists(rws + "/nocontent.txt"));
+        r = run("write_file", QJsonObject{{"path", "num.txt"}, {"content", 42}});
+        check("write_file with a number as content: invalid_args, nothing written",
+              r.isError && r.errorKind == "invalid_args" && !QFile::exists(rws + "/num.txt"));
+        r = run("write_file", QJsonObject{{"path", "lines.txt"}, {"content", QJsonArray{"a", "b"}}});
+        check("write_file with an array as content: invalid_args, nothing written",
+              r.isError && r.errorKind == "invalid_args" && !QFile::exists(rws + "/lines.txt"));
+        r = run("write_file", QJsonObject{{"path", "empty.txt"}, {"content", ""}});
+        check("write_file with empty content still writes an empty file",
+              !r.isError && QFile::exists(rws + "/empty.txt") && QFileInfo(rws + "/empty.txt").size() == 0);
+        r = run("write_file", QJsonObject{{"content", "x"}});
+        check("write_file without path: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("read_file", QJsonObject{});
+        check("read_file without path: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("read_file", QJsonObject{{"path", "   "}});
+        check("read_file with a blank path: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("query_sql", QJsonObject{{"connection_name", "x"}});
+        check("query_sql without sql: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("query_sql", QJsonObject{{"connection_name", "x"}, {"sql", " "}});
+        check("query_sql with blank sql: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("csv_query", QJsonObject{{"file_path", "a.csv"}});
+        check("csv_query without sql: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("search", QJsonObject{{"pattern", ""}});
+        check("search with an empty pattern: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("apply_diff", QJsonObject{{"path", "a.txt"}, {"hunks", "[]"}});
+        check("apply_diff with hunks as a string: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("generate_chart", QJsonObject{{"spec", "{\"mark\":\"bar\"}"}});
+        check("generate_chart with spec as a string: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("git_show", QJsonObject{});
+        check("git_show without commit: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("list_dir", QJsonObject{});
+        check("list_dir without path still lists the workspace root", !r.isError);
+        r = run("list_dir", QJsonObject{{"path", ""}});
+        check("list_dir with an empty path still lists the workspace root", !r.isError);
     }
 
     fprintf(stdout, "\n=== test_ai_tools: %d passed, %d failed ===\n", g_pass, g_fail);

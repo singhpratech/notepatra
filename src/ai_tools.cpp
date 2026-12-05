@@ -2295,6 +2295,50 @@ QJsonObject buildQuerySqlResultBody(const QString &connectionName,
     return result;
 }
 
+// A call that lacks an argument its tool's schema requires, or sends it with
+// the wrong JSON type, is refused before the tool runs. Reading a missing or
+// mistyped value gives an empty string, so such a call used to run on empty
+// input: write_file wrote an empty file, read_file read the workspace root,
+// query_sql ran an empty statement. Only `content` may be an empty string
+// (an empty file is a real write); other required strings must hold text.
+// list_dir's path may be left out: it then lists the workspace root.
+static QString missingRequiredArgument(const ToolCall &call) {
+    static const QHash<QString, QJsonObject> schemas = []() {
+        QHash<QString, QJsonObject> h;
+        for (const QJsonValue &t : availableTools()) {
+            const QJsonObject fn = t.toObject().value(QStringLiteral("function")).toObject();
+            h.insert(fn.value(QStringLiteral("name")).toString(),
+                     fn.value(QStringLiteral("parameters")).toObject());
+        }
+        return h;
+    }();
+    const auto it = schemas.constFind(call.name);
+    if (it == schemas.constEnd()) return QString();
+    const QJsonObject props = it->value(QStringLiteral("properties")).toObject();
+    for (const QJsonValue &r : it->value(QStringLiteral("required")).toArray()) {
+        const QString key = r.toString();
+        const QJsonValue v = call.args.value(key);
+        // list_dir with no path lists the workspace root (as "."), on purpose.
+        if (call.name == QLatin1String("list_dir") && key == QLatin1String("path")
+                && (v.isUndefined() || v.isNull() || (v.isString() && v.toString().trimmed().isEmpty())))
+            continue;
+        if (v.isUndefined() || v.isNull())
+            return QStringLiteral("Missing required argument '%1'.").arg(key);
+        const QString type = props.value(key).toObject().value(QStringLiteral("type")).toString();
+        bool ok = true;
+        if (type == QLatin1String("string")) ok = v.isString();
+        else if (type == QLatin1String("integer") || type == QLatin1String("number")) ok = v.isDouble();
+        else if (type == QLatin1String("boolean")) ok = v.isBool();
+        else if (type == QLatin1String("array")) ok = v.isArray();
+        else if (type == QLatin1String("object")) ok = v.isObject();
+        if (!ok)
+            return QStringLiteral("Argument '%1' must be a JSON %2.").arg(key, type);
+        if (v.isString() && key != QLatin1String("content") && v.toString().trimmed().isEmpty())
+            return QStringLiteral("Argument '%1' is empty.").arg(key);
+    }
+    return QString();
+}
+
 ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
                    DbConnections::QueryInterruptToken *dbInterrupt) {
     // hardening: empty tool name produced an "Unknown tool: ''" before — guard early.
@@ -2310,6 +2354,12 @@ ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
                          "arguments (" + call.args.value(QStringLiteral("_omitted")).toString() +
                          ") were left out of the history to save context. Send the call again "
                          "with every argument in full.");
+    }
+    const QString bad = missingRequiredArgument(call);
+    if (!bad.isEmpty()) {
+        return makeError(call, "invalid_args",
+                         bad + " " + call.name + " was not run. Send the call again with every "
+                         "required argument.");
     }
     if (call.name == "read_file")       return executeReadFile(call, workspaceRoot);
     if (call.name == "list_dir")        return executeListDir(call, workspaceRoot);
