@@ -9,7 +9,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+- **Windows MSI: the published MSIs came from a build step that had failed.** In the v0.1.136 build, `light.exe` rejected the Lite and Local AI MSIs (Windows Installer check ICE30: `notepatra.exe` was installed by two different components), but the step was allowed to fail and the file it left behind was published. The build step that caused it has been unchanged since the MSI was added in April 2026. Now exactly one component installs `notepatra.exe`, a failed MSI build stops the release instead of being skipped, and a failed build deletes its partial MSI. The MSI's upgrade code is unchanged, so installing the new MSI over 0.1.136 still replaces it. The Full MSI, which never built, now builds as `notepatra-full-<version>.msi`; it is tested in CI but not published yet.
+- The release job picks each MSI by its exact file name. Before, it took the first file matching `notepatra-*.msi`, which would have published a Full MSI under the Lite name.
+
+### Added
+- CI installs each Windows MSI silently on the build machine, checks the installed files, version, Start Menu shortcut, file association, context-menu entry and PATH entry, starts the installed app, then uninstalls it and checks that all of it is gone.
 
 ---
 

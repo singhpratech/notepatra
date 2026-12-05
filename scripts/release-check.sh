@@ -120,6 +120,17 @@ check "build.yml: launch smoke on Lite+Full tarballs, both .debs (clean containe
      grep -qF 'for DEB in notepatra_*_amd64.deb notepatra-local-ai_*_amd64.deb' .github/workflows/build.yml &&
      grep -qF 'for DEB in notepatra_*_arm64.deb notepatra-local-ai_*_arm64.deb' .github/workflows/build.yml"
 
+# v0.1.137: every MSI is built by the script that drops the harvested
+# notepatra.exe (ICE30) and deletes a failed link's output, then silently
+# installed, launched and uninstalled; no MSI step may be continue-on-error
+# again (v0.1.136 published two MSIs from a link that failed validation).
+check "build.yml: Lite/Full/Local AI MSIs built by windows-build-msi.ps1, install-smoked, never continue-on-error" \
+    "[[ \$(grep -cF 'pwsh -NoProfile -File scripts/windows-build-msi.ps1 -BundleDir' .github/workflows/build.yml) -eq 3 &&
+       \$(grep -cF 'pwsh -NoProfile -File scripts/windows-msi-smoke.ps1 -Msi' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cE 'Msi = \"notepatra-(full-|local-ai-)?\\\$v\.msi\"' .github/workflows/build.yml) -eq 3 ]] &&
+     grep -qF -- '-t installers\\heat-exclude-main-exe.xsl' scripts/windows-build-msi.ps1 &&
+     ! awk '/^      - name: /{m=(\$0 ~ /MSI|cloud-free/)} m && /^        continue-on-error:/{f=1} END{exit !f}' .github/workflows/build.yml"
+
 echo
 echo "── download-size byte cross-check (vs GitHub release artifacts) ──"
 if bash scripts/verify-download-sizes.sh >/tmp/dl-size-check.log 2>&1; then

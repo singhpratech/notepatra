@@ -2039,9 +2039,8 @@ jobs:
       # bundle dir as the release job does, extract to a temp dir, start the
       # real GUI (windows platform plugin) for 8 s with isolated APPDATA /
       # USERPROFILE, then kill it. Checks: scripts/windows-launch-smoke.ps1.
-      # The MSI and NSIS installers are not launch-tested (they wrap the same
-      # bundle; a silent install/uninstall on the runner was judged not worth
-      # adding blind).
+      # The three MSIs are installed, launched and uninstalled later, in the
+      # "MSI smoke" step (v0.1.137). The NSIS setups are not launch-tested.
       - name: Launch smoke (portable zips, extracted)
         timeout-minutes: 5
         shell: pwsh
@@ -2368,6 +2367,30 @@ jobs:
               -Version $env:NP_PKG_VERSION -Out "notepatra-local-ai-$env:NP_PKG_VERSION.msi" -ObjDir build-msi\local-ai
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
+      # v0.1.137 — install each MSI on the runner the way winget and admins do
+      # (msiexec /i /qn), check the files, version, shortcut, file association,
+      # context-menu verb and PATH entry, start the INSTALLED app (same checks
+      # as the portable-zip launch smoke), then msiexec /x and check that all of
+      # it is gone. One after the other: Lite and Full share an UpgradeCode, so
+      # installing one removes the other. Checks: scripts/windows-msi-smoke.ps1.
+      # msiexec logs go to windows-build-logs.
+      - name: MSI smoke (silent install, launch, uninstall)
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          $v = $env:NP_PKG_VERSION
+          $runs = @(
+            @{ Msi = "notepatra-$v.msi";          Bundle = 'notepatra-win';          Product = 'Notepatra';          ProgId = 'Notepatra.Document' },
+            @{ Msi = "notepatra-full-$v.msi";     Bundle = 'notepatra-win-full';     Product = 'Notepatra';          ProgId = 'Notepatra.Document' },
+            @{ Msi = "notepatra-local-ai-$v.msi"; Bundle = 'notepatra-local-ai-win'; Product = 'Notepatra Local AI'; ProgId = 'Notepatra.LocalAI.Document' }
+          )
+          foreach ($r in $runs) {
+            pwsh -NoProfile -File scripts/windows-msi-smoke.ps1 -Msi $r.Msi -BundleDir $r.Bundle `
+                -ProductName $r.Product -ProgId $r.ProgId -ExpectFileVersion $env:NP_EXE_FILEVERSION `
+                -LogDir "$env:RUNNER_TEMP\msi-smoke" -Seconds 8
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::MSI smoke failed for $($r.Msi)"; exit 1 }
+          }
+
       - name: Upload artifact (portable zip)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
@@ -2442,6 +2465,7 @@ jobs:
             cmake-build.log
             ${{ runner.temp }}/ctest.log
             ${{ runner.temp }}/mcp_progress.log
+            ${{ runner.temp }}/msi-smoke/*.log
             build-msi/*/HarvestedFiles.wxs
             # Rust's env::temp_dir() is %TEMP% (C:\Users\runneradmin\AppData\
             # Local\Temp), which on Windows runners is NOT runner.temp
