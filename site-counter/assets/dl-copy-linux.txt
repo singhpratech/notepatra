@@ -1,0 +1,3 @@
+Notepatra website counter: dl-copy-linux.
+Not software. notepatra.org asks for this file once per matching
+page view; only GitHub's public total is read. https://github.com/singhpratech/notepatra/tree/main/site-counter

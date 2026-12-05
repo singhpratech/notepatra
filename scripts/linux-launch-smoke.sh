@@ -22,7 +22,7 @@
 #      DISPLAY is never used), isolated HOME and XDG dirs, QT_QPA_PLATFORM=xcb,
 #      QT_DEBUG_PLUGINS=1, the startup update check pre-disabled in the
 #      isolated QSettings file. Runs SECONDS, then SIGTERM to the app's own
-#      process group (SIGKILL after 3 s). An AppImage is started with
+#      process group (SIGKILL after 10 s, then up to 10 s for it to go). An AppImage is started with
 #      --appimage-extract-and-run (runners have no FUSE).
 #
 # Fails (exit 1) when:
@@ -203,13 +203,19 @@ end_rc=""
 if [ "$exited_early" = 0 ]; then
     kill -TERM -- "-$app_pid" 2>/dev/null || true
     j=0
-    while [ "$j" -lt 3 ] && kill -0 "$app_pid" 2>/dev/null; do
+    while [ "$j" -lt 10 ] && kill -0 "$app_pid" 2>/dev/null; do
         sleep 1
         j=$((j + 1))
     done
     if kill -0 "$app_pid" 2>/dev/null; then
         kill -KILL -- "-$app_pid" 2>/dev/null || true
-        sleep 1
+        # A stalled runner can take seconds to tear the process down after
+        # SIGKILL (one ARM run of v0.1.136 was failed by a 1 s wait here).
+        j=0
+        while [ "$j" -lt 10 ] && kill -0 "$app_pid" 2>/dev/null; do
+            sleep 1
+            j=$((j + 1))
+        done
         kill -0 "$app_pid" 2>/dev/null && survived=1
     fi
     wait "$app_pid" 2>/dev/null

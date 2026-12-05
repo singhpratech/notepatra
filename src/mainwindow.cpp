@@ -280,6 +280,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "dbconnections.h"
 #include "tool_colors.h"
 #include "preview_pane.h"
+#include "update_check_policy.h"
 #include "sql_notebook.h"
 // v0.1.120 — MCP phase 2 chart verbs (both safe in Lite; the renderer paints
 // an "install charts pack" stub without WebEngine).
@@ -1820,18 +1821,18 @@ MainWindow::MainWindow(bool standaloneNoSession)
 
     // Optional check-on-startup — throttled to once per 24h via QSettings
     // so we don't hammer the GitHub API on every launch. User can disable
-    // entirely by setting updates/checkOnStartup=false.
+    // entirely by setting updates/checkOnStartup=false; the test suite turns
+    // it off with NOTEPATRA_NO_UPDATE_CHECK (update_check_policy.h).
     QSettings settings("Notepatra", "Notepatra");
-    bool checkOnStartup = settings.value("updates/checkOnStartup", true).toBool();
-    if (checkOnStartup) {
-        QDateTime last = settings.value("updates/lastCheck").toDateTime();
-        if (!last.isValid() || last.secsTo(QDateTime::currentDateTime()) > 24 * 3600) {
-            QTimer::singleShot(3000, this, [this]() {
-                checkForUpdates(/*silent=*/true);
-                QSettings s("Notepatra", "Notepatra");
-                s.setValue("updates/lastCheck", QDateTime::currentDateTime());
-            });
-        }
+    if (NpUpdateCheck::startupCheckWanted(
+            settings.value("updates/checkOnStartup", true).toBool(),
+            settings.value("updates/lastCheck").toDateTime(), QDateTime::currentDateTime(),
+            qgetenv(NpUpdateCheck::kDisableEnvVar))) {
+        QTimer::singleShot(3000, this, [this]() {
+            checkForUpdates(/*silent=*/true);
+            QSettings s("Notepatra", "Notepatra");
+            s.setValue("updates/lastCheck", QDateTime::currentDateTime());
+        });
     }
 
     // Noter reminders are app-lifetime. The app's own config decides, never a
@@ -8419,6 +8420,9 @@ static int compareSemver(const QString &a, const QString &b) {
 }
 
 void MainWindow::checkForUpdates(bool silent) {
+    ++m_updateChecksStarted;
+    if (m_updateCheckDryRunForTest) return;
+
     // ─── Early guard: SSL must be available. ─────────────────────────
     // Windows and macOS bundles without the OpenSSL DLLs / dylibs will
     // otherwise fail every https:// call with a cryptic "TLS

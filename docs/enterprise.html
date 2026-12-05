@@ -346,7 +346,8 @@
                 <tr><td>Code signing</td><td>SHA-256 + cosign on every release artifact at the time of writing. Operating-system code signing (Authenticode on Windows, Apple notarization on macOS) is on the roadmap; current builds are unsigned at the OS level but are cryptographically verifiable via cosign.</td></tr>
                 <tr><td>Platforms</td><td>Linux x64 / ARM64, macOS Apple Silicon, Windows x64</td></tr>
                 <tr><td>Footprint</td><td>Bare executable ~14 MB (~14.9 MB on Linux x64). Latest Lite (default) downloads: 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS DMG), 45.4 MB (Windows MSI); the opt-in Full download is larger (bundles DuckDB, plus WebEngine on Linux/Windows). Exact sizes vary release-to-release; the GitHub release page is canonical.</td></tr>
-                <tr><td>Updates</td><td>Notify-only update check (daily, to api.github.com, on by default); nothing is downloaded or installed unless the user clicks Download in the notice. No auto-update daemon. No background service.</td></tr>
+                <tr><td>Windows packages</td><td>Per-machine MSIs for <code>msiexec /qn</code>, SCCM or Intune: Lite (<code>notepatra-&lt;version&gt;.msi</code>), Full (<code>notepatra-full-&lt;version&gt;.msi</code>, from v0.1.137; the same product as Lite, so one replaces the other) and the cloud-free Local AI build (<code>notepatra-local-ai-&lt;version&gt;.msi</code>, a separate product). From v0.1.137 a silent MSI install does not start the application. A per-user setup <code>.exe</code> and a portable zip are also published.</td></tr>
+                <tr><td>Updates</td><td>Notify-only update check (daily, to api.github.com, on by default); nothing is downloaded or installed unless the user clicks Download in the notice. On Windows the download is the same kind of package the copy was installed with (MSI, per-user setup or zip), so an update does not change the install scope. No auto-update daemon. No background service.</td></tr>
                 <tr><td>Plugins</td><td>Drop a <code>.so</code>/<code>.dylib</code>/<code>.dll</code> in the <code>plugins</code> folder of the per-user config directory (<code>~/.config/notepatra/plugins</code> on Linux, <code>~/Library/Application Support/Notepatra/plugins</code> on macOS, <code>%APPDATA%\Notepatra\plugins</code> on Windows). No remote plugin registry. No auto-install.</td></tr>
             </table></div>
         </section>
@@ -636,7 +637,7 @@
             <p>Where this page describes how GPL-3.0 applies to particular scenarios, those descriptions are paraphrases of interpretations published by the Free Software Foundation in the official GPL FAQ at <a href="https://www.gnu.org/licenses/gpl-faq.html">gnu.org/licenses/gpl-faq.html</a>. The FSF's own statements are the authoritative source for those interpretations; your in-house counsel is the authoritative source for how the GPL applies to your specific situation.</p>
             <p>Where this page describes the behavior of Notepatra (e.g., "does not include telemetry", "starts offline", "AI backends are opt-in"), those descriptions describe the release in effect at the time the page was last updated and do not bind future releases. Always cross-reference the CHANGELOG and release notes for the specific Notepatra release you are evaluating.</p>
             <p>The maintainer reserves the right to revise this page without prior notice. Mirroring or quoting this page elsewhere is permitted; please cite the canonical URL above so readers can confirm the current version.</p>
-            <p style="font-size:14px;color:var(--c-text-muted);"><em>Page last updated: 2026-12-05. Current release at time of writing: v0.1.136.</em></p>
+            <p style="font-size:14px;color:var(--c-text-muted);"><em>Page last updated: 2026-12-05. Current release at time of writing: v0.1.137.</em></p>
         </section>
 
         <section id="contact">
@@ -661,5 +662,6 @@
             <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">License</a>
         </p>
     </footer>
+<script src="/site-counter.js" defer></script>
 </body>
 </html>

@@ -65,7 +65,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Native Qt5 + QScintilla code editor with an original C++17/Rust core, built for the AI era. Bare executable is ~14 MB across platforms (14.9 MB on Linux x64); Lite downloads are 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS DMG with bundled Qt), 45.4 MB (Windows MSI with bundled Qt DLLs). 238 file types. 82 language lexers. JSON / HTML / SQL fixers. AI dock dropdown ships six backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; the llama.cpp entry also accepts a user-configured URL so it can reach any OpenAI-compatible server. Free forever. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.136",
+      "softwareVersion": "0.1.137",
       "fileSize": "14.9 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -153,7 +153,7 @@
           "name": "How big is the Notepatra binary?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The bare Notepatra executable is ~14 MB across every platform (14.9 MB on Linux x64). Latest v0.1.136 download sizes: 5.3 MB Linux x64 tar.gz, 5.0 MB Linux ARM64 tar.gz, 28.8 MB macOS DMG (with bundled Qt), 45.4 MB Windows MSI / 33.4 MB NSIS / 38.3 MB portable zip (with bundled Qt + QScintilla DLLs). After Windows install the on-disk footprint is ~75-85 MB because the MSI extracts the bundled Qt5 DLLs and QScintilla DLL out of the compressed payload — that's normal for any Qt app installer. Linux installs stay tiny (~14.9 MB on disk / bare) because Qt5 comes from your distro repo. Notepatra installs at ~14.9–85 MB depending on platform."
+            "text": "The bare Notepatra executable is ~14 MB across every platform (14.9 MB on Linux x64). Latest v0.1.137 download sizes: 5.3 MB Linux x64 tar.gz, 5.0 MB Linux ARM64 tar.gz, 28.8 MB macOS DMG (with bundled Qt), 45.4 MB Windows MSI / 33.4 MB NSIS / 38.3 MB portable zip (with bundled Qt + QScintilla DLLs). After Windows install the on-disk footprint is ~75-85 MB because the MSI extracts the bundled Qt5 DLLs and QScintilla DLL out of the compressed payload — that's normal for any Qt app installer. Linux installs stay tiny (~14.9 MB on disk / bare) because Qt5 comes from your distro repo. Notepatra installs at ~14.9–85 MB depending on platform."
           }
         },
         {
@@ -169,7 +169,7 @@
           "name": "What languages and file types does Notepatra support?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra supports 238 file types with 82 language lexers as of v0.1.136: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialect presets), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, and many more."
+            "text": "Notepatra supports 238 file types with 82 language lexers as of v0.1.137: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialect presets), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, and many more."
           }
         },
         {
@@ -1400,8 +1400,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Download Notepatra v0.1.136">
-        Download v0.1.136 ↓
+    <a id="sticky-cta" href="#download" aria-label="Download Notepatra v0.1.137">
+        Download v0.1.137 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -1431,9 +1431,9 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.136 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.137 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>The code editor built for the AI era</h1>
-        <p>Tiny native binary (~14 MB bare, ~5.3 MB compressed on Linux). C++ and Rust. 238 file types · 82 language lexers. JSON / HTML / SQL formatters; JSON and bracket repairs only where the fix is unambiguous, local AI as fallback. <strong>Local AI by default; cloud LLMs opt-in.</strong> Or pick the <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI build</a> for a binary that physically refuses to talk to public AI endpoints. <strong>New in v0.1.136:</strong> an Open in browser button for HTML in the <a href="/docs.html#preview-pane" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Preview pane</a>, saves that leave your file untouched when the disk is full, and an AI assistant that asks for approval on every database change and always finishes its turn. <strong>MCP:</strong> the 119 tools of the <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP server</a> (editing, tabs, Git, SQL, Noter, REST; every write approved by you) connect Claude, Codex, or any MCP client straight to your editor.</p>
+        <p>Tiny native binary (~14 MB bare, ~5.3 MB compressed on Linux). C++ and Rust. 238 file types · 82 language lexers. JSON / HTML / SQL formatters; JSON and bracket repairs only where the fix is unambiguous, local AI as fallback. <strong>Local AI by default; cloud LLMs opt-in.</strong> Or pick the <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI build</a> for a binary that physically refuses to talk to public AI endpoints. <strong>New in v0.1.137:</strong> on Windows, a Full MSI, installers that are installed and removed by the build before they are published, and an updater that keeps the kind of install you chose. <strong>MCP:</strong> the 119 tools of the <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP server</a> (editing, tabs, Git, SQL, Noter, REST; every write approved by you) connect Claude, Codex, or any MCP client straight to your editor.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Install command by operating system">
@@ -1441,9 +1441,9 @@
                 <button class="install-tab" data-tab="mac" role="tab" id="tab-mac" aria-selected="false" aria-controls="cmd-mac">🍎 macOS</button>
                 <button class="install-tab" data-tab="windows" role="tab" id="tab-windows" aria-selected="false" aria-controls="cmd-windows">🪟 Windows</button>
             </div>
-            <div class="install-cmd active" id="cmd-linux" role="tabpanel" aria-labelledby="tab-linux"><button class="copy-btn" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
-            <div class="install-cmd" id="cmd-mac" role="tabpanel" aria-labelledby="tab-mac"><button class="copy-btn" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
-            <div class="install-cmd" id="cmd-windows" role="tabpanel" aria-labelledby="tab-windows"><button class="copy-btn" onclick="copyCmd(this, 'irm https://notepatra.org/install.ps1 | iex')">Copy</button><span class="cmd-text"><span class="prompt">PS&gt; </span>irm https://notepatra.org/install.ps1 | iex</span></div>
+            <div class="install-cmd active" id="cmd-linux" role="tabpanel" aria-labelledby="tab-linux"><button class="copy-btn" data-dl="copy-linux" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-mac" role="tabpanel" aria-labelledby="tab-mac"><button class="copy-btn" data-dl="copy-macos" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-windows" role="tabpanel" aria-labelledby="tab-windows"><button class="copy-btn" data-dl="copy-windows" onclick="copyCmd(this, 'irm https://notepatra.org/install.ps1 | iex')">Copy</button><span class="cmd-text"><span class="prompt">PS&gt; </span>irm https://notepatra.org/install.ps1 | iex</span></div>
         </div>
 
         <div class="hero-buttons">
@@ -1515,15 +1515,15 @@
         <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">File Types</div></div>
         <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">Language Lexers</div></div>
         <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">Full-Load Limit</div></div>
-        <div class="stat"><div class="stat-number"><span>120</span></div><div class="stat-label">Regression Suites</div></div>
+        <div class="stat"><div class="stat-number"><span>121</span></div><div class="stat-label">Regression Suites</div></div>
         <div class="stat"><div class="stat-number"><span>0</span></div><div class="stat-label">Electron</div></div>
     </div>
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Download v0.1.136</div>
+        <div class="section-label">Download v0.1.137</div>
         <div class="section-title">One-command install or direct download</div>
-        <div class="section-desc">Auto-detecting installer scripts, or pick your platform from GitHub Releases. No telemetry. No tracking. Just a binary.</div>
+        <div class="section-desc">Auto-detecting installer scripts, or pick your platform from GitHub Releases. The app has no telemetry and no tracking. Just a binary.</div>
 
         <!-- v0.1.72 — Two flavors. Pick the one that fits.  Local AI by
              default in both; the cloud-free flavor is for teams that need
@@ -1584,12 +1584,12 @@
                              background: var(--c-bg); color: var(--text-dim);
                              border: 1px solid var(--c-border);">.zip</span>
               </div>
-              <a href="https://github.com/singhpratech/notepatra/releases/latest"
+              <a data-dl="standard" href="https://github.com/singhpratech/notepatra/releases/latest"
                  style="display: inline-flex; align-items: center; gap: 6px;
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Get Notepatra v0.1.136 →
+                Get Notepatra v0.1.137 →
               </a>
             </div>
 
@@ -1627,43 +1627,43 @@
                              background: var(--c-bg); color: var(--text-dim);
                              border: 1px solid var(--c-border);">notepatra-local-ai-*.msi</span>
               </div>
-              <a href="https://github.com/singhpratech/notepatra/releases/latest"
+              <a data-dl="local-ai" href="https://github.com/singhpratech/notepatra/releases/latest"
                  style="display: inline-flex; align-items: center; gap: 6px;
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #a87bc4; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Get Notepatra Local AI v0.1.136 →
+                Get Notepatra Local AI v0.1.137 →
               </a>
             </div>
           </div>
 
           <p style="margin: 18px auto 0; max-width: 760px; text-align: center;
                     font-size: 12.5px; color: var(--text-dim); line-height: 1.6;">
-            Both flavors are local-first by default. The regular build adds optional cloud backends you pick in the AI dock; the Local AI build refuses them at the network layer for auditable compliance. <code style="color:var(--green); font-size:12px;">notepatra --version</code> tells you which flavor you have installed. The install scripts fetch the Lite build; for the Full build (adds the bundled DuckDB engine) run <code style="color:var(--green); font-size:12px;">curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh</code>, or on Windows <code style="color:var(--green); font-size:12px;">$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex</code>. Full on Linux also needs your distro's Qt WebEngine (<code style="color:var(--green); font-size:12px;">libqt5webenginewidgets5</code> / <code style="color:var(--green); font-size:12px;">qt5-qtwebengine</code>).
+            Both flavors are local-first by default. The regular build adds optional cloud backends you pick in the AI dock; the Local AI build refuses them at the network layer for auditable compliance. <code style="color:var(--green); font-size:12px;">notepatra --version</code> tells you which flavor you have installed. The install scripts fetch the Lite build; for the Full build (adds the bundled DuckDB engine) run <code style="color:var(--green); font-size:12px;">curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh</code>, or on Windows <code style="color:var(--green); font-size:12px;">$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex</code>. Full on Linux also needs your distro's Qt WebEngine (<code style="color:var(--green); font-size:12px;">libqt5webenginewidgets5</code> / <code style="color:var(--green); font-size:12px;">qt5-qtwebengine</code>). From v0.1.137 the Full build is also a per-machine Windows MSI (<code style="color:var(--green); font-size:12px;">notepatra-full-&lt;version&gt;.msi</code>) for fleet installs; it replaces the Lite MSI and the Lite MSI replaces it.
           </p>
         </div>
 
         <div class="download-grid">
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux x64</h4>
                 <p>Binary · 5.3 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux ARM64</h4>
                 <p>aarch64 · Raspberry Pi 5 · 5.0 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🍎</div>
                 <h4>macOS Apple Silicon</h4>
                 <p>M1 / M2 / M3 / M4 · 28.8 MB .dmg</p>
                 <p class="download-note">Not notarized yet. First launch: open it once, then System Settings › Privacy &amp; Security › Open Anyway (macOS 15+); right-click › Open on macOS 14 and earlier.</p>
                 <span class="download-btn">.dmg</span>
             </a>
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🪟</div>
                 <h4>Windows x64</h4>
                 <p>38.3 MB zip · 45.4 MB MSI · 33.4 MB setup.exe</p>
@@ -1802,7 +1802,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — your editor, readable by your AI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 TOOLS · v0.1.136</span></h3>
+                <h3>MCP — your editor, readable by your AI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 TOOLS · v0.1.137</span></h3>
                 <p>A built-in <strong>Model Context Protocol server</strong> (<code>notepatra-mcp</code>) connects the assistants you already use — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong>, and any MCP client — to the running editor. <strong>119 tools in three tiers</strong>: read (tabs, search, Noter, Git, SQL, saved connections, pure text tools), act (open, navigate, tab and view control, diagrams, charts), and write (editing, saving, Noter, git commit and push, SQL changes, REST requests). <em>Every</em> write shows an <strong>Approve / Deny card inside the editor</strong> and does nothing until you click Approve. Local by default: the server opens no network connections of its own; tools that use a saved database connection talk to that database. <a href="/mcp.html" style="color: var(--c-accent);">Read the MCP docs →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -1852,7 +1852,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-green">🔄</div>
                 <h3>Safe auto-update</h3>
-                <p>Click <strong>Download</strong> in the in-app "update available" dialog and the right artifact for your OS + architecture is fetched, <strong>SHA-256 verified against the release's <code>SHA256SUMS</code></strong>, and handed to the native installer (MSI on Windows, DMG in Finder on macOS, file manager on Linux). <strong>Your current install is never touched by the updater</strong> — the OS installer does the swap under its own transactional rollback. Checksum mismatch, cancelled download, network drop, disk full — any failure leaves the running app exactly as it was.</p>
+                <p>Click <strong>Download</strong> in the in-app "update available" dialog and the right artifact for your OS + architecture is fetched, <strong>SHA-256 verified against the release's <code>SHA256SUMS</code></strong>, and handed to the native installer (on Windows the same kind of package your copy was installed with: MSI, per-user setup.exe, or the portable zip shown in its folder; DMG in Finder on macOS, file manager on Linux). <strong>Your current install is never touched by the updater</strong> — the OS installer does the swap under its own transactional rollback. Checksum mismatch, cancelled download, network drop, disk full — any failure leaves the running app exactly as it was.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-purple">📅</div>
@@ -2111,7 +2111,7 @@
     <section id="security">
         <div class="section-label">Security</div>
         <div class="section-title">Verifiable. Local. Hands off your data.</div>
-        <div class="section-desc">No analytics, no telemetry. Network traffic only on explicit actions — AI request, git push/pull, REST client — plus a once-a-day update check (on by default). Every release is checksummed and cryptographically signed. Verify before you run.</div>
+        <div class="section-desc">The app sends no analytics and no telemetry. Its network traffic happens only on explicit actions — AI request, git push/pull, REST client — plus a once-a-day update check (on by default). Every release is checksummed and cryptographically signed. Verify before you run.</div>
 
         <div class="features-grid">
             <div class="feature-card">
@@ -2137,7 +2137,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-red">🚫</div>
                 <h3>Zero telemetry</h3>
-                <p>No analytics, no error reporting. The only outbound connections are: localhost Ollama (when you use AI), git push/pull (when you click), HTTP requests you explicitly send via the REST tab, and a once-a-day update check to api.github.com (on by default). Verifiable with <code style="color:var(--green);font-size:12px;">strace</code>.</p>
+                <p>The app sends no analytics and no error reports. Its only outbound connections are: localhost Ollama (when you use AI), git push/pull (when you click), HTTP requests you explicitly send via the REST tab, and a once-a-day update check to api.github.com (on by default). Verifiable with <code style="color:var(--green);font-size:12px;">strace</code>.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-teal">📬</div>
@@ -2156,70 +2156,71 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.136 <span class="latest-pill">LATEST</span></div>
+                    <div class="version-tag">v0.1.137 <span class="latest-pill">LATEST</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-05</span>
+                        <span>· <strong>Windows installers that are tested before they are published, a Full MSI, and an updater that keeps the kind of install you chose.</strong></span>
+                        <span>· Lite (default, bare) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>Fixed — Windows MSIs</h5>
+                        <ul>
+                            <li>The published MSIs came from a build step that had failed a Windows Installer check (<code>notepatra.exe</code> was installed by two components) and was allowed to fail. Now exactly one component installs it, no check is switched off, and a failed MSI build fails the release.</li>
+                            <li>A silent MSI install (<code>msiexec /qn</code>, SCCM, Intune) no longer starts Notepatra. The app starts only from the "Launch Notepatra" checkbox on the installer's last page, which had no effect before.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Fixed — the updater keeps your kind of install (Windows)</h5>
+                        <ul>
+                            <li>The updater always downloaded the MSI, so a copy installed with the setup <code>.exe</code> or <code>install.ps1</code> got a second install in <code>Program Files</code>. Now an MSI install gets the MSI, a setup install gets the setup <code>.exe</code>, and an unpacked zip gets the zip, shown in its folder. If Notepatra cannot tell, it opens the release page.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Added — Full MSI, and installer checks</h5>
+                        <ul>
+                            <li><strong><code>notepatra-full-0.1.137.msi</code></strong>: the Full edition as a per-machine MSI for admins and fleet installs. It is the same product as the Lite MSI, so installing one replaces the other.</li>
+                            <li>Before an MSI is published, the build machine installs it silently, checks files, version, shortcut, file association, context menu and PATH, starts the installed app, then uninstalls it and checks that everything is gone.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Changed</h5>
+                        <ul>
+                            <li><code>NOTEPATRA_NO_UPDATE_CHECK</code> set to anything except empty or <code>0</code> skips the automatic update check at startup. Help &gt; Check for Updates still works.</li>
+                            <li>macOS: the build is ready for Developer ID signing and notarization, but this release is not notarized yet.</li>
+                            <li>This website: a visit counter of our own is built and switched off. See "Does this website track me?" below.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Known limits</h5>
+                        <ul>
+                            <li>Not in this release: the fix for the crash on a slow database query in Data mode with Ollama. It waits for the following release.</li>
+                            <li>Full edition on Windows installed with the setup <code>.exe</code>: the old updater in v0.1.136 and earlier now finds the Full MSI and installs a second copy in <code>Program Files</code>. Download <code>notepatra-setup-0.1.137-full.exe</code> from the release page to stay on the per-user install.</li>
+                            <li>Tested on Linux, Lite and Full suites. The Windows changes were tested by the release build's own install, launch and uninstall checks, not by hand on a separate Windows PC.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.137">Release page</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Full changelog</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.137">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.136</div>
                     <div class="version-meta">
                         <span>2026-12-05</span>
                         <span>· <strong>Open in browser for HTML previews, saves that fail safely on a full disk, and an AI assistant with stricter database approvals and turns that always end.</strong></span>
                         <span>· Lite (default, bare) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h5>Added — HTML preview</h5>
-                        <ul>
-                            <li><strong>Open in browser</strong> in the Preview pane header on HTML tabs opens the saved file in your default browser. On an untitled tab it is disabled until you save.</li>
-                            <li>One dim line under the header says how the page is rendered. Lite and every macOS build use basic rendering and the header reads "HTML preview (basic)"; Full on Linux and Windows uses a browser engine with scripts off and nothing loaded from the network, and falls back to basic above about 1.5 MB. No popup.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Fixed — saving on a full disk</h5>
-                        <ul>
-                            <li>On a full disk, saving a Noter note (also its crash-recovery draft, the session file and the AI chat history, which use the same write helper) could replace the file with an empty one and report success. Now a failed step leaves the existing file untouched and reports the error.</li>
-                            <li>A drive that cannot force data to disk (some network or FUSE mounts) still saves. Found by a code review with a full-disk test, not from a user report.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Security — AI assistant and databases</h5>
-                        <ul>
-                            <li>A data-changing SQL statement you approve in the AI panel now passes the same hard limits as the MCP <code>execute_sql</code> tool: COPY, ATTACH, LOAD / INSTALL, SET, transaction control, several statements in one call and file reads are refused even after approval. The DuckDB sandbox stays on.</li>
-                            <li>Every data-changing statement gets its own approval card; "Approve all queries this turn" is gone. File-write approvals are unchanged, and read-only queries still run without a card.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Fixed — AI assistant, Coding and Data modes</h5>
-                        <ul>
-                            <li>The instructions sent with tools no longer contradict them (no "return only code" or "you cannot see the file" next to file tools).</li>
-                            <li>Every turn ends: at most 25 tool calls, then one final request that allows no tool calls. A repeated identical call whose output has not changed is refused.</li>
-                            <li>The model's own text written alongside a tool call is kept between rounds, and Data-mode retry advice is about the query.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Tested</h5>
-                        <ul>
-                            <li>On Linux, Lite and Full suites. Windows and macOS are covered by the release build's test run; the Windows and macOS code paths of the save fix were not exercised by hand. No real AI provider was contacted in testing (mock servers only).</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.136">Release page</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Full changelog</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.136">Commits</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.135</div>
-                    <div class="version-meta">
-                        <span>2026-11-14</span>
-                        <span>· <strong>Unsaved diagrams survive quit, and clearer errors from the MCP diagram and chart tools.</strong></span>
-                        <span>· Lite (default, bare) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.135">Release page</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Full changelog</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.135">Commits</a>
                 </div>
             </div>
 
@@ -2263,11 +2264,15 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>What is Notepatra?</h3>
-                <p>Notepatra is a native Qt5 + QScintilla code editor with an original C++17/Rust core for hot paths (memory-mapped I/O, Aho-Corasick search, Myers diff, formatters). Runs on Linux x64 / ARM64, macOS Apple Silicon, and Windows x64 from a single codebase. ~14 MB bare executable, no Electron runtime, no telemetry, no mandatory account. Local-first AI is built in: pick from Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI, or Ollama Cloud. As of v0.1.136: 238 file types · 82 language lexers, a Data Analyst mode that works out of the box on CSV files and an in-memory SQLite engine (the Full download bundles the DuckDB v1.1.3 engine on every platform), agentic Coding Mode with read / list / search / write / apply_diff tools, Cursor-style Composer + Ctrl+I inline edit, multi-cursor, AI-driven git tools (read-only: status / diff / log / branch / show).</p>
+                <p>Notepatra is a native Qt5 + QScintilla code editor with an original C++17/Rust core for hot paths (memory-mapped I/O, Aho-Corasick search, Myers diff, formatters). Runs on Linux x64 / ARM64, macOS Apple Silicon, and Windows x64 from a single codebase. ~14 MB bare executable, no Electron runtime, no telemetry, no mandatory account. Local-first AI is built in: pick from Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI, or Ollama Cloud. As of v0.1.137: 238 file types · 82 language lexers, a Data Analyst mode that works out of the box on CSV files and an in-memory SQLite engine (the Full download bundles the DuckDB v1.1.3 engine on every platform), agentic Coding Mode with read / list / search / write / apply_diff tools, Cursor-style Composer + Ctrl+I inline edit, multi-cursor, AI-driven git tools (read-only: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card">
                 <h3>Is it really free? What's the catch?</h3>
-                <p>No catch. GPL-3.0, no telemetry, no analytics, no API key, no enterprise tier, no subscription. Source on GitHub. The "catch" is that it's a one-person open-source project — no SLA, no warranty, no support contract. See the disclaimer in the footer.</p>
+                <p>No catch. GPL-3.0, no telemetry or analytics in the app, no API key, no enterprise tier, no subscription. Source on GitHub. The "catch" is that it's a one-person open-source project — no SLA, no warranty, no support contract. See the disclaimer in the footer.</p>
+            </div>
+            <div class="feature-card" id="website-privacy" data-site-counter="off">
+                <h3>Does this website track me?</h3>
+                <p>No. This site sets no cookies and loads no third-party scripts. GitHub hosts it, and the home page asks GitHub's public API for the download totals (kept in that browser tab until you close it), so GitHub receives those requests the way any web host does. We have built a visit counter that counts page views without identifying anyone; it is switched off, and this answer will change before it is switched on.</p>
             </div>
             <div class="feature-card">
                 <h3>Can I install Notepatra at my company?</h3>
@@ -2275,7 +2280,7 @@
             </div>
             <div class="feature-card">
                 <h3>How big is the binary?</h3>
-                <p>The bare executable is <strong>~14 MB</strong> (14.9 MB on Linux x64) across every platform. v0.1.136 download sizes: <strong>5.3 MB</strong> Linux x64 tar.gz · <strong>5.0 MB</strong> Linux ARM64 tar.gz · <strong>28.8 MB</strong> macOS DMG · <strong>45.4 MB</strong> Windows MSI / <strong>33.4 MB</strong> NSIS / <strong>38.3 MB</strong> portable zip. <strong>Installed on Windows</strong> the on-disk footprint grows to ~75-85 MB because the MSI extracts bundled Qt5 + QScintilla DLLs out of the compressed payload — normal for every Qt-based installer. Linux stays tiny (~14 MB on disk) because Qt is a system package; macOS and Windows bundle Qt + QScintilla DLLs for portability.</p>
+                <p>The bare executable is <strong>~14 MB</strong> (14.9 MB on Linux x64) across every platform. v0.1.137 download sizes: <strong>5.3 MB</strong> Linux x64 tar.gz · <strong>5.0 MB</strong> Linux ARM64 tar.gz · <strong>28.8 MB</strong> macOS DMG · <strong>45.4 MB</strong> Windows MSI / <strong>33.4 MB</strong> NSIS / <strong>38.3 MB</strong> portable zip. <strong>Installed on Windows</strong> the on-disk footprint grows to ~75-85 MB because the MSI extracts bundled Qt5 + QScintilla DLLs out of the compressed payload — normal for every Qt-based installer. Linux stays tiny (~14 MB on disk) because Qt is a system package; macOS and Windows bundle Qt + QScintilla DLLs for portability.</p>
             </div>
             <div class="feature-card">
                 <h3>Does my code go to the cloud?</h3>
@@ -2283,7 +2288,7 @@
             </div>
             <div class="feature-card">
                 <h3>What languages does Notepatra highlight?</h3>
-                <p>238 file types via <strong>82 language lexers</strong> as of v0.1.136 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialect presets), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile, and more. Each lexer ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing.</p>
+                <p>238 file types via <strong>82 language lexers</strong> as of v0.1.137 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialect presets), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile, and more. Each lexer ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing.</p>
             </div>
             <div class="feature-card">
                 <h3>What file encodings are supported?</h3>
@@ -2490,6 +2495,8 @@
             })
             .then(({ releases, link }) => {
                 for (const rel of releases) {
+                    // The website visit counter's files (site-counter/) are not downloads.
+                    if (rel.tag_name === 'site-stats') continue;
                     for (const a of (rel.assets || [])) {
                         if (!isPrimaryAsset(a.name)) continue;
                         const p = platformOf(a.name);
@@ -2626,5 +2633,6 @@
             }
         })();
     </script>
+<script src="/site-counter.js" defer></script>
 </body>
 </html>

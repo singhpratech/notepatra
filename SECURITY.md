@@ -139,7 +139,7 @@ What the project does today:
 - ✅ Dependabot security updates enabled (alerts route to maintainer)
 - ✅ Secret-scanning + push-protection enabled
 - ✅ Public vulnerability disclosure path (this file + GitHub Security tab + RFC 9116 `security.txt`)
-- ✅ Website (notepatra.org / GitHub Pages) enforces HTTPS, ships Content-Security-Policy + X-Content-Type-Options + Referrer-Policy + Permissions-Policy meta tags, loads zero third-party JS / analytics / CDN
+- ✅ Website (notepatra.org / GitHub Pages) enforces HTTPS, ships Content-Security-Policy + X-Content-Type-Options + Referrer-Policy + Permissions-Policy meta tags, loads zero third-party JS, fonts or CDN assets and sets no cookies. The site's own visit counter (`site-counter/`) makes no request unless `docs/site-counter.js` has its endpoint set; when on, it only asks GitHub for tiny counter files
 
 What the project does **not** do yet (honest about it):
 
