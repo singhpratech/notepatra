@@ -19,6 +19,7 @@ Description: |-
   Notepatra is a native code editor in the spirit of Notepad++, written in C++ (Qt 5 and QScintilla) with a Rust core for file I/O, search, diff and formatting.
   An optional AI assistant works with local models through Ollama or llama.cpp, or with an OpenAI-compatible endpoint you configure; every file write it proposes needs your approval.
   This package installs the Full build for the current user: everything in the Lite build plus the DuckDB query engine and the QtWebEngine chart renderer. It is a larger download; most users want Notepatra.Notepatra.
+  It uses the same install folder and Apps & Features entry as the Lite setup and the install.ps1 script, so it replaces a Lite install made either way (and installing one of those replaces it). It does not replace the per-machine Lite MSI (Notepatra.Notepatra); uninstall one before installing the other.
 Tags:
 - code-editor
 - duckdb

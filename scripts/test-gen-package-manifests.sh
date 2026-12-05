@@ -38,7 +38,7 @@ ASSETS="notepatra-macos-arm64-full.dmg notepatra-macos-arm64.dmg
 notepatra-linux-x64-full.tar.gz notepatra-linux-x64.tar.gz
 notepatra-linux-arm64-full.tar.gz notepatra-linux-arm64.tar.gz
 notepatra-setup-$V-full.exe notepatra-setup-$V.exe
-notepatra-local-ai-$V.msi notepatra-$V.msi"
+notepatra-full-$V.msi notepatra-local-ai-$V.msi notepatra-$V.msi"
 for a in $ASSETS; do echo "$(h "$a")  $a"; done > "$SUMS"
 
 printf '[Desktop Entry]\nName=Notepatra\n' > "$TREE/notepad-pp-linux.desktop"
@@ -97,6 +97,7 @@ has "$W" "InstallerSha256: $(U notepatra-$V.msi)" && ok "winget Lite: MSI hash (
 has "$W" "releases/download/v$V/notepatra-$V.msi" && ok "winget Lite: MSI URL" || bad "winget Lite: MSI URL"
 has "$W" "ProductCode: '$PC'" && ok "winget Lite: ProductCode" || bad "winget Lite: ProductCode"
 has "$W" "$(U notepatra-local-ai-$V.msi)" && bad "winget Lite picked the local-ai MSI hash" || ok "winget Lite: not the local-ai MSI"
+has "$W" "$(U notepatra-full-$V.msi)" && bad "winget Lite picked the Full MSI hash" || ok "winget Lite: not the Full MSI (notepatra-full-<v>.msi listed first)"
 has "$WF" "InstallerSha256: $(U notepatra-setup-$V-full.exe)" && ok "winget Full: full setup hash" || bad "winget Full: full setup hash"
 has "$WF" "notepatra-setup-$V-full.exe" && ok "winget Full: full setup URL" || bad "winget Full: URL"
 for f in "$OUT"/winget/*/*.yaml; do
