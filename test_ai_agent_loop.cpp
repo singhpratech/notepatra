@@ -340,14 +340,18 @@ static QJsonObject toolCall(const QString &name, const QJsonObject &args) {
     return QJsonObject{{"function", QJsonObject{{"name", name}, {"arguments", args}}}};
 }
 
+// `sentOrDone`: the turn may end without a chat request (refused before
+// sending, or a plain chat's /api/generate); then this says when it has.
 static bool waitForTurnEnd(AIPanel *p, MockOllama &mock, int capMs = 30000,
-                           bool autoApprove = false) {
+                           bool autoApprove = false,
+                           const std::function<bool()> &sentOrDone = {}) {
     QElapsedTimer t;
     t.start();
     while (t.elapsed() < capMs) {
         QApplication::processEvents(QEventLoop::AllEvents, 20);
         if (autoApprove) AIPanelTestAccess::approveOpen(p);
-        if (!mock.chatRequests().isEmpty() && !AIPanelTestAccess::turnRunning(p)) {
+        const bool started = !mock.chatRequests().isEmpty() || (sentOrDone && sentOrDone());
+        if (started && !AIPanelTestAccess::turnRunning(p)) {
             // settle: let any trailing signal land
             QElapsedTimer settle;
             settle.start();
@@ -2320,7 +2324,8 @@ static void testReplyRoomGrid(const QString &ws) {
                                  [&](const QString &m) { errorSeen = m; });
                 AIPanelTestAccess::send(panel, data ? QStringLiteral("Look at the rows, page by page.")
                                                     : QStringLiteral("Generate 25 files."));
-                const bool ended = waitForTurnEnd(panel, mock, 120000, /*autoApprove=*/true);
+                const bool ended = waitForTurnEnd(panel, mock, 120000, /*autoApprove=*/true,
+                                                  [&]() { return !errorSeen.isEmpty(); });
                 const auto reqs = mock.chatRequests();
                 Row row{QStringLiteral("%1 %2 %3").arg(oa ? "OpenAI" : "Ollama", data ? "Data" : "Agent").arg(window),
                         window, 1 << 30, 1 << 30, 0, !reqs.isEmpty()};
@@ -2436,7 +2441,7 @@ static void testGenerateEndpointFits(const QString &ws) {
     QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
                      [&](const QString &m) { errorSeen = m; });
     AIPanelTestAccess::send(panel, QStringLiteral("hello"));
-    waitForTurnEnd(panel, mock);
+    waitForTurnEnd(panel, mock, 30000, false, [&]() { return mock.count("/api/generate") > 0; });
     int gens = mock.count("/api/generate");
     int numCtx = -1;
     for (const auto &r : mock.allRequests())  // the last /api/generate body
