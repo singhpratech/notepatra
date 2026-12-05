@@ -18,6 +18,7 @@
 //   o. result grid TSV copy; NULL rendering (Qt SQL + DuckDB)
 //   p. plain .sql without -- %% runs the statement under the cursor
 //   q. (WebEngine) HTML preview makes no network connections
+//   r. HTML: Open in browser button (saved / modified / untitled / Save As), basic-vs-full hint
 //   z. Stop / injected timeout free the UI on SQLite; exit not blocked
 
 #include "shortcut_hints.h"
@@ -33,6 +34,7 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -51,6 +53,8 @@
 #include <QTextBrowser>
 #include <QTextDocument>
 #include <QThreadPool>
+#include <QToolButton>
+#include <QUrl>
 #include <QVariant>
 
 #include <atomic>
@@ -61,6 +65,15 @@
 
 static int g_passed = 0;
 static int g_failed = 0;
+
+// Registered as the file: URL handler so "Open in browser" never starts a real browser.
+class UrlCatcher : public QObject {
+    Q_OBJECT
+public:
+    QList<QUrl> urls;
+public slots:
+    void open(const QUrl &url) { urls.append(url); }
+};
 
 #define EXPECT_TRUE(label, cond) \
     do { \
@@ -834,6 +847,133 @@ int main(int argc, char *argv[]) {
     }
 #endif
 
+    // ── r ──
+    std::printf("-- r: HTML Open in browser button + rendering hint --\n");
+    {
+        if (!previewAct->isChecked()) previewAct->trigger();
+        QToolButton *openBtn = pane->openInBrowserButton();
+        EXPECT_TRUE("r: Open in browser button exists", openBtn != nullptr);
+        // Never launch a real browser: every file: URL lands here instead.
+        UrlCatcher catcher;
+        QDesktopServices::setUrlHandler(QStringLiteral("file"), &catcher, "open");
+
+        const QString pagePath = writeFile(work.path(), QStringLiteral("open me.html"),
+                                           "<html><body><h1>Open Heading</h1></body></html>\n");
+        mw.openFile(pagePath);
+        QTest::qWait(60);
+        Editor *pageEd = mw.currentEditor();
+        EXPECT_TRUE("r: saved .html -> Html mode", pane->mode() == PreviewPane::Mode::Html);
+        EXPECT_TRUE("r: button visible and enabled for a saved file",
+                    openBtn && openBtn->isVisibleTo(pane) && openBtn->isEnabled() &&
+                        openBtn->text() == QLatin1String("Open in browser"));
+        EXPECT_TRUE("r: saved, unmodified -> plain tooltip",
+                    openBtn && openBtn->toolTip() == QLatin1String("Open the saved file in your default browser"));
+        if (openBtn) QTest::mouseClick(openBtn, Qt::LeftButton);
+        QApplication::processEvents();
+        EXPECT_TRUE("r: click opens exactly the saved file's URL",
+                    catcher.urls.size() == 1 && catcher.urls.first() == QUrl::fromLocalFile(pagePath));
+        std::printf("     opened: %s\n", catcher.urls.isEmpty() ? "(none)" : qPrintable(catcher.urls.first().toString()));
+
+        pageEd->append(QStringLiteral("\n<p>unsaved</p>"));
+        QApplication::processEvents();
+        EXPECT_TRUE("r: unsaved edits -> still enabled, tooltip names the last saved version",
+                    openBtn && openBtn->isEnabled() && openBtn->toolTip().contains(QLatin1String("last saved")));
+        // File > Save records the new mtime, so the file watcher raises no reload prompt.
+        QAction *saveAct = findActionByShortcut(&mw, QKeySequence(QKeySequence::Save));
+        EXPECT_TRUE("r: Save action found", saveAct != nullptr);
+        if (saveAct) saveAct->trigger();
+        QApplication::processEvents();
+        EXPECT_TRUE("r: save clears the unsaved-edits tooltip",
+                    !pageEd->isModified() && openBtn &&
+                        openBtn->toolTip() == QLatin1String("Open the saved file in your default browser"));
+
+#ifdef NOTEPATRA_WITH_WEBENGINE
+        EXPECT_TRUE("r: WebEngine header has no (basic)",
+                    pane->headerText() == QStringLiteral("HTML preview — open me.html"));
+        EXPECT_TRUE("r: WebEngine hint says scripts are off",
+                    pane->hintText() == QLatin1String("Scripts are off and nothing is loaded from the network. "
+                                                      "Use Open in browser to run the page."));
+        {
+            // Over 1.5 MB falls back to the basic engine and says so.
+            QByteArray big("<html><body><h1>Big</h1>");
+            const QByteArray para(1024, 'x');
+            while (big.size() < 1600 * 1024) big += "<p>" + para + "</p>\n";
+            big += "</body></html>\n";
+            const QString bigPath = writeFile(work.path(), QStringLiteral("big.html"), big);
+            mw.openFile(bigPath);
+            QTest::qWait(60);
+            EXPECT_TRUE("r: >1.5 MB HTML header says (basic)",
+                        pane->headerText() == QStringLiteral("HTML preview (basic) — big.html"));
+            EXPECT_TRUE("r: >1.5 MB HTML hint explains the size fallback",
+                        pane->hintText() == QLatin1String("This file is too large for the full preview, so basic "
+                                                          "rendering is shown. Use Open in browser for the real page."));
+            if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, pagePath));
+            QTest::qWait(60);
+        }
+#else
+        EXPECT_TRUE("r: basic engine -> header says (basic)",
+                    pane->headerText() == QStringLiteral("HTML preview (basic) — open me.html"));
+        std::printf("     header=%s\n", qPrintable(pane->headerText()));
+        EXPECT_TRUE("r: basic engine -> hint names the limits",
+                    pane->hintText() == QLatin1String("Basic rendering: modern CSS and scripts are not shown. "
+                                                      "Use Open in browser for the real page."));
+#endif
+        EXPECT_TRUE("r: hint line visible with the full text in its tooltip",
+                    pane->hintLabel() && pane->hintLabel()->isVisibleTo(pane) &&
+                        pane->hintLabel()->toolTip() == pane->hintText());
+
+        // Untitled HTML tab: disabled, with a reason.
+        QAction *newAct = findActionByShortcut(&mw, QKeySequence("Ctrl+N"));
+        if (newAct) newAct->trigger();
+        QTest::qWait(30);
+        Editor *u = mw.currentEditor();
+        u->setLanguage(QStringLiteral("HTML"));
+        u->setText(QStringLiteral("<h1>untitled</h1>"));
+        QTest::qWait(400);
+        EXPECT_TRUE("r: untitled HTML -> Html mode", pane->mode() == PreviewPane::Mode::Html);
+        EXPECT_TRUE("r: untitled -> button visible but disabled",
+                    openBtn && openBtn->isVisibleTo(pane) && !openBtn->isEnabled());
+        EXPECT_TRUE("r: untitled -> tooltip asks to save first",
+                    openBtn && openBtn->toolTip() == QLatin1String("Save the file to open it in a browser"));
+        const int before = catcher.urls.size();
+        if (openBtn) QTest::mouseClick(openBtn, Qt::LeftButton);
+        QApplication::processEvents();
+        EXPECT_TRUE("r: clicking the disabled button opens nothing", catcher.urls.size() == before);
+
+        // Save As turns it on without a keystroke.
+        const QString savedAs = QDir(work.path()).absoluteFilePath(QStringLiteral("saved-as.html"));
+        EXPECT_TRUE("r: Save As untitled -> .html", u->saveFile(savedAs));
+        QTest::qWait(60);
+        EXPECT_TRUE("r: after Save As the button is enabled",
+                    openBtn && openBtn->isEnabled() &&
+                        openBtn->toolTip() == QLatin1String("Open the saved file in your default browser"));
+
+        // Every other mode: no button, no hint.
+        if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, mdPath));
+        QTest::qWait(60);
+        EXPECT_TRUE("r: Markdown -> button hidden", pane->mode() == PreviewPane::Mode::Markdown && openBtn &&
+                                                        !openBtn->isVisibleTo(pane));
+        EXPECT_TRUE("r: Markdown -> hint hidden",
+                    pane->hintText().isEmpty() && pane->hintLabel() && !pane->hintLabel()->isVisibleTo(pane));
+        EXPECT_TRUE("r: Markdown header unchanged", pane->headerText() == QStringLiteral("Markdown preview — readme.md"));
+        if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, sqlPath));
+        QTest::qWait(60);
+        EXPECT_TRUE("r: SQL notebook -> button and hint hidden",
+                    pane->mode() == PreviewPane::Mode::SqlNotebook && openBtn && !openBtn->isVisibleTo(pane) &&
+                        pane->hintText().isEmpty());
+        if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, pyPath));
+        QTest::qWait(60);
+        EXPECT_TRUE("r: non-previewable tab -> button and hint hidden",
+                    pane->mode() == PreviewPane::Mode::None && openBtn && !openBtn->isVisibleTo(pane) &&
+                        pane->hintText().isEmpty());
+        if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, pagePath));
+        QTest::qWait(60);
+        EXPECT_TRUE("r: back on the .html tab -> button and hint return",
+                    openBtn && openBtn->isVisibleTo(pane) && openBtn->isEnabled() && !pane->hintText().isEmpty());
+        QDesktopServices::unsetUrlHandler(QStringLiteral("file"));
+        EXPECT_TRUE("r: only the one explicit click opened anything", catcher.urls.size() == 1);
+    }
+
     // ── z ── (last: a stopped SQLite query keeps running in the background)
     std::printf("-- z: Stop / timeout on a Qt-SQL driver --\n");
     {
@@ -881,3 +1021,5 @@ int main(int argc, char *argv[]) {
     std::printf("\n=== %d passed, %d failed ===\n", g_passed, g_failed);
     return g_failed == 0 ? 0 : 1;
 }
+
+#include "test_preview_pane.moc"

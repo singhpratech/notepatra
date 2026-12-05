@@ -21,7 +21,6 @@
 #include "findreplace.h"
 #include "plugin.h"
 #include "terminal.h"
-#include "markdownpreview.h"
 #include "aipanel.h"
 #include "restclient.h"
 #include "gitpanel.h"
@@ -150,7 +149,7 @@ signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
     // the Scintilla editors + statusbar + Welcome + main-window stylesheet.
     // Theme-aware panels (AIPanel, ProjectSearch, RestClient, GitPanel,
-    // Compare, MarkdownPreview, HexEditor, Terminal) listen for this so
+    // Compare, PreviewPane, HexEditor, Terminal) listen for this so
     // they can re-render against the new palette without an app restart.
     void themeChanged();
 
@@ -293,7 +292,6 @@ private:
     QFileSystemWatcher *m_fileWatcher = nullptr;
     QMap<QString, QDateTime> m_fileTimestamps;  // track last known modification time
     TerminalWidget *m_terminal = nullptr;
-    MarkdownPreview *m_mdPreview = nullptr;
     AIPanel *m_aiPanel = nullptr;
     // Cursor-style right dock — AI Assistant docked on the right so
     // users get the classic 3-column coding layout (file tree | editor

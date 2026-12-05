@@ -18,6 +18,7 @@ class QLabel;
 class QStackedWidget;
 class QTextBrowser;
 class QTimer;
+class QToolButton;
 class SqlNotebookWidget;
 #ifdef NOTEPATRA_WITH_WEBENGINE
 class QWebEngineProfile;
@@ -44,6 +45,11 @@ public:
     QTextBrowser *browser() { return m_browser; }
     QLabel *placeholder() { return m_placeholder; }
     QString headerText() const;
+    // HTML mode only: opens the tab's saved file in the system browser.
+    QToolButton *openInBrowserButton() { return m_openBtn; }
+    // One dim line under the header saying how HTML is rendered; empty while hidden.
+    QString hintText() const;
+    QLabel *hintLabel() { return m_hint; }
 
     // The HTML preview may only fetch file:, data: and qrc: URLs.
     static bool isLocalPreviewUrl(const QUrl &url);
@@ -73,13 +79,19 @@ private:
     void applyChrome();
     void showPlaceholder(const QString &text);
     void setBrowserHtml(const QString &html, const QString &baseDir);
+    void updateOpenButton();
+    void setHint(const QString &text);
 
     QPointer<Editor> m_editor;
     QMetaObject::Connection m_textConn;
     QMetaObject::Connection m_identityConn;
+    QMetaObject::Connection m_modifiedConn;
     bool m_identityPending = false;
     QTimer *m_debounce = nullptr;
+    QWidget *m_headerRow = nullptr;
     QLabel *m_header = nullptr;
+    QToolButton *m_openBtn = nullptr;
+    QLabel *m_hint = nullptr;
     QStackedWidget *m_stack = nullptr;
     QLabel *m_placeholder = nullptr;
     QTextBrowser *m_browser = nullptr;

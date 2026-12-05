@@ -1042,6 +1042,8 @@ ul { margin-top: 4px; }
 <ul>
 <li><b>View &gt; Preview Pane</b> (<code>%7</code>, or <b>Preview</b> in the icon row) opens a pane beside the editor that renders the current tab and follows you when you switch tabs.</li>
 <li><b>Markdown</b> and <b>HTML</b> tabs render live as you type.</li>
+<li><b>HTML rendering:</b> the Lite edition and every macOS build use basic rendering (older HTML and a small part of CSS, no scripts); the header then says <b>HTML preview (basic)</b>. The Full edition on Linux and Windows uses a browser engine with scripts off and nothing loaded from the network, and falls back to basic rendering for files over about 1.5 MB. A line under the header says which one you are seeing.</li>
+<li><b>Open in browser</b> in the pane header (HTML tabs only) opens the saved file in your default browser, which shows the real page. It shows the last saved version, so save first; an untitled tab has to be saved before it can be opened.</li>
 <li><b>Jupyter notebooks</b> (<code>.ipynb</code>) show read-only: markdown and code cells with their saved outputs.</li>
 <li><b>SQL notebooks:</b> a SQL file split on <code>-- %%</code> lines becomes a list of cells. Pick a saved connection, then press <b>Run</b> on a cell, <b>Run All</b>, or <code>%8</code> in the editor to run the cell at the cursor. Cells run one at a time.</li>
 </ul>

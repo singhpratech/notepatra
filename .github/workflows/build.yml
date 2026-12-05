@@ -1149,7 +1149,11 @@ jobs:
     # 360-minute default and reports NOTHING. This is the outermost net;
     # the per-step ceilings below name the culprit, and the in-test
     # watchdogs name the individual test.
-    timeout-minutes: 180
+    # 340, not 180 (v0.1.136): the job itself has taken 105-168 min on
+    # healthy runs, and a slow runner was still compiling test targets at
+    # 167 min. Stays under GitHub's 360-minute default so this net, not
+    # GitHub's, is what fires.
+    timeout-minutes: 340
     permissions:
       contents: read
       issues: write
@@ -2055,14 +2059,17 @@ jobs:
 
       - name: Build and run regression suite
         # ctest's blanket TIMEOUT 600 is per-TEST, not per-step: a systemic wedge across ~48 tests still runs for hours without this.
-        # 150, not 45: this step legitimately takes ~64 min on Windows (the
-        # MSVC + Qt test-target build dominates; ctest itself is ~3 min). A
-        # ceiling set near the median KILLS HEALTHY RUNS — a 45 did exactly
-        # that once, failing a job whose tests had all passed. These ceilings
-        # exist to turn an hours-long wedge into minutes, so set them at >=2x
-        # the observed maximum, never near the average. Runner performance
-        # varies run to run, and the suite only grows.
-        timeout-minutes: 150
+        # 300, not 150 or 45: this step took 89-144 min on healthy runs in
+        # Nov-Dec 2026 (the MSVC + Qt test-target build dominates: ~117
+        # targets, one after another; ctest itself is a few minutes), and
+        # v0.1.136's first run was killed at 150 while a slow runner was
+        # still COMPILING target 108 (no test had run, nothing had failed).
+        # A ceiling set near the median KILLS HEALTHY RUNS, and a 45 did
+        # exactly that once, failing a job whose tests had all passed. These
+        # ceilings exist to turn an hours-long wedge into minutes, so set
+        # them at >=2x the observed healthy maximum, never near the average.
+        # Runner performance varies run to run, and the suite only grows.
+        timeout-minutes: 300
         shell: pwsh
         run: |
           # Reconfigure the existing build tree with -DBUILD_TESTING=ON so the
