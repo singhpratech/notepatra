@@ -79,6 +79,94 @@ CI traps:
 - Install scripts **hard-fail** verification when the SHA/sig source is unreachable (Tier 1). Every new security check gets classified into exactly one tier first: hard-fail / soft-warn / skip-when-tool-missing.
 - **crates.io is a distribution surface and nobody was watching it.** `notepatra-mcp` 0.1.118/0.1.119 were published by hand on 2026-07-18, then the channel rotted for eight releases — `cargo install notepatra-mcp` served 0.1.119, the one release whose Windows named-pipe transport deadlocked on every verb and had never completed a tool call. `release-check.sh` now hard-fails when crates.io's `max_version` is not the previous tag (soft-warn when the registry is unreachable). Publishing is still manual and happens AFTER the tag; the gate catches the omission on the next release, not the current one.
 
+### macOS signing and notarization
+
+Written 2026-12-05, prepared on branch `macos-notarize` and not yet run on a Mac. Apple facts below come from Apple's pages fetched that day: *Creating distribution-signed code for macOS*, *Packaging Mac software for distribution*, *Customizing the notarization workflow*, *Resolving common notarization issues*, *Hardened Runtime* and its entitlement pages, *Create Developer ID certificates* (Account help), *Developer ID* support page, *Developer ID Intermediate Certificate Updates*, *Creating API Keys for App Store Connect API*, the App Store Connect API help page, and TN3147.
+
+**What CI does.** `build-macos-arm` runs `scripts/macos-sign-notarize.sh mode` once. It looks only at whether the five secrets below are set:
+
+| Secrets set | Mode | What happens |
+|---|---|---|
+| none (forks, fork PRs, Dependabot, or not configured) | `ad-hoc` | Exactly the pre-existing flow: ad-hoc signed DMGs, not notarized. |
+| all five, branch/PR build | `developer-id` | Both `.app`s re-signed inside-out with the Developer ID (hardened runtime, secure timestamp, no `--deep`), DMGs rebuilt, signed, notarized, stapled; MCP sidecar binaries signed and notarized in a zip. A notarization failure is a warning: the artefact stays signed but is not notarized. |
+| all five, `v*` tag | `developer-id`, strict | The same, but any signing, notarization or stapling failure fails the job, so the release job never runs. |
+| 2 to 4 of 5 | error | The job fails and names the missing secrets. |
+
+Then `verify` checks the DMGs and sidecar binaries that are about to be uploaded: ad-hoc app in `ad-hoc` mode; Developer ID authority, Team ID, timestamp and hardened runtime in `developer-id` mode; and on tags a valid stapled ticket plus Gatekeeper's "Notarized Developer ID" verdict. A build that falls back to ad-hoc while the secrets are set fails there. Stapling changes the DMG bytes; SHA256SUMS, cosign and `verify-download-sizes.sh` all run later in the release job on the uploaded files, so they see the stapled DMG. Optional repo variable `MACOS_REQUIRE_NOTARIZATION=true` makes a tag build without the secrets fail too: set it in the release that switches the docs to "notarized". `scripts/test-macos-sign-notarize.sh` is the stubbed self-test (in `release-check.sh` and in the macOS job). `docs/install.sh` keeps a Developer-ID-signed, notarized bundle as shipped instead of re-signing it ad hoc.
+
+Only the outermost container is notarized and stapled (Apple: "If you distribute your product using nested containers, only notarize the outermost container"). The notary service issues tickets for the nested app too, so a copied-out app finds its ticket online; the app itself is not stapled separately, which would need a second submission. Bare binaries cannot be stapled at all (Apple: "it's not currently possible to staple tickets to them"), so the sidecar's ticket is always fetched online.
+
+**Entitlements.** Ad-hoc builds keep `resources/entitlements.plist` unchanged (it is also embedded in the bundle for `install.sh`). Developer ID builds use `resources/entitlements-developer-id.plist`, which must stay a subset of it (the self-test checks this), with no XML comments (AMFI refuses them):
+
+| Entitlement | Developer ID build | Why |
+|---|---|---|
+| `cs.allow-jit` | kept | Qt's `QRegularExpression` uses PCRE2's JIT (`MAP_JIT`). Apple names PCRE as an example; without it the JIT falls back to the slower interpreter. |
+| `cs.disable-library-validation` | kept (**owner decision**) | Library validation only loads code signed by Apple or by our Team ID. Three things load other code: user plugins (`*.dylib` from the per-user plugins folder, `src/plugin.cpp`), DuckDB extensions (`INSTALL httpfs; LOAD httpfs` in Full, `src/duckdb_client.cpp`), and ODBC / database client drivers that Qt's SQL plugins open from Homebrew or vendor paths. Keeping it = all three keep working, as today. Dropping it = safer (no third-party code can be loaded into the process) but plugins, DuckDB remote/S3 reads and ODBC connections break on signed builds; Apple also notes that Gatekeeper runs extra checks on apps with it disabled. |
+| `cs.allow-unsigned-executable-memory` | dropped | Needed only for writable+executable memory without `MAP_JIT`; nothing in the app does that. Apple warns it exposes memory-unsafe code. |
+| `cs.allow-dyld-environment-variables` | dropped | Nothing reads `DYLD_*` (the launch smoke unsets them). With library validation off, keeping it would allow `DYLD_INSERT_LIBRARIES` injection. |
+| `files.user-selected.read-write`, `network.client` | dropped | App Sandbox keys; no effect without `com.apple.security.app-sandbox`. |
+
+No JIT engine ships on macOS: macOS Full has DuckDB but no WebEngine. Child processes (git, the MCP sidecar, formatters) need no entitlement. Unverified follow-up: `src/terminal.cpp` runs `osascript` to drive Terminal.app; under the hardened runtime that may need `com.apple.security.automation.apple-events` plus an `NSAppleEventsUsageDescription` string. Neither build has it today, so nothing changes; check it on a real Mac.
+
+**The five secrets** (names are fixed; the workflow and script use them):
+
+| Secret | Content |
+|---|---|
+| `MACOS_DEVELOPER_ID_P12_BASE64` | base64 of a .p12 with the "Developer ID Application" certificate, its private key, and the Developer ID G2 intermediate |
+| `MACOS_DEVELOPER_ID_P12_PASSWORD` | the .p12 export password |
+| `APPLE_API_KEY_P8_BASE64` | base64 of the App Store Connect API key (`AuthKey_<KEYID>.p8`) |
+| `APPLE_API_KEY_ID` | the key ID (10 characters) |
+| `APPLE_API_ISSUER_ID` | the issuer ID (a UUID, shown above the keys table) |
+
+The signing identity and Team ID come from the imported certificate (`security find-identity -v -p codesigning`); nothing Apple-account-specific is in the repo.
+
+**Owner steps, no Mac needed** (Linux shell, `openssl` and `gh` installed, logged in to `gh`):
+
+1. *Account.* Creating a Developer ID certificate requires the **Account Holder** role. Sign in at developer.apple.com as the Account Holder and accept any pending agreement the site shows (an unaccepted Program License Agreement update blocks account actions). In App Store Connect, the Account Holder must also request access to the App Store Connect API (Users and Access › Integrations); Apple reviews that request.
+2. *Private key + CSR* (files stay in a private folder; nothing goes to shell history but your name and email):
+   ```bash
+   umask 077; mkdir -p ~/notepatra-devid && cd ~/notepatra-devid
+   openssl genrsa -out devid.key 2048
+   openssl req -new -key devid.key -out devid.certSigningRequest \
+     -subj "/emailAddress=YOUR_APPLE_ACCOUNT_EMAIL/CN=YOUR NAME/C=YOUR_COUNTRY_CODE"
+   ```
+3. *Certificate.* developer.apple.com › Certificates, Identifiers & Profiles › Certificates › (+) › Developer ID › **Developer ID Application**. If asked for a Sub-CA, choose **G2 Sub-CA**. Upload `devid.certSigningRequest`, then download the `.cer`. (Limit: five Developer ID Application certificates per account.)
+4. *The .p12.* OpenSSL 3 writes PKCS#12 with AES-256/PBKDF2 and a SHA-256 MAC by default; macOS `security import` has rejected that ("MAC verification failed during PKCS12 import") on macOS 14 and on some macOS 15 systems, so force the legacy-compatible algorithms (3DES + SHA-1 MAC, no legacy provider needed). The G2 intermediate is included so the runner can build the chain:
+   ```bash
+   openssl x509 -inform DER -in ~/Downloads/developerID_application.cer -out devid.pem
+   curl -fsSLO https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+   openssl x509 -inform DER -in DeveloperIDG2CA.cer -out DeveloperIDG2CA.pem
+   # the two hashes must be identical (certificate matches the key):
+   openssl x509 -noout -pubkey -in devid.pem | openssl sha256
+   openssl pkey -pubout -in devid.key | openssl sha256
+   openssl pkcs12 -export -inkey devid.key -in devid.pem -certfile DeveloperIDG2CA.pem \
+     -name "Developer ID Application" \
+     -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1 \
+     -out devid.p12            # prompts for the export password: use a long random one
+   base64 -w0 devid.p12 > devid.p12.b64
+   ```
+5. *API key.* App Store Connect › Users and Access › Integrations › App Store Connect API › **Team Keys** › Generate API Key. Name it (e.g. `notepatra-notary`), Access: **Developer**, Generate. Note the Key ID and the Issuer ID, then download `AuthKey_<KEYID>.p8` (one download only). Individual keys cannot be used with notarytool (Apple's API-key page says so). Apple does not document a minimum role for notarization; Developer is the lowest role that developers report working. If notarytool answers 401/403, generate a new key with App Manager. `base64 -w0 AuthKey_<KEYID>.p8 > p8.b64`
+6. *Secrets* (run in the repo checkout; values go from files or the `gh` prompt straight to GitHub, never through chat or history):
+   ```bash
+   gh secret set MACOS_DEVELOPER_ID_P12_BASE64 < ~/notepatra-devid/devid.p12.b64
+   gh secret set MACOS_DEVELOPER_ID_P12_PASSWORD   # paste at the prompt
+   gh secret set APPLE_API_KEY_P8_BASE64 < ~/notepatra-devid/p8.b64
+   gh secret set APPLE_API_KEY_ID                  # paste at the prompt
+   gh secret set APPLE_API_ISSUER_ID               # paste at the prompt
+   gh secret list
+   ```
+7. *Keep and clean up.* Store `devid.p12`, its password and the `.p8` in a password manager (Apple keeps no copy of either private key). Then `shred -u devid.key devid.p12.b64 p8.b64 devid.certSigningRequest`.
+8. *First run.* Push any branch with a PR (or merge to main) and read the macOS job log (expected lines below). Only after a tag build has shipped notarized DMGs: flip the public text and set `gh variable set MACOS_REQUIRE_NOTARIZATION --body true`.
+
+**Expected log lines.** Without secrets: `macOS signing mode: ad-hoc (...)`, the two "Developer ID sign" steps and the sidecar step shown as skipped, then `macos-sign-notarize: Notepatra.dmg: state matches mode adhoc` and the same for `Notepatra-full.dmg`. With secrets: `macOS signing mode: developer-id (...)`, `Developer ID Application identity XXXXXXXX…, Team ID <TEAMID>`, `certificate <date> (notAfter)`, `signing N loose Mach-O file(s), M nested bundle(s), then the app`, `notarization: id=<uuid> status=Accepted`, a notarization log, `The staple and validate action worked!` (stapler's wording), `spctl: ...: accepted` with `source=Notarized Developer ID`, `Notepatra.dmg: Developer ID signed, notarized, ticket stapled`, `temporary keychain deleted`, and in the verify step `state matches mode developer-id`.
+
+**Rotation and expiry.**
+- *Certificate.* Apple's pages do not state the term outright; the intermediate-certificate page says certificates capped by the old intermediate are "valid for less than five years", i.e. the normal term is five years. The real date is in the certificate: every signed run prints `certificate ... (notAfter)` and warns from 60 days out. Expired symptom: `expected exactly 1 valid 'Developer ID Application' identity ... found 0`. Apps already signed keep working after expiry ("As long as your Developer ID certificate was valid when you compiled your app, then users can download and run your app"), so rotation is: steps 2 to 4 and 6 for the two P12 secrets. Do **not** revoke the old certificate unless it leaked: Apple says software signed with a revoked certificate can no longer be installed or launched.
+- *API key.* Apple documents no expiry; a key lasts until revoked, and a revoked key cannot be reinstated. Symptom: notarytool reports 401 Unauthorized. Rotate: step 5, then update `APPLE_API_KEY_P8_BASE64` and `APPLE_API_KEY_ID` (the issuer ID stays), then revoke the old key.
+- *Leak.* Revoke the API key at once. For the certificate, weigh revocation against breaking every signed release, and ask Apple about revoking notarization tickets for unauthorized builds.
+
+**Public text to flip in the release that first ships a notarized DMG** (content-honesty: not before): `README.md` macOS row of the admin-install table ("Not notarized yet ... Open Anyway"); `docs/index.html` macOS download note; `docs/docs.html` install.sh description ("clears the quarantine flag") and the troubleshooting entry "Notepatra can't be opened because it is from an unidentified developer"; `docs/mcp.html` macOS note (app and sidecar not notarized, `xattr` for the sidecar); `docs/enterprise.html` "Code signing" row; `SECURITY.md` "Apple notarization on macOS" not-done item; `docs/install.sh` comments (ad-hoc, "$99/year") and the post-install messages (Tahoe METHOD A/B/C and "Apple charges $99/yr"). `docs/llms.txt` has no such text. Past `release_notes/` and `CHANGELOG.md` entries are history: leave them.
+
 **User-pause rule:** "do not CI until I say" / "stop shipping" / "wait" = no push, no tag, no commit-to-main. Work locally, batch fixes, resume only on an explicit "ship it". Status questions do not unpause.
 
 **Before ANY commit/push/release/deploy: PII + credential sweep.** Treat user-pasted content as containing PII by default.

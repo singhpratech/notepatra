@@ -9,7 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+- **macOS builds are ready for Developer ID signing and notarization.** Once the five signing secrets are added to the repository, CI signs both DMGs and the MCP sidecar with a Developer ID certificate, notarizes them with Apple and staples the ticket to the DMGs; a release build fails rather than publish a DMG that is not notarized. Until then, and in forks, builds stay ad-hoc signed as before. `install.sh` keeps a notarized app's signature instead of re-signing it.
 
 ---
 
