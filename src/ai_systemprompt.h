@@ -64,8 +64,14 @@ Intent classifyIntent(const QString &action, bool codingMode, bool dataMode = fa
 // the user can review them in the Composer UI before any bytes hit
 // disk. Has no effect when toolsActive is false (no tools attached
 // means no dry_run path to invoke).
+//
+// `writeTools` (default true): the request's tool list includes write_file /
+// apply_diff. False for the Ask segment, whose tool list is read-only: the
+// tool layer then says there are no write tools instead of documenting them.
+// With toolsActive and CodingStrict, the tool-less "return ONLY the modified
+// source code" layer is replaced by a tool-mode reply layer.
 QString build(Intent intent, const QString &language, bool toolsActive = false,
-              bool composerMode = false);
+              bool composerMode = false, bool writeTools = true);
 
 // v0.1.43 — same as build() but allows callers to inject a "Project data
 // context" layer read from .notepatra/data-analyst.md (or similar). For
@@ -75,7 +81,26 @@ QString buildWithProjectContext(Intent intent,
                                 const QString &language,
                                 bool toolsActive,
                                 const QString &projectContext,
-                                bool composerMode = false);
+                                bool composerMode = false,
+                                bool writeTools = true);
+
+// What the model may know about the user's open editor file, appended to the
+// system prompt after the mode layers. Pure: aipanel fills it from its state.
+struct FileAccess {
+    bool toolsActive = false;   // workspace read tools (read_file, ...) attached
+    bool codingMode = false;    // Coding mode (the only mode with the toggle)
+    bool shareToggle = false;   // "Auto-attach open file" (Config::aiShareOpenFile)
+    bool hasFile = false;       // an editor file or buffer is open
+    QString shownPath;          // workspace-relative path / file name; empty = unsaved
+    QString language;
+    int lineCount = 0;
+    int byteSize = 0;
+    bool hasSelection = false;
+};
+// Without tools and without the toggle the model is told it cannot see the
+// file. With read tools attached it is told the truth instead: the open file
+// is not attached, but it can read workspace files with its tools.
+QString fileAccessLayer(const FileAccess &fa);
 
 // v0.1.43 — read the workspace's .notepatra/data-analyst.md instruction
 // file (if present) and return its content. Returns empty string when:

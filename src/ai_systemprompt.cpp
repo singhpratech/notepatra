@@ -351,7 +351,8 @@ static QString composerModeLayer() {
     );
 }
 
-static QString toolModeLayer() {
+// READ side of the workspace tools: shared by every coding tool mode.
+static QString toolReadLayer() {
     return QStringLiteral(
         "You have agentic workspace tools available. READ side: "
         "`read_file(path, offset?, limit?, with_line_numbers?)` to read a file "
@@ -360,7 +361,15 @@ static QString toolModeLayer() {
         "apply_diff old_lines so you do NOT have to strip the prefix yourself), "
         "`list_dir(path)` to list directory entries, "
         "`search(pattern, path?, regex?, glob?, case_sensitive?, max_matches?)` "
-        "to find a string/pattern across the workspace. WRITE side: "
+        "to find a string/pattern across the workspace. ");
+}
+
+// WRITE side: only when write_file / apply_diff are in the request (Compose
+// and Agent). The Ask segment's request carries no write tools, so telling the
+// model about them would describe tools it does not have.
+static QString toolWriteLayer() {
+    return QStringLiteral(
+        "WRITE side: "
         "`write_file(path, content, mode?)` to create or overwrite a file "
         "(mode: 'overwrite' default, 'create' fails if exists, 'append' adds to end), "
         "`apply_diff(path, hunks)` for line-level edits where each hunk has "
@@ -398,6 +407,21 @@ static QString toolModeLayer() {
         "for new files or full rewrites; prefer apply_diff for surgical edits "
         "to large existing files. After writing, the user's editor auto-opens "
         "or reloads the file — no need to ask them to refresh. "
+    );
+}
+
+static QString toolNoWriteLayer() {
+    return QStringLiteral(
+        "There are no write tools in this mode: you cannot create or change "
+        "files. When a change is needed, show it in a markdown code block and "
+        "say which file and lines it belongs to, so the user can apply it. "
+        "Use the tool_calls structured field — never type JSON in your text "
+        "response. Paths are workspace-relative; secret/credential paths "
+        "(.ssh, .pem, .key, /etc/passwd, etc.) are refused. ");
+}
+
+static QString toolGitLayer() {
+    return QStringLiteral(
         "GIT (read-only): `git_status()` returns branch + ahead/behind + "
         "staged/modified/untracked file lists; `git_diff(staged?, path?)` "
         "returns the unified diff (capped 32 KB); `git_log(max_count?, path?)` "
@@ -411,8 +435,29 @@ static QString toolModeLayer() {
     );
 }
 
+static QString toolModeLayer(bool writeTools) {
+    return toolReadLayer() + (writeTools ? toolWriteLayer() : toolNoWriteLayer())
+           + toolGitLayer();
+}
+
+// Coding mode WITH tools attached. The tool-less CodingStrict layer says
+// "return ONLY the modified source code, no prose, no fences", which cannot
+// hold when the model works through tools (and Compose asks for a prose
+// summary of its proposals). With tools the reply is a normal answer.
+static QString codingToolModeLayer(bool writeTools) {
+    return writeTools
+        ? QStringLiteral(
+              "Reply in concise prose and use markdown code blocks when you show "
+              "code. Make file changes through the tools rather than pasting whole "
+              "files into your reply, and preserve each file's indentation style "
+              "(tabs vs spaces).")
+        : QStringLiteral(
+              "Reply in concise prose and use markdown code blocks when you show "
+              "code, preserving each file's indentation style (tabs vs spaces).");
+}
+
 QString build(Intent intent, const QString &language, bool toolsActive,
-              bool composerMode) {
+              bool composerMode, bool writeTools) {
     QString out;
     out.reserve(900);
 
@@ -424,7 +469,7 @@ QString build(Intent intent, const QString &language, bool toolsActive,
         if (intent == Intent::DataAnalyst) {
             out += toolModeLayerData();
         } else {
-            out += toolModeLayer();
+            out += toolModeLayer(writeTools);
         }
         // v0.1.56 — Composer mode rides on top of the tool-mode layer.
         // Only meaningful when CodingStrict is the intent (Composer tab
@@ -438,7 +483,11 @@ QString build(Intent intent, const QString &language, bool toolsActive,
         out += antiToolCallLayer();
     }
 
-    const QString mode = modeLayer(intent);
+    // With tools attached, Coding mode gets a tool-mode reply layer instead of
+    // the tool-less "return ONLY the modified source code" layer.
+    const QString mode = (toolsActive && intent == Intent::CodingStrict)
+                             ? codingToolModeLayer(writeTools)
+                             : modeLayer(intent);
     if (!mode.isEmpty()) { out += QLatin1Char(' '); out += mode; }
 
     const QString lang = languageHint(language);
@@ -451,8 +500,8 @@ QString buildWithProjectContext(Intent intent,
                                 const QString &language,
                                 bool toolsActive,
                                 const QString &projectContext,
-                                bool composerMode) {
-    QString out = build(intent, language, toolsActive, composerMode);
+                                bool composerMode, bool writeTools) {
+    QString out = build(intent, language, toolsActive, composerMode, writeTools);
     if (intent != Intent::DataAnalyst || projectContext.isEmpty()) return out;
 
     QString trimmed = projectContext.trimmed();
@@ -480,6 +529,88 @@ QString buildWithProjectContext(Intent intent,
     out += trimmed;
     out += QStringLiteral("\n--- end project data context ---");
     return out;
+}
+
+// File awareness in the system prompt (moved here from aipanel.cpp so it is a
+// pure function). Cases:
+//   * The AI can see the file (Coding mode + Auto-attach ON): with no file
+//     open, say so (do NOT tell the user to enable sharing; it is on); with a
+//     file open, pin a short "currently open: foo.py" line.
+//   * Auto-attach off (or Chat / Data mode) and NO tools: the model knows
+//     nothing about the editor contents and must say so instead of guessing.
+//   * Auto-attach off WITH workspace read tools: the open file is not
+//     attached, but the model can read workspace files through its tools, so
+//     "you have no visibility" would be false. Say what it can do.
+QString fileAccessLayer(const FileAccess &fa) {
+    const bool aiCanSeeFile = fa.codingMode && fa.shareToggle;
+    if (aiCanSeeFile && !fa.hasFile) {
+        return QStringLiteral(
+            "\n\nFile-access policy: Share-file toggle is ON (the user has "
+            "granted you visibility), BUT no editor file is currently open "
+            "in their workspace — the active tab is the Welcome tab or an "
+            "empty new buffer. Do NOT tell the user to enable sharing — it "
+            "is already enabled. If the user asks something that implies "
+            "reading a file (\"explain this code\", \"how about now\"), "
+            "respond: \"Sharing is on, but you don't have a file open in "
+            "the editor right now. Open a file (Ctrl+O or File > Open) and "
+            "I can read it.\"");
+    }
+    if (aiCanSeeFile) {
+        QString openLine = QStringLiteral("\n\nUser's currently-open editor tab: ");
+        openLine += fa.shownPath.isEmpty() ? QStringLiteral("(unsaved buffer)") : fa.shownPath;
+        if (!fa.language.isEmpty()) openLine += QStringLiteral(" · ") + fa.language;
+        if (fa.byteSize > 0)
+            openLine += QStringLiteral(" · %1 lines · %2 bytes").arg(fa.lineCount).arg(fa.byteSize);
+        if (fa.hasSelection) openLine += QStringLiteral(" · user has a selection highlighted");
+        openLine += QStringLiteral(
+            ". When the user says \"this file\", \"this code\", or "
+            "asks about something without naming a file, they mean "
+            "this one. Use read_file (if available) or rely on any "
+            "workspace context already attached.");
+        return openLine;
+    }
+    if (fa.toolsActive) {
+        QString line = QStringLiteral(
+            "\n\nFile-access policy: the user's open editor file is not "
+            "attached to this conversation, so you do not know which file "
+            "they have open. ");
+        if (fa.codingMode)
+            line += QStringLiteral(
+                "(The Auto-attach open file toggle is off; turning it on "
+                "attaches the open file's name automatically.) ");
+        line += QStringLiteral(
+            "You can read files inside the workspace with read_file, and "
+            "find them with list_dir or search. If the user says \"this "
+            "file\" or \"this code\" without naming it, ask which file they "
+            "mean, or look for it with your tools; do not guess its content.");
+        return line;
+    }
+    QString blindLine = QStringLiteral(
+        "\n\nFile-access policy: the user has NOT shared their open "
+        "editor file with you. You have no visibility into the file's "
+        "name, path, or content. ");
+    if (fa.codingMode) {
+        blindLine += QStringLiteral(
+            "Coding mode IS active, but the safety toggle "
+            "(Auto-attach open file) is OFF — the user must enable "
+            "it for you to see the file. ");
+    } else {
+        blindLine += QStringLiteral(
+            "The user is in Chat mode or Data mode; only Coding mode "
+            "can access the open file, and only when the "
+            "Auto-attach open file toggle is enabled. ");
+    }
+    blindLine += QStringLiteral(
+        "If the user asks something like \"can you see this file?\", "
+        "\"explain this code\", \"what does this function do\", or any "
+        "question that implies you should be reading their editor "
+        "buffer, do NOT guess or pretend. Answer plainly: \"I can't "
+        "see your open file right now — your privacy toggle is on. "
+        "To grant me access, switch the AI panel to Coding mode and "
+        "enable the Auto-attach open file toggle (it'll turn green and "
+        "read Auto-attaching open file).\" Keep that guidance short "
+        "and friendly.");
+    return blindLine;
 }
 
 // Heuristics for the casual-chat detector. Tuned conservatively -- when in

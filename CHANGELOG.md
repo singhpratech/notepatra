@@ -13,6 +13,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - **AI assistant: an approved database write is still restricted.** A statement you approve on the AI panel's card now goes through the same write gate as the MCP `execute_sql` tool: COPY, ATTACH, LOAD / INSTALL, SET, transaction control, several statements in one call and file reads are refused even after approval, and such a statement is refused straight away instead of showing a card. Approved writes on DuckDB keep the filesystem sandbox on. Before, approval skipped the check and turned the sandbox off.
 - **AI assistant: every data-changing SQL statement gets its own approval card.** The "Approve all queries this turn" button is gone; after approving one statement, the next one in the same turn shows its own card with its exact SQL. "Approve all writes this turn" on file-write cards is unchanged and no longer approves open SQL cards. Read-only queries still run without a card.
 
+### Fixed
+- **AI assistant: the instructions sent in Coding and Data mode no longer contradict themselves when tools are attached.** Coding mode with tools no longer also says "return only the modified code, no prose, no code fences" (Compose asks for a prose summary). With Auto-attach open file off, the model is told the open file is not attached but that it can read workspace files with its tools, instead of "you have no visibility into the file". The Ask segment, which has no write tools, no longer describes `write_file` / `apply_diff`. Chat mode, and Coding mode without tools, are unchanged.
+- The Auto-attach open file tooltip and status messages no longer say the AI is "blind" when it can still read workspace files with its tools, and the context chip shows "AI reads files on demand" in the Ask segment too.
+
 ---
 
 ## [0.1.135] — 2026-11-14

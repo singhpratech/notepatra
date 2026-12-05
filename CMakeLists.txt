@@ -1183,6 +1183,19 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_intent.cpp")
     message(STATUS "Regression test enabled — target: test_ai_intent")
 endif()
 
+# AI system-prompt composition per mode: no "return only code" / "no
+# visibility" sentences next to a tool catalogue; non-tool modes unchanged.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_prompt_composition.cpp")
+    add_executable(test_ai_prompt_composition
+        test_ai_prompt_composition.cpp
+        src/ai_systemprompt.cpp
+    )
+    target_include_directories(test_ai_prompt_composition PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_prompt_composition PRIVATE Qt5::Core)
+    add_test(NAME test_ai_prompt_composition COMMAND $<TARGET_FILE:test_ai_prompt_composition>)
+    set_tests_properties(test_ai_prompt_composition PROPERTIES LABELS "unit;ai" TIMEOUT 60)
+endif()
+
 # v0.1.37 — comprehensive lexer-coverage check. Walks every QsciLexer
 # subclass + every Notepatra-local lexer, applies palette in Light /
 # Dark / Monokai, and asserts no non-Default style falls through to
