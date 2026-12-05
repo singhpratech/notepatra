@@ -7,7 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
-## [Unreleased]
+## [0.1.137] — 2026-12-05
+
+**Windows installers that are tested before they are published, a Full MSI, and an updater that keeps the kind of install you chose.**
 
 ### Fixed
 - **Windows MSI: the published MSIs came from a build step that had failed.** In the v0.1.136 build, `light.exe` rejected the Lite and Local AI MSIs (Windows Installer check ICE30: `notepatra.exe` was installed by two different components), but the step was allowed to fail and the file it left behind was published. The build step that caused it has been unchanged since the MSI was added in April 2026. Now exactly one component installs `notepatra.exe`, a failed MSI build stops the release instead of being skipped, and a failed build deletes its partial MSI. The MSI's upgrade code is unchanged, so installing the new MSI over 0.1.136 still replaces it. The Full MSI, which never built, now builds as `notepatra-full-<version>.msi`.
@@ -26,6 +28,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - Setting the environment variable `NOTEPATRA_NO_UPDATE_CHECK` to any value except empty or `0` skips the automatic update check at startup; Help > Check for Updates still works. The test suite sets it on every test, so tests never contact GitHub.
 - **macOS builds are ready for Developer ID signing and notarization.** Once the five signing secrets are added to the repository, CI signs both DMGs and the MCP sidecar with a Developer ID certificate, notarizes them with Apple and staples the ticket to the DMGs; a release build fails rather than publish a DMG that is not notarized. Developer ID signing runs only for release tags and manual runs; pull requests and pushes to main stay ad-hoc, and every macOS build rehearses the signing with an ad-hoc identity on a copy of the app. Until the secrets exist, and in forks, builds stay ad-hoc signed as before. Notepatra now declares why it sends Apple events (macOS shows this when it hands a full-screen command such as `vim` or `top` to Terminal) and carries the Apple Events entitlement. `install.sh` now leaves an app with a valid Developer ID signature exactly as shipped (checked with `codesign` against Apple's generic Developer ID requirement), refuses an app whose Developer ID signature no longer verifies, and re-signs only ad-hoc or unsigned apps as before. It mounts the DMG at a private folder instead of reading the `/Volumes` path from `hdiutil`'s output.
 - Site wording that could read as covering the website ("No analytics, no telemetry", "No tracking") now names the app, and the site has a "Does this website track me?" answer. The home page's download total skips the `site-stats` release, and `release-check.sh` only considers `v*` tags for the crates.io gate.
+- `scripts/linux-launch-smoke.sh` waits up to 10 s after SIGTERM and after SIGKILL (was 3 s and 1 s); one ARM build of v0.1.136 failed on the short wait.
+
+### Known limits
+- Not in this release: the fix for the crash on a slow database query in Data mode with Ollama, which the v0.1.136 release page said would come next. It is written, but a review found problems in related changes; it waits for the following release.
+- The Windows changes were tested by the release build's own install, launch and uninstall checks, not by hand on a separate Windows PC. Updates from v0.1.136 or older still use the old updater.
+- Full edition on Windows installed with the setup `.exe` or `install.ps1`: the old updater in v0.1.136 and earlier now finds the new Full MSI and installs a second copy in `Program Files`. Download `notepatra-setup-0.1.137-full.exe` from the release page to stay on the per-user install.
+- macOS builds in this release are not notarized: the signing steps run only once the signing certificate is added to the repository.
 
 ---
 
