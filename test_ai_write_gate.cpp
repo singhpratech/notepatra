@@ -731,6 +731,19 @@ static void testApprovedSqlStrict(const QString &scratch, const QString &sqliteP
             &panel, "w4", "query_sql", sqlArgs("g6", "PRAGMA writable_schema=ON"));
         check("PRAGMA assignment still hits the read gate (non_select)",
               AIPanelTestAccess::lastPendingContent(&panel).contains("non_select"));
+        check("the assistant's read-gate refusal points at the approval card",
+              AIPanelTestAccess::lastPendingContent(&panel).contains("approves it on screen"));
+        // The shared refusal text (SQL notebook, MCP) names no approval card:
+        // those surfaces have none.
+        DbConnections::Record rec;
+        rec.driver = QStringLiteral("QSQLITE");
+        rec.database = sqlitePath;
+        const DbConnections::QueryResult qr = DbConnections::runQuery(
+            rec, QStringLiteral("PRAGMA writable_schema=ON"), 10, /*allowMutation=*/false, nullptr);
+        check("shared read-only refusal is neutral (no approval-card wording)",
+              !qr.ok && qr.errorKind == QLatin1String("non_select")
+                  && !qr.error.contains(QLatin1String("approve"))
+                  && !qr.error.contains(QLatin1String("confirm:true")));
     }
 
     // (2) Statements no approval may run are refused at once, with no card.
