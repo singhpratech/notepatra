@@ -833,6 +833,11 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         emit error(QStringLiteral("Network manager unavailable"));
         return;
     }
+    // The text the model streamed alongside its tool calls belongs in the
+    // assistant turn below. Take it BEFORE the per-request reset: clearing
+    // first sent every tool-call turn back with empty content, so the model
+    // lost its own reasoning between rounds.
+    const QString priorAssistantText = m_fullResponse;
     cancel();
     m_fullResponse.clear();
     m_sseBuffer.clear();
@@ -850,7 +855,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     // history so the model sees its own tool-calling output).
     QJsonObject assistantTurn;
     assistantTurn["role"] = "assistant";
-    assistantTurn["content"] = m_fullResponse;  // any text emitted alongside
+    assistantTurn["content"] = priorAssistantText;  // any text emitted alongside
     QJsonArray reconCalls;
     for (const QJsonValue &rv : toolResults) {
         QJsonObject r = rv.toObject();

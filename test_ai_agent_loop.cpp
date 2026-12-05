@@ -340,6 +340,45 @@ static void testToolCallInFinalRound(const QString &ws) {
     delete panel;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// E1 — text streamed with a tool call is kept in the assistant turn sent
+// back with the tool results (it used to be cleared before it was read).
+// ═══════════════════════════════════════════════════════════════════════
+static void testAssistantTextKept(const QString &ws) {
+    std::printf("\n=== E1: text sent with a tool call survives into the next round ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    const QString plan = QStringLiteral("I will read a.txt first, then answer.");
+    mock.chatHandler = [plan](const QJsonObject &body) -> QByteArray {
+        bool hasToolResult = false;
+        for (const QJsonValue &m : body.value("messages").toArray())
+            if (m.toObject().value("role").toString() == "tool") hasToolResult = true;
+        if (hasToolResult) return chatReply(QStringLiteral("FINAL ANSWER"), QJsonArray());
+        return chatReply(plan, QJsonArray{toolCall("read_file", QJsonObject{{"path", "a.txt"}})});
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("What is in a.txt?"));
+    check("the turn ended", waitForTurnEnd(panel, mock));
+    const auto reqs = mock.chatRequests();
+    check(QStringLiteral("two rounds (%1 requests)").arg(reqs.size()), reqs.size() == 2);
+    QString assistantContent;
+    bool hasCalls = false;
+    if (reqs.size() >= 2) {
+        for (const QJsonValue &m : reqs.at(1).body.value("messages").toArray()) {
+            const QJsonObject mo = m.toObject();
+            if (mo.value("role").toString() == "assistant" && mo.contains("tool_calls")) {
+                hasCalls = true;
+                assistantContent = mo.value("content").toString();
+            }
+        }
+    }
+    check("the round-2 request replays the tool-call turn", hasCalls);
+    check(QStringLiteral("its content is the text the model sent (\"%1\")").arg(assistantContent),
+          assistantContent == plan);
+    delete panel;
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -368,6 +407,7 @@ int main(int argc, char *argv[]) {
     testEndlessSingleCall(ws.path());
     testEndlessManyCalls(ws.path());
     testToolCallInFinalRound(ws.path());
+    testAssistantTextKept(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - **AI assistant: every turn ends.** A turn may use at most 25 tool calls and 12 tool-result round trips. When either runs out, the assistant sends one last request with no tools, asking the model to answer from what it gathered, and that reply ends the turn. Before, a model that kept calling tools past the budget kept receiving error results with the tools still offered, and the turn never ended. A tool call that keeps returning the same output (same tool, same arguments, nothing changed in between) is refused after the second time, telling the model it already has that output.
 - AI assistant: in Data mode, the advice given after a repeated failing call is about fixing the query, not about re-reading files and `write_file`; the Ask segment is no longer told to use `write_file`.
 - The Auto-attach open file tooltip and status messages no longer say the AI is "blind" when it can still read workspace files with its tools, and the context chip shows "AI reads files on demand" in the Ask segment too.
+- AI assistant: text the model writes alongside a tool call (for example "I will read the file first") is now kept in the conversation sent back with the tool results. It was cleared before being read, so the model lost its own reasoning between rounds.
 
 ---
 
