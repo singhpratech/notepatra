@@ -36,7 +36,10 @@
 // to one TU removes the entire question.
 // ────────────────────────────────────────────────────────────────────
 
+#include <QByteArray>
 #include <QString>
+
+#include <functional>
 
 class QFile;
 
@@ -47,10 +50,34 @@ namespace NpAtomic {
 // loss between the replace and the kernel's writeback can surface a
 // truncated file under the canonical name. Call BEFORE close().
 //
-// Returns false if the platform sync call failed or the file has no
-// valid descriptor. Callers generally proceed anyway — a failed fsync is
-// not by itself a reason to abandon the write.
+// Returns false if Qt's flush failed (a full disk shows up HERE for a
+// small write: write() only filled Qt's buffer and reported success),
+// if the platform sync call failed, or if the file has no valid
+// descriptor. writeTempSibling() treats any false as a failed write.
 bool syncData(QFile &file);
+
+// Write `bytes` to a NEW, uniquely named sibling of `target`
+// (`<target>.<random>.tmp`, created with QIODevice::NewOnly so nothing
+// already at a name is opened or followed) and make them durable.
+//
+// Succeeds only if every step succeeded: the write took every byte, the
+// flush, the fsync and the close reported no error, and the file on disk
+// has exactly bytes.size() bytes. On success *tmpPathOut names the closed
+// temp, ready for replaceFile() or a no-replace rename. On ANY failure the
+// temp is removed, `target` was never touched, and *errorOut says why.
+bool writeTempSibling(const QString &target,
+                      const QByteArray &bytes,
+                      QString *tmpPathOut,
+                      QString *errorOut = nullptr);
+
+// ── test seam ─────────────────────────────────────────────────────────
+// A full disk cannot be produced portably inside a unit test, so the
+// write path asks this hook before each step and treats `true` as that
+// step failing the way ENOSPC/EIO would. Production never installs one;
+// tests install it, run a write, and clear it again with an empty hook.
+enum class FaultPoint { Write, Flush, Sync, Close };
+using FaultHook = std::function<bool(FaultPoint point, const QString &tmpPath)>;
+void setFaultHookForTesting(FaultHook hook);
 
 // Flush the DIRECTORY entry containing `path`. On POSIX the rename lives
 // in the directory's metadata, so without this a power loss right after
@@ -76,12 +103,15 @@ bool replaceFile(const QString &tmpPath,
                  QString *errorOut = nullptr);
 
 // Write `bytes` to `target` durably without ever following a symlink: the
-// payload goes to a new, uniquely named sibling (`<target>.<random>.tmp`,
-// created with QIODevice::NewOnly so nothing already at a name is opened),
-// is synced, then replaceFile()s the target. A symlink AT `target` is
-// replaced by the regular file, never written through; QSaveFile, by
-// contrast, resolves such a link and replaces the file it points to. A new
-// target gets the default permissions a plain QFile::open would give it.
+// payload goes to a new, uniquely named sibling (writeTempSibling), then
+// replaceFile()s the target. A symlink AT `target` is replaced by the
+// regular file, never written through; QSaveFile, by contrast, resolves
+// such a link and replaces the file it points to. A new target gets the
+// default permissions a plain QFile::open would give it.
+//
+// If any write, flush, fsync or close step fails (a full disk), this
+// returns false and `target` is left exactly as it was — it is never
+// replaced by a truncated or empty temp.
 bool writeFileNoFollow(const QString &target,
                        const QByteArray &bytes,
                        QString *errorOut = nullptr);

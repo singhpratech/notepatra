@@ -298,6 +298,88 @@ private slots:
 #endif
     }
 
+    // ── 6c. A full disk must fail the write, never truncate the target ─
+    // A small write only fills QFile's buffer: write() returns the full
+    // length even when the disk is full, and the ENOSPC surfaces at flush,
+    // fsync or close. The pre-fix writer ignored all three, closed the
+    // (empty) temp and replaced the target with it — the note became a
+    // 0-byte file and the save reported success. Every OS: the failure is
+    // injected through NpAtomic's test seam instead of a real full disk.
+    void writeFileNoFollowFailsCleanlyWhenTheDiskFills() {
+        struct ClearHook {
+            ~ClearHook() { NpAtomic::setFaultHookForTesting({}); }
+        } clearHook;
+        const struct {
+            NpAtomic::FaultPoint point;
+            const char *name;
+        } points[] = {{NpAtomic::FaultPoint::Write, "write"},
+                      {NpAtomic::FaultPoint::Flush, "flush"},
+                      {NpAtomic::FaultPoint::Sync, "fsync"},
+                      {NpAtomic::FaultPoint::Close, "close"}};
+        for (const auto &p : points) {
+            for (const bool targetExisted : {true, false}) {
+                QTemporaryDir dir;
+                QVERIFY(dir.isValid());
+                const QString target = dir.filePath("note.md");
+                if (targetExisted) QVERIFY(writeFile(target, "PRECIOUS NOTE TEXT"));
+                const NpAtomic::FaultPoint failing = p.point;
+                int consulted = 0;
+                NpAtomic::setFaultHookForTesting(
+                    [failing, &consulted](NpAtomic::FaultPoint at, const QString &) {
+                        ++consulted;
+                        return at == failing;
+                    });
+                QString err;
+                const bool ok = NpAtomic::writeFileNoFollow(target, "NEW CONTENT", &err);
+                NpAtomic::setFaultHookForTesting({});
+                const QString what = QStringLiteral("%1 failure, target %2: ")
+                                         .arg(QLatin1String(p.name),
+                                              targetExisted ? QStringLiteral("existed")
+                                                            : QStringLiteral("absent"));
+                QVERIFY2(consulted > 0, qPrintable(what + "the fault hook was never consulted"));
+                QVERIFY2(!ok, qPrintable(what + "REGRESSION: the write reported success"));
+                QVERIFY2(!err.isEmpty(), qPrintable(what + "a failure must explain itself"));
+                if (targetExisted) {
+                    QVERIFY2(readFile(target) == QByteArray("PRECIOUS NOTE TEXT"),
+                             qPrintable(what + "REGRESSION: the target was replaced"));
+                } else {
+                    QVERIFY2(!QFileInfo::exists(target),
+                             qPrintable(what + "a file was created anyway"));
+                }
+                const QStringList left = QDir(dir.path()).entryList(
+                    QStringList() << QStringLiteral("*.tmp"),
+                    QDir::Files | QDir::Hidden | QDir::System);
+                QVERIFY2(left.isEmpty(),
+                         qPrintable(what + "temp left behind: " + left.join(QLatin1Char(' '))));
+            }
+        }
+        // With the hook cleared the same write works.
+        QTemporaryDir dir;
+        QString err;
+        QVERIFY2(NpAtomic::writeFileNoFollow(dir.filePath("ok.md"), "fine", &err), qPrintable(err));
+        QCOMPARE(readFile(dir.filePath("ok.md")), QByteArray("fine"));
+    }
+
+    // writeTempSibling is the shared first half; its contract on failure
+    // is the same (no temp left, error set).
+    void writeTempSiblingLeavesNothingOnFailure() {
+        struct ClearHook {
+            ~ClearHook() { NpAtomic::setFaultHookForTesting({}); }
+        } clearHook;
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        NpAtomic::setFaultHookForTesting(
+            [](NpAtomic::FaultPoint at, const QString &) { return at == NpAtomic::FaultPoint::Sync; });
+        QString tmp, err;
+        QVERIFY(!NpAtomic::writeTempSibling(dir.filePath("x.md"), "abc", &tmp, &err));
+        NpAtomic::setFaultHookForTesting({});
+        QVERIFY(tmp.isEmpty());
+        QVERIFY(!err.isEmpty());
+        QVERIFY(QDir(dir.path()).entryList(QDir::Files | QDir::Hidden | QDir::System).isEmpty());
+        QVERIFY2(NpAtomic::writeTempSibling(dir.filePath("x.md"), "abc", &tmp, &err), qPrintable(err));
+        QCOMPARE(readFile(tmp), QByteArray("abc"));
+    }
+
     void syncDirectoryOfToleratesMissingPath() {
         NpAtomic::syncDirectoryOf(QStringLiteral("/nonexistent/path/x.md"));
         // Reaching here without crashing is the assertion.

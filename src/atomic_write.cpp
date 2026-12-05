@@ -29,8 +29,20 @@
 
 namespace NpAtomic {
 
-bool syncData(QFile &file) {
-    file.flush();
+namespace {
+
+FaultHook &faultHook() {
+    static FaultHook hook;
+    return hook;
+}
+
+bool faultAt(FaultPoint point, const QString &tmpPath) {
+    const FaultHook &hook = faultHook();
+    return hook && hook(point, tmpPath);
+}
+
+// fsync / FlushFileBuffers on the descriptor only (no Qt flush).
+bool syncDescriptor(QFile &file) {
     const int fd = file.handle();
     if (fd < 0) return false;
 #ifdef Q_OS_WIN
@@ -40,6 +52,17 @@ bool syncData(QFile &file) {
 #else
     return ::fsync(fd) == 0;
 #endif
+}
+
+}   // namespace
+
+void setFaultHookForTesting(FaultHook hook) {
+    faultHook() = std::move(hook);
+}
+
+bool syncData(QFile &file) {
+    if (!file.isOpen() || !file.flush()) return false;
+    return syncDescriptor(file);
 }
 
 void syncDirectoryOf(const QString &path) {
@@ -97,7 +120,8 @@ bool replaceFile(const QString &tmpPath,
     return true;
 }
 
-bool writeFileNoFollow(const QString &target, const QByteArray &bytes, QString *errorOut) {
+bool writeTempSibling(const QString &target, const QByteArray &bytes, QString *tmpPathOut,
+                      QString *errorOut) {
     QFile tmp;
     bool opened = false;
     for (int attempt = 0; attempt < 16 && !opened; ++attempt) {
@@ -112,18 +136,49 @@ bool writeFileNoFollow(const QString &target, const QByteArray &bytes, QString *
     }
     if (!opened) {
         if (errorOut)
-            *errorOut = QStringLiteral("Failed to open temp file: %1").arg(tmp.errorString());
+            *errorOut = QStringLiteral("Could not create a temporary file next to \"%1\": %2. "
+                                       "The existing file was left unchanged.")
+                            .arg(QDir::toNativeSeparators(target), tmp.errorString());
         return false;
     }
-    const qint64 n = tmp.write(bytes);
-    syncData(tmp);
+    const QString tmpPath = tmp.fileName();
+    // Every step is checked. A small write only fills Qt's buffer and
+    // reports full success even on a full disk; the failure surfaces at
+    // flush, fsync or close. Ignoring those once let an EMPTY temp replace
+    // the user's file and the save report success.
+    auto fail = [&](const QString &why) {
+        if (tmp.isOpen()) tmp.close();
+        QFile::remove(tmpPath);
+        if (errorOut)
+            *errorOut = QStringLiteral("Could not write \"%1\": %2. "
+                                       "The existing file was left unchanged.")
+                            .arg(QDir::toNativeSeparators(target), why);
+        return false;
+    };
+    auto reason = [&tmp](const char *fallback) {
+        return tmp.error() != QFileDevice::NoError ? tmp.errorString()
+                                                   : QString::fromLatin1(fallback);
+    };
+    const qint64 n = faultAt(FaultPoint::Write, tmpPath) ? -1 : tmp.write(bytes);
+    if (n != bytes.size()) return fail(reason("the write was cut short (is the disk full?)"));
+    if (faultAt(FaultPoint::Flush, tmpPath) || !tmp.flush())
+        return fail(reason("the data could not be flushed (is the disk full?)"));
+    if (faultAt(FaultPoint::Sync, tmpPath) || !syncDescriptor(tmp))
+        return fail(reason("the data could not be forced to disk"));
     tmp.close();
-    if (n != bytes.size()) {
-        QFile::remove(tmp.fileName());
-        if (errorOut) *errorOut = QStringLiteral("Short write to temp file");
-        return false;
-    }
-    return replaceFile(tmp.fileName(), target, errorOut);
+    if (faultAt(FaultPoint::Close, tmpPath) || tmp.error() != QFileDevice::NoError)
+        return fail(reason("the file could not be closed cleanly (is the disk full?)"));
+    // Belt and braces: the file on disk holds exactly what was asked for.
+    if (QFileInfo(tmpPath).size() != bytes.size())
+        return fail(QStringLiteral("the written file has the wrong size (is the disk full?)"));
+    if (tmpPathOut) *tmpPathOut = tmpPath;
+    return true;
+}
+
+bool writeFileNoFollow(const QString &target, const QByteArray &bytes, QString *errorOut) {
+    QString tmpPath;
+    if (!writeTempSibling(target, bytes, &tmpPath, errorOut)) return false;
+    return replaceFile(tmpPath, target, errorOut);
 }
 
 }   // namespace NpAtomic
