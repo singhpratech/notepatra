@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Notepatra
+GenericName=Code Editor
+Comment=Native code editor with a Rust core and local AI assistance
+Exec=notepatra %F
+Icon=org.notepatra.Notepatra
+Terminal=false
+Categories=Development;TextEditor;IDE;
+MimeType=text/plain;text/x-python;text/x-csrc;text/x-c++src;text/html;text/css;text/javascript;application/json;application/xml;
+Keywords=editor;code;notepad;text;ai;ollama;
+StartupNotify=true
+StartupWMClass=notepatra
