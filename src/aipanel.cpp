@@ -1062,9 +1062,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         m_shareFileCheck->setToolTip(on
             ? "ON — the AI can see your currently-open file (path, language, "
               "and content) and any other open editor tabs. Click to revoke."
-            : "OFF — the AI is BLIND to your open file. It can't read your "
-              "code, paths, or filenames unless you explicitly include them "
-              "in your message. Click to grant access.");
+            : "OFF — your open file is not attached to your messages, and the "
+              "AI is not told which file is open. With a workspace folder open "
+              "and a model that supports tools, it can still read files in "
+              "that folder with its read tools when it needs to. Click to "
+              "attach the open file automatically.");
     };
     applyShareCheckStyle();
     connect(m_shareFileCheck, &QCheckBox::toggled, this,
@@ -1073,8 +1075,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             Config::instance().save();
             applyShareCheckStyle();
             setStatus(on
-                ? "File access granted — AI can now see your open editor tab"
-                : "File access revoked — AI is blind to your open file",
+                ? "Open file is now attached to AI messages"
+                : "Open file is no longer attached to AI messages",
                 false);
         });
     modeRow->addWidget(m_shareFileCheck);
@@ -2104,18 +2106,22 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // stream, flush them back to the model BEFORE finalising the
         // bubble. flushPendingToolResults handles the round-trip and
         // re-opens the assistant bubble for the next response chunk.
-        if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()) {
+        if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()
+            && !m_finalAnswerRound) {
             flushPendingToolResults();
             return;
         }
+        // The final tool-less round ends the turn whatever the model sent.
+        m_pendingToolResults = QJsonArray();
         // v0.1.112 — never end a tool-active turn with an empty reply:
         // surface the last tool error / action log instead.
         forceFinalizeEmptyToolTurn();
         m_toolsActiveThisTurn = false;
         m_toolCallsThisTurn = 0;
         m_toolCallsTotal = 0;
-        m_turnWriteApprovalFile = false;  // re-arm both gates each new turn
-        m_turnWriteApprovalSql = false;
+        m_toolRoundsThisTurn = 0;
+        m_finalAnswerRound = false;
+        m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
         if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn (slot may fire after teardown)
         endAssistantBubble();
     });
@@ -3158,9 +3164,8 @@ void AIPanel::refreshContextChips() {
         // demand via the read_file / search tools (a workspace + tools-capable
         // model). Be honest about that rather than misleadingly saying "none".
         const bool hasWorkspace = !m_workspaceRoot.isEmpty();
-        const bool toolMode = codingMode && hasWorkspace
-            && ((m_composeSegBtn && m_composeSegBtn->isChecked())
-                || (m_agentSegBtn && m_agentSegBtn->isChecked()));
+        // Every Coding segment (Ask included) carries the read tools.
+        const bool toolMode = codingMode && hasWorkspace;
         if (toolMode) {
             m_contextChip->setText(tr("AI reads files on demand  ▸"));
             m_contextChip->setToolTip(tr("In Coding mode the AI reads your workspace "
@@ -3316,6 +3321,8 @@ void AIPanel::stopActiveRun() {
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_toolsActiveThisTurn = false;
     // v0.1.112 — Stop also drops the perseveration/force-finalize state.
     m_repeatGuard.reset();
@@ -3479,6 +3486,11 @@ void AIPanel::sendPrompt(const QString &action) {
     // list instead of touching disk directly.
     const bool composerActive = (intent == AiSystemPrompt::Intent::CodingStrict)
         && m_chatModeSegment == ChatModeSegment::Compose;
+    // The Ask segment (and Data mode) get a read-only tool list (the write tools
+    // are stripped below); the prompt must not document write tools there.
+    const bool promptWriteTools =
+        codingMode && (m_chatModeSegment == ChatModeSegment::Compose
+                       || m_chatModeSegment == ChatModeSegment::Agent);
     QString systemPrompt;
     if (intent == AiSystemPrompt::Intent::DataAnalyst) {
         // Pull .notepatra/data-analyst.md (if present) so the model gets
@@ -3533,9 +3545,10 @@ void AIPanel::sendPrompt(const QString &action) {
         }
 
         systemPrompt = AiSystemPrompt::buildWithProjectContext(
-            intent, m_language, willUseTools, projectCtx, composerActive);
+            intent, m_language, willUseTools, projectCtx, composerActive, promptWriteTools);
     } else {
-        systemPrompt = AiSystemPrompt::build(intent, m_language, willUseTools, composerActive);
+        systemPrompt = AiSystemPrompt::build(intent, m_language, willUseTools, composerActive,
+                                             promptWriteTools);
     }
 
     // v0.1.40 — JSON / HTML / SQL "fix my X" intent detection. When the
@@ -3578,96 +3591,30 @@ void AIPanel::sendPrompt(const QString &action) {
     const bool shareFileToggle = Config::instance().aiShareOpenFile;
     const bool aiCanSeeFile    = codingModeOn && shareFileToggle;
 
-    // File awareness in the system prompt. Two cases:
-    //   * AI can see the file (Coding Mode + Share File toggle ON): pin
-    //     a short "Currently open: foo.py" line so phrases like "this
-    //     function" disambiguate without burning tokens.
-    //   * AI is blind (Chat / Data mode, OR Coding Mode with toggle OFF):
-    //     pin a DIFFERENT line — tell the model the user has hidden the
-    //     file, and that if asked it should guide them to flip the toggle
-    //     and switch to Coding mode. This is what makes "can you see
-    //     this file?" → "no, but I can if you check 🔒 Share file in the
-    //     AI panel and switch to Coding mode" — exactly the safety UX.
-    // v0.1.70 — distinguish three states: (a) sharing OFF → blind mode,
-    // (b) sharing ON + file open → AI sees file, (c) sharing ON but NO
-    // editor file open → AI must know this is the case, NOT that
-    // sharing is off (otherwise it tells the user to "enable sharing"
-    // when sharing is already on, which is the bug captured in
-    // kashot_20260511_002609.png).
-    if (aiCanSeeFile && m_currentFilePath.isEmpty() && m_currentFileText.isEmpty()) {
-        QString openLine =
-            "\n\nFile-access policy: Share-file toggle is ON (the user has "
-            "granted you visibility), BUT no editor file is currently open "
-            "in their workspace — the active tab is the Welcome tab or an "
-            "empty new buffer. Do NOT tell the user to enable sharing — it "
-            "is already enabled. If the user asks something that implies "
-            "reading a file (\"explain this code\", \"how about now\"), "
-            "respond: \"Sharing is on, but you don't have a file open in "
-            "the editor right now. Open a file (Ctrl+O or File > Open) and "
-            "I can read it.\"";
-        systemPrompt += openLine;
-    } else if (aiCanSeeFile && (!m_currentFilePath.isEmpty() || !m_currentFileText.isEmpty())) {
-        QString openLine = "\n\nUser's currently-open editor tab: ";
+    // File awareness in the system prompt: AiSystemPrompt::fileAccessLayer
+    // (pure; see there for the cases). With workspace read tools attached the
+    // model is told it can read workspace files, never that it is "blind".
+    {
+        AiSystemPrompt::FileAccess fa;
+        fa.toolsActive  = willUseTools;
+        fa.codingMode   = codingModeOn;
+        fa.shareToggle  = shareFileToggle;
+        fa.hasFile      = !m_currentFilePath.isEmpty() || !m_currentFileText.isEmpty();
         if (!m_currentFilePath.isEmpty()) {
-            QFileInfo fi(m_currentFilePath);
             QString shown = m_currentFilePath;
-            if (!m_workspaceRoot.isEmpty()
-                && shown.startsWith(m_workspaceRoot)) {
+            if (!m_workspaceRoot.isEmpty() && shown.startsWith(m_workspaceRoot)) {
                 shown = shown.mid(m_workspaceRoot.size());
                 if (shown.startsWith('/')) shown.remove(0, 1);
             } else {
-                shown = fi.fileName();
+                shown = QFileInfo(m_currentFilePath).fileName();
             }
-            openLine += shown;
-        } else {
-            openLine += "(unsaved buffer)";
+            fa.shownPath = shown;
         }
-        if (!m_language.isEmpty()) openLine += " · " + m_language;
-        const int lineCount = m_currentFileText.count('\n') + 1;
-        const int byteSize  = m_currentFileText.toUtf8().size();
-        if (byteSize > 0) {
-            openLine += QString(" · %1 lines · %2 bytes")
-                            .arg(lineCount).arg(byteSize);
-        }
-        if (m_contextIsSelection && !m_context.isEmpty()) {
-            openLine += " · user has a selection highlighted";
-        }
-        openLine += ". When the user says \"this file\", \"this code\", or "
-                    "asks about something without naming a file, they mean "
-                    "this one. Use read_file (if available) or rely on any "
-                    "workspace context already attached.";
-        systemPrompt += openLine;
-    } else {
-        // Privacy mode active. The model knows nothing about the editor
-        // contents — and crucially, must KNOW it knows nothing so it
-        // doesn't hallucinate. Plus an explicit instruction: if the user
-        // asks "can you see this file?" guide them to flip the toggle.
-        QString blindLine =
-            "\n\nFile-access policy: the user has NOT shared their open "
-            "editor file with you. You have no visibility into the file's "
-            "name, path, or content. ";
-        if (codingModeOn) {
-            blindLine +=
-                "Coding mode IS active, but the safety toggle "
-                "(Auto-attach open file) is OFF — the user must enable "
-                "it for you to see the file. ";
-        } else {
-            blindLine +=
-                "The user is in Chat mode or Data mode; only Coding mode "
-                "can access the open file, and only when the "
-                "Auto-attach open file toggle is enabled. ";
-        }
-        blindLine +=
-            "If the user asks something like \"can you see this file?\", "
-            "\"explain this code\", \"what does this function do\", or any "
-            "question that implies you should be reading their editor "
-            "buffer, do NOT guess or pretend. Answer plainly: \"I can't "
-            "see your open file right now — your privacy toggle is on. "
-            "To grant me access, switch the AI panel to Coding mode and "
-            "enable the Auto-attach open file toggle (it'll turn green and "
-            "read Auto-attaching open file).\" Keep that guidance short "
-            "and friendly.";
-        systemPrompt += blindLine;
+        fa.language     = m_language;
+        fa.lineCount    = m_currentFileText.count('\n') + 1;
+        fa.byteSize     = m_currentFileText.toUtf8().size();
+        fa.hasSelection = m_contextIsSelection && !m_context.isEmpty();
+        systemPrompt += AiSystemPrompt::fileAccessLayer(fa);
     }
 
     // Build the prompt + the user-visible prompt label (just the action name
@@ -3936,6 +3883,8 @@ void AIPanel::sendPrompt(const QString &action) {
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_toolsActiveThisTurn = false;
     // v0.1.112 — perseveration breaker + force-finalize are per-turn state.
     m_repeatGuard.reset();
@@ -3947,7 +3896,6 @@ void AIPanel::sendPrompt(const QString &action) {
     // approval from a prior turn was already discarded before appendUserBubble
     // above (structured cancel); clear the members as belt.
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
     m_pendingWriteApprovals = 0;
     m_streamFinishedAwaitingApproval = false;
     m_openApprovals.clear();
@@ -5621,12 +5569,13 @@ void AIPanel::retryLastTurn() {
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_repeatGuard.reset();
     m_pendingSystemNudge.clear();
     m_lastToolErrorText.clear();
     m_turnToolActions.clear();
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
     m_pendingWriteApprovals = 0;
     m_streamFinishedAwaitingApproval = false;
     m_openApprovals.clear();
@@ -5799,25 +5748,37 @@ QFrame *aiAddToolCallCard(QVBoxLayout *target,
 void AIPanel::handleToolCall(const QString &id, const QString &name,
                              const QJsonObject &args) {
     if (!m_chatLayout) return;  // hardening: drop tool calls if chat surface is gone
-    // Hard cap: 25 tool calls per user turn — match Cursor / Aider's
-    // budget. Soft cap (10 consecutive) is handled implicitly by
-    // emitting a system-reminder string into the next round.
-    constexpr int kHardCap = 25;
-    if (m_toolCallsTotal >= kHardCap) {
-        AiTools::ToolResult r;
-        r.id = id;
-        r.name = name;
-        r.isError = true;
-        r.errorKind = "io_error";
-        r.content = QString("{\"ok\":false,\"error_kind\":\"io_error\",\"message\":"
-                            "\"Tool-call budget exhausted (%1 calls this turn). "
-                            "Stop and summarise what you've found.\"}").arg(kHardCap);
+    // The final, tool-less request of a turn offers no tools. A call that
+    // arrives anyway is not run and gets no result: the turn ends with this
+    // reply.
+    if (m_finalAnswerRound) {
+        const AiPalette pal = aiPalette();
+        aiAddToolCallCard(m_chatLayout, name, QStringLiteral("(tool budget used up)"),
+                          QStringLiteral("not run"), true, pal);
+        m_turnToolActions.append(name + QStringLiteral(" — not run (tool budget used up)"));
+        return;
+    }
+    // Hard cap: AgentTurnBudget::kMaxToolCalls tool calls per user turn. Past
+    // it each call gets an error result; the next round trip is the final
+    // tool-less one (flushPendingToolResults).
+    const int kHardCap = AgentTurnBudget::kMaxToolCalls;
+    auto queueRefusal = [this, &id, &name, &args](const QString &kind, const QString &msg) {
+        QJsonObject body;
+        body[QStringLiteral("ok")] = false;
+        body[QStringLiteral("error_kind")] = kind;
+        body[QStringLiteral("message")] = msg;
         QJsonObject payload;
-        payload["id"] = r.id;
-        payload["name"] = r.name;
+        payload["id"] = id;
+        payload["name"] = name;
         payload["args"] = args;
-        payload["content"] = r.content;
+        payload["content"] =
+            QString::fromUtf8(QJsonDocument(body).toJson(QJsonDocument::Compact));
         m_pendingToolResults.append(payload);
+    };
+    if (m_toolCallsTotal >= kHardCap) {
+        queueRefusal(QStringLiteral("io_error"),
+                     QStringLiteral("Tool-call budget exhausted (%1 calls this turn). "
+                                    "Stop and summarise what you've found.").arg(kHardCap));
         const AiPalette pal = aiPalette();
         aiAddToolCallCard(m_chatLayout, name, "(budget exhausted)", "skipped", true, pal);
         m_turnToolActions.append(name + QStringLiteral(" — skipped (budget exhausted)"));
@@ -5834,24 +5795,25 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
     const QString repeatSig = AgentRepeatGuard::signature(name, args);
     if (m_repeatGuard.shouldRefuse(repeatSig)) {
         m_repeatGuard.recordFailure(repeatSig);
-        const QString content = QStringLiteral(
-            "{\"ok\":false,\"error_kind\":\"repeated_call\",\"message\":"
-            "\"This exact call already failed twice with identical arguments; "
-            "it was not executed again. Change strategy: re-read the file "
-            "(with_line_numbers=false) and rebuild the edit from the current "
-            "content, use write_file with the complete corrected content, or "
-            "report the blocker. Do not resend the identical call.\"}");
-        QJsonObject payload;
-        payload["id"] = id;
-        payload["name"] = name;
-        payload["args"] = args;
-        payload["content"] = content;
-        m_pendingToolResults.append(payload);
+        queueRefusal(QStringLiteral("repeated_call"),
+                     AgentRepeatGuard::repeatedFailureMessage(toolSurface()));
         m_lastToolErrorText = name + QStringLiteral(
             " — repeated_call: identical call already failed twice; not executed again");
         m_turnToolActions.append(name + QStringLiteral(" — refused (repeated_call)"));
         const AiPalette pal = aiPalette();
         aiAddToolCallCard(m_chatLayout, name, "(repeated call)", "✗ repeated_call", true, pal);
+        return;
+    }
+    // The same call already returned the same output kMaxIdenticalResults
+    // times and nothing changed since: the model has that output already.
+    if (m_repeatGuard.shouldRefuseRepeatedResult(repeatSig)) {
+        queueRefusal(QStringLiteral("repeated_call"),
+                     AgentRepeatGuard::repeatedResultMessage(
+                         m_repeatGuard.identicalResultCount(repeatSig)));
+        m_turnToolActions.append(name + QStringLiteral(" — refused (same result already returned)"));
+        const AiPalette pal = aiPalette();
+        aiAddToolCallCard(m_chatLayout, name, "(repeated call)",
+                          "✗ already returned this output", true, pal);
         return;
     }
 
@@ -5960,7 +5922,7 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
     //     Plan; the coding-Chat segment + Data mode never receive write tools at
     //     all — item 1 strips them host-side before they reach the model).
     //   • mutating tool only (reads are never gated).
-    //   • not already "approve all this turn".
+    //   • not already "approve all writes this turn" (file writes only).
     //   • not a dry_run call (belt — those never hit disk anyway).
     // Use the canonical agent-mode test (coding + Agent segment), matching
     // refreshModeHeader — the segment buttons are only meaningful in Coding mode.
@@ -6014,7 +5976,27 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
         const QString sql = sanitized.value(QStringLiteral("sql")).toString();
         // Same verdict the executors use (driver-aware: T-SQL batches on QODBC).
         const bool mutation = AiTools::sqlToolVerdict(name, sanitized).mutation;
-        if (mutation && !m_turnWriteApprovalSql) {
+        // A mutation the approved-write gate would refuse anyway (COPY, ATTACH,
+        // LOAD, SET, several statements, file reads, ...) gets no card: there is
+        // nothing the user could approve. Same gate as MCP execute_sql.
+        const QString refusal =
+            mutation ? AiTools::approvedSqlWriteRefusal(name, sanitized) : QString();
+        if (mutation && !refusal.isEmpty()) {
+            result.id = id;
+            result.name = name;
+            result.isError = true;
+            result.errorKind = QStringLiteral("refused");
+            QJsonObject body;
+            body[QStringLiteral("ok")] = false;
+            body[QStringLiteral("error_kind")] = QStringLiteral("refused");
+            body[QStringLiteral("message")] = QStringLiteral(
+                "Refused by the SQL write gate (%1). This statement cannot run "
+                "from the assistant, even with the user's approval. It was not "
+                "executed.").arg(refusal);
+            result.content = QString::fromUtf8(QJsonDocument(body).toJson(QJsonDocument::Compact));
+        } else if (mutation) {
+            // Every mutating statement gets its own card showing the exact SQL;
+            // there is no turn-wide grant for SQL.
             QString sqlContext;
             if (name == QLatin1String("query_sql"))
                 sqlContext = tr("connection '%1'")
@@ -6024,13 +6006,13 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
                                  .arg(sanitized.value(QStringLiteral("file_path")).toString());
             enqueueSqlApproval(id, name, sanitized, argsSummary, sql, sqlContext);
             return;  // withheld until the user approves the mutation
+        } else {
+            // Read-only — run guarded through the read gate, never as approved.
+            result = runDbToolGuarded(call, /*approvedMutation=*/false);
+            // Re-resolve turn state: the nested event loop may have processed a
+            // Stop / mode-switch that tore the turn down while we waited.
+            if (!m_chatLayout || !m_toolsActiveThisTurn) return;
         }
-        // Read-only (or "approve all queries this turn" already granted) — run guarded.
-        // The grant covers mutations only; a read still goes through the read gate.
-        result = runDbToolGuarded(call, /*approvedMutation=*/mutation && m_turnWriteApprovalSql);
-        // Re-resolve turn state: the nested event loop may have processed a Stop
-        // / mode-switch that tore the turn down while we waited.
-        if (!m_chatLayout || !m_toolsActiveThisTurn) return;
     } else {
         result = AiTools::execute(call, m_workspaceRoot);
     }
@@ -6192,7 +6174,12 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
                         name + argsSummary + QStringLiteral(" — ") + result.errorKind
                         + (emsg.isEmpty() ? QString() : QStringLiteral(": ") + emsg));
     } else {
-        noteToolOutcome(repeatSig, false, QString());
+        noteToolOutcome(repeatSig, false, QString(), result.content);
+        // A real write changed the workspace: earlier identical reads may now
+        // return something new.
+        if (isMutatingTool(name) && !hostForcedDryRun
+            && !call.args.value(QStringLiteral("dry_run")).toBool(false))
+            m_repeatGuard.stateChanged();
     }
     m_turnToolActions.append(name + argsSummary + QStringLiteral(" — ")
                              + (resultSummary.isEmpty()
@@ -6415,23 +6402,23 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     auto *btnRow = new QHBoxLayout;
     btnRow->setSpacing(6);
     auto *approveBtn = new QPushButton(sqlKind ? tr("✓ Run query") : QStringLiteral("✓ Approve"), card);
-    // F3 — the label names the kind it actually grants: an "Approve all queries
-    // this turn" click never auto-approves later file writes, and vice-versa.
-    auto *allBtn     = new QPushButton(sqlKind ? tr("Approve all queries this turn")
-                                               : tr("Approve all writes this turn"), card);
+    // "Approve all writes this turn" exists for FILE writes only. An SQL card
+    // approves exactly the statement it shows; the next one gets its own card.
+    QPushButton *allBtn = sqlKind ? nullptr
+                                  : new QPushButton(tr("Approve all writes this turn"), card);
     auto *rejectBtn  = new QPushButton(tr("Reject"), card);
     const QString plainBtn = QString(
         "QPushButton{background:%1;color:%2;border:1px solid %3;border-radius:6px;"
         "padding:4px 10px;} QPushButton:hover{background:%4;}")
         .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover);
-    allBtn->setStyleSheet(plainBtn);
+    if (allBtn) allBtn->setStyleSheet(plainBtn);
     rejectBtn->setStyleSheet(plainBtn);
     approveBtn->setStyleSheet(QString(
         "QPushButton{background:%1;color:#ffffff;border:1px solid %1;border-radius:6px;"
         "padding:4px 10px;font-weight:600;} QPushButton:hover{background:%2;}")
         .arg(pal.accent, pal.accent));
     btnRow->addWidget(approveBtn);
-    btnRow->addWidget(allBtn);
+    if (allBtn) btnRow->addWidget(allBtn);
     btnRow->addStretch(1);
     btnRow->addWidget(rejectBtn);
     lay->addLayout(btnRow);
@@ -6453,18 +6440,21 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
 
     connect(approveBtn, &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, true); });
     connect(rejectBtn,  &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, false); });
-    // F3 — grant only THIS card's kind for the rest of the turn.
-    connect(allBtn,     &QPushButton::clicked, this,
-            [this, pa]() { approveAllOpenApprovals(pa->kind); });
+    if (allBtn)
+        connect(allBtn, &QPushButton::clicked, this, [this]() { approveAllOpenFileWrites(); });
 
     // v0.1.115 (item 2d) — keyboard-operable card. Buttons in a sane tab order
     // (Approve -> Approve-all -> Reject); the card itself filters Enter/Esc (see
     // AIPanel::eventFilter) so those shortcuts work from any of the three.
     approveBtn->setFocusPolicy(Qt::StrongFocus);
-    allBtn->setFocusPolicy(Qt::StrongFocus);
     rejectBtn->setFocusPolicy(Qt::StrongFocus);
-    QWidget::setTabOrder(approveBtn, allBtn);
-    QWidget::setTabOrder(allBtn, rejectBtn);
+    if (allBtn) {
+        allBtn->setFocusPolicy(Qt::StrongFocus);
+        QWidget::setTabOrder(approveBtn, allBtn);
+        QWidget::setTabOrder(allBtn, rejectBtn);
+    } else {
+        QWidget::setTabOrder(approveBtn, rejectBtn);
+    }
     card->installEventFilter(this);
 }
 
@@ -6532,6 +6522,7 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
                 + QStringLiteral(") — failed: ") + real.errorKind);
         } else {
             noteToolOutcome(sig, false, QString());
+            m_repeatGuard.stateChanged();  // an approved write / data change
             m_turnToolActions.append(pa->name + QStringLiteral(" (") + label
                 + QStringLiteral(") — ")
                 + (pa->kind == PendingApproval::Kind::SqlMutation
@@ -6567,23 +6558,17 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
     maybeResumeAfterApprovals();
 }
 
-// v0.1.114 (B1) / v0.1.115 (F3) — "Approve all this turn": grant the rest of the
-// turn FOR grantKind ONLY, then resolve every still-open card as approved.
+// "Approve all writes this turn": grant FILE writes for the rest of the turn and
+// resolve every still-open file-write card as approved. Open SQL cards are left
+// for the user to decide one by one (each shows the exact statement it runs).
 // Iterate a snapshot because each resolveApproval() mutates m_openApprovals.
-//
-// F3 — the grant is kind-scoped: clicking approve-all on a file-write card
-// grants file writes (m_turnWriteApprovalFile) but leaves the SQL-mutation gate
-// armed, and vice-versa. A shared flag previously let a harmless-looking file
-// approve-all silently auto-run every later mutating query_sql with no card.
-// (Resolving the currently-open cards of the other kind is still fine — they are
-// on-screen and the user is explicitly approving what they can see; only the
-// forward-looking turn grant must not cross kinds.)
-void AIPanel::approveAllOpenApprovals(PendingApproval::Kind grantKind) {
-    if (grantKind == PendingApproval::Kind::SqlMutation) m_turnWriteApprovalSql = true;
-    else                                                 m_turnWriteApprovalFile = true;
+void AIPanel::approveAllOpenFileWrites() {
+    m_turnWriteApprovalFile = true;
     const QVector<QSharedPointer<PendingApproval>> snapshot = m_openApprovals;
     for (const auto &pa : snapshot)
-        if (pa && pa->decided && !*pa->decided) resolveApproval(pa, true);
+        if (pa && pa->kind == PendingApproval::Kind::FileWrite && pa->decided
+            && !*pa->decided)
+            resolveApproval(pa, true);
 }
 
 // v0.1.111 — once the last pending write-approval resolves, resume the agent
@@ -6603,8 +6588,9 @@ void AIPanel::maybeResumeAfterApprovals() {
     m_toolsActiveThisTurn = false;
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
     if (m_stopBtn) m_stopBtn->setEnabled(false);
     endAssistantBubble();
 }
@@ -6642,7 +6628,6 @@ void AIPanel::cancelPendingWriteApprovals(const QString &reason) {
     m_pendingWriteApprovals = 0;
     m_streamFinishedAwaitingApproval = false;
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
 }
 
 // v0.1.114 (B1, item 5) / v0.1.115 (F1) — run a query_sql / csv_query call OFF
@@ -6731,20 +6716,24 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
 // nudge that rides out with the next tool-result flush. On success it
 // resets the streak (the calls are no longer consecutive failures).
 void AIPanel::noteToolOutcome(const QString &sig, bool isError,
-                              const QString &errorText) {
+                              const QString &errorText, const QString &resultContent) {
     if (!isError) {
-        m_repeatGuard.recordSuccess();
+        if (resultContent.isEmpty()) m_repeatGuard.recordSuccess();
+        else m_repeatGuard.recordSuccessResult(sig, resultContent);
         return;
     }
     m_lastToolErrorText = errorText;
-    if (m_repeatGuard.recordFailure(sig) == AgentRepeatGuard::Note::NudgeOnce) {
-        m_pendingSystemNudge = QStringLiteral(
-            "The previous tool call was sent twice with identical arguments "
-            "and failed both times. Do not send it a third time — change "
-            "strategy: re-read the file (with_line_numbers=false) and rebuild "
-            "the edit from the current content, or use write_file with the "
-            "complete corrected content, or report the blocker.");
-    }
+    if (m_repeatGuard.recordFailure(sig) == AgentRepeatGuard::Note::NudgeOnce)
+        m_pendingSystemNudge = AgentRepeatGuard::repeatedFailureNudge(toolSurface());
+}
+
+AgentRepeatGuard::Surface AIPanel::toolSurface() const {
+    if (m_dataMode && m_dataMode->isChecked()) return AgentRepeatGuard::Surface::Data;
+    const bool coding = m_codingMode && m_codingMode->isChecked();
+    if (coding && (m_chatModeSegment == ChatModeSegment::Compose
+                   || m_chatModeSegment == ChatModeSegment::Agent))
+        return AgentRepeatGuard::Surface::CodingWrite;
+    return AgentRepeatGuard::Surface::CodingReadOnly;
 }
 
 // v0.1.112 — force-finalize. A turn that executed tool calls must never end
@@ -6776,6 +6765,19 @@ void AIPanel::flushPendingToolResults() {
     // AFTER this batch's tool results, then cleared.
     const QString nudge = m_pendingSystemNudge;
     m_pendingSystemNudge.clear();
+
+    // Every turn ends: once the call budget or the round cap is used up, this
+    // round trip is the final one. It carries no tools and a note asking for
+    // the answer from what was gathered; its reply ends the turn.
+    ++m_toolRoundsThisTurn;
+    if (AgentTurnBudget::exhausted(m_toolCallsTotal, m_toolRoundsThisTurn)) {
+        m_finalAnswerRound = true;
+        QString note = AgentTurnBudget::finalAnswerNote(m_toolCallsTotal, m_toolRoundsThisTurn);
+        if (!nudge.isEmpty()) note = nudge + QStringLiteral("\n\n") + note;
+        m_ollama->continueWithToolResults(batch, m_lastSystemPromptForTools, m_lastToolsArray,
+                                          note, /*offerTools=*/false);
+        return;
+    }
 
     // Continue the conversation: feed the tool results back, the model
     // will keep streaming text or call more tools.

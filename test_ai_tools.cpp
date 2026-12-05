@@ -1687,6 +1687,116 @@ int main(int argc, char *argv[]) {
         check("guard: reset clears refusal", !g.shouldRefuse(sigB));
     }
 
+    // Repeated identical SUCCESSFUL calls: the same (tool, args) returning the
+    // same output kMaxIdenticalResults times is refused next; a different
+    // result restarts the count; stateChanged() / reset() forget everything.
+    {
+        QJsonObject a; a["path"] = "a.txt";
+        QJsonObject b; b["path"] = "b.txt";
+        const QString sa = AgentRepeatGuard::signature("read_file", a);
+        const QString sb = AgentRepeatGuard::signature("read_file", b);
+        AgentRepeatGuard g;
+        check("success guard: threshold is small (2)", AgentRepeatGuard::kMaxIdenticalResults == 2);
+        g.recordSuccessResult(sa, "{\"ok\":true,\"x\":1}");
+        check("success guard: one result — not refused", !g.shouldRefuseRepeatedResult(sa));
+        g.recordSuccessResult(sa, "{\"ok\":true,\"x\":1}");
+        check("success guard: same result twice — next identical call refused",
+              g.shouldRefuseRepeatedResult(sa));
+        check("success guard: count reported", g.identicalResultCount(sa) == 2);
+        check("success guard: other args unaffected", !g.shouldRefuseRepeatedResult(sb));
+        g.recordSuccessResult(sb, "{\"ok\":true,\"y\":1}");
+        g.recordSuccessResult(sb, "{\"ok\":true,\"y\":2}");
+        check("success guard: a CHANGED result restarts the count",
+              !g.shouldRefuseRepeatedResult(sb) && g.identicalResultCount(sb) == 1);
+        g.stateChanged();
+        check("success guard: stateChanged() forgets results (a write happened)",
+              !g.shouldRefuseRepeatedResult(sa));
+        g.recordSuccessResult(sa, "r");
+        g.recordSuccessResult(sa, "r");
+        g.recordFailure(AgentRepeatGuard::signature("search", b));
+        check("success guard: a failure elsewhere does not clear result counts",
+              g.shouldRefuseRepeatedResult(sa));
+        g.reset();
+        check("success guard: reset() (new turn) clears result counts",
+              !g.shouldRefuseRepeatedResult(sa));
+        // recordSuccessResult also ends a failure streak, like recordSuccess.
+        const QString sf = AgentRepeatGuard::signature("apply_diff", a);
+        g.recordFailure(sf);
+        g.recordFailure(sf);
+        g.recordSuccessResult(sb, "ok");
+        check("success guard: a success ends the failure streak", !g.shouldRefuse(sf));
+
+        // Legitimate repeats are never refused.
+        // (1) Re-read after a write: the write calls stateChanged(), and the
+        //     re-read returns different text.
+        AgentRepeatGuard h;
+        h.recordSuccessResult(sa, "{\"content\":\"old\"}");
+        h.recordSuccessResult(sa, "{\"content\":\"old\"}");
+        check("legit repeat: two identical reads -> a third would be refused",
+              h.shouldRefuseRepeatedResult(sa));
+        h.stateChanged();  // write_file / apply_diff succeeded
+        check("legit repeat: re-read after a write is allowed", !h.shouldRefuseRepeatedResult(sa));
+        h.recordSuccessResult(sa, "{\"content\":\"new\"}");
+        check("legit repeat: the post-write read (different result) counts once",
+              h.identicalResultCount(sa) == 1 && !h.shouldRefuseRepeatedResult(sa));
+        // (2) The same search after an edit, even with the same output.
+        QJsonObject q; q["pattern"] = "TODO";
+        const QString ss = AgentRepeatGuard::signature("search_project", q);
+        h.recordSuccessResult(ss, "{\"hits\":3}");
+        h.recordSuccessResult(ss, "{\"hits\":3}");
+        check("legit repeat: two identical searches -> a third would be refused",
+              h.shouldRefuseRepeatedResult(ss));
+        h.stateChanged();  // an edit landed
+        check("legit repeat: the same search after an edit is allowed",
+              !h.shouldRefuseRepeatedResult(ss));
+        h.recordSuccessResult(ss, "{\"hits\":3}");
+        check("legit repeat: the post-edit search starts a fresh count",
+              h.identicalResultCount(ss) == 1);
+        // (3) Without a write in between, a changed result also restarts.
+        h.recordSuccessResult(sb, "{\"content\":\"v1\"}");
+        h.recordSuccessResult(sb, "{\"content\":\"v2\"}");
+        h.recordSuccessResult(sb, "{\"content\":\"v3\"}");
+        check("legit repeat: a read whose result keeps changing is never refused",
+              !h.shouldRefuseRepeatedResult(sb));
+        check("success guard: refusal message says the output is already there",
+              AgentRepeatGuard::repeatedResultMessage(2).contains("already have that output"));
+    }
+
+    // Recovery advice fits the surface: Data mode gets SQL advice, never the
+    // coding "re-read the file / use write_file" advice; Ask (no write tools)
+    // is never told to use write_file.
+    {
+        using S = AgentRepeatGuard::Surface;
+        const QString data = AgentRepeatGuard::repeatedFailureNudge(S::Data);
+        const QString dataRefusal = AgentRepeatGuard::repeatedFailureMessage(S::Data);
+        check("advice: Data nudge talks about the query", data.contains("query"));
+        check("advice: Data nudge has no file advice",
+              !data.contains("re-read the file") && !data.contains("write_file"));
+        check("advice: Data refusal has no file advice",
+              !dataRefusal.contains("re-read the file") && !dataRefusal.contains("write_file"));
+        const QString ask = AgentRepeatGuard::repeatedFailureNudge(S::CodingReadOnly);
+        check("advice: Ask nudge does not mention write_file", !ask.contains("write_file"));
+        const QString write = AgentRepeatGuard::repeatedFailureNudge(S::CodingWrite);
+        check("advice: Compose/Agent nudge keeps the edit recovery advice",
+              write.contains("with_line_numbers=false") && write.contains("write_file"));
+    }
+
+    // AgentTurnBudget — the per-turn caps that guarantee a turn ends.
+    {
+        check("budget: 25 calls", AgentTurnBudget::kMaxToolCalls == 25);
+        check("budget: round cap never below the call budget (cannot end a steady turn early)",
+              AgentTurnBudget::kMaxToolRounds >= AgentTurnBudget::kMaxToolCalls);
+        check("budget: 24 one-call rounds are not exhausted",
+              !AgentTurnBudget::exhausted(24, 24));
+        check("budget: fresh turn not exhausted", !AgentTurnBudget::exhausted(0, 1));
+        check("budget: call budget exhausts",
+              AgentTurnBudget::exhausted(AgentTurnBudget::kMaxToolCalls, 1));
+        check("budget: round cap exhausts",
+              AgentTurnBudget::exhausted(1, AgentTurnBudget::kMaxToolRounds));
+        check("budget: final note asks for the answer without tools",
+              AgentTurnBudget::finalAnswerNote(25, 7).contains("No tools are available"));
+    }
+
     // forcedFinalText — the force-finalize formatter: a tool-active turn
     // that ends with empty model output surfaces the last tool error (or
     // the action log) instead of a silent empty reply.

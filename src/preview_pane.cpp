@@ -9,12 +9,14 @@
 
 #include <QDesktopServices>
 #include <QFileInfo>
+#include <QHBoxLayout>
 #include <QImage>
 #include <QLabel>
 #include <QScrollBar>
 #include <QStackedWidget>
 #include <QTextBrowser>
 #include <QTimer>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -81,6 +83,39 @@ const QString kPlaceholderText = QStringLiteral(
 // QWebEngineView::setHtml goes through a data: URL capped at 2 MB.
 constexpr int kMaxWebHtmlChars = 1500 * 1024;
 
+// One line that elides on the right instead of widening the pane; keeps the full text.
+class ElidedLabel : public QLabel {
+public:
+    explicit ElidedLabel(bool alwaysTip) : m_alwaysTip(alwaysTip) {
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    }
+    void setFullText(const QString &text) {
+        m_full = text;
+        updateElision();
+    }
+    QString fullText() const { return m_full; }
+    QSize minimumSizeHint() const override { return {0, QLabel::minimumSizeHint().height()}; }
+
+protected:
+    void resizeEvent(QResizeEvent *event) override {
+        QLabel::resizeEvent(event);
+        updateElision();
+    }
+
+private:
+    void updateElision() {
+        const int avail = contentsRect().width() - 2 * margin() - 2 * qMax(0, indent());
+        const QString shown = fontMetrics().elidedText(m_full, Qt::ElideRight, qMax(0, avail));
+        if (shown != text()) setText(shown);
+        const QString tip = (m_alwaysTip || shown != m_full) ? m_full : QString();
+        if (tip != toolTip()) setToolTip(tip);
+    }
+    QString m_full;
+    bool m_alwaysTip;
+};
+
+ElidedLabel *elided(QLabel *label) { return static_cast<ElidedLabel *>(label); }
+
 } // namespace
 
 PreviewPane::PreviewPane(QWidget *parent) : QWidget(parent) {
@@ -90,10 +125,35 @@ PreviewPane::PreviewPane(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    m_header = new QLabel(tr("Preview"));
+    m_headerRow = new QWidget;
+    m_headerRow->setObjectName(QStringLiteral("previewPaneHeaderRow"));
+    m_headerRow->setAttribute(Qt::WA_StyledBackground, true);
+    auto *headerLayout = new QHBoxLayout(m_headerRow);
+    headerLayout->setContentsMargins(0, 0, 4, 0);
+    headerLayout->setSpacing(4);
+    auto *header = new ElidedLabel(false);
+    header->setFullText(tr("Preview"));
+    m_header = header;
     m_header->setObjectName(QStringLiteral("previewPaneHeader"));
     m_header->setMinimumHeight(24);
-    layout->addWidget(m_header);
+    headerLayout->addWidget(m_header, 1);
+    m_openBtn = new QToolButton;
+    m_openBtn->setObjectName(QStringLiteral("previewPaneOpenInBrowser"));
+    m_openBtn->setText(tr("Open in browser"));
+    m_openBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_openBtn->setAutoRaise(true);
+    m_openBtn->setVisible(false);
+    connect(m_openBtn, &QToolButton::clicked, this, [this]() {
+        const QString path = m_editor ? m_editor->filePath() : QString();
+        if (m_mode == Mode::Html && !path.isEmpty()) QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    });
+    headerLayout->addWidget(m_openBtn, 0, Qt::AlignVCenter);
+    layout->addWidget(m_headerRow);
+
+    m_hint = new ElidedLabel(true);
+    m_hint->setObjectName(QStringLiteral("previewPaneHint"));
+    m_hint->setVisible(false);
+    layout->addWidget(m_hint);
 
     m_stack = new QStackedWidget;
     m_placeholder = new QLabel(kPlaceholderText);
@@ -151,16 +211,44 @@ bool PreviewPane::isLocalPreviewUrl(const QUrl &url) {
 }
 
 QString PreviewPane::headerText() const {
-    return m_header ? m_header->text() : QString();
+    return m_header ? elided(m_header)->fullText() : QString();
+}
+
+QString PreviewPane::hintText() const {
+    return m_hint && !m_hint->isHidden() ? elided(m_hint)->fullText() : QString();
+}
+
+void PreviewPane::setHint(const QString &text) {
+    elided(m_hint)->setFullText(text);
+    m_hint->setVisible(!text.isEmpty());
+}
+
+void PreviewPane::updateOpenButton() {
+    const bool html = m_mode == Mode::Html;
+    m_openBtn->setVisible(html);
+    if (!html) return;
+    const Editor *ed = m_editor.data();
+    const bool saved = ed && !ed->filePath().isEmpty();
+    m_openBtn->setEnabled(saved);
+    if (!saved)
+        m_openBtn->setToolTip(tr("Save the file to open it in a browser"));
+    else if (ed->isModified())
+        m_openBtn->setToolTip(tr("Open the saved file in your default browser. It shows the last saved "
+                                 "version; unsaved edits are not included."));
+    else
+        m_openBtn->setToolTip(tr("Open the saved file in your default browser"));
 }
 
 void PreviewPane::setSource(Editor *ed) {
     if (m_textConn) disconnect(m_textConn);
     if (m_identityConn) disconnect(m_identityConn);
+    if (m_modifiedConn) disconnect(m_modifiedConn);
     m_editor = ed;
     if (ed) {
         m_textConn = connect(ed, &QsciScintilla::textChanged, this, &PreviewPane::scheduleRefresh);
         m_identityConn = connect(ed, &Editor::documentIdentityChanged, this, &PreviewPane::onIdentityChanged);
+        // Fires on save and on the first edit after it, not per keystroke.
+        m_modifiedConn = connect(ed, &QsciScintilla::modificationChanged, this, &PreviewPane::updateOpenButton);
     }
     m_debounce->stop();
     m_dirty = true;
@@ -220,10 +308,19 @@ void PreviewPane::applyChrome() {
     c.accent = dark ? QStringLiteral("#4EC9B0") : QStringLiteral("#0B7A75");
     c.linkFg = dark ? QStringLiteral("#7EC8FF") : QStringLiteral("#1A5FB4");
 
-    m_header->setStyleSheet(QStringLiteral(
-        "QLabel { font-weight: 600; padding: 3px 8px; background: %1; color: %2; "
-        "border-bottom: 1px solid %3; }")
-        .arg(t.tabBg.name(), t.tabFg.name(), t.tabBorder.name()));
+    m_headerRow->setStyleSheet(QStringLiteral(
+        "#previewPaneHeaderRow { background: %1; border-bottom: 1px solid %3; }"
+        "#previewPaneHeader { font-weight: 600; padding: 3px 8px; background: transparent; color: %2; }"
+        "#previewPaneOpenInBrowser { color: %2; background: transparent; border: 1px solid %3; "
+        "border-radius: 3px; padding: 1px 6px; }"
+        "#previewPaneOpenInBrowser:hover { background: %4; border-color: %3; }"
+        "#previewPaneOpenInBrowser:pressed { background: %5; border-color: %3; }"
+        "#previewPaneOpenInBrowser:disabled { color: %6; }")
+        .arg(t.tabBg.name(), t.tabFg.name(), t.tabBorder.name(), t.tabActiveBg.name(),
+             blend(t.tabBg, t.tabFg, 0.15), blend(t.tabBg, t.tabFg, 0.45)));
+    m_hint->setStyleSheet(QStringLiteral(
+        "QLabel { padding: 2px 8px; background: %1; color: %2; border-bottom: 1px solid %3; }")
+        .arg(c.bg, c.dimFg, c.border));
     m_placeholder->setStyleSheet(
         QStringLiteral("QLabel { background: %1; color: %2; }").arg(c.bg, c.dimFg));
     m_browser->setStyleSheet(
@@ -268,13 +365,18 @@ void PreviewPane::refreshNow() {
     const QString path = ed ? ed->filePath() : QString();
     const QString name = path.isEmpty() ? tr("untitled") : QFileInfo(path).fileName();
     const QString dir = path.isEmpty() ? QString() : QFileInfo(path).absolutePath();
+    ElidedLabel *header = elided(m_header);
     switch (m_mode) {
-    case Mode::Markdown: m_header->setText(tr("Markdown preview — %1").arg(name)); break;
-    case Mode::Html: m_header->setText(tr("HTML preview — %1").arg(name)); break;
-    case Mode::Notebook: m_header->setText(tr("Notebook — %1").arg(name)); break;
-    case Mode::SqlNotebook: m_header->setText(tr("SQL notebook — %1").arg(name)); break;
-    case Mode::None: m_header->setText(tr("Preview")); break;
+    case Mode::Markdown: header->setFullText(tr("Markdown preview — %1").arg(name)); break;
+    case Mode::Html: header->setFullText(tr("HTML preview — %1").arg(name)); break;
+    case Mode::Notebook: header->setFullText(tr("Notebook — %1").arg(name)); break;
+    case Mode::SqlNotebook: header->setFullText(tr("SQL notebook — %1").arg(name)); break;
+    case Mode::None: header->setFullText(tr("Preview")); break;
     }
+    updateOpenButton();
+    // Only HTML that was actually rendered gets a hint.
+    QString hint;
+    bool basicHtml = false;
 
     if (m_mode == Mode::None) {
         showPlaceholder(kPlaceholderText);
@@ -306,11 +408,19 @@ void PreviewPane::refreshNow() {
                 }
                 m_web->setHtml(text, path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path));
                 m_stack->setCurrentWidget(m_web);
+                hint = tr("Scripts are off and nothing is loaded from the network. "
+                          "Use Open in browser to run the page.");
             } else {
                 setBrowserHtml(text, dir);
+                basicHtml = true;
+                hint = tr("This file is too large for the full preview, so basic rendering is shown. "
+                          "Use Open in browser for the real page.");
             }
 #else
             setBrowserHtml(text, dir);
+            basicHtml = true;
+            hint = tr("Basic rendering: modern CSS and scripts are not shown. "
+                      "Use Open in browser for the real page.");
 #endif
         } else if (m_mode == Mode::Notebook) {
             QVector<NotebookRender::NotebookImage> images;
@@ -335,6 +445,8 @@ void PreviewPane::refreshNow() {
             m_stack->setCurrentWidget(m_sql);
         }
     }
+    if (basicHtml) header->setFullText(tr("HTML preview (basic) — %1").arg(name));
+    setHint(hint);
     m_sourceChanged = false;
     if (previous != m_mode) emit modeChanged();
 }
