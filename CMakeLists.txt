@@ -1182,6 +1182,19 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_intent.cpp")
     message(STATUS "Regression test enabled — target: test_ai_intent")
 endif()
 
+# AI system-prompt composition per mode: no "return only code" / "no
+# visibility" sentences next to a tool catalogue; non-tool modes unchanged.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_prompt_composition.cpp")
+    add_executable(test_ai_prompt_composition
+        test_ai_prompt_composition.cpp
+        src/ai_systemprompt.cpp
+    )
+    target_include_directories(test_ai_prompt_composition PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_prompt_composition PRIVATE Qt5::Core)
+    add_test(NAME test_ai_prompt_composition COMMAND $<TARGET_FILE:test_ai_prompt_composition>)
+    set_tests_properties(test_ai_prompt_composition PROPERTIES LABELS "unit;ai" TIMEOUT 60)
+endif()
+
 # v0.1.37 — comprehensive lexer-coverage check. Walks every QsciLexer
 # subclass + every Notepatra-local lexer, applies palette in Light /
 # Dark / Monokai, and asserts no non-Default style falls through to
@@ -1429,6 +1442,65 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_write_gate.cpp"
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 180)
     message(STATUS "Regression test enabled — target: test_ai_write_gate")
+endif()
+
+# AI agent loop end to end against a local mock Ollama server (QTcpServer on
+# 127.0.0.1): every turn ends within the tool budget with one final tool-less
+# request; context budget; done_reason notices. No real model or cloud.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_agent_loop.cpp")
+    set(AI_AGENT_LOOP_SOURCES ${SOURCES})
+    list(FILTER AI_AGENT_LOOP_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_ai_agent_loop
+        test_ai_agent_loop.cpp
+        ${AI_AGENT_LOOP_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_ai_agent_loop rust_core)
+    target_compile_definitions(test_ai_agent_loop PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_ai_agent_loop PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_ai_agent_loop PRIVATE
+        Qt5::Widgets
+        Qt5::PrintSupport
+        Qt5::Network
+        Qt5::Concurrent
+        Qt5::Sql
+        Qt5::Charts
+        ${QSCINTILLA_LIB}
+        ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_ai_agent_loop PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_ai_agent_loop PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_ai_agent_loop PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_ai_agent_loop PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_ai_agent_loop PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_ai_agent_loop PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_ai_agent_loop PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_ai_agent_loop PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_ai_agent_loop PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_ai_agent_loop COMMAND $<TARGET_FILE:test_ai_agent_loop>)
+    set_tests_properties(test_ai_agent_loop PROPERTIES
+        LABELS "integration;ai;agent-loop"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 180)
 endif()
 
 # v0.1.68 — integration test for AI dock auto-exit-fullscreen on tab

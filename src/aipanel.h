@@ -431,8 +431,19 @@ private:
     QString     m_lastToolErrorText;    // last failing tool result, human-readable
     QStringList m_turnToolActions;      // per-turn "tool(args) — result" log
     // Updates guard + nudge + last-error from one executed tool outcome.
+    // `resultContent` (successes): counted by the guard so a call that keeps
+    // returning the same output is refused after AgentRepeatGuard::
+    // kMaxIdenticalResults identical results.
     void noteToolOutcome(const QString &sig, bool isError,
-                         const QString &errorText);
+                         const QString &errorText,
+                         const QString &resultContent = QString());
+    // Which recovery advice the guard gives (Coding with / without write
+    // tools, Data mode).
+    AgentRepeatGuard::Surface toolSurface() const;
+    // Tool-result round trips this turn, and whether the turn's final
+    // tool-less request (AgentTurnBudget) has been sent.
+    int  m_toolRoundsThisTurn = 0;
+    bool m_finalAnswerRound = false;
     // If the turn had tool activity but the model's final text is empty,
     // stream a synthesized summary (last tool error / actions taken) so the
     // user never sees a silent empty reply. Called from every finalize path.
@@ -445,13 +456,10 @@ private:
     // lambda flushes it), we hold the flush while approvals are pending and
     // let each card's button resume it.
     int  m_pendingWriteApprovals = 0;          // outstanding approval cards
-    // v0.1.115 (F3) — "Approve all this turn" is scoped BY KIND: a file-write
-    // approve-all NEVER auto-runs a later mutating query_sql, and vice-versa.
-    // A single shared flag let a prompt-injected model show a harmless file diff,
-    // harvest the approve-all click, then smuggle a destructive DELETE with no
-    // card. Each grant now only covers the kind of the card that was clicked.
+    // "Approve all writes this turn" covers FILE writes only. SQL mutations have
+    // no turn-wide grant: every mutating statement gets its own card showing
+    // the exact SQL (a turn grant let later statements run with no card).
     bool m_turnWriteApprovalFile = false;      // "Approve all writes this turn"
-    bool m_turnWriteApprovalSql  = false;      // "Approve all queries this turn"
     bool m_streamFinishedAwaitingApproval = false;  // stream ended while pending
 
     // v0.1.114 (B1) — a held mutating tool call awaiting a human decision. The
@@ -493,17 +501,17 @@ private:
     void enqueueSqlApproval(const QString &id, const QString &name,
                             const QJsonObject &args, const QString &argsSummary,
                             const QString &sql, const QString &sqlContext);
-    // (Re)build the inline Approve/Reject/Approve-all card widget for an open
+    // (Re)build the inline Approve/Reject(/Approve-all for file writes) card for an open
     // approval and bind its buttons to the record. Called by enqueue* and by
     // renderTranscript (so the card survives a re-render).
     void renderApprovalCard(const QSharedPointer<PendingApproval> &pa);
     // Execute (Approve) or decline (Reject) a held approval, queue its tool
     // result, remove it from m_openApprovals, and resume the loop if idle.
     void resolveApproval(const QSharedPointer<PendingApproval> &pa, bool approve);
-    // "Approve all this turn" — resolve every still-open card as approved and
-    // grant the rest of the turn FOR THE CLICKED KIND ONLY (F3): a FileWrite
-    // approve-all must never satisfy a later SqlMutation gate, or vice-versa.
-    void approveAllOpenApprovals(PendingApproval::Kind grantKind);
+    // "Approve all writes this turn" — resolve every still-open FILE-write card
+    // as approved and grant file writes for the rest of the turn. Open SQL
+    // cards stay open: each mutating statement is approved on its own card.
+    void approveAllOpenFileWrites();
     // Resume the agent loop once the last pending approval resolves.
     void maybeResumeAfterApprovals();
     // Discard EVERY open approval: neutralise its card and resolve the held

@@ -827,11 +827,17 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
                                            const QString &systemPrompt,
                                            const QJsonArray &tools,
-                                           const QString &systemNote) {
+                                           const QString &systemNote,
+                                           bool offerTools) {
     if (!m_nam) {  // hardening: guard NAM
         emit error(QStringLiteral("Network manager unavailable"));
         return;
     }
+    // The text the model streamed alongside its tool calls belongs in the
+    // assistant turn below. Take it BEFORE the per-request reset: clearing
+    // first sent every tool-call turn back with empty content, so the model
+    // lost its own reasoning between rounds.
+    const QString priorAssistantText = m_fullResponse;
     cancel();
     m_fullResponse.clear();
     m_sseBuffer.clear();
@@ -849,7 +855,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     // history so the model sees its own tool-calling output).
     QJsonObject assistantTurn;
     assistantTurn["role"] = "assistant";
-    assistantTurn["content"] = m_fullResponse;  // any text emitted alongside
+    assistantTurn["content"] = priorAssistantText;  // any text emitted alongside
     QJsonArray reconCalls;
     for (const QJsonValue &rv : toolResults) {
         QJsonObject r = rv.toObject();
@@ -902,7 +908,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         body["model"] = m_model;
         body["messages"] = m_messages;
         body["stream"] = true;
-        body["tools"] = m_lastTools;
+        if (offerTools) body["tools"] = m_lastTools;
         QJsonObject options;
         options["temperature"] = 0.1;
         options["num_predict"] = 2048;
@@ -934,8 +940,13 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         body["temperature"] = 0.1;
         body["max_tokens"]  = 2048;
         applyOpenAiParamFixes(body);
-        body["tools"] = m_lastTools;
-        body["tool_choice"] = "auto";
+        // Final round (offerTools=false): keep the definitions, forbid calls.
+        // Some OpenAI-compatible gateways return 400 when the history holds
+        // tool calls / tool results but the request has no tools.
+        if (!m_lastTools.isEmpty()) {
+            body["tools"] = m_lastTools;
+            body["tool_choice"] = offerTools ? "auto" : "none";
+        }
 
         QUrl url = isAzureBackend()
                      ? azureUrl("chat/completions")

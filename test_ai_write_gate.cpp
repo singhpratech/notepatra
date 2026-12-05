@@ -53,6 +53,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QList>
+#include <QPushButton>
 #include <QPair>
 #include <QString>
 #include <QStringList>
@@ -130,23 +131,24 @@ public:
     static void setPendingWriteApprovals(AIPanel *p, int n) { p->m_pendingWriteApprovals = n; }
     static QVector<AIPanel::ChatMessage> &active(AIPanel *p) { return p->activeMessages(); }
 
-    // F3 — kind-scoped "Approve all this turn" grant flags.
+    // "Approve all writes this turn" grant (file writes only; SQL has none).
     static bool turnWriteApprovalFile(AIPanel *p) { return p->m_turnWriteApprovalFile; }
-    static bool turnWriteApprovalSql(AIPanel *p)  { return p->m_turnWriteApprovalSql; }
     static void setTurnWriteApprovalFile(AIPanel *p, bool v) { p->m_turnWriteApprovalFile = v; }
-    static void setTurnWriteApprovalSql(AIPanel *p, bool v)  { p->m_turnWriteApprovalSql = v; }
+    // Kind of the last open approval (true = SQL mutation card).
+    static bool lastOpenIsSql(AIPanel *p) {
+        return !p->m_openApprovals.isEmpty()
+            && p->m_openApprovals.last()->kind == AIPanel::PendingApproval::Kind::SqlMutation;
+    }
+    static bool lastOpenHasApproveAll(AIPanel *p) {
+        return !p->m_openApprovals.isEmpty() && p->m_openApprovals.last()->allBtn;
+    }
     // A tool result is only queued when a turn is active (handleToolCall's post-
     // exec bookkeeping guards on m_toolsActiveThisTurn); flip it so an executed
     // (non-gated) DB call's result becomes observable in the queue.
     static void setToolsActiveThisTurn(AIPanel *p, bool v) { p->m_toolsActiveThisTurn = v; }
     // Private nested types (PendingApproval::Kind / ChatModeSegment) can only be
     // named inside this friend class, so wrap the kind/segment selection here.
-    static void approveAllOpenSql(AIPanel *p) {
-        p->approveAllOpenApprovals(AIPanel::PendingApproval::Kind::SqlMutation);
-    }
-    static void approveAllOpenFile(AIPanel *p) {
-        p->approveAllOpenApprovals(AIPanel::PendingApproval::Kind::FileWrite);
-    }
+    static void approveAllOpenFileWrites(AIPanel *p) { p->approveAllOpenFileWrites(); }
     // F13 — put the panel in the write-capable Agent segment, then drive a switch
     // to the read-only Ask (Chat) segment through the real handler.
     static void setChatSegmentAgent(AIPanel *p) {
@@ -302,9 +304,7 @@ static void testApproveAllKindScoped() {
     {
         AIPanel panel;
         AIPanelTestAccess::setTurnWriteApprovalFile(&panel, true);  // simulate a file approve-all
-        check("file-grant set, sql-grant still false",
-              AIPanelTestAccess::turnWriteApprovalFile(&panel) &&
-              !AIPanelTestAccess::turnWriteApprovalSql(&panel));
+        check("file-grant set", AIPanelTestAccess::turnWriteApprovalFile(&panel));
         AIPanelTestAccess::callHandleToolCall(&panel, "s1", "query_sql", mut);
         check("file approve-all does NOT satisfy the SQL gate — mutation STILL enqueued",
               AIPanelTestAccess::openApprovalCount(&panel) == 1);
@@ -312,30 +312,25 @@ static void testApproveAllKindScoped() {
               AIPanelTestAccess::pendingToolResultCount(&panel) == 0);
     }
 
-    // (b) Clicking approve-all on an SQL card grants ONLY the SQL kind for the
-    //     turn: m_turnWriteApprovalSql flips true, m_turnWriteApprovalFile stays
-    //     false. A subsequent mutating query_sql then runs WITHOUT a new card
-    //     (the intended per-kind convenience), while file writes stay gated.
+    // (b) An SQL card has NO "Approve all" button, and a file approve-all leaves
+    //     an open SQL card open (each mutating statement is decided on its own
+    //     card).
     {
         AIPanel panel;
         AIPanelTestAccess::callHandleToolCall(&panel, "s2", "query_sql", mut);
-        check("mutating query_sql enqueued an SQL card", AIPanelTestAccess::openApprovalCount(&panel) == 1);
-        AIPanelTestAccess::approveAllOpenSql(&panel);
-        check("SQL approve-all granted the SQL kind",  AIPanelTestAccess::turnWriteApprovalSql(&panel));
-        check("SQL approve-all did NOT grant the file kind", !AIPanelTestAccess::turnWriteApprovalFile(&panel));
-        check("SQL approve-all resolved the open card (count == 0)",
-              AIPanelTestAccess::openApprovalCount(&panel) == 0);
-
-        // A later mutating query_sql now runs without re-prompting (SQL grant
-        // honored). Activate the turn so the executed call's result is queued
-        // (proving it actually ran, not silently dropped).
-        AIPanelTestAccess::setToolsActiveThisTurn(&panel, true);
-        const int before = AIPanelTestAccess::pendingToolResultCount(&panel);
-        AIPanelTestAccess::callHandleToolCall(&panel, "s3", "query_sql", mut);
-        check("with the SQL grant, a later mutation runs WITHOUT a new card",
-              AIPanelTestAccess::openApprovalCount(&panel) == 0);
-        check("the later mutation executed (a result was queued)",
-              AIPanelTestAccess::pendingToolResultCount(&panel) == before + 1);
+        check("mutating query_sql enqueued an SQL card",
+              AIPanelTestAccess::openApprovalCount(&panel) == 1
+              && AIPanelTestAccess::lastOpenIsSql(&panel));
+        check("the SQL card has no 'Approve all' button",
+              !AIPanelTestAccess::lastOpenHasApproveAll(&panel));
+        bool sqlAllLabel = false;
+        for (QPushButton *b : panel.findChildren<QPushButton *>())
+            if (b->text().contains(QLatin1String("Approve all queries"))) sqlAllLabel = true;
+        check("no 'Approve all queries this turn' button exists anywhere", !sqlAllLabel);
+        AIPanelTestAccess::approveAllOpenFileWrites(&panel);
+        check("a file approve-all does NOT resolve the open SQL card",
+              AIPanelTestAccess::openApprovalCount(&panel) == 1
+              && AIPanelTestAccess::pendingToolResultCount(&panel) == 0);
     }
 }
 
@@ -679,6 +674,168 @@ static QJsonObject sqlArgs(const QString &conn, const QString &sql) {
     return a;
 }
 
+static int sqliteCount(const QString &dbPath, const QString &sql) {
+    int n = -1;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", "count-probe");
+        db.setDatabaseName(dbPath);
+        if (db.open()) {
+            QSqlQuery q(db);
+            if (q.exec(sql) && q.next()) n = q.value(0).toInt();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase("count-probe");
+    return n;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Approved SQL writes in the AI panel. Before: approving one mutation could
+// grant "all queries this turn" (later mutations ran with no card), and an
+// approved statement skipped the classifier and ran with the DuckDB sandbox
+// off, so COPY / ATTACH / stacked statements ran once approved. Now the
+// in-app path applies classifyApprovedWrite exactly like MCP execute_sql.
+// ═══════════════════════════════════════════════════════════════════════
+static void testApprovedSqlStrict(const QString &scratch, const QString &sqlitePath,
+                                  const QString &secretPath) {
+    std::printf("\n=== approved SQL writes: one card per statement, write gate after approval ===\n");
+    if (!QSqlDatabase::drivers().contains("QSQLITE")) {
+        skip("approved SQL writes", "QSQLITE driver not available");
+        return;
+    }
+    // (1) The second mutation in the same turn still raises its own card.
+    {
+        AIPanel panel;
+        AIPanelTestAccess::setToolsActiveThisTurn(&panel, true);
+        AIPanelTestAccess::callHandleToolCall(
+            &panel, "w1", "query_sql", sqlArgs("g6", "INSERT INTO t VALUES (101)"));
+        check("first mutation raises a card", AIPanelTestAccess::openApprovalCount(&panel) == 1);
+        AIPanelTestAccess::approveLastOpen(&panel);
+        check("approved first mutation ran (row 101 present)",
+              sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t WHERE id = 101") == 1);
+        AIPanelTestAccess::callHandleToolCall(
+            &panel, "w2", "query_sql", sqlArgs("g6", "INSERT INTO t VALUES (102)"));
+        check("second mutation in the same turn raises its own card",
+              AIPanelTestAccess::openApprovalCount(&panel) == 1
+              && AIPanelTestAccess::lastOpenIsSql(&panel));
+        check("second mutation did not run before its own approval",
+              sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t WHERE id = 102") == 0);
+        // A read in the same turn is still not gated.
+        const int cards = AIPanelTestAccess::openApprovalCount(&panel);
+        AIPanelTestAccess::callHandleToolCall(
+            &panel, "w3", "query_sql", sqlArgs("g6", "SELECT COUNT(*) FROM t"));
+        check("a read in the same turn opens no card",
+              AIPanelTestAccess::openApprovalCount(&panel) == cards);
+        // A non-mutating non-read (PRAGMA assignment) is refused by the read gate.
+        AIPanelTestAccess::callHandleToolCall(
+            &panel, "w4", "query_sql", sqlArgs("g6", "PRAGMA writable_schema=ON"));
+        check("PRAGMA assignment still hits the read gate (non_select)",
+              AIPanelTestAccess::lastPendingContent(&panel).contains("non_select"));
+        check("the assistant's read-gate refusal points at the approval card",
+              AIPanelTestAccess::lastPendingContent(&panel).contains("approves it on screen"));
+        // The shared refusal text (SQL notebook, MCP) names no approval card:
+        // those surfaces have none.
+        DbConnections::Record rec;
+        rec.driver = QStringLiteral("QSQLITE");
+        rec.database = sqlitePath;
+        const DbConnections::QueryResult qr = DbConnections::runQuery(
+            rec, QStringLiteral("PRAGMA writable_schema=ON"), 10, /*allowMutation=*/false, nullptr);
+        check("shared read-only refusal is neutral (no approval-card wording)",
+              !qr.ok && qr.errorKind == QLatin1String("non_select")
+                  && !qr.error.contains(QLatin1String("approve"))
+                  && !qr.error.contains(QLatin1String("confirm:true")));
+    }
+
+    // (2) Statements no approval may run are refused at once, with no card.
+    const QString attachTarget = scratch + "/attached-by-ai.db";
+    const QString attachLit = QString(attachTarget).replace("'", "''");
+    const QString copyTarget = QString(scratch + "/copied-by-ai.csv").replace("'", "''");
+    const QStringList refusedSql = {
+        QStringLiteral("COPY t TO '") + copyTarget + QStringLiteral("'"),
+        QStringLiteral("ATTACH DATABASE '") + attachLit + QStringLiteral("' AS evil"),
+        QStringLiteral("INSERT INTO t VALUES (201); DELETE FROM t"),
+        QStringLiteral("SET search_path = evil"),
+    };
+    for (const QString &sql : refusedSql) {
+        AIPanel panel;
+        AIPanelTestAccess::setToolsActiveThisTurn(&panel, true);
+        AIPanelTestAccess::callHandleToolCall(&panel, "r", "query_sql", sqlArgs("g6", sql));
+        const QString label = QStringLiteral("panel refuses with no card: ") + sql.left(40);
+        check(label.toUtf8().constData(),
+              AIPanelTestAccess::openApprovalCount(&panel) == 0
+              && AIPanelTestAccess::lastPendingContent(&panel).contains("\"refused\""));
+    }
+
+    // (3) Defense in depth: the executor refuses them even WITH the host
+    //     approval flag (what resolveApproval sends after a click).
+    for (const QString &sql : refusedSql) {
+        QJsonObject a = sqlArgs("g6", sql);
+        a["_notepatra_host_approved"] = true;
+        const AiTools::ToolResult r = runTool("query_sql", a);
+        const QString label = QStringLiteral("executor refuses after approval: ") + sql.left(40);
+        check(label.toUtf8().constData(), r.isError && r.content.contains("refused"));
+    }
+    check("approved ATTACH created no file", !QFileInfo::exists(attachTarget));
+    check("approved multi-statement ran neither half",
+          sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t WHERE id = 201") == 0
+          && sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t") > 0);
+    {
+        QJsonObject a = sqlArgs("g6", "INSERT INTO t VALUES (103)");
+        a["_notepatra_host_approved"] = true;
+        const AiTools::ToolResult r = runTool("query_sql", a);
+        check("an ordinary approved INSERT still runs", !r.isError
+              && sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t WHERE id = 103") == 1);
+    }
+    // csv_query: the in-memory SQLite copy cannot ATTACH a file once approved.
+    {
+        const QString csv = scratch + "/approved.csv";
+        { QFile f(csv); f.open(QIODevice::WriteOnly); f.write("k\n1\n"); }
+        QJsonObject a;
+        a["file_path"] = csv;
+        a["sql"] = QStringLiteral("ATTACH DATABASE '") + attachLit + QStringLiteral("' AS evil");
+        a["_notepatra_host_approved"] = true;
+        const AiTools::ToolResult r = runTool("csv_query", a, scratch);
+        check("approved csv_query ATTACH is refused", r.isError && r.content.contains("refused"));
+        check("approved csv_query ATTACH created no file", !QFileInfo::exists(attachTarget));
+    }
+
+    // (4) The filesystem sandbox stays on for an approved write.
+    {
+        DbConnections::Record r;
+        check("aiSqlRecord finds the saved connection",
+              AiTools::aiSqlRecord(QStringLiteral("g6"), /*approvedMutation=*/true, &r));
+        check("sandbox flag stays set for an APPROVED mutation", r.sandboxFilesystem);
+        DbConnections::Record ro;
+        AiTools::aiSqlRecord(QStringLiteral("g6"), /*approvedMutation=*/false, &ro);
+        check("sandbox flag set for an unapproved query", ro.sandboxFilesystem);
+    }
+#ifdef NOTEPATRA_HAVE_DUCKDB
+    {
+        // Engine level: the record an approved write runs against cannot read files.
+        DbConnections::Record mem;
+        AiTools::aiSqlRecord(QStringLiteral("duck_mem"), /*approvedMutation=*/true, &mem);
+        DuckDb::Client cl;
+        QString err, kind;
+        const bool opened = DbConnections::openDuckDbForRecord(mem, /*allowMutation=*/true, cl,
+                                                               &err, &kind);
+        const QString lit = QString(secretPath).replace("'", "''");
+        check("DuckDB: approved-write record opens", opened);
+        check("DuckDB: approved-write engine refuses read_text",
+              opened && !cl.exec("CREATE TABLE leak AS SELECT * FROM read_text('" + lit + "')", 0)
+                             .errorMessage.isEmpty());
+        QJsonObject a =
+            sqlArgs("duck_mem", "CREATE TABLE leak AS SELECT * FROM read_text('" + lit + "')");
+        a["_notepatra_host_approved"] = true;
+        const AiTools::ToolResult r = runTool("query_sql", a);
+        check("DuckDB: approved file-reading write is refused, nothing leaked",
+              r.isError && !r.content.contains("TOPSECRET"));
+    }
+#else
+    Q_UNUSED(secretPath);
+    skip("DuckDB engine sandbox for approved writes", "Lite build (no DuckDB)");
+#endif
+}
+
 static void testV0131SqlGaps(const QString &scratch) {
     std::printf("\n=== v0.1.131: AI SQL gate (G1 file reads, G2 T-SQL batches, G5, G6) ===\n");
     QDir().mkpath(scratch);
@@ -726,10 +883,11 @@ static void testV0131SqlGaps(const QString &scratch) {
         AIPanel panel;
         AIPanelTestAccess::callHandleToolCall(
             &panel, "b1", "query_sql", sqlArgs("mssql", "SELECT 1 DROP TABLE users"));
-        check("G2: QODBC 'SELECT 1 DROP TABLE users' opens an approval card",
-              AIPanelTestAccess::openApprovalCount(&panel) == 1);
-        check("G2: the batch did not execute (result withheld)",
-              AIPanelTestAccess::pendingToolResultCount(&panel) == 0);
+        // A batch can never be approved (approved-write gate, as MCP), so it is
+        // refused at once instead of showing a card that could not run.
+        check("G2: QODBC 'SELECT 1 DROP TABLE users' is refused with no card",
+              AIPanelTestAccess::openApprovalCount(&panel) == 0
+              && AIPanelTestAccess::lastPendingContent(&panel).contains("\"refused\""));
         const int cards = AIPanelTestAccess::openApprovalCount(&panel);
         AIPanelTestAccess::callHandleToolCall(
             &panel, "b2", "query_sql", sqlArgs("mssql", "SELECT update_time FROM t"));
@@ -755,22 +913,9 @@ static void testV0131SqlGaps(const QString &scratch) {
               !ok.isError && ok.content.contains("TOPSECRET-CSV"));
     }
 
-    // G6 — "approve all queries" covers mutations only; a later non-read stays gated.
-    {
-        AIPanel panel;
-        AIPanelTestAccess::setTurnWriteApprovalSql(&panel, true);
-        AIPanelTestAccess::setToolsActiveThisTurn(&panel, true);
-        AIPanelTestAccess::callHandleToolCall(
-            &panel, "g6", "query_sql", sqlArgs("g6", "PRAGMA writable_schema=ON"));
-        const QString c = AIPanelTestAccess::lastPendingContent(&panel);
-        check("G6: approve-all does not let a non-mutation skip the read gate",
-              c.contains("non_select"));
-        AIPanelTestAccess::callHandleToolCall(
-            &panel, "g6b", "query_sql", sqlArgs("g6", "INSERT INTO t VALUES (1)"));
-        check("G6: approve-all still runs a later mutation without a card",
-              AIPanelTestAccess::openApprovalCount(&panel) == 0
-              && !AIPanelTestAccess::lastPendingContent(&panel).contains("error_kind"));
-    }
+    // Approved SQL writes: every statement its own card, the approved-write gate
+    // applies after approval, and the filesystem sandbox stays on.
+    testApprovedSqlStrict(scratch, sqlitePath, secretPath);
 
 #ifdef NOTEPATRA_HAVE_DUCKDB
     // G1 — unapproved AI SQL on DuckDB cannot read files outside its connection.

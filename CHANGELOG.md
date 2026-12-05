@@ -9,11 +9,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+### Security
+- **AI assistant: an approved database write is still restricted.** A statement you approve on the AI panel's card now goes through the same write gate as the MCP `execute_sql` tool: COPY, ATTACH, LOAD / INSTALL, SET, transaction control, several statements in one call and file reads are refused even after approval, and such a statement is refused straight away instead of showing a card. Approved writes on DuckDB keep the filesystem sandbox on. Before, approval skipped the check and turned the sandbox off.
+- **AI assistant: every data-changing SQL statement gets its own approval card.** The "Approve all queries this turn" button is gone; after approving one statement, the next one in the same turn shows its own card with its exact SQL. "Approve all writes this turn" on file-write cards is unchanged and no longer approves open SQL cards. Read-only queries still run without a card.
+
 ### Added
 - **Open in browser** in the Preview pane header for HTML tabs. It opens the saved file in your default browser; on an untitled tab it is disabled until you save, and with unsaved edits its tooltip says the browser shows the last saved version.
 
 ### Changed
 - The HTML preview says how it is rendering. With basic rendering (Lite, every macOS build, and Full for HTML over about 1.5 MB) the header reads "HTML preview (basic)" and a dim line under it explains that modern CSS and scripts are not shown. In the Full edition on Linux and Windows the line says scripts are off and nothing is loaded from the network. No popup, no new setting.
+
+### Fixed
+- **AI assistant: the instructions sent in Coding and Data mode no longer contradict themselves when tools are attached.** Coding mode with tools no longer also says "return only the modified code, no prose, no code fences" (Compose asks for a prose summary). With Auto-attach open file off, the model is told the open file is not attached but that it can read workspace files with its tools, instead of "you have no visibility into the file". The Ask segment, which has no write tools, no longer describes `write_file` / `apply_diff`. Chat mode, and Coding mode without tools, are unchanged.
+- **AI assistant: every turn ends.** A turn may use at most 25 tool calls. When they are used up, the assistant sends one last request that does not allow tool calls (Ollama: no tools are offered; OpenAI-compatible servers: the tool definitions stay and `tool_choice` is `none`), asking the model to answer from what it gathered, and that reply ends the turn. A model that sends one call per message still gets all 25. Before, a model that kept calling tools past the budget kept receiving error results with the tools still offered, and the turn never ended. A tool call that keeps returning the same output (same tool, same arguments, nothing changed in between) is refused after the second time, telling the model it already has that output.
+- AI assistant: in Data mode, the advice given after a repeated failing call is about fixing the query, not about re-reading files and `write_file`; the Ask segment is no longer told to use `write_file`.
+- The read-only SQL refusal shared by MCP and the database code no longer tells the caller to resend with `confirm:true` "through the approval gate"; only the AI assistant's refusal adds that a data-changing statement runs after the user approves it on screen.
+- The Auto-attach open file tooltip and status messages no longer say the AI is "blind" when it can still read workspace files with its tools, and the context chip shows "AI reads files on demand" in the Ask segment too.
+- AI assistant: text the model writes alongside a tool call (for example "I will read the file first") is now kept in the conversation sent back with the tool results. It was cleared before being read, so the model lost its own reasoning between rounds.
 
 ### Removed
 - The unused `MarkdownPreview` class (`src/markdownpreview.{h,cpp}`); the Preview pane replaced it.

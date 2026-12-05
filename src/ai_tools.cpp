@@ -564,7 +564,7 @@ QJsonArray availableTools() {
         };
         props["sql"] = QJsonObject{
             {"type", "string"},
-            {"description", "SQL to execute. Read-only queries (SELECT / WITH / EXPLAIN / PRAGMA / SHOW / DESCRIBE) run immediately. A mutation (INSERT / UPDATE / DELETE / DDL) is NOT run automatically: submit it and the host shows the user an on-screen Approve/Reject card with your SQL; it runs only if the user approves. You do NOT need to (and cannot) self-approve a mutation."}
+            {"description", "SQL to execute. Read-only queries (SELECT / WITH / EXPLAIN / PRAGMA / SHOW / DESCRIBE) run immediately. A mutation (INSERT / UPDATE / DELETE / DDL) is NOT run automatically: submit it and the host shows the user an on-screen Approve/Reject card with your SQL; it runs only if the user approves. Each mutating statement gets its own card. You do NOT need to (and cannot) self-approve a mutation. One statement per call; COPY, ATTACH, LOAD / INSTALL, SET, transaction control and file reads are refused even with approval."}
         };
         props["max_rows"] = QJsonObject{
             {"type", "integer"},
@@ -1960,21 +1960,34 @@ ToolResult executeQuerySql(const ToolCall &call,
     }
 
     DbConnections::Record rec;
-    if (!DbConnections::findByName(connectionName, &rec)) {
+    if (!aiSqlRecord(connectionName, allowMutation, &rec)) {
         return makeError(call, "no_connection",
                          QString("No connection named '%1'. Use the Manage "
                                  "Connections... dialog in the AI panel to add one.")
                              .arg(connectionName));
     }
 
-    // Unapproved AI SQL may not read files (classifier + DuckDB engine lockdown).
-    rec.sandboxFilesystem = !allowMutation;
+    // An approved write still goes through the approved-write gate, the same one
+    // MCP execute_sql runs: approval never unlocks COPY / ATTACH / LOAD / SET,
+    // several statements or file reads. runQuery skips its read-only classifier
+    // when allowMutation is set, so this check is the one that applies here.
+    if (allowMutation) {
+        const QString why = approvedSqlWriteRefusal(QStringLiteral("query_sql"), call.args);
+        if (!why.isEmpty())
+            return makeError(call, "refused",
+                             QString("Refused by the SQL write gate (%1). Approval does "
+                                     "not allow this statement.").arg(why));
+    }
     DbConnections::QueryResult qr =
         DbConnections::runQuery(rec, sql, maxRows, allowMutation, token);
     if (!qr.ok) {
         QString msg = qr.error;
-        if (!allowMutation
-            && (msg.contains(QLatin1String("filesystem-reading function"))
+        // The read-only refusal is shared with the SQL notebook and MCP; only
+        // the assistant's path has an approval card to point at.
+        if (qr.errorKind == QLatin1String("non_select"))
+            msg += QLatin1String(" A statement that changes data runs only after the user "
+                                 "approves it on screen; send one statement per call.");
+        if ((msg.contains(QLatin1String("filesystem-reading function"))
                 || msg.contains(QLatin1String("quoted string used as a table"))
                 || msg.contains(QLatin1String("disabled through configuration"))
                 || msg.contains(QLatin1String("has been disabled"))))
@@ -2016,7 +2029,15 @@ ToolResult executeCsvQuery(const ToolCall &call, const QString &workspaceRoot) {
     // The model can never self-approve a mutation here either.
     const bool hostApproved =
         call.args.value("_notepatra_host_approved").toBool(false);
-    if (!hostApproved) {
+    if (hostApproved) {
+        // Approved: still the approved-write gate (an in-memory SQLite can
+        // ATTACH a file on disk, or run several statements).
+        const QString why = approvedSqlWriteRefusal(QStringLiteral("csv_query"), call.args);
+        if (!why.isEmpty())
+            return makeError(call, "refused",
+                             QString("Refused by the SQL write gate (%1). Approval does "
+                                     "not allow this statement.").arg(why));
+    } else {
         const DbConnections::SqlVerdict v = sqlToolVerdict(QStringLiteral("csv_query"), call.args);
         if (v.mutation)
             return makeError(call, "non_select",
@@ -2176,6 +2197,33 @@ DbConnections::SqlVerdict sqlToolVerdict(const QString &toolName, const QJsonObj
     }
     return DbConnections::classifySql(args.value("sql").toString(),
                                       /*restrictFilesystem=*/true, strictBatch);
+}
+
+bool aiSqlRecord(const QString &connectionName, bool approvedMutation,
+                 DbConnections::Record *out) {
+    Q_UNUSED(approvedMutation);  // approval never lifts the sandbox
+    DbConnections::Record rec;
+    if (!DbConnections::findByName(connectionName, &rec)) return false;
+    // AI SQL may not read files, approved or not (classifier + DuckDB engine
+    // lockdown), as on the MCP execute_sql path.
+    rec.sandboxFilesystem = true;
+    if (out) *out = rec;
+    return true;
+}
+
+QString approvedSqlWriteRefusal(const QString &toolName, const QJsonObject &args) {
+    QString driver = QStringLiteral("QSQLITE");  // csv_query: in-memory SQLite
+    if (toolName == QLatin1String("query_sql")) {
+        DbConnections::Record rec;
+        if (DbConnections::findByName(args.value("connection_name").toString(), &rec))
+            driver = rec.driver;
+    }
+    const DbConnections::SqlVerdict v =
+        DbConnections::classifyApprovedWrite(args.value("sql").toString(), driver);
+    if (v.hardFail) return v.hardReason.isEmpty() ? v.reason : v.hardReason;
+    if (!v.singleStatement) return QStringLiteral("more than one statement");
+    if (!v.mutation) return QStringLiteral("the statement does not change data");
+    return QString();
 }
 
 QJsonObject buildQuerySqlResultBody(const QString &connectionName,

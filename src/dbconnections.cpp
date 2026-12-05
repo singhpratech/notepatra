@@ -2242,8 +2242,8 @@ QueryResult runQuery(const Record &r,
     if (!allowMutation && !(v.singleStatement && v.readOnly)) {
         out.error = QStringLiteral(
             "Only read-only, single-statement queries are allowed by default "
-            "(%1). To run a mutation, it must go through the approval gate "
-            "(confirm:true after user approval).").arg(v.reason);
+            "(%1).")
+            .arg(v.reason);  // shared by the notebook, MCP and the AI; callers add their own guidance
         out.errorKind = QStringLiteral("non_select");
         return out;
     }
