@@ -40,6 +40,10 @@ namespace Limits {
     constexpr int kReadMaxLineChars = 2000;
     constexpr int kListMaxEntries   = 500;
     constexpr int kBinarySniffBytes = 8192;
+    // read_file output byte cap: a 1500-line read of a wide file used to hand
+    // the model 100+ KB in one result. Past this the result stops at a line
+    // boundary and says which offset to continue from.
+    constexpr int kReadMaxBytes     = 32 * 1024;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -430,7 +434,7 @@ QJsonArray availableTools() {
         };
         props["limit"] = QJsonObject{
             {"type", "integer"},
-            {"description", "Maximum lines to return. Default 1500. Files larger than this come back truncated:true."}
+            {"description", "Maximum lines to return. Default 1500. Output also stops at 32 KB. A cut result has truncated:true and next_offset: pass it as offset to continue."}
         };
         props["with_line_numbers"] = QJsonObject{
             {"type", "boolean"},
@@ -1042,8 +1046,20 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
     int lineNo = 0;       // 1-based
     int emitted = 0;
     int totalLines = 0;
+    int outBytes = 0;
+    bool byteCapped = false;
     QString out;
     out.reserve(qMin(int(fi.size()), 200000));
+    // Drain remainder just to count totalLines, but cap so a
+    // 100-million-line log file doesn't lock us up.
+    auto drainRest = [&]() {
+        int drained = 0;
+        while (!in.atEnd() && drained < 100000) {
+            in.readLine();
+            ++totalLines;
+            ++drained;
+        }
+    };
 
     while (!in.atEnd()) {
         QString line = in.readLine();
@@ -1051,14 +1067,7 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         ++totalLines;
         if (lineNo < offset) continue;
         if (emitted >= limit) {
-            // Drain remainder just to count totalLines, but cap so a
-            // 100-million-line log file doesn't lock us up.
-            int drained = 0;
-            while (!in.atEnd() && drained < 100000) {
-                in.readLine();
-                ++totalLines;
-                ++drained;
-            }
+            drainRest();
             break;
         }
         // cat -n style line-number prefix. The 70% token overhead is
@@ -1070,10 +1079,16 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
             line.truncate(Limits::kReadMaxLineChars);
             line += "  ⟪truncated⟫";
         }
-        if (withLineNums)
-            out += QString("%1\t%2\n").arg(lineNo, 6).arg(line);
-        else
-            out += line + "\n";
+        const QString piece = withLineNums ? QString("%1\t%2\n").arg(lineNo, 6).arg(line)
+                                           : line + "\n";
+        const int pieceBytes = piece.toUtf8().size();
+        if (emitted > 0 && outBytes + pieceBytes > Limits::kReadMaxBytes) {
+            byteCapped = true;   // this line is not emitted; it is next_offset
+            drainRest();
+            break;
+        }
+        out += piece;
+        outBytes += pieceBytes;
         ++emitted;
     }
     f.close();
@@ -1083,8 +1098,18 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
     result["content"] = out;
     result["lines_emitted"] = emitted;
     result["total_lines"] = totalLines;
-    result["truncated"] = (totalLines > offset - 1 + emitted);
+    const bool truncated = (totalLines > offset - 1 + emitted);
+    result["truncated"] = truncated;
     result["offset"] = offset;
+    if (truncated) {
+        const int next = offset + emitted;
+        result["next_offset"] = next;
+        result["hint"] = byteCapped
+            ? QString("Output truncated at %1 bytes; continue with offset=%2.")
+                  .arg(Limits::kReadMaxBytes).arg(next)
+            : QString("Output truncated at %1 lines; continue with offset=%2.")
+                  .arg(emitted).arg(next);
+    }
     return makeSuccess(call, result);
 }
 

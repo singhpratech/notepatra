@@ -5,6 +5,7 @@
 #include <QHostAddress>
 #include "config.h"
 #include "ai_interaction_log.h"
+#include "ai_context_budget.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -337,6 +338,39 @@ bool OllamaClient::isAvailable() {
 // ─── listModels ────────────────────────────────────────────────────────
 // Ollama: GET /api/tags → {"models": [{"name": "..."}, ...]}
 // OpenAI-compat: GET /v1/models → {"data": [{"id": "..."}, ...]}
+// ─── Context window ─────────────────────────────────────────────────────
+// The window comes from the backend (see showModel / listModels), bounded by
+// the user's cap in AI Settings. Unknown: Ollama keeps today's fixed num_ctx
+// (8192 on /api/chat, 4096 on /api/generate); OpenAI-compatible servers get
+// the cap.
+int OllamaClient::contextWindow(bool generateEndpoint) const {
+    const int fallback = (m_backend == Ollama)
+        ? (generateEndpoint ? AiContextBudget::kFallbackOllamaGenerate
+                            : AiContextBudget::kFallbackOllamaChat)
+        : 0;
+    return AiContextBudget::effectiveWindow(reportedContextWindow(m_model),
+                                            Config::instance().aiContextCap, fallback);
+}
+
+// Before every chat request: estimate the prompt (bytes / 3.5) and, when it
+// is over the window minus the reply reserve and tool schemas, elide the
+// oldest tool results of this turn, then drop the oldest earlier turns. The
+// system prompt and this turn's user message always stay.
+int OllamaClient::fitConversation(bool offerTools) {
+    const int window = contextWindow(false);
+    const int toolTokens = offerTools ? AiContextBudget::estimateJsonTokens(m_lastTools) : 0;
+    const int budget = AiContextBudget::promptBudget(window, toolTokens);
+    const AiContextBudget::FitReport r =
+        AiContextBudget::fitMessages(m_messages, m_currentUserIndex, budget);
+    m_lastElided = r.elided;
+    if (r.elided > 0 || r.dropped > 0)
+        qInfo("AI context: ~%d tokens over a %d-token budget; elided %d tool result(s), "
+              "dropped %d earlier message(s); now ~%d", r.before, budget, r.elided,
+              r.dropped, r.after);
+    m_sentNumCtx = window;
+    return window;
+}
+
 void OllamaClient::listModels() {
     if (!m_nam) {  // hardening: guard NAM
         emit modelsError(QStringLiteral("Network manager unavailable"));
@@ -424,6 +458,8 @@ void OllamaClient::listModels() {
                     if (!v.isObject()) continue;  // hardening: skip malformed entries
                     QString id = v.toObject().value("id").toString();
                     if (!id.isEmpty()) models << id;
+                    setReportedContextWindow(
+                        id, AiContextBudget::contextWindowFromOpenAiModel(v.toObject()));
                 }
                 // llama-server --models-path sometimes returns just one
                 // entry (the loaded GGUF's basename). Expose it even if
@@ -499,6 +535,8 @@ void OllamaClient::showModel(const QString &name) {
             emit modelCapabilitiesError(name, "non-JSON response");
             return;
         }
+        setReportedContextWindow(name,
+                                 AiContextBudget::contextWindowFromOllamaShow(doc.object()));
         QStringList caps;
         const QJsonValue cv = doc.object().value("capabilities");
         if (cv.isArray()) {  // hardening: verify capabilities really is array
@@ -603,6 +641,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
                 user["images"] = imgs;
             }
             m_messages.append(user);
+            m_currentUserIndex = m_messages.size() - 1;
+            const int numCtx = fitConversation(hasTools);
 
             QJsonObject body;
             body["model"] = m_model;
@@ -620,8 +660,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             // produces malformed JSON in tool arguments even on
             // tool-trained models. 0.1 is the documented sweet spot.
             options["temperature"]    = 0.1;
-            options["num_predict"]    = 2048;
-            options["num_ctx"]        = 8192;  // bigger ctx for tool round-trips
+            options["num_predict"]    = AiContextBudget::kReplyReserve;
+            options["num_ctx"]        = numCtx;  // backend-reported window, user-capped
             options["repeat_penalty"] = 1.05;
             body["options"] = options;
             body["keep_alive"] = "5m";
@@ -666,8 +706,9 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 
         QJsonObject options;
         options["temperature"]    = 0.3;
-        options["num_predict"]    = 2048;
-        options["num_ctx"]        = 4096;
+        options["num_predict"]    = AiContextBudget::kReplyReserve;
+        m_sentNumCtx = contextWindow(true);
+        options["num_ctx"]        = m_sentNumCtx;
         options["repeat_penalty"] = 1.1;
         body["options"] = options;
         body["keep_alive"] = "5m";
@@ -743,10 +784,12 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 
         // Persist messages for the agent loop's continueWithToolResults.
         m_messages = messages;
+        m_currentUserIndex = m_messages.size() - 1;
+        fitConversation(hasTools);
 
         QJsonObject body;
         body["model"] = m_model;
-        body["messages"] = messages;
+        body["messages"] = m_messages;
         body["stream"] = true;
         body["temperature"] = hasTools ? 0.1 : 0.3;
         body["max_tokens"]  = 2048;
@@ -876,7 +919,11 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         QJsonObject r = rv.toObject();
         QJsonObject msg;
         msg["role"] = "tool";
-        msg["content"] = r.value("content").toString();
+        // Any single tool result is capped to a share of the window, with a
+        // hint on how to ask for less (src/ai_context_budget.h).
+        msg["content"] = AiContextBudget::capToolResult(
+            r.value("content").toString(),
+            AiContextBudget::toolResultByteCap(contextWindow()));
         if (m_backend == Ollama) {
             msg["tool_name"] = r.value("name").toString();
         } else {
@@ -897,7 +944,8 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         m_messages.append(sys);
     }
 
-    // Re-send with full history.
+    // Re-send with full history, trimmed to the window.
+    const int numCtx = fitConversation(offerTools);
     if (m_backend == Ollama) {
         QJsonObject body;
         body["model"] = m_model;
@@ -906,8 +954,8 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         if (offerTools) body["tools"] = m_lastTools;
         QJsonObject options;
         options["temperature"] = 0.1;
-        options["num_predict"] = 2048;
-        options["num_ctx"]     = 8192;
+        options["num_predict"] = AiContextBudget::kReplyReserve;
+        options["num_ctx"]     = numCtx;
         body["options"] = options;
         body["keep_alive"] = "5m";
 
@@ -1075,12 +1123,20 @@ void OllamaClient::onReadyReadOllama() {
                 m_evalTokens = obj["eval_count"].toInt();
             if (obj.contains("prompt_eval_count"))
                 m_promptTokens = obj["prompt_eval_count"].toInt();
+            m_doneReason = obj.value("done_reason").toString();
             const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
             emit finished(m_fullResponse);
             emit responseStats(m_promptTokens, m_evalTokens, elapsed);
             AiInteractionLog::recordAssistant(
                 QStringLiteral("ollama"), m_model, m_mode, m_fullResponse,
                 m_promptTokens, m_evalTokens, int(elapsed));
+            // done_reason "length": the reply hit num_predict / the window,
+            // the same notice as OpenAI finish_reason "length". A prompt that
+            // filled num_ctx was cut by Ollama from the front: say so too.
+            if (m_doneReason == QLatin1String("length"))
+                emit finishedTruncated(m_fullResponse, QStringLiteral("context-limit"));
+            else if (AiContextBudget::promptLikelyTruncated(m_promptTokens, m_sentNumCtx))
+                emit finishedTruncated(m_fullResponse, QStringLiteral("prompt-truncated"));
         }
     }
 }

@@ -200,6 +200,41 @@ int main(int argc, char *argv[]) {
               result.value("content").toString().contains("line 10"));
         check("  content does NOT include 'line 9'",
               !result.value("content").toString().contains("line 9\n"));
+        check("  next_offset == 15", result.value("next_offset").toInt() == 15);
+        check("  hint says continue with offset=15",
+              result.value("hint").toString().contains("offset=15"));
+    }
+
+    // read_file byte cap: a wide file stops at 32 KB on a line boundary and
+    // says where to continue; reading from next_offset picks up from there.
+    {
+        const QString path = ws + "/wide.txt";
+        QByteArray text;
+        for (int i = 1; i <= 1000; ++i)
+            text += QByteArray("row ") + QByteArray::number(i) + " " + QByteArray(200, 'w') + "\n";
+        writeFile(path, text);
+        AiTools::ToolCall call;
+        call.name = "read_file";
+        call.args = QJsonObject{{"path", "wide.txt"}};
+        const AiTools::ToolResult r = AiTools::execute(call, ws);
+        const QJsonObject res = QJsonDocument::fromJson(r.content.toUtf8())
+                                    .object().value("result").toObject();
+        const QString content = res.value("content").toString();
+        const int next = res.value("next_offset").toInt();
+        check("read_file byte cap: ok", !r.isError);
+        check("read_file byte cap: output within 32 KB", content.toUtf8().size() <= 32 * 1024);
+        check("read_file byte cap: truncated with next_offset",
+              res.value("truncated").toBool() && next > 1 && next < 1000);
+        check("read_file byte cap: emitted lines end right before next_offset",
+              res.value("lines_emitted").toInt() == next - 1 && content.endsWith("\n"));
+        check("read_file byte cap: hint names the byte cap and offset",
+              res.value("hint").toString().contains("bytes")
+                  && res.value("hint").toString().contains(QString("offset=%1").arg(next)));
+        call.args = QJsonObject{{"path", "wide.txt"}, {"offset", next}};
+        const QJsonObject res2 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
+                                     .object().value("result").toObject();
+        check("read_file byte cap: continuing from next_offset starts at that row",
+              res2.value("content").toString().contains(QString("\trow %1 ").arg(next)));
     }
 
     // Read outside workspace → error.

@@ -286,6 +286,7 @@ private:
     // "✓ Valid · N models" or the precise HTTP error returned by the
     // provider. Both keys can be saved at once.
     void openAiSettingsDialog();
+    QWidget *buildContextCapSection(QWidget *parent);  // context limit row
     void appendErrorBubble(const QString &text);
     void handleChatLink(const QUrl &url);
 

@@ -1196,6 +1196,19 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_prompt_composit
     set_tests_properties(test_ai_prompt_composition PROPERTIES LABELS "unit;ai" TIMEOUT 60)
 endif()
 
+# AI context budget: window derivation, token estimate, tool-result cap and
+# elision order (header-only, pure).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_context_budget.cpp")
+    add_executable(test_ai_context_budget
+        test_ai_context_budget.cpp
+        src/ai_context_budget.h
+    )
+    target_include_directories(test_ai_context_budget PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_context_budget PRIVATE Qt5::Core)
+    add_test(NAME test_ai_context_budget COMMAND $<TARGET_FILE:test_ai_context_budget>)
+    set_tests_properties(test_ai_context_budget PROPERTIES LABELS "unit;ai" TIMEOUT 60)
+endif()
+
 # v0.1.37 — comprehensive lexer-coverage check. Walks every QsciLexer
 # subclass + every Notepatra-local lexer, applies palette in Light /
 # Dark / Monokai, and asserts no non-Default style falls through to

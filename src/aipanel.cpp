@@ -8,6 +8,8 @@
 #include "ai_systemprompt.h"
 #include "path_denylist.h"
 #include "ai_tools.h"
+#include "ai_context_budget.h"
+#include <QSpinBox>
 #include "chartrender.h"
 #include "charts/vega_chart_renderer.h"
 #include "credscrub.h"
@@ -924,11 +926,14 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // dialog, and forget either key independently. Pre-v0.1.55 this
     // button was a small popup menu against a single shared aiApiKey;
     // now it owns the whole cloud-config story.
-#ifndef NOTEPATRA_NO_CLOUD
-    // The dialog is cloud-provider only (keys + live Test request).
+    // Every build: the context limit. Cloud builds add the provider keys.
     auto *gearBtn = new QPushButton("⚙ Settings");
     gearBtn->setFixedHeight(26);
-    gearBtn->setToolTip("AI Settings — manage OpenRouter / OpenAI keys");
+#ifndef NOTEPATRA_NO_CLOUD
+    gearBtn->setToolTip("AI Settings — context limit and OpenRouter / OpenAI keys");
+#else
+    gearBtn->setToolTip("AI Settings — context limit");
+#endif
     gearBtn->setStyleSheet(QString(
         "QPushButton { background: %1; color: %2; border: 1px solid %3; "
         "border-radius: 4px; font-size: 11px; padding: 0 8px; }"
@@ -940,7 +945,6 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             refreshCloudConfigBanner();
         });
     modelRow->addWidget(gearBtn);
-#endif
 
     // Reset session — moved here in v0.1.48 from the bottom of the row so
     // the top-bar shape is just [backend | model ↻ ⚙ Reset]. Mode toggles
@@ -5504,6 +5508,10 @@ static QString humanTruncationReason(const QString &reason) {
         return QObject::tr("The model stopped unexpectedly");
     if (token == QLatin1String("context-limit"))
         return QObject::tr("Hit the model's output/context limit");
+    if (token == QLatin1String("prompt-truncated"))
+        return QObject::tr("The conversation filled the model's context window, so the "
+                           "backend dropped its start. Start a new chat, or raise the "
+                           "context limit in AI Settings if the model allows it");
     if (token == QLatin1String("content-filter"))
         return QObject::tr("Blocked by the provider's content filter");
     // Unknown/future token — show it verbatim rather than an empty notice.
@@ -5524,8 +5532,11 @@ void AIPanel::renderTruncationNotice(const QString &reason) {
     lay->setContentsMargins(10, 6, 10, 6);
     lay->setSpacing(8);
 
+    // A prompt cut at the front is not a cut-off reply: say which happened.
+    const bool promptCut = reason.startsWith(QLatin1String("prompt-truncated"));
     auto *lbl = new QLabel(
-        tr("Response cut off — %1").arg(humanTruncationReason(reason)), card);
+        (promptCut ? tr("Context truncated — %1") : tr("Response cut off — %1"))
+            .arg(humanTruncationReason(reason)), card);
     lbl->setWordWrap(true);
     lbl->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;")
                            .arg(pal.muted));
@@ -7622,8 +7633,8 @@ private:
 }  // namespace
 
 void AIPanel::openAiSettingsDialog() {
-#ifndef NOTEPATRA_NO_CLOUD  // cloud-free build: no cloud keys, no Test request
     QDialog dlg(this);
+#ifndef NOTEPATRA_NO_CLOUD  // cloud-free build: no cloud keys, no Test request
     dlg.setWindowTitle("AI Settings — Cloud Providers");
     dlg.setMinimumWidth(640);
     dlg.setMinimumHeight(460);
@@ -7632,6 +7643,8 @@ void AIPanel::openAiSettingsDialog() {
     auto *root = new QVBoxLayout(&dlg);
     root->setContentsMargins(20, 18, 20, 14);
     root->setSpacing(14);
+
+    root->addWidget(buildContextCapSection(&dlg));
 
     auto *intro = new QLabel(
         "<b>Configure cloud AI providers.</b><br>"
@@ -7670,9 +7683,49 @@ void AIPanel::openAiSettingsDialog() {
     connect(btnBox, &QDialogButtonBox::rejected, &dlg, &QDialog::accept);
     connect(btnBox, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     root->addWidget(btnBox);
+#else
+    // Cloud-free build: only the context limit.
+    dlg.setWindowTitle("AI Settings");
+    auto *root = new QVBoxLayout(&dlg);
+    root->setContentsMargins(20, 18, 20, 14);
+    root->addWidget(buildContextCapSection(&dlg));
+    auto *btnBox = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(btnBox, &QDialogButtonBox::rejected, &dlg, &QDialog::accept);
+    root->addWidget(btnBox);
+#endif
 
     dlg.exec();
-#endif
+}
+
+// AI Settings: the user's cap on the context window. The window the
+// assistant uses is what the backend reports for the model (Ollama
+// /api/show, OpenAI-compatible /v1/models), never more than this cap.
+QWidget *AIPanel::buildContextCapSection(QWidget *parent) {
+    auto *box = new QWidget(parent);
+    box->setObjectName(QStringLiteral("aiContextCapSection"));
+    auto *lay = new QHBoxLayout(box);
+    lay->setContentsMargins(0, 0, 0, 0);
+    auto *lbl = new QLabel(tr("Context limit (tokens):"), box);
+    auto *spin = new QSpinBox(box);
+    spin->setObjectName(QStringLiteral("aiContextCapSpin"));
+    spin->setRange(AiContextBudget::kMinWindow, AiContextBudget::kMaxUserCap);
+    spin->setSingleStep(4096);
+    spin->setValue(qBound(AiContextBudget::kMinWindow, Config::instance().aiContextCap,
+                          AiContextBudget::kMaxUserCap));
+    spin->setToolTip(tr(
+        "The most context the assistant uses per request. It uses the window the model "
+        "reports, up to this limit; older tool results are shortened to fit. A larger "
+        "limit lets a local model see more, and uses more memory. Default %1.")
+                         .arg(AiContextBudget::kDefaultUserCap));
+    connect(spin, QOverload<int>::of(&QSpinBox::valueChanged), box, [](int v) {
+        Config::instance().aiContextCap = v;
+        Config::instance().save();
+    });
+    lbl->setBuddy(spin);
+    lay->addWidget(lbl);
+    lay->addWidget(spin);
+    lay->addStretch(1);
+    return box;
 }
 
 // v0.1.61 (Item 8) — handler for the bottom 3-segment toggle.

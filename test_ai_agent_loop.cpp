@@ -3,6 +3,11 @@
 // test_ai_agent_loop — the AI panel's agent loop driven end to end against a
 // local mock Ollama server (QTcpServer on 127.0.0.1; no real model, no cloud).
 //
+//   D. Context budget. num_ctx comes from /api/show, bounded by the user's
+//      cap; large tool results are capped and the oldest are elided so each
+//      request fits; Ollama done_reason "length" and a prompt that filled
+//      num_ctx surface a visible notice.
+//
 //   C. Every turn ends. A model that calls a tool forever must end the turn
 //      within the per-turn call budget and round cap, with exactly ONE final
 //      request that carries no tools, whose text answer ends the turn.
@@ -12,6 +17,7 @@
 // HOME / XDG / APPDATA, no QMessageBox.
 
 #include "agent_repeat_guard.h"
+#include "ai_context_budget.h"
 #include "aipanel.h"
 #include "config.h"
 #include "ollama.h"
@@ -22,6 +28,9 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFrame>
+#include <QLabel>
+#include <QSpinBox>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -76,6 +85,11 @@ public:
         return QString();
     }
     static QStringList turnActions(AIPanel *p) { return p->m_turnToolActions; }
+    static bool truncatedActive(AIPanel *p) { return p->m_truncatedActive; }
+    static QString truncatedReason(AIPanel *p) { return p->m_truncatedReason; }
+    static QWidget *contextCapSection(AIPanel *p, QWidget *parent) {
+        return p->buildContextCapSection(parent);
+    }
 };
 
 // ── Mock Ollama ─────────────────────────────────────────────────────────
@@ -213,7 +227,205 @@ static AIPanel *makePanel(MockOllama &mock, const QString &ws) {
     AIPanelTestAccess::client(panel)->setBaseUrl(mock.url());
     AIPanelTestAccess::setWorkspace(panel, ws);
     AIPanelTestAccess::prepareModel(panel, QStringLiteral("mock-model"));
+    settle(300);  // the model switch probes /api/show (capabilities + window)
     return panel;
+}
+
+static QJsonObject showWithWindow(int contextLength) {
+    QJsonObject o{{"capabilities", QJsonArray{"completion", "tools"}}};
+    if (contextLength > 0)
+        o["model_info"] = QJsonObject{{"general.architecture", "llama"},
+                                      {"llama.context_length", contextLength}};
+    return o;
+}
+
+static int numCtxOf(const MockOllama::Request &r) {
+    return r.body.value("options").toObject().value("num_ctx").toInt();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// D1 — num_ctx comes from the backend, bounded by the user's cap.
+// ═══════════════════════════════════════════════════════════════════════
+static int firstNumCtx(const QString &ws, int reportedWindow, int userCap) {
+    MockOllama mock;
+    mock.start();
+    mock.showReply = showWithWindow(reportedWindow);
+    mock.chatHandler = [](const QJsonObject &) {
+        return chatReply(QStringLiteral("ok"), QJsonArray());
+    };
+    Config::instance().aiContextCap = userCap;
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+    waitForTurnEnd(panel, mock);
+    const auto reqs = mock.chatRequests();
+    const int n = reqs.isEmpty() ? -1 : numCtxOf(reqs.first());
+    delete panel;
+    Config::instance().aiContextCap = AiContextBudget::kDefaultUserCap;
+    return n;
+}
+
+static void testWindowFromBackend(const QString &ws) {
+    std::printf("\n=== D1: num_ctx from /api/show, bounded by the user's cap ===\n");
+    {
+        MockOllama mock;
+        mock.start();
+        AIPanel *panel = makePanel(mock, ws);
+        QWidget host;
+        QWidget *sec = AIPanelTestAccess::contextCapSection(panel, &host);
+        QSpinBox *spin = sec->findChild<QSpinBox *>(QStringLiteral("aiContextCapSpin"));
+        check("AI Settings has a context limit spin box", spin != nullptr);
+        if (spin) {
+            check("context limit shows the default", spin->value() == AiContextBudget::kDefaultUserCap);
+            spin->setValue(32768);
+            check("changing it updates the config", Config::instance().aiContextCap == 32768);
+            spin->setValue(AiContextBudget::kDefaultUserCap);
+        }
+        delete panel;
+    }
+    int n = firstNumCtx(ws, 32768, 16384);
+    check(QStringLiteral("reported 32768, cap 16384 -> num_ctx 16384 (%1)").arg(n), n == 16384);
+    n = firstNumCtx(ws, 32768, 65536);
+    check(QStringLiteral("reported 32768, cap 65536 -> num_ctx 32768 (%1)").arg(n), n == 32768);
+    n = firstNumCtx(ws, 4096, 16384);
+    check(QStringLiteral("reported 4096 -> num_ctx 4096 (%1)").arg(n), n == 4096);
+    n = firstNumCtx(ws, 0, 16384);
+    check(QStringLiteral("nothing reported -> today's 8192 (%1)").arg(n), n == 8192);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// D2 — big tool results: every request fits the window.
+// ═══════════════════════════════════════════════════════════════════════
+static void testRequestsFitWindow(const QString &ws) {
+    std::printf("\n=== D2: large tool results are capped and elided to fit ===\n");
+    for (int i = 1; i <= 6; ++i) {
+        QFile f(ws + QStringLiteral("/big%1.txt").arg(i));
+        f.open(QIODevice::WriteOnly);
+        for (int l = 0; l < 2000; ++l)
+            f.write(QByteArray("line ") + QByteArray::number(l) + " of file " +
+                    QByteArray::number(i) + " with some padding text to make it wide\n");
+    }
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    mock.showReply = showWithWindow(16384);
+    int seq = 0;
+    mock.chatHandler = [&seq](const QJsonObject &body) -> QByteArray {
+        if (!body.contains("tools") || seq >= 6)
+            return chatReply(QStringLiteral("FINAL ANSWER"), QJsonArray());
+        ++seq;
+        return chatReply(QString(), QJsonArray{toolCall(
+            "read_file", QJsonObject{{"path", QStringLiteral("big%1.txt").arg(seq)}})});
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    const QString question = QStringLiteral("Summarise the six big files.");
+    AIPanelTestAccess::send(panel, question);
+    check("the turn ended", waitForTurnEnd(panel, mock));
+    const auto reqs = mock.chatRequests();
+    check(QStringLiteral("several rounds ran (%1 requests)").arg(reqs.size()), reqs.size() >= 6);
+    bool allFit = true, sysFirst = true, userKept = true, sawElided = false, sawCap = false;
+    int maxRead = 0;
+    for (const auto &r : reqs) {
+        const QJsonArray msgs = r.body.value("messages").toArray();
+        const int budget = AiContextBudget::promptBudget(
+            numCtxOf(r), AiContextBudget::estimateJsonTokens(r.body.value("tools").toArray()));
+        if (AiContextBudget::estimateMessagesTokens(msgs) > budget) allFit = false;
+        if (msgs.isEmpty() || msgs.first().toObject().value("role").toString() != "system")
+            sysFirst = false;
+        bool hasQ = false;
+        for (const QJsonValue &v : msgs) {
+            const QJsonObject m = v.toObject();
+            if (m.value("role").toString() == "user" && m.value("content").toString().contains(question))
+                hasQ = true;
+            if (m.value("role").toString() == "tool") {
+                const QString c = m.value("content").toString();
+                if (AiContextBudget::isElided(m)) sawElided = true;
+                if (c.contains("truncated_by_host") || c.contains("next_offset")) sawCap = true;
+                maxRead = qMax(maxRead, int(c.toUtf8().size()));
+            }
+        }
+        if (!hasQ) userKept = false;
+    }
+    check("every request's estimate fits num_ctx minus reply and tool schemas", allFit);
+    check("the system prompt is first in every request", sysFirst);
+    check("the user's question is in every request", userKept);
+    check("old tool results were elided to placeholders", sawElided);
+    check("a large result says it was cut and how to continue", sawCap);
+    check(QStringLiteral("no single tool result above the cap (%1 bytes)").arg(maxRead),
+          maxRead <= AiContextBudget::toolResultByteCap(16384) + 512);
+    delete panel;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// D3 — Ollama done_reason "length" / prompt filled num_ctx: visible notice.
+// ═══════════════════════════════════════════════════════════════════════
+static QString noticeText(AIPanel *p) {
+    for (QFrame *f : p->findChildren<QFrame *>(QStringLiteral("truncationNotice"))) {
+        if (!f->isVisibleTo(p)) continue;
+        for (QLabel *l : f->findChildren<QLabel *>()) return l->text();
+    }
+    return QString();
+}
+
+static void testDoneReasonNotices(const QString &ws) {
+    std::printf("\n=== D3: done_reason length and a cut prompt show a notice ===\n");
+    {
+        MockOllama mock;
+        mock.start();
+        mock.showReply = showWithWindow(8192);
+        mock.chatHandler = [](const QJsonObject &) {
+            return chatReply(QStringLiteral("a reply that was cut"), QJsonArray(),
+                             QJsonObject{{"done_reason", "length"}, {"eval_count", 2048}});
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        panel->show();
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("Write a long essay."));
+        check("turn ended", waitForTurnEnd(panel, mock));
+        check("done_reason length -> truncation flagged",
+              AIPanelTestAccess::truncatedActive(panel) &&
+                  AIPanelTestAccess::truncatedReason(panel) == "context-limit");
+        const QString t = noticeText(panel);
+        check(QStringLiteral("visible notice: \"%1\"").arg(t),
+              t.contains("Response cut off") && t.contains("limit"));
+        delete panel;
+    }
+    {
+        MockOllama mock;
+        mock.start();
+        mock.showReply = showWithWindow(8192);
+        mock.chatHandler = [](const QJsonObject &body) {
+            const int numCtx = body.value("options").toObject().value("num_ctx").toInt();
+            return chatReply(QStringLiteral("an answer"), QJsonArray(),
+                             QJsonObject{{"prompt_eval_count", numCtx}});
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        panel->show();
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        check("turn ended", waitForTurnEnd(panel, mock));
+        check("prompt_eval_count == num_ctx -> prompt truncation flagged",
+              AIPanelTestAccess::truncatedReason(panel) == "prompt-truncated");
+        const QString t = noticeText(panel);
+        check(QStringLiteral("visible notice: \"%1\"").arg(t), t.contains("Context truncated"));
+        delete panel;
+    }
+    {
+        MockOllama mock;
+        mock.start();
+        mock.showReply = showWithWindow(8192);
+        mock.chatHandler = [](const QJsonObject &) {
+            return chatReply(QStringLiteral("a normal answer"), QJsonArray());
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        panel->show();
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        check("turn ended", waitForTurnEnd(panel, mock));
+        check("done_reason stop -> no notice (vacuity)",
+              !AIPanelTestAccess::truncatedActive(panel) && noticeText(panel).isEmpty());
+        delete panel;
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -368,6 +580,9 @@ int main(int argc, char *argv[]) {
     testEndlessSingleCall(ws.path());
     testEndlessManyCalls(ws.path());
     testToolCallInFinalRound(ws.path());
+    testWindowFromBackend(ws.path());
+    testRequestsFitWindow(ws.path());
+    testDoneReasonNotices(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

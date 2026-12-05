@@ -36,6 +36,18 @@ public:
     QString baseUrl() const { return m_baseUrl; }
     void setModel(const QString &model) { m_model = model; }
     QString model() const { return m_model; }
+
+    // Context window (tokens) for the current model: what the backend
+    // reported (Ollama /api/show, OpenAI-compatible /v1/models), bounded by
+    // Config::aiContextCap; today's fixed values when nothing was reported.
+    int contextWindow(bool generateEndpoint = false) const;
+    int reportedContextWindow(const QString &model) const { return m_reportedWindows.value(model, 0); }
+    void setReportedContextWindow(const QString &model, int tokens) {
+        if (!model.isEmpty() && tokens > 0) m_reportedWindows.insert(model, tokens);
+    }
+    // Last request's trimming (tests + diagnostics).
+    int lastNumCtx() const { return m_sentNumCtx; }
+    int lastElidedToolResults() const { return m_lastElided; }
     // v0.1.71 — let the panel tag each request with the active mode
     // ("chat" / "coding" / "data") so the AI interaction log can filter
     // by mode without round-tripping that state out-of-band. Setting is
@@ -195,6 +207,13 @@ private:
     QJsonArray m_messages;
     QString m_lastSystemPrompt;
     QJsonArray m_lastTools;
+    QHash<QString, int> m_reportedWindows;   // model -> context_length reported
+    int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
+    int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
+    int m_lastElided = 0;
+    QString m_doneReason;         // Ollama done_reason of the last reply
+    // Trim m_messages to the window before a request; returns num_ctx to send.
+    int fitConversation(bool offerTools);
     int m_toolCallSeq = 0;  // incrementing counter for synthetic Ollama tool_call IDs
 
     // Per-call accumulator for OpenAI-compat streamed tool_call argument

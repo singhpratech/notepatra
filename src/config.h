@@ -221,6 +221,12 @@ public:
     // lands in autonomous-write Agent unless the user explicitly chose it.
     int aiChatSegment = 1;
 
+    // Upper bound (tokens) on the context window the AI assistant uses. The
+    // window itself comes from the backend (Ollama /api/show context_length,
+    // OpenAI-compatible /v1/models context_length) and is clamped to this.
+    // Set from AI Settings; see src/ai_context_budget.h.
+    int aiContextCap = 16384;
+
     // v0.1.70 — AI dock visibility persisted across launches. When true
     // (default for new installs), Notepatra opens with the AI dock on
     // screen at 50% width. Toggling the dock via Ctrl+Shift+A / the AI
@@ -347,6 +353,7 @@ public:
         aiHideCodingWelcome = o.value("aiHideCodingWelcome").toBool(aiHideCodingWelcome);
         aiShareOpenFile = o.value("aiShareOpenFile").toBool(aiShareOpenFile);
         aiChatSegment = o.value("aiChatSegment").toInt(aiChatSegment);
+        aiContextCap = o.value("aiContextCap").toInt(aiContextCap);
         aiDockVisible = o.value("aiDockVisible").toBool(aiDockVisible);
         aiInteractionLogging = o.value("aiInteractionLogging").toBool(aiInteractionLogging);
         windowX = o.value("windowX").toInt(windowX);
@@ -426,6 +433,7 @@ public:
         o["aiHideCodingWelcome"] = aiHideCodingWelcome;
         o["aiShareOpenFile"] = aiShareOpenFile;
         o["aiChatSegment"] = aiChatSegment;
+        o["aiContextCap"] = aiContextCap;
         o["aiDockVisible"] = aiDockVisible;
         o["aiInteractionLogging"] = aiInteractionLogging;
         o["windowX"] = windowX;
