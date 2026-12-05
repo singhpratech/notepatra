@@ -141,7 +141,9 @@ QVector<TableEntry> introspectViaDuckDb(const DbConnections::Record &r,
     else if (dbField.endsWith(".parquet", Qt::CaseInsensitive)) registerParquet = dbField;
     else if (dbField.endsWith(".json",    Qt::CaseInsensitive)
           || dbField.endsWith(".ndjson",  Qt::CaseInsensitive)) registerJson    = dbField;
-    if (!c.open(openPath, &openErr)) {
+    DuckDb::Client::Use use;
+    use.who = QStringLiteral("the database tree");
+    if (!c.open(openPath, &openErr, /*readOnly=*/false, use)) {
         if (outError) *outError = openErr;
         return out;
     }

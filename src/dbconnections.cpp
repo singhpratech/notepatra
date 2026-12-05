@@ -2103,7 +2103,9 @@ QStringList listTables(const Record &r, bool *outOk) {
         return tables;  // unknown driver — caller reports the failure.
     }
 
-    QueryResult q = runQuery(r, sql, 500, /*allowMutation=*/false);
+    Record lr = r;
+    if (lr.usedBy.isEmpty()) lr.usedBy = QStringLiteral("a table listing");
+    QueryResult q = runQuery(lr, sql, 500, /*allowMutation=*/false);
     if (!q.ok) return tables;
     for (const auto &row : q.rows) {
         if (!row.isEmpty()) tables.append(row.first());
@@ -2124,7 +2126,8 @@ QStringList listTables(const Record &r, bool *outOk) {
 //                      options=region;access_key_id;secret;session_token)
 bool openDuckDbForRecord(const Record &r, bool allowMutation,
                          DuckDb::Client &client,
-                         QString *outErr, QString *outErrKind) {
+                         QString *outErr, QString *outErrKind,
+                         QueryInterruptToken *token) {
     auto fail = [&](const QString &e, const QString &kind) {
         if (outErr) *outErr = e;
         if (outErrKind) *outErrKind = kind;
@@ -2168,8 +2171,15 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
     const bool sandbox = r.sandboxFilesystem;
 
     QString openErr;
-    if (!client.open(openPath, &openErr, openReadOnly))
-        return fail(openErr, QStringLiteral("open_failed"));
+    DuckDb::Client::Use use;
+    use.who = r.usedBy;
+    if (token) use.cancelled = [token]() { return token->interruptRequested(); };
+    if (!client.open(openPath, &openErr, openReadOnly, use)) {
+        const DuckDb::Client::OpenFailure why = client.lastOpenFailure();
+        return fail(openErr, why == DuckDb::Client::OpenFailure::InUse ? QStringLiteral("file_in_use")
+                             : why == DuckDb::Client::OpenFailure::Cancelled ? QStringLiteral("not_started")
+                                                                              : QStringLiteral("open_failed"));
+    }
     if (!registerCsv.isEmpty()
         && !client.registerCsv(registerCsv, "data", &openErr, sandbox))
         return fail(openErr, QStringLiteral("open_failed"));
@@ -2260,17 +2270,23 @@ QueryResult runQuery(const Record &r,
 #else
         DuckDb::Client client;
         QString derr, dkind;
-        if (!openDuckDbForRecord(r, allowMutation, client, &derr, &dkind)) {
+        if (!openDuckDbForRecord(r, allowMutation, client, &derr, &dkind, token)) {
             out.error = derr;
             out.errorKind = dkind;
             return out;
         }
         const int cap = qMax(1, qMin(maxRows, 50000));
+        // Interrupted before the statement started: it does not run.
+        if (token && token->interruptRequested()) {
+            out.error = QStringLiteral("Stopped before it started; nothing was run.");
+            out.errorKind = QStringLiteral("not_started");
+            return out;
+        }
         // F1 — make this exec() interruptible from the controller thread. Bind
         // the live client to the token right before exec and unbind right after
         // (no early return in between), so a Stop/timeout on another thread
-        // reaches duckdb_interrupt. Honor an interrupt that was requested before
-        // exec even started (early cancel) — exec() no longer clears a pending
+        // reaches duckdb_interrupt. Honor an interrupt that was requested between
+        // the check above and the bind — exec() no longer clears a pending
         // interrupt at its top.
         if (token) {
             token->bind([&client]() { client.requestInterrupt(); });
@@ -2310,6 +2326,14 @@ QueryResult runQuery(const Record &r,
         return out;
     }
     if (!roWarn.isEmpty()) out.warning = roWarn;
+    // Interrupted before the statement started: it does not run (a running
+    // Qt SQL statement cannot be interrupted).
+    if (token && token->interruptRequested()) {
+        QSqlDatabase::removeDatabase(cname);
+        out.error = QStringLiteral("Stopped before it started; nothing was run.");
+        out.errorKind = QStringLiteral("not_started");
+        return out;
+    }
 
     {
         QSqlDatabase db = QSqlDatabase::database(cname);

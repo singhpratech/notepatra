@@ -3,7 +3,10 @@
 #include "duckdb_client.h"
 
 #include <QFileInfo>
+#include <QHash>
+#include <QMutex>
 #include <QRegularExpression>
+#include <QWaitCondition>
 
 #include <atomic>
 
@@ -14,6 +17,77 @@
 namespace DuckDb {
 
 #ifdef NOTEPATRA_HAVE_DUCKDB
+
+// ── One writer per database file in this process (see Client::open) ──────
+namespace {
+struct FileUse {
+    int readers = 0;
+    bool writer = false;
+    QString writerWho, readerWho;
+};
+QMutex g_fileMx;
+QWaitCondition g_fileFreed;
+QHash<QString, FileUse> g_fileUses;
+
+QString fileKey(const QString &path) {
+    const QFileInfo fi(path);
+    QString key = fi.canonicalFilePath();  // empty when the file does not exist yet
+    if (key.isEmpty()) {
+        const QString dir = QFileInfo(fi.absolutePath()).canonicalFilePath();
+        key = (dir.isEmpty() ? fi.absolutePath() : dir) + QLatin1Char('/') + fi.fileName();
+    }
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    key = key.toLower();  // case-insensitive file systems
+#endif
+    return key;
+}
+
+// Takes the file for one instance, or says why not.
+Client::OpenFailure acquireFile(const QString &key, bool readOnly, const Client::Use &use,
+                                const QString &path, QString *outError) {
+    const QString who = use.who.isEmpty() ? QStringLiteral("another query") : use.who;
+    QMutexLocker lk(&g_fileMx);
+    for (;;) {
+        FileUse &u = g_fileUses[key];
+        if (readOnly ? !u.writer : (!u.writer && u.readers == 0)) {
+            if (readOnly) {
+                ++u.readers;
+                u.readerWho = who;
+            } else {
+                u.writer = true;
+                u.writerWho = who;
+            }
+            return Client::OpenFailure::None;
+        }
+        if (u.readers == 0 && !u.writer) g_fileUses.remove(key);
+        if (!use.cancelled) {
+            if (outError)
+                *outError = QStringLiteral("The database file %1 is in use by %2 in Notepatra; "
+                                           "try again when it has finished.")
+                                .arg(QFileInfo(path).fileName(), u.writer ? u.writerWho : u.readerWho);
+            return Client::OpenFailure::InUse;
+        }
+        if (use.cancelled()) {
+            if (outError)
+                *outError = QStringLiteral("Stopped while waiting for the database file %1, "
+                                           "which %2 was using; nothing was run.")
+                                .arg(QFileInfo(path).fileName(), u.writer ? u.writerWho : u.readerWho);
+            return Client::OpenFailure::Cancelled;
+        }
+        g_fileFreed.wait(&g_fileMx, 50);
+    }
+}
+
+void releaseFile(const QString &key, bool readOnly) {
+    QMutexLocker lk(&g_fileMx);
+    auto it = g_fileUses.find(key);
+    if (it == g_fileUses.end()) return;
+    if (readOnly) --it->readers;
+    else it->writer = false;
+    if (it->readers <= 0 && !it->writer) g_fileUses.erase(it);
+    g_fileFreed.wakeAll();
+}
+}  // namespace
 
 // Internal pimpl — RAII handles for the DuckDB C API. Each member is
 // destroyed (in reverse construction order) by close() / ~Impl(), which
@@ -30,6 +104,10 @@ struct Client::Impl {
     // pending-task loop in exec(). std::atomic so the cross-thread read/write
     // is well-defined.
     std::atomic<bool> interruptRequested{false};
+    // The database file this instance holds (empty: none, or in memory).
+    QString heldKey;
+    bool heldReadOnly = false;
+    OpenFailure lastFailure = OpenFailure::None;
 
     ~Impl() { closeAll(); }
 
@@ -40,8 +118,12 @@ struct Client::Impl {
             connection.store(nullptr);
         }
         if (database) {
-            duckdb_close(&database);
+            duckdb_close(&database);  // a writer checkpoints here
             database = nullptr;
+        }
+        if (!heldKey.isEmpty()) {
+            releaseFile(heldKey, heldReadOnly);
+            heldKey.clear();
         }
     }
 
@@ -55,11 +137,35 @@ Client::~Client() { delete m_impl; }
 
 bool Client::available() { return true; }
 
-bool Client::open(const QString &path, QString *outError, bool readOnly) {
+Client::OpenFailure Client::lastOpenFailure() const { return m_impl->lastFailure; }
+
+bool Client::open(const QString &path, QString *outError, bool readOnly, const Use &use) {
     close();
     const QByteArray pathUtf8 = path.toUtf8();
     const bool inMemory = path.isEmpty() || path == ":memory:";
     const char *cpath = inMemory ? nullptr : pathUtf8.constData();
+
+    m_impl->lastFailure = OpenFailure::None;
+    if (!inMemory) {
+        const QString key = fileKey(path);
+        const OpenFailure f = acquireFile(key, readOnly, use, path, outError);
+        if (f != OpenFailure::None) {
+            m_impl->lastFailure = f;
+            return false;
+        }
+        m_impl->heldKey = key;  // released by close(), on every path out
+        m_impl->heldReadOnly = readOnly;
+    }
+    // Any failure below releases the file again.
+    struct Release {
+        Impl *impl;
+        bool armed = true;
+        ~Release() {
+            if (!armed) return;
+            impl->lastFailure = OpenFailure::Other;
+            impl->closeAll();
+        }
+    } release{m_impl};
 
     // read_only is meaningful only for an on-disk database file. An in-memory
     // database is the writable scratch space used to ingest CSV/Parquet/JSON
@@ -106,6 +212,7 @@ bool Client::open(const QString &path, QString *outError, bool readOnly) {
         return false;
     }
     m_impl->connection.store(conn);
+    release.armed = false;
     return true;
 }
 
@@ -525,10 +632,11 @@ static const char *kStubError =
     "DuckDB support not compiled in (rebuild with NOTEPATRA_USE_DUCKDB=ON "
     "and a vendored libduckdb in vendor/duckdb/)";
 
-bool Client::open(const QString &, QString *outError, bool) {
+bool Client::open(const QString &, QString *outError, bool, const Use &) {
     if (outError) *outError = kStubError;
     return false;
 }
+Client::OpenFailure Client::lastOpenFailure() const { return OpenFailure::Other; }
 void Client::close() {}
 bool Client::isOpen() const { return false; }
 void Client::requestInterrupt() {}

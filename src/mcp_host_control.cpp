@@ -961,6 +961,8 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             done(QJsonObject(), QStringLiteral("no connection named: %1").arg(name));
             return;
         }
+        rec.usedBy = op == QLatin1String("execute_sql") ? QStringLiteral("a change approved for an MCP client")
+                                                        : QStringLiteral("a query from an MCP client");
         if (rec.driver == QLatin1String("DUCKDB")) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
             rec.sandboxFilesystem = true; // engine-level file-read lockdown

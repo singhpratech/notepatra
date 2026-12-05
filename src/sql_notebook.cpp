@@ -548,6 +548,7 @@ void SqlNotebookWidget::startRun(QObject *doc, int id, const QString &sql, const
     m_runId = id;
     m_runText = slot->cell.text;
     m_runPrefix = statusPrefix;
+    rec.usedBy = tr("the SQL notebook");
     m_token = std::make_shared<DbConnections::QueryInterruptToken>();
     auto token = m_token;
     auto keepDir = m_scratchDir;  // the temp DB outlives this widget until the worker returns

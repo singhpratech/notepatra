@@ -2020,6 +2020,8 @@ ToolResult executeQuerySql(const ToolCall &call,
                              QString("Refused by the SQL write gate (%1). Approval does "
                                      "not allow this statement.").arg(why));
     }
+    rec.usedBy = allowMutation ? QStringLiteral("an approved change from the AI assistant")
+                               : QStringLiteral("a query from the AI assistant");
     DbConnections::QueryResult qr =
         DbConnections::runQuery(rec, sql, maxRows, allowMutation, token);
     if (!qr.ok) {

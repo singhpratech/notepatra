@@ -58,6 +58,10 @@ struct Record {
     // false keeps every existing desktop caller byte-for-byte unchanged.
     // v0.1.131: also set for unapproved AI query_sql; remote targets keep the network.
     bool sandboxFilesystem = false;
+    // Runtime-only (never serialized): who runs this query, in words, so a
+    // DuckDB database file in use by it can be named to anyone else who
+    // wants it ("the SQL notebook").
+    QString usedBy;
 
     QJsonObject toJson() const;
     static Record fromJson(const QJsonObject &o);
@@ -165,10 +169,15 @@ bool isMutation(const QString &sql);
 // CSV/Parquet/JSON/S3 data source, opens attached *database files* READ_ONLY
 // when !allowMutation (the in-memory scratch DB used to ingest data sources
 // always stays writable), registers the source, and configures S3. Returns
-// false and writes *outErr / *outErrKind on failure.
+// false and writes *outErr / *outErrKind on failure. A database file in use
+// by another instance (DuckDb::Client::open) is waited for while `token` is
+// given and not interrupted ("not_started" when it is), else refused at once
+// ("file_in_use").
+class QueryInterruptToken;
 bool openDuckDbForRecord(const Record &r, bool allowMutation,
                          DuckDb::Client &client,
-                         QString *outErr, QString *outErrKind);
+                         QString *outErr, QString *outErrKind,
+                         QueryInterruptToken *token = nullptr);
 #endif
 
 // Convenience: open + run a single SELECT, return rows as JSON, close.
@@ -185,7 +194,9 @@ struct QueryResult {
     bool truncated = false;
     QString error;        // driver error text on failure
     QString errorKind;    // "non_select" | "no_connection" | "open_failed" |
-                          //  "exec_failed" | "syntax" | "cancelled" | "timeout"
+                          //  "exec_failed" | "syntax" | "cancelled" | "timeout" |
+                          //  "not_started" (interrupted before it ran) |
+                          //  "file_in_use" (a DuckDB file held by another query)
     QString warning;      // non-fatal note (e.g. read-only session could not
                           // be enforced on the server — classifier only)
     int rowsAffected = -1;  // a statement that changed data: rows it changed

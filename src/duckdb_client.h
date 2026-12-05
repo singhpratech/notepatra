@@ -78,8 +78,25 @@ public:
     // Data-analyst read-only contract. It has no effect on in-memory /
     // ":memory:" databases: those are the writable scratch space used to
     // ingest CSV/Parquet/JSON views for analysis, and must stay writable.
+    //
+    // One database file, one writer: in this process a file is open by one
+    // read-write instance and nothing else, or by read-only instances only.
+    // DuckDB's file lock does not separate instances of one process: a second
+    // writer's commit is lost when the first one checkpoints, and a reader can
+    // read blocks a writer has reused. Every open passes this gate (keyed by
+    // the file's canonical path; ":memory:" is exempt) and holds it until
+    // close(). When the file is taken, an opener with `use.cancelled` waits
+    // for it (off the GUI thread) until that returns true; one without is
+    // refused at once with a message naming `who` holds the file.
+    struct Use {
+        QString who;                     // e.g. "the SQL notebook"
+        std::function<bool()> cancelled; // set: wait; unset: refuse when taken
+    };
+    enum class OpenFailure { None, InUse, Cancelled, Other };
     bool open(const QString &path, QString *outError = nullptr,
-              bool readOnly = false);
+              bool readOnly = false, const Use &use = Use());
+    // Why the last open() failed.
+    OpenFailure lastOpenFailure() const;
 
     // Close any open connection / database. Safe to call repeatedly.
     void close();
