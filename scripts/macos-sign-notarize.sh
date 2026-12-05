@@ -183,7 +183,7 @@ ns_cmd_mode() {
     [ "$kind" = release ] && release=true
     if [ "$kind" = other ]; then
         # Never Developer ID here, even when the secrets are present: a PR or
-        # branch push must not spend notarization quota or touch the cert.
+        # branch push must not submit to the notary service or touch the cert.
         mode=adhoc
         if [ "$set" -eq 5 ]; then
             echo "macOS signing mode: ad-hoc (Developer ID secrets are available, but this is $where; Developer ID signing runs only on v* tag pushes and manual workflow_dispatch runs). DMGs are ad-hoc signed and not notarized."
