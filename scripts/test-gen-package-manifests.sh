@@ -98,7 +98,11 @@ has "$W" "releases/download/v$V/notepatra-$V.msi" && ok "winget Lite: MSI URL" |
 has "$W" "ProductCode: '$PC'" && ok "winget Lite: ProductCode" || bad "winget Lite: ProductCode"
 has "$W" "$(U notepatra-local-ai-$V.msi)" && bad "winget Lite picked the local-ai MSI hash" || ok "winget Lite: not the local-ai MSI"
 has "$W" "$(U notepatra-full-$V.msi)" && bad "winget Lite picked the Full MSI hash" || ok "winget Lite: not the Full MSI (notepatra-full-<v>.msi listed first)"
+grep -qE '^[[:space:]-]*UpgradeCode:' "$W" && bad "winget Lite lists an UpgradeCode (the Full MSI shares it)" \
+    || ok "winget Lite: no UpgradeCode (the published Full MSI shares it)"
 has "$WF" "InstallerSha256: $(U notepatra-setup-$V-full.exe)" && ok "winget Full: full setup hash" || bad "winget Full: full setup hash"
+has "$WF" "InstallerType: nullsoft" && ! has "$WF" ".msi" && ok "winget Full: NSIS setup, no MSI" \
+    || bad "winget Full: not the NSIS setup"
 has "$WF" "notepatra-setup-$V-full.exe" && ok "winget Full: full setup URL" || bad "winget Full: URL"
 for f in "$OUT"/winget/*/*.yaml; do
     has "$f" "PackageVersion: $V" || bad "winget: $(basename "$f") lacks PackageVersion $V"
@@ -170,6 +174,33 @@ $GEN "${CHK[@]}" 9.9.10 --latest $V >"$WORK/p.log" 2>&1; rc=$?
 $GEN "${CHK[@]}" 9.9.11 --latest 9.9.10 >"$WORK/r.log" 2>&1; rc=$?
 [ $rc -eq 1 ] && grep -q "rotted" "$WORK/r.log" && ok "gate: files older than the latest release fail" \
     || bad "gate: rotted channel exit $rc"
+
+# ── 4b. winget submission floor (v0.1.137) ─────────────────────────────────
+$GEN 0.1.136 --winget-submittable >"$WORK/w1.log" 2>&1; rc=$?
+[ $rc -eq 1 ] && grep -q "refusing to submit Notepatra v0.1.136" "$WORK/w1.log" \
+    && grep -q "first version winget may get is v0.1.137" "$WORK/w1.log" \
+    && ok "winget: v0.1.136 refused with the reason (exit 1)" || bad "winget: v0.1.136 exit $rc: $(cat "$WORK/w1.log")"
+$GEN 0.1.137 --winget-submittable >/dev/null 2>&1 && $GEN 1.0.0 --winget-submittable >/dev/null 2>&1 \
+    && ok "winget: v0.1.137 and later accepted" || bad "winget: v0.1.137 not accepted"
+sed "s/$V/0.1.136/g" "$SUMS" > "$WORK/SUMS.136"
+$GEN 0.1.136 --sums "$WORK/SUMS.136" --tree "$TREE" --msi-product-code "$PC" --release-date 2030-01-02 \
+    --tag-commit "$COMMIT" --out "$WORK/old" >"$WORK/w2.log" 2>&1; rc=$?
+[ $rc -eq 0 ] && grep -q "rendered for the packaging/ gate only" "$WORK/w2.log" \
+    && ok "winget: rendering v0.1.136 still works (the gate needs it) and says it is not submittable" \
+    || bad "winget: rendering v0.1.136 exit $rc"
+PCY=.github/workflows/package-channels.yml
+python3 -I - "$PCY" <<'PYEOF' && ok "package-channels.yml: winget job refuses before wingetcreate unless prepare ran --winget-submittable" \
+    || bad "package-channels.yml: winget submission not guarded by --winget-submittable"
+import sys
+s = open(sys.argv[1]).read()
+prep = s[s.index("\n  prepare:"):s.index("\n  winget:")]
+win = s[s.index("\n  winget:"):s.index("\n  homebrew:")]
+assert "--winget-submittable" in prep and "id: wg" in prep
+assert "winget: ${{ steps.wg.outputs.winget }}" in prep
+refuse = win.index("if: needs.prepare.outputs.winget != 'ok'")
+assert refuse < win.index("wingetcreate.exe submit")
+assert "exit 1" in win[refuse:win.index("wingetcreate.exe submit")]
+PYEOF
 
 # ── 5. optional validators ─────────────────────────────────────────────────
 SCH="$WORK/schemas"; mkdir -p "$SCH"; got=0

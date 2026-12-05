@@ -56,6 +56,29 @@ MSI_EXPECT = {
 }
 MSI_ASSET = "notepatra-{version}.msi"
 
+# The first release whose MSIs may go to winget. MSIs up to v0.1.136 were
+# built by the step whose light.exe run failed ICE30 in the v0.1.136 log (and
+# was published anyway through continue-on-error), and they start Notepatra at
+# the end of a silent install, which is how winget installs. packaging/ still renders v0.1.136 (the gate wants it
+# to name the latest release) but package-channels.yml refuses to submit it:
+# it runs --winget-submittable first.
+WINGET_FIRST_VERSION = "0.1.137"
+
+
+def _vtuple(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def winget_refusal(version):
+    """None if `version` may be submitted to winget, else the reason."""
+    if _vtuple(version) < _vtuple(WINGET_FIRST_VERSION):
+        return (f"winget: refusing to submit Notepatra v{version}. MSIs up to v0.1.136 come from the "
+                f"build step whose light.exe run failed ICE30 (v0.1.136 log) and start Notepatra after "
+                f"a silent install, which is how winget installs. The first version winget may get is "
+                f"v{WINGET_FIRST_VERSION}; see "
+                f"packaging/README.md, \"winget\".")
+    return None
+
 # Exit codes for --check (release-check.sh reads them).
 EXIT_OK, EXIT_FAIL, EXIT_OFFLINE, EXIT_PRETAG = 0, 1, 2, 3
 
@@ -576,6 +599,9 @@ def cmd_generate(args):
     for k in ("release_date", "tag_commit"):
         if not inputs[k]:
             raise GenError(f"could not determine {k}; pass --{k.replace('_', '-')}")
+    refusal = winget_refusal(version)
+    if refusal:
+        print(f"  ⚠ {refusal} The winget files below are rendered for the packaging/ gate only.")
     out = args.out or PACKAGING
     # Render everything first: a missing asset or file must not leave a
     # half-updated packaging/ behind.
@@ -722,6 +748,9 @@ def main(argv):
     ap.add_argument("--tree", help="directory standing in for the tagged source tree (tests)")
     ap.add_argument("--latest", help="--check: latest published version (tests; default: GitHub API)")
     ap.add_argument("--msi-info", metavar="MSI", help="print an MSI's Property table and exit")
+    ap.add_argument("--winget-submittable", action="store_true",
+                    help=f"exit 0 if <version> may be submitted to winget (>= {WINGET_FIRST_VERSION}), "
+                         "else print why and exit 1")
     ap.add_argument("--validate-winget", nargs=2, metavar=("MANIFEST_DIR", "SCHEMA_DIR"),
                     help=f"validate winget manifests against the {WINGET_SCHEMA_VERSION} JSON schemas")
     args = ap.parse_args(argv)
@@ -736,6 +765,15 @@ def main(argv):
         if args.msi_info:
             for k, v in sorted(msi_properties(args.msi_info).items()):
                 print(f"{k} = {v}")
+            return EXIT_OK
+        if args.winget_submittable:
+            if not args.version or not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
+                ap.error("--winget-submittable needs a version like 0.1.137")
+            refusal = winget_refusal(args.version)
+            if refusal:
+                print(f"  ✗ {refusal}")
+                return EXIT_FAIL
+            print(f"  ✓ winget: v{args.version} may be submitted (>= v{WINGET_FIRST_VERSION})")
             return EXIT_OK
         if args.check:
             return cmd_check(args)

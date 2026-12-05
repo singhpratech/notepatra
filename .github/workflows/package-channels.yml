@@ -50,6 +50,8 @@ jobs:
     timeout-minutes: 15
     outputs:
       version: ${{ steps.v.outputs.version }}
+      winget: ${{ steps.wg.outputs.winget }}
+      winget_refusal: ${{ steps.wg.outputs.refusal }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -72,6 +74,24 @@ jobs:
           bash scripts/gen-package-manifests.sh "$V" --out "$RUNNER_TEMP/pkg"
           bash scripts/gen-package-manifests.sh --check "$V" --out "$RUNNER_TEMP/pkg"
 
+      # winget gets MSIs from v0.1.137 on (WINGET_FIRST_VERSION in
+      # scripts/gen_package_manifests.py; packaging/README.md, "winget"). An
+      # older version fails the winget job below with this reason; Homebrew
+      # and the AUR still run.
+      - name: May this version go to winget?
+        id: wg
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if out=$(bash scripts/gen-package-manifests.sh "$V" --winget-submittable); then
+            echo "$out"
+            echo "winget=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "$out"
+            echo "winget=refused" >> "$GITHUB_OUTPUT"
+            echo "refusal=$(echo "$out" | sed 's/^ *✗ *//' | head -1)" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: package-channels
@@ -85,6 +105,17 @@ jobs:
       WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
       V: ${{ needs.prepare.outputs.version }}
     steps:
+      # Not a silent skip: a version winget must not get fails this job, with
+      # or without a token, and nothing below runs.
+      - name: Refuse versions winget must not get
+        if: needs.prepare.outputs.winget != 'ok'
+        shell: bash
+        env:
+          REFUSAL: ${{ needs.prepare.outputs.winget_refusal }}
+        run: |
+          echo "::error::${REFUSAL:-winget: the prepare job did not clear v$V for winget}"
+          exit 1
+
       - name: Skip without a token
         if: env.WINGET_CREATE_GITHUB_TOKEN == ''
         run: echo "::notice::WINGET_CREATE_GITHUB_TOKEN not set; winget not updated"
