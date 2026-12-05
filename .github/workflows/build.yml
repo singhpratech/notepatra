@@ -1153,12 +1153,53 @@ jobs:
     # healthy runs, and a slow runner was still compiling test targets at
     # 167 min. Stays under GitHub's 360-minute default so this net, not
     # GitHub's, is what fires.
+    # Step ceilings after the tests (checked for v0.1.137 against 12 healthy
+    # runs, Nov-Dec 2026: job 99-169 min, tests 84-144, setup and build before
+    # the tests about 15-25, NSIS 0-2 each, cloud-free compile 2-3): NSIS 10 +
+    # 10, MSI 20 + 30 + 20, cloud-free compile 20, MSI smoke 25 = 135. Worst
+    # case: 25 before + 144 tests + 135 with EVERY step after the tests at its
+    # ceiling = 304, under 340 with room for the uncapped uploads. They cannot
+    # also fit behind a test step at its own 300-minute ceiling; that ceiling
+    # is the wedge net (2x the healthy maximum), not an expected duration.
     timeout-minutes: 340
     permissions:
       contents: read
       issues: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      # Before anything long: the package version every Windows installer
+      # step uses. Tags must be vX.Y.Z. A pre-release tag (v0.1.137-rc1) is
+      # refused here, not 2-3 hours later in candle/makensis: the MSI
+      # ProductVersion, the NSIS VIProductVersion and notepatra.exe's
+      # FileVersion are numeric, and an "rc" MSI numbered 0.1.137 would be
+      # indistinguishable from the real 0.1.137 in Apps & Features, to MSI
+      # upgrades and to winget. Try a candidate from a branch (it builds as
+      # 0.0.0), then tag the final version. MSI limits (ProductVersion
+      # property): major and minor <= 255, build <= 65535.
+      - name: Resolve package version
+        shell: pwsh
+        run: |
+          $version = "0.0.0"
+          if ($env:GITHUB_REF -like "refs/tags/*") {
+              $tag = $env:GITHUB_REF.Substring(10)
+              if ($tag -notmatch '^v(\d+)\.(\d+)\.(\d+)$') {
+                  Write-Host "::error::tag '$tag' is not vX.Y.Z. Pre-release tags are not supported: the MSI, NSIS and exe versions must be numeric, and an MSI built from '$tag' would carry the same version as the final release. Build the candidate from a branch (version 0.0.0) and tag only the final version."
+                  exit 1
+              }
+              if ([int]$Matches[1] -gt 255 -or [int]$Matches[2] -gt 255 -or [int]$Matches[3] -gt 65535) {
+                  Write-Host "::error::tag '$tag' does not fit an MSI ProductVersion (major and minor <= 255, build <= 65535)"
+                  exit 1
+              }
+              $version = $tag.Substring(1)
+          }
+          $cmakeVer = (Select-String -Path CMakeLists.txt `
+              -Pattern 'project\(Notepatra VERSION ([0-9]+\.[0-9]+\.[0-9]+)' `
+              | Select-Object -First 1).Matches.Groups[1].Value
+          if (-not $cmakeVer) { Write-Host "::error::could not read version from CMakeLists.txt"; exit 1 }
+          "NP_PKG_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "NP_EXE_FILEVERSION=$cmakeVer.0" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "package version $version, notepatra.exe FileVersion $cmakeVer.0"
 
       - name: Install Qt5
         uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
@@ -2157,6 +2198,7 @@ jobs:
       # chocolatey fallback is the normal path; community.chocolatey.org
       # throws transient 504s, hence the retry + hard verify below.
       - name: Build Windows installer (NSIS)
+        timeout-minutes: 10
         shell: pwsh
         run: |
           # Resolve version: tag → strip leading 'v' → '0.0.0' for non-tag builds.
@@ -2211,6 +2253,7 @@ jobs:
           Copy-Item $installerExe "notepatra-setup-$version.exe" -Force
 
       - name: Build Windows installer (NSIS Full)
+        timeout-minutes: 10
         shell: pwsh
         run: |
           $version = if ($env:GITHUB_REF -like "refs/tags/v*") {
@@ -2274,21 +2317,6 @@ jobs:
       # own obj dir, never edits windows.wxs, drops the harvested notepatra.exe
       # with installers/heat-exclude-main-exe.xsl, and deletes the MSI when
       # any step fails, so a failed link cannot be uploaded.
-      - name: Resolve package version
-        shell: pwsh
-        run: |
-          # Same rule as the NSIS steps: tag → strip leading 'v'; else 0.0.0.
-          $version = if ($env:GITHUB_REF -like "refs/tags/v*") {
-              $env:GITHUB_REF.Substring(11)
-          } else { "0.0.0" }
-          $cmakeVer = (Select-String -Path CMakeLists.txt `
-              -Pattern 'project\(Notepatra VERSION ([0-9]+\.[0-9]+\.[0-9]+)' `
-              | Select-Object -First 1).Matches.Groups[1].Value
-          if (-not $cmakeVer) { Write-Host "::error::could not read version from CMakeLists.txt"; exit 1 }
-          "NP_PKG_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "NP_EXE_FILEVERSION=$cmakeVer.0" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "package version $version, notepatra.exe FileVersion $cmakeVer.0"
-
       - name: Build Windows MSI (WiX)
         timeout-minutes: 20
         shell: pwsh
@@ -2316,7 +2344,8 @@ jobs:
       # (different ProductName, UpgradeCode, install dir). Not
       # continue-on-error (v0.1.137): the local-ai MSI is a published asset.
       - name: Build C++ (cloud-free flavor for local-ai MSI)
-        timeout-minutes: 60
+        # 2-3 min on healthy runs (Nov-Dec 2026); 20 is the wedge net.
+        timeout-minutes: 20
         shell: pwsh
         run: |
           $qtRoot = "${{ steps.qscintilla.outputs.QT_ROOT }}"
@@ -2368,10 +2397,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # v0.1.137 — install each MSI on the runner the way winget and admins do
-      # (msiexec /i /qn), check the files, version, shortcut, file association,
-      # context-menu verb and PATH entry, start the INSTALLED app (same checks
-      # as the portable-zip launch smoke), then msiexec /x and check that all of
-      # it is gone. One after the other: Lite and Full share an UpgradeCode, so
+      # (msiexec /i /qn, no property overrides), check that the silent install
+      # started nothing, then the files, version, shortcut, file association,
+      # context-menu verb, PATH entry and the registry values the in-app updater
+      # reads; start the INSTALLED app (same checks as the portable-zip launch
+      # smoke); run test_updater.exe (built by the regression step) from the
+      # install folder to prove the updater detects an MSI install, also with
+      # the registry as a pre-0.1.137 MSI leaves it; then msiexec /x and check
+      # that all of it is gone. One after the other: Lite and Full share an UpgradeCode, so
       # installing one removes the other. Checks: scripts/windows-msi-smoke.ps1.
       # msiexec logs go to windows-build-logs.
       - name: MSI smoke (silent install, launch, uninstall)
@@ -2387,7 +2420,7 @@ jobs:
           foreach ($r in $runs) {
             pwsh -NoProfile -File scripts/windows-msi-smoke.ps1 -Msi $r.Msi -BundleDir $r.Bundle `
                 -ProductName $r.Product -ProgId $r.ProgId -ExpectFileVersion $env:NP_EXE_FILEVERSION `
-                -LogDir "$env:RUNNER_TEMP\msi-smoke" -Seconds 8
+                -LogDir "$env:RUNNER_TEMP\msi-smoke" -Seconds 8 -KindProbe build\Release\test_updater.exe
             if ($LASTEXITCODE -ne 0) { Write-Host "::error::MSI smoke failed for $($r.Msi)"; exit 1 }
           }
 
@@ -2576,8 +2609,10 @@ jobs:
     timeout-minutes: 30
     if: startsWith(github.ref, 'refs/tags/v')
     env:
-      # 1 = also publish notepatra-full-<v>.msi (see the Package step first).
-      NP_PUBLISH_FULL_MSI: "0"
+      # The one switch for the Full MSI: "1" (default since v0.1.137) publishes
+      # notepatra-full-<v>.msi and fails the release if it is missing; "0"
+      # holds it back (it is still built and smoke-tested).
+      NP_PUBLISH_FULL_MSI: "1"
     permissions:
       contents: write    # publish the release
       id-token: write    # cosign keyless OIDC signing
@@ -2683,13 +2718,13 @@ jobs:
             cp "$SPEC" .
             ls -la "${SPEC##*/}"
           done
-          # The Full MSI (notepatra-full-<v>.msi) is built and smoke-tested by
-          # build-windows but NOT published while NP_PUBLISH_FULL_MSI is 0: the
-          # in-app updater prefers an MSI over the setup .exe, so publishing it
-          # would give every Full user who installed per user (NSIS setup,
-          # install.ps1) a second, per-machine install on their next update,
-          # and winget would match a Full MSI install to the Lite package (same
-          # UpgradeCode). See packaging/README.md before switching it on.
+          # The Full MSI (notepatra-full-<v>.msi), published from v0.1.137 on.
+          # Two reasons it used to be held back are settled: the in-app updater
+          # now offers each copy the kind of package it was installed with
+          # (src/install_kind.cpp), so a per-user Full install is never handed
+          # this per-machine MSI; and the winget Lite manifest no longer lists
+          # the UpgradeCode this MSI shares (packaging/README.md, "winget").
+          # Required like the others while NP_PUBLISH_FULL_MSI is 1.
           if [ "$NP_PUBLISH_FULL_MSI" = "1" ]; then
             FULL_MSI="notepatra-windows-msi-full/notepatra-full-${VERSION}.msi"
             if [ ! -f "$FULL_MSI" ]; then
@@ -2698,6 +2733,8 @@ jobs:
             fi
             cp "$FULL_MSI" .
             ls -la "${FULL_MSI##*/}"
+          else
+            echo "::notice::NP_PUBLISH_FULL_MSI=$NP_PUBLISH_FULL_MSI: notepatra-full-${VERSION}.msi held back"
           fi
           if [ -d notepatra-windows-x64-full ]; then
             cd notepatra-windows-x64-full && zip -r ../notepatra-windows-x64-full.zip . && cd ..
