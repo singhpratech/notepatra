@@ -311,7 +311,7 @@ void PreviewPane::applyChrome() {
     m_headerRow->setStyleSheet(QStringLiteral(
         "#previewPaneHeaderRow { background: %1; border-bottom: 1px solid %3; }"
         "#previewPaneHeader { font-weight: 600; padding: 3px 8px; background: transparent; color: %2; }"
-        "#previewPaneOpenInBrowser { color: %2; background: transparent; border: 1px solid transparent; "
+        "#previewPaneOpenInBrowser { color: %2; background: transparent; border: 1px solid %3; "
         "border-radius: 3px; padding: 1px 6px; }"
         "#previewPaneOpenInBrowser:hover { background: %4; border-color: %3; }"
         "#previewPaneOpenInBrowser:pressed { background: %5; border-color: %3; }"
