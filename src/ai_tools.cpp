@@ -1982,6 +1982,11 @@ ToolResult executeQuerySql(const ToolCall &call,
         DbConnections::runQuery(rec, sql, maxRows, allowMutation, token);
     if (!qr.ok) {
         QString msg = qr.error;
+        // The read-only refusal is shared with the SQL notebook and MCP; only
+        // the assistant's path has an approval card to point at.
+        if (qr.errorKind == QLatin1String("non_select"))
+            msg += QLatin1String(" A statement that changes data runs only after the user "
+                                 "approves it on screen; send one statement per call.");
         if ((msg.contains(QLatin1String("filesystem-reading function"))
                 || msg.contains(QLatin1String("quoted string used as a table"))
                 || msg.contains(QLatin1String("disabled through configuration"))
