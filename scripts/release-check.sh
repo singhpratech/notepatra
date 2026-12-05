@@ -100,17 +100,24 @@ check "build.yml: cocoa launch smoke test runs on both macOS bundles" \
 echo
 echo "── macOS Developer ID signing + notarization (active only when the 5 secrets are set) ──"
 if bash scripts/test-macos-sign-notarize.sh >/tmp/macos-sign-check.log 2>&1; then
-    check "test-macos-sign-notarize.sh: mode logic, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "true"
+    check "test-macos-sign-notarize.sh: mode event gate, rehearsal, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "true"
 else
-    check "test-macos-sign-notarize.sh: mode logic, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "false"
+    check "test-macos-sign-notarize.sh: mode event gate, rehearsal, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "false"
     grep -E 'FAIL|self-test:' /tmp/macos-sign-check.log | sed 's/^/    /' | tail -30
 fi
 # The script protects a release only if build.yml decides the mode once,
-# signs both DMGs and the sidecar in developer-id mode, and verifies the
-# uploaded DMGs and binaries in EVERY mode.
-check "build.yml: signing mode step, both DMGs + sidecar signed, shipped state verified" \
+# rehearses the signing of both bundles on every build, signs both DMGs and
+# the sidecar in developer-id mode, verifies the uploaded DMGs and binaries
+# in EVERY mode, and publishes only from a tag PUSH (a workflow_dispatch run
+# on a tag ref has the same github.ref and must not release).
+check "build.yml: signing mode step, rehearsal on both bundles, both DMGs + sidecar signed, shipped state verified, release only on tag push" \
     "[[ \$(grep -cF 'bash scripts/macos-sign-notarize.sh mode' .github/workflows/build.yml) -eq 1 &&
-       \$(grep -cF 'bash scripts/test-macos-sign-notarize.sh' .github/workflows/build.yml) -eq 1 ]] &&
+       \$(grep -cF 'bash scripts/test-macos-sign-notarize.sh' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cF 'bash scripts/macos-sign-notarize.sh rehearse' .github/workflows/build.yml) -eq 2 ]] &&
+     grep -qF -- '--entitlements \"\$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist\" build/Notepatra.app' .github/workflows/build.yml &&
+     grep -qF -- '--entitlements \"\$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist\" build-full/Notepatra.app' .github/workflows/build.yml &&
+     grep -qF \"if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\" .github/workflows/build.yml &&
+     ! grep -qE \"^    if: startsWith\\(github.ref, 'refs/tags/v'\\)\" .github/workflows/build.yml &&
      grep -qF 'macos-sign-notarize.sh dmg --app build/Notepatra.app --dmg build/Notepatra.dmg' .github/workflows/build.yml &&
      grep -qF 'macos-sign-notarize.sh dmg --app build-full/Notepatra.app --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
      grep -qF -- '--dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&

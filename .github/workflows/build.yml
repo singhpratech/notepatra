@@ -6,6 +6,10 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
+  # Manual run: the pre-tag macOS notarization rehearsal (MAINTAINING.md,
+  # "macOS signing and notarization"). It builds and tests every platform
+  # but never publishes: the release job requires a push event.
+  workflow_dispatch:
 
 concurrency:
   group: build-${{ github.ref }}
@@ -613,14 +617,17 @@ jobs:
       - name: Self-test signing script (stubbed Apple tools, no secrets)
         run: bash scripts/test-macos-sign-notarize.sh
 
-      # Developer ID signing + notarization run only when all five secrets
-      # exist. Secrets cannot be tested in `if:`, so this step maps them to env
-      # and the script reports which mode runs: "ad-hoc" (forks, fork PRs,
-      # Dependabot, or not configured: the DMG steps do exactly what they did
-      # before) or "developer-id". 2-4 of 5 set is an error. strict=true on
-      # v* tags: there a notarization failure fails the job. The optional repo
-      # variable MACOS_REQUIRE_NOTARIZATION=true also fails a tag build that
-      # has no secrets (set it once the docs promise notarized DMGs).
+      # Developer ID signing + notarization run only on a v* tag push or a
+      # manual workflow_dispatch run, and only when all five secrets exist.
+      # pull_request and branch pushes are always ad-hoc, secrets or not.
+      # Secrets cannot be tested in `if:`, so this step maps them to env and
+      # the script prints which mode runs and why: "ad-hoc" (the DMG steps do
+      # exactly what they did before) or "developer-id" (strict: any signing,
+      # notarization or stapling failure fails the job). 2-4 of 5 set is an
+      # error where Developer ID would run. Outputs: mode, strict, release
+      # (true on a v* tag push). The optional repo variable
+      # MACOS_REQUIRE_NOTARIZATION=true also fails a tag push that has no
+      # secrets (set it once the docs promise notarized DMGs).
       # MAINTAINING.md "macOS signing and notarization" has the owner steps.
       - name: Decide macOS signing mode
         id: macsign
@@ -866,6 +873,18 @@ jobs:
             fi
           done
 
+      # Every build, every mode: the same inside-out signing code as the
+      # Developer ID step, on a temp copy, with the ad-hoc identity "-",
+      # hardened runtime and the Developer ID entitlements, then
+      # codesign --verify --deep --strict. The shipped app and DMG are not
+      # touched. Fails the job except on a v* tag push (warning there). It
+      # cannot prove the identity, timestamp server, notarization or stapling.
+      - name: Signing rehearsal, ad-hoc identity on a copy (standard bundle)
+        timeout-minutes: 15
+        run: |
+          bash scripts/macos-sign-notarize.sh rehearse \
+            --entitlements "$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist" build/Notepatra.app
+
       # Re-signs build/Notepatra.app over its ad-hoc signature, rebuilds
       # build/Notepatra.dmg from it, signs, notarizes and staples the DMG.
       - name: Developer ID sign, notarize, staple (standard DMG)
@@ -1101,6 +1120,18 @@ jobs:
               echo "::error::hdiutil create failed after 3 attempts"; exit 1
             fi
           done
+
+      # Every build, every mode: the same inside-out signing code as the
+      # Developer ID step, on a temp copy, with the ad-hoc identity "-",
+      # hardened runtime and the Developer ID entitlements, then
+      # codesign --verify --deep --strict. The shipped app and DMG are not
+      # touched. Fails the job except on a v* tag push (warning there). It
+      # cannot prove the identity, timestamp server, notarization or stapling.
+      - name: Signing rehearsal, ad-hoc identity on a copy (full bundle)
+        timeout-minutes: 15
+        run: |
+          bash scripts/macos-sign-notarize.sh rehearse \
+            --entitlements "$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist" build-full/Notepatra.app
 
       - name: Developer ID sign, notarize, staple (full DMG)
         if: steps.macsign.outputs.mode == 'developer-id'
@@ -2794,7 +2825,9 @@ jobs:
     runs-on: ubuntu-24.04
     # Fail fast instead of burning the 360-minute default on a wedge.
     timeout-minutes: 30
-    if: startsWith(github.ref, 'refs/tags/v')
+    # A v* tag PUSH only: a manual workflow_dispatch run started on a tag ref
+    # has the same github.ref and must never publish.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write    # publish the release
       id-token: write    # cosign keyless OIDC signing
@@ -2942,8 +2975,8 @@ jobs:
       - name: Build .mcpb bundle (Claude Desktop one-click)
         run: |
           # .mcpb = zip of manifest.json + per-platform sidecar binaries.
-          # Tag-gated for free: this whole release job runs only on
-          # startsWith(github.ref, 'refs/tags/v').
+          # Tag-gated for free: this whole release job runs only on a push
+          # with startsWith(github.ref, 'refs/tags/v').
           TAG="${GITHUB_REF##*/}"
           python3 src/notepatra-mcp/mcpb/build-mcpb.py \
             --manifest src/notepatra-mcp/mcpb/manifest.json \

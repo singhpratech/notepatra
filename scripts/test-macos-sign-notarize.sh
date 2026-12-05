@@ -7,10 +7,18 @@
 # "secrets" are fixed fake strings.
 #
 # What it proves (orchestration only; Apple's tools are not exercised):
-#   1. mode: none of the 5 secrets -> adhoc (one log line, mode=/strict= in
-#      $GITHUB_OUTPUT); all 5 -> developer-id, strict only on refs/tags/v*;
-#      2-4 set -> error naming the missing secrets; tag + adhoc +
+#   1. mode: an event matrix. With all 5 secrets, developer-id (strict) only
+#      on a v* tag push or a workflow_dispatch run; pull_request, branch
+#      pushes, unknown events and non-v tags are ad-hoc with a log line that
+#      says why. release=true only on a v* tag push. No secrets -> adhoc.
+#      2-4 set -> error naming the missing secrets where Developer ID would
+#      run, a warning elsewhere; tag push + adhoc +
 #      MACOS_REQUIRE_NOTARIZATION=true -> error.
+#   1b. rehearse: the same inside-out signing on a temp copy with identity
+#      "-" (--timestamp=none, hardened runtime, Developer ID entitlements
+#      on the app only, no --deep, no keychain, no notary), then
+#      --verify --deep --strict and the runtime flag; the original app is
+#      byte-identical afterwards; failure is fatal except on a v* tag push.
 #   2. dmg: temporary keychain created before the import and deleted last;
 #      identity + Team ID taken from find-identity; every signature uses the
 #      identity hash, --keychain and --timestamp; no signing call uses
@@ -118,14 +126,17 @@ case " $* " in
   *" -d --entitlements "*)
     printf '<plist><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>\n'; exit 0 ;;
   *" -dvv "*|*" -dv "*)
-    case "${FAKE_DISPLAY:-devid}" in
+    # Like Apple's cs_dump.cpp: Authority= lines only from -dvv up.
+    out=$(case "${FAKE_DISPLAY:-devid}" in
       adhoc)
-        printf 'Executable=%s\nIdentifier=com.notepatra.editor\nCodeDirectory v=20400 size=1 flags=0x10002(adhoc,runtime) hashes=1+0 location=embedded\nSignature=adhoc\nTeamIdentifier=not set\n' "$last" >&2 ;;
+        printf 'Executable=%s\nIdentifier=com.notepatra.editor\nCodeDirectory v=20400 size=1 flags=0x10002(adhoc,runtime) hashes=1+0 location=embedded\nSignature=adhoc\nTeamIdentifier=not set\n' "$last" ;;
       devid-noruntime)
-        printf 'Executable=%s\nCodeDirectory v=20500 size=1 flags=0x0(none) hashes=1+0 location=embedded\nAuthority=Developer ID Application: Self Test (SELFTEST01)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=5 Dec 2026 at 10:00:00\nTeamIdentifier=SELFTEST01\n' "$last" >&2 ;;
+        printf 'Executable=%s\nCodeDirectory v=20500 size=1 flags=0x0(none) hashes=1+0 location=embedded\nAuthority=Developer ID Application: Self Test (SELFTEST01)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=5 Dec 2026 at 10:00:00\nTeamIdentifier=SELFTEST01\n' "$last" ;;
       *)
-        printf 'Executable=%s\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+0 location=embedded\nAuthority=Developer ID Application: Self Test (SELFTEST01)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=5 Dec 2026 at 10:00:00\nTeamIdentifier=SELFTEST01\n' "$last" >&2 ;;
-    esac
+        printf 'Executable=%s\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+0 location=embedded\nAuthority=Developer ID Application: Self Test (SELFTEST01)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=5 Dec 2026 at 10:00:00\nTeamIdentifier=SELFTEST01\n' "$last" ;;
+    esac)
+    case " $* " in *" -dv "*) out=$(printf '%s\n' "$out" | grep -v '^Authority=') ;; esac
+    printf '%s\n' "$out" >&2
     exit 0 ;;
   *" --verify "*|*" -v "*) exit "${FAKE_VERIFY_RC:-0}" ;;
 esac
@@ -213,7 +224,8 @@ chmod +x "$STUB"/*
 export NS_CLOSURE_SH="$STUB/closure.sh" NS_RETRY_SLEEP=0
 export PATH="$STUB:$PATH"
 unset MACOS_DEVELOPER_ID_P12_BASE64 MACOS_DEVELOPER_ID_P12_PASSWORD APPLE_API_KEY_P8_BASE64 \
-    APPLE_API_KEY_ID APPLE_API_ISSUER_ID MACOS_REQUIRE_NOTARIZATION NOTARIZE_STRICT GITHUB_OUTPUT GITHUB_REF
+    APPLE_API_KEY_ID APPLE_API_ISSUER_ID MACOS_REQUIRE_NOTARIZATION NOTARIZE_STRICT GITHUB_OUTPUT GITHUB_REF \
+    GITHUB_EVENT_NAME
 
 # ── fixtures ──────────────────────────────────────────────────────────────
 mk_macho() { mkdir -p "$(dirname "$1")"; printf '\317\372\355\376' >"$1"; echo "fixture $1" >>"$1"; }
@@ -282,42 +294,162 @@ before() { # A B: first A precedes first B in the call log
 }
 
 echo "=== mode ==="
+# mode_case NAME EVENT REF [VAR=VALUE...] -> runs `mode`; GITHUB_OUTPUT in $WORK/NAME.gh
+mode_case() {
+    local name="$1" ev="$2" ref="$3"
+    shift 3
+    : >"$WORK/$name.gh"
+    mkdir -p "$WORK/rt-$name"
+    env "$@" GITHUB_OUTPUT="$WORK/$name.gh" GITHUB_EVENT_NAME="$ev" GITHUB_REF="$ref" \
+        RUNNER_TEMP="$WORK/rt-$name" bash "$SCRIPT" mode >"$WORK/$name.out" 2>&1 </dev/null
+    echo $? >"$WORK/$name.rc"
+}
+gh_is() { grep -qx "$2" "$WORK/$1.gh"; } # NAME key=value
 reset_state
-: >"$WORK/gh_out"
-GITHUB_OUTPUT="$WORK/gh_out" GITHUB_REF=refs/heads/main run m-none mode
-if [ "$(rc_of m-none)" = 0 ] && out_has m-none "macOS signing mode: ad-hoc" &&
-    grep -qx 'mode=adhoc' "$WORK/gh_out" && grep -qx 'strict=false' "$WORK/gh_out"; then
-    ok "no secrets -> ad-hoc, one log line, mode=adhoc in GITHUB_OUTPUT"
-else bad "no secrets -> ad-hoc"; show m-none; fi
 
+# Event matrix with all five secrets set: Developer ID only on a v* tag push
+# and on workflow_dispatch; every other event is ad-hoc and says why.
 set_secrets
-: >"$WORK/gh_out"
-GITHUB_OUTPUT="$WORK/gh_out" GITHUB_REF=refs/heads/main run m-branch mode
-if [ "$(rc_of m-branch)" = 0 ] && out_has m-branch "macOS signing mode: developer-id" &&
-    grep -qx 'mode=developer-id' "$WORK/gh_out" && grep -qx 'strict=false' "$WORK/gh_out"; then
-    ok "all 5 secrets on a branch -> developer-id, strict=false"
-else bad "all 5 secrets on a branch"; show m-branch; fi
-: >"$WORK/gh_out"
-GITHUB_OUTPUT="$WORK/gh_out" GITHUB_REF=refs/tags/v0.1.999 run m-tag mode
-if [ "$(rc_of m-tag)" = 0 ] && grep -qx 'mode=developer-id' "$WORK/gh_out" && grep -qx 'strict=true' "$WORK/gh_out"; then
-    ok "all 5 secrets on a tag -> developer-id, strict=true"
-else bad "all 5 secrets on a tag"; show m-tag; fi
-no_secret_in "$WORK/m-branch.out" "$WORK/m-tag.out" "$WORK/gh_out" && ok "mode never prints a secret value" || bad "mode printed a secret value"
+# name | event | ref | mode | strict | release
+while IFS='|' read -r name ev ref want_mode want_strict want_rel; do
+    [ -n "$name" ] || continue
+    mode_case "$name" "$ev" "$ref"
+    if [ "$(rc_of "$name")" = 0 ] && gh_is "$name" "mode=$want_mode" && gh_is "$name" "strict=$want_strict" &&
+        gh_is "$name" "release=$want_rel" && out_has "$name" "macOS signing mode: ${want_mode/adhoc/ad-hoc}"; then
+        ok "5 secrets, event '${ev:-unset}' on $ref -> $want_mode, strict=$want_strict, release=$want_rel"
+    else
+        bad "5 secrets, event '${ev:-unset}' on $ref: want $want_mode/$want_strict/$want_rel"; show "$name"
+        sed 's/^/        gh| /' "$WORK/$name.gh"
+    fi
+    no_secret_in "$WORK/$name.out" "$WORK/$name.gh" || bad "mode printed a secret value ($name)"
+done <<'EOF'
+m-s-pr|pull_request|refs/pull/7/merge|adhoc|false|false
+m-s-main|push|refs/heads/main|adhoc|false|false
+m-s-tagpush|push|refs/tags/v0.1.999|developer-id|true|true
+m-s-dispatch|workflow_dispatch|refs/heads/release-0.1.999|developer-id|true|false
+m-s-dispatch-tag|workflow_dispatch|refs/tags/v0.1.999|developer-id|true|false
+m-s-unset||refs/tags/v0.1.999|adhoc|false|false
+m-s-othertag|push|refs/tags/nightly|adhoc|false|false
+EOF
+for n in m-s-pr m-s-main; do
+    out_has "$n" "Developer ID secrets are available, but this is" &&
+        out_has "$n" "runs only on v* tag pushes and manual workflow_dispatch runs" &&
+        ok "$n: the ad-hoc line says why Developer ID was not used" ||
+        { bad "$n: ad-hoc line does not explain the event gate"; show "$n"; }
+done
+out_has m-s-dispatch "manual run" && out_has m-s-dispatch "the release job does not run" &&
+    ok "workflow_dispatch: the log line calls it a rehearsal and says no release" ||
+    { bad "workflow_dispatch log line"; show m-s-dispatch; }
 
+# Partial secrets: a config error where Developer ID would run, a warning elsewhere.
 unset APPLE_API_KEY_P8_BASE64 APPLE_API_ISSUER_ID
-run m-partial mode
-if [ "$(rc_of m-partial)" != 0 ] && out_has m-partial "only 3 of 5" &&
-    out_has m-partial "APPLE_API_KEY_P8_BASE64" && out_has m-partial "APPLE_API_ISSUER_ID"; then
-    ok "3 of 5 secrets -> error naming the 2 missing"
-else bad "partial secrets did not fail clearly"; show m-partial; fi
-no_secret_in "$WORK/m-partial.out" && ok "partial-config error prints no secret value" || bad "partial-config error printed a secret"
+mode_case m-p-tag push refs/tags/v0.1.999
+if [ "$(rc_of m-p-tag)" != 0 ] && out_has m-p-tag "only 3 of 5" &&
+    out_has m-p-tag "APPLE_API_KEY_P8_BASE64" && out_has m-p-tag "APPLE_API_ISSUER_ID"; then
+    ok "tag push, 3 of 5 secrets -> error naming the 2 missing"
+else bad "partial secrets on a tag did not fail clearly"; show m-p-tag; fi
+mode_case m-p-dispatch workflow_dispatch refs/heads/main
+[ "$(rc_of m-p-dispatch)" != 0 ] && out_has m-p-dispatch "only 3 of 5" &&
+    ok "manual run, 3 of 5 secrets -> error" || { bad "partial secrets on a manual run"; show m-p-dispatch; }
+mode_case m-p-pr pull_request refs/pull/7/merge
+[ "$(rc_of m-p-pr)" = 0 ] && gh_is m-p-pr mode=adhoc && out_has m-p-pr "::warning::only 3 of 5" &&
+    ok "PR, 3 of 5 secrets -> ad-hoc with a warning (PRs stay green)" || { bad "partial secrets on a PR"; show m-p-pr; }
+no_secret_in "$WORK/m-p-tag.out" "$WORK/m-p-pr.out" && ok "partial-config messages print no secret value" ||
+    bad "partial-config message printed a secret"
 clear_secrets
-MACOS_REQUIRE_NOTARIZATION=true GITHUB_REF=refs/tags/v0.1.999 run m-req-tag mode
+
+# No secrets.
+while IFS='|' read -r name ev ref want_rel; do
+    [ -n "$name" ] || continue
+    mode_case "$name" "$ev" "$ref"
+    if [ "$(rc_of "$name")" = 0 ] && gh_is "$name" mode=adhoc && gh_is "$name" strict=false &&
+        gh_is "$name" "release=$want_rel" && out_has "$name" "macOS signing mode: ad-hoc (no Developer ID secrets"; then
+        ok "no secrets, $ev on $ref -> ad-hoc, release=$want_rel"
+    else bad "no secrets, $ev on $ref"; show "$name"; fi
+done <<'EOF'
+m-n-pr|pull_request|refs/pull/7/merge|false
+m-n-tag|push|refs/tags/v0.1.999|true
+m-n-dispatch|workflow_dispatch|refs/heads/main|false
+EOF
+mode_case m-req-tag push refs/tags/v0.1.999 MACOS_REQUIRE_NOTARIZATION=true
 [ "$(rc_of m-req-tag)" != 0 ] && out_has m-req-tag "refusing to build an ad-hoc release" &&
-    ok "tag + no secrets + MACOS_REQUIRE_NOTARIZATION=true -> error" || { bad "required notarization not enforced on a tag"; show m-req-tag; }
-MACOS_REQUIRE_NOTARIZATION=true GITHUB_REF=refs/pull/7/merge run m-req-pr mode
+    ok "tag push + no secrets + MACOS_REQUIRE_NOTARIZATION=true -> error" || { bad "required notarization not enforced on a tag"; show m-req-tag; }
+mode_case m-req-pr pull_request refs/pull/7/merge MACOS_REQUIRE_NOTARIZATION=true
 [ "$(rc_of m-req-pr)" = 0 ] && out_has m-req-pr "ad-hoc" &&
     ok "PR + no secrets + MACOS_REQUIRE_NOTARIZATION=true -> still ad-hoc (forks stay green)" || { bad "fork PR broken by MACOS_REQUIRE_NOTARIZATION"; show m-req-pr; }
+mode_case m-req-dispatch workflow_dispatch refs/heads/main MACOS_REQUIRE_NOTARIZATION=true
+[ "$(rc_of m-req-dispatch)" = 0 ] && gh_is m-req-dispatch mode=adhoc &&
+    ok "manual run + no secrets + MACOS_REQUIRE_NOTARIZATION=true -> ad-hoc (a manual run never releases)" || { bad "manual run with required notarization"; show m-req-dispatch; }
+
+echo ""
+echo "=== rehearse ==="
+# rrun NAME EVENT REF [VAR=VALUE...] -> rehearse on a fresh fixture app copy.
+rrun() {
+    local name="$1" ev="$2" ref="$3"
+    shift 3
+    reset_state
+    rm -rf "$WORK/r-$name"
+    mkdir -p "$WORK/r-$name" "$WORK/rt-$name"
+    mk_app "$WORK/r-$name"
+    (cd "$WORK/r-$name" && find . | LC_ALL=C sort && find . -type f -exec cat {} + | cksum) >"$WORK/r-$name.before"
+    env "$@" GITHUB_EVENT_NAME="$ev" GITHUB_REF="$ref" RUNNER_TEMP="$WORK/rt-$name" \
+        bash "$SCRIPT" rehearse --entitlements "$ENT" "$WORK/r-$name/Notepatra.app" >"$WORK/$name.out" 2>&1 </dev/null
+    echo $? >"$WORK/$name.rc"
+    (cd "$WORK/r-$name" && find . | LC_ALL=C sort && find . -type f -exec cat {} + | cksum) >"$WORK/r-$name.after"
+}
+set_secrets # present on purpose: the rehearsal must never use them
+rrun r-pr pull_request refs/pull/7/merge
+if [ "$(rc_of r-pr)" = 0 ] && out_has r-pr "macOS signing rehearsal: PASS Notepatra.app"; then
+    ok "rehearsal passes on a clean fixture bundle"
+else bad "rehearsal on a clean bundle"; show r-pr; fi
+out_has r-pr "cannot prove: the Developer ID identity, Apple's timestamp server, notarization or stapling" &&
+    ok "rehearsal log states what it cannot prove" || bad "rehearsal does not state its limits"
+if grep -E '^codesign .*--sign ' "$LOG" | grep -qvE '^codesign --force --sign - --timestamp=none '; then
+    bad "a rehearsal signature did not use '--sign - --timestamp=none'"; grep -E '^codesign .*--sign ' "$LOG" | head -3
+else ok "every rehearsal signature is ad-hoc ('-', --timestamp=none), no keychain"; fi
+grep -E '^codesign .*--sign ' "$LOG" | grep -q -- '--deep' && bad "rehearsal signed with --deep" ||
+    ok "rehearsal never signs with --deep"
+[ "$(grep -cE '^codesign .*--sign .*--options runtime' "$LOG")" = "$(grep -cE '^codesign .*--sign ' "$LOG")" ] &&
+    ok "rehearsal: every signature has the hardened runtime" || bad "rehearsal: a signature without --options runtime"
+last_sign=$(grep -E '^codesign .*--sign ' "$LOG" | tail -1)
+case "$last_sign" in
+    *"--entitlements $ENT "*/Notepatra.app) ok "rehearsal signs the app copy last, with the Developer ID entitlements" ;;
+    *) bad "rehearsal: last signature is not the app with $ENT: $last_sign" ;;
+esac
+[ "$(grep -cE '^codesign .*--entitlements' "$LOG")" = 1 ] && ok "rehearsal: entitlements only on the app" ||
+    bad "rehearsal: entitlements on more than the app"
+grep -qE '^codesign --verify --deep --strict .*/Notepatra.app$' "$LOG" && ok "rehearsal runs codesign --verify --deep --strict on the copy" ||
+    bad "rehearsal did not verify --deep --strict"
+if grep -E '^codesign ' "$LOG" | grep -qF "$WORK/r-r-pr/"; then
+    bad "rehearsal touched the original app"; grep -F "$WORK/r-r-pr/" "$LOG" | head -3
+else ok "rehearsal never runs codesign on the original app"; fi
+cmp -s "$WORK/r-r-pr.before" "$WORK/r-r-pr.after" && ok "original app unchanged (tree + bytes)" ||
+    bad "original app changed by the rehearsal"
+grep -qE '^(security|notarytool|stapler) ' "$LOG" && bad "rehearsal touched keychain or notary service" ||
+    ok "rehearsal never calls security, notarytool or stapler"
+no_secret_in "$WORK/r-pr.out" && ok "rehearsal prints no secret value" || bad "rehearsal printed a secret"
+no_leftovers r-pr && ok "rehearsal leaves nothing in RUNNER_TEMP" || bad "rehearsal left files in RUNNER_TEMP"
+clear_secrets
+
+rrun r-fail-pr pull_request refs/pull/7/merge FAKE_VERIFY_RC=1
+[ "$(rc_of r-fail-pr)" != 0 ] && out_has r-fail-pr "rehearsal: FAIL" &&
+    ok "verify failure on a PR -> rehearsal fails the job" || { bad "rehearsal failure on a PR not fatal"; show r-fail-pr; }
+rrun r-fail-main push refs/heads/main FAKE_CODESIGN_FAIL=1
+[ "$(rc_of r-fail-main)" != 0 ] && out_has r-fail-main "rehearsal: FAIL" &&
+    ok "signing failure on a main push -> rehearsal fails the job" || { bad "rehearsal signing failure on main not fatal"; show r-fail-main; }
+rrun r-fail-dispatch workflow_dispatch refs/heads/main FAKE_VERIFY_RC=1
+[ "$(rc_of r-fail-dispatch)" != 0 ] && ok "verify failure on a manual run -> fatal" ||
+    { bad "rehearsal failure on a manual run not fatal"; show r-fail-dispatch; }
+rrun r-noruntime pull_request refs/pull/7/merge FAKE_DISPLAY=devid-noruntime
+[ "$(rc_of r-noruntime)" != 0 ] && ok "copy without the hardened runtime flag -> rehearsal fails" ||
+    { bad "rehearsal accepted a copy without the runtime flag"; show r-noruntime; }
+rrun r-fail-tag push refs/tags/v0.1.999 FAKE_VERIFY_RC=1
+[ "$(rc_of r-fail-tag)" = 0 ] && out_has r-fail-tag "::warning::the ad-hoc signing rehearsal failed" &&
+    ok "verify failure on a tag push -> warning annotation only" || { bad "rehearsal on a tag push"; show r-fail-tag; }
+for n in r-fail-pr r-fail-main r-fail-dispatch r-noruntime r-fail-tag; do
+    cmp -s "$WORK/r-$n.before" "$WORK/r-$n.after" || bad "$n: original app changed by a failing rehearsal"
+    no_leftovers "$n" || bad "$n: failing rehearsal left files in RUNNER_TEMP"
+done
 
 echo ""
 echo "=== dmg: happy path (strict) ==="

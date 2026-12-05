@@ -3,21 +3,36 @@
 # DMGs and the MCP sidecar binaries, used by build.yml's build-macos-arm job.
 #
 #   bash scripts/macos-sign-notarize.sh mode
+#   bash scripts/macos-sign-notarize.sh rehearse --entitlements E.plist A.app...
 #   bash scripts/macos-sign-notarize.sh dmg --app A.app --dmg out.dmg \
 #        --dmg-identifier ID --entitlements E.plist [--volname NAME]
 #   bash scripts/macos-sign-notarize.sh binaries --identifier ID FILE...
 #   bash scripts/macos-sign-notarize.sh verify --mode adhoc|developer-id \
 #        [--require-notarized] [--dmg D]... [--binary B]...
 #
-# mode      Decides the signing mode from WHICH of the five secrets are set
-#           (never their values) and prints one log line saying which mode
-#           runs. All five set: developer-id. None set: adhoc (forks, fork PRs,
-#           Dependabot, and this repo until the owner adds them): the job then
-#           does exactly what it did before this script existed. Some but not
-#           all set: error (a half-configured repo must not silently ship
-#           ad-hoc). On a tag build with MACOS_REQUIRE_NOTARIZATION=true, adhoc
-#           is an error too. Writes mode=/strict= to $GITHUB_OUTPUT when set.
-#           strict=true on refs/tags/v*: a notarization failure fails the job.
+# mode      Decides the signing mode from the event and from WHICH of the
+#           five secrets are set (never their values), and prints one log line
+#           saying which mode runs and why. Developer ID is only possible on a
+#           v* tag push (GITHUB_EVENT_NAME=push, GITHUB_REF=refs/tags/v*) or a
+#           manual run (workflow_dispatch, the pre-tag rehearsal). Any other
+#           event (pull_request, branch push) is adhoc even with all five
+#           secrets present. On a tag push or manual run: all five set ->
+#           developer-id; none set -> adhoc (forks, and this repo until the
+#           owner adds them: the job does exactly what it did before this
+#           script existed); some but not all -> error (a half-configured repo
+#           must not silently ship ad-hoc). A tag push with
+#           MACOS_REQUIRE_NOTARIZATION=true and no secrets is an error too.
+#           Writes mode=, strict= (true in developer-id mode: any notarization
+#           failure fails the job) and release= (true on a v* tag push) to
+#           $GITHUB_OUTPUT when set.
+# rehearse  Every build, any mode. Copies each .app to a temp dir and runs the
+#           same inside-out signing as dmg on the copy with the ad-hoc
+#           identity "-" (hardened runtime, Developer ID entitlements, no
+#           timestamp), then codesign --verify --deep --strict. Proves the
+#           bundle STRUCTURE signs cleanly; cannot prove the identity, the
+#           timestamp server, notarization or stapling. The shipped .app and
+#           DMG are never touched. Failure exits 1, except on a v* tag push,
+#           where it is a warning annotation.
 # dmg       developer-id only. Re-signs the .app inside-out with the Developer
 #           ID identity (hardened runtime, secure timestamp, no --deep),
 #           verifies it, rebuilds the DMG from it, signs the DMG, notarizes it
@@ -29,7 +44,7 @@
 #           mode promises. adhoc: the app inside the DMG is ad-hoc signed and
 #           its signature verifies (today's bar). developer-id: Developer ID
 #           authority, Team ID, secure timestamp and hardened runtime on the
-#           app and the DMG; with --require-notarized (tag builds) the DMG's
+#           app and the DMG; with --require-notarized (strict developer-id runs) the DMG's
 #           stapled ticket validates and Gatekeeper accepts both the DMG and
 #           the app as "Notarized Developer ID". A build that regressed to
 #           ad-hoc while the secrets are set fails here.
@@ -44,7 +59,8 @@
 # Other environment:
 #   NOTARIZE_STRICT   true (default) = any notarization/stapling failure exits
 #                     non-zero; false = warn and leave a Developer-ID-signed,
-#                     un-notarized artefact (branch and PR builds only).
+#                     un-notarized artefact. CI passes the mode step's strict
+#                     output, which is true whenever developer-id runs.
 #   NOTARY_TIMEOUT    notarytool --wait timeout (default 45m).
 #   NS_CLOSURE_SH     closure checker (default scripts/macos-bundle-closure.sh).
 #   NS_RETRY_SLEEP=0  no pause between retries (self-test only).
@@ -144,37 +160,61 @@ ns_trim_var() { # VARNAME -> value without whitespace
 }
 
 # ── mode ──────────────────────────────────────────────────────────────────
+# ns_run_kind: "release" (a v* tag push), "manual" (workflow_dispatch, any ref)
+# or "other" (pull_request, branch push, unknown). Only release and manual
+# runs may use the Developer ID secrets.
+ns_run_kind() {
+    case "${GITHUB_EVENT_NAME:-}" in
+        workflow_dispatch) echo manual ;;
+        push) case "${GITHUB_REF:-}" in refs/tags/v*) echo release ;; *) echo other ;; esac ;;
+        *) echo other ;;
+    esac
+}
+
 ns_cmd_mode() {
-    local n set=0 missing="" mode strict=false ref="${GITHUB_REF:-}" v
+    local n set=0 missing="" mode strict=false release=false kind v
+    local where="${GITHUB_EVENT_NAME:-unknown event} on ${GITHUB_REF:-unknown ref}"
     for n in $NS_SECRET_NAMES; do
         eval "v=\${$n-}"
         if [ -n "$v" ]; then set=$((set + 1)); else missing="$missing $n"; fi
     done
     v=""
-    case "$ref" in refs/tags/v*) strict=true ;; esac
-    if [ "$set" -eq 5 ]; then
+    kind=$(ns_run_kind)
+    [ "$kind" = release ] && release=true
+    if [ "$kind" = other ]; then
+        # Never Developer ID here, even when the secrets are present: a PR or
+        # branch push must not spend notarization quota or touch the cert.
+        mode=adhoc
+        if [ "$set" -eq 5 ]; then
+            echo "macOS signing mode: ad-hoc (Developer ID secrets are available, but this is $where; Developer ID signing runs only on v* tag pushes and manual workflow_dispatch runs). DMGs are ad-hoc signed and not notarized."
+        else
+            if [ "$set" -gt 0 ]; then
+                echo "::warning::only $set of 5 macOS signing secrets are set (missing:$missing); a tag build would fail. Set all five or none; see MAINTAINING.md, 'macOS signing and notarization'"
+            fi
+            echo "macOS signing mode: ad-hoc (no Developer ID secrets in this run: fork, fork PR, Dependabot, or not configured; $where). DMGs are ad-hoc signed and not notarized, exactly as before."
+        fi
+    elif [ "$set" -eq 5 ]; then
         mode=developer-id
+        strict=true
+        if [ "$kind" = release ]; then
+            echo "macOS signing mode: developer-id (all 5 secrets set; tag push $where: a signing, notarization or stapling failure fails this job)"
+        else
+            echo "macOS signing mode: developer-id (all 5 secrets set; manual run, $where: a rehearsal, a signing, notarization or stapling failure fails this job; the release job does not run)"
+        fi
     elif [ "$set" -eq 0 ]; then
         mode=adhoc
+        if [ "$release" = true ] && ns_is_true "${MACOS_REQUIRE_NOTARIZATION:-}"; then
+            ns_die "tag build, MACOS_REQUIRE_NOTARIZATION=true, but no Developer ID secrets are available: refusing to build an ad-hoc release"
+        fi
+        echo "macOS signing mode: ad-hoc (no Developer ID secrets in this run: fork, fork PR, Dependabot, or not configured; $where). DMGs are ad-hoc signed and not notarized, exactly as before."
     else
         ns_die "only $set of 5 macOS signing secrets are set (missing:$missing). Set all five or none; see MAINTAINING.md, 'macOS signing and notarization'"
-    fi
-    if [ "$mode" = adhoc ] && [ "$strict" = true ] && ns_is_true "${MACOS_REQUIRE_NOTARIZATION:-}"; then
-        ns_die "tag build, MACOS_REQUIRE_NOTARIZATION=true, but no Developer ID secrets are available: refusing to build an ad-hoc release"
-    fi
-    if [ "$mode" = developer-id ]; then
-        if [ "$strict" = true ]; then
-            echo "macOS signing mode: developer-id (all 5 secrets set; tag build: a signing, notarization or stapling failure fails this job)"
-        else
-            echo "macOS signing mode: developer-id (all 5 secrets set; branch/PR build: notarization problems are warnings, artefacts may be signed but not notarized)"
-        fi
-    else
-        echo "macOS signing mode: ad-hoc (no Developer ID secrets in this run: fork, fork PR, Dependabot, or not configured). DMGs are ad-hoc signed and not notarized, exactly as before."
     fi
     if [ -n "${GITHUB_OUTPUT:-}" ]; then
         {
             echo "mode=$mode"
             echo "strict=$strict"
+            echo "release=$release"
         } >>"$GITHUB_OUTPUT"
     fi
 }
@@ -186,6 +226,50 @@ ns_require_all_secrets() {
         [ -n "$v" ] || ns_die "$n is not set (this command runs only in developer-id mode)"
     done
     v=""
+}
+
+# ── rehearse: same signing code, ad-hoc identity, on a temp copy ──────────
+ns_cmd_rehearse() {
+    local ent="" app copy rc=0 fatal=true info n=0
+    local -a apps=()
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --entitlements) ent="${2:-}"; shift 2 ;;
+            -*) ns_die "rehearse: unknown option $1" ;;
+            *) apps+=("$1"); shift ;;
+        esac
+    done
+    [ -f "$ent" ] || ns_die "rehearse: --entitlements file not found: $ent"
+    [ "${#apps[@]}" -gt 0 ] || ns_die "rehearse: no .app given"
+    [ "$(ns_run_kind)" = release ] && fatal=false
+    ns_workdir
+    NS_IDENTITY="-"
+    echo "macOS signing rehearsal: ad-hoc identity '-', hardened runtime, $(basename "$ent"), no timestamp, on a temp copy (the shipped app and DMG are not touched)"
+    echo "  It proves: every nested binary and bundle signs inside-out and the result passes codesign --verify --deep --strict."
+    echo "  It cannot prove: the Developer ID identity, Apple's timestamp server, notarization or stapling."
+    for app in "${apps[@]}"; do
+        [ -d "$app" ] || ns_die "rehearse: not a directory: $app"
+        n=$((n + 1))
+        mkdir -p "$NS_WORK/rehearse.$n" || ns_die "mkdir failed"
+        copy="$NS_WORK/rehearse.$n/$(basename "$app")"
+        ditto "$app" "$copy" || ns_die "ditto $app failed"
+        if (ns_sign_app "$copy" "$ent") &&
+            codesign --verify --deep --strict --verbose=2 "$copy" &&
+            info=$(codesign -dvv "$copy" 2>&1) &&
+            printf '%s\n' "$info" | grep -q '^CodeDirectory .*flags=0x[0-9a-f]*([^)]*runtime'; then
+            echo "macOS signing rehearsal: PASS $(basename "$app")"
+        else
+            rc=1
+            echo "macOS signing rehearsal: FAIL $(basename "$app")"
+        fi
+    done
+    if [ "$rc" != 0 ]; then
+        if [ "$fatal" = true ]; then
+            ns_die "the ad-hoc signing rehearsal failed: Developer ID signing of this bundle would fail the same way"
+        fi
+        echo "::warning::the ad-hoc signing rehearsal failed on this tag build; fix it before the next release (warning only on tag pushes)"
+    fi
+    return 0
 }
 
 # ── keychain + identity ───────────────────────────────────────────────────
@@ -277,7 +361,12 @@ ns_sign() {
     local target="$1" i
     shift
     for i in 1 2 3; do
-        if codesign --force --sign "$NS_IDENTITY" --keychain "$NS_KC" --timestamp "$@" "$target"; then
+        if [ "$NS_IDENTITY" = "-" ]; then
+            # Ad-hoc rehearsal: no keychain, no timestamp server.
+            if codesign --force --sign - --timestamp=none "$@" "$target"; then
+                return 0
+            fi
+        elif codesign --force --sign "$NS_IDENTITY" --keychain "$NS_KC" --timestamp "$@" "$target"; then
             return 0
         fi
         echo "codesign failed on ${target#"$NS_ROOT_PARENT"/} (attempt $i of 3)"
@@ -471,12 +560,12 @@ ns_staple() {
     return 1
 }
 
-# Not notarized: fatal when strict, else a warning (the artefact stays signed).
+# Not notarized: fatal when NOTARIZE_STRICT (always, in CI), else a warning.
 ns_notary_failed() {
     if ns_is_true "${NOTARIZE_STRICT:-true}"; then
-        ns_die "$1 (NOTARIZE_STRICT: tag build)"
+        ns_die "$1 (NOTARIZE_STRICT=true)"
     fi
-    echo "::warning::$1. Branch/PR build: continuing with a Developer-ID-signed, NOT notarized artefact."
+    echo "::warning::$1. NOTARIZE_STRICT=false: continuing with a Developer-ID-signed, NOT notarized artefact."
     return 0
 }
 
@@ -668,13 +757,13 @@ ns_verify_dmg() {
         if [ "$stapled" = 1 ]; then
             if ! ns_spctl_accepts "$(basename "$dmg")" -a -t open --context context:primary-signature -v "$dmg" ||
                 ! ns_spctl_accepts "the app in $(basename "$dmg")" -a -t exec -vv "$app"; then
-                if [ -n "$req" ]; then fail=1; else echo "::warning::Gatekeeper assessment failed (accepted on branch/PR builds only)"; fi
+                if [ -n "$req" ]; then fail=1; else echo "::warning::Gatekeeper assessment failed (accepted without --require-notarized only)"; fi
             fi
         elif [ -n "$req" ]; then
-            echo "::error::$(basename "$dmg") has no valid stapled notarization ticket (required on tag builds)"
+            echo "::error::$(basename "$dmg") has no valid stapled notarization ticket (required with --require-notarized)"
             fail=1
         else
-            echo "::warning::$(basename "$dmg") is Developer ID signed but NOT notarized (accepted on branch/PR builds only)"
+            echo "::warning::$(basename "$dmg") is Developer ID signed but NOT notarized (accepted without --require-notarized only)"
         fi
     fi
     ns_closure_check "$app"
@@ -726,11 +815,12 @@ ns_main() {
     [ $# -gt 0 ] && shift
     case "$cmd" in
         mode) ns_cmd_mode "$@" ;;
+        rehearse) ns_cmd_rehearse "$@" ;;
         dmg) ns_cmd_dmg "$@" ;;
         binaries) ns_cmd_binaries "$@" ;;
         verify) ns_cmd_verify "$@" ;;
-        -h | --help | help) sed -n '2,10p' "$0" ;;
-        *) ns_die "usage: $0 mode | dmg ... | binaries ... | verify ...  (see the header)" ;;
+        -h | --help | help) sed -n '2,11p' "$0" ;;
+        *) ns_die "usage: $0 mode | rehearse ... | dmg ... | binaries ... | verify ...  (see the header)" ;;
     esac
 }
 
