@@ -127,12 +127,14 @@ case " $* " in
     printf '<plist><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>\n'; exit 0 ;;
   *" -dvv "*|*" -dv "*)
     # Like Apple's cs_dump.cpp: Authority= lines only from -dvv up.
+    # Patterns carry a leading "(": bash 3.2 (macOS) ends a $( ) at the first
+    # bare ")" of a case pattern and then fails to parse the stub.
     out=$(case "${FAKE_DISPLAY:-devid}" in
-      adhoc)
+      (adhoc)
         printf 'Executable=%s\nIdentifier=com.notepatra.editor\nCodeDirectory v=20400 size=1 flags=0x10002(adhoc,runtime) hashes=1+0 location=embedded\nSignature=adhoc\nTeamIdentifier=not set\n' "$last" ;;
-      devid-noruntime)
+      (devid-noruntime)
         printf 'Executable=%s\nCodeDirectory v=20500 size=1 flags=0x0(none) hashes=1+0 location=embedded\nAuthority=Developer ID Application: Self Test (SELFTEST01)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=5 Dec 2026 at 10:00:00\nTeamIdentifier=SELFTEST01\n' "$last" ;;
-      *)
+      (*)
         printf 'Executable=%s\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+0 location=embedded\nAuthority=Developer ID Application: Self Test (SELFTEST01)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=5 Dec 2026 at 10:00:00\nTeamIdentifier=SELFTEST01\n' "$last" ;;
     esac)
     case " $* " in *" -dv "*) out=$(printf '%s\n' "$out" | grep -v '^Authority=') ;; esac
