@@ -1022,6 +1022,8 @@ make -j$(nproc)
   <ul>
     <li><strong>Markdown (<code>.md</code>)</strong> — rendered with Qt's GitHub-dialect parser: headings, emphasis, lists, task lists, pipe tables, fenced code (monospace, tinted), block quotes and links. It re-renders 250 ms after you stop typing. Relative images (<code>![](img.png)</code>) resolve against the file's folder. Light, Dark and Monokai each get matching text, code and table colours.</li>
     <li><strong>HTML (<code>.html</code>, <code>.htm</code>, <code>.xhtml</code>)</strong> — see the table below.</li>
+    <li><strong>Basic or full rendering</strong> — a dim line under the pane header says which one you are seeing. Basic rendering (Lite, every macOS build, and Full for HTML over about 1.5 MB) handles older HTML and a small part of CSS, runs no scripts, and the header reads <em>HTML preview (basic)</em>. The Full edition on Linux and Windows uses a browser engine with scripts off and nothing loaded from the network.</li>
+    <li><strong>Open in browser</strong> — on HTML tabs the pane header has an <strong>Open in browser</strong> button that opens the saved file in your default browser, where scripts and modern CSS work. It opens the last saved version, so unsaved edits are not included; on an untitled tab it is disabled until you save.</li>
     <li><strong>Links</strong> — <code>http</code>, <code>https</code> and <code>mailto</code> links open in the system browser.</li>
   </ul>
 

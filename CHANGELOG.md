@@ -9,7 +9,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **Open in browser** in the Preview pane header for HTML tabs. It opens the saved file in your default browser; on an untitled tab it is disabled until you save, and with unsaved edits its tooltip says the browser shows the last saved version.
+
+### Changed
+- The HTML preview says how it is rendering. With basic rendering (Lite, every macOS build, and Full for HTML over about 1.5 MB) the header reads "HTML preview (basic)" and a dim line under it explains that modern CSS and scripts are not shown. In the Full edition on Linux and Windows the line says scripts are off and nothing is loaded from the network. No popup, no new setting.
+
+### Removed
+- The unused `MarkdownPreview` class (`src/markdownpreview.{h,cpp}`); the Preview pane replaced it.
 
 ---
 
