@@ -400,10 +400,31 @@ int OllamaClient::contextWindow(bool generateEndpoint) const {
     return AiContextBudget::remoteWindow(reported);
 }
 
+// Raising the Context limit can only help when the model's trained length is
+// known and larger than the window used now (unknown: the window stays at
+// the default whatever the limit says).
 bool OllamaClient::windowLimitedBySettings() const {
     if (m_backend != Ollama) return false;
     const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
-    return reported.trained <= 0 || reported.trained > contextWindow(false);
+    return reported.trained > 0 && reported.trained > contextWindow(m_lastFitGenerate);
+}
+
+QString OllamaClient::normalisedBaseUrl(const QString &url) {
+    QUrl u(url.trimmed());
+    if (!u.isValid() || u.host().isEmpty()) {
+        QString t = url.trimmed();
+        while (t.endsWith(QLatin1Char('/'))) t.chop(1);
+        return t.toLower();
+    }
+    QString host = u.host().toLower();
+    if (host == QLatin1String("127.0.0.1") || host == QLatin1String("::1")
+        || host == QLatin1String("[::1]"))
+        host = QStringLiteral("localhost");
+    QString path = u.path();
+    while (path.endsWith(QLatin1Char('/'))) path.chop(1);
+    const QString scheme = u.scheme().toLower();
+    const int port = u.port(scheme == QLatin1String("https") ? 443 : 80);
+    return scheme + QStringLiteral("://") + host + QLatin1Char(':') + QString::number(port) + path;
 }
 
 int OllamaClient::toolResultTokenCap() const {
@@ -448,9 +469,11 @@ QString OllamaClient::backendTag() const {
 // Returns the window (num_ctx) to send, 0 when the window is unknown
 // (nothing trimmed), or -1 when refused: then error() has been emitted and
 // the caller must not send. Sets m_replyTokens.
-int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal) {
+int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal,
+                                  bool generateEndpoint) {
     using namespace AiContextBudget;
-    const int window = contextWindow(false);
+    const int window = contextWindow(generateEndpoint);
+    m_lastFitGenerate = generateEndpoint;
     m_sentNumCtx = window;
     m_lastElided = 0;
     m_replyTokens = kMaxReply;
@@ -644,26 +667,28 @@ void OllamaClient::listModels() {
 // AiTools::modelLikelySupportsTools — Ollama's own answer to "does
 // this model support function calling?" beats any substring guess.
 void OllamaClient::showModel(const QString &name) {
+    // Keyed by where the request goes, not where the client points later.
+    const QString key = windowKey(name);
     if (m_backend != Ollama) {
         // /api/show is Ollama-native; OpenAI-compat servers don't have it.
-        emit modelCapabilitiesError(name, "not an Ollama backend");
+        emit modelCapabilitiesError(name, "not an Ollama backend", key);
         return;
     }
     if (name.isEmpty()) {
-        emit modelCapabilitiesError(name, "empty model name");
+        emit modelCapabilitiesError(name, "empty model name", key);
         return;
     }
     if (!m_nam) {  // hardening: guard NAM
-        emit modelCapabilitiesError(name, "Network manager unavailable");
+        emit modelCapabilitiesError(name, "Network manager unavailable", key);
         return;
     }
     QUrl url(m_baseUrl + "/api/show");
     if (!url.isValid()) {  // hardening: bad base-url
-        emit modelCapabilitiesError(name, "Invalid backend URL: " + m_baseUrl);
+        emit modelCapabilitiesError(name, "Invalid backend URL: " + m_baseUrl, key);
         return;
     }
     if (!NOTEPATRA_NO_CLOUD_OK(url)) {  // v0.1.72 cloud-free refusal
-        emit modelCapabilitiesError(name, QStringLiteral("Cloud-free build refused %1").arg(url.host()));
+        emit modelCapabilitiesError(name, QStringLiteral("Cloud-free build refused %1").arg(url.host()), key);
         return;
     }
     QNetworkRequest req(url);
@@ -673,15 +698,13 @@ void OllamaClient::showModel(const QString &name) {
     body["name"] = name;
     auto *reply = m_nam->post(req, QJsonDocument(body).toJson());
     if (!reply) {  // hardening: NAM->post can theoretically return null
-        emit modelCapabilitiesError(name, "Failed to start /api/show request");
+        emit modelCapabilitiesError(name, "Failed to start /api/show request", key);
         return;
     }
 
-    // Keyed by where the request went, not where the client points later.
-    const QString key = windowKey(name);
     connect(reply, &QNetworkReply::finished, this, [this, reply, name, key]() {
         if (reply->error() != QNetworkReply::NoError) {
-            emit modelCapabilitiesError(name, reply->errorString());
+            emit modelCapabilitiesError(name, reply->errorString(), key);
             reply->deleteLater();
             return;
         }
@@ -690,7 +713,7 @@ void OllamaClient::showModel(const QString &name) {
         const QJsonDocument doc = QJsonDocument::fromJson(rawBody, &perr);
         reply->deleteLater();
         if (perr.error != QJsonParseError::NoError || !doc.isObject()) {
-            emit modelCapabilitiesError(name, "non-JSON response");
+            emit modelCapabilitiesError(name, "non-JSON response", key);
             return;
         }
         const AiContextBudget::ReportedWindow w =
@@ -705,7 +728,7 @@ void OllamaClient::showModel(const QString &name) {
                 if (!s.isEmpty()) caps << s;
             }
         }
-        emit modelCapabilitiesLoaded(name, caps);
+        emit modelCapabilitiesLoaded(name, caps, key);
     });
 }
 
@@ -868,14 +891,24 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             body["images"] = imgs;
         }
 
+        // The same essentials check as /api/chat, against this endpoint's
+        // own window (num_ctx below is unchanged). A single prompt has no
+        // history to trim: one that cannot fit is not sent, with the reason.
+        {
+            QJsonObject sys{{"role", "system"}, {"content", body.value("system").toString()}};
+            QJsonObject user{{"role", "user"}, {"content", prompt}};
+            if (body.contains("images")) user["images"] = body.value("images");
+            m_messages = QJsonArray{sys, user};
+            m_currentUserIndex = 1;
+            bool offer = false;
+            if (fitConversation(offer, 0, /*mayForceFinal=*/false, /*generateEndpoint=*/true) < 0)
+                return;  // the user was told
+            m_messages = QJsonArray();
+            m_currentUserIndex = -1;
+        }
         QJsonObject options;
         options["temperature"]    = 0.3;
         m_sentNumCtx = contextWindow(true);
-        m_replyTokens = AiContextBudget::replyTokens(
-            m_sentNumCtx,
-            AiContextBudget::estimateTokens(prompt) + AiContextBudget::estimateTokens(systemPrompt) +
-                AiContextBudget::kImageTokens * int(imagesBase64.size()),
-            0);
         options["num_predict"]    = m_replyTokens;
         options["num_ctx"]        = m_sentNumCtx;
         options["repeat_penalty"] = 1.1;

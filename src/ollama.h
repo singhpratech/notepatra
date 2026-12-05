@@ -30,6 +30,13 @@ public:
         OpenAICompat = 2  // any URL — same OpenAI endpoints as LlamaCpp
     };
     static Backend backendFromString(const QString &s);
+    // The base URL as a cache key: host lower-cased, no trailing slash, and
+    // localhost / 127.0.0.1 / ::1 as one host.
+    static QString normalisedBaseUrl(const QString &url);
+    // Key of what the backend reported for `model` here: backend +
+    // normalised base URL + model. The panel keys its capability cache the
+    // same way, so a different server is asked again.
+    QString capsKey(const QString &model) const { return windowKey(model); }
     // Ollama NDJSON: the complete lines of `incoming` after the partial line
     // kept in `carry` from the previous read; the new partial line stays in
     // `carry`.
@@ -54,8 +61,9 @@ public:
     void setReportedWindow(const QString &model, const AiContextBudget::ReportedWindow &w) {
         if (!model.isEmpty() && w.known()) m_reportedWindows.insert(windowKey(model), w);
     }
-    // True when the window in use is set by the app (the default or the
-    // user's Context limit), not by the model: raising the limit would help.
+    // True when raising the Context limit would help: the model's trained
+    // length is known and larger than the window of the last request
+    // fitted (/api/chat or /api/generate).
     bool windowLimitedBySettings() const;
     // Last request's trimming (tests + diagnostics).
     int lastNumCtx() const { return m_sentNumCtx; }
@@ -162,7 +170,9 @@ signals:
     // capabilities list as Ollama reports it ("tools", "thinking",
     // "vision", "completion", "embedding"). Authoritative — replaces
     // the hardcoded substring allowlist for local models.
-    void modelCapabilitiesLoaded(const QString &model, const QStringList &caps);
+    // `key` is capsKey(model) for the server the probe went to.
+    void modelCapabilitiesLoaded(const QString &model, const QStringList &caps,
+                                 const QString &key);
     // The request was trimmed to fit the context window: `elided` older tool
     // results became placeholders, `dropped` earlier messages were left out,
     // `shrunk` tool results were cut (when inserted or to fit), `collapsed`
@@ -177,7 +187,8 @@ signals:
     // Ollama's prompt_eval_count reached num_ctx: the backend cut the start
     // of the prompt.
     void promptTruncated(int promptTokens, int numCtx);
-    void modelCapabilitiesError(const QString &model, const QString &reason);
+    void modelCapabilitiesError(const QString &model, const QString &reason,
+                                const QString &key);
 
     // v0.1.35 — Emitted when the backend's stream contains a tool_calls
     // frame (Ollama atomic NDJSON / OpenAI accumulated SSE). `id` is
@@ -253,10 +264,12 @@ private:
     // backend + base URL + model -> what that backend reported
     QHash<QString, AiContextBudget::ReportedWindow> m_reportedWindows;
     QString windowKey(const QString &model) const {
-        return backendToString(m_backend) + QLatin1Char('\n') + m_baseUrl + QLatin1Char('\n') + model;
+        return backendToString(m_backend) + QLatin1Char('\n') + normalisedBaseUrl(m_baseUrl)
+               + QLatin1Char('\n') + model;
     }
     int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
+    bool m_lastFitGenerate = false;  // the last request fitted was an /api/generate one
     int m_lastElided = 0;
     int m_replyTokens = AiContextBudget::kMaxReply;  // num_predict / max_tokens to send
     QString m_doneReason;         // Ollama done_reason of the last reply
@@ -264,7 +277,10 @@ private:
     // Trim m_messages to the window before a request; returns num_ctx to
     // send, 0 when the window is unknown, -1 when refused (error emitted).
     // May turn offerTools off (forced final round) when mayForceFinal.
-    int fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal);
+    // generateEndpoint: Ollama /api/generate (a plain chat's first message),
+    // fitted against that endpoint's own window.
+    int fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal,
+                        bool generateEndpoint = false);
     bool toolsInBody(bool offerTools) const;
     QString backendTag() const;  // interaction-log backend name
     void emitOpenAiEnd(const QString &truncatedReason);

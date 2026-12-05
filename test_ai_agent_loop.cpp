@@ -71,7 +71,7 @@ public:
         p->m_modelCombo->addItem(model);
         p->m_modelCombo->setCurrentIndex(0);
         p->m_modelCombo->setEnabled(true);
-        p->m_ollamaModelCaps.insert(model, QStringList{QStringLiteral("tools"),
+        p->m_ollamaModelCaps.insert(p->m_ollama->capsKey(model), QStringList{QStringLiteral("tools"),
                                                        QStringLiteral("completion")});
     }
     static void setCodingAsk(AIPanel *p) {
@@ -101,7 +101,12 @@ public:
         p->sendPrompt(QStringLiteral("custom"));
     }
     static bool capsHaveTools(AIPanel *p, const QString &model) {
-        return p->m_ollamaModelCaps.value(model).contains(QStringLiteral("tools"));
+        return p->m_ollamaModelCaps.value(p->m_ollama->capsKey(model)).contains(QStringLiteral("tools"));
+    }
+    // The panel has an answer for this model on this server (tools or not,
+    // or a failed probe).
+    static bool capsKnown(AIPanel *p, const QString &model) {
+        return p->m_ollamaModelCaps.contains(p->m_ollama->capsKey(model));
     }
     static bool bubbleOpen(AIPanel *p) { return p->m_inAssistantBubble; }
     static bool turnRunning(AIPanel *p) {
@@ -186,6 +191,10 @@ public:
         return ok;
     }
     QString url() const { return QStringLiteral("http://127.0.0.1:%1").arg(m_port); }
+    QVector<Request> allRequests() const {
+        QMutexLocker lock(&m_lock);
+        return m_requests;
+    }
     QVector<Request> chatRequests() const {
         QMutexLocker lock(&m_lock);
         QVector<Request> out;
@@ -394,14 +403,15 @@ static AIPanel *makePanel(MockOllama &mock, const QString &ws, bool openAiCompat
         QObject ctx;
         bool showDone = false;
         QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::modelCapabilitiesLoaded,
-                         &ctx, [&](const QString &, const QStringList &) { showDone = true; });
+                         &ctx, [&]() { showDone = true; });
         QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::modelCapabilitiesError,
-                         &ctx, [&](const QString &, const QString &) { showDone = true; });
+                         &ctx, [&]() { showDone = true; });
         // The model list reply may already have selected the model and its
-        // probe been applied; then there is nothing to wait for.
-        const bool alreadyApplied = AIPanelTestAccess::capsHaveTools(panel, model);
+        // probe been answered (tools, or an error): then the model switch
+        // below asks nothing and there is nothing to wait for.
+        const bool alreadyAnswered = AIPanelTestAccess::capsKnown(panel, model);
         AIPanelTestAccess::prepareModel(panel, model);
-        if (!alreadyApplied && !waitUntil([&]() { return showDone; }, 15000))
+        if (!alreadyAnswered && !waitUntil([&]() { return showDone; }, 15000))
             std::printf("  [note] /api/show reply was not applied within the wait\n");
     }
     AIPanelTestAccess::prepareModel(panel, model);  // idempotent; sets tools caps
@@ -929,7 +939,7 @@ static bool pairsIntact(const QJsonArray &m) {
 // window; pairs are intact; the first message after the system prompt is a
 // user message. windowOverride: OpenAI wire (no num_ctx in the body).
 struct WireCheck {
-    bool allFit = true, pairsOk = true, userFirst = true;
+    bool allFit = true, pairsOk = true, userFirst = true, alternationOk = true;
     int minReply = 1 << 30, maxPromptPlusReply = 0, window = 0;
     QString firstBad;
 };
@@ -954,6 +964,10 @@ static WireCheck checkRequests(const QVector<MockOllama::Request> &reqs, int win
         if (!pairsIntact(msgs)) w.pairsOk = false;
         if (msgs.size() > 1 && msgs.at(1).toObject().value("role").toString() != "user")
             w.userFirst = false;
+        for (int i = 0; i + 1 < msgs.size(); ++i)
+            if (msgs.at(i).toObject().value("role").toString() == "assistant"
+                && msgs.at(i + 1).toObject().value("role").toString() == "assistant")
+                w.alternationOk = false;
     }
     return w;
 }
@@ -1091,9 +1105,12 @@ static void testDoneReasonNotices(const QString &ws) {
               t.contains("Response cut off") && t.contains("limit"));
         delete panel;
     }
-    {
+    for (const bool trainedKnown : {true, false}) {
+        // The window is the default (8192); the model was trained on more,
+        // or its trained length is unknown.
         MockOllama mock;
         mock.start();
+        if (trainedKnown) mock.showReply = showWithWindow(131072);
         mock.chatHandler = [](const QJsonObject &body) {
             const int numCtx = body.value("options").toObject().value("num_ctx").toInt();
             return chatReply(QStringLiteral("an answer"), QJsonArray(),
@@ -1101,12 +1118,18 @@ static void testDoneReasonNotices(const QString &ws) {
         };
         AIPanel *panel = runTurn(mock, ws, QStringLiteral("hello"));
         const QString t = noticeText(panel, QStringLiteral("contextNotice"));
-        check(QStringLiteral("prompt filled num_ctx -> notice: \"%1\"").arg(t.left(60)),
+        const QString tag = trainedKnown ? QStringLiteral("trained 131072: ")
+                                         : QStringLiteral("trained length unknown: ");
+        check(tag + QStringLiteral("prompt filled num_ctx -> notice: \"%1\"").arg(t.left(60)),
               t.contains("Context truncated"));
-        check("window set by the default -> the notice says the Context limit can help",
-              t.contains("raise the Context limit"));
-        check("the notice has no token numbers", !hasDigit(t));
-        check("a cut prompt is not reported as a cut-off reply",
+        if (trainedKnown)
+            check(tag + "window set by the default -> the notice says the Context limit can help",
+                  t.contains("raise the Context limit"));
+        else
+            check(tag + "raising the limit may not help -> not offered",
+                  !t.contains("raise the Context limit"));
+        check(tag + "the notice has no token numbers", !hasDigit(t));
+        check(tag + "a cut prompt is not reported as a cut-off reply",
               !AIPanelTestAccess::truncatedActive(panel));
         delete panel;
     }
@@ -1312,8 +1335,10 @@ static void testLongAgentTurn(const QString &ws) {
     const WireCheck wc = checkRequests(reqs);
     check(QStringLiteral("every request fits num_ctx with its reply limit %1").arg(wc.firstBad), wc.allFit);
     check("assistant/tool pairs intact in every request", wc.pairsOk);
-    check(QStringLiteral("near the limit the reply limit shrank to what is left (min %1)").arg(wc.minReply),
-          wc.minReply < AiContextBudget::kMaxReply && wc.minReply >= AiContextBudget::kMinReply);
+    check("no request has two assistant messages in a row", wc.alternationOk);
+    check(QStringLiteral("every reply keeps at least %1 tokens (min %2)")
+              .arg(AiContextBudget::kToolRoundReply).arg(wc.minReply),
+          wc.minReply >= AiContextBudget::kToolRoundReply);
     bool markerInArgs = false;
     for (const auto &r : reqs)
         if (QJsonDocument(r.body.value("messages").toArray()).toJson().contains("more chars elided"))
@@ -2229,6 +2254,215 @@ static void testStreamEndAfterCallsRan(const QString &ws) {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// H — reply room over a grid: Agent turns writing 3 KB files and Data turns
+// with ~2 KB query results, 25 rounds, on both wires, windows 4096..32768.
+// Every request keeps a minimum reply: tool rounds min(reserve, 1024), the
+// final round the full reserve (checked per window below).
+// ═══════════════════════════════════════════════════════════════════════
+static QString codeLike(int bytes, int seed) {
+    QString out;
+    for (int i = 0; out.size() < bytes; ++i)
+        out += QStringLiteral("    int value%1 = compute(input[%2], factor * %3);  // step %1\n")
+                   .arg(i).arg(i + seed).arg(seed % 7 + 2);
+    return out.left(bytes);
+}
+
+static void testReplyRoomGrid(const QString &ws) {
+    std::printf("\n=== H: minimum reply room over a grid of windows, modes and wires ===\n");
+    const bool haveSqlite = QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"));
+    struct Row { QString name; int window; int minTool; int minFinal; int tools; bool ran; };
+    QVector<Row> table;
+    for (const bool oa : {false, true}) {
+        for (const bool data : {false, true}) {
+            if (data && !haveSqlite) continue;
+            for (const int window : {4096, 8192, 16384, 32768}) {
+                MockOllama mock;
+                mock.start();
+                if (oa)
+                    mock.modelsReply = QByteArray(R"({"object":"list","data":[{"id":"mock-model","context_length":)")
+                                       + QByteArray::number(window) + "}]}";
+                else
+                    mock.showReply = showWithWindow(window);
+                Config::instance().aiContextCap = oa ? 0 : window;
+                int seq = 0;
+                auto toolRound = [](const QJsonObject &body) {
+                    return body.contains("tools") && body.value("tool_choice").toString() != "none";
+                };
+                mock.chatHandler = [&seq, data, toolRound](const QJsonObject &body) -> QByteArray {
+                    if (!toolRound(body)) return chatReply(QStringLiteral("FINAL ANSWER"), QJsonArray());
+                    ++seq;
+                    return data ? chatReply(QString(), QJsonArray{toolCall("query_sql", QJsonObject{
+                                      {"connection_name", "nums"},
+                                      {"sql", QStringLiteral("SELECT * FROM t WHERE id >= %1 LIMIT 50").arg(seq * 50)}})})
+                                : chatReply(QString(), QJsonArray{toolCall("write_file", QJsonObject{
+                                      {"path", QStringLiteral("grid/f%1.cpp").arg(seq)},
+                                      {"content", codeLike(3000, seq)}})});
+                };
+                mock.openAiHandler = [&seq, data, toolRound](const QJsonObject &body) -> QByteArray {
+                    if (!toolRound(body)) return sseReply(QStringLiteral("FINAL ANSWER"), QString(), QJsonObject(), QString());
+                    ++seq;
+                    return data ? sseReply(QString(), "query_sql", QJsonObject{
+                                      {"connection_name", "nums"},
+                                      {"sql", QStringLiteral("SELECT * FROM t WHERE id >= %1 LIMIT 50").arg(seq * 50)}},
+                                      QStringLiteral("call_%1").arg(seq))
+                                : sseReply(QString(), "write_file", QJsonObject{
+                                      {"path", QStringLiteral("grid/f%1.cpp").arg(seq)},
+                                      {"content", codeLike(3000, seq)}}, QStringLiteral("call_%1").arg(seq));
+                };
+                AIPanel *panel = makePanel(mock, ws, oa);
+                panel->show();
+                if (data) AIPanelTestAccess::setData(panel);
+                else AIPanelTestAccess::setAgent(panel);
+                QString errorSeen;
+                QObject ctx;
+                QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                                 [&](const QString &m) { errorSeen = m; });
+                AIPanelTestAccess::send(panel, data ? QStringLiteral("Look at the rows, page by page.")
+                                                    : QStringLiteral("Generate 25 files."));
+                const bool ended = waitForTurnEnd(panel, mock, 120000, /*autoApprove=*/true);
+                const auto reqs = mock.chatRequests();
+                Row row{QStringLiteral("%1 %2 %3").arg(oa ? "OpenAI" : "Ollama", data ? "Data" : "Agent").arg(window),
+                        window, 1 << 30, 1 << 30, 0, !reqs.isEmpty()};
+                for (const auto &r : reqs) {
+                    const int reply = oa ? r.body.value("max_tokens").toInt(r.body.value("max_completion_tokens").toInt())
+                                         : r.body.value("options").toObject().value("num_predict").toInt();
+                    if (toolRound(r.body)) {
+                        row.minTool = qMin(row.minTool, reply);
+                        ++row.tools;
+                    } else {
+                        row.minFinal = qMin(row.minFinal, reply);
+                    }
+                }
+                const WireCheck wc = checkRequests(reqs, oa ? window : 0);
+                const QString tag = row.name + QStringLiteral(":");
+                if (reqs.isEmpty()) {
+                    // Refused before anything was sent: the essentials do not fit.
+                    check(tag + QStringLiteral(" not sent, with the reason (\"%1\")").arg(errorSeen.left(50)),
+                          errorSeen.contains("not sent"));
+                } else {
+                    const int reserve = AiContextBudget::replyReserve(window);
+                    const int wantTool = qMin(reserve, AiContextBudget::kToolRoundReply);
+                    check(tag + QStringLiteral(" the turn ended with an answer (%1 tool rounds)").arg(row.tools),
+                          ended && AIPanelTestAccess::lastAssistantText(panel).contains("FINAL ANSWER"));
+                    check(tag + QStringLiteral(" every request fits %1").arg(wc.firstBad), wc.allFit);
+                    check(tag + " pairs intact, no two assistant messages in a row",
+                          wc.pairsOk && wc.alternationOk);
+                    check(tag + QStringLiteral(" tool rounds keep >= %1 for the reply (min %2)")
+                                    .arg(wantTool).arg(row.minTool),
+                          row.tools == 0 || row.minTool >= wantTool);
+                    check(tag + QStringLiteral(" the final answer keeps >= %1 (min %2)").arg(reserve).arg(row.minFinal),
+                          row.minFinal >= reserve);
+                }
+                table.append(row);
+                delete panel;
+                Config::instance().aiContextCap = 0;
+            }
+        }
+    }
+    std::printf("  [info] minimum reply (num_predict / max_tokens) per class:\n");
+    for (const Row &r : table)
+        std::printf("  [info]   %-22s tool rounds %5s  final %5s\n", qPrintable(r.name),
+                    qPrintable(r.ran && r.tools ? QString::number(r.minTool) : QStringLiteral("-")),
+                    qPrintable(r.ran && r.minFinal < (1 << 30) ? QString::number(r.minFinal) : QStringLiteral("-")));
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// I — the capability cache follows the server: after the base URL changes
+// the new server is asked, and localhost / 127.0.0.1 / a trailing slash
+// are one server.
+// ═══════════════════════════════════════════════════════════════════════
+static void testCapsFollowServer(const QString &ws) {
+    std::printf("\n=== I: capabilities and window are asked again of a new server ===\n");
+    check("key: localhost and 127.0.0.1 are one host",
+          OllamaClient::normalisedBaseUrl("http://LOCALHOST:11434/")
+              == OllamaClient::normalisedBaseUrl("http://127.0.0.1:11434"));
+    check("key: ::1 too", OllamaClient::normalisedBaseUrl("http://[::1]:11434")
+                              == OllamaClient::normalisedBaseUrl("http://localhost:11434"));
+    check("key: another port is another server",
+          OllamaClient::normalisedBaseUrl("http://localhost:11435")
+              != OllamaClient::normalisedBaseUrl("http://localhost:11434"));
+    MockOllama a, b;
+    a.start();
+    b.start();
+    a.showReply = showWithWindow(8192);
+    b.showReply = showWithWindow(32768);
+    a.chatHandler = b.chatHandler = [](const QJsonObject &) {
+        return chatReply(QStringLiteral("ok"), QJsonArray());
+    };
+    Config::instance().aiContextCap = 32768;
+    AIPanel *panel = makePanel(a, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+    waitForTurnEnd(panel, a);
+    const int ctxA = a.chatRequests().isEmpty() ? -1 : numCtxOf(a.chatRequests().last());
+    // Same server, other spelling: no new probe.
+    const int showsA = a.count("/api/show");
+    AIPanelTestAccess::client(panel)->setBaseUrl(a.url().replace("127.0.0.1", "localhost"));
+    AIPanelTestAccess::send(panel, QStringLiteral("hello again"));
+    waitForTurnEnd(panel, a);
+    check(QStringLiteral("same server spelled differently: not asked again (%1 -> %2)")
+              .arg(showsA).arg(a.count("/api/show")),
+          a.count("/api/show") == showsA);
+    // Another server: asked at the next send; the send after uses its window.
+    AIPanelTestAccess::client(panel)->setBaseUrl(b.url());
+    AIPanelTestAccess::send(panel, QStringLiteral("first on b"));
+    waitForTurnEnd(panel, b);
+    check(QStringLiteral("a new server is asked (%1 /api/show)").arg(b.count("/api/show")),
+          b.count("/api/show") >= 1);
+    AIPanelTestAccess::send(panel, QStringLiteral("second on b"));
+    waitForTurnEnd(panel, b);
+    const int ctxB = b.chatRequests().isEmpty() ? -1 : numCtxOf(b.chatRequests().last());
+    check(QStringLiteral("its window is used with the user's limit (%1 on a, %2 on b)").arg(ctxA).arg(ctxB),
+          ctxA == 8192 && ctxB == 32768);
+    delete panel;
+    Config::instance().aiContextCap = 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// J — the first message of a plain chat on Ollama (/api/generate) is
+// checked against that endpoint's window: too large is not sent, with the
+// reason; num_ctx is the endpoint's default, unchanged.
+// ═══════════════════════════════════════════════════════════════════════
+static void testGenerateEndpointFits(const QString &ws) {
+    std::printf("\n=== J: a plain chat's first message is fitted to /api/generate's window ===\n");
+    MockOllama mock;
+    mock.start();
+    mock.showReply = showWithWindow(131072);
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setPlainChat(panel);
+    QString errorSeen;
+    QObject ctx;
+    QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                     [&](const QString &m) { errorSeen = m; });
+    AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+    waitForTurnEnd(panel, mock);
+    int gens = mock.count("/api/generate");
+    int numCtx = -1;
+    for (const auto &r : mock.allRequests())  // the last /api/generate body
+        if (r.path == "/api/generate") numCtx = r.body.value("options").toObject().value("num_ctx").toInt();
+    check(QStringLiteral("a short first message goes to /api/generate with num_ctx %1 (%2)")
+              .arg(AiContextBudget::kOllamaGenerateDefault).arg(numCtx),
+          gens == 1 && numCtx == AiContextBudget::kOllamaGenerateDefault);
+    delete panel;
+    // A paste far larger than that window: refused before sending.
+    MockOllama mock2;
+    mock2.start();
+    mock2.showReply = showWithWindow(131072);
+    panel = makePanel(mock2, ws);
+    AIPanelTestAccess::setPlainChat(panel);
+    QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                     [&](const QString &m) { errorSeen = m; });
+    errorSeen.clear();
+    QString big;
+    for (int i = 0; i < 1200; ++i) big += QStringLiteral("Line %1 of a long pasted report about the quarterly numbers.\n").arg(i);
+    AIPanelTestAccess::send(panel, big);
+    waitUntil([&]() { return !errorSeen.isEmpty(); }, 5000);
+    check(QStringLiteral("a paste too large for it is not sent, with the reason (\"%1\")").arg(errorSeen.left(70)),
+          mock2.count("/api/generate") == 0 && errorSeen.contains("not sent"));
+    delete panel;
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -2279,6 +2513,9 @@ int main(int argc, char *argv[]) {
     testReplayedArgumentsShape(ws.path());
     testActDuringToolWait(ws.path());
     testStreamEndAfterCallsRan(ws.path());
+    testReplyRoomGrid(ws.path());
+    testCapsFollowServer(ws.path());
+    testGenerateEndpointFits(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

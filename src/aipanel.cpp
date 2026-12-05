@@ -1353,7 +1353,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 : QString();
             const QString name = id.isEmpty() ? m_modelCombo->currentText().trimmed() : id;
             if (name.isEmpty() || name.startsWith('(')) return;
-            if (m_ollamaModelCaps.contains(name)) return;  // cached
+            if (m_ollamaModelCaps.contains(m_ollama->capsKey(name))) return;  // cached
             m_ollama->showModel(name);
         });
         // The two connect(m_ollama, …) calls that pair with the probe above
@@ -2081,19 +2081,19 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // earlier in this constructor). Now that m_ollama exists, the two
     // signal connections are safe.
     connect(m_ollama, &OllamaClient::modelCapabilitiesLoaded, this,
-        [this](const QString &model, const QStringList &caps) {
-            m_ollamaModelCaps.insert(model, caps);
-            m_ollamaCapsFailed.remove(model);
+        [this](const QString &, const QStringList &caps, const QString &key) {
+            m_ollamaModelCaps.insert(key, caps);
+            m_ollamaCapsFailed.remove(key);
         });
     connect(m_ollama, &OllamaClient::modelCapabilitiesError, this,
-        [this](const QString &model, const QString &) {
+        [this](const QString &, const QString &, const QString &key) {
             // Cache an empty list so we don't hammer /api/show on every
             // keystroke when the model genuinely lacks capabilities
             // metadata. The substring allowlist still applies.
-            m_ollamaModelCaps.insert(model, QStringList());
+            m_ollamaModelCaps.insert(key, QStringList());
             // ...but ask again at the next send: the probe also carries the
             // model's context window, and a failure is often transient.
-            m_ollamaCapsFailed.insert(model);
+            m_ollamaCapsFailed.insert(key);
         });
 
     connect(m_ollama, &OllamaClient::tokenReceived, this, [this](const QString &token) {
@@ -3484,11 +3484,15 @@ void AIPanel::sendPrompt(const QString &action) {
         stopActiveRun();
     }
     m_ollama->setModel(model);
-    // /api/show failed for this model earlier: ask again now (it also
-    // carries the model's context window). This request uses the
-    // unknown-window default; later ones use the answer.
-    if (m_ollama->backend() == OllamaClient::Ollama && m_ollamaCapsFailed.remove(model))
-        m_ollama->showModel(model);
+    // /api/show failed for this model earlier, or was never asked of this
+    // server (the base URL changed): ask now (it also carries the model's
+    // context window). This request uses the unknown-window default; later
+    // ones use the answer.
+    if (m_ollama->backend() == OllamaClient::Ollama) {
+        const QString key = m_ollama->capsKey(model);
+        if (m_ollamaCapsFailed.remove(key) || !m_ollamaModelCaps.contains(key))
+            m_ollama->showModel(model);
+    }
 
     // Build the system prompt via the layered builder in ai_systemprompt.cpp.
     // The builder composes: identity + anti-tool-call + mode-specific +
@@ -4604,7 +4608,7 @@ bool AIPanel::currentModelSupportsTools() const {
     // function-calling question. Falls back to the substring allowlist
     // when the cache hasn't been populated yet (first turn after model
     // selection, or /api/show failed).
-    auto it = m_ollamaModelCaps.constFind(model);
+    auto it = m_ollamaModelCaps.constFind(m_ollama->capsKey(model));
     if (it != m_ollamaModelCaps.constEnd() && !it.value().isEmpty()) {
         return it.value().contains(QStringLiteral("tools"), Qt::CaseInsensitive);
     }
@@ -8017,12 +8021,14 @@ QWidget *AIPanel::buildContextCapSection(QWidget *parent) {
     spin->setSpecialValueText(tr("Default (%1)").arg(AiContextBudget::kOllamaChatDefault));
     spin->setValue(qBound(0, Config::instance().aiContextCap, AiContextBudget::kMaxUserCap));
     spin->setToolTip(tr(
-        "Local Ollama models only. Default: %1 tokens, or the model's own smaller trained "
-        "window; a Modelfile num_ctx larger than %1 is used too. Set a value to let the "
-        "assistant use the model's window up to this limit. A larger window lets the model "
-        "see more and uses more memory. A Modelfile num_ctx smaller than %1 does not lower "
-        "the default: set a smaller limit here for that. Cloud and other servers use the "
-        "window they report.").arg(AiContextBudget::kOllamaChatDefault));
+        "Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain "
+        "Chat, which Ollama answers as a single prompt), or the model's own smaller trained "
+        "window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use "
+        "the model's window up to this limit. A larger window lets the model see more and "
+        "uses more memory. A Modelfile num_ctx smaller than the default does not lower it: "
+        "set a smaller limit here for that. Cloud and other servers use the window they "
+        "report.").arg(AiContextBudget::kOllamaChatDefault)
+                       .arg(AiContextBudget::kOllamaGenerateDefault));
     connect(spin, &QSpinBox::editingFinished, spin, [spin]() { spin->commit(true); });
     lbl->setBuddy(spin);
     lay->addWidget(lbl);

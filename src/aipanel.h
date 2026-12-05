@@ -738,7 +738,7 @@ private:
     // ("tools", "thinking", "vision", "completion", "embedding"). Probed
     // on model dropdown change for the Ollama backend; preferred over
     // AiTools::modelLikelySupportsTools when present.
-    QHash<QString, QStringList> m_ollamaModelCaps;
+    QHash<QString, QStringList> m_ollamaModelCaps;  // keyed by OllamaClient::capsKey
     // Models whose /api/show failed: asked again at the next send instead of
     // keeping the empty answer for good.
     QSet<QString> m_ollamaCapsFailed;
