@@ -1854,6 +1854,72 @@ static void testNdjsonSplitFrames(const QString &ws) {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// F2 — the replayed assistant tool call: on the OpenAI-compatible wire
+// function.arguments is a JSON string, on Ollama's wire an object. Checked
+// on the exact bytes sent.
+// ═══════════════════════════════════════════════════════════════════════
+static QByteArray squeezeJson(const QByteArray &in) {
+    QByteArray out;
+    bool inStr = false, esc = false;
+    for (const char c : in) {
+        if (inStr) {
+            out += c;
+            if (esc) esc = false;
+            else if (c == '\\') esc = true;
+            else if (c == '"') inStr = false;
+        } else if (c == '"') {
+            inStr = true;
+            out += c;
+        } else if (c != ' ' && c != '\n' && c != '\r' && c != '\t') {
+            out += c;
+        }
+    }
+    return out;
+}
+
+static void testReplayedArgumentsShape(const QString &ws) {
+    std::printf("\n=== F2: replayed tool-call arguments: string (OpenAI), object (Ollama) ===\n");
+    const QJsonObject args{{"path", "."}, {"n", 1}};
+    for (const bool oa : {false, true}) {
+        const QString wire = oa ? QStringLiteral("OpenAI-compatible") : QStringLiteral("Ollama");
+        MockOllama mock;
+        mock.start();
+        int seq = 0;
+        mock.chatHandler = [&seq, args](const QJsonObject &) {
+            return ++seq == 1 ? chatReply(QString(), QJsonArray{toolCall("list_dir", args)})
+                              : chatReply(QStringLiteral("done"), QJsonArray());
+        };
+        mock.openAiHandler = [&seq, args](const QJsonObject &) {
+            return ++seq == 1 ? sseReply(QString(), QStringLiteral("list_dir"), args,
+                                         QStringLiteral("call_1"))
+                              : sseReply(QStringLiteral("done"), QString(), QJsonObject(), QString());
+        };
+        AIPanel *panel = makePanel(mock, ws, oa);
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("list it"));
+        check(wire + ": the turn ended", waitForTurnEnd(panel, mock));
+        const auto reqs = mock.chatRequests();
+        check(wire + ": two requests", reqs.size() == 2);
+        // The body is sent indented: drop the layout whitespace (outside
+        // strings) and compare the rest byte for byte.
+        const QByteArray raw = squeezeJson(reqs.size() == 2 ? reqs[1].raw : QByteArray());
+        const QByteArray want = oa
+            ? QByteArray(R"("function":{"arguments":"{\"n\":1,\"path\":\".\"}","name":"list_dir"})")
+            : QByteArray(R"("function":{"arguments":{"n":1,"path":"."},"name":"list_dir"})");
+        check(wire + ": the continuation carries " + QString::fromUtf8(want), raw.contains(want));
+        int wrongShape = 0;
+        for (const QJsonValue &m : QJsonDocument::fromJson(raw).object().value("messages").toArray())
+            for (const QJsonValue &c : m.toObject().value("tool_calls").toArray()) {
+                const QJsonValue a = c.toObject().value("function").toObject().value("arguments");
+                if (oa ? !a.isString() : !a.isObject()) ++wrongShape;
+            }
+        check(wire + QStringLiteral(": no replayed call has the other shape (%1)").arg(wrongShape),
+              wrongShape == 0);
+        delete panel;
+    }
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -1901,6 +1967,7 @@ int main(int argc, char *argv[]) {
     testReadFileNotCutTwice(ws.path());
     testOpenAiStatsAfterFinished(ws.path());
     testNdjsonSplitFrames(ws.path());
+    testReplayedArgumentsShape(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -151,6 +151,37 @@ OllamaClient::OllamaClient(QObject *parent) : QObject(parent) {
         : cfg.aiBaseUrl;
 }
 
+// The history in a wire's shape: tool_calls[].function.arguments is a
+// JSON-encoded string on the OpenAI-compatible wire and an object on
+// Ollama's. m_messages is kept in the shape of the wire it is sent on, so the
+// size estimate is taken over what is actually sent.
+static QJsonArray wireShapedMessages(const QJsonArray &messages, bool stringArgs) {
+    QJsonArray out;
+    for (const QJsonValue &v : messages) {
+        QJsonObject m = v.toObject();
+        const QJsonValue tcv = m.value(QStringLiteral("tool_calls"));
+        if (tcv.isArray()) {
+            QJsonArray calls = tcv.toArray();
+            for (int i = 0; i < calls.size(); ++i) {
+                QJsonObject c = calls.at(i).toObject();
+                QJsonObject fn = c.value(QStringLiteral("function")).toObject();
+                const QJsonValue a = fn.value(QStringLiteral("arguments"));
+                if (stringArgs && !a.isString())
+                    fn[QStringLiteral("arguments")] = QString::fromUtf8(
+                        QJsonDocument(a.toObject()).toJson(QJsonDocument::Compact));
+                else if (!stringArgs && a.isString())
+                    fn[QStringLiteral("arguments")] =
+                        QJsonDocument::fromJson(a.toString().toUtf8()).object();
+                c[QStringLiteral("function")] = fn;
+                calls[i] = c;
+            }
+            m[QStringLiteral("tool_calls")] = calls;
+        }
+        out.append(m);
+    }
+    return out;
+}
+
 // v0.1.98 — OpenAI-compat base normaliser. The AI panel stores cloud base
 // URLs WITH a "/v1" suffix (https://openrouter.ai/api/v1, https://api.openai.com/v1,
 // https://ollama.com/v1), but every OpenAI endpoint we build appends
@@ -407,6 +438,7 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
     m_sentNumCtx = window;
     m_lastElided = 0;
     m_replyTokens = kMaxReply;
+    m_messages = wireShapedMessages(m_messages, m_backend != Ollama);
     if (window <= 0) return 0;  // unknown: no caps, no cuts, no trimming
 
     int toolTokens = toolsInBody(offerTools) ? estimateJsonTokens(m_lastTools) : 0;
@@ -1028,10 +1060,8 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         c["id"] = r.value("id").toString();
         QJsonObject fn;
         fn["name"] = r.value("name").toString();
-        // We don't have the original args here — best-effort empty obj.
-        // The real model output already had them; this is just a
-        // history-shaped reconstruction so the model has the right
-        // turn structure on the next round.
+        // The call as the model made it; fitConversation puts the
+        // arguments in this wire's shape (a string on OpenAI-compatible).
         fn["arguments"] = r.value("args").toObject();
         c["type"] = "function";
         c["function"] = fn;
