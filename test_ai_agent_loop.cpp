@@ -180,6 +180,25 @@ public:
         for (const auto &run : p->m_runningMutations) n += run->launched;
         return n;
     }
+    // The drain and the held stream end, driven directly.
+    static void queueCall(AIPanel *p, const QString &id, const QString &name, const QJsonObject &args,
+                          bool staleTurn) {
+        p->m_queuedToolCalls.append(AIPanel::QueuedToolCall{id, name, args,
+                                                            staleTurn ? p->m_turnSerial - 1 : p->m_turnSerial});
+    }
+    static void holdStreamEnd(AIPanel *p, const QString &text, bool staleTurn) {
+        p->m_streamEndPending = true;
+        p->m_streamEndSerial = staleTurn ? p->m_turnSerial - 1 : p->m_turnSerial;
+        p->m_streamEndText = text;
+    }
+    static void drain(AIPanel *p) { p->runQueuedToolCalls(); }
+    static QString lastResponse(AIPanel *p) { return p->m_lastResponse; }
+    static int pendingResults(AIPanel *p) { return p->m_pendingToolResults.size(); }
+    // The query wait's event loop is told to exit from outside (as when the
+    // application quits).
+    static void exitWaitFromOutside(AIPanel *p) {
+        if (p->m_dbWaitLoop) p->m_dbWaitLoop->exit(0);
+    }
 };
 
 // ── Mock Ollama ─────────────────────────────────────────────────────────
@@ -2482,13 +2501,22 @@ static void testActDuringToolWait(const QString &ws) {
                       finishedAfterStop == 0);
                 check(tag + QStringLiteral(" no answer appeared"), !last.contains("ANSWER AFTER"));
             } else {  // drop
+                // Ollama "split" and "modern" are cut before their done frame:
+                // the connection is lost after the model asked for a tool, so
+                // the turn ends with the explanation and nothing more is sent.
+                // The other shapes arrive whole (their end, or the whole body
+                // when it has no end marker) before the connection is cut:
+                // those go on with the result.
+                const bool endArrived = sh.oa || (shape != "split" && shape != "modern");
                 const bool answered = reqs.size() == 2 && last.contains("ANSWER AFTER 1 TOOL RESULTS")
                                       && toolMsgsOf(reqs[1]) > 0;
-                const bool failedClearly = reqs.size() == 1 && !errorSeen.isEmpty();
-                check(tag + QStringLiteral(" either answered after the result or ended with an error "
-                                           "(%1 requests, error \"%2\")")
-                                .arg(reqs.size()).arg(errorSeen.left(60)),
-                      answered || failedClearly);
+                const bool failedClearly = reqs.size() == 1
+                                           && errorSeen.contains(QStringLiteral("lost before its reply ended"))
+                                           && errorSeen.contains(QStringLiteral("asked for a tool"));
+                check(tag + QStringLiteral(" %1 (%2 requests, error \"%3\")")
+                                .arg(endArrived ? "answered after the result" : "ended with the explanation")
+                                .arg(reqs.size()).arg(errorSeen.left(90)),
+                      endArrived ? answered : failedClearly);
             }
             delete panel;
         }
@@ -3042,6 +3070,154 @@ static void testLongQueryWaitEnds(const QString &ws) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// Q — the end of a turn: a continuation whose reply ends cleanly without
+// its done frame is a cut-off reply; the text after a tool round starts a
+// new paragraph; a deleted panel or an event loop told to exit (the
+// application quitting) during a query's wait sends nothing; a call or a
+// held stream end of an earlier turn is never acted on.
+// ═══════════════════════════════════════════════════════════════════════
+static void testTurnEdges(const QString &ws) {
+    std::printf("\n=== Q: cut continuations, paragraphs, deleted panel, exit, stale work ===\n");
+    {
+        MockOllama mock;
+        mock.start();
+        mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
+            if (toolResultsOf(body) == 0)
+                return chatReply(QStringLiteral("Checking."),
+                                 QJsonArray{toolCall("read_file", QJsonObject{{"path", "a.txt"}})});
+            // Text, then the connection closes cleanly with no done frame.
+            return ndjson(QJsonObject{{"message", QJsonObject{{"role", "assistant"}, {"content", "PARTIAL"}}},
+                                      {"done", false}});
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("question"));
+        check("Q cut continuation: the turn ended", waitForTurnEnd(panel, mock));
+        check(QStringLiteral("Q cut continuation: shown as cut off (%1)").arg(AIPanelTestAccess::truncatedReason(panel)),
+              mock.chatRequests().size() == 2 && AIPanelTestAccess::truncatedActive(panel)
+                  && AIPanelTestAccess::truncatedReason(panel).startsWith(QStringLiteral("backend-abort")));
+        check(QStringLiteral("Q paragraphs: the answer after the tool round is a new paragraph (\"%1\")")
+                  .arg(AIPanelTestAccess::lastAssistantText(panel).replace('\n', QStringLiteral("\\n"))),
+              AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("Checking.\n\nPARTIAL"));
+        delete panel;
+    }
+    if (QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        setupSlowDb(ws);
+        for (const char *variant : {"delete", "exit"}) {
+            const QString v = QString::fromLatin1(variant);
+            MockOllama mock;
+            mock.start(/*ownThread=*/true);
+            mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
+                if (toolResultsOf(body) == 0)
+                    return chatReply(QStringLiteral("Counting."),
+                                     QJsonArray{toolCall("query_sql", slowReadCall(kSlowCount))});
+                return chatReply(QStringLiteral("ANSWER"), QJsonArray());
+            };
+            QPointer<AIPanel> panel = makePanel(mock, ws);
+            panel->show();
+            AIPanelTestAccess::setData(panel);
+            QElapsedTimer clock;
+            clock.start();
+            qint64 seenAt = -1;
+            bool acted = false;
+            QTimer poll;
+            poll.setInterval(5);
+            QObject::connect(&poll, &QTimer::timeout, [&]() {
+                if (!panel || acted) return;
+                if (AIPanelTestAccess::inDbQueryWait(panel) && seenAt < 0) seenAt = clock.elapsed();
+                if (seenAt >= 0 && clock.elapsed() - seenAt > 100) {
+                    acted = true;
+                    if (v == "delete") delete panel.data();
+                    else AIPanelTestAccess::exitWaitFromOutside(panel);
+                }
+            });
+            poll.start();
+            AIPanelTestAccess::send(panel, QStringLiteral("question"));
+            waitUntil([&]() { return acted; }, 30000);
+            settle(2500);  // the query ends meanwhile; nothing may follow
+            poll.stop();
+            check(QStringLiteral("Q %1 during a query's wait: vacuity, it happened in the wait").arg(v), acted);
+            check(QStringLiteral("Q %1 during a query's wait: nothing more was sent (%2 requests)")
+                      .arg(v).arg(mock.chatRequests().size()),
+                  mock.chatRequests().size() == 1);
+            if (v == "exit")
+                check("Q exit during a query's wait: the turn ended", panel && !AIPanelTestAccess::inDbQueryWait(panel)
+                          && AIPanelTestAccess::pendingResults(panel) == 0);
+            delete panel.data();
+            settle(50);
+        }
+    }
+    for (const bool oa : {false, true}) {
+        // The connection is lost after the model asked for a tool, before
+        // the reply's end (finish_reason / done frame): the turn ends with
+        // the explanation; the call (whose arguments may be cut) is not run.
+        const QString tag = QStringLiteral("Q %1 lost after a tool call:").arg(oa ? "OpenAI" : "Ollama");
+        MockOllama mock;
+        mock.start(/*ownThread=*/true);
+        auto answer = [oa](const QJsonObject &) -> QByteArray {
+            const QJsonObject args{{"path", "a.txt"}};
+            return oa ? sseReply(QStringLiteral("Reading."), QStringLiteral("read_file"), args, "call_1")
+                      : chatReply(QStringLiteral("Reading."), QJsonArray{toolCall("read_file", args)});
+        };
+        mock.chatHandler = answer;
+        mock.openAiHandler = answer;
+        mock.splitDelayMs = 300;
+        mock.splitAt = [answer, oa](const QJsonObject &body) {
+            const QByteArray all = answer(body);
+            // Ollama: after the tool-call frame; OpenAI: after the arguments delta.
+            return oa ? int(all.indexOf("data: {\"choices\":[{\"delta\":{},\"finish_reason\""))
+                      : int(all.indexOf('\n') + 1);
+        };
+        mock.dropAfterSplit = [](const QJsonObject &) { return true; };
+        AIPanel *panel = makePanel(mock, ws, oa);
+        AIPanelTestAccess::setCodingAsk(panel);
+        QString err;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                         [&](const QString &e) { err = e; });
+        AIPanelTestAccess::send(panel, QStringLiteral("question"));
+        waitUntil([&]() { return !err.isEmpty() && !AIPanelTestAccess::turnRunning(panel); }, 15000);
+        settle(400);
+        check(tag + QStringLiteral(" vacuity: the cut came after the call (split at %1)")
+                        .arg(mock.splitAt(QJsonObject())),
+              mock.splitAt(QJsonObject()) > 0);
+        check(tag + QStringLiteral(" the turn ended with the explanation (\"%1\")").arg(err.left(90)),
+              err.contains(QStringLiteral("lost before its reply ended"))
+                  && err.contains(QStringLiteral("asked for a tool")) && !AIPanelTestAccess::turnRunning(panel));
+        check(tag + QStringLiteral(" nothing more was sent, no result queued (%1 requests)")
+                        .arg(mock.chatRequests().size()),
+              mock.chatRequests().size() == 1 && AIPanelTestAccess::pendingResults(panel) == 0);
+        delete panel;
+    }
+    {
+        // A queued call or a held stream end of an earlier turn is dropped.
+        MockOllama mock;
+        mock.start();
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        const QJsonObject args{{"path", "a.txt"}};
+        AIPanelTestAccess::queueCall(panel, QStringLiteral("old"), QStringLiteral("read_file"), args, true);
+        AIPanelTestAccess::drain(panel);
+        const int afterStale = AIPanelTestAccess::pendingResults(panel);
+        AIPanelTestAccess::queueCall(panel, QStringLiteral("cur"), QStringLiteral("read_file"), args, false);
+        AIPanelTestAccess::drain(panel);
+        check(QStringLiteral("Q a call of an earlier turn is not run (%1 results), one of this turn is (%2)")
+                  .arg(afterStale).arg(AIPanelTestAccess::pendingResults(panel)),
+              afterStale == 0 && AIPanelTestAccess::pendingResults(panel) == 1);
+        AIPanelTestAccess::holdStreamEnd(panel, QStringLiteral("STALE END"), true);
+        AIPanelTestAccess::drain(panel);
+        const QString afterStaleEnd = AIPanelTestAccess::lastResponse(panel);
+        AIPanelTestAccess::holdStreamEnd(panel, QStringLiteral("CURRENT END"), false);
+        AIPanelTestAccess::drain(panel);
+        check(QStringLiteral("Q a held stream end of an earlier turn is dropped (\"%1\"), this turn's is handled (\"%2\")")
+                  .arg(afterStaleEnd, AIPanelTestAccess::lastResponse(panel)),
+              afterStaleEnd != QStringLiteral("STALE END")
+                  && AIPanelTestAccess::lastResponse(panel) == QStringLiteral("CURRENT END"));
+        delete panel;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // G2 — the call has already run when its stream ends: the done frame (with
 // a stray frame after it) or, with no done frame, the end of the connection
 // comes later. The continuation started from that end is the one that goes
@@ -3389,6 +3565,7 @@ int main(int argc, char *argv[]) {
     testApprovedChangeOutcome(ws.path());
     testApproveDuringQueryWait(ws.path());
     testLongQueryWaitEnds(ws.path());
+    testTurnEdges(ws.path());
     testStreamEndAfterCallsRan(ws.path());
     testReplyRoomGrid(ws.path());
     testCapsFollowServer(ws.path());

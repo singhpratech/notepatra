@@ -592,6 +592,9 @@ private:
     // Backend + server + model the current turn was started on
     // (OllamaClient::capsKey): no continuation of it goes anywhere else.
     QString m_turnClientKey;
+    // A tool round was sent: the reply text that follows starts a new
+    // paragraph in the bubble, not the end of the text before the calls.
+    bool m_roundBreakPending = false;
     void queueToolCall(const QString &id, const QString &name, const QJsonObject &args);
     void runQueuedToolCalls();
     bool roundToolsBusy() const;

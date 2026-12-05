@@ -32,6 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - AI assistant: a reply cut short by a mode switch stays in the conversation it began in instead of landing in the mode switched to.
 - AI assistant: a tool call that leaves out an argument its tool requires, sends it as the wrong kind of value, or sends an empty text where one is needed is refused as invalid arguments and not run. Before, it ran on an empty value: write_file with no content wrote an empty file, read_file with no path read the workspace folder, and query_sql with no statement ran an empty one. An empty file content is still allowed, and list_dir with no path still lists the workspace.
 - AI assistant: replies are read in linear time however they are split: a long line arriving in many small pieces no longer slows down with its length. A single line over 64 MB ends the reply with a clear error. Replies from OpenAI-compatible servers that end their lines with CRLF now stream as they arrive.
+- AI assistant: when the connection fails after the model asked for a tool, the turn ends with a message saying so, on both server kinds; before, it could show only "Connection closed", or (OpenAI-compatible) run a call whose arguments may have been cut. A continuation that ends without its end marker is shown as cut off. The answer after a tool round starts a new paragraph instead of running into the text before the calls. Closing the panel or quitting while a query runs sends nothing more.
 
 ---
 

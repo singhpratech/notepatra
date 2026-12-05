@@ -5520,13 +5520,24 @@ void AIPanel::streamIntoAssistantBubble(const QString &token) {
     // count by the time the stream ends. The final canonical count comes
     // from responseStats() and overwrites this estimate.
     ++m_streamingTokenCount;
-    m_currentAssistantText += token;
+    // The first text after a tool round is a new paragraph: the text the
+    // model sent with its calls and its answer must not run together.
+    QString piece = token;
+    if (m_roundBreakPending && !token.isEmpty()) {
+        m_roundBreakPending = false;
+        if (!m_currentAssistantText.isEmpty() && !m_currentAssistantText.endsWith(QLatin1String("\n\n"))
+                && !token.startsWith(QLatin1String("\n\n")))
+            piece = (m_currentAssistantText.endsWith(QLatin1Char('\n')) ? QStringLiteral("\n")
+                                                                         : QStringLiteral("\n\n"))
+                    + token;
+    }
+    m_currentAssistantText += piece;
     if (m_streamingBody) {
         // Append plain text — fast, preserves whitespace, no HTML escape
         // headaches mid-stream. Markdown rendering happens on end.
         QTextCursor c = m_streamingBody->textCursor();
         c.movePosition(QTextCursor::End);
-        c.insertText(token);
+        c.insertText(piece);
         m_streamingBody->setTextCursor(c);
         // Nudge height + scroll so new tokens stay visible.
         m_streamingBody->document()->setTextWidth(m_streamingBody->viewport()->width());
@@ -6205,7 +6216,9 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
             return;  // withheld until the user approves the mutation
         } else {
             // Read-only — run guarded through the read gate, never as approved.
+            const QPointer<AIPanel> self(this);
             result = runDbToolGuarded(call, /*approvedMutation=*/false);
+            if (!self) return;  // the panel was deleted during the wait
             // While it waited the turn may have been stopped, failed or
             // replaced by a new question: then its result belongs nowhere.
             if (!m_chatLayout || serial != m_turnSerial) return;
@@ -6891,7 +6904,11 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         return AiTools::execute(c, ws, token.get());
 
     m_inDbQueryLoop = true;
-    const auto gate = qScopeGuard([this]() {
+    // The wait processes events: the panel may be deleted in it.
+    const QPointer<AIPanel> self(this);
+    const quint64 serialAtStart = m_turnSerial;
+    const auto gate = qScopeGuard([this, self]() {
+        if (!self) return;
         m_inDbQueryLoop = false;
         // A change approved during this wait starts now.
         QTimer::singleShot(0, this, [this]() { launchWaitingMutations(); });
@@ -6905,11 +6922,18 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
     timer.setSingleShot(true);
     connect(&watcher, &QFutureWatcher<AiTools::ToolResult>::finished,
             &loop, &QEventLoop::quit);
-    connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+    bool timedOut = false, stopClicked = false;
+    connect(&timer, &QTimer::timeout, &loop, [&loop, &timedOut]() {
+        timedOut = true;
+        loop.quit();
+    });
     // Visible Cancel affordance: the Stop button interrupts the query.
     QMetaObject::Connection stopConn;
     if (m_stopBtn)
-        stopConn = connect(m_stopBtn, &QPushButton::clicked, &loop, &QEventLoop::quit);
+        stopConn = connect(m_stopBtn, &QPushButton::clicked, &loop, [&loop, &stopClicked]() {
+            stopClicked = true;
+            loop.quit();
+        });
     watcher.setFuture(fut);
     timer.start(30000);
     // Tool calls never run on a reply's call stack (they are queued), so the
@@ -6918,11 +6942,26 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
     // this wait and the result is dropped).
     m_dbWaitLoop = &loop;
     loop.exec();
+    if (!self) {
+        // The panel was deleted during the wait: touch nothing of it. The
+        // worker keeps its own copies and the token; its result is dropped.
+        token->requestInterrupt();
+        AiTools::ToolResult gone;
+        gone.id = call.id;
+        gone.name = call.name;
+        gone.isError = true;
+        gone.errorKind = QStringLiteral("cancelled");
+        return gone;
+    }
     m_dbWaitLoop = nullptr;
     if (stopConn) disconnect(stopConn);
 
     if (watcher.isFinished())
         return fut.result();
+    // The loop was ended from outside (the application is quitting: every
+    // event loop is told to exit): the turn sends nothing more.
+    if (!timedOut && !stopClicked && m_turnSerial == serialAtStart)
+        abandonTurnWork();
 
     // Timed out or user-cancelled — GENUINELY abort the running query so the
     // engine unwinds and frees its worker thread (F1), then return a readable,
@@ -7288,11 +7327,13 @@ bool AIPanel::roundToolsBusy() const {
 void AIPanel::runQueuedToolCalls() {
     if (m_toolExecRunning) return;  // the drain below picks new calls up
     m_toolExecRunning = true;
+    const QPointer<AIPanel> self(this);
     while (!m_queuedToolCalls.isEmpty()) {
         const QueuedToolCall c = m_queuedToolCalls.takeFirst();
         if (c.serial != m_turnSerial) continue;  // its turn was stopped or replaced
         m_toolExecSerial = c.serial;
         handleToolCall(c.id, c.name, c.args);
+        if (!self) return;  // the panel was deleted while a call waited
     }
     m_toolExecRunning = false;
     if (!m_streamEndPending) return;
@@ -7304,6 +7345,7 @@ void AIPanel::runQueuedToolCalls() {
 
 void AIPanel::abandonTurnWork() {
     markMutationsMovedOn(false);
+    m_roundBreakPending = false;
     ++m_turnSerial;
     m_queuedToolCalls.clear();
     m_streamEndPending = false;
@@ -7344,6 +7386,7 @@ void AIPanel::flushPendingToolResults() {
         m_finalAnswerRound = true;
         QString note = AgentTurnBudget::finalAnswerNote(m_toolCallsTotal, m_toolRoundsThisTurn);
         if (!nudge.isEmpty()) note = nudge + QStringLiteral("\n\n") + note;
+        m_roundBreakPending = true;
         m_ollama->continueWithToolResults(batch, m_lastSystemPromptForTools, m_lastToolsArray,
                                           note, /*offerTools=*/false);
         return;
@@ -7351,6 +7394,7 @@ void AIPanel::flushPendingToolResults() {
 
     // Continue the conversation: feed the tool results back, the model
     // will keep streaming text or call more tools.
+    m_roundBreakPending = true;
     m_ollama->continueWithToolResults(batch, m_lastSystemPromptForTools,
                                       m_lastToolsArray, nudge);
     // The streaming-bubble flow continues into the same body — token

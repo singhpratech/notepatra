@@ -1632,7 +1632,8 @@ void OllamaClient::endWithoutDoneFrame(QNetworkReply *reply, const QString &tag)
     m_done = true;
     const bool failed = reply->error() != QNetworkReply::NoError;
     if (m_toolCallsThisRequest > 0 && failed) {
-        emit error(tr("The connection to the AI server was lost before its reply ended (%1).")
+        emit error(tr("The connection to the AI server was lost before its reply ended (%1), "
+                      "after the model asked for a tool. The turn ended; ask again to go on.")
                        .arg(reply->errorString()));
         return;
     }
@@ -1722,7 +1723,9 @@ void OllamaClient::onFinishedOllama() {
     // Cleanup precedes the emit so a caller that reacts to error() by
     // calling cancel() finds no live reply (the Extract crash class —
     // see notes.cpp).
-    if (!m_done && m_fullResponse.isEmpty() &&
+    // A request that already sent tool calls and then failed is reported
+    // by endWithoutDoneFrame (it says what happened to the turn).
+    if (!m_done && m_fullResponse.isEmpty() && m_toolCallsThisRequest == 0 &&
         (m_reply->error() != QNetworkReply::NoError || httpStatus >= 400)) {
         // Ollama HTTP failures carry an {"error":"..."} JSON body (e.g.
         // 404 "model not found"); transport failures (refused /
@@ -1767,7 +1770,8 @@ void OllamaClient::onFinishedOpenAI() {
     // Without this block neither finished() nor error() fires and the caller
     // spins to its own timeout. Gated on m_fullResponse.isEmpty() so a
     // mid-stream drop still flushes whatever partial text already arrived.
-    if (!m_done && m_fullResponse.isEmpty() &&
+    if (!m_done && m_fullResponse.isEmpty() && m_pendingToolCalls.isEmpty()
+        && m_toolCallsThisRequest == 0 &&
         (m_reply->error() != QNetworkReply::NoError || httpStatus >= 400)) {
         if (httpStatus == 400 && retryWithoutRejectedParam()) return;
         const int sc = (httpStatus >= 400) ? httpStatus : 0;
@@ -1796,10 +1800,17 @@ void OllamaClient::onFinishedOpenAI() {
         parseOpenAiLines(rest.split('\n'));
     }
     if (m_reply != reply) return;  // a handler cancelled it or started the next
-    // Calls whose finish_reason never came are reported now: the stream is over.
+    // Calls whose finish_reason never came are reported now: the stream is
+    // over. Not when the connection failed: their arguments may be cut, and
+    // the turn ends with the error below.
     if (!m_done && !m_pendingToolCalls.isEmpty()) {
-        emitPendingOpenAiToolCalls();
-        if (m_reply != reply) return;
+        if (m_reply->error() != QNetworkReply::NoError) {
+            m_toolCallsThisRequest += m_pendingToolCalls.size();
+            m_pendingToolCalls.clear();
+        } else {
+            emitPendingOpenAiToolCalls();
+            if (m_reply != reply) return;
+        }
     }
     endWithoutDoneFrame(reply, backendTag());
 }
