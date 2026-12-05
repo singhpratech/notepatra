@@ -938,6 +938,20 @@ else
 fi
 
 echo
+echo "── website visit counter: on/off state, CSP and privacy wording agree ──"
+# docs/site-counter.js ships OFF (empty BASE). scripts/site-counter-check.sh
+# fails if it is switched on while a page CSP or the privacy answer says
+# otherwise, or switched off while a page says it counts (site-counter/README.md).
+if site_counter_out="$(bash scripts/site-counter-check.sh 2>&1)"; then
+    echo "  ✓ site-counter-check.sh: $(printf '%s\n' "$site_counter_out" | grep -E '^  state:' | sed 's/^  state: //')"
+    PASS=$((PASS + 1))
+else
+    printf '%s\n' "$site_counter_out" | grep -E '✗' | sed 's/^/  /'
+    echo "  ✗ site-counter-check.sh failed (run: bash scripts/site-counter-check.sh)"
+    FAIL=$((FAIL + 1))
+fi
+
+echo
 if (( FAIL == 0 )); then
     echo "=== ALL SURFACES MATCH ($PASS passed) ==="
     exit 0

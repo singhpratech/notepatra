@@ -1441,9 +1441,9 @@
                 <button class="install-tab" data-tab="mac" role="tab" id="tab-mac" aria-selected="false" aria-controls="cmd-mac">🍎 macOS</button>
                 <button class="install-tab" data-tab="windows" role="tab" id="tab-windows" aria-selected="false" aria-controls="cmd-windows">🪟 Windows</button>
             </div>
-            <div class="install-cmd active" id="cmd-linux" role="tabpanel" aria-labelledby="tab-linux"><button class="copy-btn" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
-            <div class="install-cmd" id="cmd-mac" role="tabpanel" aria-labelledby="tab-mac"><button class="copy-btn" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
-            <div class="install-cmd" id="cmd-windows" role="tabpanel" aria-labelledby="tab-windows"><button class="copy-btn" onclick="copyCmd(this, 'irm https://notepatra.org/install.ps1 | iex')">Copy</button><span class="cmd-text"><span class="prompt">PS&gt; </span>irm https://notepatra.org/install.ps1 | iex</span></div>
+            <div class="install-cmd active" id="cmd-linux" role="tabpanel" aria-labelledby="tab-linux"><button class="copy-btn" data-dl="copy-linux" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-mac" role="tabpanel" aria-labelledby="tab-mac"><button class="copy-btn" data-dl="copy-macos" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copy</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-windows" role="tabpanel" aria-labelledby="tab-windows"><button class="copy-btn" data-dl="copy-windows" onclick="copyCmd(this, 'irm https://notepatra.org/install.ps1 | iex')">Copy</button><span class="cmd-text"><span class="prompt">PS&gt; </span>irm https://notepatra.org/install.ps1 | iex</span></div>
         </div>
 
         <div class="hero-buttons">
@@ -1523,7 +1523,7 @@
     <section id="download">
         <div class="section-label">Download v0.1.136</div>
         <div class="section-title">One-command install or direct download</div>
-        <div class="section-desc">Auto-detecting installer scripts, or pick your platform from GitHub Releases. No telemetry. No tracking. Just a binary.</div>
+        <div class="section-desc">Auto-detecting installer scripts, or pick your platform from GitHub Releases. The app has no telemetry and no tracking. Just a binary.</div>
 
         <!-- v0.1.72 — Two flavors. Pick the one that fits.  Local AI by
              default in both; the cloud-free flavor is for teams that need
@@ -1584,7 +1584,7 @@
                              background: var(--c-bg); color: var(--text-dim);
                              border: 1px solid var(--c-border);">.zip</span>
               </div>
-              <a href="https://github.com/singhpratech/notepatra/releases/latest"
+              <a data-dl="standard" href="https://github.com/singhpratech/notepatra/releases/latest"
                  style="display: inline-flex; align-items: center; gap: 6px;
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
@@ -1627,7 +1627,7 @@
                              background: var(--c-bg); color: var(--text-dim);
                              border: 1px solid var(--c-border);">notepatra-local-ai-*.msi</span>
               </div>
-              <a href="https://github.com/singhpratech/notepatra/releases/latest"
+              <a data-dl="local-ai" href="https://github.com/singhpratech/notepatra/releases/latest"
                  style="display: inline-flex; align-items: center; gap: 6px;
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #a87bc4; color: white; text-decoration: none;
@@ -1644,26 +1644,26 @@
         </div>
 
         <div class="download-grid">
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux x64</h4>
                 <p>Binary · 5.3 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux ARM64</h4>
                 <p>aarch64 · Raspberry Pi 5 · 5.0 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🍎</div>
                 <h4>macOS Apple Silicon</h4>
                 <p>M1 / M2 / M3 / M4 · 28.8 MB .dmg</p>
                 <p class="download-note">Not notarized yet. First launch: open it once, then System Settings › Privacy &amp; Security › Open Anyway (macOS 15+); right-click › Open on macOS 14 and earlier.</p>
                 <span class="download-btn">.dmg</span>
             </a>
-            <a class="download-card" href="https://github.com/singhpratech/notepatra/releases/latest">
+            <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🪟</div>
                 <h4>Windows x64</h4>
                 <p>38.3 MB zip · 45.4 MB MSI · 33.4 MB setup.exe</p>
@@ -2111,7 +2111,7 @@
     <section id="security">
         <div class="section-label">Security</div>
         <div class="section-title">Verifiable. Local. Hands off your data.</div>
-        <div class="section-desc">No analytics, no telemetry. Network traffic only on explicit actions — AI request, git push/pull, REST client — plus a once-a-day update check (on by default). Every release is checksummed and cryptographically signed. Verify before you run.</div>
+        <div class="section-desc">The app sends no analytics and no telemetry. Its network traffic happens only on explicit actions — AI request, git push/pull, REST client — plus a once-a-day update check (on by default). Every release is checksummed and cryptographically signed. Verify before you run.</div>
 
         <div class="features-grid">
             <div class="feature-card">
@@ -2137,7 +2137,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-red">🚫</div>
                 <h3>Zero telemetry</h3>
-                <p>No analytics, no error reporting. The only outbound connections are: localhost Ollama (when you use AI), git push/pull (when you click), HTTP requests you explicitly send via the REST tab, and a once-a-day update check to api.github.com (on by default). Verifiable with <code style="color:var(--green);font-size:12px;">strace</code>.</p>
+                <p>The app sends no analytics and no error reports. Its only outbound connections are: localhost Ollama (when you use AI), git push/pull (when you click), HTTP requests you explicitly send via the REST tab, and a once-a-day update check to api.github.com (on by default). Verifiable with <code style="color:var(--green);font-size:12px;">strace</code>.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-teal">📬</div>
@@ -2267,7 +2267,11 @@
             </div>
             <div class="feature-card">
                 <h3>Is it really free? What's the catch?</h3>
-                <p>No catch. GPL-3.0, no telemetry, no analytics, no API key, no enterprise tier, no subscription. Source on GitHub. The "catch" is that it's a one-person open-source project — no SLA, no warranty, no support contract. See the disclaimer in the footer.</p>
+                <p>No catch. GPL-3.0, no telemetry or analytics in the app, no API key, no enterprise tier, no subscription. Source on GitHub. The "catch" is that it's a one-person open-source project — no SLA, no warranty, no support contract. See the disclaimer in the footer.</p>
+            </div>
+            <div class="feature-card" id="website-privacy" data-site-counter="off">
+                <h3>Does this website track me?</h3>
+                <p>No. This site sets no cookies and loads no third-party scripts. GitHub hosts it, and the home page asks GitHub's public API for the download totals (kept in that browser tab until you close it), so GitHub receives those requests the way any web host does. We have built a visit counter that counts page views without identifying anyone; it is switched off, and this answer will change before it is switched on.</p>
             </div>
             <div class="feature-card">
                 <h3>Can I install Notepatra at my company?</h3>
@@ -2490,6 +2494,8 @@
             })
             .then(({ releases, link }) => {
                 for (const rel of releases) {
+                    // The website visit counter's files (site-counter/) are not downloads.
+                    if (rel.tag_name === 'site-stats') continue;
                     for (const a of (rel.assets || [])) {
                         if (!isPrimaryAsset(a.name)) continue;
                         const p = platformOf(a.name);
@@ -2626,5 +2632,6 @@
             }
         })();
     </script>
+<script src="/site-counter.js" defer></script>
 </body>
 </html>

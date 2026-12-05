@@ -9,7 +9,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **Website: a visit counter of our own, built and switched off.** When switched on, each notepatra.org page view asks GitHub (which already hosts the site) for three tiny files on a `site-stats` pre-release: which page, what kind of site linked to it, phone/tablet/desktop; a download-button click asks for one more. A daily workflow reads only GitHub's public per-file totals into the `site-stats-data` branch. No cookies, no browser storage, no other server, nothing sent with Global Privacy Control or Do Not Track. As shipped the script makes no request and the release does not exist; `scripts/site-counter-check.sh` (run by `stale-text-check.sh`) fails if it is switched on while a page's CSP or privacy answer says otherwise. The desktop app is unchanged and still sends no analytics. Details: `site-counter/README.md`.
+
+### Changed
+- Site wording that could read as covering the website ("No analytics, no telemetry", "No tracking") now names the app, and the site has a "Does this website track me?" answer. The home page's download total skips the `site-stats` release, and `release-check.sh` only considers `v*` tags for the crates.io gate.
 
 ---
 

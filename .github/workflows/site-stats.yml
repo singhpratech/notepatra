@@ -1,0 +1,93 @@
+name: Site stats
+
+# Daily reader for the website visit counter (site-counter/README.md).
+#
+# Reads GitHub's download_count for each counter file on the `site-stats`
+# pre-release through the API (it never downloads a counter file, which would
+# count) and saves the day's numbers to the `site-stats-data` branch, which
+# shares no history with main. The job summary shows the 7/30/90-day tables.
+#
+# While the `site-stats` release does not exist (the counter is off) the job
+# does nothing and stays green. It never writes to main, to any tag or to any
+# release: its only write is a fast-forward push to site-stats-data.
+# Turn it off from the Actions page (Site stats > ... > Disable workflow).
+
+on:
+  schedule:
+    - cron: '23 3 * * *'   # 03:23 UTC, after the UTC day has ended
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only for the push to site-stats-data
+
+concurrency:
+  group: site-stats
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read the site-stats release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/site-stats" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/err.txt"; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif grep -q 'HTTP 404' "$RUNNER_TEMP/err.txt"; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No \`site-stats\` release, so the website counter is off. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat "$RUNNER_TEMP/err.txt" >&2
+            exit 1
+          fi
+
+      - name: Get the collector code
+        if: steps.release.outputs.found == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.0
+        with:
+          path: code
+          sparse-checkout: site-counter
+          persist-credentials: false
+
+      - name: Get the data branch
+        if: steps.release.outputs.found == 'true'
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY" site-stats-data >/dev/null; then
+            echo "::error::The site-stats release exists but the site-stats-data branch does not. See site-counter/README.md, switch-on step 3."
+            exit 1
+          fi
+          git clone -q --depth 1 --branch site-stats-data --single-branch "https://github.com/$GITHUB_REPOSITORY" data
+
+      - name: Compute the day's numbers
+        if: steps.release.outputs.found == 'true'
+        run: |
+          set -euo pipefail
+          node code/site-counter/collect.mjs --release "$RUNNER_TEMP/release.json" --data data \
+            --date "$(date -u +%F)" --summary "$GITHUB_STEP_SUMMARY" > /dev/null
+
+      - name: Save to site-stats-data
+        if: steps.release.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd data
+          git add counts.csv dashboard.html README.md
+          if git diff --cached --quiet; then
+            echo "No change since the last run."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "site stats: $(date -u +%F)"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" push -q origin HEAD:refs/heads/site-stats-data; then
+            echo "::error::Push to site-stats-data was refused. The repository ruleset must exclude that branch (site-counter/README.md, switch-on step 3)."
+            exit 1
+          fi

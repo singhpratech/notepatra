@@ -70,6 +70,19 @@ else
 fi
 
 echo
+echo "── website visit counter tests (site-counter/, Node built-in runner) ──"
+if command -v node >/dev/null 2>&1; then
+    if node --test site-counter/test/*.test.mjs >/tmp/site-counter-tests.log 2>&1; then
+        check "site-counter tests: page script inert/GPC/DNT, counter mapping, collector deltas, self-check red states" "true"
+    else
+        check "site-counter tests: page script inert/GPC/DNT, counter mapping, collector deltas, self-check red states" "false"
+        grep -E '^not ok|^# (pass|fail)' /tmp/site-counter-tests.log | sed 's/^/    /'
+    fi
+else
+    echo "  ⚠ node not installed — site-counter tests skipped (site-counter-check.sh still runs inside stale-text-check.sh)"
+fi
+
+echo
 echo "── install.sh regression lock (asset selection, Linux Full layout, failure exits) ──"
 if bash scripts/test-install-selection.sh >/tmp/install-sel-check.log 2>&1; then
     check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits)" "true"
@@ -296,7 +309,8 @@ echo "── crates.io ──"
 # The invariant that would have caught it on the very next release: by the time
 # you cut vN, the PREVIOUS tag must already be on crates.io. Checking for the
 # version being cut would be wrong — that one is published after the tag.
-prev_tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+# --match: only version tags; the website counter's site-stats tag is not one.
+prev_tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
 prev_ver="${prev_tag#v}"
 crate_ver="$(grep -m1 -oE '^version = "[0-9]+\.[0-9]+\.[0-9]+"' notepatra-mcp/Cargo.toml \
              | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)"
