@@ -318,35 +318,44 @@ if [ "$OS" = "darwin" ]; then
     #      by the build). This satisfies Tahoe's launch-time probe.
     #   3. Warm up launchd with `open` so the first run through Finder
     #      doesn't get silently denied.
-    echo "  Clearing ALL xattrs + re-signing bundle for Gatekeeper..."
-    $SUDO xattr -cr "$APP_PATH" 2>/dev/null || true
-    $SUDO xattr -dr com.apple.quarantine "$APP_PATH" 2>/dev/null || true
-    $SUDO xattr -dr com.apple.provenance "$APP_PATH" 2>/dev/null || true
-    $SUDO xattr -dr com.apple.macl "$APP_PATH" 2>/dev/null || true
-
-    # Prefer bundled entitlements if our installer shipped them
-    ENTITLEMENTS_IN_BUNDLE="$APP_PATH/Contents/Resources/entitlements.plist"
-    if [ -f "$ENTITLEMENTS_IN_BUNDLE" ]; then
-        $SUDO codesign --force --deep --sign - \
-            --options runtime \
-            --entitlements "$ENTITLEMENTS_IN_BUNDLE" \
-            --timestamp=none \
-            "$APP_PATH" 2>/dev/null || \
-        $SUDO codesign --force --deep --sign - "$APP_PATH" 2>/dev/null || true
+    #
+    # A Developer ID signed + notarized bundle is left exactly as shipped:
+    # re-signing it ad hoc would throw away Apple's signature. Ad-hoc builds
+    # never carry an "Authority=Developer ID" line, so they take the old path.
+    if codesign -dv "$APP_PATH" 2>&1 | grep -q '^Authority=Developer ID Application:' &&
+        spctl -a -t exec "$APP_PATH" >/dev/null 2>&1; then
+        echo "  Developer ID signed and notarized: keeping Apple's signature."
     else
-        $SUDO codesign --force --deep --sign - "$APP_PATH" 2>/dev/null || true
-    fi
+        echo "  Clearing ALL xattrs + re-signing bundle for Gatekeeper..."
+        $SUDO xattr -cr "$APP_PATH" 2>/dev/null || true
+        $SUDO xattr -dr com.apple.quarantine "$APP_PATH" 2>/dev/null || true
+        $SUDO xattr -dr com.apple.provenance "$APP_PATH" 2>/dev/null || true
+        $SUDO xattr -dr com.apple.macl "$APP_PATH" 2>/dev/null || true
 
-    # Verify the signature — if codesign -v fails, bundle is broken and
-    # Tahoe will never launch it no matter what the user does.
-    if ! codesign -v "$APP_PATH" 2>/dev/null; then
-        echo "  ⚠ codesign verification failed — trying deeper re-sign..."
-        $SUDO find "$APP_PATH/Contents/Frameworks" -type f \
-            \( -name "*.dylib" -o -name "*.so" \) 2>/dev/null | \
-            while read -r lib; do
-                $SUDO codesign --force --sign - --timestamp=none "$lib" 2>/dev/null || true
-            done
-        $SUDO codesign --force --deep --sign - "$APP_PATH" 2>/dev/null || true
+        # Prefer bundled entitlements if our installer shipped them
+        ENTITLEMENTS_IN_BUNDLE="$APP_PATH/Contents/Resources/entitlements.plist"
+        if [ -f "$ENTITLEMENTS_IN_BUNDLE" ]; then
+            $SUDO codesign --force --deep --sign - \
+                --options runtime \
+                --entitlements "$ENTITLEMENTS_IN_BUNDLE" \
+                --timestamp=none \
+                "$APP_PATH" 2>/dev/null || \
+            $SUDO codesign --force --deep --sign - "$APP_PATH" 2>/dev/null || true
+        else
+            $SUDO codesign --force --deep --sign - "$APP_PATH" 2>/dev/null || true
+        fi
+
+        # Verify the signature — if codesign -v fails, bundle is broken and
+        # Tahoe will never launch it no matter what the user does.
+        if ! codesign -v "$APP_PATH" 2>/dev/null; then
+            echo "  ⚠ codesign verification failed — trying deeper re-sign..."
+            $SUDO find "$APP_PATH/Contents/Frameworks" -type f \
+                \( -name "*.dylib" -o -name "*.so" \) 2>/dev/null | \
+                while read -r lib; do
+                    $SUDO codesign --force --sign - --timestamp=none "$lib" 2>/dev/null || true
+                done
+            $SUDO codesign --force --deep --sign - "$APP_PATH" 2>/dev/null || true
+        fi
     fi
 
     # Symlink the CLI binary so `notepatra` works from any terminal
