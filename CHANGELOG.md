@@ -42,6 +42,7 @@ _Nothing yet._
 ### Known limits
 - Tested on Linux (Lite and Full suites). Windows and macOS are covered by the release build's test run; the Windows and macOS code paths of the save fix were not exercised by hand.
 - No real AI provider was contacted in testing; the AI changes were tested against mock servers only.
+- RUSTSEC-2026-0620 (`curve25519-dalek` AVX-512 backend, via `ssh-key` → `ed25519-dalek`) has no compatible fix; carried as a documented ignore because that backend is only compiled in by a nightly toolchain and every Notepatra build uses stable, so the affected code is not in the binary.
 
 ---
 
