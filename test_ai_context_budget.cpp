@@ -799,7 +799,8 @@ int main(int argc, char **argv) {
             int cur = 1;
             const QJsonArray orig = m;
             const int budget = promptBudget(window, 0), hard = hardPromptBudget(window, 0);
-            const FitReport r = fitMessages(m, cur, budget, hard, true, roomBudget(window, 0, true));
+            const int target = roomBudget(window, 0, true);  // the full reply reserve
+            const FitReport r = fitMessages(m, cur, budget, hard, true, target);
             int shown = 0, notShown = 0;
             bool contentLeft = true, lastOnesLeftOut = true;
             QStringList listed;
@@ -826,7 +827,8 @@ int main(int argc, char **argv) {
                 callsLeft += v.toObject().value("tool_calls").toArray().size();
             const QString note = m.at(m.size() - 1).toObject().value("content").toString();
             const QString tag = QStringLiteral("%1 results on %2:").arg(n).arg(window);
-            check(tag + QStringLiteral(" sendable (%1 <= %2)").arg(r.after).arg(hard), r.fitsHard);
+            check(tag + QStringLiteral(" leaves the full reply reserve (%1 <= %2)").arg(r.after).arg(target),
+                  r.fitsHard && r.after <= target);
             check(tag + QStringLiteral(" results are still sent (%1 shown, %2 not shown)").arg(shown).arg(notShown),
                   shown >= 1 && shown + notShown == n && contentLeft);
             check(tag + " the newest round was not collapsed", r.collapsed == 0);
@@ -856,8 +858,10 @@ int main(int argc, char **argv) {
                     - (estimateTokens(listed.value(0)) + 1);
                 check(tag + QStringLiteral(" as many kept as fit (%1 kept, %2 tokens each on average, "
                                            "%3 left over, the next needs %4)")
-                                .arg(shown).arg(avg).arg(hard - r.after).arg(nextCost),
-                      shown > 0 && hard - r.after < nextCost);
+                                .arg(shown).arg(avg).arg(target - r.after).arg(nextCost),
+                      shown > 0 && target - r.after < nextCost
+                          // kept ones cut no deeper than one more would need
+                          && (notShown == 0 || avg * shown <= minEach * (shown + 1) + 8 * shown));
             }
             check(tag + QStringLiteral(" the note says what is not shown (\"%1\")").arg(note.section("\n\n", 1)),
                   notShown == 0 ? !note.contains("could not be shown")
@@ -865,6 +869,96 @@ int main(int argc, char **argv) {
                                                     .arg(notShown).arg(n)));
             check(tag + " pairs intact, no assistant pairs", pairsIntact(m) && noAssistantPairs(m));
         }
+    }
+
+    // ── The reply room each request aims for ──
+    {
+        std::printf("\n-- reply room per round --\n");
+        bool toolOk = true, finalOk = true;
+        QString firstBad;
+        for (const int window : {2048, 4096, 8192, 16384, 32768, 131072}) {
+            for (const int tools : {0, 600, 2400}) {
+                if (window - tools < 1024) continue;
+                const int reserve = replyReserve(window);
+                const int want = qMin(reserve, kToolRoundReply);
+                const int toolLeave = window - tools - roomBudget(window, tools, false);
+                // The hard limit always leaves min(kMinReply, reserve) <= want,
+                // so min(reserve, 1024) is always possible.
+                if (toolLeave < want) {
+                    toolOk = false;
+                    if (firstBad.isEmpty()) firstBad = QStringLiteral("%1/%2: %3").arg(window).arg(tools).arg(toolLeave);
+                }
+                if (window - tools - roomBudget(window, tools, true) < reserve
+                    && roomBudget(window, tools, true) != promptBudget(window, tools))
+                    finalOk = false;
+            }
+        }
+        check(QStringLiteral("a tool round leaves min(reserve, %1) for the reply %2").arg(kToolRoundReply).arg(firstBad),
+              toolOk);
+        check("the final round aims for the full reserve", finalOk);
+        check(QStringLiteral("8192, no tools: tool round leaves %1, final %2")
+                  .arg(8192 - roomBudget(8192, 0, false)).arg(8192 - roomBudget(8192, 0, true)),
+              8192 - roomBudget(8192, 0, false) == kToolRoundReply
+                  && 8192 - roomBudget(8192, 0, true) >= replyReserve(8192));
+    }
+
+    // ── Final round: summary lines give way to the reply before results ──
+    {
+        std::printf("\n-- final round: summary lines give way to the reply --\n");
+        QJsonArray m{msg("system", filler(3000)), msg("user", "GO")};
+        for (int i = 1; i <= 20; ++i) {
+            m.append(assistantCall("read_file", QJsonObject{{"path", QString("src/step%1.cpp").arg(i)}},
+                                   QString("r%1").arg(i)));
+            m.append(toolMsgContent("read_file", readFileResult(1, 6, 40)));
+        }
+        m.append(msg("system", "The tool budget for this turn is used up. Answer now from the tool results above."));
+        int cur = 1;
+        const int essentials = messageTokens(m.at(0).toObject()) + messageTokens(m.at(1).toObject())
+                               + messageTokens(m.at(m.size() - 1).toObject());
+        const int newestTokens = messageTokens(m.at(m.size() - 2).toObject());
+        // Room for the essentials, the newest result and its call, and a few
+        // summary lines, not all twenty; the hard limit has room for all.
+        const int target = essentials + newestTokens + 160;
+        const int hard = target + 4000;
+        const FitReport r = fitMessages(m, cur, target, hard, true, target);
+        int tools = 0;
+        QString newestContent;
+        for (const QJsonValue &v : m)
+            if (v.toObject().value("role").toString() == "tool") {
+                ++tools;
+                newestContent = v.toObject().value("content").toString();
+            }
+        const QStringList lines = summaryLines(m.at(cur + 1).toObject().value("content").toString());
+        check(QStringLiteral("the full reply reserve is left (%1 <= %2)").arg(r.after).arg(target),
+              r.after <= target);
+        check(QStringLiteral("the newest result is kept whole, before summary lines (%1 tool message, "
+                             "%2 of %3 chars, %4 not shown)")
+                  .arg(tools).arg(newestContent.size()).arg(readFileResult(1, 6, 40).size()).arg(r.notShown),
+              tools == 1 && newestContent == readFileResult(1, 6, 40) && r.notShown == 0);
+        check(QStringLiteral("summary lines gave way, oldest first, counted (\"%1\", %2 lines)")
+                  .arg(lines.value(0)).arg(lines.size()),
+              !lines.isEmpty() && lines.first().endsWith(" step(s) not shown") && lines.size() < 20
+                  && lines.last().contains("src/step19.cpp"));
+        check("pairs intact, no assistant pairs", pairsIntact(m) && noAssistantPairs(m));
+        // A larger newest result and a hard limit with no room for it and
+        // all the lines: the lines still go first, the result stays whole.
+        QJsonArray m2{msg("system", filler(3000)), msg("user", "GO")};
+        for (int i = 1; i <= 20; ++i) {
+            m2.append(assistantCall("read_file", QJsonObject{{"path", QString("src/step%1.cpp").arg(i)}},
+                                    QString("r%1").arg(i)));
+            m2.append(toolMsgContent("read_file", readFileResult(1, i == 20 ? 30 : 6, 40)));
+        }
+        m2.append(msg("system", "The tool budget for this turn is used up. Answer now from the tool results above."));
+        int cur2 = 1;
+        const int newest2 = messageTokens(m2.at(m2.size() - 2).toObject());
+        const int target2 = essentials + newest2 + 160;
+        const FitReport r2 = fitMessages(m2, cur2, target2, target2 + 120, true, target2);
+        QString newest2Content;
+        for (const QJsonValue &v : m2)
+            if (v.toObject().value("role").toString() == "tool") newest2Content = v.toObject().value("content").toString();
+        check(QStringLiteral("hard limit tight too: the newest result is still whole (%1 of %2 chars, %3 <= %4)")
+                  .arg(newest2Content.size()).arg(readFileResult(1, 30, 40).size()).arg(r2.after).arg(target2),
+              newest2Content == readFileResult(1, 30, 40) && r2.after <= target2);
     }
 
     // ── fitMessages: an impossible budget never removes the essentials ──

@@ -916,8 +916,9 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
     }
 
     // (d) the newest batch: shrink, never remove. Share the space left
-    // evenly, with a floor per result.
-    if (total > budget) {
+    // evenly, with a floor per result. Not in the final round: there (e)
+    // lets summary lines go before any newest result is cut.
+    if (!finalRound && total > budget) {
         const QVector<int> newest = newestTools();
         if (!newest.isEmpty()) {
             int newestTokens = 0;
@@ -939,18 +940,49 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
         }
     }
 
-    // (e) final round still over the hard limit. Older rounds go first;
-    // then the newest results shrink below their floor, evenly; then whole
-    // calls are left out from the end of the batch, each listed as one line
-    // "<call>, not shown: too large for this model's window" ahead of the
-    // round, keeping as many results as fit, and the round's note says so.
-    // The newest round collapses only when not even one result fits; then
+    // (e) final round still over the room it aims to leave for the reply
+    // (the full reserve). Older rounds collapse first; then summary lines of
+    // earlier steps go, oldest first (their count stays); then the newest
+    // results shrink below their floor, evenly; then whole calls are left
+    // out from the end of the batch, each listed as one line "<call>, not
+    // shown: too large for this model's window" ahead of the round, keeping
+    // as many results as fit, and the round's note says so. When not even
+    // one fits that room, the hard limit is tried. The newest round
+    // collapses only when not even one result fits the hard limit; then
     // summary lines go, oldest first.
-    if (finalRound && total > hardBudget) {
-        while (total > hardBudget && rounds().size() >= 2) collapseOldest(false);
+    if (finalRound && total > roomTarget) {
+        // Drops summary lines, oldest first, until enough() (or none are
+        // left); the count of steps not shown stays while it fits the hard
+        // limit.
+        auto trimSummary = [&](auto enough) {
+            QStringList lines = takeSummary();
+            int hidden = 0;
+            const QString tail = QStringLiteral(" step(s) not shown");
+            if (!lines.isEmpty() && lines.first().endsWith(tail)) {
+                hidden = lines.first().mid(summaryPrefix().size()).section(QLatin1Char(' '), 0, 0).toInt();
+                lines.removeFirst();
+            }
+            auto countLine = [&]() { return summaryPrefix() + QString::number(hidden) + tail; };
+            while (true) {
+                QStringList shown = lines;
+                if (hidden > 0) shown.prepend(countLine());
+                putSummary(shown);
+                if (enough() || shown.isEmpty()) break;
+                takeSummary();
+                if (lines.isEmpty()) {
+                    putSummary(QStringList{countLine()});
+                    if (total > hardBudget) takeSummary();  // not even the count fits
+                    break;
+                }
+                lines.removeFirst();
+                ++hidden;
+            }
+        };
+        const int minEach = kMinToolResultTokens / 2 + 24;
+        while (total > roomTarget && rounds().size() >= 2) collapseOldest(false);
         const QVector<Round> rs = rounds();
         const QVector<int> newest = newestTools();
-        if (total > hardBudget && rs.size() == 1 && !newest.isEmpty()) {
+        if (total > roomTarget && rs.size() == 1 && !newest.isEmpty()) {
             const Round rd = rs.first();
             const int n = newest.size();
             const QJsonArray calls = messages.at(rd.assistant).toObject().value(kToolCalls).toArray();
@@ -969,7 +1001,12 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
                     QJsonDocument(calls.at(c).toObject()).toJson(QJsonDocument::Compact))));
                 newestTokens += sizes[newest[j]];
             }
+            // Summary lines of earlier steps give way before any of the
+            // newest results is cut or left out: those are what the answer
+            // is built on.
+            trimSummary([&]() { return total <= roomTarget; });
             const int rest = total - newestTokens;
+            int limit = roomTarget;  // then hardBudget, when nothing fits it
             auto notShownSay = [](int notShown, int of) {
                 return QStringLiteral(
                            "%1 of the %2 tool results above could not be shown: too large for this "
@@ -978,10 +1015,9 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
             };
             // The sentence added to the note (+2: "\n\n").
             const int noteAllowance = estimateTokens(notShownSay(n, n)) + 2;
-            const int minEach = kMinToolResultTokens / 2 + 24;
             // Room for the kept results when the first k are kept.
             auto roomFor = [&](int k) {
-                int room = hardBudget - rest - (k < n ? noteAllowance : 0);
+                int room = limit - rest - (k < n ? noteAllowance : 0);
                 for (int j = k; j < n; ++j) room -= lineCost[j] - callCost[j];
                 return room;
             };
@@ -1048,22 +1084,29 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
                     insertMsg(last.end, QJsonObject{{kRole, QStringLiteral("system")}, {kContent, say}});
                 }
             };
-            int guess = 0;
-            for (int k = n; k >= 1 && !guess; --k)
-                if (fitsWith(k)) guess = k;
             // The estimate is checked, starting one above it: a k that does
             // not fit after all is undone and the next smaller one tried.
             const QJsonArray snapMessages = messages;
             const QVector<int> snapSizes = sizes;
             const int snapTotal = total;
             const FitReport snapR = r;
-            for (int k = qMin(n, guess + 1); k >= 1; --k) {
-                apply(k);
-                if (total <= hardBudget) break;
-                messages = snapMessages;
-                sizes = snapSizes;
-                total = snapTotal;
-                r = snapR;
+            auto keepAsManyAsFit = [&]() {
+                int guess = 0;
+                for (int k = n; k >= 1 && !guess; --k)
+                    if (fitsWith(k)) guess = k;
+                for (int k = qMin(n, guess + 1); k >= 1; --k) {
+                    apply(k);
+                    if (total <= limit) return true;
+                    messages = snapMessages;
+                    sizes = snapSizes;
+                    total = snapTotal;
+                    r = snapR;
+                }
+                return false;
+            };
+            if (!keepAsManyAsFit() && limit < hardBudget) {
+                limit = hardBudget;
+                keepAsManyAsFit();
             }
         }
         if (total > hardBudget && !rounds().isEmpty()) {
@@ -1086,25 +1129,8 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
                 insertMsg(messages.size(), QJsonObject{{kRole, QStringLiteral("system")}, {kContent, gone}});
             }
         }
-        if (total > hardBudget) {
-            QStringList lines = takeSummary();
-            int hidden = 0;
-            const QString tail = QStringLiteral(" step(s) not shown");
-            if (!lines.isEmpty() && lines.first().endsWith(tail)) {
-                hidden = lines.first().mid(summaryPrefix().size()).section(QLatin1Char(' '), 0, 0).toInt();
-                lines.removeFirst();
-            }
-            while (true) {
-                QStringList shown = lines;
-                if (hidden > 0) shown.prepend(summaryPrefix() + QString::number(hidden) + tail);
-                putSummary(shown);
-                if (total <= hardBudget || shown.isEmpty()) break;
-                takeSummary();
-                if (lines.isEmpty()) break;  // not even the count fits: no summary
-                lines.removeFirst();
-                ++hidden;
-            }
-        }
+        // What is still over the reply's room: summary lines give way.
+        if (total > roomTarget) trimSummary([&]() { return total <= roomTarget; });
     }
 
     r.after = total;

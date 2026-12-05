@@ -496,7 +496,8 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
     const QJsonArray untrimmed = m_messages;
     const int untrimmedUser = m_currentUserIndex;
     FitReport r = fitMessages(m_messages, m_currentUserIndex, promptBudget(window, toolTokens),
-                              hardPromptBudget(window, toolTokens), !offerTools);
+                              hardPromptBudget(window, toolTokens), !offerTools,
+                              roomBudget(window, toolTokens, !offerTools));
     bool forced = false;
     if (!r.fitsHard && offerTools && mayForceFinal) {
         // Too long for another tool round: answer now with what we have.
@@ -512,7 +513,8 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
         m_messages.append(note);
         toolTokens = toolsInBody(false) ? estimateJsonTokens(m_lastTools) : 0;
         r = fitMessages(m_messages, m_currentUserIndex, promptBudget(window, toolTokens),
-                        hardPromptBudget(window, toolTokens), true);
+                        hardPromptBudget(window, toolTokens), true,
+                        roomBudget(window, toolTokens, true));
     }
     m_lastElided = r.elided;
     const int shrunk = r.shrunk + insertionCuts;
