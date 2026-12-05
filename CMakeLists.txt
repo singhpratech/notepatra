@@ -2310,6 +2310,62 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_watcher_prompts.cp
     message(STATUS "Regression test enabled — target: test_watcher_prompts")
 endif()
 
+# The test suite never runs the startup update check: decision table, a real
+# MainWindow with/without NOTEPATRA_NO_UPDATE_CHECK, and a guard that lists
+# every registered test (ctest --show-only) and fails if one lacks the variable
+# (see the block at the end of this file).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_startup_update_check.cpp")
+    set(STARTUP_UPDATE_CHECK_SOURCES ${SOURCES})
+    list(FILTER STARTUP_UPDATE_CHECK_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_startup_update_check
+        test_startup_update_check.cpp
+        ${STARTUP_UPDATE_CHECK_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_startup_update_check rust_core)
+    target_compile_definitions(test_startup_update_check PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_startup_update_check PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_startup_update_check PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_startup_update_check PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_startup_update_check PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_startup_update_check PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_startup_update_check PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_startup_update_check PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_startup_update_check PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_startup_update_check PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_startup_update_check PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_startup_update_check PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_startup_update_check
+        COMMAND $<TARGET_FILE:test_startup_update_check>
+                ${CMAKE_CTEST_COMMAND} ${CMAKE_BINARY_DIR} "$<CONFIG>")
+    set_tests_properties(test_startup_update_check PROPERTIES
+        LABELS "integration;mainwindow;updates"
+        TIMEOUT 120
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    message(STATUS "Regression test enabled — target: test_startup_update_check")
+endif()
+
 # D6 (win-open-ghost) — single-instance ACK protocol + hung-primary fallback.
 # Protocol-only: links just singleinstance.cpp, no GUI.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_single_instance.cpp")
@@ -4402,4 +4458,18 @@ if(NOTEPATRA_BUILD_TESTS)
             set_tests_properties(${_t} PROPERTIES TIMEOUT 600)
         endif()
     endforeach()
+endif()
+
+# Tests never run the startup update check. Many tests build a real MainWindow
+# and outlive its 3 s update-check timer; they used to call GitHub, and on a
+# branch older than the newest release a modal "new version" box failed or
+# hung them. APPEND keeps each test's own ENVIRONMENT (QT_QPA_PLATFORM=...);
+# tests wrapped in `cmake -E env` inherit it through the wrapper. Keep this
+# block LAST so every test registered above is covered;
+# test_startup_update_check fails if any registered test lacks the variable.
+if(NOTEPATRA_BUILD_TESTS)
+    get_property(_all_tests DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY TESTS)
+    if(_all_tests)
+        set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "NOTEPATRA_NO_UPDATE_CHECK=1")
+    endif()
 endif()
