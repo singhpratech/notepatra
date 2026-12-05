@@ -145,6 +145,11 @@ public:
     bool isAiDockVisible() const;
     void showAiDockForInvocation();
 
+    // Test seams (test_startup_update_check): checkForUpdates() calls so far,
+    // and a dry run that returns right after counting, before any network.
+    int updateChecksStartedForTest() const { return m_updateChecksStarted; }
+    void setUpdateCheckDryRunForTest(bool on) { m_updateCheckDryRunForTest = on; }
+
 signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
     // the Scintilla editors + statusbar + Welcome + main-window stylesheet.
@@ -250,6 +255,8 @@ private:
     // NOTEPATRA_VERSION. `silent=true` skips the "you're up to date" dialog
     // (used by the optional check-on-startup path so we don't nag users).
     void checkForUpdates(bool silent);
+    int m_updateChecksStarted = 0;
+    bool m_updateCheckDryRunForTest = false;
 
     int m_newCount = 0;
     QMenu *m_recentMenu = nullptr;

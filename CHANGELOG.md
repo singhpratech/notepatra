@@ -9,7 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+- Setting the environment variable `NOTEPATRA_NO_UPDATE_CHECK` to any value except empty or `0` skips the automatic update check at startup; Help > Check for Updates still works. The test suite sets it on every test, so tests never contact GitHub.
 
 ---
 
