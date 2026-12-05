@@ -465,6 +465,21 @@ else
 fi
 
 echo
+echo "── Windows Full MSI (published from v0.1.137) named on every download surface ──"
+# The release job publishes notepatra-full-<v>.msi (NP_PUBLISH_FULL_MSI "1").
+# A surface that drops it, or a size check that forgets it, is the stale-text
+# class this script exists for. The size itself is checked after publishing by
+# scripts/verify-download-sizes.sh.
+assert_contains "build.yml publishes the Full MSI by default" .github/workflows/build.yml 'NP_PUBLISH_FULL_MSI: "1"'
+assert_contains "README names the Full MSI" README.md 'notepatra-full-<version>.msi'
+assert_contains "docs.html download table lists the Full MSI" docs/docs.html 'notepatra-full-&lt;version&gt;.msi'
+assert_contains "index.html names the Full MSI" docs/index.html 'notepatra-full-&lt;version&gt;.msi'
+assert_contains "enterprise.html names the Full MSI" docs/enterprise.html 'notepatra-full-&lt;version&gt;.msi'
+assert_contains "llms.txt mentions the Full MSI" docs/llms.txt 'Full from v0.1.137'
+assert_contains "verify-download-sizes.sh checks the Full MSI size" scripts/verify-download-sizes.sh 'notepatra-full-[0-9]*.msi|Windows Full MSI'
+assert_contains "README updater text: same kind of package as the install" README.md 'same kind of package your copy was installed with'
+
+echo
 echo "── installer-filename pinning (README admin/fleet install commands) ──"
 # Bug class caught in v0.1.86 follow-up: README:281-297 had install commands
 # like `notepatra-0.1.78.msi` that didn't get bumped during the version sweep
