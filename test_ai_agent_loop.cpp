@@ -3147,17 +3147,21 @@ static void testTurnEdges(const QString &ws) {
             settle(50);
         }
     }
-    for (const bool oa : {false, true}) {
+    for (const int variant : {0, 1, 2, 3}) {
         // The connection is lost after the model asked for a tool, before
         // the reply's end (finish_reason / done frame): the turn ends with
         // the explanation; the call (whose arguments may be cut) is not run.
-        const QString tag = QStringLiteral("Q %1 lost after a tool call:").arg(oa ? "OpenAI" : "Ollama");
+        // With and without text before the call.
+        const bool oa = variant & 1;
+        const QString said = (variant & 2) ? QString() : QStringLiteral("Reading.");
+        const QString tag = QStringLiteral("Q %1 lost after a tool call (%2):")
+                                .arg(oa ? "OpenAI" : "Ollama", said.isEmpty() ? "no text" : "with text");
         MockOllama mock;
         mock.start(/*ownThread=*/true);
-        auto answer = [oa](const QJsonObject &) -> QByteArray {
+        auto answer = [oa, said](const QJsonObject &) -> QByteArray {
             const QJsonObject args{{"path", "a.txt"}};
-            return oa ? sseReply(QStringLiteral("Reading."), QStringLiteral("read_file"), args, "call_1")
-                      : chatReply(QStringLiteral("Reading."), QJsonArray{toolCall("read_file", args)});
+            return oa ? sseReply(said, QStringLiteral("read_file"), args, "call_1")
+                      : chatReply(said, QJsonArray{toolCall("read_file", args)});
         };
         mock.chatHandler = answer;
         mock.openAiHandler = answer;
