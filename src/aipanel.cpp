@@ -2106,16 +2106,21 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // stream, flush them back to the model BEFORE finalising the
         // bubble. flushPendingToolResults handles the round-trip and
         // re-opens the assistant bubble for the next response chunk.
-        if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()) {
+        if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()
+            && !m_finalAnswerRound) {
             flushPendingToolResults();
             return;
         }
+        // The final tool-less round ends the turn whatever the model sent.
+        m_pendingToolResults = QJsonArray();
         // v0.1.112 — never end a tool-active turn with an empty reply:
         // surface the last tool error / action log instead.
         forceFinalizeEmptyToolTurn();
         m_toolsActiveThisTurn = false;
         m_toolCallsThisTurn = 0;
         m_toolCallsTotal = 0;
+        m_toolRoundsThisTurn = 0;
+        m_finalAnswerRound = false;
         m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
         if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn (slot may fire after teardown)
         endAssistantBubble();
@@ -3316,6 +3321,8 @@ void AIPanel::stopActiveRun() {
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_toolsActiveThisTurn = false;
     // v0.1.112 — Stop also drops the perseveration/force-finalize state.
     m_repeatGuard.reset();
@@ -3876,6 +3883,8 @@ void AIPanel::sendPrompt(const QString &action) {
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_toolsActiveThisTurn = false;
     // v0.1.112 — perseveration breaker + force-finalize are per-turn state.
     m_repeatGuard.reset();
@@ -5560,6 +5569,8 @@ void AIPanel::retryLastTurn() {
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_repeatGuard.reset();
     m_pendingSystemNudge.clear();
     m_lastToolErrorText.clear();
@@ -5737,25 +5748,37 @@ QFrame *aiAddToolCallCard(QVBoxLayout *target,
 void AIPanel::handleToolCall(const QString &id, const QString &name,
                              const QJsonObject &args) {
     if (!m_chatLayout) return;  // hardening: drop tool calls if chat surface is gone
-    // Hard cap: 25 tool calls per user turn — match Cursor / Aider's
-    // budget. Soft cap (10 consecutive) is handled implicitly by
-    // emitting a system-reminder string into the next round.
-    constexpr int kHardCap = 25;
-    if (m_toolCallsTotal >= kHardCap) {
-        AiTools::ToolResult r;
-        r.id = id;
-        r.name = name;
-        r.isError = true;
-        r.errorKind = "io_error";
-        r.content = QString("{\"ok\":false,\"error_kind\":\"io_error\",\"message\":"
-                            "\"Tool-call budget exhausted (%1 calls this turn). "
-                            "Stop and summarise what you've found.\"}").arg(kHardCap);
+    // The final, tool-less request of a turn offers no tools. A call that
+    // arrives anyway is not run and gets no result: the turn ends with this
+    // reply.
+    if (m_finalAnswerRound) {
+        const AiPalette pal = aiPalette();
+        aiAddToolCallCard(m_chatLayout, name, QStringLiteral("(tool budget used up)"),
+                          QStringLiteral("not run"), true, pal);
+        m_turnToolActions.append(name + QStringLiteral(" — not run (tool budget used up)"));
+        return;
+    }
+    // Hard cap: AgentTurnBudget::kMaxToolCalls tool calls per user turn. Past
+    // it each call gets an error result; the next round trip is the final
+    // tool-less one (flushPendingToolResults).
+    const int kHardCap = AgentTurnBudget::kMaxToolCalls;
+    auto queueRefusal = [this, &id, &name, &args](const QString &kind, const QString &msg) {
+        QJsonObject body;
+        body[QStringLiteral("ok")] = false;
+        body[QStringLiteral("error_kind")] = kind;
+        body[QStringLiteral("message")] = msg;
         QJsonObject payload;
-        payload["id"] = r.id;
-        payload["name"] = r.name;
+        payload["id"] = id;
+        payload["name"] = name;
         payload["args"] = args;
-        payload["content"] = r.content;
+        payload["content"] =
+            QString::fromUtf8(QJsonDocument(body).toJson(QJsonDocument::Compact));
         m_pendingToolResults.append(payload);
+    };
+    if (m_toolCallsTotal >= kHardCap) {
+        queueRefusal(QStringLiteral("io_error"),
+                     QStringLiteral("Tool-call budget exhausted (%1 calls this turn). "
+                                    "Stop and summarise what you've found.").arg(kHardCap));
         const AiPalette pal = aiPalette();
         aiAddToolCallCard(m_chatLayout, name, "(budget exhausted)", "skipped", true, pal);
         m_turnToolActions.append(name + QStringLiteral(" — skipped (budget exhausted)"));
@@ -5772,24 +5795,25 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
     const QString repeatSig = AgentRepeatGuard::signature(name, args);
     if (m_repeatGuard.shouldRefuse(repeatSig)) {
         m_repeatGuard.recordFailure(repeatSig);
-        const QString content = QStringLiteral(
-            "{\"ok\":false,\"error_kind\":\"repeated_call\",\"message\":"
-            "\"This exact call already failed twice with identical arguments; "
-            "it was not executed again. Change strategy: re-read the file "
-            "(with_line_numbers=false) and rebuild the edit from the current "
-            "content, use write_file with the complete corrected content, or "
-            "report the blocker. Do not resend the identical call.\"}");
-        QJsonObject payload;
-        payload["id"] = id;
-        payload["name"] = name;
-        payload["args"] = args;
-        payload["content"] = content;
-        m_pendingToolResults.append(payload);
+        queueRefusal(QStringLiteral("repeated_call"),
+                     AgentRepeatGuard::repeatedFailureMessage(toolSurface()));
         m_lastToolErrorText = name + QStringLiteral(
             " — repeated_call: identical call already failed twice; not executed again");
         m_turnToolActions.append(name + QStringLiteral(" — refused (repeated_call)"));
         const AiPalette pal = aiPalette();
         aiAddToolCallCard(m_chatLayout, name, "(repeated call)", "✗ repeated_call", true, pal);
+        return;
+    }
+    // The same call already returned the same output kMaxIdenticalResults
+    // times and nothing changed since: the model has that output already.
+    if (m_repeatGuard.shouldRefuseRepeatedResult(repeatSig)) {
+        queueRefusal(QStringLiteral("repeated_call"),
+                     AgentRepeatGuard::repeatedResultMessage(
+                         m_repeatGuard.identicalResultCount(repeatSig)));
+        m_turnToolActions.append(name + QStringLiteral(" — refused (same result already returned)"));
+        const AiPalette pal = aiPalette();
+        aiAddToolCallCard(m_chatLayout, name, "(repeated call)",
+                          "✗ already returned this output", true, pal);
         return;
     }
 
@@ -6150,7 +6174,12 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
                         name + argsSummary + QStringLiteral(" — ") + result.errorKind
                         + (emsg.isEmpty() ? QString() : QStringLiteral(": ") + emsg));
     } else {
-        noteToolOutcome(repeatSig, false, QString());
+        noteToolOutcome(repeatSig, false, QString(), result.content);
+        // A real write changed the workspace: earlier identical reads may now
+        // return something new.
+        if (isMutatingTool(name) && !hostForcedDryRun
+            && !call.args.value(QStringLiteral("dry_run")).toBool(false))
+            m_repeatGuard.stateChanged();
     }
     m_turnToolActions.append(name + argsSummary + QStringLiteral(" — ")
                              + (resultSummary.isEmpty()
@@ -6493,6 +6522,7 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
                 + QStringLiteral(") — failed: ") + real.errorKind);
         } else {
             noteToolOutcome(sig, false, QString());
+            m_repeatGuard.stateChanged();  // an approved write / data change
             m_turnToolActions.append(pa->name + QStringLiteral(" (") + label
                 + QStringLiteral(") — ")
                 + (pa->kind == PendingApproval::Kind::SqlMutation
@@ -6558,6 +6588,8 @@ void AIPanel::maybeResumeAfterApprovals() {
     m_toolsActiveThisTurn = false;
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
     m_turnWriteApprovalFile = false;
     if (m_stopBtn) m_stopBtn->setEnabled(false);
     endAssistantBubble();
@@ -6684,20 +6716,24 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
 // nudge that rides out with the next tool-result flush. On success it
 // resets the streak (the calls are no longer consecutive failures).
 void AIPanel::noteToolOutcome(const QString &sig, bool isError,
-                              const QString &errorText) {
+                              const QString &errorText, const QString &resultContent) {
     if (!isError) {
-        m_repeatGuard.recordSuccess();
+        if (resultContent.isEmpty()) m_repeatGuard.recordSuccess();
+        else m_repeatGuard.recordSuccessResult(sig, resultContent);
         return;
     }
     m_lastToolErrorText = errorText;
-    if (m_repeatGuard.recordFailure(sig) == AgentRepeatGuard::Note::NudgeOnce) {
-        m_pendingSystemNudge = QStringLiteral(
-            "The previous tool call was sent twice with identical arguments "
-            "and failed both times. Do not send it a third time — change "
-            "strategy: re-read the file (with_line_numbers=false) and rebuild "
-            "the edit from the current content, or use write_file with the "
-            "complete corrected content, or report the blocker.");
-    }
+    if (m_repeatGuard.recordFailure(sig) == AgentRepeatGuard::Note::NudgeOnce)
+        m_pendingSystemNudge = AgentRepeatGuard::repeatedFailureNudge(toolSurface());
+}
+
+AgentRepeatGuard::Surface AIPanel::toolSurface() const {
+    if (m_dataMode && m_dataMode->isChecked()) return AgentRepeatGuard::Surface::Data;
+    const bool coding = m_codingMode && m_codingMode->isChecked();
+    if (coding && (m_chatModeSegment == ChatModeSegment::Compose
+                   || m_chatModeSegment == ChatModeSegment::Agent))
+        return AgentRepeatGuard::Surface::CodingWrite;
+    return AgentRepeatGuard::Surface::CodingReadOnly;
 }
 
 // v0.1.112 — force-finalize. A turn that executed tool calls must never end
@@ -6729,6 +6765,19 @@ void AIPanel::flushPendingToolResults() {
     // AFTER this batch's tool results, then cleared.
     const QString nudge = m_pendingSystemNudge;
     m_pendingSystemNudge.clear();
+
+    // Every turn ends: once the call budget or the round cap is used up, this
+    // round trip is the final one. It carries no tools and a note asking for
+    // the answer from what was gathered; its reply ends the turn.
+    ++m_toolRoundsThisTurn;
+    if (AgentTurnBudget::exhausted(m_toolCallsTotal, m_toolRoundsThisTurn)) {
+        m_finalAnswerRound = true;
+        QString note = AgentTurnBudget::finalAnswerNote(m_toolCallsTotal, m_toolRoundsThisTurn);
+        if (!nudge.isEmpty()) note = nudge + QStringLiteral("\n\n") + note;
+        m_ollama->continueWithToolResults(batch, m_lastSystemPromptForTools, m_lastToolsArray,
+                                          note, /*offerTools=*/false);
+        return;
+    }
 
     // Continue the conversation: feed the tool results back, the model
     // will keep streaming text or call more tools.

@@ -431,8 +431,19 @@ private:
     QString     m_lastToolErrorText;    // last failing tool result, human-readable
     QStringList m_turnToolActions;      // per-turn "tool(args) — result" log
     // Updates guard + nudge + last-error from one executed tool outcome.
+    // `resultContent` (successes): counted by the guard so a call that keeps
+    // returning the same output is refused after AgentRepeatGuard::
+    // kMaxIdenticalResults identical results.
     void noteToolOutcome(const QString &sig, bool isError,
-                         const QString &errorText);
+                         const QString &errorText,
+                         const QString &resultContent = QString());
+    // Which recovery advice the guard gives (Coding with / without write
+    // tools, Data mode).
+    AgentRepeatGuard::Surface toolSurface() const;
+    // Tool-result round trips this turn, and whether the turn's final
+    // tool-less request (AgentTurnBudget) has been sent.
+    int  m_toolRoundsThisTurn = 0;
+    bool m_finalAnswerRound = false;
     // If the turn had tool activity but the model's final text is empty,
     // stream a synthesized summary (last tool error / actions taken) so the
     // user never sees a silent empty reply. Called from every finalize path.
