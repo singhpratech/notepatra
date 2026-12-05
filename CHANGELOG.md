@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - AI assistant: `read_file` output stops at 32 KB and says which offset to continue from; any other tool result too large for the window is cut with a note on how to ask for less.
 - AI assistant: an Ollama reply cut off at its length limit (`done_reason: length`) now shows the "Response cut off" notice with Retry, as OpenAI-compatible backends already did. A prompt that filled the whole context window shows a "Context truncated" notice.
 - The AI Settings dialog is now available in the cloud-free build too, with only the context limit.
+- AI assistant: text the model writes alongside a tool call (for example "I will read the file first") is now kept in the conversation sent back with the tool results. It was cleared before being read, so the model lost its own reasoning between rounds.
 
 ---
 
