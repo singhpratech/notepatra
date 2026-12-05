@@ -52,8 +52,10 @@ namespace NpAtomic {
 //
 // Returns false if Qt's flush failed (a full disk shows up HERE for a
 // small write: write() only filled Qt's buffer and reported success),
-// if the platform sync call failed, or if the file has no valid
-// descriptor. writeTempSibling() treats any false as a failed write.
+// if the platform sync call failed with an I/O error, or if the file has
+// no valid descriptor. A file system that cannot sync at all (fsync
+// EINVAL/ENOTSUP/ENOSYS, FlushFileBuffers ERROR_INVALID_FUNCTION /
+// ERROR_NOT_SUPPORTED) counts as success: nothing more can be done there.
 bool syncData(QFile &file);
 
 // Write `bytes` to a NEW, uniquely named sibling of `target`
@@ -62,7 +64,9 @@ bool syncData(QFile &file);
 //
 // Succeeds only if every step succeeded: the write took every byte, the
 // flush, the fsync and the close reported no error, and the file on disk
-// has exactly bytes.size() bytes. On success *tmpPathOut names the closed
+// has exactly bytes.size() bytes. (A file system that does not support
+// fsync at all is accepted without the durability guarantee; a failed
+// fsync is not.) On success *tmpPathOut names the closed
 // temp, ready for replaceFile() or a no-replace rename. On ANY failure the
 // temp is removed, `target` was never touched, and *errorOut says why.
 bool writeTempSibling(const QString &target,
@@ -75,7 +79,11 @@ bool writeTempSibling(const QString &target,
 // write path asks this hook before each step and treats `true` as that
 // step failing the way ENOSPC/EIO would. Production never installs one;
 // tests install it, run a write, and clear it again with an empty hook.
-enum class FaultPoint { Write, Flush, Sync, Close };
+// Sync = the fsync fails with an I/O error (the write must fail);
+// SyncUnsupported = the file system reports it cannot sync (EINVAL,
+// ENOTSUP, ENOSYS / ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED): the
+// write goes ahead without the durability guarantee.
+enum class FaultPoint { Write, Flush, Sync, SyncUnsupported, Close };
 using FaultHook = std::function<bool(FaultPoint point, const QString &tmpPath)>;
 void setFaultHookForTesting(FaultHook hook);
 

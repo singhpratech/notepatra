@@ -41,16 +41,39 @@ bool faultAt(FaultPoint point, const QString &tmpPath) {
     return hook && hook(point, tmpPath);
 }
 
+enum class SyncOutcome { Synced, Unsupported, Failed };
+
 // fsync / FlushFileBuffers on the descriptor only (no Qt flush).
-bool syncDescriptor(QFile &file) {
+//
+// "This file system cannot sync" is not "the data did not reach the
+// disk": some FUSE, network and special mounts reject fsync with EINVAL /
+// ENOTSUP / ENOSYS (macOS returns ENOTSUP on some volumes), and some
+// Windows redirectors reject FlushFileBuffers with ERROR_INVALID_FUNCTION
+// or ERROR_NOT_SUPPORTED. Saving must keep working there, without the
+// durability guarantee. Every other error (EIO, ENOSPC, EDQUOT, ...) is a
+// real failure.
+SyncOutcome syncDescriptor(QFile &file, QString *why = nullptr) {
     const int fd = file.handle();
-    if (fd < 0) return false;
+    if (fd < 0) return SyncOutcome::Failed;
 #ifdef Q_OS_WIN
     HANDLE h = reinterpret_cast<HANDLE>(_get_osfhandle(fd));
-    if (h == INVALID_HANDLE_VALUE) return false;
-    return ::FlushFileBuffers(h) != 0;
+    if (h == INVALID_HANDLE_VALUE) return SyncOutcome::Failed;
+    if (::FlushFileBuffers(h)) return SyncOutcome::Synced;
+    const unsigned long err = ::GetLastError();
+    if (err == ERROR_INVALID_FUNCTION || err == ERROR_NOT_SUPPORTED) return SyncOutcome::Unsupported;
+    if (why) *why = QStringLiteral("Windows error %1").arg(static_cast<qulonglong>(err));
+    return SyncOutcome::Failed;
 #else
-    return ::fsync(fd) == 0;
+    int rc;
+    do {
+        rc = ::fsync(fd);
+    } while (rc != 0 && errno == EINTR);
+    if (rc == 0) return SyncOutcome::Synced;
+    const int err = errno;
+    if (err == EINVAL || err == ENOTSUP || err == EOPNOTSUPP || err == ENOSYS)
+        return SyncOutcome::Unsupported;
+    if (why) *why = QString::fromLocal8Bit(::strerror(err));
+    return SyncOutcome::Failed;
 #endif
 }
 
@@ -62,7 +85,7 @@ void setFaultHookForTesting(FaultHook hook) {
 
 bool syncData(QFile &file) {
     if (!file.isOpen() || !file.flush()) return false;
-    return syncDescriptor(file);
+    return syncDescriptor(file) != SyncOutcome::Failed;
 }
 
 void syncDirectoryOf(const QString &path) {
@@ -163,8 +186,17 @@ bool writeTempSibling(const QString &target, const QByteArray &bytes, QString *t
     if (n != bytes.size()) return fail(reason("the write was cut short (is the disk full?)"));
     if (faultAt(FaultPoint::Flush, tmpPath) || !tmp.flush())
         return fail(reason("the data could not be flushed (is the disk full?)"));
-    if (faultAt(FaultPoint::Sync, tmpPath) || !syncDescriptor(tmp))
-        return fail(reason("the data could not be forced to disk"));
+    {
+        QString why;
+        SyncOutcome synced;
+        if (faultAt(FaultPoint::SyncUnsupported, tmpPath)) synced = SyncOutcome::Unsupported;
+        else if (faultAt(FaultPoint::Sync, tmpPath)) synced = SyncOutcome::Failed;
+        else synced = syncDescriptor(tmp, &why);
+        // Unsupported: proceed without the durability guarantee.
+        if (synced == SyncOutcome::Failed)
+            return fail(QStringLiteral("the data could not be forced to disk%1")
+                            .arg(why.isEmpty() ? QString() : QStringLiteral(" (%1)").arg(why)));
+    }
     tmp.close();
     if (faultAt(FaultPoint::Close, tmpPath) || tmp.error() != QFileDevice::NoError)
         return fail(reason("the file could not be closed cleanly (is the disk full?)"));

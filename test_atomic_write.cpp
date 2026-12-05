@@ -360,6 +360,42 @@ private slots:
         QCOMPARE(readFile(dir.filePath("ok.md")), QByteArray("fine"));
     }
 
+    // A file system that cannot fsync at all (some FUSE / network mounts,
+    // some macOS volumes, some Windows redirectors) must still save, just
+    // without the durability guarantee — while a sync that FAILS with an
+    // I/O error still fails the save and leaves the target alone.
+    void syncUnsupportedStillSavesButSyncFailureDoesNot() {
+        struct ClearHook {
+            ~ClearHook() { NpAtomic::setFaultHookForTesting({}); }
+        } clearHook;
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString target = dir.filePath("note.md");
+        QVERIFY(writeFile(target, "OLD"));
+
+        NpAtomic::setFaultHookForTesting([](NpAtomic::FaultPoint at, const QString &) {
+            return at == NpAtomic::FaultPoint::SyncUnsupported;
+        });
+        QString err;
+        const bool ok = NpAtomic::writeFileNoFollow(target, "NEW CONTENT", &err);
+        NpAtomic::setFaultHookForTesting({});
+        QVERIFY2(ok, qPrintable("sync unsupported must not fail the save: " + err));
+        QCOMPARE(readFile(target), QByteArray("NEW CONTENT"));
+
+        NpAtomic::setFaultHookForTesting(
+            [](NpAtomic::FaultPoint at, const QString &) { return at == NpAtomic::FaultPoint::Sync; });
+        err.clear();
+        const bool failed = !NpAtomic::writeFileNoFollow(target, "NEWER", &err);
+        NpAtomic::setFaultHookForTesting({});
+        QVERIFY2(failed, "an fsync I/O error must fail the save");
+        QVERIFY(!err.isEmpty());
+        QCOMPARE(readFile(target), QByteArray("NEW CONTENT"));
+
+        const QStringList left = QDir(dir.path()).entryList(
+            QStringList() << QStringLiteral("*.tmp"), QDir::Files | QDir::Hidden | QDir::System);
+        QVERIFY2(left.isEmpty(), qPrintable(left.join(QLatin1Char(' '))));
+    }
+
     // writeTempSibling is the shared first half; its contract on failure
     // is the same (no temp left, error set).
     void writeTempSiblingLeavesNothingOnFailure() {
