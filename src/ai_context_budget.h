@@ -25,11 +25,11 @@
 //   • Every reported or parsed window is clamped to [kMinWindow, kMaxWindow];
 //     0, negative, non-numeric or absurd values mean unknown.
 //
-// Estimate (estimateTokens): ordinary ASCII text 3.5 bytes per token, runs of
-// digits / hex (numbers, ids, hashes, numeric tables) 2 bytes per token, and
-// every non-ASCII character at least one token (two for characters outside
-// the BMP, e.g. emoji). No tokenizer, no per-model constants. Images count a
-// fixed kImageTokens each.
+// Estimate (estimateTokens): a rough imitation of a BPE tokenizer (words,
+// digit groups, punctuation runs, random-looking runs, multi-byte
+// characters), calibrated against cl100k counts of typical content and kept
+// within [0.85, 1.5] of them (test_ai_context_budget). No tokenizer, no
+// per-model constants. Images count a fixed kImageTokens each.
 //
 // Reply room: min(2048, window / 4), at least 256, is kept free for the
 // reply. A request that is over that budget but still leaves kMinReply is
@@ -70,8 +70,6 @@
 
 namespace AiContextBudget {
 
-constexpr double kBytesPerToken = 3.5;       // ordinary ASCII text
-constexpr double kDenseBytesPerToken = 2.0;  // digits / hex runs
 constexpr int kMinWindow = 2048;
 constexpr int kMaxWindow = 1048576;          // the sane maximum of any window
 constexpr int kMaxUserCap = kMaxWindow;
@@ -99,52 +97,122 @@ constexpr int kNoteAllowance = 256;
 inline bool isAsciiAlnum(uchar c) {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
-inline bool isHexChar(uchar c) {
-    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+
+inline bool isAsciiLetter(uchar c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
+inline bool isAsciiDigit(uchar c) { return c >= '0' && c <= '9'; }
+inline bool isAsciiSpace(uchar c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
+inline bool isRunChar(uchar c) {  // base64 / id alphabet
+    return isAsciiAlnum(c) || c == '+' || c == '/' || c == '=' || c == '_' || c == '-';
+}
+inline bool isLower(uchar c) { return c >= 'a' && c <= 'z'; }
+inline bool isUpper(uchar c) { return c >= 'A' && c <= 'Z'; }
+
+// One camel-case piece of a word, in hundredths of a token: a common word is
+// one token; a piece with few vowels (random letters: base64, keys) costs
+// about 1.6 letters a token.
+inline qint64 letterPieceCost(const uchar *w, int n) {
+    if (n <= 3) return 100;
+    int vowels = 0;
+    for (int k = 0; k < n; ++k) {
+        switch (w[k] | 0x20) {
+        case 'a': case 'e': case 'i': case 'o': case 'u': case 'y': ++vowels; break;
+        default: break;
+        }
+    }
+    if (vowels * 5 < n) return qint64(n) * 125 / 2;
+    return 100 + qint64((n - 1) / 10) * 100;
 }
 
+// A rough BPE imitation, calibrated on cl100k counts of typical content
+// (see test_ai_context_budget): words and camel-case pieces ~1 token, digit
+// runs 3 digits a token, punctuation runs 2 characters a token, a single
+// space joins the next word, a JSON escape is a token of its own (letters
+// after it start a new word), long random-looking runs of
+// [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5 bytes a token, 2-byte
+// characters (accented Latin, Cyrillic) 0.45, 3-byte characters (CJK,
+// Indic) 1.25, 4-byte characters (emoji) 2.
 inline int estimateTokens(const QByteArray &utf8) {
     const int n = int(utf8.size());
     if (n <= 0) return 0;
     const uchar *p = reinterpret_cast<const uchar *>(utf8.constData());
-    qint64 plain = 0, dense = 0, other = 0;
+    qint64 t = 0;  // hundredths of a token: integer, so the result is exact
     int i = 0;
     while (i < n) {
         const uchar c = p[i];
         if (c >= 0x80) {
-            // A lead byte starts a character: 1 token, 2 for 4-byte ones.
-            if ((c & 0xC0) != 0x80) other += (c >= 0xF0) ? 2 : 1;
-            ++i;
+            if (c >= 0xF0) { t += 200; i += 4; }
+            else if (c >= 0xE0) { t += 125; i += 3; }
+            else if (c >= 0xC0) { t += 45; i += 2; }
+            else ++i;  // stray continuation byte
             continue;
         }
-        if (!isAsciiAlnum(c)) {
-            ++plain;
-            ++i;
+        if (isRunChar(c)) {
+            int j = i;
+            while (j < n && isRunChar(p[j])) ++j;
+            if (j - i >= 16) {
+                int pieces = 0;
+                for (int k = i; k < j; ++k) {
+                    if (!isAsciiAlnum(p[k])) continue;
+                    if (k == i || !isAsciiAlnum(p[k - 1])
+                        || isAsciiDigit(p[k - 1]) != isAsciiDigit(p[k])
+                        || (isLower(p[k - 1]) && isUpper(p[k])))
+                        ++pieces;
+                }
+                if (double(j - i) / qMax(1, pieces) < 3.0) {  // random-looking
+                    t += qint64(j - i) * 200 / 3;
+                    i = j;
+                    continue;
+                }
+            }
+        }
+        if (isAsciiLetter(c)) {
+            int j = i;
+            while (j < n && isAsciiLetter(p[j])) ++j;
+            int start = i;
+            for (int k = i + 1; k < j; ++k) {
+                const bool split = (isLower(p[k - 1]) && isUpper(p[k]))
+                                   || (isUpper(p[k - 1]) && isUpper(p[k]) && k + 1 < j
+                                       && isLower(p[k + 1]));
+                if (split) {
+                    t += letterPieceCost(p + start, k - start);
+                    start = k;
+                }
+            }
+            t += letterPieceCost(p + start, j - start);
+            i = j;
+            continue;
+        }
+        if (isAsciiDigit(c)) {
+            int j = i;
+            while (j < n && isAsciiDigit(p[j])) ++j;
+            t += qint64((j - i + 2) / 3) * 100;
+            i = j;
+            continue;
+        }
+        if (isAsciiSpace(c)) {
+            int j = i, newlines = 0;
+            while (j < n && isAsciiSpace(p[j])) {
+                if (p[j] == '\n') ++newlines;
+                ++j;
+            }
+            const int len = j - i;
+            if (!(len == 1 && c == ' '))
+                t += qint64(qMax(1, newlines) + (len > 16 ? 1 : 0)) * 100;
+            i = j;
+            continue;
+        }
+        if (c == '\\') {  // a JSON escape
+            t += 100;
+            i += (i + 1 < n && p[i + 1] == 'u') ? 6 : 2;
             continue;
         }
         int j = i;
-        bool digit = false, hex = true;
-        while (j < n && p[j] < 0x80 && isAsciiAlnum(p[j])) {
-            const uchar d = p[j];
-            if (d >= '0' && d <= '9') digit = true;
-            if (!isHexChar(d) && !((d == 'x' || d == 'X') && j == i + 1 && p[i] == '0'))
-                hex = false;
+        while (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j]) && !isAsciiSpace(p[j]) && p[j] != '\\')
             ++j;
-        }
-        if (digit && hex) {
-            dense += j - i;
-            // The separator after a number (",", " ", "|", ...) is its own token.
-            if (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j])) {
-                ++dense;
-                ++j;
-            }
-        } else {
-            plain += j - i;
-        }
+        t += qint64((j - i + 1) / 2) * 100;
         i = j;
     }
-    return int(std::ceil(plain / kBytesPerToken) + std::ceil(dense / kDenseBytesPerToken)) +
-           int(other);
+    return int((t + 99) / 100);
 }
 inline int estimateTokens(const QString &s) { return estimateTokens(s.toUtf8()); }
 

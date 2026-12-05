@@ -1205,6 +1205,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_context_budget.
     )
     target_include_directories(test_ai_context_budget PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(test_ai_context_budget PRIVATE Qt5::Core)
+    target_compile_definitions(test_ai_context_budget PRIVATE
+        NOTEPATRA_TOKEN_SAMPLES="${CMAKE_SOURCE_DIR}/tests/fixtures/token_estimate")
     add_test(NAME test_ai_context_budget COMMAND $<TARGET_FILE:test_ai_context_budget>)
     set_tests_properties(test_ai_context_budget PROPERTIES LABELS "unit;ai" TIMEOUT 60)
 endif()

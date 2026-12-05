@@ -13,6 +13,7 @@
 #include "ai_context_budget.h"
 
 #include <QCoreApplication>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -46,6 +47,17 @@ static QJsonObject assistantCalls(const QStringList &names) {
                                                           {"arguments", QJsonObject{{"path", n + ".txt"}}}}}});
     return QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}};
 }
+// Word-like text of exactly `bytes` bytes. A run of one repeated letter costs
+// like a random identifier (about 1.6 bytes a token), so tests that stand in
+// for prompts and file contents use this, which costs like prose.
+static QString filler(int bytes) {
+    static const QString words = QStringLiteral(
+        "the model reads the file and then writes a short answer about what it found ");
+    QString out;
+    while (out.size() < bytes) out += words;
+    return out.left(bytes);
+}
+
 static QJsonObject toolMsg(const QString &name, int bytes) {
     return QJsonObject{{"role", "tool"}, {"tool_name", name}, {"content", QString(bytes, QChar('x'))}};
 }
@@ -195,12 +207,52 @@ int main(int argc, char **argv) {
     {
         std::printf("\n-- estimate --\n");
         check("estimate: empty is 0", estimateTokens(QString()) == 0);
-        check("estimate: 7 ASCII letters -> 2", estimateTokens(QByteArray("abcdefg")) == 2);
-        check("estimate: 8 -> 3 (rounds up)", estimateTokens(QByteArray("abcdefgh")) == 3);
-        check("estimate: 3500 letters -> 1000", estimateTokens(QByteArray(3500, 'a')) == 1000);
-        const QString prose = QStringLiteral("The quick brown fox jumps over the lazy dog. ").repeated(40);
-        check("estimate: English prose stays at bytes / 3.5",
-              estimateTokens(prose) == int(std::ceil(prose.toUtf8().size() / 3.5)));
+        // Calibration: estimate / proxy count within [0.85, 1.5] for every
+        // content class, on the raw text and on the JSON-escaped text a tool
+        // result becomes. The samples and the proxy counts are fixed: they
+        // come from a review of this estimator (cl100k counts of each file
+        // from a BPE run over the cl100k rank file; o200k counts beside them).
+        // The cl100k count is the target; o200k counts CJK, Cyrillic and
+        // Hindi much lower, which no estimate keeping CJK at >= 1 token a
+        // character can match. Files with CR bytes (a CRLF checkout) are
+        // read with the CRs removed, as they were counted.
+        struct Sample { const char *file; int cl100k; int o200k; };
+        const Sample samples[] = {
+            {"base64.txt", 8618, 8207},       {"cjk.txt", 3440, 2241},
+            {"cpp_code.txt", 2831, 2823},     {"csv_floats.txt", 6061, 6061},
+            {"cyrillic.txt", 1681, 1361},     {"emoji.txt", 1951, 1351},
+            {"french.txt", 1681, 1441},       {"hashes.txt", 5910, 5928},
+            {"hindi.txt", 4401, 2401},        {"java_longids.txt", 1535, 1599},
+            {"md_table.txt", 4216, 4216},     {"minjs.txt", 4212, 4272},
+            {"prose_en.txt", 2953, 2967},     {"python_indented.txt", 2216, 2216},
+            {"sql_json_rows.txt", 5221, 5222}, {"urls.txt", 4234, 4231},
+            {"uuids.txt", 7044, 7036},        {"whitespace_json_pretty.txt", 2527, 2527},
+            {"yaml_ci.txt", 843, 844},
+        };
+        int read = 0;
+        for (const Sample &sm : samples) {
+            QFile f(QStringLiteral(NOTEPATRA_TOKEN_SAMPLES "/") + QLatin1String(sm.file));
+            if (!f.open(QIODevice::ReadOnly)) {
+                check(QStringLiteral("estimate: sample %1 readable").arg(sm.file), false);
+                continue;
+            }
+            ++read;
+            QByteArray raw = f.readAll();
+            raw.replace("\r", "");
+            const int r = estimateTokens(raw);
+            const int e = resultTokens(QString::fromUtf8(raw));
+            const double rr = double(r) / sm.cl100k, er = double(e) / sm.cl100k;
+            check(QStringLiteral("estimate: %1 raw %2 / %3 = %4, escaped %5 = %6")
+                      .arg(sm.file).arg(r).arg(sm.cl100k).arg(rr, 0, 'f', 2).arg(e)
+                      .arg(er, 0, 'f', 2),
+                  rr >= 0.85 && rr <= 1.5 && er >= 0.85 && er <= 1.5);
+        }
+        check(QStringLiteral("estimate: all %1 samples read").arg(read), read == 19);
+        // Unit rules.
+        check("estimate: a word is one token", estimateTokens(QByteArray("hello")) == 1);
+        check("estimate: a single space joins the next word",
+              estimateTokens(QByteArray("hello world")) == 2);
+        check("estimate: digits, three a token", estimateTokens(QByteArray("123456789")) == 3);
         const QString cjk = QString::fromUtf8("\xE6\xBC\xA2\xE5\xAD\x97\xE3\x83\x86\xE3\x82\xAD"
                                               "\xE3\x82\xB9\xE3\x83\x88").repeated(100);  // 600 chars
         const int cjkT = estimateTokens(cjk);
@@ -209,24 +261,24 @@ int main(int argc, char **argv) {
         const QString emoji = QString::fromUtf8("\xF0\x9F\x98\x80").repeated(300);
         const int emoT = estimateTokens(emoji);
         check(QStringLiteral("estimate: 300 emoji -> at least 300 tokens (%1)").arg(emoT), emoT >= 300);
-        check("estimate: accented letters count at least 1 each",
-              estimateTokens(QString::fromUtf8("\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9")) >= 4);
-        QString hex;
-        for (int i = 0; i < 1000; ++i)
-            hex += QString::number(qulonglong(i) * 2654435761ULL % 0xffffffffULL, 16) + ",";
-        const int hexT = estimateTokens(hex);
-        check(QStringLiteral("estimate: %1 bytes of hex CSV -> about 2 bytes per token (%2)")
-                  .arg(hex.size()).arg(hexT),
-              hexT >= int(hex.size() / 2.5));
+        check("estimate: 2-byte letters about half a token each",
+              estimateTokens(QString::fromUtf8("\xD0\xB0").repeated(100)) == 45);
+        // A JSON escape ends a run: hex lines escaped stay dense.
+        QString hashes;
+        for (int i = 0; i < 200; ++i)
+            hashes += QString::number(qulonglong(i + 1) * 0x9E3779B97F4A7C15ULL, 16).rightJustified(16, '0')
+                      + QString::number(qulonglong(i + 7) * 0xC2B2AE3D27D4EB4FULL, 16).rightJustified(16, '0')
+                      + QLatin1Char('\n');
+        const int hRaw = estimateTokens(hashes), hEsc = resultTokens(hashes);
+        check(QStringLiteral("estimate: hex lines, escaped as a tool result, not cheaper (%1 vs %2)")
+                  .arg(hEsc).arg(hRaw),
+              hEsc >= hRaw);
         QString table;
         for (int i = 0; i < 400; ++i)
             table += QString("%1,%2,%3.%4\n").arg(i).arg(i * 37 % 1000).arg(i * 7).arg(i % 100);
         const int tabT = estimateTokens(table);
-        check(QStringLiteral("estimate: numeric table ~2 bytes per token (%1 bytes -> %2)")
-                  .arg(table.size()).arg(tabT),
-              tabT >= int(table.size() / 2.2));
-        // Pure and deterministic.
         check("estimate: pure (same input, same answer)", estimateTokens(table) == tabT);
+        check("estimate: a trailing backslash ends", estimateTokens(QByteArray("abc\\")) == 2);
 
         const QString b64(400000, QChar('A'));  // a ~300 KB screenshot
         QJsonObject ollamaImg = msg("user", "what is this?");
@@ -481,7 +533,7 @@ int main(int argc, char **argv) {
             const int window = 8192;
             const int budget = promptBudget(window, c.toolTokens);
             const int hard = hardPromptBudget(window, c.toolTokens);
-            QJsonArray m{msg("system", QString(c.sysBytes, QChar('s'))), msg("user", "Do the job.")};
+            QJsonArray m{msg("system", filler(c.sysBytes)), msg("user", "Do the job.")};
             int cur = 1;
             int maxAfter = 0, collapsed = 0;
             bool allSendable = true, pairsOk = true, essentials = true;
@@ -490,7 +542,7 @@ int main(int argc, char **argv) {
                 QString result;
                 if (c.tool == "write_file") {
                     args = QJsonObject{{"path", QString("f%1.txt").arg(round)},
-                                       {"content", QString(3000, QChar('w'))}};
+                                       {"content", filler(3000)}};
                     result = okResult(QJsonObject{{"path", args.value("path")}, {"bytes", 3000}});
                 } else if (c.tool == "query_sql") {
                     args = QJsonObject{{"connection_name", "db"},
