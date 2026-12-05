@@ -110,7 +110,7 @@ fi
 # the sidecar in developer-id mode, verifies the uploaded DMGs and binaries
 # in EVERY mode, and publishes only from a tag PUSH (a workflow_dispatch run
 # on a tag ref has the same github.ref and must not release).
-check "build.yml: signing mode step, rehearsal on both bundles, both DMGs + sidecar signed, shipped state verified, release only on tag push" \
+check "build.yml: signing mode step, rehearsal on both bundles, both DMGs + sidecar signed, shipped state verified, install.sh smoke on both DMGs, release only on tag push" \
     "[[ \$(grep -cF 'bash scripts/macos-sign-notarize.sh mode' .github/workflows/build.yml) -eq 1 &&
        \$(grep -cF 'bash scripts/test-macos-sign-notarize.sh' .github/workflows/build.yml) -eq 1 &&
        \$(grep -cF 'bash scripts/macos-sign-notarize.sh rehearse' .github/workflows/build.yml) -eq 2 ]] &&
@@ -121,6 +121,8 @@ check "build.yml: signing mode step, rehearsal on both bundles, both DMGs + side
      grep -qF 'macos-sign-notarize.sh dmg --app build/Notepatra.app --dmg build/Notepatra.dmg' .github/workflows/build.yml &&
      grep -qF 'macos-sign-notarize.sh dmg --app build-full/Notepatra.app --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
      grep -qF -- '--dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF -- 'macos-install-smoke.sh --mode \"\$MODE\"' .github/workflows/build.yml &&
+     grep -qF -- '--dmg build/Notepatra.dmg --full-dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
      grep -qF 'macos-sign-notarize.sh binaries --identifier com.notepatra.mcp' .github/workflows/build.yml &&
      grep -qF -- '--binary notepatra-mcp/target/release/notepatra-mcp --binary notepatra-mcp/target/notepatra-mcp-universal' .github/workflows/build.yml"
 

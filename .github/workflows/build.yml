@@ -1178,6 +1178,23 @@ jobs:
           bash scripts/macos-sign-notarize.sh verify --mode "$MODE" $REQ \
             --dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg
 
+      # docs/install.sh is served live from the website as soon as docs/
+      # reaches main, so run its real macOS path here on every build: the
+      # DMGs above, real hdiutil/ditto/codesign/xattr, a throwaway HOME and
+      # TMPDIR. Only `curl` is shimmed (first on PATH, inside the temp dir) to
+      # serve these DMGs plus a SHA256SUMS of the same bytes; install.sh is
+      # unmodified and its SHA-256 check runs. ad-hoc mode exercises the
+      # re-sign branch, developer-id mode the leave-untouched branch. Then:
+      # strict deep verify, launch smoke on the installed app, nothing left
+      # mounted. Fails the job on every event.
+      - name: Install smoke via docs/install.sh (Lite + Full DMG)
+        timeout-minutes: 15
+        env:
+          MODE: ${{ steps.macsign.outputs.mode }}
+        run: |
+          bash scripts/macos-install-smoke.sh --mode "$MODE" \
+            --dmg build/Notepatra.dmg --full-dmg build-full/Notepatra-full.dmg
+
       - name: Upload DMG
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
