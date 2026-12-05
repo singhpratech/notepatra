@@ -2551,6 +2551,9 @@ jobs:
     # Fail fast instead of burning the 360-minute default on a wedge.
     timeout-minutes: 30
     if: startsWith(github.ref, 'refs/tags/v')
+    env:
+      # 1 = also publish notepatra-full-<v>.msi (see the Package step first).
+      NP_PUBLISH_FULL_MSI: "0"
     permissions:
       contents: write    # publish the release
       id-token: write    # cosign keyless OIDC signing
@@ -2642,27 +2645,35 @@ jobs:
               ls -la "notepatra-setup-${VERSION}-full.exe"
             fi
           fi
-          if [ -d notepatra-windows-msi ]; then
-            MSI=$(ls notepatra-windows-msi/notepatra-*.msi 2>/dev/null | head -1)
-            if [ -n "$MSI" ]; then
-              cp "$MSI" "notepatra-${VERSION}.msi"
-              ls -la "notepatra-${VERSION}.msi"
+          # MSIs by EXACT name (v0.1.137). The old `ls <dir>/notepatra-*.msi |
+          # head -1` would have published a Full MSI under the Lite name (the
+          # same class as the NSIS fix above), and a missing MSI was skipped in
+          # silence. The website and winget point at the Lite MSI, so a missing
+          # Lite or Local AI MSI now fails the release.
+          for SPEC in "notepatra-windows-msi/notepatra-${VERSION}.msi" \
+                      "notepatra-windows-msi-local-ai/notepatra-local-ai-${VERSION}.msi"; do
+            if [ ! -f "$SPEC" ]; then
+              echo "::error::expected MSI missing: $SPEC"
+              exit 1
             fi
-          fi
-          # v0.1.72 — cloud-free Windows MSI (notepatra-local-ai)
-          if [ -d notepatra-windows-msi-local-ai ]; then
-            MSI=$(ls notepatra-windows-msi-local-ai/notepatra-local-ai-*.msi 2>/dev/null | head -1)
-            if [ -n "$MSI" ]; then
-              cp "$MSI" "notepatra-local-ai-${VERSION}.msi"
-              ls -la "notepatra-local-ai-${VERSION}.msi"
+            cp "$SPEC" .
+            ls -la "${SPEC##*/}"
+          done
+          # The Full MSI (notepatra-full-<v>.msi) is built and smoke-tested by
+          # build-windows but NOT published while NP_PUBLISH_FULL_MSI is 0: the
+          # in-app updater prefers an MSI over the setup .exe, so publishing it
+          # would give every Full user who installed per user (NSIS setup,
+          # install.ps1) a second, per-machine install on their next update,
+          # and winget would match a Full MSI install to the Lite package (same
+          # UpgradeCode). See packaging/README.md before switching it on.
+          if [ "$NP_PUBLISH_FULL_MSI" = "1" ]; then
+            FULL_MSI="notepatra-windows-msi-full/notepatra-full-${VERSION}.msi"
+            if [ ! -f "$FULL_MSI" ]; then
+              echo "::error::expected MSI missing: $FULL_MSI"
+              exit 1
             fi
-          fi
-          if [ -d notepatra-windows-msi-full ]; then
-            MSI=$(ls notepatra-windows-msi-full/notepatra-*.msi 2>/dev/null | head -1)
-            if [ -n "$MSI" ]; then
-              cp "$MSI" "notepatra-full-${VERSION}.msi"
-              ls -la "notepatra-full-${VERSION}.msi"
-            fi
+            cp "$FULL_MSI" .
+            ls -la "${FULL_MSI##*/}"
           fi
           if [ -d notepatra-windows-x64-full ]; then
             cd notepatra-windows-x64-full && zip -r ../notepatra-windows-x64-full.zip . && cd ..
@@ -2724,7 +2735,7 @@ jobs:
                    notepatra-mcp-macos-arm64.tar.gz \
                    notepatra-mcp-windows-x64.zip notepatra-mcp.mcpb \
                    notepatra-macos-arm64.dmg notepatra-macos-arm64-full.dmg \
-                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi notepatra-full-*.msi \
+                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi \
                    notepatra_*_amd64.deb notepatra_*_arm64.deb \
                    notepatra-local-ai_*_amd64.deb notepatra-local-ai_*_arm64.deb \
                    notepatra-*x86_64.rpm notepatra-*aarch64.rpm \
@@ -2783,7 +2794,7 @@ jobs:
                    notepatra-mcp-macos-arm64.tar.gz \
                    notepatra-mcp-windows-x64.zip notepatra-mcp.mcpb \
                    notepatra-macos-arm64.dmg notepatra-macos-arm64-full.dmg \
-                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi notepatra-full-*.msi \
+                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi \
                    notepatra_*_amd64.deb notepatra_*_arm64.deb \
                    notepatra-local-ai_*_amd64.deb notepatra-local-ai_*_arm64.deb \
                    notepatra-*x86_64.rpm notepatra-*aarch64.rpm \
@@ -2816,7 +2827,6 @@ jobs:
             notepatra-windows-x64-full.zip
             notepatra-setup-*.exe
             notepatra-*.msi
-            notepatra-full-*.msi
             notepatra_*_amd64.deb
             notepatra_*_arm64.deb
             notepatra-local-ai_*_amd64.deb
@@ -2848,7 +2858,6 @@ jobs:
             notepatra-windows-x64-full.zip
             notepatra-setup-*.exe
             notepatra-*.msi
-            notepatra-full-*.msi
             notepatra_*_amd64.deb
             notepatra_*_arm64.deb
             notepatra-local-ai_*_amd64.deb
@@ -2877,8 +2886,6 @@ jobs:
             notepatra-setup-*.exe.pem
             notepatra-*.msi.sig
             notepatra-*.msi.pem
-            notepatra-full-*.msi.sig
-            notepatra-full-*.msi.pem
             notepatra_*_amd64.deb.sig
             notepatra_*_amd64.deb.pem
             notepatra_*_arm64.deb.sig
