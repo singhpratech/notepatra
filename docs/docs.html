@@ -2408,6 +2408,9 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <h4>Does my code go to the cloud? Is there any telemetry?</h4>
   <p>No telemetry, no analytics, no account — the editor starts fully offline. Apart from the update check in (5), every outbound connection is one you trigger or approve: (1) your selected AI backend — a <em>local</em> Ollama (<code>localhost:11434</code>) or llama-server (<code>localhost:8080</code>) by default, or whichever URL you set on the llama.cpp entry; (2) <code>git push/pull/fetch</code> from the Git panel, or an approved MCP <code>git_push</code> / <code>git_pull</code> / <code>git_fetch</code>; (3) the REST client when you send a request, or an MCP client's <code>rest_request</code> after you approve it; (4) the database connections you save, when you, the AI assistant or an MCP client query them (MCP read tools such as <code>run_query</code> do so without an approval card); (5) the update check: about 3 seconds after launch, at most once every 24 hours, one request to <code>api.github.com</code> for the latest release tag. It is on by default; set <code>updates/checkOnStartup=false</code> in Notepatra's QSettings file to turn it off. Cloud AI backends (Ollama Cloud / OpenRouter / OpenAI / Azure OpenAI) are <strong>opt-in</strong> from the dropdown and use <em>your</em> key — your code leaves the machine only when you pick one and send it. All of this is verifiable with <code>strace</code>, and the built-in AI Interaction Log records exactly what was sent so you never have to take our word for it.</p>
 
+  <h4 id="website-privacy">Does this website track me?</h4>
+  <p data-site-counter="off">No. This site sets no cookies and loads no third-party scripts. GitHub hosts it, and the home page asks GitHub's public API for the download totals (kept in that browser tab until you close it), so GitHub receives those requests the way any web host does. We have built a visit counter that counts page views without identifying anyone; it is switched off, and this answer will change before it is switched on.</p>
+
   <h4>Do I need an API key or a subscription?</h4>
   <p>No. Point the AI dock at a local Ollama or llama.cpp model and it's free and offline forever — no key, no account, no usage cap beyond your own hardware. API keys only matter if you opt into a cloud backend, and then it's <em>your</em> key billed by <em>that</em> provider. Notepatra itself has no subscription, no paid tier, and takes no cut.</p>
 
@@ -2503,5 +2506,6 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   })();
 </script>
 
+<script src="/site-counter.js" defer></script>
 </body>
 </html>

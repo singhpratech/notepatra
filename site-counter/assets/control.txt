@@ -1,0 +1,3 @@
+Notepatra website counter: control file.
+No page asks for this file, so its download count measures
+automated downloads only. Not software. https://github.com/singhpratech/notepatra/tree/main/site-counter
