@@ -74,9 +74,9 @@ fi
 echo
 echo "── install.sh regression lock (asset selection, Linux Full layout, failure exits) ──"
 if bash scripts/test-install-selection.sh >/tmp/install-sel-check.log 2>&1; then
-    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits)" "true"
+    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits, macOS Developer ID kept / ad-hoc re-signed / broken refused)" "true"
 else
-    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits)" "false"
+    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits, macOS Developer ID kept / ad-hoc re-signed / broken refused)" "false"
     sed 's/^/    /' /tmp/install-sel-check.log | tail -30 || true
 fi
 
@@ -98,6 +98,35 @@ check "build.yml: closure gate runs on both macOS bundles (pre-report, fix, post
 check "build.yml: cocoa launch smoke test runs on both macOS bundles" \
     "grep -qF 'scripts/macos-launch-smoke.sh build/Notepatra.app' .github/workflows/build.yml &&
      grep -qF 'scripts/macos-launch-smoke.sh build-full/Notepatra.app' .github/workflows/build.yml"
+
+echo
+echo "── macOS Developer ID signing + notarization (active only when the 5 secrets are set) ──"
+if bash scripts/test-macos-sign-notarize.sh >/tmp/macos-sign-check.log 2>&1; then
+    check "test-macos-sign-notarize.sh: mode event gate, rehearsal, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "true"
+else
+    check "test-macos-sign-notarize.sh: mode event gate, rehearsal, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "false"
+    grep -E 'FAIL|self-test:' /tmp/macos-sign-check.log | sed 's/^/    /' | tail -30
+fi
+# The script protects a release only if build.yml decides the mode once,
+# rehearses the signing of both bundles on every build, signs both DMGs and
+# the sidecar in developer-id mode, verifies the uploaded DMGs and binaries
+# in EVERY mode, and publishes only from a tag PUSH (a workflow_dispatch run
+# on a tag ref has the same github.ref and must not release).
+check "build.yml: signing mode step, rehearsal on both bundles, both DMGs + sidecar signed, shipped state verified, install.sh smoke on both DMGs, release only on tag push" \
+    "[[ \$(grep -cF 'bash scripts/macos-sign-notarize.sh mode' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cF 'bash scripts/test-macos-sign-notarize.sh' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cF 'bash scripts/macos-sign-notarize.sh rehearse' .github/workflows/build.yml) -eq 2 ]] &&
+     grep -qF -- '--entitlements \"\$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist\" build/Notepatra.app' .github/workflows/build.yml &&
+     grep -qF -- '--entitlements \"\$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist\" build-full/Notepatra.app' .github/workflows/build.yml &&
+     grep -qF \"if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\" .github/workflows/build.yml &&
+     ! grep -qE \"^    if: startsWith\\(github.ref, 'refs/tags/v'\\)\" .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh dmg --app build/Notepatra.app --dmg build/Notepatra.dmg' .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh dmg --app build-full/Notepatra.app --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF -- '--dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF -- 'macos-install-smoke.sh --mode \"\$MODE\"' .github/workflows/build.yml &&
+     grep -qF -- '--dmg build/Notepatra.dmg --full-dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh binaries --identifier com.notepatra.mcp' .github/workflows/build.yml &&
+     grep -qF -- '--binary notepatra-mcp/target/release/notepatra-mcp --binary notepatra-mcp/target/notepatra-mcp-universal' .github/workflows/build.yml"
 
 echo
 echo "── Linux/Windows packaged-artifact launch smoke (same class: CI never started a shipped package) ──"

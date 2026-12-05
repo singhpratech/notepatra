@@ -79,6 +79,15 @@
     <key>NSSupportsSuddenTermination</key>
     <false/>
 
+    <!-- Shown by macOS the first time Notepatra asks Terminal to run a
+         full-screen command (vim, top, less...) typed in the built-in
+         terminal: src/terminal.cpp sends that to Terminal with osascript.
+         Apple requires this key for apps that send Apple events; under
+         the hardened runtime the app also needs the
+         com.apple.security.automation.apple-events entitlement. -->
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Notepatra asks Terminal to run full-screen commands, such as vim or top, in the current folder when you type them in its built-in terminal.</string>
+
     <!-- App Store category — also used by Finder for "Get Info". -->
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.developer-tools</string>

@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ### Changed
 - Setting the environment variable `NOTEPATRA_NO_UPDATE_CHECK` to any value except empty or `0` skips the automatic update check at startup; Help > Check for Updates still works. The test suite sets it on every test, so tests never contact GitHub.
+- **macOS builds are ready for Developer ID signing and notarization.** Once the five signing secrets are added to the repository, CI signs both DMGs and the MCP sidecar with a Developer ID certificate, notarizes them with Apple and staples the ticket to the DMGs; a release build fails rather than publish a DMG that is not notarized. Developer ID signing runs only for release tags and manual runs; pull requests and pushes to main stay ad-hoc, and every macOS build rehearses the signing with an ad-hoc identity on a copy of the app. Until the secrets exist, and in forks, builds stay ad-hoc signed as before. Notepatra now declares why it sends Apple events (macOS shows this when it hands a full-screen command such as `vim` or `top` to Terminal) and carries the Apple Events entitlement. `install.sh` now leaves an app with a valid Developer ID signature exactly as shipped (checked with `codesign` against Apple's generic Developer ID requirement), refuses an app whose Developer ID signature no longer verifies, and re-signs only ad-hoc or unsigned apps as before. It mounts the DMG at a private folder instead of reading the `/Volumes` path from `hdiutil`'s output.
 
 ---
 

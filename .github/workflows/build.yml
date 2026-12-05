@@ -6,6 +6,10 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
+  # Manual run: the pre-tag macOS notarization rehearsal (MAINTAINING.md,
+  # "macOS signing and notarization"). It builds and tests every platform
+  # but never publishes: the release job requires a push event.
+  workflow_dispatch:
 
 concurrency:
   group: build-${{ github.ref }}
@@ -488,8 +492,10 @@ jobs:
 
   build-macos-arm:
     runs-on: macos-15
-    # Fail fast instead of burning the 360-minute default on a wedge.
-    timeout-minutes: 120
+    # Fail fast instead of burning the 360-minute default on a wedge. 210, not
+    # 120: with the Developer ID secrets set, the job also waits on three
+    # notarizations (capped at 50 + 50 + 30 minutes by their steps).
+    timeout-minutes: 210
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -607,6 +613,32 @@ jobs:
 
       - name: Self-test bundle closure script (stubbed tools, real macOS bash/BSD userland)
         run: bash scripts/test-macos-bundle-closure.sh
+
+      - name: Self-test signing script (stubbed Apple tools, no secrets)
+        run: bash scripts/test-macos-sign-notarize.sh
+
+      # Developer ID signing + notarization run only on a v* tag push or a
+      # manual workflow_dispatch run, and only when all five secrets exist.
+      # pull_request and branch pushes are always ad-hoc, secrets or not.
+      # Secrets cannot be tested in `if:`, so this step maps them to env and
+      # the script prints which mode runs and why: "ad-hoc" (the DMG steps do
+      # exactly what they did before) or "developer-id" (strict: any signing,
+      # notarization or stapling failure fails the job). 2-4 of 5 set is an
+      # error where Developer ID would run. Outputs: mode, strict, release
+      # (true on a v* tag push). The optional repo variable
+      # MACOS_REQUIRE_NOTARIZATION=true also fails a tag push that has no
+      # secrets (set it once the docs promise notarized DMGs).
+      # MAINTAINING.md "macOS signing and notarization" has the owner steps.
+      - name: Decide macOS signing mode
+        id: macsign
+        env:
+          MACOS_DEVELOPER_ID_P12_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          MACOS_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          MACOS_REQUIRE_NOTARIZATION: ${{ vars.MACOS_REQUIRE_NOTARIZATION }}
+        run: bash scripts/macos-sign-notarize.sh mode
 
       - name: Create DMG
         run: |
@@ -841,6 +873,36 @@ jobs:
             fi
           done
 
+      # Every build, every mode: the same inside-out signing code as the
+      # Developer ID step, on a temp copy, with the ad-hoc identity "-",
+      # hardened runtime and the Developer ID entitlements, then
+      # codesign --verify --deep --strict. The shipped app and DMG are not
+      # touched. Fails the job except on a v* tag push (warning there). It
+      # cannot prove the identity, timestamp server, notarization or stapling.
+      - name: Signing rehearsal, ad-hoc identity on a copy (standard bundle)
+        timeout-minutes: 15
+        run: |
+          bash scripts/macos-sign-notarize.sh rehearse \
+            --entitlements "$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist" build/Notepatra.app
+
+      # Re-signs build/Notepatra.app over its ad-hoc signature, rebuilds
+      # build/Notepatra.dmg from it, signs, notarizes and staples the DMG.
+      - name: Developer ID sign, notarize, staple (standard DMG)
+        if: steps.macsign.outputs.mode == 'developer-id'
+        timeout-minutes: 50
+        env:
+          MACOS_DEVELOPER_ID_P12_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          MACOS_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          NOTARIZE_STRICT: ${{ steps.macsign.outputs.strict }}
+          NOTARY_TIMEOUT: 40m
+        run: |
+          bash scripts/macos-sign-notarize.sh dmg --app build/Notepatra.app --dmg build/Notepatra.dmg \
+            --dmg-identifier com.notepatra.editor.dmg \
+            --entitlements "$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist" --volname Notepatra
+
       - name: Create DMG (full flavor)
         run: |
           QT_PATH=/opt/homebrew/opt/qt@5
@@ -1059,6 +1121,34 @@ jobs:
             fi
           done
 
+      # Every build, every mode: the same inside-out signing code as the
+      # Developer ID step, on a temp copy, with the ad-hoc identity "-",
+      # hardened runtime and the Developer ID entitlements, then
+      # codesign --verify --deep --strict. The shipped app and DMG are not
+      # touched. Fails the job except on a v* tag push (warning there). It
+      # cannot prove the identity, timestamp server, notarization or stapling.
+      - name: Signing rehearsal, ad-hoc identity on a copy (full bundle)
+        timeout-minutes: 15
+        run: |
+          bash scripts/macos-sign-notarize.sh rehearse \
+            --entitlements "$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist" build-full/Notepatra.app
+
+      - name: Developer ID sign, notarize, staple (full DMG)
+        if: steps.macsign.outputs.mode == 'developer-id'
+        timeout-minutes: 50
+        env:
+          MACOS_DEVELOPER_ID_P12_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          MACOS_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          NOTARIZE_STRICT: ${{ steps.macsign.outputs.strict }}
+          NOTARY_TIMEOUT: 40m
+        run: |
+          bash scripts/macos-sign-notarize.sh dmg --app build-full/Notepatra.app --dmg build-full/Notepatra-full.dmg \
+            --dmg-identifier com.notepatra.editor.full-dmg \
+            --entitlements "$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist" --volname Notepatra
+
       # Real launch, cocoa platform (not offscreen): `--version` returns before
       # QApplication exists, so it never loaded the platform plugin that killed
       # v0.1.131. The script documents its pass/fail rules and the one
@@ -1070,6 +1160,40 @@ jobs:
       - name: Launch smoke test (full bundle)
         timeout-minutes: 5
         run: bash scripts/macos-launch-smoke.sh build-full/Notepatra.app 8
+
+      # The DMGs about to be uploaded must be in the state the mode promises:
+      # ad-hoc app (adhoc), or Developer ID + hardened runtime + timestamp
+      # (developer-id), plus a valid stapled ticket and Gatekeeper acceptance
+      # on tag builds. A build that fell back to ad-hoc with secrets set fails.
+      # Stapling changes the DMG bytes; SHA256SUMS, cosign and the size check
+      # all run later, in the release job, on these uploaded files.
+      - name: Verify shipped DMG signing state
+        timeout-minutes: 10
+        env:
+          MODE: ${{ steps.macsign.outputs.mode }}
+          STRICT: ${{ steps.macsign.outputs.strict }}
+        run: |
+          REQ=""
+          if [ "$MODE" = developer-id ] && [ "$STRICT" = true ]; then REQ=--require-notarized; fi
+          bash scripts/macos-sign-notarize.sh verify --mode "$MODE" $REQ \
+            --dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg
+
+      # docs/install.sh is served live from the website as soon as docs/
+      # reaches main, so run its real macOS path here on every build: the
+      # DMGs above, real hdiutil/ditto/codesign/xattr, a throwaway HOME and
+      # TMPDIR. Only `curl` is shimmed (first on PATH, inside the temp dir) to
+      # serve these DMGs plus a SHA256SUMS of the same bytes; install.sh is
+      # unmodified and its SHA-256 check runs. ad-hoc mode exercises the
+      # re-sign branch, developer-id mode the leave-untouched branch. Then:
+      # strict deep verify, launch smoke on the installed app, nothing left
+      # mounted. Fails the job on every event.
+      - name: Install smoke via docs/install.sh (Lite + Full DMG)
+        timeout-minutes: 15
+        env:
+          MODE: ${{ steps.macsign.outputs.mode }}
+        run: |
+          bash scripts/macos-install-smoke.sh --mode "$MODE" \
+            --dmg build/Notepatra.dmg --full-dmg build-full/Notepatra-full.dmg
 
       - name: Upload DMG
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -1119,6 +1243,39 @@ jobs:
           # blocking the job forever. Rosetta is absent on some hosted images,
           # so this is a warning, never a hard failure.
           if arch -x86_64 /usr/bin/true 2>/dev/null; then arch -x86_64 ./target/x86_64-apple-darwin/release/notepatra-mcp </dev/null >/dev/null && echo "x86_64 slice executed under Rosetta"; else echo "::warning::Rosetta unavailable — x86_64 slice not smoke-executed"; fi
+
+      # Bare command-line binaries can be signed and notarized (inside a zip)
+      # but not stapled; Gatekeeper fetches their ticket online. The .mcpb the
+      # release job builds zips the signed universal binary unchanged.
+      - name: Developer ID sign + notarize MCP sidecar binaries
+        if: steps.macsign.outputs.mode == 'developer-id'
+        timeout-minutes: 30
+        env:
+          MACOS_DEVELOPER_ID_P12_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          MACOS_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          NOTARIZE_STRICT: ${{ steps.macsign.outputs.strict }}
+          NOTARY_TIMEOUT: 25m
+        run: |
+          bash scripts/macos-sign-notarize.sh binaries --identifier com.notepatra.mcp \
+            notepatra-mcp/target/release/notepatra-mcp notepatra-mcp/target/notepatra-mcp-universal
+          # The signed binary (hardened runtime) must still start: same
+          # time-capped flavor check as the build step.
+          cd notepatra-mcp
+          ./target/release/notepatra-mcp serve </dev/null >signed-flavor.txt 2>&1 & PID=$!
+          for _ in $(seq 1 20); do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
+          kill -9 $PID 2>/dev/null || true
+          wait $PID 2>/dev/null || true
+          grep -q "built without remote support" signed-flavor.txt || { echo "::error::signed sidecar did not start"; cat signed-flavor.txt; exit 1; }
+
+      - name: Verify MCP sidecar signing state
+        env:
+          MODE: ${{ steps.macsign.outputs.mode }}
+        run: |
+          bash scripts/macos-sign-notarize.sh verify --mode "$MODE" \
+            --binary notepatra-mcp/target/release/notepatra-mcp --binary notepatra-mcp/target/notepatra-mcp-universal
 
       - name: Upload MCP server artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -2607,7 +2764,9 @@ jobs:
     runs-on: ubuntu-24.04
     # Fail fast instead of burning the 360-minute default on a wedge.
     timeout-minutes: 30
-    if: startsWith(github.ref, 'refs/tags/v')
+    # A v* tag PUSH only: a manual workflow_dispatch run started on a tag ref
+    # has the same github.ref and must never publish.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     env:
       # The one switch for the Full MSI: "1" (default since v0.1.137) publishes
       # notepatra-full-<v>.msi and fails the release if it is missing; "0"
@@ -2770,8 +2929,8 @@ jobs:
       - name: Build .mcpb bundle (Claude Desktop one-click)
         run: |
           # .mcpb = zip of manifest.json + per-platform sidecar binaries.
-          # Tag-gated for free: this whole release job runs only on
-          # startsWith(github.ref, 'refs/tags/v').
+          # Tag-gated for free: this whole release job runs only on a push
+          # with startsWith(github.ref, 'refs/tags/v').
           TAG="${GITHUB_REF##*/}"
           python3 src/notepatra-mcp/mcpb/build-mcpb.py \
             --manifest src/notepatra-mcp/mcpb/manifest.json \
