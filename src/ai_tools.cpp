@@ -1002,6 +1002,13 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         : true;
     if (offset < 1) offset = 1;
     if (limit  < 1) limit  = Limits::kReadDefaultLines;
+    // Byte cap: 32 KB, or less when the host passes the model's window-
+    // derived cap (host-only arg; AIPanel overwrites whatever the model sent,
+    // and it can only lower the cap).
+    int maxBytes = Limits::kReadMaxBytes;
+    if (call.args.contains(QStringLiteral("_notepatra_max_bytes")))
+        maxBytes = qBound(1024, call.args.value(QStringLiteral("_notepatra_max_bytes")).toInt(),
+                          Limits::kReadMaxBytes);
 
     QString canonical;
     QString errorKind;
@@ -1082,7 +1089,7 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         const QString piece = withLineNums ? QString("%1\t%2\n").arg(lineNo, 6).arg(line)
                                            : line + "\n";
         const int pieceBytes = piece.toUtf8().size();
-        if (emitted > 0 && outBytes + pieceBytes > Limits::kReadMaxBytes) {
+        if (emitted > 0 && outBytes + pieceBytes > maxBytes) {
             byteCapped = true;   // this line is not emitted; it is next_offset
             drainRest();
             break;
@@ -1106,7 +1113,7 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         result["next_offset"] = next;
         result["hint"] = byteCapped
             ? QString("Output truncated at %1 bytes; continue with offset=%2.")
-                  .arg(Limits::kReadMaxBytes).arg(next)
+                  .arg(maxBytes).arg(next)
             : QString("Output truncated at %1 lines; continue with offset=%2.")
                   .arg(emitted).arg(next);
     }

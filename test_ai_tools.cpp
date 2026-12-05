@@ -235,6 +235,21 @@ int main(int argc, char *argv[]) {
                                      .object().value("result").toObject();
         check("read_file byte cap: continuing from next_offset starts at that row",
               res2.value("content").toString().contains(QString("\trow %1 ").arg(next)));
+        // The host passes a smaller, window-derived cap; it can only lower it.
+        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_bytes", 5000}};
+        const QJsonObject res3 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
+                                     .object().value("result").toObject();
+        const QString c3 = res3.value("content").toString();
+        const int next3 = res3.value("next_offset").toInt();
+        check("read_file host cap: output within the host cap", c3.toUtf8().size() <= 5000);
+        check("read_file host cap: line boundary + next_offset + hint",
+              c3.endsWith("\n") && next3 == 1 + res3.value("lines_emitted").toInt()
+                  && res3.value("hint").toString().contains(QString("offset=%1").arg(next3)));
+        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_bytes", 10000000}};
+        const QJsonObject res4 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
+                                     .object().value("result").toObject();
+        check("read_file host cap: cannot be raised above 32 KB",
+              res4.value("content").toString().toUtf8().size() <= 32 * 1024);
     }
 
     // Read outside workspace → error.
@@ -1793,6 +1808,16 @@ int main(int argc, char *argv[]) {
         h.recordSuccessResult(sb, "{\"content\":\"v3\"}");
         check("legit repeat: a read whose result keeps changing is never refused",
               !h.shouldRefuseRepeatedResult(sb));
+        // (4) A result elided from the context to save room: calling again
+        //     is legitimate, so the guard forgets that signature only.
+        h.recordSuccessResult(sa, "same");
+        h.recordSuccessResult(sa, "same");
+        h.recordSuccessResult(ss, "same");
+        h.recordSuccessResult(ss, "same");
+        h.forgetResult(sa);
+        check("legit repeat: an elided result may be fetched again", !h.shouldRefuseRepeatedResult(sa));
+        check("legit repeat: forgetting one signature leaves the others",
+              h.shouldRefuseRepeatedResult(ss));
         check("success guard: refusal message says the output is already there",
               AgentRepeatGuard::repeatedResultMessage(2).contains("already have that output"));
     }

@@ -244,6 +244,10 @@ private:
     // prompt / system prompt / tools / prior history captured at send time),
     // dropping the truncated partial first.
     void renderTruncationNotice(const QString &reason);
+    // Context-window notices (request trimmed / prompt cut by the backend).
+    // Kept for the current turn and re-rendered with the transcript.
+    void addContextNotice(const QString &text);
+    void renderContextNotice(const QString &text);
     void retryLastTurn();
 
     // v0.1.115 — first-run placeholder for the plain Chat intent (no coding /
@@ -411,6 +415,7 @@ private:
     // right before each generate() so retryLastTurn() re-issues the identical
     // request without re-deriving it from mutated input/context state.
     bool       m_truncatedActive = false;
+    QStringList m_contextNotices;
     QString    m_truncatedReason;
     bool       m_retryValid = false;
     QString    m_retryPrompt;

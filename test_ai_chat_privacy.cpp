@@ -33,6 +33,9 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QLabel>
+#include <QLineEdit>
+#include <QSpinBox>
 #include <QAbstractButton>
 
 #include <cstdio>
@@ -258,13 +261,34 @@ static void testCloudSettingsGate(AIPanel *p) {
         }
     };
 #ifdef NOTEPATRA_NO_CLOUD
-    EXPECT("cloud-free: no cloud Settings button", settingsButtons == 0);
+    // Cloud-free: the Settings button stays for the local Context limit; its
+    // dialog carries no cloud field at all (no key inputs, no providers).
+    EXPECT("cloud-free: Settings button present (context limit)", settingsButtons == 1);
+    bool hasCapSpin = false, hasCloudField = false;
+    auto inspectModal = [&]() {
+        if (QWidget *w = QApplication::activeModalWidget()) {
+            dialogSeen = true;
+            hasCapSpin = w->findChild<QSpinBox *>(QStringLiteral("aiContextCapSpin")) != nullptr;
+            hasCloudField = !w->findChildren<QLineEdit *>().isEmpty();
+            for (QLabel *l : w->findChildren<QLabel *>())
+                if (l->text().contains(QLatin1String("OpenRouter"))
+                    || l->text().contains(QLatin1String("OpenAI"))
+                    || l->text().contains(QLatin1String("API key"), Qt::CaseInsensitive))
+                    hasCloudField = true;
+            if (auto *d = qobject_cast<QDialog *>(w)) d->reject();
+            else w->close();
+        }
+    };
+#ifndef Q_OS_WIN
     QTimer guard;
-    QObject::connect(&guard, &QTimer::timeout, closeModal);
+    QObject::connect(&guard, &QTimer::timeout, inspectModal);
     guard.start(50);
     TA::openSettings(p);
     guard.stop();
-    EXPECT("cloud-free: cloud settings dialog does not open", !dialogSeen);
+    EXPECT("cloud-free: settings dialog opens", dialogSeen);
+    EXPECT("cloud-free: it holds the context limit", hasCapSpin);
+    EXPECT("cloud-free: it holds no cloud field", !hasCloudField);
+#endif
 #else
     EXPECT("cloud build: Settings button present (probe works)", settingsButtons == 1);
 #ifndef Q_OS_WIN

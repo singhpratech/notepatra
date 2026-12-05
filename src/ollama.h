@@ -47,6 +47,9 @@ public:
     }
     // Last request's trimming (tests + diagnostics).
     int lastNumCtx() const { return m_sentNumCtx; }
+    // Byte caps derived from the window; 0 / 32 KB when it is unknown.
+    int toolResultByteCap() const;
+    int readFileByteCap() const;
     int lastElidedToolResults() const { return m_lastElided; }
     // v0.1.71 — let the panel tag each request with the active mode
     // ("chat" / "coding" / "data") so the AI interaction log can filter
@@ -147,6 +150,14 @@ signals:
     // "vision", "completion", "embedding"). Authoritative — replaces
     // the hardcoded substring allowlist for local models.
     void modelCapabilitiesLoaded(const QString &model, const QStringList &caps);
+    // The request was trimmed to fit the context window: `elided` older tool
+    // results became placeholders, `dropped` earlier messages were left out,
+    // `shrunk` newest results were cut. elidedCalls: [{name, args}].
+    void contextTrimmed(int elided, int dropped, int shrunk, int window,
+                        const QJsonArray &elidedCalls);
+    // Ollama's prompt_eval_count reached num_ctx: the backend cut the start
+    // of the prompt.
+    void promptTruncated(int promptTokens, int numCtx);
     void modelCapabilitiesError(const QString &model, const QString &reason);
 
     // v0.1.35 — Emitted when the backend's stream contains a tool_calls
@@ -214,6 +225,7 @@ private:
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
     int m_lastElided = 0;
     QString m_doneReason;         // Ollama done_reason of the last reply
+    quint64 m_requestSeq = 0;     // bumped by every generate / continuation
     // Trim m_messages to the window before a request; returns num_ctx to send.
     int fitConversation(bool offerTools);
     int m_toolCallSeq = 0;  // incrementing counter for synthetic Ollama tool_call IDs

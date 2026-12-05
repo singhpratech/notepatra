@@ -339,35 +339,57 @@ bool OllamaClient::isAvailable() {
 // Ollama: GET /api/tags → {"models": [{"name": "..."}, ...]}
 // OpenAI-compat: GET /v1/models → {"data": [{"id": "..."}, ...]}
 // ─── Context window ─────────────────────────────────────────────────────
-// The window comes from the backend (see showModel / listModels), bounded by
-// the user's cap in AI Settings. Unknown: Ollama keeps today's fixed num_ctx
-// (8192 on /api/chat, 4096 on /api/generate); OpenAI-compatible servers get
-// the cap.
+// See src/ai_context_budget.h. Local Ollama: today's num_ctx (8192 chat,
+// 4096 generate) or the model's smaller window, unless the user set a
+// Context limit. Other backends: the reported window, or 0 = unknown, in
+// which case nothing is trimmed.
 int OllamaClient::contextWindow(bool generateEndpoint) const {
-    const int fallback = (m_backend == Ollama)
-        ? (generateEndpoint ? AiContextBudget::kFallbackOllamaGenerate
-                            : AiContextBudget::kFallbackOllamaChat)
-        : 0;
-    return AiContextBudget::effectiveWindow(reportedContextWindow(m_model),
-                                            Config::instance().aiContextCap, fallback);
+    const int reported = reportedContextWindow(m_model);
+    if (m_backend == Ollama)
+        return AiContextBudget::ollamaWindow(
+            reported, Config::instance().aiContextCap,
+            generateEndpoint ? AiContextBudget::kOllamaGenerateDefault
+                             : AiContextBudget::kOllamaChatDefault);
+    return AiContextBudget::remoteWindow(reported);
+}
+
+int OllamaClient::toolResultByteCap() const {
+    return AiContextBudget::toolResultByteCap(contextWindow());
+}
+
+int OllamaClient::readFileByteCap() const {
+    return AiContextBudget::readFileByteCap(contextWindow());
 }
 
 // Before every chat request: estimate the prompt (bytes / 3.5) and, when it
-// is over the window minus the reply reserve and tool schemas, elide the
-// oldest tool results of this turn, then drop the oldest earlier turns. The
-// system prompt and this turn's user message always stay.
+// is over the window minus the reply reserve and tool schemas, trim it
+// (fitMessages). Returns the window (num_ctx) to send, 0 when the window is
+// unknown (nothing trimmed), or -1 when the request cannot fit even after
+// trimming: then error() has been emitted and the caller must not send.
 int OllamaClient::fitConversation(bool offerTools) {
     const int window = contextWindow(false);
+    m_sentNumCtx = window;
+    m_lastElided = 0;
+    if (window <= 0) return 0;
     const int toolTokens = offerTools ? AiContextBudget::estimateJsonTokens(m_lastTools) : 0;
     const int budget = AiContextBudget::promptBudget(window, toolTokens);
     const AiContextBudget::FitReport r =
         AiContextBudget::fitMessages(m_messages, m_currentUserIndex, budget);
     m_lastElided = r.elided;
-    if (r.elided > 0 || r.dropped > 0)
-        qInfo("AI context: ~%d tokens over a %d-token budget; elided %d tool result(s), "
-              "dropped %d earlier message(s); now ~%d", r.before, budget, r.elided,
-              r.dropped, r.after);
-    m_sentNumCtx = window;
+    if (r.elided > 0 || r.dropped > 0 || r.shrunk > 0)
+        emit contextTrimmed(r.elided, r.dropped, r.shrunk, window, r.elidedCalls);
+    // Over the budget only because the newest result kept its floor: send
+    // with less room for the reply. Over even the hard budget: refuse.
+    if (!r.fits && r.after > AiContextBudget::hardPromptBudget(window, toolTokens)) {
+        m_done = true;
+        emit error(tr("This request does not fit the model's context window: it needs about "
+                      "%1 tokens, and %2 are available (%3-token window, less room for the "
+                      "reply and the tool definitions). The system prompt and your message "
+                      "alone are too large. Shorten the message, start a new chat, or raise "
+                      "the Context limit in AI Settings if the model allows a larger window.")
+                       .arg(r.after).arg(budget).arg(window));
+        return -1;
+    }
     return window;
 }
 
@@ -560,6 +582,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
         return;
     }
     cancel();
+    ++m_requestSeq;
     m_fullResponse.clear();
     m_sseBuffer.clear();
     m_done = false;
@@ -643,6 +666,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             m_messages.append(user);
             m_currentUserIndex = m_messages.size() - 1;
             const int numCtx = fitConversation(hasTools);
+            if (numCtx < 0) return;  // cannot fit: the user was told
 
             QJsonObject body;
             body["model"] = m_model;
@@ -785,7 +809,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
         // Persist messages for the agent loop's continueWithToolResults.
         m_messages = messages;
         m_currentUserIndex = m_messages.size() - 1;
-        fitConversation(hasTools);
+        if (fitConversation(hasTools) < 0) return;  // cannot fit: the user was told
 
         QJsonObject body;
         body["model"] = m_model;
@@ -882,6 +906,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     // lost its own reasoning between rounds.
     const QString priorAssistantText = m_fullResponse;
     cancel();
+    ++m_requestSeq;
     m_fullResponse.clear();
     m_sseBuffer.clear();
     m_done = false;
@@ -924,11 +949,11 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         QJsonObject r = rv.toObject();
         QJsonObject msg;
         msg["role"] = "tool";
-        // Any single tool result is capped to a share of the window, with a
-        // hint on how to ask for less (src/ai_context_budget.h).
-        msg["content"] = AiContextBudget::capToolResult(
-            r.value("content").toString(),
-            AiContextBudget::toolResultByteCap(contextWindow()));
+        // Any single tool result is capped to a share of the window (no cap
+        // when the window is unknown). A read_file result was already cut to
+        // fit by read_file itself; shrinkToolResult keeps its shape anyway.
+        msg["content"] = AiContextBudget::shrinkToolResult(
+            r.value("content").toString(), toolResultByteCap());
         if (m_backend == Ollama) {
             msg["tool_name"] = r.value("name").toString();
         } else {
@@ -951,6 +976,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
 
     // Re-send with full history, trimmed to the window.
     const int numCtx = fitConversation(offerTools);
+    if (numCtx < 0) return;  // cannot fit: the user was told
     if (m_backend == Ollama) {
         QJsonObject body;
         body["model"] = m_model;
@@ -1132,19 +1158,31 @@ void OllamaClient::onReadyReadOllama() {
             if (obj.contains("prompt_eval_count"))
                 m_promptTokens = obj["prompt_eval_count"].toInt();
             m_doneReason = obj.value("done_reason").toString();
+            // finished() may synchronously start the next tool round, which
+            // resets every per-request member. Take what the checks below
+            // need first.
+            const QString doneReason = m_doneReason;
+            const int promptTokens = m_promptTokens;
+            const int evalTokens = m_evalTokens;
+            const int numCtx = m_sentNumCtx;
+            const QString text = m_fullResponse;
+            const quint64 seq = m_requestSeq;
             const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-            emit finished(m_fullResponse);
-            emit responseStats(m_promptTokens, m_evalTokens, elapsed);
+            // A prompt that filled num_ctx was cut by Ollama from the front.
+            // That is about this request's prompt, whatever happens next.
+            if (AiContextBudget::promptLikelyTruncated(promptTokens, numCtx))
+                emit promptTruncated(promptTokens, numCtx);
+            emit finished(text);
+            emit responseStats(promptTokens, evalTokens, elapsed);
             AiInteractionLog::recordAssistant(
-                QStringLiteral("ollama"), m_model, m_mode, m_fullResponse,
-                m_promptTokens, m_evalTokens, int(elapsed));
+                QStringLiteral("ollama"), m_model, m_mode, text,
+                promptTokens, evalTokens, int(elapsed));
             // done_reason "length": the reply hit num_predict / the window,
-            // the same notice as OpenAI finish_reason "length". A prompt that
-            // filled num_ctx was cut by Ollama from the front: say so too.
-            if (m_doneReason == QLatin1String("length"))
-                emit finishedTruncated(m_fullResponse, QStringLiteral("context-limit"));
-            else if (AiContextBudget::promptLikelyTruncated(m_promptTokens, m_sentNumCtx))
-                emit finishedTruncated(m_fullResponse, QStringLiteral("prompt-truncated"));
+            // the same notice as OpenAI finish_reason "length" — unless a
+            // continuation already started (a tool round), whose own reply
+            // decides.
+            if (doneReason == QLatin1String("length") && seq == m_requestSeq)
+                emit finishedTruncated(text, QStringLiteral("context-limit"));
         }
     }
 }
@@ -1337,6 +1375,8 @@ void OllamaClient::onReadyReadOpenAI() {
             if (!finishReason.isEmpty() && !m_done) {
                 m_done = true;
                 const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
+                const QString text = m_fullResponse;
+                const quint64 seq = m_requestSeq;
                 emit finished(m_fullResponse);
                 emit responseStats(m_promptTokens, m_evalTokens, elapsed);
                 QString bt;
@@ -1358,10 +1398,11 @@ void OllamaClient::onReadyReadOpenAI() {
                 // the answer was cut off, not completed. Surface it as a
                 // first-class truncation so the UI can offer Retry. "stop" and
                 // any other normal terminator stay a clean finished() only.
-                if (finishReason == QLatin1String("length"))
-                    emit finishedTruncated(m_fullResponse, QStringLiteral("context-limit"));
-                else if (finishReason == QLatin1String("content_filter"))
-                    emit finishedTruncated(m_fullResponse, QStringLiteral("content-filter"));
+                // Skip when finished() already started a continuation.
+                if (seq == m_requestSeq && finishReason == QLatin1String("length"))
+                    emit finishedTruncated(text, QStringLiteral("context-limit"));
+                else if (seq == m_requestSeq && finishReason == QLatin1String("content_filter"))
+                    emit finishedTruncated(text, QStringLiteral("content-filter"));
             }
         }
     }
