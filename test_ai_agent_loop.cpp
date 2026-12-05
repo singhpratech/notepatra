@@ -3198,8 +3198,10 @@ static void testModelFreshness(const QString &ws) {
         QElapsedTimer t;
         t.start();
         AIPanelTestAccess::send(panel, QStringLiteral("first question"));
-        check("P unknown model: the send waits for /api/show", AIPanelTestAccess::sendHeld(panel)
-                  && mock.chatRequests().isEmpty());
+        check(QStringLiteral("P unknown model: the send waits for /api/show (status \"%1\")")
+                  .arg(AIPanelTestAccess::statusText(panel)),
+              AIPanelTestAccess::sendHeld(panel) && mock.chatRequests().isEmpty()
+                  && AIPanelTestAccess::statusText(panel).startsWith(QStringLiteral("Asking the server")));
         waitUntil([&]() { return !mock.chatRequests().isEmpty(); }, 5000);
         const qint64 ms = t.elapsed();
         waitForTurnEnd(panel, mock, 10000);
@@ -3207,6 +3209,9 @@ static void testModelFreshness(const QString &ws) {
         check(QStringLiteral("P unknown model: its first request uses the answer (num_ctx %1, sent after %2 ms)")
                   .arg(numCtxOf(reqs.value(0))).arg(ms),
               reqs.size() == 1 && numCtxOf(reqs[0]) == 16384 && ms >= 350 && ms < 2000);
+        check(QStringLiteral("P unknown model: the wait's status is gone after it (\"%1\")")
+                  .arg(AIPanelTestAccess::statusText(panel)),
+              !AIPanelTestAccess::statusText(panel).startsWith(QStringLiteral("Asking the server")));
         delete panel;
     }
     {

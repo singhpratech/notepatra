@@ -3379,6 +3379,7 @@ void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
         m_heldSendTimer->setSingleShot(true);
         connect(m_heldSendTimer, &QTimer::timeout, this, [this]() { releaseHeldSend(m_heldSendKey); });
     }
+    if (m_heldSendKey.isEmpty() && m_statusLabel) m_statusBeforeHold = m_statusLabel->text();
     m_heldSendAction = action;
     m_heldSendKey = key;
     m_heldSendTimer->start(kProbeWaitMs);
@@ -3396,6 +3397,10 @@ void AIPanel::releaseHeldSend(const QString &key) {
 
 void AIPanel::cancelHeldSend() {
     if (m_heldSendTimer) m_heldSendTimer->stop();
+    // The wait's status goes; what was shown before comes back.
+    if (!m_heldSendKey.isEmpty() && m_statusLabel
+            && m_statusLabel->text() == tr("Asking the server about this model…"))
+        setStatus(m_statusBeforeHold, false);
     m_heldSendKey.clear();
     m_heldSendAction.clear();
 }

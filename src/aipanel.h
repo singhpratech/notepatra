@@ -797,6 +797,7 @@ private:
     // them; then it is sent again from the top (m_probeReleased skips the wait).
     static constexpr int kProbeWaitMs = 2000;
     QString m_heldSendAction, m_heldSendKey;
+    QString m_statusBeforeHold;  // shown again when the wait ends
     QTimer *m_heldSendTimer = nullptr;
     bool m_probeReleased = false;
     void holdSendForProbe(const QString &action, const QString &key);
