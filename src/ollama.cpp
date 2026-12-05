@@ -827,7 +827,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
                                            const QString &systemPrompt,
                                            const QJsonArray &tools,
-                                           const QString &systemNote) {
+                                           const QString &systemNote,
+                                           bool offerTools) {
     if (!m_nam) {  // hardening: guard NAM
         emit error(QStringLiteral("Network manager unavailable"));
         return;
@@ -902,7 +903,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         body["model"] = m_model;
         body["messages"] = m_messages;
         body["stream"] = true;
-        body["tools"] = m_lastTools;
+        if (offerTools) body["tools"] = m_lastTools;
         QJsonObject options;
         options["temperature"] = 0.1;
         options["num_predict"] = 2048;
@@ -934,8 +935,10 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         body["temperature"] = 0.1;
         body["max_tokens"]  = 2048;
         applyOpenAiParamFixes(body);
-        body["tools"] = m_lastTools;
-        body["tool_choice"] = "auto";
+        if (offerTools) {
+            body["tools"] = m_lastTools;
+            body["tool_choice"] = "auto";
+        }
 
         QUrl url = isAzureBackend()
                      ? azureUrl("chat/completions")

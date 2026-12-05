@@ -27,15 +27,47 @@
 // last tool error (or a summary of the actions taken) instead of a
 // silent empty reply.
 //
+// Repeated SUCCESSFUL calls are counted too: the same (tool, args) that
+// returned byte-identical output kMaxIdenticalResults times in a row is
+// refused on the next attempt (the model already has that output), until
+// something changes state (a write, an approved query) via stateChanged().
+//
 // Header-only and model-agnostic by construction: no model names, no
 // content heuristics — only byte-equality of (tool, args) and error/ok
 // outcomes. Unit-tested in test_ai_tools.cpp.
 // ═══════════════════════════════════════════════════════════════════════
 
+#include <QCryptographicHash>
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QString>
 #include <QStringList>
+
+// Per-turn limits of the agent loop. When either is used up the loop sends
+// ONE final request with no tools, asking for the answer from what was
+// gathered, and then ends the turn.
+struct AgentTurnBudget {
+    static constexpr int kMaxToolCalls = 25;   // tool calls per user turn
+    static constexpr int kMaxToolRounds = 12;  // tool-result round trips per turn
+
+    // True when the next round trip must be the final, tool-less one.
+    // `roundsSoFar` counts round trips including the one about to be sent.
+    static bool exhausted(int callsSoFar, int roundsSoFar) {
+        return callsSoFar >= kMaxToolCalls || roundsSoFar >= kMaxToolRounds;
+    }
+
+    // System note sent with that final request.
+    static QString finalAnswerNote(int calls, int rounds) {
+        return QStringLiteral(
+                   "The tool budget for this turn is used up (%1 tool calls in %2 "
+                   "rounds). No tools are available for this reply. Answer the user's "
+                   "request now from the tool results above. If something is still "
+                   "unknown, say what it is and what you would check next.")
+            .arg(calls)
+            .arg(rounds);
+    }
+};
 
 class AgentRepeatGuard {
 public:
@@ -74,13 +106,43 @@ public:
     }
 
     // Any successful call breaks the consecutive-failure streak.
-    void recordSuccess() { reset(); }
+    void recordSuccess() { clearFailureStreak(); }
+
+    // A successful call and its result content. Counts consecutive identical
+    // results for this signature (a different result restarts the count).
+    void recordSuccessResult(const QString &sig, const QString &resultContent) {
+        clearFailureStreak();
+        const QByteArray h =
+            QCryptographicHash::hash(resultContent.toUtf8(), QCryptographicHash::Sha1);
+        SuccessEntry &e = m_successes[sig];
+        if (e.count > 0 && e.hash == h) {
+            ++e.count;
+        } else {
+            e.hash = h;
+            e.count = 1;
+        }
+    }
+
+    // A call with this signature already returned the same output
+    // kMaxIdenticalResults times and nothing changed since: refuse it.
+    static constexpr int kMaxIdenticalResults = 2;
+    bool shouldRefuseRepeatedResult(const QString &sig) const {
+        const auto it = m_successes.constFind(sig);
+        return it != m_successes.constEnd() && it->count >= kMaxIdenticalResults;
+    }
+    int identicalResultCount(const QString &sig) const {
+        const auto it = m_successes.constFind(sig);
+        return it == m_successes.constEnd() ? 0 : it->count;
+    }
+
+    // Something changed state (a file write, an approved data change): an
+    // identical read may now return something new, so forget the results.
+    void stateChanged() { m_successes.clear(); }
 
     // New user turn / Stop / clear — drop all streak state.
     void reset() {
-        m_lastFailSig.clear();
-        m_consecutiveFailures = 0;
-        m_nudgeSent = false;
+        clearFailureStreak();
+        m_successes.clear();
     }
 
     int consecutiveFailures() const { return m_consecutiveFailures; }
@@ -112,7 +174,67 @@ public:
         return out;
     }
 
+    // Where the loop runs: decides which recovery advice fits. Coding with
+    // write tools (Compose / Agent), Coding without (Ask), or Data mode.
+    enum class Surface { CodingWrite, CodingReadOnly, Data };
+
+    static QString changeStrategyAdvice(Surface s) {
+        switch (s) {
+        case Surface::CodingWrite:
+            return QStringLiteral(
+                "re-read the file (with_line_numbers=false) and rebuild the edit "
+                "from the current content, or use write_file with the complete "
+                "corrected content, or report the blocker.");
+        case Surface::CodingReadOnly:
+            return QStringLiteral(
+                "read or search with different arguments, or answer with what you "
+                "have and say what is missing.");
+        case Surface::Data:
+            return QStringLiteral(
+                "check the table and column names (for example with a LIMIT 5 "
+                "query), fix the SQL and send a different query, or answer with "
+                "what you have and say what is missing.");
+        }
+        return QString();
+    }
+
+    // One-time system note after the 2nd identical failure.
+    static QString repeatedFailureNudge(Surface s) {
+        return QStringLiteral(
+                   "The previous tool call was sent twice with identical arguments "
+                   "and failed both times. Do not send it a third time — change "
+                   "strategy: ") + changeStrategyAdvice(s);
+    }
+
+    // Message of the error result for a refused 3rd identical failing call.
+    static QString repeatedFailureMessage(Surface s) {
+        return QStringLiteral(
+                   "This exact call already failed twice with identical arguments; "
+                   "it was not executed again. Change strategy: ") +
+               changeStrategyAdvice(s) + QStringLiteral(" Do not resend the identical call.");
+    }
+
+    // Message of the error result for a refused repeat of a successful call.
+    static QString repeatedResultMessage(int times) {
+        return QStringLiteral(
+                   "This exact call (same tool, same arguments) already returned the "
+                   "same output %1 times this turn and nothing has changed since, so it "
+                   "was not run again. You already have that output in the tool results "
+                   "above: use it. If you have what you need, answer the user.")
+            .arg(times);
+    }
+
 private:
+    void clearFailureStreak() {
+        m_lastFailSig.clear();
+        m_consecutiveFailures = 0;
+        m_nudgeSent = false;
+    }
+    struct SuccessEntry {
+        QByteArray hash;
+        int count = 0;
+    };
+    QHash<QString, SuccessEntry> m_successes;
     QString m_lastFailSig;
     int     m_consecutiveFailures = 0;
     bool    m_nudgeSent = false;

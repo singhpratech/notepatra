@@ -76,10 +76,14 @@ public:
     // inject the perseveration-breaker nudge ("the identical call failed
     // twice; change strategy") exactly once, without touching the sticky
     // system prompt.
+    // offerTools=false sends the request WITHOUT a tools list (and without
+    // tool_choice): the agent loop's final round once the turn's tool budget
+    // is used up, so the model has to answer in text.
     void continueWithToolResults(const QJsonArray &toolResults,
                                  const QString &systemPrompt = "",
                                  const QJsonArray &tools = QJsonArray(),
-                                 const QString &systemNote = QString());
+                                 const QString &systemNote = QString(),
+                                 bool offerTools = true);
     void cancel();
     bool isAvailable();
     void listModels();   // async — emits modelsListed or modelsError
