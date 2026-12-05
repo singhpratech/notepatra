@@ -98,6 +98,26 @@ check "build.yml: cocoa launch smoke test runs on both macOS bundles" \
      grep -qF 'scripts/macos-launch-smoke.sh build-full/Notepatra.app' .github/workflows/build.yml"
 
 echo
+echo "── macOS Developer ID signing + notarization (active only when the 5 secrets are set) ──"
+if bash scripts/test-macos-sign-notarize.sh >/tmp/macos-sign-check.log 2>&1; then
+    check "test-macos-sign-notarize.sh: mode logic, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "true"
+else
+    check "test-macos-sign-notarize.sh: mode logic, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "false"
+    grep -E 'FAIL|self-test:' /tmp/macos-sign-check.log | sed 's/^/    /' | tail -30
+fi
+# The script protects a release only if build.yml decides the mode once,
+# signs both DMGs and the sidecar in developer-id mode, and verifies the
+# uploaded DMGs and binaries in EVERY mode.
+check "build.yml: signing mode step, both DMGs + sidecar signed, shipped state verified" \
+    "[[ \$(grep -cF 'bash scripts/macos-sign-notarize.sh mode' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cF 'bash scripts/test-macos-sign-notarize.sh' .github/workflows/build.yml) -eq 1 ]] &&
+     grep -qF 'macos-sign-notarize.sh dmg --app build/Notepatra.app --dmg build/Notepatra.dmg' .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh dmg --app build-full/Notepatra.app --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF -- '--dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh binaries --identifier com.notepatra.mcp' .github/workflows/build.yml &&
+     grep -qF -- '--binary notepatra-mcp/target/release/notepatra-mcp --binary notepatra-mcp/target/notepatra-mcp-universal' .github/workflows/build.yml"
+
+echo
 echo "── Linux/Windows packaged-artifact launch smoke (same class: CI never started a shipped package) ──"
 if bash scripts/test-linux-launch-smoke.sh >/tmp/linux-launch-check.log 2>&1; then
     check "test-linux-launch-smoke.sh: missing/foreign lib, plugin error, early exit, crash caught; clean app passes; no Xvfb exits 2" "true"
