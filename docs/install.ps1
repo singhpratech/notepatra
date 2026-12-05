@@ -45,9 +45,12 @@ try {
     $wantName = "notepatra-windows-x64$flavor.zip"
     $asset = $release.assets | Where-Object { $_.name -eq $wantName } | Select-Object -First 1
     if (-not $asset) {
-        # Fall back to any non-signature windows x64 zip if the exact name moved.
+        # Fall back to any non-signature windows x64 zip of the EDITOR if the
+        # exact name moved. Never the MCP sidecar (notepatra-mcp-windows-x64.zip,
+        # listed before the editor's zip), and never an installer (.msi/.exe):
+        # this script makes a portable per-user install.
         $asset = $release.assets |
-            Where-Object { $_.name -like "*windows*x64*.zip" -and $_.name -notlike "*.pem" -and $_.name -notlike "*.sig" } |
+            Where-Object { $_.name -like "*windows*x64*.zip" -and $_.name -notlike "notepatra-mcp*" -and $_.name -notlike "*.pem" -and $_.name -notlike "*.sig" } |
             Select-Object -First 1
     }
 
