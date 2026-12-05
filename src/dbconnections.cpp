@@ -2218,6 +2218,10 @@ void QueryInterruptToken::requestInterrupt() {
     QMutexLocker lk(&m_mx);
     if (m_interrupt) m_interrupt();
 }
+bool QueryInterruptToken::interruptible() {
+    QMutexLocker lk(&m_mx);
+    return bool(m_interrupt);
+}
 void QueryInterruptToken::bind(std::function<void()> interruptFn) {
     QMutexLocker lk(&m_mx);
     m_interrupt = std::move(interruptFn);
@@ -2336,6 +2340,7 @@ QueryResult runQuery(const Record &r,
                 out.nulls.append(nullRow);
                 ++out.rowsReturned;
             }
+            if (!q.isSelect()) out.rowsAffected = q.numRowsAffected();
             out.ok = (out.errorKind.isEmpty());
         }
     }

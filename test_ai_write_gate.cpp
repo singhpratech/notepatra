@@ -59,6 +59,7 @@
 #include <QStringList>
 #include <QTcpServer>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QVector>
 #ifdef NOTEPATRA_HAVE_DUCKDB
 #include "duckdb_client.h"
@@ -91,9 +92,15 @@ class AIPanelTestAccess {
 public:
     // Approval SSOT — mirrors the H8/H9 harness in test_ai_chat_history.cpp.
     static int openApprovalCount(AIPanel *p) { return p->m_openApprovals.size(); }
+    // An approved SQL change runs on a worker; this waits until it has
+    // reported (a file write is done when resolveApproval returns).
     static void approveLastOpen(AIPanel *p) {
-        if (!p->m_openApprovals.isEmpty())
-            p->resolveApproval(p->m_openApprovals.last(), /*approve=*/true);
+        if (p->m_openApprovals.isEmpty()) return;
+        p->resolveApproval(p->m_openApprovals.last(), /*approve=*/true);
+        QElapsedTimer t;
+        t.start();
+        while (!p->m_runningMutations.isEmpty() && t.elapsed() < 20000)
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
     }
     static void callHandleToolCall(AIPanel *p, const QString &id,
                                    const QString &name, const QJsonObject &args) {
@@ -365,8 +372,9 @@ static void testSegmentSwitchDiscardsApproval() {
     AIPanelTestAccess::switchToAskSegment(&panel);
     check("switch to Ask DISCARDED the pending FileWrite approval (count == 0)",
           AIPanelTestAccess::openApprovalCount(&panel) == 0);
-    check("discarded approval resolved with a structured cancel (result queued)",
-          AIPanelTestAccess::pendingToolResultCount(&panel) == 1);
+    // The switch ends the turn the card belonged to: its cancel goes nowhere.
+    check("the discarded approval's turn ended: nothing is queued to send",
+          AIPanelTestAccess::pendingToolResultCount(&panel) == 0);
     // The write must never have hit disk.
     check("the proposed file was NOT created on disk",
           !QFile::exists(tmp.path() + "/agent_new.txt"));
@@ -713,6 +721,8 @@ static void testApprovedSqlStrict(const QString &scratch, const QString &sqliteP
         AIPanelTestAccess::approveLastOpen(&panel);
         check("approved first mutation ran (row 101 present)",
               sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t WHERE id = 101") == 1);
+        check("its result tells the model how many rows changed",
+              AIPanelTestAccess::lastPendingContent(&panel).contains("\"rows_affected\":1"));
         AIPanelTestAccess::callHandleToolCall(
             &panel, "w2", "query_sql", sqlArgs("g6", "INSERT INTO t VALUES (102)"));
         check("second mutation in the same turn raises its own card",

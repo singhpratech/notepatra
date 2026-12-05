@@ -3352,12 +3352,16 @@ void AIPanel::stopActiveRun() {
 
 bool AIPanel::turnActive() const {
     return m_inAssistantBubble || m_toolsActiveThisTurn || !m_openApprovals.isEmpty()
-           || m_streamFinishedAwaitingApproval || !m_queuedToolCalls.isEmpty();
+           || m_streamFinishedAwaitingApproval || !m_queuedToolCalls.isEmpty()
+           || mutationsOfThisTurn() > 0;
 }
 
 void AIPanel::endTurnNow(const QString &reason) {
     // The live request (if any) ends first: nothing of it may arrive later.
     if (m_ollama && (m_inAssistantBubble || m_toolsActiveThisTurn)) m_ollama->cancel();
+    // An approved change still running goes on (its outcome is reported when
+    // it ends); Stop interrupts it where the engine can be interrupted.
+    markMutationsMovedOn(reason == QLatin1String("run-stopped"));
     // hardening: safe to invoke even if the reply already finished
     // (m_inAssistantBubble is false by then). Also guard m_stopBtn
     // pointer in case the slot fires during teardown.
@@ -4049,6 +4053,10 @@ void AIPanel::sendPrompt(const QString &action) {
 void AIPanel::clearChat() {
     if (m_ollama) m_ollama->cancel();  // hardening: guard m_ollama (clearChat can be invoked during teardown)
     abandonTurnWork();
+    // An approved change still running reports in a notice: its conversation
+    // is gone.
+    for (const auto &run : qAsConst(m_runningMutations))
+        if (run && run->history == &activeMessages()) run->history = nullptr;
     if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn
     // v0.1.111 — clearing the chat deletes any open approval card; trip its
     // decided flag + reset the gate counters so nothing strands.
@@ -4574,6 +4582,11 @@ void AIPanel::renderTranscript() {
     // only re-creates cards that are legitimately still awaiting the user.
     for (const auto &pa : qAsConst(m_openApprovals))
         if (pa && pa->decided && !*pa->decided) renderApprovalCard(pa);
+    // An approved change still running keeps its card ("Applying…") in the
+    // conversation it belongs to.
+    for (const auto &run : qAsConst(m_runningMutations))
+        if (run && run->history == &activeMessages())
+            renderApprovalCard(run->pa);
 
     // Scroll to bottom after layout settles
     QTimer::singleShot(0, m_chatArea, [this]() {
@@ -5559,7 +5572,9 @@ void AIPanel::endAssistantBubble() {
         // ends. responseStats will replace these with canonical counts.
         if (finalTokens > 0)       message.evalTokens = finalTokens;
         if (finalElapsedMs >= 0)   message.elapsedMs  = finalElapsedMs;
-        activeMessages().push_back(message);
+        // The reply belongs to the conversation its turn began in, also when
+        // the turn ends because the user switched to another mode.
+        (m_turnMessages ? *m_turnMessages : activeMessages()).push_back(message);
         // v0.1.67 — stream end is a key transition; persist immediately so a
         // crash on the next user prompt doesn't lose the assistant's reply.
         saveChatHistoryNow();
@@ -6526,7 +6541,9 @@ void AIPanel::enqueueSqlApproval(const QString &id, const QString &name,
 // AND by renderTranscript, so the card survives a normal re-render: the record
 // (with its stable `decided` flag) persists; only the widget is rebuilt.
 void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
-    if (!m_chatLayout || !pa || (pa->decided && *pa->decided)) return;
+    if (!m_chatLayout || !pa) return;
+    // A decided card is shown again only while its approved change runs.
+    if (pa->decided && *pa->decided && pa->liveStatus.isEmpty()) return;
     const AiPalette pal = aiPalette();
     const bool sqlKind = (pa->kind == PendingApproval::Kind::SqlMutation);
 
@@ -6630,6 +6647,7 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     pa->approveBtn = approveBtn;
     pa->allBtn     = allBtn;
     pa->rejectBtn  = rejectBtn;
+    if (pa->decided && *pa->decided) setApprovalLiveStatus(pa, pa->liveStatus);
 
     connect(approveBtn, &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, true); });
     connect(rejectBtn,  &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, false); });
@@ -6661,22 +6679,28 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
     if (pa->allBtn)     pa->allBtn->setEnabled(false);
     if (pa->rejectBtn)  pa->rejectBtn->setEnabled(false);
 
+    // An approved SQL change runs off the GUI thread; its turn waits for it
+    // (finishApprovedMutation reports the outcome and resumes the turn).
+    if (approve && pa->kind == PendingApproval::Kind::SqlMutation) {
+        m_openApprovals.removeOne(pa);
+        startApprovedMutation(pa);
+        m_pendingWriteApprovals = m_openApprovals.size();
+        return;
+    }
+
     const QString sig = AgentRepeatGuard::signature(pa->name, pa->args);
     const AiPalette p = aiPalette();
     const QString okFg = aiIsDark() ? QStringLiteral("#9BD9A0") : QStringLiteral("#1B5E20");
     QString resultContent;
 
     if (approve) {
-        // Execute for real. SQL mutations run through the async guarded path
-        // (timeout + cancel) with the host-only approval flag; file writes run
-        // the tool directly (no dry_run).
+        // Execute for real: a file write runs the tool directly (no
+        // dry_run). An approved SQL change never gets here (see above).
         AiTools::ToolCall realCall;
         realCall.id = pa->id; realCall.name = pa->name; realCall.args = pa->args;
         AiTools::ToolResult real;
         QString realAbsPath; bool created = false;
-        if (pa->kind == PendingApproval::Kind::SqlMutation) {
-            real = runDbToolGuarded(realCall, /*approvedMutation=*/true);
-        } else {
+        {
             real = AiTools::execute(realCall, m_workspaceRoot);
             QJsonParseError perr{};
             const QJsonDocument jd = QJsonDocument::fromJson(real.content.toUtf8(), &perr);
@@ -6772,6 +6796,7 @@ void AIPanel::approveAllOpenFileWrites() {
 // loop if the stream already finished while we were waiting.
 void AIPanel::maybeResumeAfterApprovals() {
     if (m_pendingWriteApprovals > 0) return;            // other cards still open
+    if (mutationsOfThisTurn() > 0) return;              // an approved change still runs
     if (!m_streamFinishedAwaitingApproval) return;      // stream still live; its
                                                         // finished handler will flush
     m_streamFinishedAwaitingApproval = false;
@@ -6866,7 +6891,11 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         return AiTools::execute(c, ws, token.get());
 
     m_inDbQueryLoop = true;
-    const auto gate = qScopeGuard([this]() { m_inDbQueryLoop = false; });
+    const auto gate = qScopeGuard([this]() {
+        m_inDbQueryLoop = false;
+        // A change approved during this wait starts now.
+        QTimer::singleShot(0, this, [this]() { launchWaitingMutations(); });
+    });
 
     QFuture<AiTools::ToolResult> fut =
         QtConcurrent::run([c, ws, token]() { return AiTools::execute(c, ws, token.get()); });
@@ -6911,6 +6940,254 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         "finish within the 30-second limit and was abandoned (or you cancelled "
         "it). Narrow it (add filters / a LIMIT) and try again.\"}");
     return r;
+}
+
+// ─── Approved SQL changes ─────────────────────────────────────────────────
+// Approving a statement that changes data starts it on a worker thread; the
+// card says "Applying…" until it ends and then shows the real outcome (rows
+// changed, or the engine's error). Its turn waits for it like for an open
+// card. Leaving the turn (Send, Clear, a mode, backend or model switch) does
+// not abandon it: the card says it still applies, and the outcome, when it
+// comes, is written into that conversation as a short note the next request
+// carries (an assistant message, never a tool result of another turn), or,
+// after Clear, shown as a notice. Stop interrupts it only where the engine
+// can be interrupted (DuckDB); the card then says what the engine reports.
+// A change approved while a query of the same turn is still awaited starts
+// when that wait ends, never inline on the GUI thread.
+
+int AIPanel::mutationsOfThisTurn() const {
+    int n = 0;
+    for (const auto &run : m_runningMutations)
+        if (run && !run->movedOn && run->serial == m_turnSerial) ++n;
+    return n;
+}
+
+void AIPanel::setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa,
+                                    const QString &text) {
+    if (!pa || !pa->statusLbl) return;
+    pa->statusLbl->setVisible(!text.isEmpty());
+    pa->statusLbl->setText(text);
+    if (pa->approveBtn) pa->approveBtn->setEnabled(false);
+    if (pa->allBtn)     pa->allBtn->setEnabled(false);
+    if (pa->rejectBtn)  pa->rejectBtn->setEnabled(false);
+}
+
+void AIPanel::startApprovedMutation(const QSharedPointer<PendingApproval> &pa) {
+    auto run = QSharedPointer<ApprovedMutation>::create();
+    run->pa = pa;
+    run->serial = pa->serial;
+    run->history = m_turnMessages ? m_turnMessages : &activeMessages();
+    run->userIndex = m_turnMessages ? m_turnUserIndex : -1;
+    if (run->userIndex >= 0 && run->userIndex < run->history->size())
+        run->userText = run->history->at(run->userIndex).text;
+    run->token = std::make_shared<DbConnections::QueryInterruptToken>();
+    run->sig = AgentRepeatGuard::signature(pa->name, pa->args);
+    pa->liveStatus = tr("Applying…");
+    setApprovalLiveStatus(pa, pa->liveStatus);
+    m_runningMutations.append(run);
+    // Stop ends the turn while it waits on the change.
+    if (m_stopBtn) m_stopBtn->setEnabled(true);
+    if (m_inDbQueryLoop) return;  // starts when the query being awaited is done
+    launchApprovedMutation(run);
+}
+
+void AIPanel::launchWaitingMutations() {
+    if (m_inDbQueryLoop) return;
+    const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
+    for (const auto &run : snapshot)
+        if (run && !run->launched && m_runningMutations.contains(run))
+            launchApprovedMutation(run);
+}
+
+void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run) {
+    run->launched = true;
+    AiTools::ToolCall c;
+    c.id = run->pa->id;
+    c.name = run->pa->name;
+    c.args = run->pa->args;
+    c.args[QStringLiteral("_notepatra_host_approved")] = true;  // host-only grant
+    const QString ws = m_workspaceRoot;
+    const std::shared_ptr<DbConnections::QueryInterruptToken> token = run->token;
+    // The watcher is the panel's child: if the panel goes, the handler goes
+    // with it and the worker's result is dropped (the card's widgets are
+    // QPointers either way).
+    auto *watcher = new QFutureWatcher<AiTools::ToolResult>(this);
+    connect(watcher, &QFutureWatcher<AiTools::ToolResult>::finished, this, [this, watcher, run]() {
+        const AiTools::ToolResult real = watcher->result();
+        watcher->deleteLater();
+        finishApprovedMutation(run, real);
+    });
+    watcher->setFuture(QtConcurrent::run(
+        [c, ws, token]() { return AiTools::execute(c, ws, token.get()); }));
+}
+
+void AIPanel::markMutationsMovedOn(bool stop) {
+    const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
+    for (const auto &run : snapshot) {
+        if (!run || run->movedOn || run->serial != m_turnSerial) continue;
+        run->movedOn = true;
+        if (stop && !run->launched) {
+            // Stopped before it started: it never runs.
+            AiTools::ToolResult r;
+            r.id = run->pa->id;
+            r.name = run->pa->name;
+            r.isError = true;
+            r.errorKind = QStringLiteral("not_started");
+            r.content = QStringLiteral(
+                "{\"ok\":false,\"error_kind\":\"not_started\",\"message\":\"Stopped before "
+                "it started; nothing was changed.\"}");
+            finishApprovedMutation(run, r);
+            continue;
+        }
+        if (stop && run->token->interruptible()) {
+            run->interruptRequested = true;
+            run->token->requestInterrupt();
+            run->pa->liveStatus = tr("Stopping… waiting for the database to report what happened.");
+        } else {
+            run->pa->liveStatus = tr("Still applying; this cannot be cancelled. The outcome "
+                                     "will be reported here when it ends.");
+        }
+        setApprovalLiveStatus(run->pa, run->pa->liveStatus);
+    }
+}
+
+// The statement, shortened for a note.
+static QString shortSqlForNote(const QString &sql) {
+    QString s = sql.simplified();
+    if (s.size() > 120) s = s.left(117) + QStringLiteral("...");
+    return s;
+}
+
+// What happened, in the engine's own terms.
+static QString mutationOutcome(const AiTools::ToolResult &real, const QString &sql,
+                               bool interruptRequested, bool *ok) {
+    QJsonParseError perr{};
+    const QJsonDocument jd = QJsonDocument::fromJson(real.content.toUtf8(), &perr);
+    const QJsonObject rootObj = jd.isObject() ? jd.object() : QJsonObject();
+    *ok = !real.isError;
+    if (real.isError) {
+        const QString msg = rootObj.value(QStringLiteral("message")).toString().trimmed();
+        if (real.errorKind == QLatin1String("not_started"))
+            return QObject::tr("not run: stopped before it started, nothing was changed");
+        if (real.errorKind == QLatin1String("cancelled") || interruptRequested)
+            return QObject::tr("interrupted; the database rolled it back (it reports: %1)")
+                .arg(msg.isEmpty() ? real.errorKind : msg);
+        return QObject::tr("failed; the database reports: %1")
+            .arg(msg.isEmpty() ? real.errorKind : msg);
+    }
+    const QJsonObject body = rootObj.value(QStringLiteral("result")).toObject();
+    int rows = body.contains(QStringLiteral("rows_affected"))
+                   ? body.value(QStringLiteral("rows_affected")).toInt(-1) : -1;
+    // DuckDB reports the rows a change touched as a one-cell "Count" result.
+    if (rows < 0) {
+        const QJsonArray cols = body.value(QStringLiteral("columns")).toArray();
+        const QJsonArray rs = body.value(QStringLiteral("rows")).toArray();
+        if (cols.size() == 1 && cols.at(0).toString() == QLatin1String("Count") && rs.size() == 1) {
+            bool okNum = false;
+            const QJsonValue cell = rs.at(0).toArray().at(0);
+            const int n = cell.isString() ? cell.toString().toInt(&okNum) : cell.toInt(-1);
+            if (cell.isString() ? okNum : n >= 0) rows = n;
+        }
+    }
+    static const QRegularExpression dml(QStringLiteral(
+        "^\\s*(INSERT|UPDATE|DELETE|REPLACE|MERGE|UPSERT)\\b"),
+        QRegularExpression::CaseInsensitiveOption);
+    if (rows >= 0 && (rows > 0 || dml.match(sql).hasMatch()))
+        return rows == 1 ? QObject::tr("applied, 1 row changed")
+                         : QObject::tr("applied, %1 rows changed").arg(rows);
+    return QObject::tr("applied");
+}
+
+void AIPanel::finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run,
+                                     const AiTools::ToolResult &real) {
+    if (!m_runningMutations.removeOne(run)) return;
+    const QSharedPointer<PendingApproval> pa = run->pa;
+    bool ok = false;
+    const QString outcome = mutationOutcome(real, pa->sql, run->interruptRequested, &ok);
+    const AiPalette p = aiPalette();
+    const QString okFg = aiIsDark() ? QStringLiteral("#9BD9A0") : QStringLiteral("#1B5E20");
+    QString first = outcome;
+    if (!first.isEmpty()) first[0] = first[0].toUpper();
+    pa->liveStatus.clear();
+    setApprovalLiveStatus(pa, QStringLiteral("<span style='color:%1;'>%2 %3.</span>")
+                                  .arg(ok ? okFg : p.errFg, ok ? QStringLiteral("✓") : QStringLiteral("✗"),
+                                       first.toHtmlEscaped()));
+    if (ok) m_repeatGuard.stateChanged();  // the data changed
+
+    // Its turn still waits for it: the outcome is the tool result.
+    if (!run->movedOn && run->serial == m_turnSerial) {
+        const QString label = pa->sqlContext;
+        if (!ok) {
+            noteToolOutcome(run->sig, true,
+                            pa->name + QStringLiteral(" (") + label + QStringLiteral(") — ")
+                                + real.errorKind + QStringLiteral(": ") + outcome);
+            m_turnToolActions.append(pa->name + QStringLiteral(" (") + label
+                                     + QStringLiteral(") — failed: ") + real.errorKind);
+        } else {
+            noteToolOutcome(run->sig, false, QString());
+            m_turnToolActions.append(pa->name + QStringLiteral(" (") + label
+                                     + QStringLiteral(") — query executed"));
+        }
+        QJsonObject payload;
+        payload["id"] = pa->id;
+        payload["name"] = pa->name;
+        payload["args"] = pa->args;
+        payload["content"] = real.content;
+        m_pendingToolResults.append(payload);
+        maybeResumeAfterApprovals();
+        return;
+    }
+
+    // Its turn was left meanwhile: the conversation learns the outcome.
+    const QString note = real.errorKind == QLatin1String("not_started")
+        ? tr("An approved statement from an earlier step was not run: Stop came before it "
+             "started (%1). Nothing was changed.").arg(shortSqlForNote(pa->sql))
+        : tr("An approved statement from an earlier step finished after you moved on: %1 : %2.")
+              .arg(shortSqlForNote(pa->sql), outcome);
+    setStatus(note, !ok);
+    if (!recordLateOutcome(run, note)) {
+        if (m_chatLayout && !m_inAssistantBubble) renderContextNotice(note);
+    }
+}
+
+bool AIPanel::recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const QString &note) {
+    QVector<ChatMessage> *h = run->history;
+    if (!h) return false;
+    // Find the turn's user message again (later turns may have been added).
+    int u = -1;
+    if (run->userIndex >= 0 && run->userIndex < h->size()
+            && h->at(run->userIndex).role == ChatMessage::User
+            && h->at(run->userIndex).text == run->userText)
+        u = run->userIndex;
+    for (int i = h->size() - 1; u < 0 && i >= 0; --i)
+        if (h->at(i).role == ChatMessage::User && h->at(i).text == run->userText) u = i;
+    if (u < 0) return false;
+    // The turn's reply (the last assistant message before the next user
+    // message) gets the note; a turn with no reply text gets one, so the
+    // roles still alternate and the next request carries it as the
+    // assistant's own words.
+    int next = u + 1;
+    while (next < h->size() && h->at(next).role != ChatMessage::User) ++next;
+    int reply = -1;
+    for (int i = next - 1; i > u; --i)
+        if (h->at(i).role == ChatMessage::Assistant) { reply = i; break; }
+    if (reply >= 0) {
+        (*h)[reply].text += QStringLiteral("\n\n") + note;
+    } else {
+        ChatMessage m;
+        m.role = ChatMessage::Assistant;
+        m.text = note;
+        h->insert(next, m);
+        if (m_turnMessages == h && m_turnUserIndex >= next) ++m_turnUserIndex;
+        for (const auto &other : m_runningMutations)
+            if (other && other->history == h && other->userIndex >= next) ++other->userIndex;
+    }
+    saveChatHistoryNow();
+    // Shown at once, unless the card already shows the outcome or a reply is
+    // streaming into the chat (then the next re-render shows it).
+    if (h == &activeMessages() && m_chatLayout && !m_inAssistantBubble && !run->pa->statusLbl)
+        renderTranscript();
+    return true;
 }
 
 // v0.1.112 — single bookkeeping point for one executed tool outcome. On
@@ -6960,9 +7237,11 @@ void AIPanel::onRoundStreamEnded(const QString &response) {
     // the model. The card's button (maybeResumeAfterApprovals) flushes
     // once the last approval resolves. Leave the bubble in its streaming
     // state ("agent paused, awaiting you").
-    if (m_pendingWriteApprovals > 0) {
+    if (m_pendingWriteApprovals > 0 || mutationsOfThisTurn() > 0) {
         m_streamFinishedAwaitingApproval = true;
-        if (m_stopBtn) m_stopBtn->setEnabled(false);
+        // Stop stays available while an approved change runs: it ends the
+        // turn (and interrupts an engine that can be interrupted).
+        if (m_stopBtn) m_stopBtn->setEnabled(mutationsOfThisTurn() > 0);
         return;
     }
     // v0.1.35 — agent loop: if any tool calls landed during this
@@ -7024,6 +7303,7 @@ void AIPanel::runQueuedToolCalls() {
 }
 
 void AIPanel::abandonTurnWork() {
+    markMutationsMovedOn(false);
     ++m_turnSerial;
     m_queuedToolCalls.clear();
     m_streamEndPending = false;

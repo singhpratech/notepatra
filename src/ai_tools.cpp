@@ -2290,6 +2290,8 @@ QJsonObject buildQuerySqlResultBody(const QString &connectionName,
     // couldn't be forced read-only) so the model knows the classifier was the
     // only layer. Emitted only when present, so the common case is byte-identical.
     if (!qr.warning.isEmpty()) result["warning"] = qr.warning;
+    // A statement that changed data: how many rows, when the driver says.
+    if (qr.rowsAffected >= 0) result["rows_affected"] = qr.rowsAffected;
     return result;
 }
 

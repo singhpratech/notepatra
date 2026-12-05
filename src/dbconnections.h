@@ -188,6 +188,8 @@ struct QueryResult {
                           //  "exec_failed" | "syntax" | "cancelled" | "timeout"
     QString warning;      // non-fatal note (e.g. read-only session could not
                           // be enforced on the server — classifier only)
+    int rowsAffected = -1;  // a statement that changed data: rows it changed
+                            // as the driver reports them (-1: not reported)
 };
 
 // v0.1.115 (F1) — thread-safe cancel token for a runQuery() call in flight.
@@ -215,6 +217,9 @@ public:
     // Flag the token and invoke any currently-bound interrupt callback. Thread-safe.
     void requestInterrupt();
     bool interruptRequested() const { return m_flag.load(); }
+    // True while an interrupt callback is bound: the engine running the
+    // statement can really be interrupted now (DuckDB), not only flagged.
+    bool interruptible();
 
     // Called by runQuery on the worker thread around the interruptible exec().
     // bind() publishes the callback under the lock; unbind() clears it so a late

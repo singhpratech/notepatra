@@ -531,8 +531,43 @@ private:
         QPointer<QLabel> statusLbl;
         QPointer<QPushButton> approveBtn, allBtn, rejectBtn;
         quint64 serial = 0;     // the turn it belongs to (m_turnSerial)
+        // An approved change that is running: what its card says meanwhile
+        // ("Applying…"). A re-render shows the card again with it.
+        QString liveStatus;
     };
     QVector<QSharedPointer<PendingApproval>> m_openApprovals;
+
+    // An approved SQL change runs on a worker thread, never on the GUI thread, and is never
+    // abandoned silently: when it finishes, its card (if still shown) gets
+    // the real outcome; a turn still waiting gets it as the tool result; a
+    // turn left meanwhile (Send, Stop, Clear, a switch) gets a short note in
+    // its conversation, or, after Clear, a notice in the chat.
+    struct ApprovedMutation {
+        QSharedPointer<PendingApproval> pa;
+        quint64 serial = 0;       // its turn
+        // That turn's conversation; null once it was cleared (the outcome
+        // is then shown as a notice).
+        QVector<ChatMessage> *history = nullptr;
+        int userIndex = -1;       // that turn's user message in *history
+        QString userText;         // to recognise it again
+        std::shared_ptr<DbConnections::QueryInterruptToken> token;
+        bool movedOn = false;     // its turn was left while it ran
+        bool interruptRequested = false;  // Stop reached an interruptible engine
+        bool launched = false;    // handed to a worker (not waiting for a read)
+        QString sig;
+    };
+    QVector<QSharedPointer<ApprovedMutation>> m_runningMutations;
+    void startApprovedMutation(const QSharedPointer<PendingApproval> &pa);
+    void launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run);
+    void launchWaitingMutations();
+    void finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run,
+                                const AiTools::ToolResult &real);
+    // The running changes of the current turn are left: their cards say so
+    // (Stop interrupts an engine that can be interrupted).
+    void markMutationsMovedOn(bool stop);
+    int mutationsOfThisTurn() const;
+    void setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa, const QString &text);
+    bool recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const QString &note);
 
     // Tool calls are recorded while the reply streams (queueToolCall) and run
     // from the event loop (runQueuedToolCalls), never on the reply's call
