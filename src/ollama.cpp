@@ -1253,22 +1253,54 @@ void OllamaClient::onReadyReadOllama() {
 
 // Complete NDJSON lines of `incoming`, after the partial line kept from the
 // previous read. A frame split across two reads (anywhere, also inside a
-// multi-byte character) is kept until its newline arrives.
-QList<QByteArray> OllamaClient::takeNdjsonLines(QByteArray &carry, const QByteArray &incoming) {
-    QByteArray data = carry + incoming;
-    const int lastNl = data.lastIndexOf('\n');
-    if (lastNl < 0) {
-        carry = data;
+// multi-byte character) is kept until its newline arrives. `carry` never
+// holds a newline, so only `incoming` is searched, and the carry grows by
+// appending: a large frame in small reads is linear, not quadratic.
+QList<QByteArray> OllamaClient::takeNdjsonLines(QByteArray &carry, const QByteArray &incoming,
+                                                bool *tooLong) {
+    if (tooLong) *tooLong = false;
+    const int firstNl = incoming.indexOf('\n');
+    if (firstNl < 0) {
+        carry += incoming;
+        if (tooLong && carry.size() > kMaxStreamLine) *tooLong = true;
         return {};
     }
-    carry = data.mid(lastNl + 1);
-    data.truncate(lastNl);
-    return data.split('\n');
+    QList<QByteArray> lines;
+    carry += incoming.left(firstNl);
+    lines.append(carry);
+    carry.clear();
+    const int lastNl = incoming.lastIndexOf('\n');
+    if (lastNl > firstNl) lines += incoming.mid(firstNl + 1, lastNl - firstNl - 1).split('\n');
+    carry = incoming.mid(lastNl + 1);
+    if (tooLong && carry.size() > kMaxStreamLine) *tooLong = true;
+    return lines;
+}
+
+void OllamaClient::failOversizedLine() {
+    if (!m_reply) return;
+    QNetworkReply *const r = m_reply;
+    m_reply = nullptr;  // before the emit: a handler's cancel() finds no live reply
+    m_done = true;
+    m_ndjsonCarry.clear();
+    m_sseBuffer.clear();
+    m_pendingToolCalls.clear();
+    disconnect(r, nullptr, this, nullptr);
+    // This may run under the reply's readyRead: abort it from the event loop.
+    QMetaObject::invokeMethod(r, &QNetworkReply::abort, Qt::QueuedConnection);
+    r->deleteLater();
+    emit error(tr("The server sent a single line of more than %1 MB without ending it; "
+                  "the reply was stopped.").arg(kMaxStreamLine / (1024 * 1024)));
 }
 
 void OllamaClient::readOllamaFrames() {
     if (!m_reply) return;
-    parseOllamaLines(takeNdjsonLines(m_ndjsonCarry, m_reply->readAll()));
+    bool tooLong = false;
+    const QList<QByteArray> lines = takeNdjsonLines(m_ndjsonCarry, m_reply->readAll(), &tooLong);
+    if (tooLong) {
+        failOversizedLine();
+        return;
+    }
+    parseOllamaLines(lines);
 }
 
 void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
@@ -1400,23 +1432,33 @@ void OllamaClient::onReadyReadOpenAI() {
     readOpenAiFrames();
 }
 
+// SSE is read line by line: every "data:" line carries one JSON payload
+// (each payload was parsed per line before too), so frames separated by
+// "\r\n\r\n" stream as they come, and, as for NDJSON, each read is
+// scanned once and one line is capped at kMaxStreamLine.
 void OllamaClient::readOpenAiFrames() {
     if (!m_reply) return;
-    QNetworkReply *const reply = m_reply;
-    m_sseBuffer += m_reply->readAll();
+    const QByteArray incoming = m_reply->readAll();
     // An HTTP error body is plain JSON, not SSE: leave it whole for onFinishedOpenAI.
-    if (m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() >= 400) return;
+    if (m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() >= 400) {
+        m_sseBuffer += incoming;
+        return;
+    }
+    bool tooLong = false;
+    const QList<QByteArray> lines = takeNdjsonLines(m_sseBuffer, incoming, &tooLong);
+    if (tooLong) {
+        failOversizedLine();
+        return;
+    }
+    parseOpenAiLines(lines);
+}
 
-    while (true) {
+void OllamaClient::parseOpenAiLines(const QList<QByteArray> &lines) {
+    if (!m_reply) return;
+    QNetworkReply *const reply = m_reply;
+    {
         // A handler may have cancelled this request or started the next.
-        if (m_reply != reply) return;
-        int nn = m_sseBuffer.indexOf("\n\n");
-        if (nn < 0) break;
-        QByteArray frame = m_sseBuffer.left(nn);
-        m_sseBuffer.remove(0, nn + 2);
-
-        // A frame may have multiple lines; iterate each "data: " prefix
-        for (const QByteArray &line : frame.split('\n')) {
+        for (const QByteArray &line : lines) {
             if (m_reply != reply) return;
             QByteArray trimmed = line.trimmed();
             if (!trimmed.startsWith("data:")) continue;
@@ -1655,7 +1697,14 @@ void OllamaClient::onFinishedOllama() {
         if (m_reply == reply) m_reply = nullptr;
     });
     // Everything not parsed yet: the partial last line and the rest.
-    QByteArray remaining = m_ndjsonCarry + m_reply->readAll();
+    bool tooLong = false;
+    const QList<QByteArray> lines = takeNdjsonLines(m_ndjsonCarry, m_reply->readAll(), &tooLong);
+    if (tooLong) {
+        failOversizedLine();
+        return;
+    }
+    QByteArray remaining = lines.isEmpty() ? QByteArray() : lines.join('\n') + '\n';
+    remaining += m_ndjsonCarry;
     m_ndjsonCarry.clear();
     const int httpStatus =
         m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -1735,10 +1784,16 @@ void OllamaClient::onFinishedOpenAI() {
         return;
     }
 
-    // Flush any trailing SSE data (success path).
+    // Flush any trailing SSE data (success path): the stream has ended, its
+    // last line needs no newline.
     if (!m_sseBuffer.isEmpty()) {
-        m_sseBuffer += "\n\n";  // force a final frame boundary
-        readOpenAiFrames();
+        if (m_sseBuffer.size() > kMaxStreamLine + 1) {
+            failOversizedLine();
+            return;
+        }
+        const QByteArray rest = m_sseBuffer;
+        m_sseBuffer.clear();
+        parseOpenAiLines(rest.split('\n'));
     }
     if (m_reply != reply) return;  // a handler cancelled it or started the next
     // Calls whose finish_reason never came are reported now: the stream is over.

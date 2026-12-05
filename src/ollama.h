@@ -37,10 +37,13 @@ public:
     // normalised base URL + model. The panel keys its capability cache the
     // same way, so a different server is asked again.
     QString capsKey(const QString &model) const { return windowKey(model); }
-    // Ollama NDJSON: the complete lines of `incoming` after the partial line
-    // kept in `carry` from the previous read; the new partial line stays in
-    // `carry`.
-    static QList<QByteArray> takeNdjsonLines(QByteArray &carry, const QByteArray &incoming);
+    // Complete lines of a stream read in pieces (Ollama NDJSON, SSE); `carry` keeps the partial
+    // last line. Each read is scanned once (only the new bytes), so a long
+    // line arriving in many small reads costs linear time. A partial line
+    // longer than kMaxStreamLine sets *tooLong (the stream is then refused).
+    static constexpr int kMaxStreamLine = 64 * 1024 * 1024;
+    static QList<QByteArray> takeNdjsonLines(QByteArray &carry, const QByteArray &incoming,
+                                             bool *tooLong = nullptr);
     static QString  backendToString(Backend b);
 
     explicit OllamaClient(QObject *parent = nullptr);
@@ -237,6 +240,10 @@ private:
     void readOllamaFrames();
     void parseOllamaLines(const QList<QByteArray> &lines);
     void readOpenAiFrames();
+    void parseOpenAiLines(const QList<QByteArray> &lines);
+    // A single line of the stream exceeded kMaxStreamLine: the request ends
+    // with an error (nothing more of it is read).
+    void failOversizedLine();
     // OpenAI-compatible: report the calls accumulated from the deltas.
     void emitPendingOpenAiToolCalls();
     // The stream ended without its done frame / finish_reason: finished(),

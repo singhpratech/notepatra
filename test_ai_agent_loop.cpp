@@ -2496,6 +2496,145 @@ static void testActDuringToolWait(const QString &ws) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// F1b — the stream readers: a frame cut inside a multi-byte character
+// after an earlier newline keeps its bytes; the last line of a stream that
+// ends without a newline is still read (its stats too); a 32 MB line in
+// 4 KB reads is joined in linear time; a line over 64 MB is refused with a
+// clean error, and SSE frames separated by CRLF stream as they come.
+// ═══════════════════════════════════════════════════════════════════════
+static void testStreamReaders(const QString &ws) {
+    std::printf("\n=== F1b: stream readers: UTF-8 cuts, last line, long lines, CRLF ===\n");
+    {
+        // Two content frames with multi-byte text, then done: cut in three
+        // reads at every pair of points, also inside a character that
+        // follows a newline.
+        QByteArray data;
+        data += ndjson(QJsonObject{{"message", QJsonObject{{"role", "assistant"},
+                                                           {"content", QString::fromUtf8("d\xC3\xA9j\xC3\xA0 ")}}},
+                                   {"done", false}});
+        data += ndjson(QJsonObject{{"message", QJsonObject{{"role", "assistant"},
+                                                           {"content", QString::fromUtf8("\xE6\xBC\xA2\xE5\xAD\x97 \xF0\x9F\x99\x82")}}},
+                                   {"done", false}});
+        data += ndjson(QJsonObject{{"done", true}, {"prompt_eval_count", 7}});
+        const QList<QByteArray> whole = data.left(data.size() - 1).split('\n');
+        int bad = 0, cases = 0;
+        for (int a = 0; a <= data.size(); ++a) {
+            for (int b = a; b <= data.size(); b += 3) {
+                QByteArray carry;
+                QList<QByteArray> got = OllamaClient::takeNdjsonLines(carry, data.left(a));
+                got += OllamaClient::takeNdjsonLines(carry, data.mid(a, b - a));
+                got += OllamaClient::takeNdjsonLines(carry, data.mid(b));
+                ++cases;
+                if (got != whole || !carry.isEmpty()) ++bad;
+            }
+        }
+        check(QStringLiteral("three-read cuts at %1 point pairs keep every frame byte for byte (%2 bad)")
+                  .arg(cases).arg(bad),
+              bad == 0);
+    }
+    {
+        // A 32 MB line in 4 KB reads: linear, not quadratic.
+        const int total = 32 * 1024 * 1024, chunk = 4096;
+        QByteArray piece(chunk, 'x');
+        QByteArray carry;
+        QElapsedTimer t;
+        t.start();
+        int lines = 0;
+        bool tooLong = false;
+        for (int done = 0; done < total; done += chunk) {
+            lines += OllamaClient::takeNdjsonLines(carry, piece, &tooLong).size();
+        }
+        const QList<QByteArray> last = OllamaClient::takeNdjsonLines(carry, QByteArray("y\n"), &tooLong);
+        const qint64 ms = t.elapsed();
+        check(QStringLiteral("a 32 MB line in 4 KB reads is joined in %1 ms (bound 3000)").arg(ms),
+              ms < 3000 && lines == 0 && last.size() == 1 && last.first().size() == total + 1 && carry.isEmpty()
+                  && !tooLong);
+        // Over the cap: refused.
+        QByteArray big;
+        bool over = false;
+        const QByteArray mb(1024 * 1024, 'z');
+        for (int i = 0; i <= 64 && !over; ++i) OllamaClient::takeNdjsonLines(big, mb, &over);
+        check(QStringLiteral("a line over 64 MB is flagged (%1 MB kept)").arg(big.size() / (1024 * 1024)), over);
+    }
+    {
+        // The done frame arrives alone, without a newline, just before the
+        // connection closes: it is read, with its stats.
+        MockOllama mock;
+        mock.start();
+        QByteArray data = chatReply(QStringLiteral("LAST LINE ANSWER"), QJsonArray(),
+                                    QJsonObject{{"prompt_eval_count", 4321}});
+        data.chop(1);
+        const int doneAt = data.lastIndexOf('\n') + 1;
+        mock.chatHandler = [data](const QJsonObject &) { return data; };
+        mock.splitAt = [doneAt](const QJsonObject &) { return doneAt; };
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        int prompt = -1;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::responseStats, &ctx,
+                         [&](int p, int, qint64) { prompt = p; });
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        check("last line without newline: the turn ended", waitForTurnEnd(panel, mock));
+        check(QStringLiteral("last line without newline: its done frame was read (prompt tokens %1)").arg(prompt),
+              prompt == 4321);
+        check("last line without newline: no cut-off notice", !AIPanelTestAccess::truncatedActive(panel));
+        delete panel;
+    }
+    {
+        // A line over the cap ends the request with a clean error.
+        MockOllama mock;
+        mock.start();
+        QByteArray huge = QByteArray("{\"message\":{\"role\":\"assistant\",\"content\":\"");
+        huge += QByteArray(OllamaClient::kMaxStreamLine + 1024, 'a');
+        mock.chatHandler = [huge](const QJsonObject &) { return huge; };
+        // Over the cap first, the last bytes 8 s later: the reader must stop
+        // while the reply is still open, not only when it ends.
+        const int cut = huge.size() - 16;
+        mock.splitAt = [cut](const QJsonObject &) { return cut; };
+        mock.splitDelayMs = 8000;
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        QString err;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                         [&](const QString &e) { err = e; });
+        QElapsedTimer t;
+        t.start();
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        waitUntil([&]() { return !err.isEmpty() && !AIPanelTestAccess::turnRunning(panel); }, 60000);
+        const qint64 ms = t.elapsed();
+        check(QStringLiteral("a line over 64 MB ends the request with an error while the reply is open "
+                             "(%1 ms, \"%2\")").arg(ms).arg(err.left(70)),
+              err.contains(QStringLiteral("64 MB")) && !AIPanelTestAccess::turnRunning(panel) && ms < 7000);
+        delete panel;
+    }
+    {
+        // SSE with CRLF line ends: the text streams before the end, whole.
+        MockOllama mock;
+        mock.start();
+        QByteArray body = sseReply(QStringLiteral("CRLF ANSWER"), QString(), QJsonObject(), "call_1");
+        body.replace("\n", "\r\n");
+        const int half = body.indexOf("data: [DONE]");
+        mock.openAiHandler = [body](const QJsonObject &) { return body; };
+        mock.splitAt = [half](const QJsonObject &) { return half; };
+        mock.splitDelayMs = 2000;
+        AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+        AIPanelTestAccess::setCodingAsk(panel);
+        QString streamed;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::tokenReceived, &ctx,
+                         [&](const QString &tok) { streamed += tok; });
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        const bool early = waitUntil([&]() { return streamed.contains("CRLF ANSWER"); }, 1500);
+        check("CRLF SSE: the text arrived before the stream ended", early);
+        check("CRLF SSE: the turn ended", waitForTurnEnd(panel, mock));
+        check(QStringLiteral("CRLF SSE: the whole answer (\"%1\")").arg(AIPanelTestAccess::lastAssistantText(panel)),
+              AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("CRLF ANSWER"));
+        delete panel;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // N — an approved data change is never abandoned silently. It runs off the
 // GUI thread: the click returns at once and the card says "Applying…".
 // Send, Clear, a mode switch or Stop leave its turn but not the change: the
@@ -3244,6 +3383,7 @@ int main(int argc, char *argv[]) {
     testReadFileNotCutTwice(ws.path());
     testOpenAiStatsAfterFinished(ws.path());
     testNdjsonSplitFrames(ws.path());
+    testStreamReaders(ws.path());
     testReplayedArgumentsShape(ws.path());
     testActDuringToolWait(ws.path());
     testApprovedChangeOutcome(ws.path());
