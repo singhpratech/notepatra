@@ -2112,6 +2112,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             // ...but ask again at the next send: the probe also carries the
             // model's context window, and a failure is often transient.
             m_ollamaCapsFailed.insert(key);
+            // A failure that took most of the wait is not waited for again; a
+            // quick one (the usual HTTP error) costs the send nothing.
+            if (key == m_heldSendKey && m_heldSendTimer
+                    && m_heldSendTimer->remainingTime() < kProbeWaitMs / 2)
+                m_probeWaitSpent.insert(key);
             releaseHeldSend(key);
         });
 
@@ -2179,6 +2184,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 && m_ollama->backend() == OllamaClient::Ollama)
             m_ollamaCapsFailed.insert(m_ollama->capsKey(m_ollama->model()));
         if (m_pendingWriteApprovals > 0) return;                       // paused on user
+        if (mutationsOfThisTurn() > 0) return;                         // an approved change runs
         if (roundToolsBusy() || m_streamEndPending) return;            // its tools still run
         if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty())  // flush mid-flight
             return;
@@ -2212,7 +2218,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // while paused on the user; the stats are already stored on the message
         // and will show when the turn finalises (after Approve/Reject →
         // endAssistantBubble → renderTranscript). hardening: skip if surface gone.
-        if (m_chatLayout && m_pendingWriteApprovals == 0) renderTranscript();
+        // The same while an approved change of this turn still runs (the
+        // reply streamed so far would vanish until the turn ends).
+        if (m_chatLayout && m_pendingWriteApprovals == 0 && mutationsOfThisTurn() == 0)
+            renderTranscript();
     });
     connect(m_ollama, &OllamaClient::error, this, [this](const QString &msg) {
         // The turn ends here: its queued or running tools are dropped.
@@ -3377,11 +3386,19 @@ void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
     if (!m_heldSendTimer) {
         m_heldSendTimer = new QTimer(this);
         m_heldSendTimer->setSingleShot(true);
-        connect(m_heldSendTimer, &QTimer::timeout, this, [this]() { releaseHeldSend(m_heldSendKey); });
+        connect(m_heldSendTimer, &QTimer::timeout, this, [this]() {
+            m_probeWaitSpent.insert(m_heldSendKey);  // hung: not waited for again
+            releaseHeldSend(m_heldSendKey);
+        });
     }
     if (m_heldSendKey.isEmpty() && m_statusLabel) m_statusBeforeHold = m_statusLabel->text();
     m_heldSendAction = action;
     m_heldSendKey = key;
+    // The question is taken: it leaves the input now, not after the wait.
+    if (action == QLatin1String("custom") && m_customInput) {
+        m_heldSendText = m_customInput->toPlainText();
+        m_customInput->clear();
+    }
     m_heldSendTimer->start(kProbeWaitMs);
     setStatus(tr("Asking the server about this model…"), false);
 }
@@ -3389,7 +3406,12 @@ void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
 void AIPanel::releaseHeldSend(const QString &key) {
     if (m_heldSendKey.isEmpty() || key != m_heldSendKey) return;
     const QString action = m_heldSendAction;
+    const QString text = m_heldSendText;
+    m_heldSendText.clear();  // sent now: not given back to the input
     cancelHeldSend();
+    // The question goes from where Send reads it (and is cleared there; it
+    // stays in the input if the send stops before that).
+    if (action == QLatin1String("custom") && m_customInput) m_customInput->setPlainText(text);
     m_probeReleased = true;
     sendPrompt(action);
     m_probeReleased = false;  // also when the send stopped before the probe check
@@ -3403,6 +3425,10 @@ void AIPanel::cancelHeldSend() {
         setStatus(m_statusBeforeHold, false);
     m_heldSendKey.clear();
     m_heldSendAction.clear();
+    // A question that was waiting and is not sent goes back to the input.
+    if (!m_heldSendText.isEmpty() && m_customInput && m_customInput->toPlainText().isEmpty())
+        m_customInput->setPlainText(m_heldSendText);
+    m_heldSendText.clear();
 }
 
 void AIPanel::endTurnNow(const QString &reason) {
@@ -3450,6 +3476,12 @@ void AIPanel::sendPrompt(const QString &action) {
     // ctor fully wires every member, or after a teardown signal storm.
     if (!m_ollama || !m_customInput || !m_modelCombo) {
         setStatus(QStringLiteral("AI panel not ready — try again in a moment"), true);
+        return;
+    }
+    // A send already waits for /api/show: it goes first, unchanged; this one
+    // neither restarts the wait nor replaces it.
+    if (!m_heldSendKey.isEmpty() && !m_probeReleased) {
+        setStatus(tr("Asking the server about this model…"), false);
         return;
     }
     // Pull the freshest workspace state right before we send. The provider
@@ -3558,10 +3590,11 @@ void AIPanel::sendPrompt(const QString &action) {
         return;
     }
 
-    // Sending mid-reply ends the current reply like Stop, keeping its partial text.
+    // Sending mid-reply ends the current reply, keeping its partial text. It
+    // is not Stop: an approved change still running or waiting goes on.
     if (m_inAssistantBubble) {
         m_ollama->cancel();
-        stopActiveRun();
+        endTurnNow(QStringLiteral("new-question"));
     }
     m_ollama->setModel(model);
     // /api/show failed for this model earlier, was never asked of this
@@ -3574,9 +3607,15 @@ void AIPanel::sendPrompt(const QString &action) {
         if (m_probeReleased) {
             m_probeReleased = false;  // asked just now: send with what came
         } else if (m_ollamaCapsFailed.remove(key) || !m_ollamaModelCaps.contains(key)) {
-            holdSendForProbe(action, key);
-            m_ollama->showModel(model);
-            return;
+            if (m_probeWaitSpent.contains(key)) {
+                // Its wait ran out (or failed slowly) before: ask, but send
+                // now; the answer serves the next send.
+                m_ollama->showModel(model);
+            } else {
+                holdSendForProbe(action, key);
+                m_ollama->showModel(model);
+                return;
+            }
         }
     }
     m_probeReleased = false;
@@ -4111,6 +4150,8 @@ void AIPanel::clearChat() {
     if (m_ollama) m_ollama->cancel();  // hardening: guard m_ollama (clearChat can be invoked during teardown)
     abandonTurnWork();
     cancelHeldSend();
+    for (int i = m_lateNotices.size() - 1; i >= 0; --i)
+        if (m_lateNotices[i].first == &activeMessages()) m_lateNotices.remove(i);
     // An approved change still running reports in a notice: its conversation
     // is gone.
     for (const auto &run : qAsConst(m_runningMutations))
@@ -4645,6 +4686,8 @@ void AIPanel::renderTranscript() {
     for (const auto &run : qAsConst(m_runningMutations))
         if (run && run->history == &activeMessages())
             renderApprovalCard(run->pa);
+    for (const auto &n : qAsConst(m_lateNotices))
+        if (n.first == &activeMessages()) renderContextNotice(n.second);
 
     // Scroll to bottom after layout settles
     QTimer::singleShot(0, m_chatArea, [this]() {
@@ -5648,6 +5691,7 @@ void AIPanel::endAssistantBubble() {
         // crash on the next user prompt doesn't lose the assistant's reply.
         saveChatHistoryNow();
     }
+    flushLateOutcomes();
     // Full re-render with markdown now that we have the complete text.
     renderTranscript();
 }
@@ -5807,6 +5851,7 @@ void AIPanel::retryLastTurn() {
     if (!m_retryValid || !m_ollama) return;
     if (m_inAssistantBubble) return;          // a stream is already running
     if (m_pendingWriteApprovals > 0) return;  // paused on the user
+    if (mutationsOfThisTurn() > 0) return;    // waits on an approved change
 
     // Drop the truncated partial so the retry replaces it rather than
     // appending a second assistant bubble.
@@ -7040,17 +7085,34 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
 }
 
 // ─── Approved SQL changes ─────────────────────────────────────────────────
-// Approving a statement that changes data starts it on a worker thread; the
-// card says "Applying…" until it ends and then shows the real outcome (rows
-// changed, or the engine's error). Its turn waits for it like for an open
-// card. Leaving the turn (Send, Clear, a mode, backend or model switch) does
-// not abandon it: the card says it still applies, and the outcome, when it
-// comes, is written into that conversation as a short note the next request
-// carries (an assistant message, never a tool result of another turn), or,
-// after Clear, shown as a notice. Stop interrupts it only where the engine
-// can be interrupted (DuckDB); the card then says what the engine reports.
-// A change approved while a query of the same turn is still awaited starts
-// when that wait ends, never inline on the GUI thread.
+// Approving a statement that changes data queues it for the one worker
+// thread kept for approved changes: they run ONE AT A TIME, in the order the
+// user approved them, whatever their connection, and never wait behind other
+// work of the thread pool. The card says it waits for the change approved
+// before it, then "Applying…", then the real outcome (rows changed, or the
+// engine's error). Its turn waits for it like for an open card. Leaving the
+// turn (Send, Clear, a mode, backend or model switch) does not abandon it:
+// the card says it still applies, and the outcome, when it comes, is written
+// into that conversation as a short note the next request carries (an
+// assistant message, never a tool result of another turn), or, after Clear,
+// shown as a notice. Only Stop stops it: a change that has not started does
+// not run; a running DuckDB statement is interrupted and the card says what
+// the engine reports; a running statement of an engine that cannot be
+// interrupted finishes and the card says so. A change approved while a query
+// of the same turn is still awaited is queued when that wait ends, in
+// approval order.
+
+// The approved changes' own worker: one thread, first in first out.
+static QThreadPool *approvedChangePool() {
+    static QThreadPool *pool = []() {
+        // A child of the application: quitting waits for a running change
+        // to finish (a write is never cut off).
+        auto *p = new QThreadPool(QCoreApplication::instance());
+        p->setMaxThreadCount(1);
+        return p;
+    }();
+    return pool;
+}
 
 int AIPanel::mutationsOfThisTurn() const {
     int n = 0;
@@ -7069,6 +7131,34 @@ void AIPanel::setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa,
     if (pa->rejectBtn)  pa->rejectBtn->setEnabled(false);
 }
 
+// What each change's card says while it waits or runs. The first change of
+// the queue runs (or waits for the query being read); the others wait for
+// the one before them.
+void AIPanel::refreshMutationCards() {
+    bool first = true;
+    for (const auto &run : qAsConst(m_runningMutations)) {
+        if (!run) continue;
+        QString text;
+        if (run->stopRequested) {
+            text = run->engineInterruptible
+                ? tr("Stopping… waiting for the database to report what happened.")
+                : tr("Stop requested, but this database cannot cancel a statement that is "
+                     "already running. The outcome will be shown here when it ends.");
+        } else if (first) {
+            text = run->movedOn ? tr("Still applying after you moved on. The outcome will be "
+                                     "shown here when it ends.")
+                                : tr("Applying…");
+        } else {
+            text = run->movedOn ? tr("Waiting for the change approved before it; it still runs "
+                                     "after you moved on, and the outcome will be shown here.")
+                                : tr("Waiting for the change approved before it…");
+        }
+        first = false;
+        run->pa->liveStatus = text;
+        setApprovalLiveStatus(run->pa, text);
+    }
+}
+
 void AIPanel::startApprovedMutation(const QSharedPointer<PendingApproval> &pa) {
     auto run = QSharedPointer<ApprovedMutation>::create();
     run->pa = pa;
@@ -7078,20 +7168,26 @@ void AIPanel::startApprovedMutation(const QSharedPointer<PendingApproval> &pa) {
     if (run->userIndex >= 0 && run->userIndex < run->history->size())
         run->userText = run->history->at(run->userIndex).text;
     run->token = std::make_shared<DbConnections::QueryInterruptToken>();
+    run->phase = std::make_shared<std::atomic<int>>(0);
     run->sig = AgentRepeatGuard::signature(pa->name, pa->args);
-    pa->liveStatus = tr("Applying…");
-    setApprovalLiveStatus(pa, pa->liveStatus);
+    if (pa->name == QLatin1String("query_sql")) {
+        DbConnections::Record rec;
+        run->engineInterruptible =
+            DbConnections::findByName(pa->args.value(QStringLiteral("connection_name")).toString(), &rec)
+            && rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0;
+    }
     m_runningMutations.append(run);
+    refreshMutationCards();
     // Stop ends the turn while it waits on the change.
     if (m_stopBtn) m_stopBtn->setEnabled(true);
-    if (m_inDbQueryLoop) return;  // starts when the query being awaited is done
+    if (m_inDbQueryLoop) return;  // queued when the query being awaited is done
     launchApprovedMutation(run);
 }
 
 void AIPanel::launchWaitingMutations() {
     if (m_inDbQueryLoop) return;
     const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
-    for (const auto &run : snapshot)
+    for (const auto &run : snapshot)  // approval order
         if (run && !run->launched && m_runningMutations.contains(run))
             launchApprovedMutation(run);
 }
@@ -7105,6 +7201,7 @@ void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run
     c.args[QStringLiteral("_notepatra_host_approved")] = true;  // host-only grant
     const QString ws = m_workspaceRoot;
     const std::shared_ptr<DbConnections::QueryInterruptToken> token = run->token;
+    const std::shared_ptr<std::atomic<int>> phase = run->phase;
     // The watcher is the panel's child: if the panel goes, the handler goes
     // with it and the worker's result is dropped (the card's widgets are
     // QPointers either way).
@@ -7114,8 +7211,18 @@ void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run
         watcher->deleteLater();
         finishApprovedMutation(run, real);
     });
-    watcher->setFuture(QtConcurrent::run(
-        [c, ws, token]() { return AiTools::execute(c, ws, token.get()); }));
+    watcher->setFuture(QtConcurrent::run(approvedChangePool(), [c, ws, token, phase]() {
+        int waiting = 0;
+        if (!phase->compare_exchange_strong(waiting, 1)) {  // cancelled before it started
+            AiTools::ToolResult r;
+            r.id = c.id;
+            r.name = c.name;
+            r.isError = true;
+            r.errorKind = QStringLiteral("not_started");
+            return r;
+        }
+        return AiTools::execute(c, ws, token.get());
+    }));
 }
 
 void AIPanel::markMutationsMovedOn(bool stop) {
@@ -7123,7 +7230,9 @@ void AIPanel::markMutationsMovedOn(bool stop) {
     for (const auto &run : snapshot) {
         if (!run || run->movedOn || run->serial != m_turnSerial) continue;
         run->movedOn = true;
-        if (stop && !run->launched) {
+        if (!stop) continue;
+        int waiting = 0;
+        if (!run->launched || run->phase->compare_exchange_strong(waiting, 2)) {
             // Stopped before it started: it never runs.
             AiTools::ToolResult r;
             r.id = run->pa->id;
@@ -7136,16 +7245,13 @@ void AIPanel::markMutationsMovedOn(bool stop) {
             finishApprovedMutation(run, r);
             continue;
         }
-        if (stop && run->token->interruptible()) {
-            run->interruptRequested = true;
-            run->token->requestInterrupt();
-            run->pa->liveStatus = tr("Stopping… waiting for the database to report what happened.");
-        } else {
-            run->pa->liveStatus = tr("Still applying; this cannot be cancelled. The outcome "
-                                     "will be reported here when it ends.");
-        }
-        setApprovalLiveStatus(run->pa, run->pa->liveStatus);
+        // Running (or opening its database): a statement not yet executing
+        // does not start; a running one is interrupted where the engine can.
+        run->stopRequested = true;
+        run->engineInterruptible = run->engineInterruptible || run->token->interruptible();
+        run->token->requestInterrupt();
     }
+    refreshMutationCards();
 }
 
 // The statement, shortened for a note.
@@ -7200,7 +7306,8 @@ void AIPanel::finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run
     if (!m_runningMutations.removeOne(run)) return;
     const QSharedPointer<PendingApproval> pa = run->pa;
     bool ok = false;
-    const QString outcome = mutationOutcome(real, pa->sql, run->interruptRequested, &ok);
+    const QString outcome =
+        mutationOutcome(real, pa->sql, run->stopRequested && run->engineInterruptible, &ok);
     const AiPalette p = aiPalette();
     const QString okFg = aiIsDark() ? QStringLiteral("#9BD9A0") : QStringLiteral("#1B5E20");
     QString first = outcome;
@@ -7231,9 +7338,11 @@ void AIPanel::finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run
         payload["args"] = pa->args;
         payload["content"] = real.content;
         m_pendingToolResults.append(payload);
+        refreshMutationCards();  // the next change in the queue runs now
         maybeResumeAfterApprovals();
         return;
     }
+    refreshMutationCards();
 
     // Its turn was left meanwhile: the conversation learns the outcome.
     const QString note = real.errorKind == QLatin1String("not_started")
@@ -7243,8 +7352,22 @@ void AIPanel::finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run
               .arg(shortSqlForNote(pa->sql), outcome);
     setStatus(note, !ok);
     if (!recordLateOutcome(run, note)) {
+        // Its conversation was cleared: a notice in the chat, kept across
+        // re-renders; shown at once, or when the reply streaming now ends.
+        m_lateNotices.append(qMakePair(static_cast<const void *>(&activeMessages()), note));
         if (m_chatLayout && !m_inAssistantBubble) renderContextNotice(note);
     }
+}
+
+// Late notes held back while their turn was being answered again.
+void AIPanel::flushLateOutcomes() {
+    const auto held = m_heldLateNotes;
+    m_heldLateNotes.clear();
+    for (const auto &h : held)
+        if (!recordLateOutcome(h.first, h.second)) {
+            m_lateNotices.append(qMakePair(static_cast<const void *>(&activeMessages()), h.second));
+            if (m_chatLayout && !m_inAssistantBubble) renderContextNotice(h.second);
+        }
 }
 
 bool AIPanel::recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const QString &note) {
@@ -7268,6 +7391,12 @@ bool AIPanel::recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, con
     int reply = -1;
     for (int i = next - 1; i > u; --i)
         if (h->at(i).role == ChatMessage::Assistant) { reply = i; break; }
+    if (reply < 0 && m_inAssistantBubble && h == m_turnMessages && u == m_turnUserIndex) {
+        // That turn is being answered again (Retry): the note joins its
+        // reply when it ends, never as a second assistant message.
+        m_heldLateNotes.append(qMakePair(run, note));
+        return true;
+    }
     if (reply >= 0) {
         (*h)[reply].text += QStringLiteral("\n\n") + note;
     } else {

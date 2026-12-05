@@ -312,6 +312,7 @@ bool OllamaClient::retryWithoutRejectedParam() {
     applyOpenAiParamFixes(m_openAiBody);
 
     m_sseBuffer.clear();
+    m_sseEvent.clear();
     m_reply->deleteLater();
     m_reply = m_nam->post(m_openAiRequest, QJsonDocument(m_openAiBody).toJson());
     if (!m_reply) {
@@ -458,12 +459,13 @@ QString OllamaClient::backendTag() const {
 // multiplied by what this server reported for earlier requests of the model
 // (estimateFactor).
 //
-// Never refuses in the middle of a turn: when a tool round cannot leave its
-// reply the room (mayForceFinal), it becomes the final, tool-less round
-// (offerTools is set to false, a note asks for the answer,
-// forcedFinalRound() is emitted). It refuses only on the first request of a
-// turn, when the system prompt, the tool definitions and the user's message
-// alone cannot fit with the reply's room.
+// In the middle of a turn, when a tool round cannot leave its reply the
+// room (mayForceFinal), it becomes the final, tool-less round (offerTools is
+// set to false, a note asks for the answer, forcedFinalRound() is emitted).
+// It refuses on the first request of a turn when the system prompt, the
+// tool definitions and the user's message alone cannot fit with the reply's
+// room, and mid-turn only when not even the final round fits (the learned
+// factor rose during the turn).
 //
 // Returns the window (num_ctx) to send, 0 when the window is unknown
 // (nothing trimmed), or -1 when refused: then error() has been emitted and
@@ -494,14 +496,21 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
             remedies << tr("switch to Chat mode (not Coding or Data), which sends no tool "
                            "definitions");
         if (userTokens > window / 4)
-            remedies << tr("send a shorter message");
+            remedies << tr("send less with your message (a shorter question, or a smaller "
+                           "selection or file)");
         remedies << windowRemedy();
         const QString what = p.toolTokens > 0
             ? tr("the system prompt, the tool definitions and your message")
             : tr("the system prompt and your message");
+        // Mid-turn (the server counted more than estimated): say so, and
+        // that the turn ends here.
+        const QString lead = mayForceFinal
+            ? tr("This turn was stopped before its next request: the server counts this "
+                 "model's prompts higher than estimated, and now ")
+            : tr("This request was not sent: ");
         m_done = true;
-        emit error(tr("This request was not sent: %1 need about %2 tokens, more than %3 "
-                      "leaves after room for the reply. To fix it, %4.")
+        emit error(lead + tr("%1 need about %2 tokens, more than %3 "
+                             "leaves after room for the reply. To fix it, %4.")
                        .arg(what)
                        .arg(int(std::ceil(factor * (p.essentials + p.toolTokens))))
                        .arg(windowDescription(window))
@@ -631,9 +640,8 @@ void OllamaClient::listModels() {
                 // OpenAI-compat /v1/models format: {"data": [{"id": "..."}, ...]}
                 const QJsonValue dv = root.value("data");
                 const QJsonArray dataArr = dv.isArray() ? dv.toArray() : QJsonArray();  // hardening: type-check
-                // A fresh list: what this server's models reported is measured again.
-                for (auto it = m_estimateFactors.begin(); it != m_estimateFactors.end();)
-                    it = it.key().startsWith(windowKeyBase) ? m_estimateFactors.erase(it) : it + 1;
+                // The learned estimate factors stay: a list carries no digest
+                // to tell a model replaced under the same name.
                 for (const QJsonValue &v : dataArr) {
                     if (!v.isObject()) continue;  // hardening: skip malformed entries
                     QString id = v.toObject().value("id").toString();
@@ -722,7 +730,10 @@ void OllamaClient::showModel(const QString &name) {
             AiContextBudget::windowFromOllamaShow(doc.object());
         if (w.known()) m_reportedWindows.insert(key, w);
         else m_reportedWindows.remove(key);
-        m_estimateFactors.remove(key);  // a fresh answer: measure again
+        // The learned estimate factor stays: it measures the tokenizer of this
+        // model, which a fresh answer does not change (a new digest in the
+        // model list resets it). Asked again after a cut prompt, dropping it
+        // would cut the next prompt the same way.
         QStringList caps;
         const QJsonValue cv = doc.object().value("capabilities");
         if (cv.isArray()) {  // hardening: verify capabilities really is array
@@ -749,6 +760,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     ++m_requestSeq;
     m_fullResponse.clear();
     m_sseBuffer.clear();
+    m_sseEvent.clear();
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -1091,6 +1103,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     ++m_requestSeq;
     m_fullResponse.clear();
     m_sseBuffer.clear();
+    m_sseEvent.clear();
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -1160,10 +1173,11 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         m_messages.append(sys);
     }
 
-    // Re-send with full history, trimmed to the window. Never refused here:
-    // a round that cannot fit with tools becomes the final, tool-less one.
+    // Re-send with full history, trimmed to the window: a round that cannot
+    // fit with tools becomes the final, tool-less one; one that cannot fit
+    // even so (the factor rose during the turn) is refused, and the user told.
     const int numCtx = fitConversation(offerTools, insertionCuts, /*mayForceFinal=*/true);
-    if (numCtx < 0) return;  // not reached mid-turn; kept for safety
+    if (numCtx < 0) return;  // the user was told
     if (m_backend == Ollama) {
         QJsonObject body;
         body["model"] = m_model;
@@ -1242,6 +1256,7 @@ void OllamaClient::cancel() {
         m_reply = nullptr;
     }
     m_sseBuffer.clear();
+    m_sseEvent.clear();
     m_ndjsonCarry.clear();
 }
 
@@ -1297,6 +1312,7 @@ void OllamaClient::failOversizedLine() {
     m_done = true;
     m_ndjsonCarry.clear();
     m_sseBuffer.clear();
+    m_sseEvent.clear();
     m_pendingToolCalls.clear();
     disconnect(r, nullptr, this, nullptr);
     // This may run under the reply's readyRead: abort it from the event loop.
@@ -1478,8 +1494,36 @@ void OllamaClient::parseOpenAiLines(const QList<QByteArray> &lines) {
         for (const QByteArray &line : lines) {
             if (m_reply != reply) return;
             QByteArray trimmed = line.trimmed();
+            // A blank line ends an event: data that never made a whole
+            // payload is dropped (as a malformed one always was).
+            if (trimmed.isEmpty()) {
+                m_sseEvent.clear();
+                continue;
+            }
             if (!trimmed.startsWith("data:")) continue;
-            QByteArray payload = trimmed.mid(5).trimmed();
+            const QByteArray part = trimmed.mid(5).trimmed();
+            // One event's data lines join with "\n"; the event is handled
+            // as soon as its data is a whole JSON object (or [DONE]), so a
+            // one-line event streams at once, as before.
+            QByteArray payload = m_sseEvent.isEmpty() ? part : m_sseEvent + '\n' + part;
+            auto whole = [](const QByteArray &p) {
+                if (p == "[DONE]") return true;
+                QJsonParseError e{};
+                return QJsonDocument::fromJson(p, &e).isObject() && e.error == QJsonParseError::NoError;
+            };
+            if (!whole(payload)) {
+                if (!m_sseEvent.isEmpty() && whole(part)) {
+                    payload = part;  // what came before was not part of it
+                } else {
+                    if (payload.size() > kMaxStreamLine) {
+                        failOversizedLine();
+                        return;
+                    }
+                    m_sseEvent = payload;  // the event's next data line follows
+                    continue;
+                }
+            }
+            m_sseEvent.clear();
             if (payload == "[DONE]") {
                 if (!m_done) {
                     m_done = true;
@@ -1800,6 +1844,7 @@ void OllamaClient::onFinishedOpenAI() {
                              friendlyTransportMessage(m_reply));
         m_done = true;
         m_sseBuffer.clear();
+        m_sseEvent.clear();
         m_reply = nullptr;  // before the emit: a handler's cancel() finds no live reply
         emit error(msg);
         return;
@@ -1814,6 +1859,7 @@ void OllamaClient::onFinishedOpenAI() {
         }
         const QByteArray rest = m_sseBuffer;
         m_sseBuffer.clear();
+        m_sseEvent.clear();
         parseOpenAiLines(rest.split('\n'));
     }
     if (m_reply != reply) return;  // a handler cancelled it or started the next

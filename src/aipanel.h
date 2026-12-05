@@ -18,7 +18,9 @@
 #include <QPointer>
 #include <QSharedPointer>
 #include <QJsonObject>
+#include <atomic>
 #include <functional>
+#include <memory>
 #include "agent_repeat_guard.h"
 #include "ai_context.h"
 #include "ai_tools.h"
@@ -537,10 +539,11 @@ private:
     };
     QVector<QSharedPointer<PendingApproval>> m_openApprovals;
 
-    // An approved SQL change runs on a worker thread, never on the GUI thread, and is never
-    // abandoned silently: when it finishes, its card (if still shown) gets
-    // the real outcome; a turn still waiting gets it as the tool result; a
-    // turn left meanwhile (Send, Stop, Clear, a switch) gets a short note in
+    // An approved SQL change runs on the one worker thread kept for approved
+    // changes (never the GUI thread), ONE AT A TIME in approval order, and is
+    // never abandoned silently: when it finishes, its card (if still shown)
+    // gets the real outcome; a turn still waiting gets it as the tool result;
+    // a turn left meanwhile (Send, Stop, Clear, a switch) gets a short note in
     // its conversation, or, after Clear, a notice in the chat.
     struct ApprovedMutation {
         QSharedPointer<PendingApproval> pa;
@@ -551,20 +554,33 @@ private:
         int userIndex = -1;       // that turn's user message in *history
         QString userText;         // to recognise it again
         std::shared_ptr<DbConnections::QueryInterruptToken> token;
+        // Worker vs GUI: 0 waiting in the queue, 1 started, 2 cancelled
+        // before it started (the worker then runs nothing).
+        std::shared_ptr<std::atomic<int>> phase;
         bool movedOn = false;     // its turn was left while it ran
-        bool interruptRequested = false;  // Stop reached an interruptible engine
-        bool launched = false;    // handed to a worker (not waiting for a read)
+        bool stopRequested = false;     // Stop came while it was running
+        bool engineInterruptible = false;  // DuckDB: Stop interrupts it
+        bool launched = false;    // queued for the worker (not waiting for a read)
         QString sig;
     };
     QVector<QSharedPointer<ApprovedMutation>> m_runningMutations;
+    // Outcomes of changes whose conversation was cleared: notices in the
+    // conversation then shown (re-rendered with it until the next Clear).
+    QVector<QPair<const void *, QString>> m_lateNotices;
+    // Late notes for the turn that is being answered again (Retry): added to
+    // its reply when that turn ends, never as a second assistant message.
+    QVector<QPair<QSharedPointer<ApprovedMutation>, QString>> m_heldLateNotes;
+    void flushLateOutcomes();
     void startApprovedMutation(const QSharedPointer<PendingApproval> &pa);
     void launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run);
     void launchWaitingMutations();
     void finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run,
                                 const AiTools::ToolResult &real);
-    // The running changes of the current turn are left: their cards say so
-    // (Stop interrupts an engine that can be interrupted).
+    // The running changes of the current turn are left: their cards say so.
+    // Stop cancels one that has not started and interrupts a running one
+    // where the engine can be interrupted.
     void markMutationsMovedOn(bool stop);
+    void refreshMutationCards();
     int mutationsOfThisTurn() const;
     void setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa, const QString &text);
     bool recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const QString &note);
@@ -795,8 +811,14 @@ private:
     // A send waits (at most kProbeWaitMs) for /api/show when the model's
     // capabilities and window are not known yet, so its first request uses
     // them; then it is sent again from the top (m_probeReleased skips the wait).
+    // The typed question leaves the input at once (m_heldSendText) and comes
+    // back if the wait is cancelled; other sends while it waits are refused.
+    // A model whose wait ran out, or failed only after most of it, is not
+    // waited for again this session (m_probeWaitSpent): /api/show is still
+    // asked, the send goes on. A quick failure is waited for again.
     static constexpr int kProbeWaitMs = 2000;
-    QString m_heldSendAction, m_heldSendKey;
+    QString m_heldSendAction, m_heldSendKey, m_heldSendText;
+    QSet<QString> m_probeWaitSpent;
     QString m_statusBeforeHold;  // shown again when the wait ends
     QTimer *m_heldSendTimer = nullptr;
     bool m_probeReleased = false;
