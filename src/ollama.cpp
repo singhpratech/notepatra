@@ -1161,6 +1161,7 @@ void OllamaClient::cancel() {
         m_reply = nullptr;
     }
     m_sseBuffer.clear();
+    m_ndjsonCarry.clear();
 }
 
 // ─── onReadyRead dispatcher — kept for source-compat ───────────────────
@@ -1220,11 +1221,30 @@ void OllamaClient::endRead() {
     }
 }
 
+// Complete NDJSON lines of `incoming`, after the partial line kept from the
+// previous read. A frame split across two reads (anywhere, also inside a
+// multi-byte character) is kept until its newline arrives.
+QList<QByteArray> OllamaClient::takeNdjsonLines(QByteArray &carry, const QByteArray &incoming) {
+    QByteArray data = carry + incoming;
+    const int lastNl = data.lastIndexOf('\n');
+    if (lastNl < 0) {
+        carry = data;
+        return {};
+    }
+    carry = data.mid(lastNl + 1);
+    data.truncate(lastNl);
+    return data.split('\n');
+}
+
 void OllamaClient::readOllamaFrames() {
     if (!m_reply) return;
+    parseOllamaLines(takeNdjsonLines(m_ndjsonCarry, m_reply->readAll()));
+}
+
+void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
+    if (!m_reply) return;
     QNetworkReply *const reply = m_reply;
-    QByteArray data = m_reply->readAll();
-    for (const QByteArray &line : data.split('\n')) {
+    for (const QByteArray &line : lines) {
         // A handler may have cancelled this request or started the next.
         if (m_reply != reply) return;
         if (line.trimmed().isEmpty()) continue;
@@ -1558,7 +1578,10 @@ void OllamaClient::onFinishedOllama() {
         m_deferredOllama = true;
         return;
     }
-    QByteArray remaining = m_reply->readAll();
+    QNetworkReply *const reply = m_reply;
+    // Everything not parsed yet: the partial last line and the rest.
+    QByteArray remaining = m_ndjsonCarry + m_reply->readAll();
+    m_ndjsonCarry.clear();
     const int httpStatus =
         m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
@@ -1592,17 +1615,10 @@ void OllamaClient::onFinishedOllama() {
         return;
     }
 
-    for (const QByteArray &line : remaining.split('\n')) {
-        if (line.trimmed().isEmpty()) continue;
-        QJsonParseError perr{};  // hardening: capture parse error
-        QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
-        if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) continue;  // hardening: skip malformed/non-object lines
-        QString token = doc.object().value("response").toString();
-        if (!token.isEmpty()) {
-            m_fullResponse += token;
-            emit tokenReceived(token);
-        }
-    }
+    // The stream has ended: its last line needs no newline. Every frame
+    // shape is parsed (a done frame may arrive only now).
+    parseOllamaLines(remaining.split('\n'));
+    if (m_reply != reply) return;  // a handler cancelled it or started the next
     if (!m_done && !m_fullResponse.isEmpty()) {
         m_done = true;
         // v0.1.115 — mid-stream truncation. The transport finished but no

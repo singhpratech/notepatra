@@ -42,6 +42,8 @@
 #include <QPointer>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QMutex>
+#include <QThread>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
@@ -117,11 +119,24 @@ public:
 // ── Mock Ollama ─────────────────────────────────────────────────────────
 // One HTTP/1.1 request per connection (Connection: close). /api/tags and
 // /api/show answer the model probes; /api/chat calls `chatHandler`.
+// start(true) serves from a thread of its own: the panel waits for a query in
+// a local event loop that excludes socket notifiers of the GUI thread, and a
+// server on that thread could not answer a request sent during that wait.
+// Handlers then run on the server thread; requests are read under a lock.
 class MockOllama : public QObject {
 public:
+    ~MockOllama() override {
+        if (m_thread.isRunning()) {
+            QMetaObject::invokeMethod(m_srv, [this]() { delete m_srv; m_srv = nullptr; },
+                                      Qt::BlockingQueuedConnection);
+            m_thread.quit();
+            m_thread.wait();
+        }
+    }
     struct Request {
         QString path;
         QJsonObject body;
+        QByteArray raw;  // the request body as sent
     };
     std::function<QByteArray(const QJsonObject &)> chatHandler;   // Ollama /api/chat
     std::function<QByteArray(const QJsonObject &)> openAiHandler; // /v1/chat/completions
@@ -132,90 +147,40 @@ public:
     int showFailures = 0;  // this many /api/show requests answer HTTP 500
     QString generateText = QStringLiteral("GENERATED ANSWER");  // /api/generate reply
     int chatDelayMs = 0;  // /api/chat answers this late (Qt then reports download progress)
-    QVector<Request> requests;
+    // Chat answers (both wires) written in two parts: the first `splitAt`
+    // bytes of the body, the rest `splitDelayMs` later; with dropAfterSplit
+    // the connection is cut after the first part instead.
+    std::function<int(const QJsonObject &)> splitAt;  // < 0: no split
+    int splitDelayMs = 40;
+    std::function<bool(const QJsonObject &)> dropAfterSplit;
     int count(const QString &path) const {
+        QMutexLocker lock(&m_lock);
         int n = 0;
-        for (const Request &r : requests) n += (r.path == path);
+        for (const Request &r : m_requests) n += (r.path == path);
         return n;
     }
 
-    bool start() {
-        connect(&m_server, &QTcpServer::newConnection, this, [this]() {
-            while (QTcpSocket *s = m_server.nextPendingConnection()) {
-                auto *buf = new QByteArray;
-                connect(s, &QTcpSocket::readyRead, this, [this, s, buf]() {
-                    buf->append(s->readAll());
-                    const int headerEnd = buf->indexOf("\r\n\r\n");
-                    if (headerEnd < 0) return;
-                    const QByteArray head = buf->left(headerEnd);
-                    int contentLength = 0;
-                    for (const QByteArray &line : head.split('\n')) {
-                        const QByteArray l = line.trimmed();
-                        if (l.toLower().startsWith("content-length:"))
-                            contentLength = l.mid(15).trimmed().toInt();
-                    }
-                    if (buf->size() < headerEnd + 4 + contentLength) return;
-                    const QByteArray body = buf->mid(headerEnd + 4, contentLength);
-                    const QList<QByteArray> first = head.left(head.indexOf('\r')).split(' ');
-                    const QString path = QString::fromLatin1(first.value(1));
-                    Request r;
-                    r.path = path;
-                    r.body = QJsonDocument::fromJson(body).object();
-                    requests.append(r);
-                    QByteArray payload;
-                    QByteArray type = "application/json";
-                    QByteArray status = "200 OK";
-                    if (path == QLatin1String("/api/tags")) {
-                        payload = R"({"models":[{"name":"mock-model"}]})";
-                    } else if (path == QLatin1String("/api/show") && showFailures > 0) {
-                        --showFailures;
-                        status = "500 Internal Server Error";
-                        payload = R"({"error":"busy"})";
-                    } else if (path == QLatin1String("/api/show")) {
-                        payload = QJsonDocument(showReply).toJson(QJsonDocument::Compact);
-                    } else if (path == QLatin1String("/api/generate")) {
-                        payload = QJsonDocument(QJsonObject{{"response", generateText},
-                                                            {"done", true},
-                                                            {"done_reason", "stop"}})
-                                      .toJson(QJsonDocument::Compact) + "\n";
-                        type = "application/x-ndjson";
-                    } else if (path == QLatin1String("/api/chat") && chatHandler) {
-                        payload = chatHandler(r.body);
-                        type = "application/x-ndjson";
-                    } else if (path == QLatin1String("/v1/models")) {
-                        payload = modelsReply;
-                    } else if (path == QLatin1String("/v1/chat/completions") && openAiHandler) {
-                        payload = openAiHandler(r.body);
-                        type = "text/event-stream";
-                    } else {
-                        payload = R"({"error":"not found"})";
-                    }
-                    QByteArray resp = "HTTP/1.1 " + status + "\r\nContent-Type: " + type +
-                                      "\r\nConnection: close\r\nContent-Length: " +
-                                      QByteArray::number(payload.size()) + "\r\n\r\n" + payload;
-                    buf->clear();
-                    auto send = [s, resp]() {
-                        s->write(resp);
-                        s->flush();
-                        s->disconnectFromHost();
-                    };
-                    if (chatDelayMs > 0 && path == QLatin1String("/api/chat"))
-                        QTimer::singleShot(chatDelayMs, s, send);
-                    else
-                        send();
-                });
-                connect(s, &QTcpSocket::disconnected, this, [s, buf]() {
-                    delete buf;
-                    s->deleteLater();
-                });
-            }
-        });
-        return m_server.listen(QHostAddress::LocalHost, 0);
+    bool start(bool ownThread = false) {
+        m_srv = new QTcpServer;
+        if (ownThread) {
+            m_srv->moveToThread(&m_thread);
+            m_thread.start();
+        }
+        bool ok = false;
+        auto setup = [this, &ok]() { wire(); ok = m_srv->listen(QHostAddress::LocalHost, 0); };
+        if (ownThread) QMetaObject::invokeMethod(m_srv, setup, Qt::BlockingQueuedConnection);
+        else {
+            m_srv->setParent(this);
+            setup();
+        }
+        m_port = m_srv->serverPort();
+        return ok;
     }
-    QString url() const { return QStringLiteral("http://127.0.0.1:%1").arg(m_server.serverPort()); }
+    QString url() const { return QStringLiteral("http://127.0.0.1:%1").arg(m_port); }
     QVector<Request> chatRequests() const {
+        QMutexLocker lock(&m_lock);
         QVector<Request> out;
-        for (const Request &r : requests)
+        for (const Request &r : m_requests)
             if (r.path == QLatin1String("/api/chat")
                 || r.path == QLatin1String("/v1/chat/completions"))
                 out.append(r);
@@ -223,7 +188,111 @@ public:
     }
 
 private:
-    QTcpServer m_server;
+    void wire() {
+        QTcpServer *srv = m_srv;
+        connect(srv, &QTcpServer::newConnection, srv, [this, srv]() {
+            while (QTcpSocket *s = srv->nextPendingConnection()) {
+                auto *buf = new QByteArray;
+                connect(s, &QTcpSocket::readyRead, s, [this, s, buf]() { onData(s, buf); });
+                connect(s, &QTcpSocket::disconnected, s, [s, buf]() {
+                    delete buf;
+                    s->deleteLater();
+                });
+            }
+        });
+    }
+    void onData(QTcpSocket *s, QByteArray *buf) {
+        buf->append(s->readAll());
+        const int headerEnd = buf->indexOf("\r\n\r\n");
+        if (headerEnd < 0) return;
+        const QByteArray head = buf->left(headerEnd);
+        int contentLength = 0;
+        for (const QByteArray &line : head.split('\n')) {
+            const QByteArray l = line.trimmed();
+            if (l.toLower().startsWith("content-length:"))
+                contentLength = l.mid(15).trimmed().toInt();
+        }
+        if (buf->size() < headerEnd + 4 + contentLength) return;
+        const QByteArray body = buf->mid(headerEnd + 4, contentLength);
+        const QList<QByteArray> first = head.left(head.indexOf('\r')).split(' ');
+        const QString path = QString::fromLatin1(first.value(1));
+        Request r;
+        r.path = path;
+        r.raw = body;
+        r.body = QJsonDocument::fromJson(body).object();
+        {
+            QMutexLocker lock(&m_lock);
+            m_requests.append(r);
+        }
+        QByteArray payload;
+        QByteArray type = "application/json";
+        QByteArray status = "200 OK";
+        bool chat = false;
+        if (path == QLatin1String("/api/tags")) {
+            payload = R"({"models":[{"name":"mock-model"}]})";
+        } else if (path == QLatin1String("/api/show") && showFailures > 0) {
+            --showFailures;
+            status = "500 Internal Server Error";
+            payload = R"({"error":"busy"})";
+        } else if (path == QLatin1String("/api/show")) {
+            payload = QJsonDocument(showReply).toJson(QJsonDocument::Compact);
+        } else if (path == QLatin1String("/api/generate")) {
+            payload = QJsonDocument(QJsonObject{{"response", generateText},
+                                                {"done", true},
+                                                {"done_reason", "stop"}})
+                          .toJson(QJsonDocument::Compact) + "\n";
+            type = "application/x-ndjson";
+        } else if (path == QLatin1String("/api/chat") && chatHandler) {
+            payload = chatHandler(r.body);
+            type = "application/x-ndjson";
+            chat = true;
+        } else if (path == QLatin1String("/v1/models")) {
+            payload = modelsReply;
+        } else if (path == QLatin1String("/v1/chat/completions") && openAiHandler) {
+            payload = openAiHandler(r.body);
+            type = "text/event-stream";
+            chat = true;
+        } else {
+            payload = R"({"error":"not found"})";
+        }
+        const QByteArray header = "HTTP/1.1 " + status + "\r\nContent-Type: " + type +
+                                  "\r\nConnection: close\r\nContent-Length: " +
+                                  QByteArray::number(payload.size()) + "\r\n\r\n";
+        buf->clear();
+        const int split = (chat && splitAt) ? splitAt(r.body) : -1;
+        const bool drop = chat && dropAfterSplit && dropAfterSplit(r.body);
+        auto finish = [s]() {
+            s->flush();
+            s->disconnectFromHost();
+        };
+        if (split >= 0 && split <= payload.size()) {
+            s->write(header + payload.left(split));
+            s->flush();
+            const QByteArray rest = payload.mid(split);
+            QTimer::singleShot(splitDelayMs, s, [s, rest, drop, finish]() {
+                if (drop) {
+                    s->abort();
+                    return;
+                }
+                s->write(rest);
+                finish();
+            });
+            return;
+        }
+        auto send = [s, header, payload, finish]() {
+            s->write(header + payload);
+            finish();
+        };
+        if (chatDelayMs > 0 && chat)
+            QTimer::singleShot(chatDelayMs, s, send);
+        else
+            send();
+    }
+    QTcpServer *m_srv = nullptr;
+    QThread m_thread;
+    quint16 m_port = 0;
+    mutable QMutex m_lock;
+    QVector<Request> m_requests;
 };
 
 static QByteArray ndjson(const QJsonObject &o) {
@@ -1739,6 +1808,52 @@ static void testOpenAiStatsAfterFinished(const QString &ws) {
     delete panel;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// F1 — an Ollama NDJSON frame split across two network reads is kept, at
+// every byte boundary (also inside a multi-byte character), and end to end.
+// ═══════════════════════════════════════════════════════════════════════
+static void testNdjsonSplitFrames(const QString &ws) {
+    std::printf("\n=== F1: an NDJSON frame split across reads is not lost ===\n");
+    const QString text = QString::fromUtf8("h\xC3\xA9llo w\xC3\xB6rld \xE6\xBC\xA2");
+    const QByteArray data = chatReply(text, QJsonArray());
+    const QList<QByteArray> whole = data.left(data.size() - 1).split('\n');
+    int bad = 0;
+    for (int k = 0; k <= data.size(); ++k) {
+        QByteArray carry;
+        QList<QByteArray> got = OllamaClient::takeNdjsonLines(carry, data.left(k));
+        got += OllamaClient::takeNdjsonLines(carry, data.mid(k));
+        if (got != whole || !carry.isEmpty()) ++bad;
+    }
+    check(QStringLiteral("every one of %1 split points keeps both frames intact (%2 bad)")
+              .arg(data.size() + 1).arg(bad),
+          bad == 0);
+    QByteArray carry;
+    check("a last line without a newline waits in the carry",
+          OllamaClient::takeNdjsonLines(carry, "{\"a\":1}").isEmpty() && carry == "{\"a\":1}");
+
+    const int firstNl = data.indexOf('\n');
+    const int inE = data.indexOf("\xC3\xA9") + 1;  // between the two bytes of the e-acute
+    struct Cut { const char *name; int at; };
+    const Cut cuts[] = {{"inside a 2-byte character", inE},
+                        {"just before the newline", firstNl},
+                        {"inside the done frame", firstNl + 20}};
+    for (const Cut &c : cuts) {
+        MockOllama mock;
+        mock.start();
+        mock.chatHandler = [data](const QJsonObject &) { return data; };
+        const int at = c.at;
+        mock.splitAt = [at](const QJsonObject &) { return at; };
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        check(QStringLiteral("split %1: the turn ended").arg(c.name), waitForTurnEnd(panel, mock));
+        const QString got = AIPanelTestAccess::lastAssistantText(panel);
+        check(QStringLiteral("split %1: the whole reply arrived (\"%2\")").arg(c.name, got),
+              got == text);
+        delete panel;
+    }
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -1785,6 +1900,7 @@ int main(int argc, char *argv[]) {
     testInsertionCutReported(ws.path());
     testReadFileNotCutTwice(ws.path());
     testOpenAiStatsAfterFinished(ws.path());
+    testNdjsonSplitFrames(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

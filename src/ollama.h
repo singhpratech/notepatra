@@ -30,6 +30,10 @@ public:
         OpenAICompat = 2  // any URL — same OpenAI endpoints as LlamaCpp
     };
     static Backend backendFromString(const QString &s);
+    // Ollama NDJSON: the complete lines of `incoming` after the partial line
+    // kept in `carry` from the previous read; the new partial line stays in
+    // `carry`.
+    static QList<QByteArray> takeNdjsonLines(QByteArray &carry, const QByteArray &incoming);
     static QString  backendToString(Backend b);
 
     explicit OllamaClient(QObject *parent = nullptr);
@@ -211,6 +215,7 @@ private:
     // readyRead, or cancel() from Stop — would free the reply under its own
     // readyRead. They are held until the outermost readyRead returns.
     void readOllamaFrames();
+    void parseOllamaLines(const QList<QByteArray> &lines);
     void readOpenAiFrames();
     void endRead();
     int m_readDepth = 0;
@@ -237,6 +242,7 @@ private:
     QString m_mode;             // v0.1.71 — "chat" / "coding" / "data" tag for the interaction log
     QString m_fullResponse;
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
+    QByteArray m_ndjsonCarry;  // Ollama NDJSON: a line not ended by '\n' yet
     bool m_done = false;
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is
