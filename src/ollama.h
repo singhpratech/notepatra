@@ -9,8 +9,12 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QList>
 #include <QObject>
+#include <QPointer>
 #include <QString>
+
+#include "ai_context_budget.h"
 
 class OllamaClient : public QObject {
     Q_OBJECT
@@ -37,19 +41,24 @@ public:
     void setModel(const QString &model) { m_model = model; }
     QString model() const { return m_model; }
 
-    // Context window (tokens) for the current model: what the backend
-    // reported (Ollama /api/show, OpenAI-compatible /v1/models), bounded by
-    // Config::aiContextCap; today's fixed values when nothing was reported.
+    // Context window (tokens) for the current model: see ai_context_budget.h.
+    // What a backend reported is kept per backend + base URL + model.
     int contextWindow(bool generateEndpoint = false) const;
-    int reportedContextWindow(const QString &model) const { return m_reportedWindows.value(model, 0); }
-    void setReportedContextWindow(const QString &model, int tokens) {
-        if (!model.isEmpty() && tokens > 0) m_reportedWindows.insert(model, tokens);
+    AiContextBudget::ReportedWindow reportedWindow(const QString &model) const {
+        return m_reportedWindows.value(windowKey(model));
     }
+    void setReportedWindow(const QString &model, const AiContextBudget::ReportedWindow &w) {
+        if (!model.isEmpty() && w.known()) m_reportedWindows.insert(windowKey(model), w);
+    }
+    // True when the window in use is set by the app (the default or the
+    // user's Context limit), not by the model: raising the limit would help.
+    bool windowLimitedBySettings() const;
     // Last request's trimming (tests + diagnostics).
     int lastNumCtx() const { return m_sentNumCtx; }
-    // Byte caps derived from the window; 0 / 32 KB when it is unknown.
-    int toolResultByteCap() const;
-    int readFileByteCap() const;
+    int lastReplyTokens() const { return m_replyTokens; }
+    // Token caps derived from the window; 0 (no cap) when it is unknown.
+    int toolResultTokenCap() const;
+    int readFileTokenCap() const;
     int lastElidedToolResults() const { return m_lastElided; }
     // v0.1.71 — let the panel tag each request with the active mode
     // ("chat" / "coding" / "data") so the AI interaction log can filter
@@ -152,9 +161,14 @@ signals:
     void modelCapabilitiesLoaded(const QString &model, const QStringList &caps);
     // The request was trimmed to fit the context window: `elided` older tool
     // results became placeholders, `dropped` earlier messages were left out,
-    // `shrunk` newest results were cut. elidedCalls: [{name, args}].
-    void contextTrimmed(int elided, int dropped, int shrunk, int window,
+    // `shrunk` tool results were cut (when inserted or to fit), `collapsed`
+    // earlier rounds of this turn became summary lines. elidedCalls: the
+    // calls whose results the model no longer sees, [{name, args}].
+    void contextTrimmed(int elided, int dropped, int shrunk, int collapsed,
                         const QJsonArray &elidedCalls);
+    // The turn no longer fits the window with tools: this request is the
+    // final, tool-less one (emitted before it is sent).
+    void forcedFinalRound();
     // Ollama's prompt_eval_count reached num_ctx: the backend cut the start
     // of the prompt.
     void promptTruncated(int promptTokens, int numCtx);
@@ -191,6 +205,19 @@ private:
     void onReadyReadOpenAI();
     void onFinishedOllama();
     void onFinishedOpenAI();
+    // A tool call is handled inside the reply's readyRead, and a slot may run
+    // a local event loop there (query_sql waits for its worker). Events of
+    // the same reply delivered in that loop — its finished(), more
+    // readyRead, or cancel() from Stop — would free the reply under its own
+    // readyRead. They are held until the outermost readyRead returns.
+    void readOllamaFrames();
+    void readOpenAiFrames();
+    void endRead();
+    int m_readDepth = 0;
+    QPointer<QNetworkReply> m_deferredRead;
+    QPointer<QNetworkReply> m_deferredFinish;
+    bool m_deferredOllama = false;
+    QList<QPointer<QNetworkReply>> m_retiredReplies;
     // Single source of the per-backend "how do I start the server" wording
     // ("Ollama not running. Start it with: ollama serve", …). onError and
     // BOTH onFinished* transport-error short-circuits route through it, so
@@ -220,14 +247,24 @@ private:
     QJsonArray m_messages;
     QString m_lastSystemPrompt;
     QJsonArray m_lastTools;
-    QHash<QString, int> m_reportedWindows;   // model -> context_length reported
+    // backend + base URL + model -> what that backend reported
+    QHash<QString, AiContextBudget::ReportedWindow> m_reportedWindows;
+    QString windowKey(const QString &model) const {
+        return backendToString(m_backend) + QLatin1Char('\n') + m_baseUrl + QLatin1Char('\n') + model;
+    }
     int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
     int m_lastElided = 0;
+    int m_replyTokens = AiContextBudget::kMaxReply;  // num_predict / max_tokens to send
     QString m_doneReason;         // Ollama done_reason of the last reply
     quint64 m_requestSeq = 0;     // bumped by every generate / continuation
-    // Trim m_messages to the window before a request; returns num_ctx to send.
-    int fitConversation(bool offerTools);
+    // Trim m_messages to the window before a request; returns num_ctx to
+    // send, 0 when the window is unknown, -1 when refused (error emitted).
+    // May turn offerTools off (forced final round) when mayForceFinal.
+    int fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal);
+    bool toolsInBody(bool offerTools) const;
+    QString backendTag() const;  // interaction-log backend name
+    void emitOpenAiEnd(const QString &truncatedReason);
     int m_toolCallSeq = 0;  // incrementing counter for synthetic Ollama tool_call IDs
 
     // Per-call accumulator for OpenAI-compat streamed tool_call argument

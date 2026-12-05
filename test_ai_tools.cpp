@@ -22,6 +22,7 @@
 
 #include "agent_repeat_guard.h"
 #include "ai_tools.h"
+#include "ai_context_budget.h"
 #include "git_tools.h"
 
 static int g_pass = 0;
@@ -235,21 +236,90 @@ int main(int argc, char *argv[]) {
                                      .object().value("result").toObject();
         check("read_file byte cap: continuing from next_offset starts at that row",
               res2.value("content").toString().contains(QString("\trow %1 ").arg(next)));
-        // The host passes a smaller, window-derived cap; it can only lower it.
-        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_bytes", 5000}};
-        const QJsonObject res3 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
+        // The host passes the window-derived cap on the whole result as
+        // sent, in tokens; the result is measured, so it is never cut again
+        // when it is inserted.
+        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_tokens", 1500}};
+        const AiTools::ToolResult r3 = AiTools::execute(call, ws);
+        const QJsonObject res3 = QJsonDocument::fromJson(r3.content.toUtf8())
                                      .object().value("result").toObject();
         const QString c3 = res3.value("content").toString();
         const int next3 = res3.value("next_offset").toInt();
-        check("read_file host cap: output within the host cap", c3.toUtf8().size() <= 5000);
+        check("read_file host cap: the result as sent is within the cap",
+              AiContextBudget::resultTokens(r3.content) <= 1500);
+        check("read_file host cap: a result at the cap passes the insertion cap unchanged",
+              AiContextBudget::shrinkToolResult(r3.content, 1500) == r3.content);
         check("read_file host cap: line boundary + next_offset + hint",
               c3.endsWith("\n") && next3 == 1 + res3.value("lines_emitted").toInt()
                   && res3.value("hint").toString().contains(QString("offset=%1").arg(next3)));
-        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_bytes", 10000000}};
+        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_tokens", 10000000}};
         const QJsonObject res4 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
                                      .object().value("result").toObject();
         check("read_file host cap: cannot be raised above 32 KB",
               res4.value("content").toString().toUtf8().size() <= 32 * 1024);
+    }
+
+    // read_file where not even one line fits the window cap: the first line
+    // is kept (cut and marked) and next_offset always moves on.
+    {
+        // ASCII: a 2000-character line 10.
+        QByteArray text;
+        for (int i = 1; i <= 12; ++i)
+            text += (i >= 10 ? QByteArray(2000, 'x') : QByteArray("short line")) + "\n";
+        writeFile(QDir(ws).filePath("longline.txt"), text);
+        AiTools::ToolCall call;
+        call.name = "read_file";
+        call.args = QJsonObject{{"path", "longline.txt"}, {"offset", 10},
+                                {"_notepatra_max_tokens", 300}};
+        const AiTools::ToolResult r = AiTools::execute(call, ws);
+        const QJsonObject res = QJsonDocument::fromJson(r.content.toUtf8())
+                                    .object().value("result").toObject();
+        std::printf("  [info] ASCII long line: lines_emitted=%d next_offset=%d\n",
+                    res.value("lines_emitted").toInt(), res.value("next_offset").toInt());
+        check("read_file zero-line ASCII: the first line is kept, cut and marked",
+              res.value("lines_emitted").toInt() == 1 && res.value("line_cut").toBool()
+                  && res.value("content").toString().startsWith(QString("%1\txxxx").arg(10, 6)));
+        check("read_file zero-line ASCII: next_offset is 11, not 10",
+              res.value("next_offset").toInt() == 11
+                  && res.value("hint").toString().contains("offset=11")
+                  && res.value("hint").toString().contains("too long"));
+        check("read_file zero-line ASCII: within the cap",
+              AiContextBudget::resultTokens(r.content) <= 300);
+        // CJK: line 3 is 1990 characters; the cap a 4096 window gives.
+        QByteArray cjk = "one\ntwo\n";
+        for (int i = 0; i < 1990; ++i) cjk += "\xE6\xBC\xA2";
+        cjk += "\nfour\n";
+        writeFile(QDir(ws).filePath("cjk.txt"), cjk);
+        call.args = QJsonObject{{"path", "cjk.txt"}, {"offset", 3},
+                                {"_notepatra_max_tokens", AiContextBudget::readFileTokenCap(4096)}};
+        const AiTools::ToolResult rc = AiTools::execute(call, ws);
+        const QJsonObject resc = QJsonDocument::fromJson(rc.content.toUtf8())
+                                     .object().value("result").toObject();
+        std::printf("  [info] CJK long line: lines_emitted=%d next_offset=%d\n",
+                    resc.value("lines_emitted").toInt(), resc.value("next_offset").toInt());
+        check("read_file zero-line CJK: the first line is kept, cut and marked",
+              resc.value("lines_emitted").toInt() == 1 && resc.value("line_cut").toBool()
+                  && resc.value("content").toString().contains(QString::fromUtf8("\xE6\xBC\xA2")));
+        check("read_file zero-line CJK: next_offset is 4, not 3", resc.value("next_offset").toInt() == 4);
+        call.args = QJsonObject{{"path", "cjk.txt"}, {"offset", 4},
+                                {"_notepatra_max_tokens", AiContextBudget::readFileTokenCap(4096)}};
+        check("read_file zero-line CJK: continuing shows line 4",
+              QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8()).object()
+                  .value("result").toObject().value("content").toString().contains("\tfour"));
+    }
+
+    // A call that copies a shortened history entry ("_omitted") is refused
+    // before it can, e.g., write a file without its content.
+    {
+        writeFile(QDir(ws).filePath("keep.txt"), "precious\n");
+        AiTools::ToolCall call;
+        call.name = "write_file";
+        call.args = QJsonObject{{"path", "keep.txt"}, {"_omitted", "content, 3000 chars"}};
+        const AiTools::ToolResult r = AiTools::execute(call, ws);
+        QFile f(QDir(ws).filePath("keep.txt"));
+        f.open(QIODevice::ReadOnly);
+        check("_omitted call: refused", r.isError && r.errorKind == "invalid_args");
+        check("_omitted call: the file is untouched", f.readAll() == "precious\n");
     }
 
     // Read outside workspace → error.

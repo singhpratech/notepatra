@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // test_ai_context_budget — pure unit tests for src/ai_context_budget.h:
-// window policy (local Ollama keeps today's num_ctx unless the user set a
-// limit; other backends use what they report or are not trimmed), the
-// bytes/3.5 estimate (images at a fixed cost), tool-result shrinking (a
-// read_file result keeps next_offset), and fitMessages' order (older tool
-// results, then earlier turns, then the newest batch is SHRUNK, never
-// removed; the system prompt and current user message always stay).
+// window discovery and policy (local Ollama: min(trained, user limit or
+// 8192), a larger Modelfile num_ctx honoured, the last num_ctx line wins,
+// unknown = min(limit, default), every value clamped), the token estimate
+// (non-ASCII and numeric text), reply room that scales with the window,
+// tool-result shrinking measured as sent (read_file keeps its shape and at
+// least its first line), and fitMessages (older results elided, earlier
+// turns dropped as pairs, older rounds of a long turn collapsed instead of
+// refusing, the newest batch shrunk, never removed).
 
 #include "ai_context_budget.h"
 
@@ -18,15 +20,21 @@
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
-static void check(const char *label, bool ok) {
-    if (ok) { ++g_pass; std::printf("  [PASS] %s\n", label); }
-    else    { ++g_fail; std::printf("  [FAIL] %s\n", label); }
+static void check(const QString &label, bool ok) {
+    if (ok) { ++g_pass; std::printf("  [PASS] %s\n", qPrintable(label)); }
+    else    { ++g_fail; std::printf("  [FAIL] %s\n", qPrintable(label)); }
 }
 
 using namespace AiContextBudget;
 
 static QJsonObject msg(const QString &role, const QString &content) {
     return QJsonObject{{"role", role}, {"content", content}};
+}
+static QJsonObject assistantCall(const QString &name, const QJsonObject &args, const QString &id) {
+    QJsonArray calls{QJsonObject{{"id", id},
+                                 {"type", "function"},
+                                 {"function", QJsonObject{{"name", name}, {"arguments", args}}}}};
+    return QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}};
 }
 static QJsonObject assistantCalls(const QStringList &names) {
     QJsonArray calls;
@@ -41,117 +49,234 @@ static QJsonObject assistantCalls(const QStringList &names) {
 static QJsonObject toolMsg(const QString &name, int bytes) {
     return QJsonObject{{"role", "tool"}, {"tool_name", name}, {"content", QString(bytes, QChar('x'))}};
 }
+static QJsonObject toolMsgContent(const QString &name, const QString &content) {
+    return QJsonObject{{"role", "tool"}, {"tool_name", name}, {"content", content}};
+}
+static QString okResult(const QJsonObject &result) {
+    return QString::fromUtf8(QJsonDocument(QJsonObject{{"ok", true}, {"result", result}})
+                                 .toJson(QJsonDocument::Compact));
+}
 // A read_file success result as AiTools builds it.
 static QString readFileResult(int firstLine, int lines, int width) {
     QString content;
     for (int i = 0; i < lines; ++i)
         content += QString("%1\t%2\n").arg(firstLine + i, 6).arg(QString(width, QChar('r')));
-    QJsonObject res{{"path", "big.txt"}, {"content", content}, {"lines_emitted", lines},
-                    {"total_lines", 100000}, {"truncated", false}, {"offset", firstLine}};
-    return QString::fromUtf8(QJsonDocument(QJsonObject{{"ok", true}, {"result", res}})
-                                 .toJson(QJsonDocument::Compact));
+    return okResult(QJsonObject{{"path", "big.txt"}, {"content", content}, {"lines_emitted", lines},
+                                {"total_lines", 100000}, {"truncated", false}, {"offset", firstLine}});
+}
+static QString readFileOf(const QString &content, int offset, int lines) {
+    return okResult(QJsonObject{{"path", "a.txt"}, {"content", content}, {"lines_emitted", lines},
+                                {"total_lines", offset - 1 + lines + 50}, {"truncated", true},
+                                {"offset", offset}});
+}
+static QJsonObject parse(const QString &s) { return QJsonDocument::fromJson(s.toUtf8()).object(); }
+static QStringList roles(const QJsonArray &m) {
+    QStringList r;
+    for (const QJsonValue &v : m) r << v.toObject().value("role").toString();
+    return r;
+}
+// Every tool message follows an assistant message whose tool_calls hold one
+// call per tool message of its batch (no orphan results, no missing ones).
+static bool pairsIntact(const QJsonArray &m) {
+    int expect = 0;
+    for (const QJsonValue &v : m) {
+        const QJsonObject o = v.toObject();
+        const QString role = o.value("role").toString();
+        if (role == "assistant") {
+            if (expect != 0) return false;
+            expect = o.value("tool_calls").toArray().size();
+        } else if (role == "tool") {
+            if (expect <= 0) return false;
+            --expect;
+        } else if (role == "user") {
+            if (expect != 0) return false;
+        }
+    }
+    return expect == 0;
 }
 
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     std::printf("=== AI context budget ===\n");
 
-    // ── Window derivation ──
+    // ── Window discovery: parsing, clamping ──
     {
+        std::printf("\n-- window discovery --\n");
         QJsonObject show{{"model_info", QJsonObject{{"general.architecture", "llama"},
                                                     {"llama.context_length", 131072}}}};
-        check("ollama show: <arch>.context_length", contextWindowFromOllamaShow(show) == 131072);
+        check("ollama show: <arch>.context_length", windowFromOllamaShow(show).trained == 131072);
         QJsonObject params{{"parameters", "stop \"<|eot|>\"\nnum_ctx 32768\ntemperature 0.2"}};
-        check("ollama show: num_ctx in parameters", contextWindowFromOllamaShow(params) == 32768);
-        QJsonObject both = show;
-        both["parameters"] = "num_ctx 12288";
-        check("ollama show: Modelfile num_ctx wins over the trained length",
-              contextWindowFromOllamaShow(both) == 12288);
-        check("ollama show: nothing reported -> 0", contextWindowFromOllamaShow(QJsonObject()) == 0);
-        check("openai entry: context_length (not clamped)",
+        check("ollama show: num_ctx in parameters", windowFromOllamaShow(params).numCtx == 32768);
+        QJsonObject two{{"parameters", "num_ctx 4096\ntemperature 0.2\nnum_ctx 32768"}};
+        check(QStringLiteral("ollama show: the LAST num_ctx line counts (%1)")
+                  .arg(windowFromOllamaShow(two).numCtx),
+              windowFromOllamaShow(two).numCtx == 32768);
+        check("ollama show: num_ctx 1 is clamped to 2048",
+              windowFromOllamaShow(QJsonObject{{"parameters", "num_ctx 1"}}).numCtx == kMinWindow);
+        check("ollama show: num_ctx 0 / absurd -> unknown",
+              windowFromOllamaShow(QJsonObject{{"parameters", "num_ctx 0"}}).numCtx == 0
+                  && windowFromOllamaShow(QJsonObject{{"parameters", "num_ctx 99999999999"}}).numCtx == 0);
+        check("ollama show: nothing reported -> unknown", !windowFromOllamaShow(QJsonObject()).known());
+        check("ollama show: tiny trained length clamped to 2048",
+              windowFromOllamaShow(QJsonObject{{"model_info", QJsonObject{{"x.context_length", 1}}}})
+                      .trained == kMinWindow);
+
+        check("openai entry: context_length",
               contextWindowFromOpenAiModel(QJsonObject{{"id", "m"}, {"context_length", 200000}}) == 200000);
         check("openai entry: top_provider.context_length",
               contextWindowFromOpenAiModel(QJsonObject{
                   {"top_provider", QJsonObject{{"context_length", 65536}}}}) == 65536);
         check("openai entry: unknown -> 0", contextWindowFromOpenAiModel(QJsonObject{{"id", "m"}}) == 0);
-
-        // Local Ollama, default (no user limit): today's value, never more.
-        check("ollama default: big model keeps today's 8192", ollamaWindow(131072, 0, 8192) == 8192);
-        check("ollama default: smaller model gets its real window", ollamaWindow(4096, 0, 8192) == 4096);
-        check("ollama default: unknown -> today's 8192", ollamaWindow(0, 0, 8192) == 8192);
-        check("ollama default: /api/generate keeps 4096", ollamaWindow(131072, 0, 4096) == 4096);
-        // User raised the limit: follow the model up to it.
-        check("ollama limit: follows the model up to the limit", ollamaWindow(131072, 32768, 8192) == 32768);
-        check("ollama limit: smaller model under the limit", ollamaWindow(16384, 32768, 8192) == 16384);
-        check("ollama limit: tiny value floored", ollamaWindow(131072, 100, 8192) == kMinWindow);
-        // Other backends: no user limit; unknown means no trimming.
-        check("remote: the reported window as is", remoteWindow(200000) == 200000);
-        check("remote: unknown -> 0 (do not trim)", remoteWindow(0) == 0);
-        check("remote: unknown -> no tool-result cap", toolResultByteCap(0) == 0);
-        check("remote: unknown -> read_file keeps its 32 KB", readFileByteCap(0) == 32 * 1024);
-        check("read_file cap below the tool-result cap",
-              readFileByteCap(8192) < toolResultByteCap(8192) && readFileByteCap(8192) >= 1024);
+        const int wrap = contextWindowFromOpenAiModel(QJsonObject{{"context_length", 4294975488.0}});
+        check(QStringLiteral("openai entry: 4294975488 is not wrapped into a window (%1)").arg(wrap),
+              wrap == 0);
+        const int huge = contextWindowFromOpenAiModel(QJsonObject{{"context_length", 1e12}});
+        check(QStringLiteral("openai entry: 1e12 -> unknown (%1)").arg(huge), huge == 0);
+        check("openai entry: 1 -> 2048",
+              contextWindowFromOpenAiModel(QJsonObject{{"context_length", 1}}) == kMinWindow);
+        check("openai entry: negative -> unknown",
+              contextWindowFromOpenAiModel(QJsonObject{{"context_length", -5}}) == 0);
+        check("openai entry: numeric string accepted",
+              contextWindowFromOpenAiModel(QJsonObject{{"context_length", "131072"}}) == 131072);
+        check("openai entry: 2M clamped to the sane maximum",
+              contextWindowFromOpenAiModel(QJsonObject{{"context_length", 2000000}}) == kMaxWindow);
     }
 
-    // ── Estimator: bytes / 3.5, rounded up; UTF-8 bytes; images fixed ──
+    // ── Window policy ──
     {
+        std::printf("\n-- window policy --\n");
+        auto W = [](int trained, int numCtx) { ReportedWindow w; w.trained = trained; w.numCtx = numCtx; return w; };
+        check("default: big model keeps today's 8192", ollamaWindow(W(131072, 0), 0, 8192) == 8192);
+        check("default: smaller model gets its real window", ollamaWindow(W(4096, 0), 0, 8192) == 4096);
+        check("default: unknown -> 8192", ollamaWindow(W(0, 0), 0, 8192) == 8192);
+        check("default: /api/generate keeps 4096", ollamaWindow(W(131072, 0), 0, 4096) == 4096);
+        check("default: Modelfile num_ctx 16384 (> 8192) is honoured",
+              ollamaWindow(W(32768, 16384), 0, 8192) == 16384);
+        check("default: Modelfile num_ctx above the trained length is capped at it",
+              ollamaWindow(W(32768, 65536), 0, 8192) == 32768);
+        check("default: Modelfile num_ctx 4096 does not lower the default",
+              ollamaWindow(W(131072, 4096), 0, 8192) == 8192);
+        check("limit: follows the model up to the limit", ollamaWindow(W(131072, 0), 32768, 8192) == 32768);
+        check("limit: smaller model under the limit", ollamaWindow(W(16384, 0), 32768, 8192) == 16384);
+        check("limit: the limit beats a Modelfile num_ctx",
+              ollamaWindow(W(131072, 12288), 65536, 8192) == 65536);
+        check("limit: tiny value floored", ollamaWindow(W(131072, 0), 100, 8192) == kMinWindow);
+        const int unknownWithLimit = ollamaWindow(W(0, 0), 131072, 8192);
+        check(QStringLiteral("limit 131072, window unknown -> min(limit, 8192) (%1)").arg(unknownWithLimit),
+              unknownWithLimit == 8192);
+        check("limit 4096, window unknown -> 4096", ollamaWindow(W(0, 0), 4096, 8192) == 4096);
+        check("remote: the reported window as is", remoteWindow(W(200000, 0)) == 200000);
+        check("remote: unknown -> 0 (do not trim)", remoteWindow(W(0, 0)) == 0);
+    }
+
+    // ── Reply room and caps ──
+    {
+        std::printf("\n-- reply room --\n");
+        check("reserve: 8192 -> 2048", replyReserve(8192) == 2048);
+        check("reserve: 4096 -> 1024", replyReserve(4096) == 1024);
+        check("reserve: 2048 -> 512", replyReserve(2048) == 512);
+        check(QStringLiteral("2048 window: chat history has room (budget %1, not 256)")
+                  .arg(promptBudget(2048, 0)),
+              promptBudget(2048, 0) >= 1400);
+        check("hard budget leaves 512 for the reply", hardPromptBudget(8192, 3000) == 8192 - 3000 - 512);
+        check("reply: small prompt -> 2048", replyTokens(8192, 1000, 0) == 2048);
+        const int slightlyOver = replyTokens(8192, 6500, 0);
+        check(QStringLiteral("reply: slightly over budget -> what is left (%1)").arg(slightlyOver),
+              slightlyOver == 8192 - 6500);
+        check("reply: tool definitions count", replyTokens(8192, 4000, 3000) == 8192 - 7000);
+        check("reply: never below 512", replyTokens(8192, 8000, 0) == 512);
+        check("reply: unknown window -> 2048 as before", replyTokens(0, 99999, 0) == 2048);
+        check("caps: unknown window -> no cap", toolResultTokenCap(0) == 0 && readFileTokenCap(0) == 0);
+        check("caps: read_file's cap is below the tool-result cap",
+              readFileTokenCap(8192) < toolResultTokenCap(8192) && readFileTokenCap(8192) > 0);
+    }
+
+    // ── Estimator ──
+    {
+        std::printf("\n-- estimate --\n");
         check("estimate: empty is 0", estimateTokens(QString()) == 0);
-        check("estimate: 7 bytes -> 2", estimateTokens(QByteArray("abcdefg")) == 2);
-        check("estimate: 8 bytes -> 3 (rounds up)", estimateTokens(QByteArray("abcdefgh")) == 3);
-        check("estimate: 3500 bytes -> 1000", estimateTokens(QByteArray(3500, 'a')) == 1000);
-        check("estimate: counts UTF-8 bytes (é is 2)",
-              estimateTokens(QString::fromUtf8("\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9")) ==
-                  estimateTokens(QByteArray(8, 'a')));
+        check("estimate: 7 ASCII letters -> 2", estimateTokens(QByteArray("abcdefg")) == 2);
+        check("estimate: 8 -> 3 (rounds up)", estimateTokens(QByteArray("abcdefgh")) == 3);
+        check("estimate: 3500 letters -> 1000", estimateTokens(QByteArray(3500, 'a')) == 1000);
+        const QString prose = QStringLiteral("The quick brown fox jumps over the lazy dog. ").repeated(40);
+        check("estimate: English prose stays at bytes / 3.5",
+              estimateTokens(prose) == int(std::ceil(prose.toUtf8().size() / 3.5)));
+        const QString cjk = QString::fromUtf8("\xE6\xBC\xA2\xE5\xAD\x97\xE3\x83\x86\xE3\x82\xAD"
+                                              "\xE3\x82\xB9\xE3\x83\x88").repeated(100);  // 600 chars
+        const int cjkT = estimateTokens(cjk);
+        check(QStringLiteral("estimate: 600 CJK characters -> at least 600 tokens (%1)").arg(cjkT),
+              cjkT >= 600);
+        const QString emoji = QString::fromUtf8("\xF0\x9F\x98\x80").repeated(300);
+        const int emoT = estimateTokens(emoji);
+        check(QStringLiteral("estimate: 300 emoji -> at least 300 tokens (%1)").arg(emoT), emoT >= 300);
+        check("estimate: accented letters count at least 1 each",
+              estimateTokens(QString::fromUtf8("\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9")) >= 4);
+        QString hex;
+        for (int i = 0; i < 1000; ++i)
+            hex += QString::number(qulonglong(i) * 2654435761ULL % 0xffffffffULL, 16) + ",";
+        const int hexT = estimateTokens(hex);
+        check(QStringLiteral("estimate: %1 bytes of hex CSV -> about 2 bytes per token (%2)")
+                  .arg(hex.size()).arg(hexT),
+              hexT >= int(hex.size() / 2.5));
+        QString table;
+        for (int i = 0; i < 400; ++i)
+            table += QString("%1,%2,%3.%4\n").arg(i).arg(i * 37 % 1000).arg(i * 7).arg(i % 100);
+        const int tabT = estimateTokens(table);
+        check(QStringLiteral("estimate: numeric table ~2 bytes per token (%1 bytes -> %2)")
+                  .arg(table.size()).arg(tabT),
+              tabT >= int(table.size() / 2.2));
+        // Pure and deterministic.
+        check("estimate: pure (same input, same answer)", estimateTokens(table) == tabT);
+
         const QString b64(400000, QChar('A'));  // a ~300 KB screenshot
         QJsonObject ollamaImg = msg("user", "what is this?");
         ollamaImg["images"] = QJsonArray{b64};
         check("image: Ollama images counted at a fixed cost, not their base64",
-              messageBytes(ollamaImg) < 4000 && messageBytes(ollamaImg) >= kImageBytes);
+              messageTokens(ollamaImg) < 1200 && messageTokens(ollamaImg) >= kImageTokens);
         QJsonObject openAiImg{{"role", "user"}, {"content", QJsonArray{
             QJsonObject{{"type", "text"}, {"text", "what is this?"}},
             QJsonObject{{"type", "image_url"},
                         {"image_url", QJsonObject{{"url", "data:image/png;base64," + b64}}}}}}};
         check("image: OpenAI image_url part counted at a fixed cost",
-              messageBytes(openAiImg) < 4000 && messageBytes(openAiImg) >= kImageBytes);
-        // History survives a screenshot.
+              messageTokens(openAiImg) < 1200 && messageTokens(openAiImg) >= kImageTokens);
         QJsonArray m{msg("system", "S"), msg("user", "earlier"), msg("assistant", "reply"), ollamaImg};
         int cur = 3;
         const FitReport r = fitMessages(m, cur, promptBudget(8192, 0));
         check("image: attaching a screenshot drops no history", r.dropped == 0 && m.size() == 4);
     }
 
-    // ── shrinkToolResult ──
+    // ── shrinkToolResult: measured as sent ──
     {
+        std::printf("\n-- shrink --\n");
         const QString small = QStringLiteral("{\"ok\":true}");
-        check("shrink: small result unchanged", shrinkToolResult(small, 4096) == small);
+        check("shrink: small result unchanged", shrinkToolResult(small, 1000) == small);
         check("shrink: no cap (0) leaves it alone",
               shrinkToolResult(QString(50000, 'z'), 0).size() == 50000);
         QString big;
         for (int i = 0; i < 4000; ++i) big += QString("row %1 of the output\n").arg(i);
-        const QString capped = shrinkToolResult(big, 8192);
-        check("shrink: generic result fits the cap", capped.toUtf8().size() <= 8192);
-        const QJsonObject o = QJsonDocument::fromJson(capped.toUtf8()).object();
+        const QString capped = shrinkToolResult(big, 2000);
+        check("shrink: generic result fits the cap as sent", resultTokens(capped) <= 2000);
+        const QJsonObject o = parse(capped);
         check("shrink: generic result is valid JSON", !o.isEmpty());
         check("shrink: says it was truncated", o.value("truncated_by_host").toBool());
         check("shrink: hint says how to ask for less",
               o.value("note").toString().contains("offset") && o.value("note").toString().contains("LIMIT"));
         check("shrink: generic partial ends at a line boundary",
               o.value("partial").toString().endsWith("\n"));
+        check("shrink: generic keeps most of the room (> 60% of the cap)", resultTokens(capped) > 1200);
         const QString emoji = QString::fromUtf8("\xF0\x9F\x98\x80").repeated(5000);
-        const QString part = QJsonDocument::fromJson(shrinkToolResult(emoji, 4096).toUtf8())
-                                 .object().value("partial").toString();
+        const QString part = parse(shrinkToolResult(emoji, 1000)).value("partial").toString();
         check("shrink: never splits a surrogate pair",
               !part.isEmpty() && !part.at(part.size() - 1).isHighSurrogate());
 
-        // read_file keeps its shape: line-boundary cut, next_offset, hint.
         const QString rf = readFileResult(101, 600, 60);
-        const QString rfCut = shrinkToolResult(rf, 8192);
-        const QJsonObject root = QJsonDocument::fromJson(rfCut.toUtf8()).object();
+        const QString rfCut = shrinkToolResult(rf, 2000);
+        const QJsonObject root = parse(rfCut);
         const QJsonObject res = root.value("result").toObject();
         const QString content = res.value("content").toString();
         const int kept = res.value("lines_emitted").toInt();
-        check("shrink read_file: fits the cap", rfCut.toUtf8().size() <= 8192);
-        check("shrink read_file: still a read_file result (no wrapper, not double-escaped)",
+        check("shrink read_file: fits the cap as sent", resultTokens(rfCut) <= 2000);
+        check("shrink read_file: still a read_file result (no wrapper)",
               root.value("ok").toBool() && !root.contains("truncated_by_host"));
         check("shrink read_file: content ends at a line boundary", content.endsWith("\n"));
         check("shrink read_file: lines_emitted matches the content",
@@ -164,6 +289,49 @@ int main(int argc, char **argv) {
               res.value("truncated").toBool()
                   && res.value("hint").toString().contains(QString("offset=%1").arg(101 + kept)));
         check("shrink read_file: total_lines kept", res.value("total_lines").toInt() == 100000);
+
+        // Zero whole lines fit: ASCII (a 2000-character line at offset 10).
+        QString longLines;
+        for (int i = 0; i < 3; ++i)
+            longLines += QString("%1\t%2\n").arg(10 + i, 6).arg(QString(2000, QChar('x')));
+        const QJsonObject zr =
+            parse(shrinkToolResult(readFileOf(longLines, 10, 3), 300)).value("result").toObject();
+        check(QStringLiteral("zero-line ASCII: at least the first line is kept (lines_emitted %1)")
+                  .arg(zr.value("lines_emitted").toInt()),
+              zr.value("lines_emitted").toInt() == 1
+                  && zr.value("content").toString().startsWith(QString("%1\txxx").arg(10, 6)));
+        check(QStringLiteral("zero-line ASCII: next_offset moves past it (%1)")
+                  .arg(zr.value("next_offset").toInt()),
+              zr.value("next_offset").toInt() == 11
+                  && zr.value("hint").toString().contains("offset=11"));
+        check("zero-line ASCII: the cut is marked and said plainly",
+              zr.value("line_cut").toBool() && zr.value("content").toString().contains(lineCutMarker())
+                  && zr.value("hint").toString().contains("too long"));
+        // Zero whole lines fit: CJK (a 1990-character line 3) at a 4096 window.
+        const QString cjkLine = QString::fromUtf8("\xE6\xBC\xA2").repeated(1990);
+        const QString cjkContent = QString("%1\t%2\n").arg(3, 6).arg(cjkLine)
+                                   + QString("%1\tshort\n").arg(4, 6);
+        const QString cjkCut = shrinkToolResult(readFileOf(cjkContent, 3, 2), readFileTokenCap(4096));
+        const QJsonObject cr = parse(cjkCut).value("result").toObject();
+        check(QStringLiteral("zero-line CJK: first line kept, cut (%1 chars)")
+                  .arg(cr.value("content").toString().size()),
+              cr.value("lines_emitted").toInt() == 1 && cr.value("line_cut").toBool()
+                  && cr.value("content").toString().contains(QString::fromUtf8("\xE6\xBC\xA2")));
+        check(QStringLiteral("zero-line CJK: next_offset 4, not 3 (%1)").arg(cr.value("next_offset").toInt()),
+              cr.value("next_offset").toInt() == 4);
+        check("zero-line CJK: fits read_file's cap", resultTokens(cjkCut) <= readFileTokenCap(4096));
+
+        // A read_file result at its own cap is not cut again on insertion,
+        // whatever the content (JSON-heavy lines escape twice).
+        for (int w : {8192, 4096, 2048}) {
+            QString json;
+            for (int ln = 1; ln <= 2000; ++ln)
+                json += QString("%1\t%2\n").arg(ln, 6).arg("{\"a\":\"b\",\"c\":\"d\",\"e\":\"f\",\"g\":\"h\"}");
+            const QString atCap = shrinkToolResult(readFileOf(json, 1, 2000), readFileTokenCap(w));
+            check(QStringLiteral("window %1: JSON-heavy read_file at its cap passes the insertion cap")
+                      .arg(w),
+                  shrinkToolResult(atCap, toolResultTokenCap(w)) == atCap);
+        }
     }
 
     // ── fitMessages: under budget is a no-op ──
@@ -174,8 +342,9 @@ int main(int argc, char **argv) {
         check("fit: under budget leaves messages alone", r.elided == 0 && r.dropped == 0 && m.size() == 2);
     }
 
-    // ── fitMessages: elision order ──
+    // ── fitMessages: elision order, placeholders, omitted args ──
     {
+        std::printf("\n-- elision --\n");
         const QString sys(2000, QChar('s'));
         QJsonArray m;
         m.append(msg("system", sys));                       // 0
@@ -199,8 +368,7 @@ int main(int argc, char **argv) {
         check("fit: no more than needed", !isElided(m.at(8).toObject()));
         check("fit: the newest batch kept whole", !isElided(m.at(10).toObject()) && r.shrunk == 0);
         check("fit: earlier turns kept while tool results suffice", r.dropped == 0 && cur == 3);
-        const QJsonObject ph = QJsonDocument::fromJson(
-            m.at(5).toObject().value("content").toString().toUtf8()).object();
+        const QJsonObject ph = parse(m.at(5).toObject().value("content").toString());
         check("fit: placeholder names the tool", ph.value("tool").toString() == "r1");
         check("fit: placeholder keeps the args",
               ph.value("args").toObject().value("path").toString() == "r1.txt");
@@ -215,8 +383,64 @@ int main(int argc, char **argv) {
         check("fit: current user message untouched",
               m.at(3).toObject().value("content").toString() == "CURRENT QUESTION");
     }
+    {
+        // write_file with 3000 chars of content, then its result is elided.
+        const QString body(3000, QChar('c'));
+        QJsonArray m{msg("system", "S"), msg("user", "write it")};
+        m.append(assistantCall("write_file", QJsonObject{{"path", "a.txt"}, {"content", body}}, "w1"));
+        m.append(toolMsgContent("write_file", okResult(QJsonObject{{"path", "a.txt"}, {"bytes", 3000}})));
+        m.append(assistantCalls({"read_file"}));
+        m.append(toolMsg("read_file", 4000));
+        int cur = 1;
+        fitMessages(m, cur, estimateMessagesTokens(m) - 100);
+        const QJsonObject args = m.at(2).toObject().value("tool_calls").toArray().at(0).toObject()
+                                     .value("function").toObject().value("arguments").toObject();
+        const QString wire = QString::fromUtf8(QJsonDocument(m).toJson(QJsonDocument::Compact));
+        check("elided write_file: its large content argument is removed, not cut",
+              !args.contains("content") && args.value("path").toString() == "a.txt");
+        check(QStringLiteral("elided write_file: a separate field says what was left out (\"%1\")")
+                  .arg(args.value("_omitted").toString()),
+              args.value("_omitted").toString() == "content, 3000 chars");
+        check("elided write_file: no marker is left inside any string",
+              !wire.contains("more chars elided") && !wire.contains("ccc\\u2026")
+                  && !wire.contains(QString(160, QChar('c'))));
+        const QJsonObject ph = parse(m.at(3).toObject().value("content").toString());
+        check("elided write_file: the placeholder keeps ok:true",
+              isElided(m.at(3).toObject()) && ph.value("ok").toBool());
+    }
 
-    // ── fitMessages: then earlier turns, then the newest batch is SHRUNK ──
+    // ── fitMessages: earlier turns dropped as whole pairs ──
+    {
+        std::printf("\n-- dropping --\n");
+        QJsonArray m{msg("system", "SYS"), msg("user", QString(4000, 'u')), msg("assistant", "a1"),
+                     msg("user", "q2"), msg("assistant", "a2"), msg("user", "CURRENT")};
+        int cur = 5;
+        // Dropping the first user message alone would be enough.
+        const int budget = estimateMessagesTokens(m) - estimateTokens(QByteArray(3900, 'u'));
+        const FitReport r = fitMessages(m, cur, budget);
+        check(QStringLiteral("drop: roles after dropping: %1").arg(roles(m).join(",")),
+              m.size() >= 2 && m.at(1).toObject().value("role").toString() == "user");
+        check("drop: the whole first pair went (2 messages)", r.dropped == 2 && cur == 3);
+        check("drop: current user message kept", m.at(cur).toObject().value("content").toString() == "CURRENT");
+    }
+    {
+        QJsonArray m;
+        m.append(msg("system", "SYS"));
+        for (int i = 0; i < 4; ++i) {
+            m.append(msg("user", QString(1000, 'u')));
+            m.append(msg("assistant", QString(1000, 'a')));
+        }
+        m.append(msg("user", "now"));
+        int cur = m.size() - 1;
+        fitMessages(m, cur, 700);
+        bool alternates = m.at(1).toObject().value("role").toString() == "user";
+        for (int i = 1; i + 1 < m.size(); ++i)
+            if (m.at(i).toObject().value("role") == m.at(i + 1).toObject().value("role")) alternates = false;
+        check(QStringLiteral("drop: user/assistant alternation kept (%1)").arg(roles(m).join(",")),
+              alternates);
+    }
+
+    // ── fitMessages: the newest batch is SHRUNK ──
     {
         QJsonArray m;
         m.append(msg("system", "SYSTEM"));
@@ -232,12 +456,9 @@ int main(int argc, char **argv) {
         check("fit: current index follows the drop", cur == 1);
         check("fit: system prompt is still first",
               m.at(0).toObject().value("content").toString() == "SYSTEM");
-        check("fit: current user message kept",
-              m.at(cur).toObject().value("content").toString() == "CURRENT");
         const QJsonObject last = m.at(m.size() - 1).toObject();
         check("fit: the newest result is never elided", !isElided(last));
-        const QJsonObject res = QJsonDocument::fromJson(last.value("content").toString().toUtf8())
-                                    .object().value("result").toObject();
+        const QJsonObject res = parse(last.value("content").toString()).value("result").toObject();
         check("fit: the newest result was shrunk, with content still there",
               r.shrunk == 1 && res.value("content").toString().size() > 500);
         check("fit: the shrunk result says where to continue",
@@ -246,27 +467,109 @@ int main(int argc, char **argv) {
         check("fit: fits", r.fits);
     }
 
-    // ── fitMessages: 8192 window with big schemas still shows the newest ──
+    // ── A long Agent turn on the default window: 25 rounds, never refused ──
+    // Replays what OllamaClient does each round: insert (capped), then fit.
     {
-        const int toolSchemaTokens = 3000;     // a full coding tool list
-        const int budget = promptBudget(8192, toolSchemaTokens);
-        QJsonArray m;
-        m.append(msg("system", QString(9600, 's')));    // Data-mode-sized prompt
-        m.append(msg("user", "CURRENT"));
-        for (int i = 0; i < 3; ++i) {
-            m.append(assistantCalls({QString("q%1").arg(i)}));
-            m.append(toolMsg(QString("q%1").arg(i), 7000));
+        std::printf("\n-- long turns on 8192 --\n");
+        struct Case { const char *name; int sysBytes; int toolTokens; QString tool; };
+        const QVector<Case> cases{
+            {"Agent, write_file 3 KB each", 3800, 3179, "write_file"},
+            {"Data, query_sql 2 KB results", 9636, 2349, "query_sql"},
+            {"Agent, read_file only", 3800, 3179, "read_file"},
+        };
+        for (const Case &c : cases) {
+            const int window = 8192;
+            const int budget = promptBudget(window, c.toolTokens);
+            const int hard = hardPromptBudget(window, c.toolTokens);
+            QJsonArray m{msg("system", QString(c.sysBytes, QChar('s'))), msg("user", "Do the job.")};
+            int cur = 1;
+            int maxAfter = 0, collapsed = 0;
+            bool allSendable = true, pairsOk = true, essentials = true;
+            for (int round = 1; round <= 25; ++round) {
+                QJsonObject args;
+                QString result;
+                if (c.tool == "write_file") {
+                    args = QJsonObject{{"path", QString("f%1.txt").arg(round)},
+                                       {"content", QString(3000, QChar('w'))}};
+                    result = okResult(QJsonObject{{"path", args.value("path")}, {"bytes", 3000}});
+                } else if (c.tool == "query_sql") {
+                    args = QJsonObject{{"connection_name", "db"},
+                                       {"sql", QString("SELECT * FROM t%1 LIMIT 50").arg(round)}};
+                    QString rows;
+                    for (int i = 0; i < 50; ++i) rows += QString("[%1,\"name %1\",%2],").arg(i).arg(i * 3);
+                    result = okResult(QJsonObject{{"rows", rows.left(2000)}, {"rows_returned", 50}});
+                } else {
+                    args = QJsonObject{{"path", QString("src/f%1.cpp").arg(round)}};
+                    result = shrinkToolResult(readFileResult(1, 400, 50), readFileTokenCap(window));
+                }
+                m.append(assistantCall(c.tool, args, QString("call_%1").arg(round)));
+                m.append(toolMsgContent(c.tool, shrinkToolResult(result, toolResultTokenCap(window))));
+                const FitReport r = fitMessages(m, cur, budget, hard, false);
+                maxAfter = qMax(maxAfter, r.after);
+                collapsed += r.collapsed;
+                if (!r.fitsHard) allSendable = false;
+                if (!pairsIntact(m)) pairsOk = false;
+                if (m.at(0).toObject().value("content").toString().size() != c.sysBytes
+                    || m.at(cur).toObject().value("content").toString() != "Do the job.")
+                    essentials = false;
+            }
+            check(QStringLiteral("%1: every round sendable with tools (max %2 <= hard %3)")
+                      .arg(c.name).arg(maxAfter).arg(hard),
+                  allSendable);
+            check(QStringLiteral("%1: assistant/tool pairs stay intact").arg(c.name), pairsOk);
+            check(QStringLiteral("%1: system prompt and user message untouched").arg(c.name), essentials);
+            if (QString(c.name).startsWith("Agent, write"))
+                check(QStringLiteral("%1: older rounds were collapsed (%2)").arg(c.name).arg(collapsed),
+                      collapsed > 0);
         }
+    }
+
+    // ── Collapsed rounds: one line each, newest round intact ──
+    {
+        std::printf("\n-- collapse --\n");
+        QJsonArray m{msg("system", QString(3000, 's')), msg("user", "GO")};
+        for (int i = 1; i <= 6; ++i) {
+            m.append(assistantCall("read_file", QJsonObject{{"path", QString("src/x%1.cpp").arg(i)}},
+                                   QString("c%1").arg(i)));
+            m.append(toolMsgContent("read_file", readFileResult(1, 30, 60)));
+        }
+        m.append(msg("system", "NUDGE for round 6"));
         int cur = 1;
-        const FitReport r = fitMessages(m, cur, budget);
-        const QString newest = m.at(m.size() - 1).toObject().value("content").toString();
-        check("fit 8192: sendable (within the hard budget)",
-              r.after <= hardPromptBudget(8192, toolSchemaTokens));
-        check("fit 8192: older results elided", r.elided == 2);
-        check("fit 8192: the newest result is still readable (>= the floor)",
-              !isElided(m.at(m.size() - 1).toObject())
-                  && QJsonDocument::fromJson(newest.toUtf8()).object().value("partial")
-                             .toString().size() >= 500);
+        // Hard limit too small for six rounds even with every older result
+        // elided and the newest at its floor.
+        const int hard = messageTokens(m.at(0).toObject()) + 750;
+        const FitReport r = fitMessages(m, cur, hard - 200, hard, false);
+        const QJsonObject summary = m.at(2).toObject();
+        const QString text = summary.value("content").toString();
+        check(QStringLiteral("collapse: %1 rounds collapsed, request sendable (%2 <= %3)")
+                  .arg(r.collapsed).arg(r.after).arg(hard),
+              r.collapsed > 0 && r.fitsHard);
+        check(QStringLiteral("collapse: one summary line per call (\"%1\")").arg(text.section('\n', 0, 0)),
+              isSummary(summary) && text.count("earlier in this turn: read_file path=src/x") == r.collapsed
+                  && text.section('\n', 0, 0) == "earlier in this turn: read_file path=src/x1.cpp, ok");
+        check("collapse: pairs intact", pairsIntact(m));
+        check("collapse: the newest round is still there",
+              m.at(m.size() - 2).toObject().value("role").toString() == "tool"
+                  && m.at(m.size() - 3).toObject().value("tool_calls").toArray().at(0).toObject()
+                         .value("function").toObject().value("arguments").toObject()
+                         .value("path").toString() == "src/x6.cpp");
+        check("collapse: the newest round's note is kept",
+              m.at(m.size() - 1).toObject().value("content").toString() == "NUDGE for round 6");
+        check("collapse: collapsed calls are reported so they may be made again",
+              r.elidedCalls.size() >= r.collapsed);
+        // Final round, tight: the newest round collapses too, its note stays.
+        QJsonArray f = m;
+        int fcur = cur;
+        const int fhard = messageTokens(f.at(0).toObject()) + 300;
+        const FitReport fr = fitMessages(f, fcur, fhard, fhard, true);
+        bool anyTool = false;
+        for (const QJsonValue &v : f) if (v.toObject().value("role").toString() == "tool") anyTool = true;
+        check(QStringLiteral("final round: everything collapsed, sendable (%1 <= %2)").arg(fr.after).arg(fhard),
+              !anyTool && fr.fitsHard);
+        check("final round: the note survives",
+              f.at(f.size() - 1).toObject().value("content").toString() == "NUDGE for round 6");
+        check("final round: user message is still the one before",
+              f.at(fcur).toObject().value("content").toString() == "GO");
     }
 
     // ── fitMessages: an impossible budget never removes the essentials ──
@@ -274,8 +577,9 @@ int main(int argc, char **argv) {
         QJsonArray m{msg("system", QString(9000, 's')), msg("user", QString(9000, 'q'))};
         int cur = 1;
         const FitReport r = fitMessages(m, cur, 100);
-        check("fit: impossible budget reports not fitting", !r.fits);
+        check("fit: impossible budget reports not fitting", !r.fits && !r.fitsHard);
         check("fit: impossible budget keeps system + user", m.size() == 2 && cur == 1);
+        check("essentials: counted", essentialTokens(m, 1) == estimateMessagesTokens(m));
     }
 
     // ── Ollama prompt truncation signal ──

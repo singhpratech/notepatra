@@ -339,12 +339,12 @@ bool OllamaClient::isAvailable() {
 // Ollama: GET /api/tags → {"models": [{"name": "..."}, ...]}
 // OpenAI-compat: GET /v1/models → {"data": [{"id": "..."}, ...]}
 // ─── Context window ─────────────────────────────────────────────────────
-// See src/ai_context_budget.h. Local Ollama: today's num_ctx (8192 chat,
-// 4096 generate) or the model's smaller window, unless the user set a
-// Context limit. Other backends: the reported window, or 0 = unknown, in
-// which case nothing is trimmed.
+// See src/ai_context_budget.h. Local Ollama: min(trained length, the user's
+// Context limit or today's default; a larger Modelfile num_ctx counts when no
+// limit is set); unknown until /api/show answers. Other backends: the
+// reported window, or 0 = unknown, in which case nothing is trimmed.
 int OllamaClient::contextWindow(bool generateEndpoint) const {
-    const int reported = reportedContextWindow(m_model);
+    const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
     if (m_backend == Ollama)
         return AiContextBudget::ollamaWindow(
             reported, Config::instance().aiContextCap,
@@ -353,43 +353,125 @@ int OllamaClient::contextWindow(bool generateEndpoint) const {
     return AiContextBudget::remoteWindow(reported);
 }
 
-int OllamaClient::toolResultByteCap() const {
-    return AiContextBudget::toolResultByteCap(contextWindow());
+bool OllamaClient::windowLimitedBySettings() const {
+    if (m_backend != Ollama) return false;
+    const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
+    return reported.trained <= 0 || reported.trained > contextWindow(false);
 }
 
-int OllamaClient::readFileByteCap() const {
-    return AiContextBudget::readFileByteCap(contextWindow());
+int OllamaClient::toolResultTokenCap() const {
+    return AiContextBudget::toolResultTokenCap(contextWindow());
 }
 
-// Before every chat request: estimate the prompt (bytes / 3.5) and, when it
-// is over the window minus the reply reserve and tool schemas, trim it
-// (fitMessages). Returns the window (num_ctx) to send, 0 when the window is
-// unknown (nothing trimmed), or -1 when the request cannot fit even after
-// trimming: then error() has been emitted and the caller must not send.
-int OllamaClient::fitConversation(bool offerTools) {
+int OllamaClient::readFileTokenCap() const {
+    return AiContextBudget::readFileTokenCap(contextWindow());
+}
+
+// Are tool definitions in the request body? Ollama: only when offered.
+// OpenAI-compatible: also in the final round (tool_choice "none").
+bool OllamaClient::toolsInBody(bool offerTools) const {
+    if (m_lastTools.isEmpty()) return false;
+    return m_backend == Ollama ? offerTools : true;
+}
+
+QString OllamaClient::backendTag() const {
+    switch (m_backend) {
+        case Ollama:   return QStringLiteral("ollama");
+        case LlamaCpp: return QStringLiteral("llama.cpp");
+        case OpenAICompat:
+            if (m_baseUrl.contains("openai.azure.com", Qt::CaseInsensitive))   return QStringLiteral("azure-openai");
+            if (m_baseUrl.contains("api.openai.com", Qt::CaseInsensitive))     return QStringLiteral("openai");
+            if (m_baseUrl.contains("ollama.com", Qt::CaseInsensitive))         return QStringLiteral("ollama-cloud");
+            if (m_baseUrl.contains("openrouter.ai", Qt::CaseInsensitive))      return QStringLiteral("openrouter");
+            return QStringLiteral("openai-compat");
+    }
+    return QStringLiteral("openai-compat");
+}
+
+// Before every chat request: estimate the prompt and, when it is over the
+// window minus the reply room and the tool definitions, trim it
+// (fitMessages). The tool definitions count whenever they are in the body.
+//
+// Never refuses in the middle of a turn: when a tool round still cannot fit
+// (mayForceFinal), it becomes the final, tool-less round (offerTools is set
+// to false, a note asks for the answer, forcedFinalRound() is emitted). It
+// refuses only on the first request of a turn, and only when the system
+// prompt, the tool definitions and the user's message alone cannot fit.
+//
+// Returns the window (num_ctx) to send, 0 when the window is unknown
+// (nothing trimmed), or -1 when refused: then error() has been emitted and
+// the caller must not send. Sets m_replyTokens.
+int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal) {
+    using namespace AiContextBudget;
     const int window = contextWindow(false);
     m_sentNumCtx = window;
     m_lastElided = 0;
-    if (window <= 0) return 0;
-    const int toolTokens = offerTools ? AiContextBudget::estimateJsonTokens(m_lastTools) : 0;
-    const int budget = AiContextBudget::promptBudget(window, toolTokens);
-    const AiContextBudget::FitReport r =
-        AiContextBudget::fitMessages(m_messages, m_currentUserIndex, budget);
-    m_lastElided = r.elided;
-    if (r.elided > 0 || r.dropped > 0 || r.shrunk > 0)
-        emit contextTrimmed(r.elided, r.dropped, r.shrunk, window, r.elidedCalls);
-    // Over the budget only because the newest result kept its floor: send
-    // with less room for the reply. Over even the hard budget: refuse.
-    if (!r.fits && r.after > AiContextBudget::hardPromptBudget(window, toolTokens)) {
-        m_done = true;
-        emit error(tr("This request does not fit the model's context window: it needs about "
-                      "%1 tokens, and %2 are available (%3-token window, less room for the "
-                      "reply and the tool definitions). The system prompt and your message "
-                      "alone are too large. Shorten the message, start a new chat, or raise "
-                      "the Context limit in AI Settings if the model allows a larger window.")
-                       .arg(r.after).arg(budget).arg(window));
-        return -1;
+    m_replyTokens = kMaxReply;
+    if (window <= 0) return 0;  // unknown: no caps, no cuts, no trimming
+
+    int toolTokens = toolsInBody(offerTools) ? estimateJsonTokens(m_lastTools) : 0;
+    if (!mayForceFinal) {
+        // First request of a turn: can the parts that are never trimmed fit?
+        const int userTokens = (m_currentUserIndex >= 0 && m_currentUserIndex < m_messages.size())
+            ? messageTokens(m_messages.at(m_currentUserIndex).toObject()) : 0;
+        // Where the final round keeps the tool definitions (OpenAI wire),
+        // leave room for its notes too, so no later round can be refused.
+        const bool finalKeepsTools = toolTokens > 0 && toolsInBody(false);
+        const int essentials = essentialTokens(m_messages, m_currentUserIndex) +
+                               (finalKeepsTools ? kNoteAllowance : 0);
+        const int hard = hardPromptBudget(window, toolTokens);
+        if (essentials > hard) {
+            QStringList remedies;
+            if (toolTokens > 0)
+                remedies << tr("switch to Chat mode (not Coding or Data), which sends no tool "
+                               "definitions");
+            if (userTokens > window / 4)
+                remedies << tr("send a shorter message");
+            if (windowLimitedBySettings())
+                remedies << tr("raise the Context limit in AI Settings");
+            remedies << tr("pick a model with a larger context window");
+            const QString what = toolTokens > 0
+                ? tr("the system prompt, the tool definitions and your message")
+                : tr("the system prompt and your message");
+            m_done = true;
+            emit error(tr("This request was not sent: %1 need about %2 tokens, more than the "
+                          "model's %3-token context window leaves after room for the reply. "
+                          "To fix it, %4.")
+                           .arg(what)
+                           .arg(essentials + toolTokens)
+                           .arg(window)
+                           .arg(remedies.join(tr(", or "))));
+            return -1;
+        }
     }
+
+    const QJsonArray untrimmed = m_messages;
+    const int untrimmedUser = m_currentUserIndex;
+    FitReport r = fitMessages(m_messages, m_currentUserIndex, promptBudget(window, toolTokens),
+                              hardPromptBudget(window, toolTokens), !offerTools);
+    bool forced = false;
+    if (!r.fitsHard && offerTools && mayForceFinal) {
+        // Too long for another tool round: answer now with what we have.
+        // Fit again from the untrimmed messages, with the room the
+        // tool-less request has (Ollama sends no definitions then).
+        forced = true;
+        offerTools = false;
+        m_messages = untrimmed;
+        m_currentUserIndex = untrimmedUser;
+        QJsonObject note;
+        note["role"] = "system";
+        note["content"] = contextFullNote();
+        m_messages.append(note);
+        toolTokens = toolsInBody(false) ? estimateJsonTokens(m_lastTools) : 0;
+        r = fitMessages(m_messages, m_currentUserIndex, promptBudget(window, toolTokens),
+                        hardPromptBudget(window, toolTokens), true);
+    }
+    m_lastElided = r.elided;
+    const int shrunk = r.shrunk + insertionCuts;
+    if (r.elided > 0 || r.dropped > 0 || shrunk > 0 || r.collapsed > 0)
+        emit contextTrimmed(r.elided, r.dropped, shrunk, r.collapsed, r.elidedCalls);
+    if (forced) emit forcedFinalRound();
+    m_replyTokens = replyTokens(window, r.after, toolTokens);
     return window;
 }
 
@@ -432,7 +514,8 @@ void OllamaClient::listModels() {
         return;
     }
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    const QString windowKeyBase = windowKey(QString());
+    connect(reply, &QNetworkReply::finished, this, [this, reply, windowKeyBase]() {
         if (reply->error() != QNetworkReply::NoError) {
             QString msg = reply->errorString();
             if (msg.contains("refused", Qt::CaseInsensitive) ||
@@ -480,8 +563,9 @@ void OllamaClient::listModels() {
                     if (!v.isObject()) continue;  // hardening: skip malformed entries
                     QString id = v.toObject().value("id").toString();
                     if (!id.isEmpty()) models << id;
-                    setReportedContextWindow(
-                        id, AiContextBudget::contextWindowFromOpenAiModel(v.toObject()));
+                    AiContextBudget::ReportedWindow w;
+                    w.trained = AiContextBudget::contextWindowFromOpenAiModel(v.toObject());
+                    if (!id.isEmpty() && w.known()) m_reportedWindows.insert(windowKeyBase + id, w);
                 }
                 // llama-server --models-path sometimes returns just one
                 // entry (the loaded GGUF's basename). Expose it even if
@@ -543,7 +627,9 @@ void OllamaClient::showModel(const QString &name) {
         return;
     }
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, name]() {
+    // Keyed by where the request went, not where the client points later.
+    const QString key = windowKey(name);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, name, key]() {
         if (reply->error() != QNetworkReply::NoError) {
             emit modelCapabilitiesError(name, reply->errorString());
             reply->deleteLater();
@@ -557,8 +643,10 @@ void OllamaClient::showModel(const QString &name) {
             emit modelCapabilitiesError(name, "non-JSON response");
             return;
         }
-        setReportedContextWindow(name,
-                                 AiContextBudget::contextWindowFromOllamaShow(doc.object()));
+        const AiContextBudget::ReportedWindow w =
+            AiContextBudget::windowFromOllamaShow(doc.object());
+        if (w.known()) m_reportedWindows.insert(key, w);
+        else m_reportedWindows.remove(key);
         QStringList caps;
         const QJsonValue cv = doc.object().value("capabilities");
         if (cv.isArray()) {  // hardening: verify capabilities really is array
@@ -665,7 +753,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             }
             m_messages.append(user);
             m_currentUserIndex = m_messages.size() - 1;
-            const int numCtx = fitConversation(hasTools);
+            bool offer = hasTools;
+            const int numCtx = fitConversation(offer, 0, /*mayForceFinal=*/false);
             if (numCtx < 0) return;  // cannot fit: the user was told
 
             QJsonObject body;
@@ -684,7 +773,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             // produces malformed JSON in tool arguments even on
             // tool-trained models. 0.1 is the documented sweet spot.
             options["temperature"]    = 0.1;
-            options["num_predict"]    = AiContextBudget::kReplyReserve;
+            options["num_predict"]    = m_replyTokens;  // what the window leaves
             options["num_ctx"]        = numCtx;  // backend-reported window, user-capped
             options["repeat_penalty"] = 1.05;
             body["options"] = options;
@@ -730,8 +819,13 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 
         QJsonObject options;
         options["temperature"]    = 0.3;
-        options["num_predict"]    = AiContextBudget::kReplyReserve;
         m_sentNumCtx = contextWindow(true);
+        m_replyTokens = AiContextBudget::replyTokens(
+            m_sentNumCtx,
+            AiContextBudget::estimateTokens(prompt) + AiContextBudget::estimateTokens(systemPrompt) +
+                AiContextBudget::kImageTokens * int(imagesBase64.size()),
+            0);
+        options["num_predict"]    = m_replyTokens;
         options["num_ctx"]        = m_sentNumCtx;
         options["repeat_penalty"] = 1.1;
         body["options"] = options;
@@ -809,14 +903,15 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
         // Persist messages for the agent loop's continueWithToolResults.
         m_messages = messages;
         m_currentUserIndex = m_messages.size() - 1;
-        if (fitConversation(hasTools) < 0) return;  // cannot fit: the user was told
+        bool offer = hasTools;
+        if (fitConversation(offer, 0, /*mayForceFinal=*/false) < 0) return;  // the user was told
 
         QJsonObject body;
         body["model"] = m_model;
         body["messages"] = m_messages;
         body["stream"] = true;
         body["temperature"] = hasTools ? 0.1 : 0.3;
-        body["max_tokens"]  = 2048;
+        body["max_tokens"]  = m_replyTokens;  // what the window leaves (2048 when unknown)
         applyOpenAiParamFixes(body);
         if (hasTools) {
             body["tools"] = tools;
@@ -875,7 +970,9 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     // future finished-handler forgets the error short-circuit. m_done is
     // set before emitting to keep the single-outcome contract.
     connect(m_reply, &QNetworkReply::finished, this, [this]() {
-        if (m_reply && m_reply->error() != QNetworkReply::NoError && !m_done) {
+        // While a readyRead is handled, onFinished* is held back and handles
+        // the error itself when it runs.
+        if (m_readDepth == 0 && m_reply && m_reply->error() != QNetworkReply::NoError && !m_done) {
             m_done = true;
             emit error(friendlyTransportMessage(m_reply));
         }
@@ -945,15 +1042,20 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
 
     // Append each tool result as role:tool. Wire shape differs per
     // backend: Ollama uses `tool_name`, OpenAI-compat uses `tool_call_id`.
+    int insertionCuts = 0;
+    const int resultCap = toolResultTokenCap();
     for (const QJsonValue &rv : toolResults) {
         QJsonObject r = rv.toObject();
         QJsonObject msg;
         msg["role"] = "tool";
         // Any single tool result is capped to a share of the window (no cap
         // when the window is unknown). A read_file result was already cut to
-        // fit by read_file itself; shrinkToolResult keeps its shape anyway.
-        msg["content"] = AiContextBudget::shrinkToolResult(
-            r.value("content").toString(), toolResultByteCap());
+        // fit by read_file itself, against the same measure, so it passes
+        // unchanged; every cut made here is reported like any other.
+        const QString original = r.value("content").toString();
+        const QString capped = AiContextBudget::shrinkToolResult(original, resultCap);
+        if (capped != original) ++insertionCuts;
+        msg["content"] = capped;
         if (m_backend == Ollama) {
             msg["tool_name"] = r.value("name").toString();
         } else {
@@ -974,9 +1076,10 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         m_messages.append(sys);
     }
 
-    // Re-send with full history, trimmed to the window.
-    const int numCtx = fitConversation(offerTools);
-    if (numCtx < 0) return;  // cannot fit: the user was told
+    // Re-send with full history, trimmed to the window. Never refused here:
+    // a round that cannot fit with tools becomes the final, tool-less one.
+    const int numCtx = fitConversation(offerTools, insertionCuts, /*mayForceFinal=*/true);
+    if (numCtx < 0) return;  // not reached mid-turn; kept for safety
     if (m_backend == Ollama) {
         QJsonObject body;
         body["model"] = m_model;
@@ -985,7 +1088,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         if (offerTools) body["tools"] = m_lastTools;
         QJsonObject options;
         options["temperature"] = 0.1;
-        options["num_predict"] = AiContextBudget::kReplyReserve;
+        options["num_predict"] = m_replyTokens;
         options["num_ctx"]     = numCtx;
         body["options"] = options;
         body["keep_alive"] = "5m";
@@ -1012,7 +1115,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         body["messages"] = m_messages;
         body["stream"] = true;
         body["temperature"] = 0.1;
-        body["max_tokens"]  = 2048;
+        body["max_tokens"]  = m_replyTokens;
         applyOpenAiParamFixes(body);
         // Final round (offerTools=false): keep the definitions, forbid calls.
         // Some OpenAI-compatible gateways return 400 when the history holds
@@ -1051,7 +1154,10 @@ void OllamaClient::cancel() {
     if (m_reply) {
         disconnect(m_reply, nullptr, this, nullptr);
         m_reply->abort();
-        m_reply->deleteLater();
+        // Under a readyRead handler (possibly in a local event loop), a
+        // deleteLater could run before that handler returns: free it after.
+        if (m_readDepth > 0) m_retiredReplies.append(m_reply);
+        else m_reply->deleteLater();
         m_reply = nullptr;
     }
     m_sseBuffer.clear();
@@ -1075,8 +1181,52 @@ void OllamaClient::onReadyRead() {
 //     Ollama (unlike OpenAI streaming).
 void OllamaClient::onReadyReadOllama() {
     if (!m_reply) return;
+    if (m_readDepth > 0) {  // inside a slot's local event loop: read later
+        m_deferredRead = m_reply;
+        m_deferredOllama = true;
+        return;
+    }
+    ++m_readDepth;
+    readOllamaFrames();
+    endRead();
+}
+
+// Runs once the outermost readyRead handler is done: frees replies retired
+// meanwhile, then reads and finishes what was held back, in arrival order.
+void OllamaClient::endRead() {
+    if (--m_readDepth > 0) return;
+    while (true) {
+        for (const QPointer<QNetworkReply> &r : m_retiredReplies)
+            if (r) r->deleteLater();
+        m_retiredReplies.clear();
+        if (m_deferredRead && m_deferredRead == m_reply) {
+            m_deferredRead.clear();
+            ++m_readDepth;
+            if (m_deferredOllama) readOllamaFrames();
+            else readOpenAiFrames();
+            --m_readDepth;
+            continue;
+        }
+        m_deferredRead.clear();
+        if (m_deferredFinish && m_deferredFinish == m_reply) {
+            m_deferredFinish.clear();
+            if (m_deferredOllama) onFinishedOllama();
+            else onFinishedOpenAI();
+            if (m_readDepth == 0 && (m_deferredRead || m_deferredFinish || !m_retiredReplies.isEmpty()))
+                continue;
+        }
+        m_deferredFinish.clear();
+        break;
+    }
+}
+
+void OllamaClient::readOllamaFrames() {
+    if (!m_reply) return;
+    QNetworkReply *const reply = m_reply;
     QByteArray data = m_reply->readAll();
     for (const QByteArray &line : data.split('\n')) {
+        // A handler may have cancelled this request or started the next.
+        if (m_reply != reply) return;
         if (line.trimmed().isEmpty()) continue;
         QJsonParseError perr{};  // hardening: capture parse errors
         QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
@@ -1193,11 +1343,26 @@ void OllamaClient::onReadyReadOllama() {
 // ends with "\n\n"; the terminal frame is the literal string "data: [DONE]".
 void OllamaClient::onReadyReadOpenAI() {
     if (!m_reply) return;
+    if (m_readDepth > 0) {  // inside a slot's local event loop: read later
+        m_deferredRead = m_reply;
+        m_deferredOllama = false;
+        return;
+    }
+    ++m_readDepth;
+    readOpenAiFrames();
+    endRead();
+}
+
+void OllamaClient::readOpenAiFrames() {
+    if (!m_reply) return;
+    QNetworkReply *const reply = m_reply;
     m_sseBuffer += m_reply->readAll();
     // An HTTP error body is plain JSON, not SSE: leave it whole for onFinishedOpenAI.
     if (m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() >= 400) return;
 
     while (true) {
+        // A handler may have cancelled this request or started the next.
+        if (m_reply != reply) return;
         int nn = m_sseBuffer.indexOf("\n\n");
         if (nn < 0) break;
         QByteArray frame = m_sseBuffer.left(nn);
@@ -1205,29 +1370,14 @@ void OllamaClient::onReadyReadOpenAI() {
 
         // A frame may have multiple lines; iterate each "data: " prefix
         for (const QByteArray &line : frame.split('\n')) {
+            if (m_reply != reply) return;
             QByteArray trimmed = line.trimmed();
             if (!trimmed.startsWith("data:")) continue;
             QByteArray payload = trimmed.mid(5).trimmed();
             if (payload == "[DONE]") {
                 if (!m_done) {
                     m_done = true;
-                    const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-                    emit finished(m_fullResponse);
-                    emit responseStats(m_promptTokens, m_evalTokens, elapsed);
-                    QString bt;
-                    switch (m_backend) {
-                        case LlamaCpp:     bt = "llama.cpp"; break;
-                        case OpenAICompat:
-                            if (m_baseUrl.contains("openai.azure.com", Qt::CaseInsensitive))      bt = "azure-openai";
-                            else if (m_baseUrl.contains("api.openai.com", Qt::CaseInsensitive))   bt = "openai";
-                            else if (m_baseUrl.contains("ollama.com", Qt::CaseInsensitive))       bt = "ollama-cloud";
-                            else if (m_baseUrl.contains("openrouter.ai", Qt::CaseInsensitive))    bt = "openrouter";
-                            else                                                                  bt = "openai-compat";
-                            break;
-                        default:           bt = "openai-compat"; break;
-                    }
-                    AiInteractionLog::recordAssistant(bt, m_model, m_mode,
-                        m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
+                    emitOpenAiEnd(QString());
                 }
                 continue;
             }
@@ -1351,61 +1501,49 @@ void OllamaClient::onReadyReadOpenAI() {
                 // is a separate request.
                 if (!m_done) {
                     m_done = true;
-                    const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-                    emit finished(m_fullResponse);
-                    emit responseStats(m_promptTokens, m_evalTokens, elapsed);
-                    QString bt;
-                    switch (m_backend) {
-                        case LlamaCpp:     bt = "llama.cpp"; break;
-                        case OpenAICompat:
-                            if (m_baseUrl.contains("openai.azure.com", Qt::CaseInsensitive))      bt = "azure-openai";
-                            else if (m_baseUrl.contains("api.openai.com", Qt::CaseInsensitive))   bt = "openai";
-                            else if (m_baseUrl.contains("ollama.com", Qt::CaseInsensitive))       bt = "ollama-cloud";
-                            else if (m_baseUrl.contains("openrouter.ai", Qt::CaseInsensitive))    bt = "openrouter";
-                            else                                                                  bt = "openai-compat";
-                            break;
-                        default:           bt = "openai-compat"; break;
-                    }
-                    AiInteractionLog::recordAssistant(bt, m_model, m_mode,
-                        m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
+                    emitOpenAiEnd(QString());
                 }
                 continue;
             }
 
             if (!finishReason.isEmpty() && !m_done) {
                 m_done = true;
-                const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-                const QString text = m_fullResponse;
-                const quint64 seq = m_requestSeq;
-                emit finished(m_fullResponse);
-                emit responseStats(m_promptTokens, m_evalTokens, elapsed);
-                QString bt;
-                switch (m_backend) {
-                    case LlamaCpp:     bt = "llama.cpp"; break;
-                    case OpenAICompat:
-                        if (m_baseUrl.contains("openai.azure.com", Qt::CaseInsensitive))    bt = "azure-openai";
-                        else if (m_baseUrl.contains("api.openai.com", Qt::CaseInsensitive)) bt = "openai";
-                        else if (m_baseUrl.contains("ollama.com", Qt::CaseInsensitive))     bt = "ollama-cloud";
-                        else if (m_baseUrl.contains("openrouter.ai", Qt::CaseInsensitive))  bt = "openrouter";
-                        else                                                                bt = "openai-compat";
-                        break;
-                    default:           bt = "openai-compat"; break;
-                }
-                AiInteractionLog::recordAssistant(bt, m_model, m_mode,
-                    m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
                 // v0.1.115 — a terminal finish_reason of "length" (hit
                 // max_tokens / the context window) or "content_filter" means
                 // the answer was cut off, not completed. Surface it as a
                 // first-class truncation so the UI can offer Retry. "stop" and
                 // any other normal terminator stay a clean finished() only.
-                // Skip when finished() already started a continuation.
-                if (seq == m_requestSeq && finishReason == QLatin1String("length"))
-                    emit finishedTruncated(text, QStringLiteral("context-limit"));
-                else if (seq == m_requestSeq && finishReason == QLatin1String("content_filter"))
-                    emit finishedTruncated(text, QStringLiteral("content-filter"));
+                emitOpenAiEnd(finishReason == QLatin1String("length")
+                                  ? QStringLiteral("context-limit")
+                              : finishReason == QLatin1String("content_filter")
+                                  ? QStringLiteral("content-filter")
+                                  : QString());
             }
         }
     }
+}
+
+// End of an OpenAI-compatible reply: finished(), responseStats(), the
+// interaction log, and finishedTruncated() when `truncatedReason` is set.
+// Every per-request value is read into locals FIRST: finished() may
+// synchronously start the next tool round, which resets them (the Ollama
+// done-frame path does the same).
+void OllamaClient::emitOpenAiEnd(const QString &truncatedReason) {
+    const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
+    const QString text = m_fullResponse;
+    const int promptTokens = m_promptTokens;
+    const int evalTokens = m_evalTokens;
+    const quint64 seq = m_requestSeq;
+    const QString bt = backendTag();
+    const QString model = m_model, mode = m_mode;
+    emit finished(text);
+    emit responseStats(promptTokens, evalTokens, elapsed);
+    AiInteractionLog::recordAssistant(bt, model, mode, text, promptTokens, evalTokens,
+                                      int(elapsed));
+    // Skip when finished() already started a continuation (a tool round),
+    // whose own reply decides.
+    if (!truncatedReason.isEmpty() && seq == m_requestSeq)
+        emit finishedTruncated(text, truncatedReason);
 }
 
 void OllamaClient::onFinished() {
@@ -1415,6 +1553,11 @@ void OllamaClient::onFinished() {
 
 void OllamaClient::onFinishedOllama() {
     if (!m_reply) return;
+    if (m_readDepth > 0) {  // its readyRead is still being handled
+        m_deferredFinish = m_reply;
+        m_deferredOllama = true;
+        return;
+    }
     QByteArray remaining = m_reply->readAll();
     const int httpStatus =
         m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -1474,14 +1617,18 @@ void OllamaClient::onFinishedOllama() {
             ? (QStringLiteral("network-drop: ") + m_reply->errorString())
             : QStringLiteral("backend-abort");
         const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-        emit finished(m_fullResponse);
+        // finished() may start the next request: read the members first.
+        const QString text = m_fullResponse;
+        const QString model = m_model, mode = m_mode;
+        const int promptTokens = m_promptTokens, evalTokens = m_evalTokens;
+        emit finished(text);
         // Interaction-log parity with the normal `done`-frame path (which
         // records the assistant turn via recordAssistant): a truncated reply is
         // still a reply and must appear in the audit log. record() scrubs
         // credentials internally, so this opens no new exfil path.
-        AiInteractionLog::recordAssistant(QStringLiteral("ollama"), m_model,
-            m_mode, m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
-        emit finishedTruncated(m_fullResponse, reason);
+        AiInteractionLog::recordAssistant(QStringLiteral("ollama"), model,
+            mode, text, promptTokens, evalTokens, int(elapsed));
+        emit finishedTruncated(text, reason);
     }
     if (m_reply) {  // hardening: re-check pointer (cancel may have nulled it)
         m_reply->deleteLater();
@@ -1491,6 +1638,11 @@ void OllamaClient::onFinishedOllama() {
 
 void OllamaClient::onFinishedOpenAI() {
     if (!m_reply) return;
+    if (m_readDepth > 0) {  // its readyRead is still being handled
+        m_deferredFinish = m_reply;
+        m_deferredOllama = false;
+        return;
+    }
     // Capture trailing bytes + HTTP status once, before parsing/cleanup.
     m_sseBuffer += m_reply->readAll();
     const int httpStatus =
@@ -1540,25 +1692,18 @@ void OllamaClient::onFinishedOpenAI() {
             ? (QStringLiteral("network-drop: ") + m_reply->errorString())
             : QStringLiteral("backend-abort");
         const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-        QString bt;
-        switch (m_backend) {
-            case LlamaCpp:     bt = "llama.cpp"; break;
-            case OpenAICompat:
-                if (m_baseUrl.contains("openai.azure.com", Qt::CaseInsensitive))    bt = "azure-openai";
-                else if (m_baseUrl.contains("api.openai.com", Qt::CaseInsensitive)) bt = "openai";
-                else if (m_baseUrl.contains("ollama.com", Qt::CaseInsensitive))     bt = "ollama-cloud";
-                else if (m_baseUrl.contains("openrouter.ai", Qt::CaseInsensitive))  bt = "openrouter";
-                else                                                                bt = "openai-compat";
-                break;
-            default:           bt = "openai-compat"; break;
-        }
-        emit finished(m_fullResponse);
+        // finished() may start the next request: read the members first.
+        const QString bt = backendTag();
+        const QString text = m_fullResponse;
+        const QString model = m_model, mode = m_mode;
+        const int promptTokens = m_promptTokens, evalTokens = m_evalTokens;
+        emit finished(text);
         // Interaction-log parity with the [DONE] / finish_reason completion
         // paths: log the partial (scrubbed inside record()) so a truncated
         // reply still lands in the audit log.
-        AiInteractionLog::recordAssistant(bt, m_model, m_mode,
-            m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
-        emit finishedTruncated(m_fullResponse, reason);
+        AiInteractionLog::recordAssistant(bt, model, mode, text, promptTokens, evalTokens,
+                                          int(elapsed));
+        emit finishedTruncated(text, reason);
     }
     if (m_reply) {  // hardening: re-check pointer (cancel may have nulled it during onReadyReadOpenAI)
         m_reply->deleteLater();

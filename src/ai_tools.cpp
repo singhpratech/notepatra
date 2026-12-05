@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "ai_tools.h"
+#include "ai_context_budget.h"
 
 #include "path_denylist.h"
 
@@ -434,7 +435,7 @@ QJsonArray availableTools() {
         };
         props["limit"] = QJsonObject{
             {"type", "integer"},
-            {"description", "Maximum lines to return. Default 1500. Output also stops at 32 KB. A cut result has truncated:true and next_offset: pass it as offset to continue."}
+            {"description", "Maximum lines to return. Default 1500. Output also stops at 32 KB, or less on a small context window. A cut result has truncated:true and next_offset: pass it as offset to continue."}
         };
         props["with_line_numbers"] = QJsonObject{
             {"type", "boolean"},
@@ -1002,13 +1003,17 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         : true;
     if (offset < 1) offset = 1;
     if (limit  < 1) limit  = Limits::kReadDefaultLines;
-    // Byte cap: 32 KB, or less when the host passes the model's window-
-    // derived cap (host-only arg; AIPanel overwrites whatever the model sent,
-    // and it can only lower the cap).
-    int maxBytes = Limits::kReadMaxBytes;
-    if (call.args.contains(QStringLiteral("_notepatra_max_bytes")))
-        maxBytes = qBound(1024, call.args.value(QStringLiteral("_notepatra_max_bytes")).toInt(),
-                          Limits::kReadMaxBytes);
+    // Byte cap on the content: 32 KB. On top of it the host may pass the
+    // model's window-derived cap on the whole result as sent, in tokens
+    // (host-only arg; AIPanel overwrites whatever the model sent). The result
+    // is measured as serialized, so a result at this cap is not cut again
+    // when it is inserted into the conversation.
+    const int maxBytes = Limits::kReadMaxBytes;
+    int maxTokens = 0;
+    if (call.args.contains(QStringLiteral("_notepatra_max_tokens")))
+        maxTokens = qBound(AiContextBudget::kMinToolResultTokens / 2,
+                           call.args.value(QStringLiteral("_notepatra_max_tokens")).toInt(),
+                           AiContextBudget::kMaxToolResultTokens);
 
     QString canonical;
     QString errorKind;
@@ -1117,7 +1122,12 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
             : QString("Output truncated at %1 lines; continue with offset=%2.")
                   .arg(emitted).arg(next);
     }
-    return makeSuccess(call, result);
+    ToolResult r = makeSuccess(call, result);
+    // Window cap: cut at a line boundary; at least the first line is kept
+    // (cut and marked when it alone is too long) and next_offset always moves
+    // past what was shown.
+    if (maxTokens > 0) r.content = AiContextBudget::shrinkToolResult(r.content, maxTokens);
+    return r;
 }
 
 ToolResult executeListDir(const ToolCall &call, const QString &workspaceRoot) {
@@ -2288,6 +2298,16 @@ ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
     // hardening: empty tool name produced an "Unknown tool: ''" before — guard early.
     if (call.name.isEmpty()) {
         return makeError(call, "io_error", "Empty tool name.");
+    }
+    // A call carrying "_omitted" copies a shortened earlier call from the
+    // trimmed history (its large arguments were removed to save context).
+    // Running it would, e.g., write a file without its content.
+    if (call.args.contains(QStringLiteral("_omitted"))) {
+        return makeError(call, "invalid_args",
+                         "This call repeats a shortened copy of an earlier call: its large "
+                         "arguments (" + call.args.value(QStringLiteral("_omitted")).toString() +
+                         ") were left out of the history to save context. Send the call again "
+                         "with every argument in full.");
     }
     if (call.name == "read_file")       return executeReadFile(call, workspaceRoot);
     if (call.name == "list_dir")        return executeListDir(call, workspaceRoot);

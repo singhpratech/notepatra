@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QAbstractButton>
 #include <QHash>
+#include <QSet>
 #include <QVector>
 #include <QPointer>
 #include <QSharedPointer>
@@ -105,6 +106,10 @@ public:
         int promptTokens = -1;
         int evalTokens = -1;
         qint64 elapsedMs = -1;
+        // User role: the context-window notice of the turn this message
+        // started, shown after the turn for the rest of the session (not
+        // saved to the chat history file).
+        QString contextNote;
     };
 
 protected:
@@ -244,10 +249,23 @@ private:
     // prompt / system prompt / tools / prior history captured at send time),
     // dropping the truncated partial first.
     void renderTruncationNotice(const QString &reason);
-    // Context-window notices (request trimmed / prompt cut by the backend).
-    // Kept for the current turn and re-rendered with the transcript.
-    void addContextNotice(const QString &text);
-    void renderContextNotice(const QString &text);
+    // Context-window notice: ONE per turn (request trimmed, results cut,
+    // final round forced, prompt cut by the backend), updated in place as
+    // things happen, stored on the turn's user message and re-rendered with
+    // the transcript for the rest of the session. Plain words, no token
+    // counts.
+    enum ContextNoticeFlag {
+        CtxElided = 1,
+        CtxDropped = 2,
+        CtxShrunk = 4,
+        CtxCollapsed = 8,
+        CtxForcedFinal = 16,
+        CtxPromptCut = 32
+    };
+    void noteContextEvent(int flags);
+    static QString contextNoticeText(int flags, bool raiseLimitHelps);
+    void beginTurnContextNotice();
+    QLabel *renderContextNotice(const QString &text);
     void retryLastTurn();
 
     // v0.1.115 — first-run placeholder for the plain Chat intent (no coding /
@@ -415,7 +433,12 @@ private:
     // right before each generate() so retryLastTurn() re-issues the identical
     // request without re-deriving it from mutated input/context state.
     bool       m_truncatedActive = false;
-    QStringList m_contextNotices;
+    // This turn's context notice (see noteContextEvent).
+    int        m_turnNoticeFlags = 0;
+    bool       m_turnRaiseLimitHelps = false;
+    QVector<ChatMessage> *m_turnMessages = nullptr;
+    int        m_turnUserIndex = -1;
+    QPointer<QLabel> m_turnNoticeLabel;
     QString    m_truncatedReason;
     bool       m_retryValid = false;
     QString    m_retryPrompt;
@@ -685,6 +708,9 @@ private:
     // on model dropdown change for the Ollama backend; preferred over
     // AiTools::modelLikelySupportsTools when present.
     QHash<QString, QStringList> m_ollamaModelCaps;
+    // Models whose /api/show failed: asked again at the next send instead of
+    // keeping the empty answer for good.
+    QSet<QString> m_ollamaCapsFailed;
 
     // v0.1.56 — @file mention picker. When the user types `@` in the
     // chat input on a word boundary, the completer pops up listing

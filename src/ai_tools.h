@@ -81,6 +81,7 @@ struct ToolResult {
     QString errorKind; // "not_found" | "denied" | "too_large" |
                        // "outside_workspace" | "binary" | "io_error" |
                        // "exists" (write_file mode=create, target exists) |
+                       // "invalid_args" (a shortened copy of an earlier call) |
                        // "conflict" (apply_diff, file drifted from expected) |
                        // "degenerate_hunk" (apply_diff, no-op-plus-append hunk
                        //   followed by a fix-up hunk on the same region) |

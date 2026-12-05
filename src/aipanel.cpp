@@ -10,6 +10,7 @@
 #include "ai_tools.h"
 #include "ai_context_budget.h"
 #include <QSpinBox>
+#include <QSignalBlocker>
 #include "chartrender.h"
 #include "charts/vega_chart_renderer.h"
 #include "credscrub.h"
@@ -1276,7 +1277,6 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // is inert without an active notice.
         m_truncatedActive = false;
         m_truncatedReason.clear();
-        m_contextNotices.clear();
         saveChatHistoryNow();  // v0.1.67 — flush outgoing mode's pending bubbles
         applyMode();           // calls renderTranscript() which now reads activeMessages()
         decorateModelsByMode();
@@ -2082,6 +2082,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     connect(m_ollama, &OllamaClient::modelCapabilitiesLoaded, this,
         [this](const QString &model, const QStringList &caps) {
             m_ollamaModelCaps.insert(model, caps);
+            m_ollamaCapsFailed.remove(model);
         });
     connect(m_ollama, &OllamaClient::modelCapabilitiesError, this,
         [this](const QString &model, const QString &) {
@@ -2089,6 +2090,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             // keystroke when the model genuinely lacks capabilities
             // metadata. The substring allowlist still applies.
             m_ollamaModelCaps.insert(model, QStringList());
+            // ...but ask again at the next send: the probe also carries the
+            // model's context window, and a failure is often transient.
+            m_ollamaCapsFailed.insert(model);
         });
 
     connect(m_ollama, &OllamaClient::tokenReceived, this, [this](const QString &token) {
@@ -2142,24 +2146,28 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // let the model call an elided tool again without the repeat guard
     // refusing it.
     connect(m_ollama, &OllamaClient::contextTrimmed, this,
-            [this](int elided, int dropped, int shrunk, int window, const QJsonArray &calls) {
+            [this](int elided, int dropped, int shrunk, int collapsed, const QJsonArray &calls) {
         for (const QJsonValue &v : calls) {
             const QJsonObject c = v.toObject();
             m_repeatGuard.forgetResult(AgentRepeatGuard::signature(
                 c.value(QStringLiteral("name")).toString(), c.value(QStringLiteral("args")).toObject()));
         }
-        QStringList parts;
-        if (elided > 0) parts << tr("shortened %n older tool result(s)", nullptr, elided);
-        if (dropped > 0) parts << tr("left out %n earlier message(s)", nullptr, dropped);
-        if (shrunk > 0) parts << tr("cut the newest tool result(s) to fit", nullptr, shrunk);
-        addContextNotice(tr("Context limit (%1 tokens): %2. The assistant may need to read "
-                            "something again.").arg(window).arg(parts.join(QStringLiteral(", "))));
+        int flags = 0;
+        if (elided > 0) flags |= CtxElided;
+        if (dropped > 0) flags |= CtxDropped;
+        if (shrunk > 0) flags |= CtxShrunk;
+        if (collapsed > 0) flags |= CtxCollapsed;
+        noteContextEvent(flags);
     });
-    connect(m_ollama, &OllamaClient::promptTruncated, this, [this](int promptTokens, int numCtx) {
-        addContextNotice(tr("Context truncated: the request filled the model's %1-token context "
-                            "window (%2 tokens read), so Ollama dropped its start and the model "
-                            "did not see all of it. Start a new chat, or raise the Context limit "
-                            "in AI Settings if the model allows it.").arg(numCtx).arg(promptTokens));
+    // The turn no longer fits with tools: the request being sent is the
+    // final, tool-less one, exactly like the one the call budget forces.
+    connect(m_ollama, &OllamaClient::forcedFinalRound, this, [this]() {
+        m_finalAnswerRound = true;
+        noteContextEvent(CtxForcedFinal);
+    });
+    connect(m_ollama, &OllamaClient::promptTruncated, this, [this](int, int) {
+        m_turnRaiseLimitHelps = m_ollama && m_ollama->windowLimitedBySettings();
+        noteContextEvent(CtxPromptCut);
     });
     connect(m_ollama, &OllamaClient::finishedTruncated, this,
             [this](const QString &partial, const QString &reason) {
@@ -3486,6 +3494,11 @@ void AIPanel::sendPrompt(const QString &action) {
         stopActiveRun();
     }
     m_ollama->setModel(model);
+    // /api/show failed for this model earlier: ask again now (it also
+    // carries the model's context window). This request uses the
+    // unknown-window default; later ones use the answer.
+    if (m_ollama->backend() == OllamaClient::Ollama && m_ollamaCapsFailed.remove(model))
+        m_ollama->showModel(model);
 
     // Build the system prompt via the layered builder in ai_systemprompt.cpp.
     // The builder composes: identity + anti-tool-call + mode-specific +
@@ -3856,6 +3869,7 @@ void AIPanel::sendPrompt(const QString &action) {
         cancelPendingWriteApprovals(QStringLiteral("new-turn-started"));
 
     appendUserBubble(userBubbleText);
+    beginTurnContextNotice();
 
     // v0.1.70 — state-injection for the no-file-open case. When the user
     // is in Coding mode with Auto-attach ON but no editor file is open,
@@ -3930,7 +3944,6 @@ void AIPanel::sendPrompt(const QString &action) {
     // v0.1.115 — a fresh user turn supersedes any prior truncation notice.
     m_truncatedActive = false;
     m_truncatedReason.clear();
-    m_contextNotices.clear();
     if (toolModeActive && !m_workspaceRoot.isEmpty()) {
         if (currentModelSupportsTools()) {
             toolsForRequest = AiTools::availableTools();
@@ -4057,7 +4070,9 @@ void AIPanel::clearChat() {
     // v0.1.115 — a reset drops any pending truncation notice + retry snapshot.
     m_truncatedActive = false;
     m_truncatedReason.clear();
-    m_contextNotices.clear();
+    m_turnMessages = nullptr;
+    m_turnUserIndex = -1;
+    m_turnNoticeFlags = 0;
     m_retryValid = false;
     if (m_customInput) m_customInput->clear();  // hardening: guard m_customInput
     m_pendingFilePath.clear();
@@ -4468,10 +4483,24 @@ void AIPanel::renderTranscript() {
             setStatus("✓ Response copied to clipboard", false);
         }
     };
+    // A turn's context notice comes after the turn (before the next user
+    // message, or at the end).
+    QString pendingNote;
+    int pendingNoteIndex = -1;
+    auto flushNote = [&]() {
+        if (pendingNote.isEmpty()) return;
+        QLabel *l = renderContextNotice(pendingNote);
+        if (m_turnMessages == &msgs && pendingNoteIndex == m_turnUserIndex)
+            m_turnNoticeLabel = l;
+        pendingNote.clear();
+    };
     for (int i = 0; i < msgs.size(); ++i) {
         const ChatMessage &m = msgs.at(i);
         if (m.role == ChatMessage::User) {
+            flushNote();
             aiAddUserBubble(m_chatLayout, m.text, pal);
+            pendingNote = m.contextNote;
+            pendingNoteIndex = i;
         } else if (m.role == ChatMessage::Error) {
             aiAddErrorCard(m_chatLayout, m.text, pal);
         } else {
@@ -4483,6 +4512,7 @@ void AIPanel::renderTranscript() {
             }
         }
     }
+    flushNote();
     // v0.1.53 — re-render the Data Analyst welcome card if we're in Data
     // mode with an empty chat and the user hasn't dismissed it. Covers the
     // "Reset" path (active vector cleared → renderTranscript) and the initial
@@ -4513,7 +4543,6 @@ void AIPanel::renderTranscript() {
     // AFTER the message loop (tail insert) so it reads as attached to the reply.
     if (m_truncatedActive)
         renderTruncationNotice(m_truncatedReason);
-    for (const QString &n : m_contextNotices) renderContextNotice(n);
 
     // v0.1.114 (B1, item 6) — re-create the card for every STILL-OPEN approval
     // so a held mutating tool call survives this re-render (theme/mode/history)
@@ -5541,14 +5570,69 @@ static QString humanTruncationReason(const QString &reason) {
     return reason.isEmpty() ? QObject::tr("Response cut off") : reason;
 }
 
-void AIPanel::addContextNotice(const QString &text) {
-    if (m_contextNotices.contains(text)) return;
-    m_contextNotices.append(text);
-    renderContextNotice(text);
+// Start of a turn: the notice belongs to the user message just appended.
+void AIPanel::beginTurnContextNotice() {
+    QVector<ChatMessage> &msgs = activeMessages();
+    m_turnMessages = &msgs;
+    m_turnUserIndex = -1;
+    for (int i = msgs.size() - 1; i >= 0; --i) {
+        if (msgs[i].role == ChatMessage::User) {
+            m_turnUserIndex = i;
+            break;
+        }
+    }
+    m_turnNoticeFlags = 0;
+    m_turnRaiseLimitHelps = false;
+    m_turnNoticeLabel = nullptr;
 }
 
-void AIPanel::renderContextNotice(const QString &text) {
-    if (!m_chatLayout) return;
+QString AIPanel::contextNoticeText(int flags, bool raiseLimitHelps) {
+    QStringList parts;
+    if (flags & CtxElided)
+        parts << tr("older tool results in this turn were replaced by a short note");
+    if (flags & CtxCollapsed)
+        parts << tr("earlier steps of this turn were reduced to one line each");
+    if (flags & CtxShrunk)
+        parts << tr("large tool results were cut");
+    if (flags & CtxDropped)
+        parts << tr("earlier messages of this chat were left out");
+    QStringList sentences;
+    if (!parts.isEmpty())
+        sentences << tr("Context shortened to fit the model's context window: %1.")
+                         .arg(parts.join(QStringLiteral("; ")));
+    if (flags & CtxForcedFinal)
+        sentences << tr("The turn grew too long to keep using tools, so the assistant was "
+                        "asked to answer with what it has.");
+    else if (!parts.isEmpty())
+        sentences << tr("The assistant may need to read something again.");
+    if (flags & CtxPromptCut) {
+        sentences << tr("Context truncated: a request filled the model's context window, so "
+                        "Ollama dropped its start and the model did not see all of it.");
+        sentences << (raiseLimitHelps
+                          ? tr("Start a new chat, or raise the Context limit in AI Settings if "
+                               "your machine has the memory.")
+                          : tr("Start a new chat, or use a model with a larger context window."));
+    }
+    return sentences.join(QLatin1Char(' '));
+}
+
+// Something was cut for the context window: update this turn's one notice
+// in place (or show it), and keep it on the turn's user message.
+void AIPanel::noteContextEvent(int flags) {
+    if (flags == 0) return;
+    m_turnNoticeFlags |= flags;
+    const QString text = contextNoticeText(m_turnNoticeFlags, m_turnRaiseLimitHelps);
+    if (m_turnMessages && m_turnUserIndex >= 0 && m_turnUserIndex < m_turnMessages->size()
+        && (*m_turnMessages)[m_turnUserIndex].role == ChatMessage::User)
+        (*m_turnMessages)[m_turnUserIndex].contextNote = text;
+    if (m_turnNoticeLabel)
+        m_turnNoticeLabel->setText(text);
+    else
+        m_turnNoticeLabel = renderContextNotice(text);
+}
+
+QLabel *AIPanel::renderContextNotice(const QString &text) {
+    if (!m_chatLayout) return nullptr;
     const AiPalette pal = aiPalette();
     auto *card = new QFrame(m_chatContent);
     card->setObjectName(QStringLiteral("contextNotice"));
@@ -5564,6 +5648,7 @@ void AIPanel::renderContextNotice(const QString &text) {
                            .arg(pal.muted));
     lay->addWidget(lbl, 1);
     m_chatLayout->insertWidget(m_chatLayout->count() - 1, card);
+    return lbl;
 }
 
 void AIPanel::renderTruncationNotice(const QString &reason) {
@@ -5619,7 +5704,17 @@ void AIPanel::retryLastTurn() {
         msgs.removeLast();
     m_truncatedActive = false;
     m_truncatedReason.clear();
-    m_contextNotices.clear();
+    // The retried turn gets a fresh notice.
+    for (int i = msgs.size() - 1; i >= 0; --i) {
+        if (msgs[i].role != ChatMessage::User) continue;
+        msgs[i].contextNote.clear();
+        m_turnMessages = &msgs;
+        m_turnUserIndex = i;
+        break;
+    }
+    m_turnNoticeFlags = 0;
+    m_turnRaiseLimitHelps = false;
+    m_turnNoticeLabel = nullptr;
 
     // Re-establish the per-turn tool loop state (mirrors sendPrompt) so the
     // replayed generate() drives the agent loop exactly as the first attempt.
@@ -6075,8 +6170,9 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
         // can take, so the result keeps its next_offset / hint instead of
         // being cut again later. Host-only arg: the model's value is replaced.
         AiTools::ToolCall capped = call;
-        capped.args[QStringLiteral("_notepatra_max_bytes")] =
-            m_ollama ? m_ollama->readFileByteCap() : 32 * 1024;
+        capped.args.remove(QStringLiteral("_notepatra_max_tokens"));
+        const int cap = m_ollama ? m_ollama->readFileTokenCap() : 0;
+        if (cap > 0) capped.args[QStringLiteral("_notepatra_max_tokens")] = cap;
         result = AiTools::execute(capped, m_workspaceRoot);
     } else {
         result = AiTools::execute(call, m_workspaceRoot);
@@ -7754,29 +7850,93 @@ void AIPanel::openAiSettingsDialog() {
 // AI Settings: the user's cap on the context window. The window the
 // assistant uses is what the backend reports for the model (Ollama
 // /api/show, OpenAI-compatible /v1/models), never more than this cap.
+namespace {
+// The Context limit box. 0 is "Default (8192)" and sits in the step sequence
+// where its size belongs (after 4096, before 16384), so one step up from
+// Default never lowers the window. Values 1..2047 are shown as 2048, the
+// value that applies. Steps (arrows, wheel, keys) save at once; typed
+// values save on editingFinished, and when the box goes away.
+class ContextCapSpinBox : public QSpinBox {
+public:
+    explicit ContextCapSpinBox(QWidget *parent) : QSpinBox(parent) {}
+    ~ContextCapSpinBox() override { commit(false); }
+
+    static int effective(int v) {
+        return v <= 0 ? AiContextBudget::kOllamaChatDefault : qMax(v, AiContextBudget::kMinWindow);
+    }
+    static const QVector<int> &sequence() {
+        static const QVector<int> seq{2048, 4096, 0, 16384, 32768, 65536, 131072,
+                                      262144, 524288, AiContextBudget::kMaxUserCap};
+        return seq;
+    }
+    static int stepFrom(int v, bool up) {
+        const int e = effective(v);
+        const QVector<int> &seq = sequence();
+        if (up) {
+            for (int s : seq)
+                if (effective(s) > e) return s;
+        } else {
+            for (int i = seq.size() - 1; i >= 0; --i)
+                if (effective(seq[i]) < e) return seq[i];
+        }
+        return v;
+    }
+    void stepBy(int steps) override {
+        int v = value();
+        for (int i = 0; i < qAbs(steps); ++i) v = stepFrom(v, steps > 0);
+        setValue(v);
+        commit(true);
+    }
+    void commit(bool updateDisplay) {
+        int v = value();
+        if (v > 0 && v < AiContextBudget::kMinWindow) {
+            v = AiContextBudget::kMinWindow;
+            if (updateDisplay) {
+                const QSignalBlocker block(this);
+                setValue(v);
+            }
+        }
+        if (Config::instance().aiContextCap != v) {
+            Config::instance().aiContextCap = v;
+            Config::instance().save();
+        }
+    }
+
+protected:
+    StepEnabled stepEnabled() const override {
+        StepEnabled e = StepNone;
+        if (stepFrom(value(), true) != value()) e |= StepUpEnabled;
+        if (stepFrom(value(), false) != value()) e |= StepDownEnabled;
+        return e;
+    }
+    QString textFromValue(int v) const override {
+        if (v > 0 && v < AiContextBudget::kMinWindow)
+            return QSpinBox::textFromValue(AiContextBudget::kMinWindow);
+        return QSpinBox::textFromValue(v);
+    }
+};
+}  // namespace
+
 QWidget *AIPanel::buildContextCapSection(QWidget *parent) {
     auto *box = new QWidget(parent);
     box->setObjectName(QStringLiteral("aiContextCapSection"));
     auto *lay = new QHBoxLayout(box);
     lay->setContentsMargins(0, 0, 0, 0);
     auto *lbl = new QLabel(tr("Context limit (tokens):"), box);
-    auto *spin = new QSpinBox(box);
+    auto *spin = new ContextCapSpinBox(box);
     spin->setObjectName(QStringLiteral("aiContextCapSpin"));
     spin->setRange(0, AiContextBudget::kMaxUserCap);
-    spin->setSingleStep(4096);
     // 0 = default: today's window, no extra local memory.
     spin->setSpecialValueText(tr("Default (%1)").arg(AiContextBudget::kOllamaChatDefault));
     spin->setValue(qBound(0, Config::instance().aiContextCap, AiContextBudget::kMaxUserCap));
     spin->setToolTip(tr(
-        "Local Ollama models only. Default: %1 tokens, or the model's own smaller window, "
-        "as before. Set a value to let the assistant use the model's full window (its "
-        "Modelfile num_ctx, else its trained length) up to this limit. A larger window "
-        "lets the model see more and uses more memory. Cloud and other servers use the "
+        "Local Ollama models only. Default: %1 tokens, or the model's own smaller trained "
+        "window; a Modelfile num_ctx larger than %1 is used too. Set a value to let the "
+        "assistant use the model's window up to this limit. A larger window lets the model "
+        "see more and uses more memory. A Modelfile num_ctx smaller than %1 does not lower "
+        "the default: set a smaller limit here for that. Cloud and other servers use the "
         "window they report.").arg(AiContextBudget::kOllamaChatDefault));
-    connect(spin, QOverload<int>::of(&QSpinBox::valueChanged), box, [](int v) {
-        Config::instance().aiContextCap = v;
-        Config::instance().save();
-    });
+    connect(spin, &QSpinBox::editingFinished, spin, [spin]() { spin->commit(true); });
     lbl->setBuddy(spin);
     lay->addWidget(lbl);
     lay->addWidget(spin);
