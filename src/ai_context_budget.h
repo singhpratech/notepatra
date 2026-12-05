@@ -70,6 +70,7 @@
 #include <QtGlobal>
 
 #include <cmath>
+#include <vector>
 
 namespace AiContextBudget {
 
@@ -141,52 +142,139 @@ inline qint64 letterPieceCost(const uchar *w, int n) {
     return qMax(words, qint64(n) * 200 / 7);
 }
 
+// Cost of one character outside ASCII, in hundredths of a token, by Unicode
+// block. Each value was measured on ordinary text in that script: what the
+// estimate needs per character to reach the largest count of four published
+// tokenizers (Qwen3, Gemma 4, cl100k, o200k), rounded up; the samples and the
+// counts of Qwen3, cl100k and o200k are pinned in test_ai_context_budget.
+// A character in a block nobody measured costs kUnmeasuredPerByte per UTF-8
+// byte: the worst ratio measured (Armenian on cl100k, 1.08 tokens a byte), so
+// a script nobody tested is overestimated rather than undercounted.
+struct CharCost {
+    uint lo, hi;
+    int cost;
+};
+constexpr int kUnmeasuredPerByte = 110;
+constexpr CharCost kCharCosts[] = {
+    {0x0080, 0x00FF, 45},    // Latin-1 (French, German, Spanish)
+    {0x0100, 0x024F, 120},   // Latin Extended A and B (Polish, Turkish, Czech)
+    {0x0370, 0x03FF, 105},   // Greek
+    {0x0400, 0x052F, 70},    // Cyrillic
+    {0x0530, 0x058F, 220},   // Armenian
+    {0x0590, 0x05FF, 120},   // Hebrew
+    {0x0600, 0x06FF, 95},    // Arabic, Persian
+    {0x0750, 0x077F, 95},    // Arabic supplement
+    {0x08A0, 0x08FF, 95},    // Arabic extended
+    {0x0900, 0x097F, 125},   // Devanagari
+    {0x0980, 0x09FF, 150},   // Bengali
+    {0x0A00, 0x0A7F, 205},   // Gurmukhi
+    {0x0A80, 0x0AFF, 205},   // Gujarati
+    {0x0B00, 0x0B7F, 300},   // Odia
+    {0x0B80, 0x0BFF, 160},   // Tamil
+    {0x0C00, 0x0C7F, 205},   // Telugu
+    {0x0C80, 0x0CFF, 205},   // Kannada
+    {0x0D00, 0x0D7F, 190},   // Malayalam
+    {0x0D80, 0x0DFF, 220},   // Sinhala
+    {0x0E00, 0x0E7F, 125},   // Thai
+    {0x0E80, 0x0EFF, 225},   // Lao
+    {0x0F00, 0x0FFF, 215},   // Tibetan
+    {0x1000, 0x109F, 215},   // Myanmar
+    {0x10A0, 0x10FF, 220},   // Georgian
+    {0x1200, 0x139F, 300},   // Ethiopic
+    {0x1780, 0x17FF, 165},   // Khmer
+    {0x1E00, 0x1EFF, 125},   // Latin Extended Additional (Vietnamese)
+    {0x2000, 0x206F, 125},   // punctuation, joiners
+    {0x2070, 0x2BFF, 160},   // symbols, arrows, math, dingbats
+    {0x3000, 0x30FF, 125},   // CJK punctuation, kana
+    {0x3400, 0x4DBF, 140},   // CJK
+    {0x4E00, 0x9FFF, 140},   // CJK
+    {0xAC00, 0xD7AF, 125},   // Hangul
+    {0xF900, 0xFAFF, 140},   // CJK compatibility
+    {0xFE00, 0xFE0F, 125},   // variation selectors
+    {0xFF00, 0xFFEF, 125},   // full-width forms
+    {0x1F000, 0x1FAFF, 300}, // emoji
+};
+
+inline int charCost(uint cp, int bytes) {
+    const CharCost *end = kCharCosts + sizeof(kCharCosts) / sizeof(kCharCosts[0]);
+    const CharCost *it = std::upper_bound(kCharCosts, end, cp,
+                                          [](uint v, const CharCost &c) { return v < c.lo; });
+    if (it != kCharCosts && cp <= (it - 1)->hi) return (it - 1)->cost;
+    return kUnmeasuredPerByte * bytes;
+}
+
 // A rough BPE imitation that must not count less than common tokenizers
-// (cl100k, o200k, Qwen; see test_ai_context_budget): words and camel-case
+// (Qwen3, cl100k, o200k; see test_ai_context_budget): words and camel-case
 // pieces ~1 token (long ones see letterPieceCost), every ASCII digit one
 // token (some tokenizers split every digit), punctuation runs 2 characters
 // a token (a long run of one repeated character, like "=====", 32 a
 // token), a single space joins the next word, long space runs 64 a token,
 // a JSON escape is a token of its own (letters after it start a new word),
 // long random-looking runs of [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5
-// bytes a token and their digits one each, 2-byte characters 0.45 (Latin,
-// Greek, Cyrillic) or about 1 (Hebrew, Arabic and later scripts, which
-// tokenizers merge far less), 3-byte characters (CJK, Indic) 1.25, 4-byte
-// characters (emoji) 2.6.
+// bytes a token and their digits one each, every other character what its
+// Unicode block costs (charCost). Linear in the input: every byte is looked
+// at a bounded number of times.
 inline int estimateTokens(const QByteArray &utf8) {
     const int n = int(utf8.size());
     if (n <= 0) return 0;
     const uchar *p = reinterpret_cast<const uchar *>(utf8.constData());
     qint64 t = 0;  // hundredths of a token: integer, so the result is exact
+    // The [A-Za-z0-9+/=_-] run around i, scanned once: where it starts and
+    // ends, and per position how many camel-case pieces and digits come
+    // before it, so whether the rest of the run from any position looks
+    // random is known without scanning it again.
+    int runStart = 0, runEnd = 0;
+    std::vector<int> pieceBefore, digitBefore;
+    auto pieceStart = [p](int k, int start) {
+        return isAsciiAlnum(p[k])
+               && (k == start || !isAsciiAlnum(p[k - 1]) || isAsciiDigit(p[k - 1]) != isAsciiDigit(p[k])
+                   || (isLower(p[k - 1]) && isUpper(p[k])));
+    };
     int i = 0;
     while (i < n) {
         const uchar c = p[i];
         if (c >= 0x80) {
-            if (c >= 0xF0) { t += 260; i += 4; }
-            else if (c >= 0xE0) { t += 125; i += 3; }
-            else if (c >= 0xD8) { t += 95; i += 2; }   // Arabic, Syriac, ...
-            else if (c >= 0xD6) { t += 110; i += 2; }  // Hebrew, Armenian
-            else if (c >= 0xC0) { t += 45; i += 2; }
-            else ++i;  // stray continuation byte
+            const int len = c >= 0xF8 ? 0 : c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : c >= 0xC0 ? 2 : 0;
+            bool valid = len > 0 && i + len <= n;
+            uint cp = valid ? uint(c & (0x7F >> len)) : 0;
+            for (int k = 1; valid && k < len; ++k) {
+                if ((p[i + k] & 0xC0) != 0x80) valid = false;
+                cp = (cp << 6) | (p[i + k] & 0x3F);
+            }
+            if (!valid) {  // a byte that is not UTF-8: a token of its own at most
+                t += kUnmeasuredPerByte;
+                ++i;
+                continue;
+            }
+            t += charCost(cp, len);
+            i += len;
             continue;
         }
         if (isRunChar(c)) {
-            int j = i;
-            while (j < n && isRunChar(p[j])) ++j;
-            if (j - i >= 16) {
-                int pieces = 0;
-                for (int k = i; k < j; ++k) {
-                    if (!isAsciiAlnum(p[k])) continue;
-                    if (k == i || !isAsciiAlnum(p[k - 1])
-                        || isAsciiDigit(p[k - 1]) != isAsciiDigit(p[k])
-                        || (isLower(p[k - 1]) && isUpper(p[k])))
-                        ++pieces;
+            if (i >= runEnd) {  // a new run: scan it once
+                runStart = i;
+                runEnd = i;
+                while (runEnd < n && isRunChar(p[runEnd])) ++runEnd;
+                if (runEnd - runStart >= 16) {
+                    const int len = runEnd - runStart;
+                    pieceBefore.assign(size_t(len) + 1, 0);
+                    digitBefore.assign(size_t(len) + 1, 0);
+                    for (int k = runStart; k < runEnd; ++k) {
+                        pieceBefore[k - runStart + 1] = pieceBefore[k - runStart] + (pieceStart(k, runStart) ? 1 : 0);
+                        digitBefore[k - runStart + 1] = digitBefore[k - runStart] + (isAsciiDigit(p[k]) ? 1 : 0);
+                    }
                 }
-                if (double(j - i) / qMax(1, pieces) < 3.0) {  // random-looking
-                    int digits = 0;
-                    for (int k = i; k < j; ++k) digits += isAsciiDigit(p[k]) ? 1 : 0;
-                    t += qint64(j - i - digits) * 200 / 3 + qint64(digits) * 100;
-                    i = j;
+            }
+            const int len = runEnd - i;
+            if (runEnd - runStart >= 16 && len >= 16) {
+                // The pieces of the run from i on: i itself starts one when
+                // it is a letter or digit, the others as in the whole run.
+                const int pieces = (isAsciiAlnum(c) ? 1 : 0)
+                                   + pieceBefore[runEnd - runStart] - pieceBefore[i + 1 - runStart];
+                if (double(len) / qMax(1, pieces) < 3.0) {  // random-looking
+                    const int digits = digitBefore[runEnd - runStart] - digitBefore[i - runStart];
+                    t += qint64(len - digits) * 200 / 3 + qint64(digits) * 100;
+                    i = runEnd;
                     continue;
                 }
             }
@@ -1363,7 +1451,9 @@ struct RequestPlan {
 // the note's sentence) for each other result of that round fit with that
 // room. Otherwise the first request of a turn is refused, and a
 // continuation becomes the final round. Every request leaves at least
-// min(512, reserve) for the reply.
+// min(512, reserve) for the reply: a continuation that cannot, even as the
+// final round (the factor rose during the turn, so what fitted at its start
+// no longer does), is refused too, so nothing is sent past the window.
 inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int window,
                                int defsOffered, int defsFinal, bool offerTools,
                                bool mayForceFinal, double factor = 1.0,
@@ -1406,6 +1496,11 @@ inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int 
                                      forcedNote.isEmpty() ? contextFullNote() : forcedNote}});
         setBudgets(defsFinal, true);
         p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, true, p.room);
+    }
+    if (!p.report.fitsHard) {
+        p.refused = true;
+        p.essentials = essentialTokens(messages, currentUserIndex);
+        return p;
     }
     p.replyTokens = replyTokens(window, int(std::ceil(f * (p.report.after + p.toolTokens))), 0);
     return p;

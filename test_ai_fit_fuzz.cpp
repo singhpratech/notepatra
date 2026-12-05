@@ -14,15 +14,23 @@
 //     prompt and the current user message are untouched;
 //   4 overflow: estimate x factor + tool definitions + reply <= window;
 //   5 tool-round room: a request that offers tools leaves at least
-//     min(reserve, 1024) for the reply whenever the system prompt, the tool
-//     definitions, the user's message, the newest round's notes and its
-//     first call with one result at its floor fit (otherwise the request is
-//     refused or becomes the final round);
+//     min(reserve, 1024) for the reply (otherwise it is refused or becomes
+//     the final round);
 //   6 idempotent: fitting the result again changes nothing;
 //   7 monotonic: the same conversation in a larger window never keeps
 //     fewer tool messages, results, history messages or result text;
 //   8 summary lines only on assistant messages, `_omitted` only in
-//     placeholders.
+//     placeholders;
+//   9 a round becomes the final one only when not even one result at its
+//     floor leaves the reply its room;
+//  10 the factor may rise during a turn (the server reports more than was
+//     estimated): a continuation is then trimmed, made the final round or
+//     refused, never sent past the window; it is refused only after such a
+//     rise;
+//  11 in a round that offers tools, a result of the newest batch that is
+//     shown shows at least what it would cut to its floor
+//     (kMinToolResultTokens: cuts keep whole lines, so the text shown is
+//     compared, not the tokens).
 // Seeds are bounded so the test stays fast; the generator follows a fuzzer
 // written in a review of this code (the monotonic seed 2617 is its
 // counterexample).
@@ -131,6 +139,7 @@ struct Sim {
     QJsonArray msgs;
     int cur = -1;
     double factor = 1.0;
+    bool factorRose = false;  // during this turn
     RequestPlan plan;
     bool offerSent = false;
 };
@@ -271,14 +280,9 @@ static void checkAll(const Sim &s, const QJsonObject &sysOrig, const QJsonObject
     if (s.offerSent) {
         const int want = qMin(replyReserve(s.window), kToolRoundReply);
         const int free = s.window - sent;
-        if (free < want) {
-            // Covered only when the parts that are never left out fit with
-            // one result at its floor.
-            const int floorNeed = floorNeedOf(m, s.cur, s.factor, s.plan.toolTokens, want);
-            if (floorNeed <= s.window)
-                violation("5-toolroom", QStringLiteral("tool round leaves %1 < %2 (window %3, floor need %4)")
-                                            .arg(free).arg(want).arg(s.window).arg(floorNeed));
-        }
+        if (free < want)
+            violation("5-toolroom", QStringLiteral("tool round leaves %1 < %2 (window %3)")
+                                        .arg(free).arg(want).arg(s.window));
     }
     for (int i = 0; i < m.size(); ++i) {
         const QJsonObject o = m.at(i).toObject();
@@ -370,7 +374,7 @@ static QJsonObject userMsg(bool openai, const QString &t, int images) {
 }
 
 static const int kWindows[] = {2048, 3072, 4096, 6144, 8192, 12288, 16384, 32768, 65536, 131072};
-static int g_fits = 0, g_refused = 0, g_forced = 0;
+static int g_fits = 0, g_refused = 0, g_forced = 0, g_refusedMid = 0, g_sentAfterRise = 0;
 static std::map<int, int> g_minToolRoom;
 
 static void appendRound(Sim &s, const QVector<Call> &calls, const QString &prior, const QString &note) {
@@ -391,6 +395,7 @@ static void appendRound(Sim &s, const QVector<Call> &calls, const QString &prior
     if (!note.isEmpty()) s.msgs.append(QJsonObject{{"role", "system"}, {"content", note}});
 }
 
+static int shownChars(const QString &content);
 static void doFit(Sim &s, bool &offer, bool mayForce, const QJsonObject &sys, const QJsonObject &user) {
     const QJsonArray before = wireShapedMessages(s.msgs, s.openai);
     const int beforeCur = s.cur;
@@ -398,7 +403,43 @@ static void doFit(Sim &s, bool &offer, bool mayForce, const QJsonObject &sys, co
     ++g_fits;
     if (p.refused) {
         ++g_refused;
+        if (mayForce) {
+            ++g_refusedMid;
+            if (!s.factorRose)
+                violation("10-factor", "a continuation refused though the factor did not rise");
+        }
         return;
+    }
+    if (mayForce && s.factorRose) ++g_sentAfterRise;
+    // 11: the newest batch's results that are shown, against what they were
+    // (the kept ones are the first of the batch, in order).
+    if (s.offerSent && mayForce) {
+        auto newest = [](const QJsonArray &m, int cur) {
+            QVector<QJsonObject> out;
+            int a = -1;
+            for (int i = cur + 1; i < m.size(); ++i) {
+                const QJsonObject o = m.at(i).toObject();
+                if (o.value("role") == "assistant" && o.contains("tool_calls")) a = i;
+            }
+            for (int i = a + 1; a >= 0 && i < m.size(); ++i) {
+                const QJsonObject o = m.at(i).toObject();
+                if (o.value("role") == "assistant") break;
+                if (o.value("role") == "tool") out.append(o);
+            }
+            return out;
+        };
+        const QVector<QJsonObject> was = newest(before, beforeCur), now = newest(s.msgs, s.cur);
+        for (int j = 0; j < now.size() && j < was.size(); ++j) {
+            if (isElided(now[j])) continue;
+            const QString c = was[j].value("content").toString();
+            const int wrapper = messageTokens(was[j]) - resultTokens(c);
+            const int atFloor = shownChars(shrinkToolResult(c, qMax(1, kMinToolResultTokens - wrapper)));
+            const int shown = shownChars(now[j].value("content").toString());
+            if (shown < atFloor)
+                violation("11-floor", QStringLiteral("a shown result of the newest batch shows %1 characters, "
+                                                     "less than its floor's %2")
+                                          .arg(shown).arg(atFloor));
+        }
     }
     if (p.forced) {
         ++g_forced;
@@ -472,7 +513,14 @@ static void runTurn(quint64 sd) {
         const QString note = chance(0.1) ? QStringLiteral("You called the same tool twice and it failed both times.") : QString();
         appendRound(s, calls, chance(0.4) ? text(rnd(1, 400)) : QString(), note);
         offer = !chance(0.08);
+        // The server reported more than was estimated: the factor rises
+        // during the turn (never down).
+        if (chance(0.15)) {
+            s.factor = qMin(kFactorMax, s.factor + double(rnd(5, 60)) / 100.0);
+            s.factorRose = true;
+        }
         doFit(s, offer, true, sys, user);
+        if (s.plan.refused) break;  // the turn ends; the user was told
     }
 }
 
@@ -584,16 +632,21 @@ int main(int argc, char **argv) {
     for (int i = 0; i < monos; ++i) runMono(quint64(10000 + i));
     for (int i = 0; i < turns; ++i) runTurn(quint64(1 + i));
 
-    std::printf("fits %d, refused %d, final rounds forced %d, monotonic pairs %d\n", g_fits, g_refused,
-                g_forced, g_monoPairs);
+    std::printf("fits %d, refused %d (mid-turn %d), final rounds forced %d, sent after a rise %d, "
+                "monotonic pairs %d\n", g_fits, g_refused, g_refusedMid, g_forced, g_sentAfterRise, g_monoPairs);
     for (const auto &kv : g_minToolRoom)
         std::printf("  smallest reply room in a tool round, window %6d: %d\n", kv.first, kv.second);
     const char *inv[] = {"1-protocol", "2-argshape", "3-structure", "4-overflow", "5-toolroom",
-                         "6-idempotent", "7-monotonic", "8-summary", "9-forced"};
+                         "6-idempotent", "7-monotonic", "8-summary", "9-forced", "10-factor",
+                         "11-floor"};
     for (const char *k : inv)
         check(QStringLiteral("%1: %2 violations").arg(k).arg(g_violations[k]), g_violations[k] == 0);
     check(QStringLiteral("vacuity: tool rounds were fitted (%1 fits)").arg(g_fits), g_fits > 1000);
     check(QStringLiteral("vacuity: monotonic pairs compared (%1)").arg(g_monoPairs), g_monoPairs > 500);
+    check(QStringLiteral("vacuity: continuations sent after the factor rose (%1)").arg(g_sentAfterRise),
+          g_sentAfterRise > 50);
+    check(QStringLiteral("vacuity: continuations refused after the factor rose (%1)").arg(g_refusedMid),
+          g_refusedMid > 0);
     std::printf("=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

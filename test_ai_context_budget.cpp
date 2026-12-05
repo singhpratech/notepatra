@@ -13,6 +13,7 @@
 #include "ai_context_budget.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -283,6 +284,42 @@ int main(int argc, char **argv) {
             {"uuids.txt", {9806, 7044, 7036}, {9813, 7051, 7040}},
             {"whitespace_json_pretty.txt", {2608, 2527, 2527}, {3277, 3196, 3271}},
             {"yaml_ci.txt", {887, 843, 844}, {937, 893, 894}},
+            // Scripts (round 5): ordinary sentences in each script, counted
+            // the same way (Qwen3 with the tokenizers library, cl100k and
+            // o200k with js-tiktoken's bundled ranks; no network).
+            {"amharic.txt", {1432, 2648, 2000}, {1440, 2656, 2008}},
+            {"arabic2.txt", {545, 1082, 430}, {553, 1090, 438}},
+            {"armenian.txt", {2416, 4456, 848}, {2424, 4464, 864}},
+            {"bengali.txt", {2006, 2318, 721}, {2014, 2326, 735}},
+            {"burmese.txt", {3112, 4024, 968}, {3120, 4032, 984}},
+            {"chinese.txt", {434, 674, 469}, {442, 682, 477}},
+            {"chinese_trad.txt", {377, 702, 486}, {385, 710, 494}},
+            {"emoji_seq.txt", {2064, 2859, 1960}, {2064, 2859, 1960}},
+            {"georgian.txt", {2272, 4200, 758}, {2280, 4208, 766}},
+            {"greek.txt", {2209, 2257, 888}, {2217, 2265, 896}},
+            {"gujarati.txt", {1760, 1976, 420}, {1768, 1984, 428}},
+            {"gurmukhi.txt", {1804, 2008, 596}, {1812, 2016, 612}},
+            {"hebrew2.txt", {562, 1343, 572}, {570, 1351, 580}},
+            {"hindi2.txt", {1892, 2005, 614}, {1900, 2013, 627}},
+            {"japanese_kana.txt", {719, 1016, 775}, {727, 1024, 783}},
+            {"japanese_kanji.txt", {631, 928, 671}, {639, 936, 679}},
+            {"kannada.txt", {2960, 3720, 768}, {2968, 3728, 776}},
+            {"khmer.txt", {1952, 2584, 976}, {1960, 2592, 992}},
+            {"korean.txt", {662, 949, 591}, {670, 957, 599}},
+            {"lao.txt", {1512, 2704, 2232}, {1520, 2712, 2240}},
+            {"malayalam.txt", {2866, 3472, 766}, {2874, 3480, 774}},
+            {"mixed_scripts.txt", {1281, 1361, 969}, {1291, 1371, 979}},
+            {"odia.txt", {2214, 2856, 1156}, {2222, 2864, 1172}},
+            {"persian.txt", {885, 1121, 504}, {893, 1129, 513}},
+            {"polish_turkish.txt", {650, 728, 576}, {658, 736, 584}},
+            {"russian.txt", {699, 920, 520}, {707, 928, 528}},
+            {"sinhala.txt", {2793, 3441, 968}, {2801, 3449, 976}},
+            {"tamil.txt", {2528, 3136, 791}, {2536, 3144, 799}},
+            {"telugu.txt", {3352, 3904, 852}, {3360, 3912, 860}},
+            {"thai2.txt", {778, 1504, 666}, {778, 1504, 666}},
+            {"tibetan.txt", {1976, 3008, 2192}, {1984, 3016, 2200}},
+            {"ukrainian.txt", {867, 1037, 639}, {875, 1045, 647}},
+            {"vietnamese2.txt", {474, 760, 488}, {482, 768, 496}},
         };
         auto most = [](const Counts &c) { return qMax(c.qwen3, qMax(c.cl100k, c.o200k)); };
         int read = 0;
@@ -326,8 +363,16 @@ int main(int argc, char **argv) {
               estimateTokens(QByteArray("qzxvbnmlkjhgfdsptrwcvbnmqwrtzpsd")) >= 17);
         check("estimate: a run of one repeated character is cheap",
               estimateTokens(QByteArray(320, '=')) == 10);
-        check("estimate: Hebrew letters about a token each",
-              estimateTokens(QString::fromUtf8("\xD7\xA9").repeated(100)) == 110);
+        check("estimate: a Hebrew letter costs its block's measured rate",
+              estimateTokens(QString::fromUtf8("\xD7\xA9").repeated(100)) == 120);
+        // A script nobody measured (Cherokee, 3 bytes a letter) counts at the
+        // worst ratio measured, 1.10 tokens a byte: more than any measured one.
+        check("estimate: a letter in an unmeasured block counts 1.10 tokens a byte",
+              estimateTokens(QString::fromUtf8("\xE1\x8E\xA0").repeated(100)) == 330);
+        // Bytes that are not UTF-8 never count less than an unmeasured letter.
+        check("estimate: a stray byte counts like an unmeasured one",
+              estimateTokens(QByteArray(100, char(0x80))) == 110
+                  && estimateTokens(QByteArray("\xE1\x8E", 2)) == 3);
         const QString cjk = QString::fromUtf8("\xE6\xBC\xA2\xE5\xAD\x97\xE3\x83\x86\xE3\x82\xAD"
                                               "\xE3\x82\xB9\xE3\x83\x88").repeated(100);  // 600 chars
         const int cjkT = estimateTokens(cjk);
@@ -336,8 +381,46 @@ int main(int argc, char **argv) {
         const QString emoji = QString::fromUtf8("\xF0\x9F\x98\x80").repeated(300);
         const int emoT = estimateTokens(emoji);
         check(QStringLiteral("estimate: 300 emoji -> at least 300 tokens (%1)").arg(emoT), emoT >= 300);
-        check("estimate: 2-byte letters about half a token each",
-              estimateTokens(QString::fromUtf8("\xD0\xB0").repeated(100)) == 45);
+        check("estimate: a Cyrillic letter costs its block's measured rate",
+              estimateTokens(QString::fromUtf8("\xD0\xB0").repeated(100)) == 70);
+        check("estimate: a Latin-1 letter costs its block's measured rate",
+              estimateTokens(QString::fromUtf8("\xC3\xA9").repeated(100)) == 45);
+        // Linear time. Long runs of word pieces joined by '-' or '=' and the
+        // base64 of mostly-zero bytes once took seconds (quadratic: each
+        // position rescanned the rest of its run). Each must cost about what
+        // as many bytes of plain prose cost: at most 10 times, plus 50 ms
+        // for the timer. Best of 3, so a busy machine does not fail it.
+        {
+            auto bestMs = [](const QByteArray &b, qint64 stopAbove) {
+                qint64 best = -1;
+                for (int k = 0; k < 3; ++k) {
+                    QElapsedTimer e;
+                    e.start();
+                    volatile int n = estimateTokens(b);
+                    (void)n;
+                    const qint64 ms = e.nsecsElapsed() / 1000000;
+                    if (best < 0 || ms < best) best = ms;
+                    if (ms > stopAbove) break;  // already too slow: no need to repeat
+                }
+                return best;
+            };
+            const QByteArray prose = QByteArray("the quick brown fox jumps over a lazy dog ").repeated(1 << 15);
+            const qint64 proseMs = bestMs(prose, 1 << 30);
+            QByteArray zeros(768 * 1024, '\0');
+            for (int i = 0; i < zeros.size(); i += 61) zeros[i] = char((i * 37) & 0xFF);
+            const struct { const char *name; QByteArray bytes; } cases[] = {
+                {"256 KB of \"word-\"", QByteArray("word-").repeated(256 * 1024 / 5)},
+                {"256 KB of \"ab=\"", QByteArray("ab=").repeated(256 * 1024 / 3)},
+                {"1 MB of base64 of mostly-zero bytes", zeros.toBase64()},
+            };
+            for (const auto &c : cases) {
+                const qint64 bound = 10 * proseMs * c.bytes.size() / prose.size() + 50;
+                const qint64 ms = bestMs(c.bytes, bound);
+                check(QStringLiteral("estimate: %1 in %2 ms (bound %3 ms; prose %4 ms for %5 bytes)")
+                          .arg(QLatin1String(c.name)).arg(ms).arg(bound).arg(proseMs).arg(prose.size()),
+                      ms <= bound);
+            }
+        }
         // A JSON escape ends a run: hex lines escaped stay dense.
         QString hashes;
         for (int i = 0; i < 200; ++i)
@@ -1057,6 +1140,45 @@ int main(int argc, char **argv) {
         check(QStringLiteral("factor 2: twice the estimate and the reply fit (2 x %1 + %2 <= 8192)")
                   .arg(p2.report.after).arg(p2.replyTokens),
               2 * p2.report.after + p2.replyTokens <= 8192 && p2.replyTokens == replyReserve(8192));
+
+        // The factor rises during a turn (a review's arithmetic case): on the
+        // OpenAI-compatible wire the tool definitions (here 3450) stay in the
+        // final round, so a first request accepted at factor 1 can leave a
+        // continuation that no trimming fits. It is then refused, never sent
+        // past the window.
+        const int defs = 3450;
+        int refusedMid = 0, sentRaised = 0;
+        for (int sysWords : {1500, 2500, 3000}) {
+            QJsonArray m{msg("system", QString("word ").repeated(sysWords)),
+                         msg("user", "fix the bug in parser.cpp")};
+            int cur = 1;
+            const RequestPlan first = planRequest(m, cur, 8192, defs, defs, true, false, 1.0);
+            if (first.refused) continue;
+            const QJsonObject call{{"id", "c1"}, {"type", "function"},
+                                   {"function", QJsonObject{{"name", "read_file"},
+                                                            {"arguments", QJsonObject{{"path", "parser.cpp"}}}}}};
+            m.append(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", QJsonArray{call}}});
+            m.append(QJsonObject{{"role", "tool"}, {"tool_name", "read_file"},
+                                 {"content", QString("int x = 1; // code\n").repeated(200)}});
+            for (double f : {1.0, 1.2, 1.5, 1.8, 2.0}) {
+                QJsonArray mm = m;
+                int c = cur;
+                const RequestPlan p = planRequest(mm, c, 8192, defs, defs, true, true, f);
+                if (p.refused) {
+                    ++refusedMid;
+                    continue;
+                }
+                if (f > 1.0) ++sentRaised;
+                const int sent = int(std::ceil(f * (estimateMessagesTokens(mm) + p.toolTokens)));
+                check(QStringLiteral("factor rises to %1 mid-turn (system %2 words): %3 + reply %4 <= 8192")
+                          .arg(f).arg(sysWords).arg(sent).arg(p.replyTokens),
+                      sent + p.replyTokens <= 8192);
+            }
+        }
+        check(QStringLiteral("factor rises mid-turn: some continuations no longer fit and are refused (%1)")
+                  .arg(refusedMid), refusedMid > 0);
+        check(QStringLiteral("factor rises mid-turn: others are still sent, trimmed or final (%1)")
+                  .arg(sentRaised), sentRaised > 0);
     }
 
     // ── Final round: summary lines give way to the reply before results ──
