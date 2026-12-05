@@ -3108,6 +3108,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_updater.cpp")
     add_executable(test_updater
         test_updater.cpp
         src/updater.cpp
+        src/install_kind.cpp
     )
     target_include_directories(test_updater PRIVATE
         ${CMAKE_SOURCE_DIR}/src
@@ -3116,6 +3117,10 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_updater.cpp")
         Qt5::Widgets       # Updater uses QMessageBox/QProgressDialog
         Qt5::Network
     )
+    if(WIN32)
+        # install_kind.cpp reads the registry (RegOpenKeyExW & co.)
+        target_link_libraries(test_updater PRIVATE advapi32)
+    endif()
     add_test(NAME test_updater COMMAND $<TARGET_FILE:test_updater>)
     set_tests_properties(test_updater PROPERTIES
         LABELS "unit;updater"
