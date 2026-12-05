@@ -166,9 +166,10 @@ signals:
     // The request was trimmed to fit the context window: `elided` older tool
     // results became placeholders, `dropped` earlier messages were left out,
     // `shrunk` tool results were cut (when inserted or to fit), `collapsed`
-    // earlier rounds of this turn became summary lines. elidedCalls: the
+    // earlier rounds of this turn became summary lines, `notShown` results
+    // of the newest step were left out (final round). elidedCalls: the
     // calls whose results the model no longer sees, [{name, args}].
-    void contextTrimmed(int elided, int dropped, int shrunk, int collapsed,
+    void contextTrimmed(int elided, int dropped, int shrunk, int collapsed, int notShown,
                         const QJsonArray &elidedCalls);
     // The turn no longer fits the window with tools: this request is the
     // final, tool-less one (emitted before it is sent).

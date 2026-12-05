@@ -2123,7 +2123,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // let the model call an elided tool again without the repeat guard
     // refusing it.
     connect(m_ollama, &OllamaClient::contextTrimmed, this,
-            [this](int elided, int dropped, int shrunk, int collapsed, const QJsonArray &calls) {
+            [this](int elided, int dropped, int shrunk, int collapsed, int notShown,
+                   const QJsonArray &calls) {
         for (const QJsonValue &v : calls) {
             const QJsonObject c = v.toObject();
             m_repeatGuard.forgetResult(AgentRepeatGuard::signature(
@@ -2134,6 +2135,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         if (dropped > 0) flags |= CtxDropped;
         if (shrunk > 0) flags |= CtxShrunk;
         if (collapsed > 0) flags |= CtxCollapsed;
+        if (notShown > 0) flags |= CtxNotShown;
         noteContextEvent(flags);
     });
     // The turn no longer fits with tools: the request being sent is the
@@ -5584,6 +5586,8 @@ QString AIPanel::contextNoticeText(int flags, bool raiseLimitHelps) {
         parts << tr("earlier steps of this turn were reduced to one line each");
     if (flags & CtxShrunk)
         parts << tr("large tool results were cut");
+    if (flags & CtxNotShown)
+        parts << tr("some results of the last step did not fit and were left out");
     if (flags & CtxDropped)
         parts << tr("earlier messages of this chat were left out");
     QStringList sentences;

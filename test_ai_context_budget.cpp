@@ -18,6 +18,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <array>
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
@@ -105,6 +106,29 @@ static bool pairsIntact(const QJsonArray &m) {
         }
     }
     return expect == 0;
+}
+
+// No two assistant messages in a row (strict chat templates reject that).
+static bool noAssistantPairs(const QJsonArray &m) {
+    for (int i = 0; i + 1 < m.size(); ++i)
+        if (m.at(i).toObject().value("role").toString() == "assistant"
+            && m.at(i + 1).toObject().value("role").toString() == "assistant")
+            return false;
+    return true;
+}
+// The same call on the OpenAI-compatible wire: string arguments, ids on the
+// tool messages.
+static QJsonObject assistantCallOa(const QString &name, const QJsonObject &args, const QString &id) {
+    QJsonArray calls{QJsonObject{
+        {"id", id},
+        {"type", "function"},
+        {"function", QJsonObject{{"name", name},
+                                 {"arguments", QString::fromUtf8(QJsonDocument(args).toJson(
+                                                   QJsonDocument::Compact))}}}}};
+    return QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}};
+}
+static QJsonObject toolMsgOa(const QString &name, const QString &id, const QString &content) {
+    return QJsonObject{{"role", "tool"}, {"tool_call_id", id}, {"name", name}, {"content", content}};
 }
 
 int main(int argc, char **argv) {
@@ -457,8 +481,8 @@ int main(int argc, char **argv) {
               !wire.contains("more chars elided") && !wire.contains("ccc\\u2026")
                   && !wire.contains(QString(160, QChar('c'))));
         const QJsonObject ph = parse(m.at(3).toObject().value("content").toString());
-        check("elided write_file: the placeholder keeps ok:true",
-              isElided(m.at(3).toObject()) && ph.value("ok").toBool());
+        check("elided write_file: the placeholder keeps its status, ok",
+              isElided(m.at(3).toObject()) && ph.value("status").toString() == "ok");
     }
 
     // ── fitMessages: earlier turns dropped as whole pairs ──
@@ -599,6 +623,8 @@ int main(int argc, char **argv) {
         check(QStringLiteral("collapse: one summary line per call (\"%1\")").arg(text.section('\n', 0, 0)),
               isSummary(summary) && text.count("earlier in this turn: read_file path=src/x") == r.collapsed
                   && text.section('\n', 0, 0) == "earlier in this turn: read_file path=src/x1.cpp, ok");
+        check("collapse: the lines ride on the next round's tool_calls message",
+              summary.contains("tool_calls") && noAssistantPairs(m));
         check("collapse: pairs intact", pairsIntact(m));
         check("collapse: the newest round is still there",
               m.at(m.size() - 2).toObject().value("role").toString() == "tool"
@@ -609,19 +635,236 @@ int main(int argc, char **argv) {
               m.at(m.size() - 1).toObject().value("content").toString() == "NUDGE for round 6");
         check("collapse: collapsed calls are reported so they may be made again",
               r.elidedCalls.size() >= r.collapsed);
-        // Final round, tight: the newest round collapses too, its note stays.
+        // Final round, tight: older rounds collapse, the newest result stays
+        // (shortened), its note stays.
         QJsonArray f = m;
         int fcur = cur;
-        const int fhard = messageTokens(f.at(0).toObject()) + 300;
+        const int fhard = messageTokens(f.at(0).toObject()) + 420;
         const FitReport fr = fitMessages(f, fcur, fhard, fhard, true);
-        bool anyTool = false;
-        for (const QJsonValue &v : f) if (v.toObject().value("role").toString() == "tool") anyTool = true;
-        check(QStringLiteral("final round: everything collapsed, sendable (%1 <= %2)").arg(fr.after).arg(fhard),
-              !anyTool && fr.fitsHard);
+        int tools = 0;
+        for (const QJsonValue &v : f) tools += v.toObject().value("role").toString() == "tool";
+        check(QStringLiteral("final round: older rounds collapsed, the newest result kept, sendable "
+                             "(%1 tool message(s), %2 <= %3)").arg(tools).arg(fr.after).arg(fhard),
+              tools == 1 && fr.notShown == 0 && fr.fitsHard);
         check("final round: the note survives",
-              f.at(f.size() - 1).toObject().value("content").toString() == "NUDGE for round 6");
+              f.at(f.size() - 1).toObject().value("content").toString().startsWith("NUDGE for round 6"));
         check("final round: user message is still the one before",
               f.at(fcur).toObject().value("content").toString() == "GO");
+        check("final round: no two assistant messages in a row", noAssistantPairs(f));
+        // So tight that not even a "not shown" line fits: then the newest
+        // round collapses as well, and the note stays.
+        QJsonArray g = m;
+        int gcur = cur;
+        const int ghard = messageTokens(g.at(0).toObject()) + 60;
+        const FitReport gr = fitMessages(g, gcur, ghard, ghard, true);
+        bool anyTool = false;
+        for (const QJsonValue &v : g) if (v.toObject().value("role").toString() == "tool") anyTool = true;
+        check(QStringLiteral("final round, no room at all: everything collapsed (%1 <= %2)")
+                  .arg(gr.after).arg(ghard),
+              !anyTool && gr.fitsHard && noAssistantPairs(g));
+        check("final round, no room at all: the note survives",
+              g.at(g.size() - 1).toObject().value("content").toString().startsWith("NUDGE for round 6"));
+        check("final round, no room at all: the note says the results did not fit",
+              g.at(g.size() - 1).toObject().value("content").toString().endsWith(
+                  "did not fit this model's window: only the calls are listed above.")
+                  && !g.at(g.size() - 1).toObject().value("content").toString().contains("above could not be shown"));
+    }
+
+    // ── Statuses that say what happened: rejected and queued writes ──
+    {
+        std::printf("\n-- summary statuses --\n");
+        const QString rejected = QStringLiteral(
+            "{\"ok\":false,\"error_kind\":\"user_rejected\",\"message\":\"The user rejected this write\"}");
+        const QString queued = QStringLiteral(
+            "{\"ok\":true,\"result\":{\"path\":\"a.txt\",\"dry_run\":true},"
+            "\"host_enforced_dry_run\":true,\"host_note\":\"queued\"}");
+        const QString cancelled = QStringLiteral(
+            "{\"ok\":false,\"error_kind\":\"user_cancelled\",\"message\":\"cancelled\"}");
+        check("status: a rejected write", resultStatus(rejected) == "rejected by the user");
+        check("status: a host-forced dry run", resultStatus(queued) == "queued for review, not written");
+        check("status: a cancelled approval",
+              resultStatus(cancelled) == "cancelled before the user decided, not run");
+        check("status: plain ok / failed still",
+              resultStatus("{\"ok\":true}") == "ok" && resultStatus("{\"ok\":false}") == "failed");
+        // Through the placeholder and the collapse: never "ok" or "failed".
+        QJsonArray m{msg("system", filler(2000)), msg("user", "WRITE")};
+        m.append(assistantCall("write_file", QJsonObject{{"path", "r.txt"}, {"content", filler(2000)}}, "w1"));
+        m.append(toolMsgContent("write_file", rejected));
+        m.append(assistantCall("write_file", QJsonObject{{"path", "q.txt"}, {"content", filler(2000)}}, "w2"));
+        m.append(toolMsgContent("write_file", queued));
+        m.append(assistantCall("read_file", QJsonObject{{"path", "x.txt"}}, "r3"));
+        m.append(toolMsgContent("read_file", readFileResult(1, 40, 60)));
+        int cur = 1;
+        const int hard = messageTokens(m.at(0).toObject()) + 700;
+        fitMessages(m, cur, hard - 100, hard, false);
+        const QString lines = m.at(2).toObject().value("content").toString();
+        check(QStringLiteral("summary: the rejected write says so (\"%1\")").arg(lines.section('\n', 0, 0)),
+              lines.contains("write_file path=r.txt, rejected by the user"));
+        check(QStringLiteral("summary: the queued write says so (\"%1\")").arg(lines.section('\n', 1, 1)),
+              lines.contains("write_file path=q.txt, queued for review, not written"));
+        check("summary: neither is called ok or failed",
+              !lines.contains("r.txt, failed") && !lines.contains("q.txt, ok"));
+    }
+
+    // ── Strict alternation on both wires ──
+    {
+        std::printf("\n-- alternation --\n");
+        for (const bool oa : {false, true}) {
+            const QString wire = oa ? QStringLiteral("OpenAI-compatible") : QStringLiteral("Ollama");
+            QJsonArray m{msg("system", filler(3000)), msg("user", "old"), msg("assistant", "old answer"),
+                         msg("user", "GO")};
+            for (int i = 1; i <= 8; ++i) {
+                const QJsonObject args{{"path", QString("src/f%1.cpp").arg(i)}};
+                const QString id = QString("c%1").arg(i);
+                QJsonObject a = oa ? assistantCallOa("read_file", args, id) : assistantCall("read_file", args, id);
+                a["content"] = QString("Reading file %1.").arg(i);
+                m.append(a);
+                m.append(oa ? toolMsgOa("read_file", id, readFileResult(1, 30, 60))
+                            : toolMsgContent("read_file", readFileResult(1, 30, 60)));
+            }
+            int cur = 3;
+            const int sys = messageTokens(m.at(0).toObject());
+            bool ok = true, pairs = true, kept = true;
+            int collapsedMax = 0;
+            // Tighter and tighter, tool rounds and final rounds.
+            for (int extra = 2400; extra >= 300; extra -= 300) {
+                for (const bool fin : {false, true}) {
+                    QJsonArray x = m;
+                    int c = cur;
+                    const FitReport r = fitMessages(x, c, sys + extra - 200, sys + extra, fin);
+                    collapsedMax = qMax(collapsedMax, r.collapsed);
+                    if (!noAssistantPairs(x)) ok = false;
+                    if (!pairsIntact(x)) pairs = false;
+                    if (x.at(c).toObject().value("content").toString() != "GO") kept = false;
+                }
+            }
+            check(wire + QStringLiteral(": vacuity: rounds were collapsed (up to %1)").arg(collapsedMax),
+                  collapsedMax >= 3);
+            check(wire + ": never two assistant messages in a row", ok);
+            check(wire + ": assistant/tool pairs intact", pairs);
+            check(wire + ": the current user message stays", kept);
+        }
+    }
+
+    // ── Over the budget: rounds already elided collapse first ──
+    {
+        std::printf("\n-- elided rounds collapse --\n");
+        QJsonArray m{msg("system", filler(3000)), msg("user", "GO")};
+        for (int i = 1; i <= 12; ++i) {
+            m.append(assistantCall("write_file", QJsonObject{{"path", QString("f%1.txt").arg(i)},
+                                                             {"content", filler(3000)}},
+                                   QString("w%1").arg(i)));
+            m.append(toolMsgContent("write_file", okResult(QJsonObject{{"path", QString("f%1.txt").arg(i)},
+                                                                       {"bytes", 3000}})));
+        }
+        int cur = 1;
+        // Elide everything older first (a budget that forces it), then ask
+        // for a little less: the elided rounds must go, not sit at ~100
+        // tokens each until the hard limit.
+        QJsonArray e = m;
+        int ecur = cur;
+        fitMessages(e, ecur, messageTokens(e.at(0).toObject()) + 2600, 1 << 20, false);
+        int elidedRounds = 0;
+        for (const QJsonValue &v : e) elidedRounds += isElided(v.toObject());
+        const int before = estimateMessagesTokens(e);
+        const FitReport r = fitMessages(e, ecur, before - 50, 1 << 20, false);
+        check(QStringLiteral("vacuity: older rounds were elided (%1)").arg(elidedRounds), elidedRounds >= 8);
+        check(QStringLiteral("elided rounds collapse when over the budget, though far under the hard "
+                             "limit (%1 collapsed, %2 -> %3)").arg(r.collapsed).arg(before).arg(r.after),
+              r.collapsed >= 1 && r.fits);
+        check("elided rounds collapse: pairs and alternation intact", pairsIntact(e) && noAssistantPairs(e));
+    }
+
+    // ── Final round after a large parallel batch: results stay ──
+    {
+        std::printf("\n-- final round after a large batch --\n");
+        // {window, results, must some be left out}
+        const QVector<std::array<int, 3>> cases{{4096, 12, 0}, {8192, 25, 0}, {4096, 40, 1}};
+        for (const auto &cs : cases) {
+            const int window = cs[0], n = cs[1];
+            const bool mustLeaveOut = cs[2] != 0;
+            QJsonArray m{msg("system", filler(3000)), msg("user", "Read them all.")};
+            QJsonArray calls;
+            for (int i = 1; i <= n; ++i)
+                calls.append(QJsonObject{{"id", QString("c%1").arg(i)},
+                                         {"type", "function"},
+                                         {"function", QJsonObject{{"name", "read_file"},
+                                                                  {"arguments", QJsonObject{{"path", QString("src/f%1.cpp").arg(i)}}}}}});
+            m.append(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}});
+            for (int i = 1; i <= n; ++i)
+                m.append(toolMsgContent("read_file",
+                                        shrinkToolResult(readFileResult(1, 400, 50), readFileTokenCap(window))));
+            m.append(msg("system", "The tool budget for this turn is used up. Answer the user's request "
+                                   "now from the tool results above."));
+            int cur = 1;
+            const QJsonArray orig = m;
+            const int budget = promptBudget(window, 0), hard = hardPromptBudget(window, 0);
+            const FitReport r = fitMessages(m, cur, budget, hard, true, roomBudget(window, 0, true));
+            int shown = 0, notShown = 0;
+            bool contentLeft = true, lastOnesLeftOut = true;
+            QStringList listed;
+            for (const QJsonValue &v : m) {
+                const QJsonObject o = v.toObject();
+                const QString role = o.value("role").toString();
+                if (role == "assistant") {
+                    for (const QString &l : summaryLines(o.value("content").toString()))
+                        if (l.endsWith(", " + notShownNote())) listed << l;
+                    continue;
+                }
+                if (role != "tool") continue;
+                ++shown;
+                if (parse(o.value("content").toString()).value("result").toObject()
+                        .value("content").toString().isEmpty())
+                    contentLeft = false;
+            }
+            notShown = listed.size();
+            for (int i = 0; i < notShown; ++i)
+                if (!listed[i].contains(QString("path=src/f%1.cpp,").arg(shown + 1 + i)))
+                    lastOnesLeftOut = false;
+            int callsLeft = 0;
+            for (const QJsonValue &v : m)
+                callsLeft += v.toObject().value("tool_calls").toArray().size();
+            const QString note = m.at(m.size() - 1).toObject().value("content").toString();
+            const QString tag = QStringLiteral("%1 results on %2:").arg(n).arg(window);
+            check(tag + QStringLiteral(" sendable (%1 <= %2)").arg(r.after).arg(hard), r.fitsHard);
+            check(tag + QStringLiteral(" results are still sent (%1 shown, %2 not shown)").arg(shown).arg(notShown),
+                  shown >= 1 && shown + notShown == n && contentLeft);
+            check(tag + " the newest round was not collapsed", r.collapsed == 0);
+            if (mustLeaveOut)
+                check(tag + QStringLiteral(" vacuity: too many to keep, some left out (%1, report %2)")
+                                .arg(notShown).arg(r.notShown),
+                      notShown > 0 && r.notShown == notShown);
+            check(tag + QStringLiteral(" the ones left out are the last ones, one line each (\"%1\")")
+                            .arg(listed.value(0)),
+                  lastOnesLeftOut && callsLeft == shown);
+            if (mustLeaveOut)
+            {
+                int keptTokens = 0;
+                for (const QJsonValue &v : m)
+                    if (v.toObject().value("role").toString() == "tool")
+                        keptTokens += messageTokens(v.toObject());
+                const int avg = shown ? keptTokens / shown : 0;
+                // Kept results share the room; with too few kept, room is
+                // left that the next one (cut to at most minEach) would fit
+                // in.
+                const int minEach = kMinToolResultTokens / 2 + 24;
+                const QJsonObject next = orig.at(3 + shown).toObject();
+                const QJsonObject nextCall = orig.at(2).toObject().value("tool_calls").toArray()
+                                                 .at(shown).toObject();
+                const int nextCost = qMin(messageTokens(next), minEach)
+                    + estimateTokens(QString::fromUtf8(QJsonDocument(nextCall).toJson(QJsonDocument::Compact)))
+                    - (estimateTokens(listed.value(0)) + 1);
+                check(tag + QStringLiteral(" as many kept as fit (%1 kept, %2 tokens each on average, "
+                                           "%3 left over, the next needs %4)")
+                                .arg(shown).arg(avg).arg(hard - r.after).arg(nextCost),
+                      shown > 0 && hard - r.after < nextCost);
+            }
+            check(tag + QStringLiteral(" the note says what is not shown (\"%1\")").arg(note.section("\n\n", 1)),
+                  notShown == 0 ? !note.contains("could not be shown")
+                                : note.contains(QStringLiteral("%1 of the %2 tool results above could not be shown")
+                                                    .arg(notShown).arg(n)));
+            check(tag + " pairs intact, no assistant pairs", pairsIntact(m) && noAssistantPairs(m));
+        }
     }
 
     // ── fitMessages: an impossible budget never removes the essentials ──

@@ -625,7 +625,9 @@ static void testSteadyOneCallPerMessage(const QString &ws) {
             if (mo.value("role").toString() != QLatin1String("tool")) continue;
             const QJsonObject res = QJsonDocument::fromJson(
                 mo.value("content").toString().toUtf8()).object();
-            (res.value("ok").toBool() ? okResults : badResults)++;
+            // An elided result keeps its outcome as "status".
+            (res.value("ok").toBool() || res.value("status").toString() == QLatin1String("ok")
+                 ? okResults : badResults)++;
         }
     }
     check(QStringLiteral("the final request carries 25 successful results (%1 ok, %2 not)")
