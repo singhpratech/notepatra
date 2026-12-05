@@ -792,6 +792,16 @@ private:
     // Models whose /api/show failed: asked again at the next send instead of
     // keeping the empty answer for good.
     QSet<QString> m_ollamaCapsFailed;
+    // A send waits (at most kProbeWaitMs) for /api/show when the model's
+    // capabilities and window are not known yet, so its first request uses
+    // them; then it is sent again from the top (m_probeReleased skips the wait).
+    static constexpr int kProbeWaitMs = 2000;
+    QString m_heldSendAction, m_heldSendKey;
+    QTimer *m_heldSendTimer = nullptr;
+    bool m_probeReleased = false;
+    void holdSendForProbe(const QString &action, const QString &key);
+    void releaseHeldSend(const QString &key);
+    void cancelHeldSend();
 
     // v0.1.56 — @file mention picker. When the user types `@` in the
     // chat input on a word boundary, the completer pops up listing

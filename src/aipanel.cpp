@@ -2093,16 +2093,26 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         [this](const QString &, const QStringList &caps, const QString &key) {
             m_ollamaModelCaps.insert(key, caps);
             m_ollamaCapsFailed.remove(key);
+            releaseHeldSend(key);
+        });
+    // A model replaced on the server under the same name: ask /api/show
+    // again at the next send.
+    connect(m_ollama, &OllamaClient::modelChangedOnServer, this,
+        [this](const QString &, const QString &key) {
+            m_ollamaModelCaps.remove(key);
+            m_ollamaCapsFailed.remove(key);
         });
     connect(m_ollama, &OllamaClient::modelCapabilitiesError, this,
         [this](const QString &, const QString &, const QString &key) {
             // Cache an empty list so we don't hammer /api/show on every
             // keystroke when the model genuinely lacks capabilities
-            // metadata. The substring allowlist still applies.
-            m_ollamaModelCaps.insert(key, QStringList());
+            // metadata. The substring allowlist still applies. A failed
+            // re-probe keeps what an earlier answer said.
+            if (!m_ollamaModelCaps.contains(key)) m_ollamaModelCaps.insert(key, QStringList());
             // ...but ask again at the next send: the probe also carries the
             // model's context window, and a failure is often transient.
             m_ollamaCapsFailed.insert(key);
+            releaseHeldSend(key);
         });
 
     connect(m_ollama, &OllamaClient::tokenReceived, this, [this](const QString &token) {
@@ -2157,10 +2167,17 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     connect(m_ollama, &OllamaClient::promptTruncated, this, [this](int, int) {
         m_turnRaiseLimitHelps = m_ollama && m_ollama->windowLimitedBySettings();
         noteContextEvent(CtxPromptCut);
+        // What we know of the model's window may be stale: ask again.
+        if (m_ollama && m_ollama->backend() == OllamaClient::Ollama)
+            m_ollamaCapsFailed.insert(m_ollama->capsKey(m_ollama->model()));
     });
     connect(m_ollama, &OllamaClient::finishedTruncated, this,
             [this](const QString &partial, const QString &reason) {
         Q_UNUSED(partial);
+        // A reply cut by the window: what we know of it may be stale.
+        if (reason.startsWith(QLatin1String("context-limit")) && m_ollama
+                && m_ollama->backend() == OllamaClient::Ollama)
+            m_ollamaCapsFailed.insert(m_ollama->capsKey(m_ollama->model()));
         if (m_pendingWriteApprovals > 0) return;                       // paused on user
         if (roundToolsBusy() || m_streamEndPending) return;            // its tools still run
         if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty())  // flush mid-flight
@@ -3353,10 +3370,38 @@ void AIPanel::stopActiveRun() {
 bool AIPanel::turnActive() const {
     return m_inAssistantBubble || m_toolsActiveThisTurn || !m_openApprovals.isEmpty()
            || m_streamFinishedAwaitingApproval || !m_queuedToolCalls.isEmpty()
-           || mutationsOfThisTurn() > 0;
+           || mutationsOfThisTurn() > 0 || !m_heldSendKey.isEmpty();
+}
+
+void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
+    if (!m_heldSendTimer) {
+        m_heldSendTimer = new QTimer(this);
+        m_heldSendTimer->setSingleShot(true);
+        connect(m_heldSendTimer, &QTimer::timeout, this, [this]() { releaseHeldSend(m_heldSendKey); });
+    }
+    m_heldSendAction = action;
+    m_heldSendKey = key;
+    m_heldSendTimer->start(kProbeWaitMs);
+    setStatus(tr("Asking the server about this model…"), false);
+}
+
+void AIPanel::releaseHeldSend(const QString &key) {
+    if (m_heldSendKey.isEmpty() || key != m_heldSendKey) return;
+    const QString action = m_heldSendAction;
+    cancelHeldSend();
+    m_probeReleased = true;
+    sendPrompt(action);
+    m_probeReleased = false;  // also when the send stopped before the probe check
+}
+
+void AIPanel::cancelHeldSend() {
+    if (m_heldSendTimer) m_heldSendTimer->stop();
+    m_heldSendKey.clear();
+    m_heldSendAction.clear();
 }
 
 void AIPanel::endTurnNow(const QString &reason) {
+    cancelHeldSend();  // a send waiting on /api/show goes nowhere
     // The live request (if any) ends first: nothing of it may arrive later.
     if (m_ollama && (m_inAssistantBubble || m_toolsActiveThisTurn)) m_ollama->cancel();
     // An approved change still running goes on (its outcome is reported when
@@ -3514,15 +3559,22 @@ void AIPanel::sendPrompt(const QString &action) {
         stopActiveRun();
     }
     m_ollama->setModel(model);
-    // /api/show failed for this model earlier, or was never asked of this
-    // server (the base URL changed): ask now (it also carries the model's
-    // context window). This request uses the unknown-window default; later
-    // ones use the answer.
+    // /api/show failed for this model earlier, was never asked of this
+    // server (the base URL changed), or its answer went stale (the model
+    // changed on the server, or a reply was cut by the window): ask now (it
+    // also carries the model's context window), and send when it answers or
+    // fails, or after kProbeWaitMs, so this request uses the answer.
     if (m_ollama->backend() == OllamaClient::Ollama) {
         const QString key = m_ollama->capsKey(model);
-        if (m_ollamaCapsFailed.remove(key) || !m_ollamaModelCaps.contains(key))
+        if (m_probeReleased) {
+            m_probeReleased = false;  // asked just now: send with what came
+        } else if (m_ollamaCapsFailed.remove(key) || !m_ollamaModelCaps.contains(key)) {
+            holdSendForProbe(action, key);
             m_ollama->showModel(model);
+            return;
+        }
     }
+    m_probeReleased = false;
 
     // Build the system prompt via the layered builder in ai_systemprompt.cpp.
     // The builder composes: identity + anti-tool-call + mode-specific +
@@ -4053,6 +4105,7 @@ void AIPanel::sendPrompt(const QString &action) {
 void AIPanel::clearChat() {
     if (m_ollama) m_ollama->cancel();  // hardening: guard m_ollama (clearChat can be invoked during teardown)
     abandonTurnWork();
+    cancelHeldSend();
     // An approved change still running reports in a notice: its conversation
     // is gone.
     for (const auto &run : qAsConst(m_runningMutations))

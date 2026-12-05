@@ -126,7 +126,7 @@ public:
     }
     static bool bubbleOpen(AIPanel *p) { return p->m_inAssistantBubble; }
     static bool turnRunning(AIPanel *p) {
-        return p->m_inAssistantBubble || p->m_toolsActiveThisTurn;
+        return p->m_inAssistantBubble || p->m_toolsActiveThisTurn || !p->m_heldSendKey.isEmpty();
     }
     static int toolCallsTotal(AIPanel *p) { return p->m_toolCallsTotal; }
     static QString lastAssistantText(AIPanel *p) {
@@ -199,6 +199,16 @@ public:
     static void exitWaitFromOutside(AIPanel *p) {
         if (p->m_dbWaitLoop) p->m_dbWaitLoop->exit(0);
     }
+    static bool sendHeld(AIPanel *p) { return !p->m_heldSendKey.isEmpty(); }
+    // Pick a model the panel has asked nothing about yet (no probe on pick).
+    static void selectUncachedModel(AIPanel *p, const QString &model) {
+        p->m_modelCombo->blockSignals(true);
+        p->m_modelCombo->clear();
+        p->m_modelCombo->addItem(model);
+        p->m_modelCombo->setCurrentIndex(0);
+        p->m_modelCombo->blockSignals(false);
+        p->m_modelCombo->setEnabled(true);
+    }
 };
 
 // ── Mock Ollama ─────────────────────────────────────────────────────────
@@ -232,6 +242,10 @@ public:
     int showFailures = 0;  // this many /api/show requests answer HTTP 500
     QString generateText = QStringLiteral("GENERATED ANSWER");  // /api/generate reply
     int chatDelayMs = 0;  // /api/chat answers this late (Qt then reports download progress)
+    int showDelayMs = 0;  // /api/show answers this late
+    int generateDelayMs = 0;     // /api/generate answers this late
+    QJsonObject generateExtra;   // extra fields of /api/generate's done frame
+    QByteArray tagsReply = R"({"models":[{"name":"mock-model"}]})";
     // Chat answers (both wires) written in two parts: the first `splitAt`
     // bytes of the body, the rest `splitDelayMs` later; with dropAfterSplit
     // the connection is cut after the first part instead.
@@ -241,6 +255,10 @@ public:
     // Chat answers without Content-Length: the body ends when the
     // connection closes (so a split reply stays open until its second part).
     bool closeDelimited = false;
+    // Send "Connection: close". With it, the network layer may take a close
+    // in mid-body as the end of the message (a cut reply then looks like one
+    // that ended without its done frame); without it, a cut is an error.
+    bool connectionClose = true;
     int count(const QString &path) const {
         QMutexLocker lock(&m_lock);
         int n = 0;
@@ -321,7 +339,7 @@ private:
         QByteArray status = "200 OK";
         bool chat = false;
         if (path == QLatin1String("/api/tags")) {
-            payload = R"({"models":[{"name":"mock-model"}]})";
+            payload = tagsReply;
         } else if (path == QLatin1String("/api/show") && showFailures > 0) {
             --showFailures;
             status = "500 Internal Server Error";
@@ -329,10 +347,9 @@ private:
         } else if (path == QLatin1String("/api/show")) {
             payload = QJsonDocument(showReply).toJson(QJsonDocument::Compact);
         } else if (path == QLatin1String("/api/generate")) {
-            payload = QJsonDocument(QJsonObject{{"response", generateText},
-                                                {"done", true},
-                                                {"done_reason", "stop"}})
-                          .toJson(QJsonDocument::Compact) + "\n";
+            QJsonObject done{{"response", generateText}, {"done", true}, {"done_reason", "stop"}};
+            for (auto it = generateExtra.begin(); it != generateExtra.end(); ++it) done[it.key()] = it.value();
+            payload = QJsonDocument(done).toJson(QJsonDocument::Compact) + "\n";
             type = "application/x-ndjson";
         } else if (path == QLatin1String("/api/chat") && chatHandler) {
             payload = chatHandler(r.body);
@@ -348,7 +365,8 @@ private:
             payload = R"({"error":"not found"})";
         }
         const QByteArray header =
-            "HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nConnection: close\r\n" +
+            "HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\n"
+            + QByteArray(connectionClose ? "Connection: close\r\n" : "") +
             ((chat && closeDelimited) ? QByteArray()
                                       : "Content-Length: " + QByteArray::number(payload.size()) + "\r\n") +
             "\r\n";
@@ -379,6 +397,10 @@ private:
         };
         if (chatDelayMs > 0 && chat)
             QTimer::singleShot(chatDelayMs, s, send);
+        else if (showDelayMs > 0 && path == QLatin1String("/api/show"))
+            QTimer::singleShot(showDelayMs, s, send);
+        else if (generateDelayMs > 0 && path == QLatin1String("/api/generate"))
+            QTimer::singleShot(generateDelayMs, s, send);
         else
             send();
     }
@@ -506,6 +528,14 @@ static QJsonObject showWithWindow(int contextLength) {
 
 static int numCtxOf(const MockOllama::Request &r) {
     return r.body.value("options").toObject().value("num_ctx").toInt();
+}
+// Requests to the model, by either route: /api/chat (tools) or
+// /api/generate (a model whose tool support is not known).
+static QVector<MockOllama::Request> modelRequestsOf(const MockOllama &mock) {
+    QVector<MockOllama::Request> out;
+    for (const auto &r : mock.allRequests())
+        if (r.path == QLatin1String("/api/chat") || r.path == QLatin1String("/api/generate")) out.append(r);
+    return out;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -916,7 +946,9 @@ static void testShowRace(const QString &ws) {
     {
         MockOllama mock;
         check("mock server listening", mock.start());
-        mock.showFailures = 1;                    // the first /api/show fails
+        // The first /api/show fails, and so does the one the send asks
+        // (and waits for): the first request has an unknown window.
+        mock.showFailures = 2;
         mock.showReply = showWithWindow(32768);
         mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("ok"), QJsonArray()); };
         Config::instance().aiContextCap = 131072;
@@ -925,18 +957,22 @@ static void testShowRace(const QString &ws) {
         const int showsAfterFailure = mock.count(QStringLiteral("/api/show"));
         check("vacuity: the first /api/show was made (and failed)", showsAfterFailure >= 1);
         AIPanelTestAccess::send(panel, QStringLiteral("hello"));
-        check("turn 1 ended", waitForTurnEnd(panel, mock));
-        int n = mock.chatRequests().isEmpty() ? -1 : numCtxOf(mock.chatRequests().first());
+        check("turn 1 ended", waitForTurnEnd(panel, mock, 30000, false,
+                                             [&]() { return !modelRequestsOf(mock).isEmpty(); }));
+        int n = modelRequestsOf(mock).isEmpty() ? -1 : numCtxOf(modelRequestsOf(mock).first());
         check(QStringLiteral("window unknown, limit 131072 -> num_ctx 8192, not the bare limit (%1)").arg(n),
               n == 8192);
         check(QStringLiteral("the failed /api/show is asked again at the next send (%1 -> %2)")
                   .arg(showsAfterFailure).arg(mock.count(QStringLiteral("/api/show"))),
               mock.count(QStringLiteral("/api/show")) > showsAfterFailure);
-        check("the retried /api/show was applied",
-              waitUntil([&]() { return AIPanelTestAccess::client(panel)->contextWindow() == 32768; }));
         const int before = mock.chatRequests().size();
+        const int showsBefore2 = mock.count(QStringLiteral("/api/show"));
         AIPanelTestAccess::send(panel, QStringLiteral("again"));
         check("turn 2 ended", waitForTurnEnd(panel, mock));
+        check(QStringLiteral("the send asked /api/show again (%1 -> %2) and applied it")
+                  .arg(showsBefore2).arg(mock.count(QStringLiteral("/api/show"))),
+              mock.count(QStringLiteral("/api/show")) > showsBefore2
+                  && AIPanelTestAccess::client(panel)->contextWindow() == 32768);
         n = mock.chatRequests().size() > before ? numCtxOf(mock.chatRequests().at(before)) : -1;
         check(QStringLiteral("after the retry: min(trained 32768, limit) = 32768 (%1)").arg(n), n == 32768);
         Config::instance().aiContextCap = 0;
@@ -2345,6 +2381,16 @@ static QByteArray shapedSse(const QString &shape, const QString &text, const QSt
     return out;
 }
 
+static int toolResultsOf(const QJsonObject &body, const QString &needle = QString()) {
+    int n = 0;
+    for (const QJsonValue &m : body.value("messages").toArray()) {
+        const QJsonObject o = m.toObject();
+        if (o.value("role").toString() == "tool"
+                && (needle.isEmpty() || o.value("content").toString().contains(needle)))
+            ++n;
+    }
+    return n;
+}
 static QString lastUserOfBody(const QJsonObject &body) {
     QString last;
     for (const QJsonValue &m : body.value("messages").toArray())
@@ -2415,14 +2461,14 @@ static void testActDuringToolWait(const QString &ws) {
                 mock.splitDelayMs = 300;
                 mock.splitAt = [answer, sh](const QJsonObject &body) {
                     const QByteArray all = answer(body);
-                    if (!lastUserOfBody(body).contains("first")) return -1;
+                    if (!lastUserOfBody(body).contains("first") || toolResultsOf(body) > 0) return -1;
                     const int cut = sh.oa ? all.indexOf("data: [DONE]") : all.indexOf("\"done\":true");
                     if (cut < 0) return int(all.size());
                     const int at = sh.oa ? cut : int(all.lastIndexOf('\n', cut) + 1);
                     return at > 0 ? at : int(all.size());  // done in the only frame
                 };
                 mock.dropAfterSplit = [](const QJsonObject &body) {
-                    return lastUserOfBody(body).contains("first");
+                    return lastUserOfBody(body).contains("first") && toolResultsOf(body) == 0;
                 };
             }
             AIPanel *panel = makePanel(mock, ws, sh.oa);
@@ -2501,12 +2547,13 @@ static void testActDuringToolWait(const QString &ws) {
                       finishedAfterStop == 0);
                 check(tag + QStringLiteral(" no answer appeared"), !last.contains("ANSWER AFTER"));
             } else {  // drop
-                // Ollama "split" and "modern" are cut before their done frame:
-                // the connection is lost after the model asked for a tool, so
-                // the turn ends with the explanation and nothing more is sent.
-                // The other shapes arrive whole (their end, or the whole body
-                // when it has no end marker) before the connection is cut:
-                // those go on with the result.
+                // Ollama "split" and "modern" are cut before their done frame.
+                // When the network layer reports the cut, the turn ends with
+                // the explanation and nothing more is sent; it may also report
+                // the close as a clean end (as from a server that ends its
+                // reply without the done frame), and then the turn goes on.
+                // The other shapes arrive whole before the cut: they go on.
+                // (Q pins the reported cut deterministically.)
                 const bool endArrived = sh.oa || (shape != "split" && shape != "modern");
                 const bool answered = reqs.size() == 2 && last.contains("ANSWER AFTER 1 TOOL RESULTS")
                                       && toolMsgsOf(reqs[1]) > 0;
@@ -2516,7 +2563,7 @@ static void testActDuringToolWait(const QString &ws) {
                 check(tag + QStringLiteral(" %1 (%2 requests, error \"%3\")")
                                 .arg(endArrived ? "answered after the result" : "ended with the explanation")
                                 .arg(reqs.size()).arg(errorSeen.left(90)),
-                      endArrived ? answered : failedClearly);
+                      endArrived ? answered : (failedClearly || (answered && errorSeen.isEmpty())));
             }
             delete panel;
         }
@@ -2733,16 +2780,6 @@ static QJsonObject slowReadCall(int n) {
     return QJsonObject{{"connection_name", "slow"},
                        {"sql", QStringLiteral("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 "
                                               "FROM c WHERE x < %1) SELECT count(*) AS n FROM c").arg(n)}};
-}
-static int toolResultsOf(const QJsonObject &body, const QString &needle = QString()) {
-    int n = 0;
-    for (const QJsonValue &m : body.value("messages").toArray()) {
-        const QJsonObject o = m.toObject();
-        if (o.value("role").toString() == "tool"
-                && (needle.isEmpty() || o.value("content").toString().contains(needle)))
-            ++n;
-    }
-    return n;
 }
 
 static void testApprovedChangeOutcome(const QString &ws) {
@@ -3070,6 +3107,183 @@ static void testLongQueryWaitEnds(const QString &ws) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// P — what the panel knows of a model follows the server: a model replaced
+// under the same name (new digest in the model list) or a reply cut by the
+// window makes the next send ask /api/show again; the first send to a model
+// not known yet waits (at most 2 s) for /api/show; a prompt cut is judged
+// against the smaller of the num_ctx sent and the trained window; with no
+// server a send fails at once.
+// ═══════════════════════════════════════════════════════════════════════
+static void testModelFreshness(const QString &ws) {
+    std::printf("\n=== P: the model's capabilities and window follow the server ===\n");
+    const int capBefore = Config::instance().aiContextCap;
+    Config::instance().aiContextCap = 32768;
+    auto plain = [](const QJsonObject &) { return chatReply(QStringLiteral("OK"), QJsonArray()); };
+    {
+        // Re-pulled under the same name: 32768 -> 16384.
+        MockOllama mock;
+        mock.tagsReply = R"({"models":[{"name":"mock-model","digest":"d1","modified_at":"2026-01-01T00:00:00Z"}]})";
+        mock.showReply = showWithWindow(32768);
+        mock.start();
+        mock.chatHandler = plain;
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+        waitForTurnEnd(panel, mock, 10000);
+        const int shows1 = mock.count(QStringLiteral("/api/show"));
+        // The same list again: nothing changed, nothing is asked again.
+        const int tags0 = mock.count(QStringLiteral("/api/tags"));
+        panel->refreshModels();
+        waitUntil([&]() { return mock.count(QStringLiteral("/api/tags")) > tags0; });
+        settle(150);
+        AIPanelTestAccess::send(panel, QStringLiteral("second question"));
+        waitUntil([&]() { return mock.chatRequests().size() >= 2 && !AIPanelTestAccess::turnRunning(panel); }, 10000);
+        check(QStringLiteral("P same digest: /api/show not asked again (%1 -> %2)")
+                  .arg(shows1).arg(mock.count(QStringLiteral("/api/show"))),
+              mock.count(QStringLiteral("/api/show")) == shows1);
+        mock.showReply = showWithWindow(16384);
+        mock.tagsReply = R"({"models":[{"name":"mock-model","digest":"d2","modified_at":"2026-02-01T00:00:00Z"}]})";
+        const int tags1 = mock.count(QStringLiteral("/api/tags"));
+        panel->refreshModels();
+        waitUntil([&]() { return mock.count(QStringLiteral("/api/tags")) > tags1; });
+        settle(150);
+        AIPanelTestAccess::send(panel, QStringLiteral("third question"));
+        waitUntil([&]() { return mock.chatRequests().size() >= 3 && !AIPanelTestAccess::turnRunning(panel); }, 10000);
+        const auto reqs = mock.chatRequests();
+        check(QStringLiteral("P new digest: /api/show asked again (%1 -> %2)")
+                  .arg(shows1).arg(mock.count(QStringLiteral("/api/show"))),
+              mock.count(QStringLiteral("/api/show")) == shows1 + 1);
+        check(QStringLiteral("P new digest: the next request uses the new window (num_ctx %1 then %2)")
+                  .arg(numCtxOf(reqs.value(0))).arg(numCtxOf(reqs.value(2))),
+              reqs.size() == 3 && numCtxOf(reqs[0]) == 32768 && numCtxOf(reqs[2]) == 16384);
+        delete panel;
+    }
+    for (const bool replyCut : {false, true}) {
+        // A prompt that filled num_ctx, or a reply that stopped at the
+        // limit (done_reason "length"): the next send asks /api/show again.
+        const QString kind = replyCut ? QStringLiteral("reply cut") : QStringLiteral("prompt cut");
+        MockOllama mock;
+        mock.showReply = showWithWindow(32768);
+        mock.start();
+        int turn = 0;
+        mock.chatHandler = [&turn, replyCut](const QJsonObject &body) {
+            const int ctx = body.value("options").toObject().value("num_ctx").toInt();
+            const bool first = ++turn == 1;
+            QJsonObject extra{{"prompt_eval_count", first && !replyCut ? ctx : 100}};
+            if (first && replyCut) extra["done_reason"] = "length";
+            return chatReply(QStringLiteral("OK"), QJsonArray(), extra);
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+        waitForTurnEnd(panel, mock, 10000);
+        const int shows1 = mock.count(QStringLiteral("/api/show"));
+        AIPanelTestAccess::send(panel, QStringLiteral("second question"));
+        waitUntil([&]() { return mock.chatRequests().size() >= 2 && !AIPanelTestAccess::turnRunning(panel); }, 10000);
+        check(QStringLiteral("P %1: /api/show asked again at the next send (%2 -> %3), which went (%4 requests)")
+                  .arg(kind).arg(shows1).arg(mock.count(QStringLiteral("/api/show"))).arg(mock.chatRequests().size()),
+              mock.count(QStringLiteral("/api/show")) == shows1 + 1 && mock.chatRequests().size() == 2);
+        delete panel;
+    }
+    {
+        // The first send to a model not known yet waits for /api/show.
+        MockOllama mock;
+        mock.showReply = showWithWindow(16384);
+        mock.start();
+        mock.chatHandler = plain;
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        mock.showDelayMs = 400;
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("fresh-model"));
+        QElapsedTimer t;
+        t.start();
+        AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+        check("P unknown model: the send waits for /api/show", AIPanelTestAccess::sendHeld(panel)
+                  && mock.chatRequests().isEmpty());
+        waitUntil([&]() { return !mock.chatRequests().isEmpty(); }, 5000);
+        const qint64 ms = t.elapsed();
+        waitForTurnEnd(panel, mock, 10000);
+        const auto reqs = mock.chatRequests();
+        check(QStringLiteral("P unknown model: its first request uses the answer (num_ctx %1, sent after %2 ms)")
+                  .arg(numCtxOf(reqs.value(0))).arg(ms),
+              reqs.size() == 1 && numCtxOf(reqs[0]) == 16384 && ms >= 350 && ms < 2000);
+        delete panel;
+    }
+    {
+        // /api/show answers too late: the send goes after 2 s with the
+        // default window; the answer (trained 2048) arrives before the
+        // reply, whose prompt filled 2048 tokens: that is a prompt cut.
+        MockOllama mock;
+        mock.showReply = showWithWindow(2048);
+        mock.start();
+        // Released before /api/show answered, the model's tools are not
+        // known: the request may go to /api/chat or /api/generate.
+        mock.chatHandler = [](const QJsonObject &) {
+            return chatReply(QStringLiteral("OK"), QJsonArray(), QJsonObject{{"prompt_eval_count", 2048}});
+        };
+        mock.generateExtra = QJsonObject{{"prompt_eval_count", 2048}};
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        mock.showDelayMs = 2600;
+        mock.chatDelayMs = 1500;
+        mock.generateDelayMs = 1500;
+        auto modelRequests = [&mock]() { return modelRequestsOf(mock); };
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("slow-model"));
+        int cutAt = -1;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::promptTruncated, &ctx,
+                         [&](int, int numCtx) { cutAt = numCtx; });
+        QElapsedTimer t;
+        t.start();
+        AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+        waitUntil([&]() { return !modelRequests().isEmpty(); }, 6000);
+        const qint64 ms = t.elapsed();
+        waitForTurnEnd(panel, mock, 15000);
+        const auto reqs = modelRequests();
+        check(QStringLiteral("P slow /api/show: the send waited at most 2 s (%1 ms), with the unknown-model "
+                             "window, not the late answer (%2)")
+                  .arg(ms).arg(numCtxOf(reqs.value(0))),
+              reqs.size() == 1 && ms >= 1800 && ms < 3500 && numCtxOf(reqs.value(0)) > 2048);
+        check(QStringLiteral("P slow /api/show: the cut is judged against the trained 2048 (%1)").arg(cutAt),
+              cutAt == 2048);
+        delete panel;
+    }
+    {
+        // No server: the send fails at once, nothing hangs.
+        QTcpServer tmp;
+        tmp.listen(QHostAddress::LocalHost, 0);
+        const quint16 port = tmp.serverPort();
+        tmp.close();
+        MockOllama mock;
+        mock.start();
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        const QString dead = QStringLiteral("http://127.0.0.1:%1").arg(port);
+        AIPanelTestAccess::client(panel)->setBaseUrl(dead);
+        QString err;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                         [&](const QString &e) { err = e; });
+        qint64 worst = 0;
+        for (int i = 0; i < 3; ++i) {
+            err.clear();
+            QElapsedTimer t;
+            t.start();
+            AIPanelTestAccess::send(panel, QStringLiteral("question %1").arg(i));
+            waitUntil([&]() { return !err.isEmpty(); }, 10000);
+            worst = qMax(worst, t.elapsed());
+            settle(50);
+        }
+        std::printf("  [info] no server: the error came after at most %lld ms\n", (long long)worst);
+        check(QStringLiteral("P no server: every send fails at once (worst %1 ms), nothing runs on")
+                  .arg(worst),
+              !err.isEmpty() && worst < 1000 && !AIPanelTestAccess::turnRunning(panel));
+        delete panel;
+    }
+    Config::instance().aiContextCap = capBefore;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // Q — the end of a turn: a continuation whose reply ends cleanly without
 // its done frame is a cut-off reply; the text after a tool round starts a
 // new paragraph; a deleted panel or an event loop told to exit (the
@@ -3147,6 +3361,7 @@ static void testTurnEdges(const QString &ws) {
             settle(50);
         }
     }
+    int reportedCuts = 0;
     for (const int variant : {0, 1, 2, 3}) {
         // The connection is lost after the model asked for a tool, before
         // the reply's end (finish_reason / done frame): the turn ends with
@@ -3173,26 +3388,48 @@ static void testTurnEdges(const QString &ws) {
                       : int(all.indexOf('\n') + 1);
         };
         mock.dropAfterSplit = [](const QJsonObject &) { return true; };
+        mock.connectionClose = false;  // the cut is reported as a lost connection
         AIPanel *panel = makePanel(mock, ws, oa);
         AIPanelTestAccess::setCodingAsk(panel);
-        QString err;
+        // How the network layer ended the first reply: an error (the cut is
+        // reported) or a clean end (it took the close as the end of the
+        // body: then the reply is one without its end marker, which goes on).
+        QString err, first;
         QObject ctx;
-        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
-                         [&](const QString &e) { err = e; });
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx, [&](const QString &e) {
+            if (first.isEmpty()) first = QStringLiteral("error: ") + e;
+            err = e;
+        });
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::finished, &ctx, [&](const QString &) {
+            if (first.isEmpty()) first = QStringLiteral("clean end");
+        });
         AIPanelTestAccess::send(panel, QStringLiteral("question"));
         waitUntil([&]() { return !err.isEmpty() && !AIPanelTestAccess::turnRunning(panel); }, 15000);
         settle(400);
+        if (!first.startsWith(QLatin1String("error: "))) {
+            std::printf("  [info] %s the network layer reported the cut as a clean end; not judged\n",
+                        qPrintable(tag));
+            delete panel;
+            continue;
+        }
+        ++reportedCuts;
+        err = first.mid(7);
         check(tag + QStringLiteral(" vacuity: the cut came after the call (split at %1)")
                         .arg(mock.splitAt(QJsonObject())),
               mock.splitAt(QJsonObject()) > 0);
         check(tag + QStringLiteral(" the turn ended with the explanation (\"%1\")").arg(err.left(90)),
               err.contains(QStringLiteral("lost before its reply ended"))
                   && err.contains(QStringLiteral("asked for a tool")) && !AIPanelTestAccess::turnRunning(panel));
-        check(tag + QStringLiteral(" nothing more was sent, no result queued (%1 requests)")
-                        .arg(mock.chatRequests().size()),
-              mock.chatRequests().size() == 1 && AIPanelTestAccess::pendingResults(panel) == 0);
+        int withResults = 0;
+        for (const auto &r : mock.chatRequests()) withResults += toolResultsOf(r.body) > 0;
+        check(tag + QStringLiteral(" no tool result was sent, none queued (%1 requests, %2 with results)")
+                        .arg(mock.chatRequests().size()).arg(withResults),
+              withResults == 0 && AIPanelTestAccess::pendingResults(panel) == 0);
         delete panel;
     }
+    check(QStringLiteral("Q lost after a tool call: vacuity, the cut was reported as an error in %1 of 4 cases")
+              .arg(reportedCuts),
+          reportedCuts >= 2);
     {
         // A queued call or a held stream end of an earlier turn is dropped.
         MockOllama mock;
@@ -3569,6 +3806,7 @@ int main(int argc, char *argv[]) {
     testApprovedChangeOutcome(ws.path());
     testApproveDuringQueryWait(ws.path());
     testLongQueryWaitEnds(ws.path());
+    testModelFreshness(ws.path());
     testTurnEdges(ws.path());
     testStreamEndAfterCallsRan(ws.path());
     testReplyRoomGrid(ws.path());

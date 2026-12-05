@@ -204,6 +204,10 @@ signals:
     void promptTruncated(int promptTokens, int numCtx);
     void modelCapabilitiesError(const QString &model, const QString &reason,
                                 const QString &key);
+    // The server's model list shows another digest or modification time for
+    // this model than before (it was pulled or rebuilt under the same name):
+    // what was learned about it is stale. `key` is its capsKey.
+    void modelChangedOnServer(const QString &model, const QString &key);
 
     // v0.1.35 — Emitted when the backend's stream contains a tool_calls
     // frame (Ollama atomic NDJSON / OpenAI accumulated SSE). `id` is
@@ -293,6 +297,9 @@ private:
     // this session (AiContextBudget::nextEstimateFactor); reset when the
     // model's details are asked again.
     QHash<QString, double> m_estimateFactors;
+    // Ollama /api/tags: digest + modified_at per model key, to notice a model
+    // replaced under the same name.
+    QHash<QString, QString> m_modelStamps;
     int m_lastEstimate = 0;        // estimate of the request in flight (messages + tools)
     QString m_lastEstimateKey;     // capsKey of that request
     void noteReportedPromptTokens(int reported);

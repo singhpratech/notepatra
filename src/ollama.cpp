@@ -611,6 +611,20 @@ void OllamaClient::listModels() {
                         if (!v.isObject()) continue;  // hardening: tolerate non-object entries
                         QString name = v.toObject().value("name").toString();
                         if (!name.isEmpty()) models << name;
+                        // A model pulled or rebuilt under the same name has a new
+                        // digest / modification time: forget what it reported.
+                        const QString stamp = v.toObject().value("digest").toString() + QLatin1Char('|')
+                                              + v.toObject().value("modified_at").toString();
+                        if (name.isEmpty() || stamp == QLatin1String("|")) continue;
+                        const QString key = windowKeyBase + name;
+                        const auto old = m_modelStamps.constFind(key);
+                        const bool changed = old != m_modelStamps.constEnd() && old.value() != stamp;
+                        m_modelStamps.insert(key, stamp);
+                        if (changed) {
+                            m_reportedWindows.remove(key);
+                            m_estimateFactors.remove(key);
+                            emit modelChangedOnServer(name, key);
+                        }
                     }
                 }
             } else {
@@ -1399,7 +1413,10 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
             const QString doneReason = m_doneReason;
             const int promptTokens = m_promptTokens;
             const int evalTokens = m_evalTokens;
-            const int numCtx = m_sentNumCtx;
+            // The window the prompt really had: what was sent, or less when
+            // the model is trained on less (the server caps num_ctx there).
+            const int trained = m_reportedWindows.value(windowKey(m_model)).trained;
+            const int numCtx = trained > 0 && m_sentNumCtx > 0 ? qMin(m_sentNumCtx, trained) : m_sentNumCtx;
             const QString text = m_fullResponse;
             const quint64 seq = m_requestSeq;
             const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
