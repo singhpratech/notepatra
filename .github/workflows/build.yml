@@ -1153,12 +1153,53 @@ jobs:
     # healthy runs, and a slow runner was still compiling test targets at
     # 167 min. Stays under GitHub's 360-minute default so this net, not
     # GitHub's, is what fires.
+    # Step ceilings after the tests (checked for v0.1.137 against 12 healthy
+    # runs, Nov-Dec 2026: job 99-169 min, tests 84-144, setup and build before
+    # the tests about 15-25, NSIS 0-2 each, cloud-free compile 2-3): NSIS 10 +
+    # 10, MSI 20 + 30 + 20, cloud-free compile 20, MSI smoke 25 = 135. Worst
+    # case: 25 before + 144 tests + 135 with EVERY step after the tests at its
+    # ceiling = 304, under 340 with room for the uncapped uploads. They cannot
+    # also fit behind a test step at its own 300-minute ceiling; that ceiling
+    # is the wedge net (2x the healthy maximum), not an expected duration.
     timeout-minutes: 340
     permissions:
       contents: read
       issues: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      # Before anything long: the package version every Windows installer
+      # step uses. Tags must be vX.Y.Z. A pre-release tag (v0.1.137-rc1) is
+      # refused here, not 2-3 hours later in candle/makensis: the MSI
+      # ProductVersion, the NSIS VIProductVersion and notepatra.exe's
+      # FileVersion are numeric, and an "rc" MSI numbered 0.1.137 would be
+      # indistinguishable from the real 0.1.137 in Apps & Features, to MSI
+      # upgrades and to winget. Try a candidate from a branch (it builds as
+      # 0.0.0), then tag the final version. MSI limits (ProductVersion
+      # property): major and minor <= 255, build <= 65535.
+      - name: Resolve package version
+        shell: pwsh
+        run: |
+          $version = "0.0.0"
+          if ($env:GITHUB_REF -like "refs/tags/*") {
+              $tag = $env:GITHUB_REF.Substring(10)
+              if ($tag -notmatch '^v(\d+)\.(\d+)\.(\d+)$') {
+                  Write-Host "::error::tag '$tag' is not vX.Y.Z. Pre-release tags are not supported: the MSI, NSIS and exe versions must be numeric, and an MSI built from '$tag' would carry the same version as the final release. Build the candidate from a branch (version 0.0.0) and tag only the final version."
+                  exit 1
+              }
+              if ([int]$Matches[1] -gt 255 -or [int]$Matches[2] -gt 255 -or [int]$Matches[3] -gt 65535) {
+                  Write-Host "::error::tag '$tag' does not fit an MSI ProductVersion (major and minor <= 255, build <= 65535)"
+                  exit 1
+              }
+              $version = $tag.Substring(1)
+          }
+          $cmakeVer = (Select-String -Path CMakeLists.txt `
+              -Pattern 'project\(Notepatra VERSION ([0-9]+\.[0-9]+\.[0-9]+)' `
+              | Select-Object -First 1).Matches.Groups[1].Value
+          if (-not $cmakeVer) { Write-Host "::error::could not read version from CMakeLists.txt"; exit 1 }
+          "NP_PKG_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "NP_EXE_FILEVERSION=$cmakeVer.0" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "package version $version, notepatra.exe FileVersion $cmakeVer.0"
 
       - name: Install Qt5
         uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
@@ -2039,9 +2080,8 @@ jobs:
       # bundle dir as the release job does, extract to a temp dir, start the
       # real GUI (windows platform plugin) for 8 s with isolated APPDATA /
       # USERPROFILE, then kill it. Checks: scripts/windows-launch-smoke.ps1.
-      # The MSI and NSIS installers are not launch-tested (they wrap the same
-      # bundle; a silent install/uninstall on the runner was judged not worth
-      # adding blind).
+      # The three MSIs are installed, launched and uninstalled later, in the
+      # "MSI smoke" step (v0.1.137). The NSIS setups are not launch-tested.
       - name: Launch smoke (portable zips, extracted)
         timeout-minutes: 5
         shell: pwsh
@@ -2158,6 +2198,7 @@ jobs:
       # chocolatey fallback is the normal path; community.chocolatey.org
       # throws transient 504s, hence the retry + hard verify below.
       - name: Build Windows installer (NSIS)
+        timeout-minutes: 10
         shell: pwsh
         run: |
           # Resolve version: tag → strip leading 'v' → '0.0.0' for non-tag builds.
@@ -2212,6 +2253,7 @@ jobs:
           Copy-Item $installerExe "notepatra-setup-$version.exe" -Force
 
       - name: Build Windows installer (NSIS Full)
+        timeout-minutes: 10
         shell: pwsh
         run: |
           $version = if ($env:GITHUB_REF -like "refs/tags/v*") {
@@ -2258,145 +2300,38 @@ jobs:
           $installerSize = [math]::Round((Get-Item $installerFull).Length / 1MB, 2)
           Write-Host "✓ Built $installerFull ($installerSize MB)"
 
-      # ─── Build the Windows MSI with WiX v3 ───
-      # Produces notepatra-<VERSION>.msi — enterprise-grade installer with
-      # proper upgrade codes, file-type associations, PATH integration, and
-      # per-machine install. Preferred over NSIS for corporate/SCCM deploys.
+      # ─── Windows MSIs (WiX v3), built by scripts/windows-build-msi.ps1 ───
+      # notepatra-<v>.msi (Lite), notepatra-full-<v>.msi (Full bundle, same
+      # product identity as Lite: the two replace each other) and, further
+      # down, notepatra-local-ai-<v>.msi (-dNoCloud). Per-machine installs with
+      # upgrade codes, file associations and a system PATH entry; preferred
+      # over NSIS for managed deploys, and what the website and winget use.
       #
-      # continue-on-error: MSI is a nice-to-have; the NSIS installer is the
-      # primary distribution channel. If WiX has a hiccup we still ship the
-      # .exe + portable .zip rather than block the whole Windows build.
+      # HARD-FAIL, no continue-on-error (v0.1.137). Before, every MSI step was
+      # continue-on-error: in v0.1.136 light.exe failed ICE30 (notepatra.exe
+      # in two components: build.yml's -replace ran per line and never matched
+      # heat's multi-line XML) and the file it left behind was published as
+      # the Lite and Local AI MSIs with a green job; the Full MSI never linked
+      # (LGHT0094: the Lite step had rewritten windows.wxs in place and the
+      # Full step copied the rewritten file). The script now harvests into its
+      # own obj dir, never edits windows.wxs, drops the harvested notepatra.exe
+      # with installers/heat-exclude-main-exe.xsl, and deletes the MSI when
+      # any step fails, so a failed link cannot be uploaded.
       - name: Build Windows MSI (WiX)
-        continue-on-error: true
+        timeout-minutes: 20
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF -like "refs/tags/v*") {
-              $env:GITHUB_REF.Substring(11)
-          } else { "0.0.0" }
-          Write-Host "Building MSI for version: $version"
-
-          # WiX v3 is pre-installed on windows-latest runners at this path
-          $wixBin = "${env:WIX}bin"
-          if (-not (Test-Path $wixBin)) {
-              Write-Host "::warning::WiX not in WIX env var — installing via chocolatey"
-              choco install wixtoolset -y --no-progress
-              $wixBin = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
-              if (-not (Test-Path $wixBin)) {
-                  $wixBin = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
-              }
-          }
-          Write-Host "Using WiX at: $wixBin"
-
-          $candle = Join-Path $wixBin "candle.exe"
-          $light  = Join-Path $wixBin "light.exe"
-          $heat   = Join-Path $wixBin "heat.exe"
-
-          # 1. Harvest all files from notepatra-win into a component group
-          & $heat dir notepatra-win `
-              -cg HarvestedComponents `
-              -dr INSTALLFOLDER `
-              -var var.SourceDir `
-              -gg -g1 -sfrag -srd -sreg -scom `
-              -out installers\HarvestedFiles.wxs
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::heat.exe failed"; exit 1 }
-
-          # Remove the main executable from harvested file list — it's in
-          # the hand-written wxs to avoid duplicate file components.
-          (Get-Content installers\HarvestedFiles.wxs) `
-              -replace '<Component[^>]*>[^<]*<File[^>]*notepatra\.exe[^>]*/>[^<]*</Component>','' `
-              | Set-Content installers\HarvestedFiles.wxs
-
-          # Also need to reference HarvestedComponents in the Feature — patch wxs
-          (Get-Content installers\windows.wxs) `
-              -replace '<!-- ComponentGroupRef Id="HarvestedComponents" / — injected at build time -->', `
-                       '<ComponentGroupRef Id="HarvestedComponents" />' `
-              | Set-Content installers\windows.wxs
-
-          # 2. Compile both wxs files with candle
-          & $candle -arch x64 "-dVersion=$version" "-dSourceDir=notepatra-win" `
-              -ext WixUtilExtension `
-              -out installers\ `
-              installers\windows.wxs installers\HarvestedFiles.wxs
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::candle.exe failed"; exit 1 }
-
-          # 3. Link into MSI with light
-          & $light -ext WixUIExtension -ext WixUtilExtension `
-              -cultures:en-us `
-              -out "notepatra-$version.msi" `
-              installers\windows.wixobj installers\HarvestedFiles.wixobj
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::light.exe failed"; exit 1 }
-
-          if (-not (Test-Path "notepatra-$version.msi")) {
-              Write-Host "::error::MSI missing after build"
-              exit 1
-          }
-          $msiSize = [math]::Round((Get-Item "notepatra-$version.msi").Length / 1MB, 2)
-          Write-Host "✓ Built notepatra-$version.msi ($msiSize MB)"
+          pwsh -NoProfile -File scripts/windows-build-msi.ps1 -BundleDir notepatra-win `
+              -Version $env:NP_PKG_VERSION -Out "notepatra-$env:NP_PKG_VERSION.msi" -ObjDir build-msi\lite
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Build Windows MSI (WiX Full)
-        continue-on-error: true
+        timeout-minutes: 30
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF -like "refs/tags/v*") {
-              $env:GITHUB_REF.Substring(11)
-          } else { "0.0.0" }
-          Write-Host "Building Full MSI for version: $version"
-
-          $wixBin = "${env:WIX}bin"
-          if (-not (Test-Path $wixBin)) {
-              $wixBin = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
-              if (-not (Test-Path $wixBin)) {
-                  $wixBin = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
-              }
-          }
-          Write-Host "Using WiX at: $wixBin"
-
-          $candle = Join-Path $wixBin "candle.exe"
-          $light  = Join-Path $wixBin "light.exe"
-          $heat   = Join-Path $wixBin "heat.exe"
-
-          # Harvest Full bundle dir
-          & $heat dir notepatra-win-full `
-              -cg HarvestedComponentsFull `
-              -dr INSTALLFOLDER `
-              -var var.SourceDir `
-              -gg -g1 -sfrag -srd -sreg -scom `
-              -out installers\HarvestedFiles-full.wxs
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::heat (Full) failed"; exit 1 }
-
-          # Remove main exe from harvested list
-          (Get-Content installers\HarvestedFiles-full.wxs) `
-              -replace '<Component[^>]*>[^<]*<File[^>]*notepatra\.exe[^>]*/>[^<]*</Component>','' `
-              | Set-Content installers\HarvestedFiles-full.wxs
-
-          # Create a copy of windows.wxs for the Full variant
-          Copy-Item installers\windows.wxs installers\windows-full.wxs -Force
-          # Inject the Full component group reference
-          (Get-Content installers\windows-full.wxs) `
-              -replace '<!-- ComponentGroupRef Id="HarvestedComponents" / — injected at build time -->', `
-                       '<ComponentGroupRef Id="HarvestedComponentsFull" />' `
-              | Set-Content installers\windows-full.wxs
-
-          # Candle the Full variant
-          & $candle -arch x64 "-dVersion=$version" "-dSourceDir=notepatra-win-full" `
-              -ext WixUtilExtension `
-              -out installers\full\ `
-              installers\windows-full.wxs installers\HarvestedFiles-full.wxs
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::candle (Full) failed"; exit 1 }
-
-          # Light the Full MSI
-          & $light -ext WixUIExtension -ext WixUtilExtension `
-              -cultures:en-us `
-              -out "notepatra-$version-full.msi" `
-              installers\full\windows-full.wixobj installers\full\HarvestedFiles-full.wixobj
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::light (Full) failed"; exit 1 }
-
-          if (-not (Test-Path "notepatra-$version-full.msi")) {
-              Write-Host "::error::Full MSI missing after build"
-              exit 1
-          }
-          $msiSize = [math]::Round((Get-Item "notepatra-$version-full.msi").Length / 1MB, 2)
-          Write-Host "✓ Built notepatra-$version-full.msi ($msiSize MB)"
+          pwsh -NoProfile -File scripts/windows-build-msi.ps1 -BundleDir notepatra-win-full `
+              -Version $env:NP_PKG_VERSION -Out "notepatra-full-$env:NP_PKG_VERSION.msi" -ObjDir build-msi\full
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # ─── v0.1.72: Cloud-free Windows variant (notepatra-local-ai) ───
       # Second compile pass with -DNOTEPATRA_NO_CLOUD=ON produces a
@@ -2404,11 +2339,13 @@ jobs:
       # endpoints (api.openai.com / api.anthropic.com / etc.).  We then
       # re-use the already-assembled notepatra-win/ directory (Qt + Qt
       # plugins + QScintilla DLL + Rust core) and just swap in the
-      # cloud-free exe before re-running heat + candle + light with
-      # -dNoCloud to flip the WiX wxs to the Notepatra Local AI variant
-      # (different ProductName, UpgradeCode, install dir).
+      # cloud-free exe before building the MSI with -NoCloud (candle
+      # -dNoCloud) to flip the WiX wxs to the Notepatra Local AI variant
+      # (different ProductName, UpgradeCode, install dir). Not
+      # continue-on-error (v0.1.137): the local-ai MSI is a published asset.
       - name: Build C++ (cloud-free flavor for local-ai MSI)
-        continue-on-error: true
+        # 2-3 min on healthy runs (Nov-Dec 2026); 20 is the wedge net.
+        timeout-minutes: 20
         shell: pwsh
         run: |
           $qtRoot = "${{ steps.qscintilla.outputs.QT_ROOT }}"
@@ -2441,25 +2378,9 @@ jobs:
           }
 
       - name: Build Windows MSI cloud-free (notepatra-local-ai)
-        continue-on-error: true
+        timeout-minutes: 20
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF -like "refs/tags/v*") {
-              $env:GITHUB_REF.Substring(11)
-          } else { "0.0.0" }
-          Write-Host "Building local-ai MSI for version: $version"
-
-          $wixBin = "${env:WIX}bin"
-          if (-not (Test-Path $wixBin)) {
-              $wixBin = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
-              if (-not (Test-Path $wixBin)) {
-                  $wixBin = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
-              }
-          }
-          $candle = Join-Path $wixBin "candle.exe"
-          $light  = Join-Path $wixBin "light.exe"
-          $heat   = Join-Path $wixBin "heat.exe"
-
           # Re-use the regular Windows bundle (Qt DLLs + Qt plugins +
           # QScintilla DLL + Rust core dll) but swap in the cloud-free
           # exe.  ~85 MB of shared DLLs not rebuilt redundantly.
@@ -2468,44 +2389,40 @@ jobs:
           }
           Copy-Item notepatra-win notepatra-local-ai-win -Recurse -Force
           Copy-Item build-nocloud\Release\notepatra.exe notepatra-local-ai-win\notepatra.exe -Force
+          # -NoCloud passes -dNoCloud to candle, so the wxs's <?ifdef NoCloud ?>
+          # branches flip ProductName, UpgradeCode, INSTALLFOLDER, ProgId and
+          # shell verbs to the Notepatra Local AI variants.
+          pwsh -NoProfile -File scripts/windows-build-msi.ps1 -BundleDir notepatra-local-ai-win -NoCloud `
+              -Version $env:NP_PKG_VERSION -Out "notepatra-local-ai-$env:NP_PKG_VERSION.msi" -ObjDir build-msi\local-ai
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
-          # Harvest the new bundle dir into its own component-group file.
-          & $heat dir notepatra-local-ai-win `
-              -cg HarvestedComponents `
-              -dr INSTALLFOLDER `
-              -var var.SourceDir `
-              -gg -g1 -sfrag -srd -sreg -scom `
-              -out installers\HarvestedFiles-local-ai.wxs
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::heat (local-ai) failed"; exit 1 }
-          (Get-Content installers\HarvestedFiles-local-ai.wxs) `
-              -replace '<Component[^>]*>[^<]*<File[^>]*notepatra\.exe[^>]*/>[^<]*</Component>','' `
-              | Set-Content installers\HarvestedFiles-local-ai.wxs
-
-          # candle: pass -dNoCloud so the wxs's <?ifdef NoCloud ?>
-          # branches activate (ProductName, UpgradeCode, INSTALLFOLDER
-          # all flip to the Notepatra Local AI variants).  Output goes
-          # to installers\nocloud\ so we don't clobber the regular
-          # MSI's already-built wixobj files.
-          New-Item -ItemType Directory -Force -Path installers\nocloud | Out-Null
-          & $candle -arch x64 -dNoCloud "-dVersion=$version" `
-              "-dSourceDir=notepatra-local-ai-win" `
-              -ext WixUtilExtension `
-              -out installers\nocloud\ `
-              installers\windows.wxs installers\HarvestedFiles-local-ai.wxs
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::candle (local-ai) failed"; exit 1 }
-
-          & $light -ext WixUIExtension -ext WixUtilExtension `
-              -cultures:en-us `
-              -out "notepatra-local-ai-$version.msi" `
-              installers\nocloud\windows.wixobj installers\nocloud\HarvestedFiles-local-ai.wixobj
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error::light (local-ai) failed"; exit 1 }
-
-          if (-not (Test-Path "notepatra-local-ai-$version.msi")) {
-              Write-Host "::error::local-ai MSI missing after build"
-              exit 1
+      # v0.1.137 — install each MSI on the runner the way winget and admins do
+      # (msiexec /i /qn, no property overrides), check that the silent install
+      # started nothing, then the files, version, shortcut, file association,
+      # context-menu verb, PATH entry and the registry values the in-app updater
+      # reads; start the INSTALLED app (same checks as the portable-zip launch
+      # smoke); run test_updater.exe (built by the regression step) from the
+      # install folder to prove the updater detects an MSI install, also with
+      # the registry as a pre-0.1.137 MSI leaves it; then msiexec /x and check
+      # that all of it is gone. One after the other: Lite and Full share an UpgradeCode, so
+      # installing one removes the other. Checks: scripts/windows-msi-smoke.ps1.
+      # msiexec logs go to windows-build-logs.
+      - name: MSI smoke (silent install, launch, uninstall)
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          $v = $env:NP_PKG_VERSION
+          $runs = @(
+            @{ Msi = "notepatra-$v.msi";          Bundle = 'notepatra-win';          Product = 'Notepatra';          ProgId = 'Notepatra.Document' },
+            @{ Msi = "notepatra-full-$v.msi";     Bundle = 'notepatra-win-full';     Product = 'Notepatra';          ProgId = 'Notepatra.Document' },
+            @{ Msi = "notepatra-local-ai-$v.msi"; Bundle = 'notepatra-local-ai-win'; Product = 'Notepatra Local AI'; ProgId = 'Notepatra.LocalAI.Document' }
+          )
+          foreach ($r in $runs) {
+            pwsh -NoProfile -File scripts/windows-msi-smoke.ps1 -Msi $r.Msi -BundleDir $r.Bundle `
+                -ProductName $r.Product -ProgId $r.ProgId -ExpectFileVersion $env:NP_EXE_FILEVERSION `
+                -LogDir "$env:RUNNER_TEMP\msi-smoke" -Seconds 8 -KindProbe build\Release\test_updater.exe
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::MSI smoke failed for $($r.Msi)"; exit 1 }
           }
-          $msiSize = [math]::Round((Get-Item "notepatra-local-ai-$version.msi").Length / 1MB, 2)
-          Write-Host "✓ Built notepatra-local-ai-$version.msi ($msiSize MB)"
 
       - name: Upload artifact (portable zip)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -2520,19 +2437,22 @@ jobs:
           path: notepatra-setup-*.exe
           if-no-files-found: ignore
 
+      # MSI uploads name the EXACT file (v0.1.137): the old `notepatra-0.*.msi`
+      # also matched a Full MSI called notepatra-<v>-full.msi. A missing MSI
+      # fails the job; the build steps above already fail first.
       - name: Upload artifact (MSI)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: notepatra-windows-msi
-          path: notepatra-0.*.msi
-          if-no-files-found: ignore
+          path: notepatra-${{ env.NP_PKG_VERSION }}.msi
+          if-no-files-found: error
 
       - name: Upload artifact (MSI cloud-free / local-ai)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: notepatra-windows-msi-local-ai
-          path: notepatra-local-ai-*.msi
-          if-no-files-found: ignore
+          path: notepatra-local-ai-${{ env.NP_PKG_VERSION }}.msi
+          if-no-files-found: error
 
       - name: Upload artifact (portable zip Full)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -2552,8 +2472,8 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: notepatra-windows-msi-full
-          path: notepatra-*-full.msi
-          if-no-files-found: ignore
+          path: notepatra-full-${{ env.NP_PKG_VERSION }}.msi
+          if-no-files-found: error
 
       - name: Upload MCP server artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -2578,6 +2498,8 @@ jobs:
             cmake-build.log
             ${{ runner.temp }}/ctest.log
             ${{ runner.temp }}/mcp_progress.log
+            ${{ runner.temp }}/msi-smoke/*.log
+            build-msi/*/HarvestedFiles.wxs
             # Rust's env::temp_dir() is %TEMP% (C:\Users\runneradmin\AppData\
             # Local\Temp), which on Windows runners is NOT runner.temp
             # (D:\a\_temp) — globbing runner.temp here would silently upload
@@ -2686,6 +2608,11 @@ jobs:
     # Fail fast instead of burning the 360-minute default on a wedge.
     timeout-minutes: 30
     if: startsWith(github.ref, 'refs/tags/v')
+    env:
+      # The one switch for the Full MSI: "1" (default since v0.1.137) publishes
+      # notepatra-full-<v>.msi and fails the release if it is missing; "0"
+      # holds it back (it is still built and smoke-tested).
+      NP_PUBLISH_FULL_MSI: "1"
     permissions:
       contents: write    # publish the release
       id-token: write    # cosign keyless OIDC signing
@@ -2777,27 +2704,37 @@ jobs:
               ls -la "notepatra-setup-${VERSION}-full.exe"
             fi
           fi
-          if [ -d notepatra-windows-msi ]; then
-            MSI=$(ls notepatra-windows-msi/notepatra-*.msi 2>/dev/null | head -1)
-            if [ -n "$MSI" ]; then
-              cp "$MSI" "notepatra-${VERSION}.msi"
-              ls -la "notepatra-${VERSION}.msi"
+          # MSIs by EXACT name (v0.1.137). The old `ls <dir>/notepatra-*.msi |
+          # head -1` would have published a Full MSI under the Lite name (the
+          # same class as the NSIS fix above), and a missing MSI was skipped in
+          # silence. The website and winget point at the Lite MSI, so a missing
+          # Lite or Local AI MSI now fails the release.
+          for SPEC in "notepatra-windows-msi/notepatra-${VERSION}.msi" \
+                      "notepatra-windows-msi-local-ai/notepatra-local-ai-${VERSION}.msi"; do
+            if [ ! -f "$SPEC" ]; then
+              echo "::error::expected MSI missing: $SPEC"
+              exit 1
             fi
-          fi
-          # v0.1.72 — cloud-free Windows MSI (notepatra-local-ai)
-          if [ -d notepatra-windows-msi-local-ai ]; then
-            MSI=$(ls notepatra-windows-msi-local-ai/notepatra-local-ai-*.msi 2>/dev/null | head -1)
-            if [ -n "$MSI" ]; then
-              cp "$MSI" "notepatra-local-ai-${VERSION}.msi"
-              ls -la "notepatra-local-ai-${VERSION}.msi"
+            cp "$SPEC" .
+            ls -la "${SPEC##*/}"
+          done
+          # The Full MSI (notepatra-full-<v>.msi), published from v0.1.137 on.
+          # Two reasons it used to be held back are settled: the in-app updater
+          # now offers each copy the kind of package it was installed with
+          # (src/install_kind.cpp), so a per-user Full install is never handed
+          # this per-machine MSI; and the winget Lite manifest no longer lists
+          # the UpgradeCode this MSI shares (packaging/README.md, "winget").
+          # Required like the others while NP_PUBLISH_FULL_MSI is 1.
+          if [ "$NP_PUBLISH_FULL_MSI" = "1" ]; then
+            FULL_MSI="notepatra-windows-msi-full/notepatra-full-${VERSION}.msi"
+            if [ ! -f "$FULL_MSI" ]; then
+              echo "::error::expected MSI missing: $FULL_MSI"
+              exit 1
             fi
-          fi
-          if [ -d notepatra-windows-msi-full ]; then
-            MSI=$(ls notepatra-windows-msi-full/notepatra-*.msi 2>/dev/null | head -1)
-            if [ -n "$MSI" ]; then
-              cp "$MSI" "notepatra-full-${VERSION}.msi"
-              ls -la "notepatra-full-${VERSION}.msi"
-            fi
+            cp "$FULL_MSI" .
+            ls -la "${FULL_MSI##*/}"
+          else
+            echo "::notice::NP_PUBLISH_FULL_MSI=$NP_PUBLISH_FULL_MSI: notepatra-full-${VERSION}.msi held back"
           fi
           if [ -d notepatra-windows-x64-full ]; then
             cd notepatra-windows-x64-full && zip -r ../notepatra-windows-x64-full.zip . && cd ..
@@ -2859,7 +2796,7 @@ jobs:
                    notepatra-mcp-macos-arm64.tar.gz \
                    notepatra-mcp-windows-x64.zip notepatra-mcp.mcpb \
                    notepatra-macos-arm64.dmg notepatra-macos-arm64-full.dmg \
-                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi notepatra-full-*.msi \
+                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi \
                    notepatra_*_amd64.deb notepatra_*_arm64.deb \
                    notepatra-local-ai_*_amd64.deb notepatra-local-ai_*_arm64.deb \
                    notepatra-*x86_64.rpm notepatra-*aarch64.rpm \
@@ -2918,7 +2855,7 @@ jobs:
                    notepatra-mcp-macos-arm64.tar.gz \
                    notepatra-mcp-windows-x64.zip notepatra-mcp.mcpb \
                    notepatra-macos-arm64.dmg notepatra-macos-arm64-full.dmg \
-                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi notepatra-full-*.msi \
+                   notepatra-windows-x64.zip notepatra-windows-x64-full.zip notepatra-setup-*.exe notepatra-*.msi \
                    notepatra_*_amd64.deb notepatra_*_arm64.deb \
                    notepatra-local-ai_*_amd64.deb notepatra-local-ai_*_arm64.deb \
                    notepatra-*x86_64.rpm notepatra-*aarch64.rpm \
@@ -2951,7 +2888,6 @@ jobs:
             notepatra-windows-x64-full.zip
             notepatra-setup-*.exe
             notepatra-*.msi
-            notepatra-full-*.msi
             notepatra_*_amd64.deb
             notepatra_*_arm64.deb
             notepatra-local-ai_*_amd64.deb
@@ -2983,7 +2919,6 @@ jobs:
             notepatra-windows-x64-full.zip
             notepatra-setup-*.exe
             notepatra-*.msi
-            notepatra-full-*.msi
             notepatra_*_amd64.deb
             notepatra_*_arm64.deb
             notepatra-local-ai_*_amd64.deb
@@ -3012,8 +2947,6 @@ jobs:
             notepatra-setup-*.exe.pem
             notepatra-*.msi.sig
             notepatra-*.msi.pem
-            notepatra-full-*.msi.sig
-            notepatra-full-*.msi.pem
             notepatra_*_amd64.deb.sig
             notepatra_*_amd64.deb.pem
             notepatra_*_arm64.deb.sig

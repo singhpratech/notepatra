@@ -12,6 +12,8 @@
 #   • notepatra-mcp/Cargo.toml version matches the tag
 #   • crates.io already carries the PREVIOUS release (the sidecar publish
 #     is manual and silently rotted for 8 releases once already)
+#   • packaging/ (winget, Homebrew, Flatpak draft, AUR) names the latest
+#     published release and matches its SHA256SUMS
 #   • git working tree is clean
 #   • No vendored binary (vendor/, build/, etc.) is staged
 #
@@ -117,6 +119,28 @@ check "build.yml: launch smoke on Lite+Full tarballs, both .debs (clean containe
        \$(grep -cF 'scripts/windows-launch-smoke.ps1 -Exe' .github/workflows/build.yml) -eq 1 ]] &&
      grep -qF 'for DEB in notepatra_*_amd64.deb notepatra-local-ai_*_amd64.deb' .github/workflows/build.yml &&
      grep -qF 'for DEB in notepatra_*_arm64.deb notepatra-local-ai_*_arm64.deb' .github/workflows/build.yml"
+
+# v0.1.137: every MSI is built by the script that drops the harvested
+# notepatra.exe (ICE30) and deletes a failed link's output, then silently
+# installed, launched and uninstalled; no MSI step may be continue-on-error
+# again (v0.1.136 published two MSIs from a link that failed validation).
+check "build.yml: Lite/Full/Local AI MSIs built by windows-build-msi.ps1, install-smoked, never continue-on-error" \
+    "[[ \$(grep -cF 'pwsh -NoProfile -File scripts/windows-build-msi.ps1 -BundleDir' .github/workflows/build.yml) -eq 3 &&
+       \$(grep -cF 'pwsh -NoProfile -File scripts/windows-msi-smoke.ps1 -Msi' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cE 'Msi = \"notepatra-(full-|local-ai-)?\\\$v\.msi\"' .github/workflows/build.yml) -eq 3 ]] &&
+     grep -qF -- '-t installers\\heat-exclude-main-exe.xsl' scripts/windows-build-msi.ps1 &&
+     ! awk '/^      - name: /{m=(\$0 ~ /MSI|cloud-free/)} m && /^        continue-on-error:/{f=1} END{exit !f}' .github/workflows/build.yml"
+# v0.1.137: a silent MSI install (winget, SCCM, msiexec /qn) must not start the
+# app. LaunchApplication runs only from the full-UI ExitDialog Finish button;
+# the smoke installs with no property override and asserts no notepatra.exe
+# appeared, and proves the updater's MSI detection from the install folder.
+check "windows.wxs: app launch only from the ExitDialog Finish button; MSI smoke asserts a silent install starts nothing" \
+    "grep -qF 'Publish Dialog=\"ExitDialog\" Control=\"Finish\" Event=\"DoAction\"' installers/windows.wxs &&
+     ! grep -qF 'Custom Action=\"LaunchApplication\"' installers/windows.wxs &&
+     ! grep -qF 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0' scripts/windows-msi-smoke.ps1 &&
+     grep -qF 'silent install started no notepatra.exe' scripts/windows-msi-smoke.ps1 &&
+     grep -qF -- '-KindProbe build\\Release\\test_updater.exe' .github/workflows/build.yml &&
+     grep -qF 'Name=\"InstallDir\"' installers/windows.wxs"
 
 echo
 echo "── download-size byte cross-check (vs GitHub release artifacts) ──"
@@ -324,6 +348,28 @@ else
 fi
 echo
 echo "  → after tagging: cd notepatra-mcp && cargo publish   (publishes $VERSION)"
+
+echo
+echo "── package-manager channels (packaging/: winget, Homebrew, Flatpak draft, AUR) ──"
+# Same invariant as crates.io: a channel file nobody regenerates rots. Before
+# cutting vN, packaging/ must name the latest PUBLISHED release with hashes that
+# match its SHA256SUMS (vN's assets do not exist yet, so it cannot name vN).
+# Regenerate after each release: bash scripts/gen-package-manifests.sh <version>
+if bash scripts/test-gen-package-manifests.sh >/tmp/pkg-gen-selftest.log 2>&1; then
+    check "test-gen-package-manifests.sh: fixture release renders, hashes land in the right fields, gate catches tamper/stale" "true"
+else
+    check "test-gen-package-manifests.sh: fixture release renders, hashes land in the right fields, gate catches tamper/stale" "false"
+    grep -E 'FAIL|self-test:' /tmp/pkg-gen-selftest.log | sed 's/^/    /' | tail -20
+fi
+pkg_rc=0
+VERSION="$VERSION" bash scripts/gen-package-manifests.sh --check >/tmp/pkg-channels.log 2>&1 || pkg_rc=$?
+sed 's/^/  /' /tmp/pkg-channels.log
+case "$pkg_rc" in
+    0) check "packaging/ names $TAG; every hash matches its SHA256SUMS" "true" ;;
+    3) check "packaging/ current as of the latest published release ($TAG not published yet)" "true" ;;
+    2) echo "  ⚠ GitHub unreachable — packaging/ channel files unverified" ;;
+    *) check "packaging/ channel files current and hash-correct" "false" ;;
+esac
 
 echo
 echo "── tag ──"

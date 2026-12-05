@@ -16,6 +16,7 @@
 
 #include "src/updater.h"
 #include "src/build_flavor.h"   // NOTEPATRA_BUILD_IS_FULL / _IS_LOCAL_AI
+#include "src/install_kind.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -142,6 +143,32 @@ int main(int argc, char **argv) {
     const QString archLower = QSysInfo::currentCpuArchitecture().toLower();
     const bool isArm64 = archLower.contains("arm64") || archLower.contains("aarch64");
 
+    // On Windows the zero-arg picker follows how THIS binary was installed.
+    // A test binary in a build tree is normally Portable; read the same facts
+    // the updater reads (read-only registry access) so the checks below stay
+    // true on any machine.
+    using Updater::InstallKind;
+    const InstallKind runKind = isWin
+        ? Updater::detectInstallKind(Updater::readWindowsInstallFacts(
+              QCoreApplication::applicationFilePath()))
+        : InstallKind::Portable;
+    if (isWin)
+        std::printf("(this binary's Windows install kind: %s)\n",
+                    qUtf8Printable(Updater::installKindLabel(runKind)));
+    // scripts/windows-msi-smoke.ps1 copies this binary into an MSI-installed
+    // folder and sets NOTEPATRA_EXPECT_INSTALL_KIND=msi: the end-to-end proof
+    // that readWindowsInstallFacts() reads what the MSI really writes.
+    const QByteArray expectKind = qgetenv("NOTEPATRA_EXPECT_INSTALL_KIND");
+    if (!expectKind.isEmpty()) {
+        const char *got = runKind == InstallKind::Msi          ? "msi" :
+                          runKind == InstallKind::PerUserSetup ? "per-user" :
+                          runKind == InstallKind::Portable     ? "portable" : "unknown";
+        const QByteArray l = "install kind of this binary is " + expectKind +
+                             " (NOTEPATRA_EXPECT_INSTALL_KIND)";
+        check(l.constData(), expectKind == got,
+              QStringLiteral("detected %1").arg(QLatin1String(got)));
+    }
+
     {
         // A "real" release with all platforms present — on this machine,
         // the picker MUST pick the one matching our OS+arch.
@@ -165,7 +192,8 @@ int main(int argc, char **argv) {
         });
 
         auto picked = Updater::pickAssetForPlatform(assets);
-        check("picker returns found=true for complete release", picked.found);
+        if (!isWin || runKind != InstallKind::Unknown)
+            check("picker returns found=true for complete release", picked.found);
 
         if (isLinux && !isArm64) {
             check("linux/x86_64 → AppImage x86_64",
@@ -180,8 +208,13 @@ int main(int argc, char **argv) {
                   picked.name == "Notepatra-0.1.18.dmg",
                   QStringLiteral("got %1").arg(picked.name));
         } else if (isWin) {
-            check("windows → MSI (preferred over exe/zip)",
-                  picked.name == "Notepatra-0.1.18.msi",
+            const char *want =
+                runKind == InstallKind::Msi          ? "Notepatra-0.1.18.msi" :
+                runKind == InstallKind::PerUserSetup ? "Notepatra-Setup-0.1.18.exe" :
+                runKind == InstallKind::Portable     ? "Notepatra-0.1.18-windows-x64.zip" : "";
+            check("windows → the asset of this binary's install kind",
+                  picked.name == QString::fromLatin1(want) &&
+                      picked.found == (runKind != InstallKind::Unknown),
                   QStringLiteral("got %1").arg(picked.name));
         }
 
@@ -208,9 +241,9 @@ int main(int argc, char **argv) {
     }
 
     {
-        // Windows-only release — MSI must beat setup.exe, setup.exe must
-        // beat portable zip, so degraded releases still install. This is
-        // the priority ladder used in scoreAsset().
+        // Windows-only release. There is no format ladder any more: the
+        // runtime picker returns the format of this binary's install kind
+        // (Part E covers every kind explicitly).
         QJsonArray assets = mkAssets({
             {"Notepatra-Setup-0.1.18.exe",  "u1"},
             {"Notepatra-0.1.18-windows-x64.zip", "u2"},
@@ -218,8 +251,12 @@ int main(int argc, char **argv) {
         });
         auto p = Updater::pickAssetForPlatform(assets);
         if (isWin) {
-            check("windows priority ladder: MSI beats exe beats zip",
-                  p.name.endsWith(".msi"),
+            const char *suffix =
+                runKind == InstallKind::Msi          ? ".msi" :
+                runKind == InstallKind::PerUserSetup ? ".exe" : ".zip";
+            check("windows runtime pick matches this binary's install kind",
+                  runKind == InstallKind::Unknown ? !p.found
+                                                  : p.name.endsWith(QLatin1String(suffix)),
                   QStringLiteral("got %1").arg(p.name));
         }
     }
@@ -337,9 +374,10 @@ int main(int argc, char **argv) {
     // scoreAsset() and the reversed array picks a different variant → FAIL.
     auto pickCheck = [&](const QByteArray &label, const QJsonArray &assets,
                          const char *plat, const char *arch,
-                         bool full, bool ai, const char *want) {
-        const auto f = Updater::pickAssetForPlatformEx(assets, plat, arch, full, ai);
-        const auto r = Updater::pickAssetForPlatformEx(reversed(assets), plat, arch, full, ai);
+                         bool full, bool ai, const char *want,
+                         InstallKind kind = InstallKind::Msi) {
+        const auto f = Updater::pickAssetForPlatformEx(assets, plat, arch, full, ai, kind);
+        const auto r = Updater::pickAssetForPlatformEx(reversed(assets), plat, arch, full, ai, kind);
         const QByteArray l1 = label + " → picks " + want;
         check(l1.constData(), f.found && f.name == QString::fromLatin1(want),
               QStringLiteral("got %1 (found=%2)").arg(f.name).arg(f.found));
@@ -401,7 +439,8 @@ int main(int argc, char **argv) {
             {"SHA256SUMS",            "https://example.test/SHA256SUMS"},
         });
         auto lastResort = Updater::pickAssetForPlatformEx(onlyLite, "windows",
-                                                          "x86_64", true, false);
+                                                          "x86_64", true, false,
+                                                          InstallKind::Msi);
         check("windows wrong-edition-only → last-resort found=true",
               lastResort.found && lastResort.name == "notepatra-0.1.116.msi",
               QStringLiteral("got %1 (found=%2)").arg(lastResort.name).arg(lastResort.found));
@@ -419,6 +458,295 @@ int main(int argc, char **argv) {
                   false, false, "notepatra-macos-arm64.dmg");
         pickCheck("macos full (full=1)", mac, "macos", "arm64",
                   true, false, "notepatra-macos-arm64-full.dmg");
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // Part E — Windows install kind. The updater must offer the SAME kind
+    // of package this copy was installed with: MSI → .msi, per-user setup
+    // (NSIS or install.ps1) → setup .exe, portable → zip, and nothing when
+    // the evidence contradicts itself. Before this, scoreAsset ranked .msi
+    // first for every Windows copy, so a per-user or portable copy was
+    // handed the per-machine MSI (a second install in Program Files).
+    // ═══════════════════════════════════════════════════════════════
+    std::printf("\n— Windows install kind (detection + selection) ──────\n");
+    {
+        using Updater::UninstallEntry;
+        using Updater::WindowsInstallFacts;
+        auto kindName = [](InstallKind k) {
+            return Updater::installKindLabel(k);
+        };
+        auto expectKind = [&](const char *what, const WindowsInstallFacts &f, InstallKind want) {
+            const InstallKind got = Updater::detectInstallKind(f);
+            check(what, got == want, QStringLiteral("got %1, want %2")
+                                         .arg(kindName(got), kindName(want)));
+        };
+        auto entry = [](const char *name, const char *publisher, const char *location,
+                        bool msi, bool machine) {
+            UninstallEntry e;
+            e.displayName = QString::fromUtf8(name);
+            e.publisher = QString::fromUtf8(publisher);
+            e.installLocation = QString::fromUtf8(location);
+            e.windowsInstaller = msi;
+            e.machineWide = machine;
+            return e;
+        };
+        const char *pf = "C:\\Program Files\\Notepatra\\notepatra.exe";
+        const char *pfAi = "C:\\Program Files\\Notepatra Local AI\\notepatra.exe";
+        const char *lad = "C:\\Users\\dev\\AppData\\Local\\Notepatra\\notepatra.exe";
+        const char *editCmd = "\"C:\\Program Files\\Notepatra\\notepatra.exe\" \"%1\"";
+        const char *editCmdAi = "\"C:\\Program Files\\Notepatra Local AI\\notepatra.exe\" \"%1\"";
+
+        // MSI v0.1.137+: the HKLM InstallDir value (with MSI's trailing '\')
+        // plus the ARP InstallLocation set from ARPINSTALLLOCATION.
+        {
+            WindowsInstallFacts f;
+            f.exePath = pf;
+            f.msiInstallDirs << "C:\\Program Files\\Notepatra\\";
+            f.machineShellCommands << editCmd;
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh",
+                                        "C:\\Program Files\\Notepatra\\", true, true);
+            expectKind("MSI install (InstallDir + ARP InstallLocation) → Msi", f, InstallKind::Msi);
+            f.uninstallEntries.clear();
+            f.machineShellCommands.clear();
+            expectKind("MSI install, InstallDir value alone → Msi", f, InstallKind::Msi);
+        }
+        // MSI before v0.1.137: no InstallDir value, ARP entry has no
+        // InstallLocation; the per-machine Edit-with verb names the exe.
+        {
+            WindowsInstallFacts f;
+            f.exePath = pf;
+            f.machineShellCommands << editCmd;
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh", "", true, true);
+            expectKind("OLD MSI install (no InstallDir; ARP + Edit-with verb) → Msi", f,
+                       InstallKind::Msi);
+            f.exePath = "c:/program files/NOTEPATRA/Notepatra.exe";
+            expectKind("OLD MSI, exe path in other case / separators → Msi", f, InstallKind::Msi);
+        }
+        {
+            WindowsInstallFacts f;
+            f.exePath = pfAi;
+            f.machineShellCommands << editCmd << editCmdAi;
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh", "", true, true)
+                               << entry("Notepatra Local AI", "Prateek Singh", "", true, true);
+            expectKind("OLD Local AI MSI next to Lite MSI → Msi", f, InstallKind::Msi);
+        }
+        // An Edit-with verb left behind with no MSI registered is not enough.
+        {
+            WindowsInstallFacts f;
+            f.exePath = pf;
+            f.machineShellCommands << editCmd;
+            expectKind("leftover Edit-with verb, no MSI registered → Portable", f,
+                       InstallKind::Portable);
+        }
+        // "Notepatra" is a prefix of "Notepatra Local AI": folder equality,
+        // never a string prefix.
+        {
+            WindowsInstallFacts f;
+            f.exePath = pfAi;
+            f.msiInstallDirs << "C:\\Program Files\\Notepatra";
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh",
+                                        "C:\\Program Files\\Notepatra", true, true);
+            expectKind("Lite MSI dir is a prefix of the exe's dir → not Msi", f,
+                       InstallKind::Portable);
+        }
+        // MSI installed, but THIS copy is an unpacked zip elsewhere.
+        {
+            WindowsInstallFacts f;
+            f.exePath = "D:\\tools\\notepatra-windows-x64\\notepatra.exe";
+            f.msiInstallDirs << "C:\\Program Files\\Notepatra\\";
+            f.machineShellCommands << editCmd;
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh",
+                                        "C:\\Program Files\\Notepatra\\", true, true);
+            expectKind("zip copy on a machine that also has the MSI → Portable", f,
+                       InstallKind::Portable);
+        }
+        // NSIS setup and install.ps1: HKCU Uninstall\Notepatra, same folder.
+        {
+            WindowsInstallFacts f;
+            f.exePath = lad;
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh",
+                                        "C:\\Users\\dev\\AppData\\Local\\Notepatra", false, false);
+            expectKind("NSIS / install.ps1 (HKCU entry) → PerUserSetup", f,
+                       InstallKind::PerUserSetup);
+            f.uninstallEntries[0].installLocation =
+                "\"C:\\Users\\dev\\AppData\\Local\\Notepatra\\\"";
+            expectKind("per-user entry with quoted location → PerUserSetup", f,
+                       InstallKind::PerUserSetup);
+            // A per-machine MSI elsewhere does not change this copy's kind.
+            f.msiInstallDirs << "C:\\Program Files\\Notepatra\\";
+            f.machineShellCommands << editCmd;
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh",
+                                        "C:\\Program Files\\Notepatra\\", true, true);
+            expectKind("per-user copy while an MSI is also installed → PerUserSetup", f,
+                       InstallKind::PerUserSetup);
+        }
+        // Contradiction: an MSI and a per-user installer claim the same folder.
+        {
+            WindowsInstallFacts f;
+            f.exePath = lad;
+            f.msiInstallDirs << "C:\\Users\\dev\\AppData\\Local\\Notepatra\\";
+            f.uninstallEntries << entry("Notepatra", "Prateek Singh",
+                                        "C:\\Users\\dev\\AppData\\Local\\Notepatra", false, false);
+            expectKind("MSI and per-user both claim the folder → Unknown", f,
+                       InstallKind::Unknown);
+        }
+        // Other publishers, parent folders, empty input.
+        {
+            WindowsInstallFacts f;
+            f.exePath = lad;
+            f.uninstallEntries << entry("Notepatra", "Someone Else",
+                                        "C:\\Users\\dev\\AppData\\Local\\Notepatra", false, false)
+                               << entry("Tool", "Prateek Singh", "C:\\", false, false)
+                               << entry("Tool", "Prateek Singh",
+                                        "C:\\Users\\dev\\AppData\\Local", false, false);
+            expectKind("other publisher / parent-folder entries → Portable", f,
+                       InstallKind::Portable);
+            expectKind("no facts at all → Portable",
+                       WindowsInstallFacts{QString::fromLatin1(lad), {}, {}, {}},
+                       InstallKind::Portable);
+            expectKind("empty exe path → Unknown", WindowsInstallFacts{}, InstallKind::Unknown);
+        }
+        check("exeFromShellCommand: quoted",
+              Updater::exeFromShellCommand(QString::fromLatin1(editCmd)) ==
+                  QString::fromLatin1(pf));
+        check("exeFromShellCommand: unquoted",
+              Updater::exeFromShellCommand("C:\\Apps\\notepatra.exe %1") ==
+                  "C:\\Apps\\notepatra.exe");
+        check("exeFromShellCommand: garbage → empty",
+              Updater::exeFromShellCommand("\"unterminated").isEmpty());
+
+        // ── selection: every kind × every shipped edition, on the full v0.1.137
+        //    asset list (all v0.1.136 names + the newly published Full MSI). ──
+        QJsonArray rel;
+        for (const char *n : {
+                 "notepatra-0.1.137-1.aarch64.rpm", "notepatra-0.1.137-1.x86_64.rpm",
+                 "Notepatra-0.1.137-x86_64.AppImage", "notepatra-0.1.137.msi",
+                 "notepatra-0.1.137.msi.sig", "notepatra-0.1.137.msi.pem",
+                 "notepatra-full-0.1.137.msi",
+                 "notepatra-linux-arm64-full.tar.gz", "notepatra-linux-arm64.tar.gz",
+                 "notepatra-linux-x64-full.tar.gz", "notepatra-linux-x64.tar.gz",
+                 "notepatra-local-ai-0.1.137.msi", "notepatra-local-ai_0.1.137_amd64.deb",
+                 "notepatra-local-ai_0.1.137_arm64.deb", "notepatra-macos-arm64-full.dmg",
+                 "notepatra-macos-arm64.dmg", "notepatra-mcp-linux-arm64.tar.gz",
+                 "notepatra-mcp-linux-x64.tar.gz", "notepatra-mcp-macos-arm64.tar.gz",
+                 "notepatra-mcp-windows-x64.zip", "notepatra-mcp.mcpb",
+                 "notepatra-setup-0.1.137-full.exe", "notepatra-setup-0.1.137.exe",
+                 "notepatra-windows-x64-full.zip", "notepatra-windows-x64.zip",
+                 "notepatra_0.1.137_amd64.deb", "notepatra_0.1.137_arm64.deb", "SHA256SUMS"}) {
+            QJsonObject o;
+            o["name"] = QString::fromLatin1(n);
+            o["browser_download_url"] = QStringLiteral("https://example.test/") + n;
+            o["size"] = 1024;
+            rel.append(o);
+        }
+        struct Ed { const char *label; bool full, ai; };
+        const Ed lite{"Lite", false, false}, full{"Full", true, false},
+                 localAi{"Local AI", false, true};
+        struct Row { InstallKind kind; const char *kindLabel; Ed ed; const char *want; };
+        const Row rows[] = {
+            {InstallKind::Msi, "MSI", lite, "notepatra-0.1.137.msi"},
+            {InstallKind::Msi, "MSI", full, "notepatra-full-0.1.137.msi"},
+            {InstallKind::Msi, "MSI", localAi, "notepatra-local-ai-0.1.137.msi"},
+            {InstallKind::PerUserSetup, "per-user setup", lite, "notepatra-setup-0.1.137.exe"},
+            {InstallKind::PerUserSetup, "per-user setup", full, "notepatra-setup-0.1.137-full.exe"},
+            {InstallKind::Portable, "portable", lite, "notepatra-windows-x64.zip"},
+            {InstallKind::Portable, "portable", full, "notepatra-windows-x64-full.zip"},
+        };
+        for (const Row &r : rows) {
+            const QByteArray label = QByteArray("windows ") + r.kindLabel + " × " + r.ed.label;
+            pickCheck(label, rel, "windows", "x86_64", r.ed.full, r.ed.ai, r.want, r.kind);
+        }
+        // Local AI ships only as an MSI. A per-user or portable Local AI copy
+        // (not a shipped combination) keeps its KIND; the edition fallback is
+        // the existing last-resort rule.
+        for (InstallKind k : {InstallKind::PerUserSetup, InstallKind::Portable}) {
+            const auto p = Updater::pickAssetForPlatformEx(rel, "windows", "x86_64",
+                                                           false, true, k);
+            const bool sameKind = k == InstallKind::PerUserSetup
+                ? p.name.endsWith(QLatin1String(".exe")) : p.name.endsWith(QLatin1String(".zip"));
+            const QByteArray l = QByteArray("windows ") + qUtf8Printable(kindName(k)) +
+                                 " × Local AI → same kind, never an MSI or the MCP zip";
+            check(l.constData(), p.found && sameKind && !p.name.startsWith("notepatra-mcp"),
+                  QStringLiteral("got %1").arg(p.name));
+        }
+        // Unknown → nothing, for every edition: the caller opens the release page.
+        for (const Ed &e : {lite, full, localAi}) {
+            const auto p = Updater::pickAssetForPlatformEx(rel, "windows", "x86_64",
+                                                           e.full, e.ai, InstallKind::Unknown);
+            const QByteArray l = QByteArray("windows Unknown × ") + e.label + " → found=false";
+            check(l.constData(), !p.found, QStringLiteral("got %1").arg(p.name));
+        }
+
+        // No cross-kind fallback: a release missing this kind's format gives
+        // found=false (release page), never another kind's installer.
+        auto without = [&](const char *suffix) {
+            QJsonArray a;
+            for (const QJsonValue &v : rel)
+                if (!v.toObject().value("name").toString().endsWith(QLatin1String(suffix)))
+                    a.append(v);
+            return a;
+        };
+        const QJsonArray noZip = without(".zip"), noExe = without(".exe"),
+                         noMsi = without(".msi");
+        for (const Ed &e : {lite, full}) {
+            const auto pz = Updater::pickAssetForPlatformEx(noZip, "windows", "x86_64",
+                                                            e.full, e.ai, InstallKind::Portable);
+            const QByteArray l1 = QByteArray("portable × ") + e.label +
+                                  ", release without zips → found=false (never an installer)";
+            check(l1.constData(), !pz.found, QStringLiteral("got %1").arg(pz.name));
+            const auto pe = Updater::pickAssetForPlatformEx(noExe, "windows", "x86_64",
+                                                            e.full, e.ai,
+                                                            InstallKind::PerUserSetup);
+            const QByteArray l2 = QByteArray("per-user × ") + e.label +
+                                  ", release without setup.exe → found=false (never the MSI)";
+            check(l2.constData(), !pe.found, QStringLiteral("got %1").arg(pe.name));
+            const auto pm = Updater::pickAssetForPlatformEx(noMsi, "windows", "x86_64",
+                                                            e.full, e.ai, InstallKind::Msi);
+            const QByteArray l3 = QByteArray("MSI × ") + e.label +
+                                  ", release without MSIs → found=false (never per-user)";
+            check(l3.constData(), !pm.found, QStringLiteral("got %1").arg(pm.name));
+        }
+
+        // The MCP sidecar is never the editor (it used to tie with the
+        // editor's zip / arm64 tarball and win on asset order).
+        QJsonArray mcpFirst = mkAssets({
+            {"notepatra-mcp-windows-x64.zip",     "u1"},
+            {"notepatra-mcp-linux-arm64.tar.gz",  "u2"},
+            {"notepatra-windows-x64.zip",         "u3"},
+            {"notepatra-linux-arm64.tar.gz",      "u4"},
+        });
+        pickCheck("windows portable, MCP zip listed first", mcpFirst, "windows", "x86_64",
+                  false, false, "notepatra-windows-x64.zip", InstallKind::Portable);
+        pickCheck("linux aarch64 tarball, MCP tarball listed first", mcpFirst, "linux",
+                  "aarch64", false, false, "notepatra-linux-arm64.tar.gz",
+                  InstallKind::Portable);
+
+        // macOS and Linux ignore the install kind entirely.
+        for (InstallKind k : {InstallKind::Msi, InstallKind::PerUserSetup,
+                              InstallKind::Portable, InstallKind::Unknown}) {
+            const QByteArray kl = qUtf8Printable(kindName(k));
+            pickCheck("macos Lite, kind=" + kl, rel, "macos", "arm64", false, false,
+                      "notepatra-macos-arm64.dmg", k);
+            pickCheck("macos Full, kind=" + kl, rel, "macos", "arm64", true, false,
+                      "notepatra-macos-arm64-full.dmg", k);
+            pickCheck("linux x86_64, kind=" + kl, rel, "linux", "x86_64", false, false,
+                      "Notepatra-0.1.137-x86_64.AppImage", k);
+            pickCheck("linux aarch64 Full, kind=" + kl, rel, "linux", "aarch64", true, false,
+                      "notepatra-linux-arm64-full.tar.gz", k);
+        }
+
+        // ── handoff: how each verified download is opened ──
+        using Updater::Handoff;
+        check("handoff: windows .msi → msiexec",
+              Updater::handoffFor("windows", "notepatra-full-0.1.137.msi") == Handoff::Msiexec);
+        check("handoff: windows setup .exe → run it",
+              Updater::handoffFor("windows", "notepatra-setup-0.1.137.exe") == Handoff::RunInstaller);
+        check("handoff: windows zip → show folder (never executed)",
+              Updater::handoffFor("windows", "notepatra-windows-x64.zip") == Handoff::ShowFolder);
+        check("handoff: macos .dmg → open disk image",
+              Updater::handoffFor("macos", "notepatra-macos-arm64.dmg") == Handoff::OpenDiskImage);
+        check("handoff: linux AppImage → show folder",
+              Updater::handoffFor("linux", "Notepatra-0.1.137-x86_64.AppImage") == Handoff::ShowFolder);
     }
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);

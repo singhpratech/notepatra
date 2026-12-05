@@ -330,7 +330,7 @@ That's it. Auto-detects your OS, downloads the right binary, installs it, adds t
 
 > ⚠ **Download size vs. installed size are different.** The numbers above are **download sizes** — the `.msi` / `.dmg` / `.tar.gz` files you grab from GitHub Releases. After install, the on-disk footprint is larger because the installer extracts the bundled Qt DLLs, QScintilla DLL, and Rust core library out of the compressed payload. **Typical installed size on Windows: ~75-85 MB.** Linux installs are still tiny (~14 MB on disk) because Qt5 comes from your distro repo, not the tarball. macOS Notepatra.app on disk is ~50-60 MB after `xattr` removal.
 
-> **Lite vs Full.** The downloads above are the default **Lite** build. Each release also ships an opt-in **Full** variant (`-full`) that bundles the **DuckDB** query engine on every platform — plus, on **Linux and Windows**, the QtWebEngine inline Vega-Lite chart renderer (the `generate_chart` tool). **macOS Full is DuckDB-only**: Homebrew `qt@5` no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so inline Vega charts are a Linux/Windows Full feature. The native fenced `` ```chart `` (QtCharts) renderer and the `.npd` diagram tool work on **every** platform in **both** flavors.
+> **Lite vs Full.** The downloads above are the default **Lite** build. Each release also ships an opt-in **Full** variant (`-full`) that bundles the **DuckDB** query engine on every platform — plus, on **Linux and Windows**, the QtWebEngine inline Vega-Lite chart renderer (the `generate_chart` tool). **macOS Full is DuckDB-only**: Homebrew `qt@5` no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so inline Vega charts are a Linux/Windows Full feature. The native fenced `` ```chart `` (QtCharts) renderer and the `.npd` diagram tool work on **every** platform in **both** flavors. On Windows the Full build is also published as a per-machine MSI, `notepatra-full-<version>.msi`, from v0.1.137 (its size is listed once that release is out); it is the same product as the Lite MSI, so installing one replaces the other.
 
 **Why are the download sizes different?** Bare `notepatra` executable is **~14 MB** on each platform (~14.9 MB Linux x64 — slightly smaller on Windows/macOS than on Linux because clang + MSVC emit denser code than gcc). On Linux, Qt5 is a standard system package (`apt install qtbase5-dev libqscintilla2-qt5-dev`), so the download is just the binary (~5.3 MB compressed). On macOS and Windows, Qt isn't pre-installed, so we bundle the Qt frameworks / DLLs alongside the executable for portability — same approach Krita, Kdenlive, and every cross-platform Qt app uses. Even with Qt bundled, Notepatra installs at ~14–85 MB depending on platform vs 300+ MB for VS Code.
 
@@ -342,7 +342,8 @@ For one-time-install-then-every-user-sees-it on a shared machine, or silent push
 
 | OS | Artefact | Silent admin install |
 |---|---|---|
-| 🪟 **Windows** | [`notepatra-x.x.x.msi`](https://github.com/singhpratech/notepatra/releases/latest) | `msiexec /i notepatra-0.1.136.msi /quiet` — installs to `C:\Program Files\Notepatra\`, adds system PATH, registers HKCR file associations, all-users Start Menu. WiX-built, MajorUpgrade-aware, SCCM-friendly. |
+| 🪟 **Windows** | [`notepatra-x.x.x.msi`](https://github.com/singhpratech/notepatra/releases/latest) | `msiexec /i notepatra-0.1.136.msi /quiet` — installs to `C:\Program Files\Notepatra\`, adds system PATH, registers HKCR file associations, all-users Start Menu. WiX-built, MajorUpgrade-aware, SCCM-friendly. From v0.1.137 a silent install no longer starts the app. |
+| 🪟 **Windows (Full)** | `notepatra-full-<version>.msi` (from v0.1.137) | `msiexec /i notepatra-full-<version>.msi /quiet` — the Full build (DuckDB + WebEngine charts) with the same install folder, Start Menu entry and UpgradeCode as the Lite MSI: installing one replaces the other. |
 | 🍎 **macOS** | [`Notepatra.dmg`](https://github.com/singhpratech/notepatra/releases/latest) | Mount + `sudo cp -R "/Volumes/Notepatra/Notepatra.app" /Applications/` from a deployment script. Or open the DMG manually and drag to `/Applications` (admin password). Not notarized yet: on first launch, open it once, then System Settings › Privacy & Security › Open Anyway. |
 | 🐧 **Debian / Ubuntu / Mint / Pop!_OS** (x64 + ARM64) | [`notepatra_0.1.136_amd64.deb`](https://github.com/singhpratech/notepatra/releases/latest) | `sudo apt install ./notepatra_0.1.136_amd64.deb` — installs to `/opt/notepatra/` + symlink at `/usr/bin/notepatra`, hicolor icons, `.desktop` registration. ARM64: replace `amd64` → `arm64`. |
 | 🐧 **Fedora / RHEL / CentOS Stream / Rocky / Alma** (x64 + ARM64) | [`notepatra-0.1.136-1.x86_64.rpm`](https://github.com/singhpratech/notepatra/releases/latest) | `sudo dnf install ./notepatra-0.1.136-1.x86_64.rpm` — same layout as the .deb. ARM64: replace `x86_64` → `aarch64`. Bundles QScintilla 2.14.1 alongside the binary because Fedora ships an incompatible packaging. |
@@ -401,11 +402,11 @@ Full instructions, threat model, and disclosure policy in [SECURITY.md](SECURITY
 
 Notepatra checks `github.com/singhpratech/notepatra/releases/latest` on launch (silent on no-match) and pops a "A new version is available" dialog when something newer exists. Click **Download** and the updater will:
 
-1. **Pick the right artifact for your OS + architecture** — Linux x64 / ARM64 tar.gz, macOS DMG, Windows MSI (with NSIS `.exe` and portable `.zip` as fallbacks).
+1. **Pick the right artifact for your OS + architecture** — Linux x64 / ARM64 tar.gz, macOS DMG. On Windows it picks the same kind of package your copy was installed with: the MSI for an MSI install, the per-user setup `.exe` for a setup or `install.ps1` install, the portable `.zip` for an unpacked zip. If the release has no package of that kind, or it cannot tell how your copy was installed, it opens the release page instead of switching you to a different kind of install.
 2. **Stream-download it** to `~/Downloads/*.part` with a cancellable progress dialog.
 3. **Fetch the release's `SHA256SUMS`** and verify the download's hash. **If the hash does not match, the `.part` file is deleted and you are shown an error — nothing on your system is modified.**
 4. **Atomic-rename `.part` → final name** once verified.
-5. **Hand off to the OS installer** — `msiexec /i` on Windows, `open <dmg>` on macOS (Finder drag to Applications), `xdg-open` on the Downloads folder on Linux so you replace the binary yourself.
+5. **Hand off to the OS installer** — `msiexec /i` for an MSI and the setup `.exe` itself on Windows (a portable copy gets its verified zip shown in the Downloads folder to unpack over the old one), `open <dmg>` on macOS (Finder drag to Applications), `xdg-open` on the Downloads folder on Linux so you replace the binary yourself.
 
 **Safety contract — the updater will never leave you with a broken install:**
 
@@ -608,7 +609,7 @@ Focused automated regression tests are wired through CMake + CTest and run in CI
 - `test_fmtpanel_diff` — verifies formatter panels keep diff state and emit signals
 - `test_compare_widget` — verifies the inbuilt Compare panel diff/edit/close paths
 - `test_sqlfmt` — 33 assertions across 11 SQL dialects through the AST pretty-printer
-- `test_updater` — verifies `pickAssetForPlatform`, SHA256 parsing, and asset scoring (18 assertions)
+- `test_updater` — verifies `pickAssetForPlatform`, SHA256 parsing, asset scoring, and Windows install-kind detection (MSI / per-user setup / portable) with the package each kind gets
 - `test_projectsearch` — verifies the Rust-backed project search streaming path
 - `test_projectsearch_ui` — verifies the Project Search UI bindings
 - `test_ollama` — verifies live Ollama model detection (skips cleanly when offline)

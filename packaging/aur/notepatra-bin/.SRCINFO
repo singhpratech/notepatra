@@ -1,0 +1,31 @@
+pkgbase = notepatra-bin
+	pkgdesc = Native Qt code editor with a Rust core and local AI assistance (prebuilt Lite build)
+	pkgver = 0.1.136
+	pkgrel = 1
+	url = https://notepatra.org
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	depends = gcc-libs
+	depends = glibc
+	depends = hicolor-icon-theme
+	depends = libxcb
+	depends = qscintilla-qt5
+	depends = qt5-base
+	depends = qt5-charts
+	depends = qt5-svg
+	optdepends = ollama: run AI models locally
+	provides = notepatra=0.1.136
+	conflicts = notepatra
+	options = !strip
+	options = !debug
+	source = notepatra-0.1.136.desktop::https://raw.githubusercontent.com/singhpratech/notepatra/v0.1.136/notepad-pp-linux.desktop
+	source = notepatra-0.1.136.svg::https://raw.githubusercontent.com/singhpratech/notepatra/v0.1.136/resources/notepatra.svg
+	sha256sums = 45afc5b1074be3ea0cb3a4bf0443bcf62c3bbd90535d14d41ba890346c8af88a
+	sha256sums = 9f520b706a1424518797c1c066bc0ea373242d9cfd0645591dd1e565f887579a
+	source_x86_64 = notepatra-0.1.136-x86_64.tar.gz::https://github.com/singhpratech/notepatra/releases/download/v0.1.136/notepatra-linux-x64.tar.gz
+	sha256sums_x86_64 = f16060cfe2425a89a3b45307bc009a1f117cfb0f5123924ec0af1084b26580cc
+	source_aarch64 = notepatra-0.1.136-aarch64.tar.gz::https://github.com/singhpratech/notepatra/releases/download/v0.1.136/notepatra-linux-arm64.tar.gz
+	sha256sums_aarch64 = 3926f4ad0add69f52fdfcb03cca1b67f4070d46d91a05956e4676c5f0017e2db
+
+pkgname = notepatra-bin

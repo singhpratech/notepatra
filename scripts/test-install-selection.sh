@@ -275,6 +275,45 @@ else
 fi
 
 echo ""
+echo "=== docs/install.ps1 asset selection (Windows) ==="
+# install.ps1 makes a portable per-user install from a zip. It must never pick
+# an MSI (per-machine) or a setup .exe, nor the MCP sidecar zip that GitHub
+# lists before the editor's zip, whatever the asset order. The REAL selection
+# code is run: the statements of the try block that fetches the release, with
+# the fixture standing in for Invoke-RestMethod. Needs pwsh ($PWSH or on PATH);
+# SKIP without it. INSTALL_PS1=/path overrides the script under test.
+INSTALL_PS1="${INSTALL_PS1:-$PWD/docs/install.ps1}"
+case "$INSTALL_PS1" in /*) ;; *) INSTALL_PS1="$PWD/$INSTALL_PS1" ;; esac
+PWSH_BIN="${PWSH:-$(command -v pwsh || true)}"
+if [ -z "$PWSH_BIN" ]; then
+  echo "  SKIP  pwsh not available (set PWSH=/path/to/pwsh)"
+else
+  cat > "$WORK/pick.ps1" <<'PSEOF'
+param([string]$Script, [string]$Names, [string]$Full)
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($Script, [ref]$null, [ref]$null)
+$try = $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.TryStatementAst] -and
+                      $args[0].Body.Extent.Text -match 'Invoke-RestMethod' -and
+                      $args[0].Body.Extent.Text -match '\$asset' }, $true) | Select-Object -First 1
+if (-not $try) { Write-Output 'NO-SELECTION-BLOCK'; exit 3 }
+$stmts = @($try.Body.Statements | Where-Object { $_.Extent.Text -notmatch 'Invoke-RestMethod' })
+$release = [pscustomobject]@{ tag_name = 'v9.9.9'; assets = @($Names -split ',' | ForEach-Object {
+    [pscustomobject]@{ name = $_; browser_download_url = "https://example.test/$_" } }) }
+if ($Full) { $env:NOTEPATRA_FULL = $Full } else { Remove-Item Env:NOTEPATRA_FULL -ErrorAction SilentlyContinue }
+try { foreach ($st in $stmts) { . ([scriptblock]::Create($st.Extent.Text)) }; Write-Output "PICK $fileName" }
+catch { Write-Output "THROW $($_.Exception.Message)" }
+PSEOF
+  # Real v0.1.137 Windows names, installers and the MCP zip listed FIRST.
+  ALLWIN="notepatra-full-9.9.9.msi,notepatra-9.9.9.msi,notepatra-local-ai-9.9.9.msi,notepatra-9.9.9.msi.sig,notepatra-mcp-windows-x64.zip,notepatra-mcp-windows-x64.zip.sig,notepatra-setup-9.9.9-full.exe,notepatra-setup-9.9.9.exe,notepatra-windows-x64-full.zip.pem,notepatra-windows-x64-full.zip,notepatra-windows-x64.zip.sig,notepatra-windows-x64.zip,SHA256SUMS"
+  NOZIP="notepatra-full-9.9.9.msi,notepatra-9.9.9.msi,notepatra-local-ai-9.9.9.msi,notepatra-mcp-windows-x64.zip,notepatra-setup-9.9.9.exe,notepatra-windows-x64.zip.sig,SHA256SUMS"
+  MOVED="notepatra-9.9.9.msi,notepatra-mcp-windows-x64.zip,notepatra-setup-9.9.9.exe,notepatra-9.9.9-windows-x64.zip,SHA256SUMS"
+  pick() { "$PWSH_BIN" -NoProfile -NonInteractive -File "$WORK/pick.ps1" -Script "$INSTALL_PS1" -Names "$1" -Full "$2" 2>&1 | tail -1; }
+  r=$(pick "$ALLWIN" ""); [ "$r" = "PICK notepatra-windows-x64.zip" ] && ok "install.ps1 Lite: the Lite zip, not an MSI/setup/MCP zip listed first" || bad "install.ps1 Lite picked: $r"
+  r=$(pick "$ALLWIN" "1"); [ "$r" = "PICK notepatra-windows-x64-full.zip" ] && ok "install.ps1 NOTEPATRA_FULL=1: the Full zip" || bad "install.ps1 Full picked: $r"
+  r=$(pick "$NOZIP" ""); case "$r" in "THROW No Windows release found") ok "install.ps1, no editor zip in the release: refuses (never an MSI, setup.exe or the MCP zip)" ;; *) bad "install.ps1 without an editor zip: $r" ;; esac
+  r=$(pick "$MOVED" ""); [ "$r" = "PICK notepatra-9.9.9-windows-x64.zip" ] && ok "install.ps1 fallback (exact name moved): the editor zip, not the MCP zip listed first" || bad "install.ps1 fallback picked: $r"
+fi
+
+echo ""
 echo "=================================================="
 echo "  PASS=$pass  FAIL=$fail"
 if [ "$fail" = "0" ]; then echo "  ✅ install.sh regression lock GREEN"; else echo "  ❌ FAIL"; fi

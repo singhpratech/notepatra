@@ -9,6 +9,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+### Fixed
+- **Windows MSI: the published MSIs came from a build step that had failed.** In the v0.1.136 build, `light.exe` rejected the Lite and Local AI MSIs (Windows Installer check ICE30: `notepatra.exe` was installed by two different components), but the step was allowed to fail and the file it left behind was published. The build step that caused it has been unchanged since the MSI was added in April 2026. Now exactly one component installs `notepatra.exe`, a failed MSI build stops the release instead of being skipped, and a failed build deletes its partial MSI. The MSI's upgrade code is unchanged, so installing the new MSI over 0.1.136 still replaces it. The Full MSI, which never built, now builds as `notepatra-full-<version>.msi`.
+- The release job picks each MSI by its exact file name. Before, it took the first file matching `notepatra-*.msi`, which would have published a Full MSI under the Lite name.
+- **The in-app updater keeps the kind of installer you used on Windows.** Before, it always downloaded the MSI, so a copy installed with the setup `.exe` or `install.ps1` (per user, in `%LOCALAPPDATA%`) got a second, per-machine install in `Program Files`. Now an MSI install gets the MSI, a setup or `install.ps1` install gets the setup `.exe`, and an unpacked zip gets the zip, shown in its folder to unpack instead of being run. When the release has no package of that kind, or the updater cannot tell how the copy was installed, it opens the release page. Copies installed by older MSIs are recognised too.
+- **A silent MSI install no longer starts Notepatra.** `msiexec /qn`, winget, SCCM and Intune installs used to launch the app at the end. The app now starts only from the "Launch Notepatra" checkbox on the installer's last page, which before had no effect.
+- The Windows `install.ps1` fallback, used only if the zip's exact name ever changes, could have installed the MCP server zip instead of the editor; it now skips it.
+- A pre-release tag such as `v0.1.137-rc1` now stops the Windows build at once with an explanation, instead of failing hours later in the installer steps.
+
+### Added
+- **A Full MSI for Windows**: `notepatra-full-<version>.msi`, the Full build as a per-machine MSI for admins and fleet installs. It is the same product as the Lite MSI, so installing one replaces the other.
+- CI installs each Windows MSI silently on the build machine, checks the installed files, version, Start Menu shortcut, file association, context-menu entry and PATH entry, checks that the silent install did not start the app, checks that the updater recognises the install (also as an older MSI leaves it), starts the installed app, then uninstalls it and checks that all of it is gone.
+
 ### Changed
 - Setting the environment variable `NOTEPATRA_NO_UPDATE_CHECK` to any value except empty or `0` skips the automatic update check at startup; Help > Check for Updates still works. The test suite sets it on every test, so tests never contact GitHub.
 
