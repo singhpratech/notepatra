@@ -364,6 +364,9 @@ inline int hardPromptBudget(int window, int toolTokens) {
 // written in the reply), the final round the full reserve. Between budget
 // and hard budget; the hard budget is still what is sendable.
 constexpr int kToolRoundReply = 1024;
+// The newest round's call arguments longer than this may be left out when
+// the reply needs the room (step a2); shorter ones, like a query, stay.
+constexpr int kNewestArgKeepChars = 600;
 inline int roomBudget(int window, int toolTokens, bool finalRound) {
     const int budget = promptBudget(window, toolTokens);
     if (finalRound) return budget;
@@ -646,6 +649,7 @@ struct FitReport {
     int shrunk = 0;          // newest tool results cut to fit
     int collapsed = 0;       // rounds of this turn reduced to summary lines
     int notShown = 0;        // newest results left out (final round): too large
+    int argsOmitted = 0;     // newest calls whose large arguments were left out
     bool fits = true;        // after <= budget
     bool fitsHard = true;    // after <= hard budget: sendable
     // {name, args} of each call whose result the model no longer sees
@@ -873,6 +877,39 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
     }
     collapseElided();
 
+    // (a2) still over the room the reply needs: the newest round's calls
+    // lose their large arguments (a write_file's content, already written
+    // and answered); their results and other arguments stay, and the call
+    // says which argument was left out. Short ones (a query's SQL) stay.
+    if (total > roomTarget) {
+        const QVector<Round> rs = rounds();
+        if (!rs.isEmpty()) {
+            const int a = rs.last().assistant;
+            QJsonObject am = messages.at(a).toObject();
+            QJsonArray calls = am.value(kToolCalls).toArray();
+            int omitted = 0;
+            for (int c = 0; c < calls.size(); ++c) {
+                QJsonObject co = calls.at(c).toObject();
+                QJsonObject fn = co.value(QStringLiteral("function")).toObject();
+                const QJsonValue av = fn.value(QStringLiteral("arguments"));
+                const QJsonObject args = av.isObject()
+                    ? av.toObject() : QJsonDocument::fromJson(av.toString().toUtf8()).object();
+                const QJsonObject shortA = omitLargeArgs(args, kNewestArgKeepChars);
+                if (shortA == args) continue;
+                fn[QStringLiteral("arguments")] =
+                    av.isObject() ? QJsonValue(shortA) : QJsonValue(toCompact(shortA));
+                co[QStringLiteral("function")] = fn;
+                calls[c] = co;
+                ++omitted;
+            }
+            if (omitted > 0) {
+                am[kToolCalls] = calls;
+                setMsg(a, am);
+                r.argsOmitted += omitted;
+            }
+        }
+    }
+
     // (b) earlier turns, oldest first, as whole user+assistant pairs: never
     // index 0 when it is the system prompt, never the current user message
     // or anything after it, and never leave a non-user message first.
@@ -947,7 +984,8 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
     // out from the end of the batch, each listed as one line "<call>, not
     // shown: too large for this model's window" ahead of the round, keeping
     // as many results as fit, and the round's note says so. When not even
-    // one fits that room, the hard limit is tried. The newest round
+    // one fits that room, the first result alone is kept, cut to its floor,
+    // within the hard limit. The newest round
     // collapses only when not even one result fits the hard limit; then
     // summary lines go, oldest first.
     if (finalRound && total > roomTarget) {
@@ -1007,6 +1045,10 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
             trimSummary([&]() { return total <= roomTarget; });
             const int rest = total - newestTokens;
             int limit = roomTarget;  // then hardBudget, when nothing fits it
+            // In that fallback only the first result stays, cut to its floor,
+            // so the reply gives up no more room than that one result needs.
+            int maxKeep = n;
+            int capEach = INT_MAX;
             auto notShownSay = [](int notShown, int of) {
                 return QStringLiteral(
                            "%1 of the %2 tool results above could not be shown: too large for this "
@@ -1042,7 +1084,7 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
                 return INT_MAX;
             };
             auto apply = [&](int keep) {
-                const int each = capFor(keep);
+                const int each = qMin(capFor(keep), capEach);
                 for (int j = n - 1; j >= keep; --j) {  // from the end: indices stay valid
                     const auto nc = callOf(rd.assistant, callIdx[j]);
                     reportCall(toolName(messages.at(newest[j]).toObject(), nc.first), nc.second);
@@ -1092,9 +1134,9 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
             const FitReport snapR = r;
             auto keepAsManyAsFit = [&]() {
                 int guess = 0;
-                for (int k = n; k >= 1 && !guess; --k)
+                for (int k = maxKeep; k >= 1 && !guess; --k)
                     if (fitsWith(k)) guess = k;
-                for (int k = qMin(n, guess + 1); k >= 1; --k) {
+                for (int k = qMin(maxKeep, guess + 1); k >= 1; --k) {
                     apply(k);
                     if (total <= limit) return true;
                     messages = snapMessages;
@@ -1106,6 +1148,8 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
             };
             if (!keepAsManyAsFit() && limit < hardBudget) {
                 limit = hardBudget;
+                maxKeep = 1;
+                capEach = minEach;
                 keepAsManyAsFit();
             }
         }

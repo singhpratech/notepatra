@@ -2124,7 +2124,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // refusing it.
     connect(m_ollama, &OllamaClient::contextTrimmed, this,
             [this](int elided, int dropped, int shrunk, int collapsed, int notShown,
-                   const QJsonArray &calls) {
+                   int argsOmitted, const QJsonArray &calls) {
         for (const QJsonValue &v : calls) {
             const QJsonObject c = v.toObject();
             m_repeatGuard.forgetResult(AgentRepeatGuard::signature(
@@ -2136,6 +2136,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         if (shrunk > 0) flags |= CtxShrunk;
         if (collapsed > 0) flags |= CtxCollapsed;
         if (notShown > 0) flags |= CtxNotShown;
+        if (argsOmitted > 0) flags |= CtxArgsOmitted;
         noteContextEvent(flags);
     });
     // The turn no longer fits with tools: the request being sent is the
@@ -5592,6 +5593,8 @@ QString AIPanel::contextNoticeText(int flags, bool raiseLimitHelps) {
         parts << tr("large tool results were cut");
     if (flags & CtxNotShown)
         parts << tr("some results of the last step did not fit and were left out");
+    if (flags & CtxArgsOmitted)
+        parts << tr("long arguments of the last step's tool calls were left out");
     if (flags & CtxDropped)
         parts << tr("earlier messages of this chat were left out");
     QStringList sentences;

@@ -177,10 +177,12 @@ signals:
     // results became placeholders, `dropped` earlier messages were left out,
     // `shrunk` tool results were cut (when inserted or to fit), `collapsed`
     // earlier rounds of this turn became summary lines, `notShown` results
-    // of the newest step were left out (final round). elidedCalls: the
-    // calls whose results the model no longer sees, [{name, args}].
+    // of the newest step were left out (final round), `argsOmitted` calls of
+    // the newest step lost a long argument (e.g. a written file's content).
+    // elidedCalls: the calls whose results the model no longer sees,
+    // [{name, args}].
     void contextTrimmed(int elided, int dropped, int shrunk, int collapsed, int notShown,
-                        const QJsonArray &elidedCalls);
+                        int argsOmitted, const QJsonArray &elidedCalls);
     // The turn no longer fits the window with tools: this request is the
     // final, tool-less one (emitted before it is sent).
     void forcedFinalRound();

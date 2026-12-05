@@ -262,7 +262,8 @@ private:
         CtxCollapsed = 8,
         CtxForcedFinal = 16,
         CtxPromptCut = 32,
-        CtxNotShown = 64
+        CtxNotShown = 64,
+        CtxArgsOmitted = 128
     };
     void noteContextEvent(int flags);
     static QString contextNoticeText(int flags, bool raiseLimitHelps);

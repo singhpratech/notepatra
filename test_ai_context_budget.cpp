@@ -902,6 +902,46 @@ int main(int argc, char **argv) {
                   && 8192 - roomBudget(8192, 0, true) >= replyReserve(8192));
     }
 
+    // ── The newest call's large argument goes when the reply needs room ──
+    {
+        std::printf("\n-- newest call arguments --\n");
+        const QString sql = QString("SELECT ") + QString(290, 'c') + " FROM t";
+        auto build = [&]() {
+            QJsonArray m{msg("system", filler(2000)), msg("user", "WRITE")};
+            QJsonObject a = assistantCall("write_file", QJsonObject{{"path", "big.cpp"}, {"content", filler(3000)}}, "w1");
+            QJsonArray calls = a.value("tool_calls").toArray();
+            calls.append(QJsonObject{{"id", "q1"}, {"type", "function"},
+                                     {"function", QJsonObject{{"name", "query_sql"},
+                                                              {"arguments", QJsonObject{{"sql", sql}}}}}});
+            a["tool_calls"] = calls;
+            m.append(a);
+            m.append(toolMsgContent("write_file", okResult(QJsonObject{{"path", "big.cpp"}, {"bytes_written", 3000}})));
+            m.append(toolMsgContent("query_sql", okResult(QJsonObject{{"rows", QJsonArray{1, 2}}})));
+            return m;
+        };
+        QJsonArray m = build();
+        const int total = estimateMessagesTokens(m);
+        int cur = 1;
+        // Over the reply's room but under the hard limit.
+        const FitReport r = fitMessages(m, cur, total - 400, total + 1000, false, total - 300);
+        const QJsonArray calls = m.at(2).toObject().value("tool_calls").toArray();
+        const QJsonObject w = calls.at(0).toObject().value("function").toObject().value("arguments").toObject();
+        const QJsonObject q = calls.at(1).toObject().value("function").toObject().value("arguments").toObject();
+        check(QStringLiteral("over the room: the written content is left out, the path kept (%1 <= %2)")
+                  .arg(r.after).arg(total - 300),
+              !w.contains("content") && w.value("path").toString() == "big.cpp"
+                  && w.value("_omitted").toString().startsWith("content, ") && r.argsOmitted == 1
+                  && r.after <= total - 300);
+        check("over the room: the query's SQL stays", q.value("sql").toString() == sql);
+        check("over the room: both results stay", m.size() == 5 && !isElided(m.at(3).toObject())
+                                                      && !isElided(m.at(4).toObject()));
+        QJsonArray m2 = build();
+        int cur2 = 1;
+        const FitReport r2 = fitMessages(m2, cur2, total - 400, total + 1000, false, total + 1000);
+        check("room enough: the newest call is untouched",
+              r2.argsOmitted == 0 && m2.at(2).toObject() == build().at(2).toObject());
+    }
+
     // ── Final round: summary lines give way to the reply before results ──
     {
         std::printf("\n-- final round: summary lines give way to the reply --\n");
@@ -959,6 +999,50 @@ int main(int argc, char **argv) {
         check(QStringLiteral("hard limit tight too: the newest result is still whole (%1 of %2 chars, %3 <= %4)")
                   .arg(newest2Content.size()).arg(readFileResult(1, 30, 40).size()).arg(r2.after).arg(target2),
               newest2Content == readFileResult(1, 30, 40) && r2.after <= target2);
+    }
+
+    // ── Final round: when not even one result fits the room, one is kept
+    //    at its floor, not grown to the hard limit ──
+    {
+        std::printf("\n-- final round: room too small for one result --\n");
+        auto build = [&]() {
+            QJsonArray m{msg("system", filler(1800)), msg("user", "READ")};
+            QJsonArray calls;
+            for (int i = 1; i <= 3; ++i)
+                calls.append(QJsonObject{{"id", QString("c%1").arg(i)}, {"type", "function"},
+                                         {"function", QJsonObject{{"name", "read_file"},
+                                                                  {"arguments", QJsonObject{{"path", QString("src/g%1.cpp").arg(i)}}}}}});
+            m.append(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}});
+            for (int i = 1; i <= 3; ++i)
+                m.append(toolMsgContent("read_file", readFileResult(1, 60, 40)));
+            m.append(msg("system", "The tool budget for this turn is used up. Answer now from the tool results above."));
+            return m;
+        };
+        QJsonArray m = build();
+        // The essentials with every result gone: the room sits just above
+        // them, the hard limit leaves room for one whole result.
+        QJsonArray bare = m;
+        for (int i = 0; i < 3; ++i) bare.removeAt(3);
+        const int essentials = estimateMessagesTokens(bare);
+        const int one = messageTokens(m.at(3).toObject());
+        const int room = essentials + 40, hard = essentials + one + 400;
+        int cur = 1;
+        const FitReport r = fitMessages(m, cur, room, hard, true, room);
+        int tools = 0;
+        int kept = 0;
+        for (const QJsonValue &v : m)
+            if (v.toObject().value("role").toString() == "tool") {
+                ++tools;
+                kept = messageTokens(v.toObject());
+            }
+        const int floorEach = kMinToolResultTokens / 2 + 24;
+        check(QStringLiteral("one result kept, cut to its floor (%1 tokens <= %2; whole %3), %4 not shown")
+                  .arg(kept).arg(floorEach).arg(one).arg(r.notShown),
+              tools == 1 && kept <= floorEach && r.notShown == 2 && r.fitsHard);
+        check(QStringLiteral("the reply keeps the room the result does not need (%1 <= %2)")
+                  .arg(r.after).arg(essentials + floorEach + 200),
+              r.after <= essentials + floorEach + 200);
+        check("pairs intact, no assistant pairs", pairsIntact(m) && noAssistantPairs(m));
     }
 
     // ── fitMessages: an impossible budget never removes the essentials ──

@@ -541,8 +541,10 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
     }
     m_lastElided = r.elided;
     const int shrunk = r.shrunk + insertionCuts;
-    if (r.elided > 0 || r.dropped > 0 || shrunk > 0 || r.collapsed > 0 || r.notShown > 0)
-        emit contextTrimmed(r.elided, r.dropped, shrunk, r.collapsed, r.notShown, r.elidedCalls);
+    if (r.elided > 0 || r.dropped > 0 || shrunk > 0 || r.collapsed > 0 || r.notShown > 0
+        || r.argsOmitted > 0)
+        emit contextTrimmed(r.elided, r.dropped, shrunk, r.collapsed, r.notShown, r.argsOmitted,
+                            r.elidedCalls);
     if (forced) emit forcedFinalRound();
     m_replyTokens = replyTokens(window, r.after, toolTokens);
     return window;
