@@ -260,7 +260,6 @@ set(HEADERS
     src/compare.h
     src/plugin.h
     src/terminal.h
-    src/markdownpreview.h
     src/hexeditor.h
     src/gitgutter.h
     src/ollama.h
