@@ -277,8 +277,14 @@ if [ "$OS" = "darwin" ]; then
     case "$RELEASE_URL" in
         *.dmg)
             echo "  Mounting disk image..."
-            MOUNT_POINT=$(hdiutil attach "$PKG_PATH" -nobrowse -readonly | awk '/\/Volumes\// {print substr($0, index($0, "/Volumes/"))}' | tail -1)
-            if [ -z "$MOUNT_POINT" ] || [ ! -d "$MOUNT_POINT/Notepatra.app" ]; then
+            # Mount at a known private path instead of parsing hdiutil's
+            # /Volumes/... output (a second "Notepatra" volume would land
+            # at "/Volumes/Notepatra 1").
+            MOUNT_POINT="$TMPDIR/mnt"
+            mkdir -p "$MOUNT_POINT"
+            if ! hdiutil attach "$PKG_PATH" -nobrowse -readonly -noautoopen \
+                    -mountpoint "$MOUNT_POINT" >/dev/null ||
+                [ ! -d "$MOUNT_POINT/Notepatra.app" ]; then
                 echo "  ❌ Could not mount Notepatra disk image or find Notepatra.app"
                 exit 1
             fi
@@ -303,28 +309,37 @@ if [ "$OS" = "darwin" ]; then
             ;;
     esac
 
-    # ─── macOS Gatekeeper / Tahoe workaround ─────────────────────────────
-    # Notepatra is an unsigned-by-apple open-source GPL project. We do NOT
-    # pay $99/year for a Developer ID, so the bundle ships with an ad-hoc
-    # signature + embedded entitlements. Modern macOS (especially Tahoe 26)
-    # will otherwise silently refuse to launch it on double-click.
+    # ─── macOS code signature ────────────────────────────────────────────
+    # Three cases, decided by codesign itself, not by its display text:
     #
-    # This section does the bulletproof clean-up:
-    #   1. Strip ALL extended attributes, not just com.apple.quarantine.
-    #      Tahoe sometimes adds com.apple.provenance or com.apple.macl
-    #      which also trip Gatekeeper.
-    #   2. Re-sign ad-hoc with hardened runtime + our entitlements plist
-    #      (embedded in the bundle at Contents/Resources/entitlements.plist
-    #      by the build). This satisfies Tahoe's launch-time probe.
-    #   3. Warm up launchd with `open` so the first run through Finder
-    #      doesn't get silently denied.
-    #
-    # A Developer ID signed + notarized bundle is left exactly as shipped:
-    # re-signing it ad hoc would throw away Apple's signature. Ad-hoc builds
-    # never carry an "Authority=Developer ID" line, so they take the old path.
-    if codesign -dv "$APP_PATH" 2>&1 | grep -q '^Authority=Developer ID Application:' &&
-        spctl -a -t exec "$APP_PATH" >/dev/null 2>&1; then
-        echo "  Developer ID signed and notarized: keeping Apple's signature."
+    #   1. A valid Developer ID signature (the bundle verifies, deep and
+    #      strict, against the generic Developer ID requirement from Apple's
+    #      TN3127: issued by Apple, Developer ID CA, Developer ID Application
+    #      leaf; no Team ID needed). The app is left exactly as shipped: no
+    #      xattr changes, no re-signing. Gatekeeper makes its own decision at
+    #      launch (notarization ticket, revocation), including offline.
+    #   2. A Developer ID signature that does NOT verify (the designated
+    #      requirement names the Developer ID Application OID, but the seal
+    #      is broken). The bundle was modified after signing or is corrupt:
+    #      refuse, remove it, never launder it with an ad-hoc signature.
+    #   3. Ad-hoc or unsigned builds. Modern macOS (especially Tahoe 26) can
+    #      silently refuse to launch those on double-click, so:
+    #        a. strip ALL extended attributes, not just com.apple.quarantine
+    #           (Tahoe sometimes adds com.apple.provenance or com.apple.macl);
+    #        b. re-sign ad hoc with hardened runtime + our entitlements plist
+    #           (embedded at Contents/Resources/entitlements.plist by the build).
+    DEVID_REQ='=anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+    if codesign --verify --deep --strict -R "$DEVID_REQ" "$APP_PATH" >/dev/null 2>&1; then
+        echo "  ✓ Developer ID signature verified: leaving the app exactly as shipped."
+    elif codesign -d -r- "$APP_PATH" 2>&1 | grep -q '1\.2\.840\.113635\.100\.6\.1\.13'; then
+        echo ""
+        echo "  ❌ Notepatra.app carries a Developer ID signature that does not verify:"
+        echo "     the bundle was changed after it was signed, or the copy is damaged."
+        echo "  Refusing to install it. Removed: $APP_PATH"
+        echo "  Download the DMG again from https://github.com/$REPO/releases/latest"
+        echo ""
+        $SUDO rm -rf "$APP_PATH"
+        exit 1
     else
         echo "  Clearing ALL xattrs + re-signing bundle for Gatekeeper..."
         $SUDO xattr -cr "$APP_PATH" 2>/dev/null || true
