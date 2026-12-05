@@ -269,7 +269,14 @@ static void testCloudSettingsGate(AIPanel *p) {
         if (QWidget *w = QApplication::activeModalWidget()) {
             dialogSeen = true;
             hasCapSpin = w->findChild<QSpinBox *>(QStringLiteral("aiContextCapSpin")) != nullptr;
-            hasCloudField = !w->findChildren<QLineEdit *>().isEmpty();
+            // A text field outside a spin box (a spin box has its own editor).
+            for (QLineEdit *e : w->findChildren<QLineEdit *>())
+                if (!qobject_cast<QAbstractSpinBox *>(e->parentWidget())) {
+                    hasCloudField = true;
+                    std::printf("  [info] text field %s in %s\n",
+                                qPrintable(e->objectName()),
+                                e->parentWidget() ? e->parentWidget()->metaObject()->className() : "-");
+                }
             for (QLabel *l : w->findChildren<QLabel *>())
                 if (l->text().contains(QLatin1String("OpenRouter"))
                     || l->text().contains(QLatin1String("OpenAI"))
