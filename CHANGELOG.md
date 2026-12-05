@@ -9,6 +9,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+_Nothing yet._
+
+---
+
+## [0.1.136] — 2026-12-05
+
+**Open in browser for HTML previews, saves that fail safely on a full disk, and an AI assistant with stricter database approvals and turns that always end.**
+
 ### Security
 - **AI assistant: an approved database write is still restricted.** A statement you approve on the AI panel's card now goes through the same write gate as the MCP `execute_sql` tool: COPY, ATTACH, LOAD / INSTALL, SET, transaction control, several statements in one call and file reads are refused even after approval, and such a statement is refused straight away instead of showing a card. Approved writes on DuckDB keep the filesystem sandbox on. Before, approval skipped the check and turned the sandbox off.
 - **AI assistant: every data-changing SQL statement gets its own approval card.** The "Approve all queries this turn" button is gone; after approving one statement, the next one in the same turn shows its own card with its exact SQL. "Approve all writes this turn" on file-write cards is unchanged and no longer approves open SQL cards. Read-only queries still run without a card.
@@ -20,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - The HTML preview says how it is rendering. With basic rendering (Lite, every macOS build, and Full for HTML over about 1.5 MB) the header reads "HTML preview (basic)" and a dim line under it explains that modern CSS and scripts are not shown. In the Full edition on Linux and Windows the line says scripts are off and nothing is loaded from the network. No popup, no new setting.
 
 ### Fixed
+- **Saving on a full disk could replace a file with an empty one and report success.** The atomic-write helper ignored errors from flush, sync and close, so on a full disk a Noter note (and its crash-recovery draft, the session file and the AI chat history, which are written the same way) could become a 0-byte file while the save succeeded. Now any failed step leaves the existing file untouched and reports the error. A drive that cannot force data to disk (some network or FUSE mounts) still saves. Found by a code review with a full-disk test, not from a user report.
 - **AI assistant: the instructions sent in Coding and Data mode no longer contradict themselves when tools are attached.** Coding mode with tools no longer also says "return only the modified code, no prose, no code fences" (Compose asks for a prose summary). With Auto-attach open file off, the model is told the open file is not attached but that it can read workspace files with its tools, instead of "you have no visibility into the file". The Ask segment, which has no write tools, no longer describes `write_file` / `apply_diff`. Chat mode, and Coding mode without tools, are unchanged.
 - **AI assistant: every turn ends.** A turn may use at most 25 tool calls. When they are used up, the assistant sends one last request that does not allow tool calls (Ollama: no tools are offered; OpenAI-compatible servers: the tool definitions stay and `tool_choice` is `none`), asking the model to answer from what it gathered, and that reply ends the turn. A model that sends one call per message still gets all 25. Before, a model that kept calling tools past the budget kept receiving error results with the tools still offered, and the turn never ended. A tool call that keeps returning the same output (same tool, same arguments, nothing changed in between) is refused after the second time, telling the model it already has that output.
 - AI assistant: in Data mode, the advice given after a repeated failing call is about fixing the query, not about re-reading files and `write_file`; the Ask segment is no longer told to use `write_file`.
@@ -29,6 +38,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ### Removed
 - The unused `MarkdownPreview` class (`src/markdownpreview.{h,cpp}`); the Preview pane replaced it.
+
+### Known limits
+- Tested on Linux (Lite and Full suites). Windows and macOS are covered by the release build's test run; the Windows and macOS code paths of the save fix were not exercised by hand.
+- No real AI provider was contacted in testing; the AI changes were tested against mock servers only.
 
 ---
 
