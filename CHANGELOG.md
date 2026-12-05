@@ -9,7 +9,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-_Nothing yet._
+### Security
+- **AI assistant: an approved database write is still restricted.** A statement you approve on the AI panel's card now goes through the same write gate as the MCP `execute_sql` tool: COPY, ATTACH, LOAD / INSTALL, SET, transaction control, several statements in one call and file reads are refused even after approval, and such a statement is refused straight away instead of showing a card. Approved writes on DuckDB keep the filesystem sandbox on. Before, approval skipped the check and turned the sandbox off.
+- **AI assistant: every data-changing SQL statement gets its own approval card.** The "Approve all queries this turn" button is gone; after approving one statement, the next one in the same turn shows its own card with its exact SQL. "Approve all writes this turn" on file-write cards is unchanged and no longer approves open SQL cards. Read-only queries still run without a card.
 
 ---
 

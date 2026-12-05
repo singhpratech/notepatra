@@ -2114,8 +2114,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         m_toolsActiveThisTurn = false;
         m_toolCallsThisTurn = 0;
         m_toolCallsTotal = 0;
-        m_turnWriteApprovalFile = false;  // re-arm both gates each new turn
-        m_turnWriteApprovalSql = false;
+        m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
         if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn (slot may fire after teardown)
         endAssistantBubble();
     });
@@ -3947,7 +3946,6 @@ void AIPanel::sendPrompt(const QString &action) {
     // approval from a prior turn was already discarded before appendUserBubble
     // above (structured cancel); clear the members as belt.
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
     m_pendingWriteApprovals = 0;
     m_streamFinishedAwaitingApproval = false;
     m_openApprovals.clear();
@@ -5626,7 +5624,6 @@ void AIPanel::retryLastTurn() {
     m_lastToolErrorText.clear();
     m_turnToolActions.clear();
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
     m_pendingWriteApprovals = 0;
     m_streamFinishedAwaitingApproval = false;
     m_openApprovals.clear();
@@ -5960,7 +5957,7 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
     //     Plan; the coding-Chat segment + Data mode never receive write tools at
     //     all — item 1 strips them host-side before they reach the model).
     //   • mutating tool only (reads are never gated).
-    //   • not already "approve all this turn".
+    //   • not already "approve all writes this turn" (file writes only).
     //   • not a dry_run call (belt — those never hit disk anyway).
     // Use the canonical agent-mode test (coding + Agent segment), matching
     // refreshModeHeader — the segment buttons are only meaningful in Coding mode.
@@ -6014,7 +6011,27 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
         const QString sql = sanitized.value(QStringLiteral("sql")).toString();
         // Same verdict the executors use (driver-aware: T-SQL batches on QODBC).
         const bool mutation = AiTools::sqlToolVerdict(name, sanitized).mutation;
-        if (mutation && !m_turnWriteApprovalSql) {
+        // A mutation the approved-write gate would refuse anyway (COPY, ATTACH,
+        // LOAD, SET, several statements, file reads, ...) gets no card: there is
+        // nothing the user could approve. Same gate as MCP execute_sql.
+        const QString refusal =
+            mutation ? AiTools::approvedSqlWriteRefusal(name, sanitized) : QString();
+        if (mutation && !refusal.isEmpty()) {
+            result.id = id;
+            result.name = name;
+            result.isError = true;
+            result.errorKind = QStringLiteral("refused");
+            QJsonObject body;
+            body[QStringLiteral("ok")] = false;
+            body[QStringLiteral("error_kind")] = QStringLiteral("refused");
+            body[QStringLiteral("message")] = QStringLiteral(
+                "Refused by the SQL write gate (%1). This statement cannot run "
+                "from the assistant, even with the user's approval. It was not "
+                "executed.").arg(refusal);
+            result.content = QString::fromUtf8(QJsonDocument(body).toJson(QJsonDocument::Compact));
+        } else if (mutation) {
+            // Every mutating statement gets its own card showing the exact SQL;
+            // there is no turn-wide grant for SQL.
             QString sqlContext;
             if (name == QLatin1String("query_sql"))
                 sqlContext = tr("connection '%1'")
@@ -6024,13 +6041,13 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
                                  .arg(sanitized.value(QStringLiteral("file_path")).toString());
             enqueueSqlApproval(id, name, sanitized, argsSummary, sql, sqlContext);
             return;  // withheld until the user approves the mutation
+        } else {
+            // Read-only — run guarded through the read gate, never as approved.
+            result = runDbToolGuarded(call, /*approvedMutation=*/false);
+            // Re-resolve turn state: the nested event loop may have processed a
+            // Stop / mode-switch that tore the turn down while we waited.
+            if (!m_chatLayout || !m_toolsActiveThisTurn) return;
         }
-        // Read-only (or "approve all queries this turn" already granted) — run guarded.
-        // The grant covers mutations only; a read still goes through the read gate.
-        result = runDbToolGuarded(call, /*approvedMutation=*/mutation && m_turnWriteApprovalSql);
-        // Re-resolve turn state: the nested event loop may have processed a Stop
-        // / mode-switch that tore the turn down while we waited.
-        if (!m_chatLayout || !m_toolsActiveThisTurn) return;
     } else {
         result = AiTools::execute(call, m_workspaceRoot);
     }
@@ -6415,23 +6432,23 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     auto *btnRow = new QHBoxLayout;
     btnRow->setSpacing(6);
     auto *approveBtn = new QPushButton(sqlKind ? tr("✓ Run query") : QStringLiteral("✓ Approve"), card);
-    // F3 — the label names the kind it actually grants: an "Approve all queries
-    // this turn" click never auto-approves later file writes, and vice-versa.
-    auto *allBtn     = new QPushButton(sqlKind ? tr("Approve all queries this turn")
-                                               : tr("Approve all writes this turn"), card);
+    // "Approve all writes this turn" exists for FILE writes only. An SQL card
+    // approves exactly the statement it shows; the next one gets its own card.
+    QPushButton *allBtn = sqlKind ? nullptr
+                                  : new QPushButton(tr("Approve all writes this turn"), card);
     auto *rejectBtn  = new QPushButton(tr("Reject"), card);
     const QString plainBtn = QString(
         "QPushButton{background:%1;color:%2;border:1px solid %3;border-radius:6px;"
         "padding:4px 10px;} QPushButton:hover{background:%4;}")
         .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover);
-    allBtn->setStyleSheet(plainBtn);
+    if (allBtn) allBtn->setStyleSheet(plainBtn);
     rejectBtn->setStyleSheet(plainBtn);
     approveBtn->setStyleSheet(QString(
         "QPushButton{background:%1;color:#ffffff;border:1px solid %1;border-radius:6px;"
         "padding:4px 10px;font-weight:600;} QPushButton:hover{background:%2;}")
         .arg(pal.accent, pal.accent));
     btnRow->addWidget(approveBtn);
-    btnRow->addWidget(allBtn);
+    if (allBtn) btnRow->addWidget(allBtn);
     btnRow->addStretch(1);
     btnRow->addWidget(rejectBtn);
     lay->addLayout(btnRow);
@@ -6453,18 +6470,21 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
 
     connect(approveBtn, &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, true); });
     connect(rejectBtn,  &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, false); });
-    // F3 — grant only THIS card's kind for the rest of the turn.
-    connect(allBtn,     &QPushButton::clicked, this,
-            [this, pa]() { approveAllOpenApprovals(pa->kind); });
+    if (allBtn)
+        connect(allBtn, &QPushButton::clicked, this, [this]() { approveAllOpenFileWrites(); });
 
     // v0.1.115 (item 2d) — keyboard-operable card. Buttons in a sane tab order
     // (Approve -> Approve-all -> Reject); the card itself filters Enter/Esc (see
     // AIPanel::eventFilter) so those shortcuts work from any of the three.
     approveBtn->setFocusPolicy(Qt::StrongFocus);
-    allBtn->setFocusPolicy(Qt::StrongFocus);
     rejectBtn->setFocusPolicy(Qt::StrongFocus);
-    QWidget::setTabOrder(approveBtn, allBtn);
-    QWidget::setTabOrder(allBtn, rejectBtn);
+    if (allBtn) {
+        allBtn->setFocusPolicy(Qt::StrongFocus);
+        QWidget::setTabOrder(approveBtn, allBtn);
+        QWidget::setTabOrder(allBtn, rejectBtn);
+    } else {
+        QWidget::setTabOrder(approveBtn, rejectBtn);
+    }
     card->installEventFilter(this);
 }
 
@@ -6567,23 +6587,17 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
     maybeResumeAfterApprovals();
 }
 
-// v0.1.114 (B1) / v0.1.115 (F3) — "Approve all this turn": grant the rest of the
-// turn FOR grantKind ONLY, then resolve every still-open card as approved.
+// "Approve all writes this turn": grant FILE writes for the rest of the turn and
+// resolve every still-open file-write card as approved. Open SQL cards are left
+// for the user to decide one by one (each shows the exact statement it runs).
 // Iterate a snapshot because each resolveApproval() mutates m_openApprovals.
-//
-// F3 — the grant is kind-scoped: clicking approve-all on a file-write card
-// grants file writes (m_turnWriteApprovalFile) but leaves the SQL-mutation gate
-// armed, and vice-versa. A shared flag previously let a harmless-looking file
-// approve-all silently auto-run every later mutating query_sql with no card.
-// (Resolving the currently-open cards of the other kind is still fine — they are
-// on-screen and the user is explicitly approving what they can see; only the
-// forward-looking turn grant must not cross kinds.)
-void AIPanel::approveAllOpenApprovals(PendingApproval::Kind grantKind) {
-    if (grantKind == PendingApproval::Kind::SqlMutation) m_turnWriteApprovalSql = true;
-    else                                                 m_turnWriteApprovalFile = true;
+void AIPanel::approveAllOpenFileWrites() {
+    m_turnWriteApprovalFile = true;
     const QVector<QSharedPointer<PendingApproval>> snapshot = m_openApprovals;
     for (const auto &pa : snapshot)
-        if (pa && pa->decided && !*pa->decided) resolveApproval(pa, true);
+        if (pa && pa->kind == PendingApproval::Kind::FileWrite && pa->decided
+            && !*pa->decided)
+            resolveApproval(pa, true);
 }
 
 // v0.1.111 — once the last pending write-approval resolves, resume the agent
@@ -6604,7 +6618,6 @@ void AIPanel::maybeResumeAfterApprovals() {
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
     if (m_stopBtn) m_stopBtn->setEnabled(false);
     endAssistantBubble();
 }
@@ -6642,7 +6655,6 @@ void AIPanel::cancelPendingWriteApprovals(const QString &reason) {
     m_pendingWriteApprovals = 0;
     m_streamFinishedAwaitingApproval = false;
     m_turnWriteApprovalFile = false;
-    m_turnWriteApprovalSql = false;
 }
 
 // v0.1.114 (B1, item 5) / v0.1.115 (F1) — run a query_sql / csv_query call OFF

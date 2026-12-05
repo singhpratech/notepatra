@@ -46,6 +46,7 @@
 namespace DbConnections {
 class QueryInterruptToken;
 struct QueryResult;
+struct Record;
 struct SqlVerdict;
 }
 
@@ -151,6 +152,20 @@ QJsonObject buildQuerySqlResultBody(const QString &connectionName,
 
 // Shared read-only / mutation verdict for AI query_sql / csv_query (approval routing + csv gate).
 DbConnections::SqlVerdict sqlToolVerdict(const QString &toolName, const QJsonObject &args);
+
+// The gate for a mutation the user approves in the AI panel: the same
+// DbConnections::classifyApprovedWrite the MCP execute_sql path runs, with the
+// driver of the named connection (query_sql) or SQLite (csv_query). Returns an
+// empty string when the statement may run once approved, else the refusal
+// reason. No approval overrides a refusal (COPY, ATTACH, LOAD/INSTALL, SET,
+// several statements, file reads, ...).
+QString approvedSqlWriteRefusal(const QString &toolName, const QJsonObject &args);
+
+// The saved connection an AI query_sql runs against, as executeQuerySql uses
+// it: the filesystem sandbox (classifier + DuckDB engine lockdown) is on for
+// every AI query, approved writes included. False when no such connection.
+bool aiSqlRecord(const QString &connectionName, bool approvedMutation,
+                 DbConnections::Record *out);
 
 // ── Path safety helpers (exposed for unit testing) ────────────────────
 
