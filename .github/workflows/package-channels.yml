@@ -1,0 +1,181 @@
+# package-channels.yml — push a published release to winget, the Homebrew tap
+# and the AUR. See packaging/README.md ("Release automation").
+#
+# INERT BY DEFAULT. Nothing runs unless the repository VARIABLE
+# PACKAGING_CHANNELS is set to "on" (Settings > Secrets and variables >
+# Actions > Variables), and each channel job additionally does nothing until
+# its own secret exists:
+#   winget   WINGET_CREATE_GITHUB_TOKEN  classic PAT, public_repo scope
+#   Homebrew HOMEBREW_TAP_TOKEN          fine-grained PAT, singhpratech/homebrew-notepatra only, Contents: read and write
+#   AUR      AUR_SSH_PRIVATE_KEY         private half of an SSH key registered on the AUR account
+#
+# It is a separate workflow that starts after "Build Notepatra" finishes, so it
+# can never fail or delay a release. It uses no third-party actions: only
+# GitHub's own checkout/artifact actions (pinned by SHA, as in build.yml),
+# Microsoft's wingetcreate (pinned version + SHA-256), git and ssh.
+# Flathub is deliberately absent: its policy forbids AI tooling from opening or
+# automating submission PRs, and its own bot (x-checker-data) proposes updates.
+
+name: Package channels
+
+on:
+  workflow_run:
+    workflows: ["Build Notepatra"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published release to push to the channels, e.g. 0.1.136"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-channels
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    # Only tag pushes of this repository (never pull requests, whose branch
+    # names are attacker-controlled) and only when the owner opted in.
+    if: >-
+      vars.PACKAGING_CHANNELS == 'on' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'v')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: v
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          V="${INPUT_VERSION:-${RUN_BRANCH#v}}"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release version: '$V'"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Generate channel files from the published release
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          bash scripts/gen-package-manifests.sh "$V" --out "$RUNNER_TEMP/pkg"
+          bash scripts/gen-package-manifests.sh --check "$V" --out "$RUNNER_TEMP/pkg"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: package-channels
+          path: ${{ runner.temp }}/pkg/
+
+  winget:
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
+      V: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Skip without a token
+        if: env.WINGET_CREATE_GITHUB_TOKEN == ''
+        run: echo "::notice::WINGET_CREATE_GITHUB_TOKEN not set; winget not updated"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        if: env.WINGET_CREATE_GITHUB_TOKEN != ''
+        with:
+          name: package-channels
+          path: pkg
+
+      - name: Submit manifests with wingetcreate (pinned)
+        if: env.WINGET_CREATE_GITHUB_TOKEN != ''
+        shell: pwsh
+        run: |
+          $url = "https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe"
+          Invoke-WebRequest -Uri $url -OutFile wingetcreate.exe
+          $want = "63D980BA79E97042395BD6EB5992C2DB9E01E9E7A8A22958A95C288F27310413"
+          $got = (Get-FileHash wingetcreate.exe -Algorithm SHA256).Hash
+          if ($got -ne $want) { Write-Host "::error::wingetcreate.exe hash $got != $want"; exit 1 }
+          # wingetcreate reads the token from WINGET_CREATE_GITHUB_TOKEN; never pass it with -t (it can be logged).
+          foreach ($id in @("Notepatra.Notepatra", "Notepatra.Notepatra.Full")) {
+            .\wingetcreate.exe submit --prtitle "New version: $id version $env:V" "pkg\winget\$id"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::wingetcreate submit $id failed"; exit 1 }
+          }
+
+  homebrew:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      V: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Skip without a token
+        if: env.HOMEBREW_TAP_TOKEN == ''
+        run: echo "::notice::HOMEBREW_TAP_TOKEN not set; Homebrew tap not updated"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        if: env.HOMEBREW_TAP_TOKEN != ''
+        with:
+          name: package-channels
+          path: pkg
+
+      - name: Commit the casks to the tap
+        if: env.HOMEBREW_TAP_TOKEN != ''
+        run: |
+          git clone --depth 1 "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/singhpratech/homebrew-notepatra.git" tap
+          mkdir -p tap/Casks
+          cp pkg/homebrew/Casks/*.rb tap/Casks/
+          cd tap
+          git config user.name "Notepatra release automation"
+          git config user.email "hi@notepatra.org"
+          git add Casks
+          if git diff --cached --quiet; then echo "tap already at $V"; exit 0; fi
+          git commit -m "notepatra $V"
+          git push origin HEAD
+
+  aur:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+      V: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Skip without a key
+        if: env.AUR_SSH_PRIVATE_KEY == ''
+        run: echo "::notice::AUR_SSH_PRIVATE_KEY not set; AUR not updated"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        if: env.AUR_SSH_PRIVATE_KEY != ''
+        with:
+          name: package-channels
+          path: pkg
+
+      - name: Push PKGBUILD and .SRCINFO to the AUR
+        if: env.AUR_SSH_PRIVATE_KEY != ''
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur && chmod 600 ~/.ssh/aur
+          # Pin the host key to the fingerprint published on https://aur.archlinux.org/
+          ssh-keyscan -t ed25519 aur.archlinux.org > ~/.ssh/known_hosts 2>/dev/null
+          FP=$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')
+          [ "$FP" = "SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4" ] || { echo "::error::AUR host key $FP is not the published one"; exit 1; }
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git clone ssh://aur@aur.archlinux.org/notepatra-bin.git aur
+          cp pkg/aur/notepatra-bin/PKGBUILD pkg/aur/notepatra-bin/.SRCINFO aur/
+          cd aur
+          git config user.name "Notepatra release automation"
+          git config user.email "hi@notepatra.org"
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then echo "AUR already at $V"; exit 0; fi
+          git commit -m "Update to $V"
+          git push origin HEAD:master
