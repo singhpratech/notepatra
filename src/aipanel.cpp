@@ -1262,6 +1262,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto applyModeWithCancel = [this, applyMode]() {
         if (m_inAssistantBubble && m_ollama) {
             m_ollama->cancel();   // hardening: kill in-flight stream on mode swap
+            abandonTurnWork();
             m_inAssistantBubble = false;
             if (m_stopBtn) m_stopBtn->setEnabled(false);
         }
@@ -2100,39 +2101,15 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         streamIntoAssistantBubble(token);
     });
     connect(m_ollama, &OllamaClient::finished, this, [this](const QString &response) {
-        m_lastResponse = response;
-        // v0.1.111 — if Agent write-approval cards are still awaiting the
-        // user, DON'T flush or finalise: the turn is paused on the user, not
-        // the model. The card's button (maybeResumeAfterApprovals) flushes
-        // once the last approval resolves. Leave the bubble in its streaming
-        // state ("agent paused, awaiting you").
-        if (m_pendingWriteApprovals > 0) {
-            m_streamFinishedAwaitingApproval = true;
-            if (m_stopBtn) m_stopBtn->setEnabled(false);
+        // The round's stream ended. Its tool calls may still be queued or
+        // running: then the end is held and handled after them.
+        if (roundToolsBusy()) {
+            m_streamEndPending = true;
+            m_streamEndSerial = m_turnSerial;
+            m_streamEndText = response;
             return;
         }
-        // v0.1.35 — agent loop: if any tool calls landed during this
-        // stream, flush them back to the model BEFORE finalising the
-        // bubble. flushPendingToolResults handles the round-trip and
-        // re-opens the assistant bubble for the next response chunk.
-        if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()
-            && !m_finalAnswerRound) {
-            flushPendingToolResults();
-            return;
-        }
-        // The final tool-less round ends the turn whatever the model sent.
-        m_pendingToolResults = QJsonArray();
-        // v0.1.112 — never end a tool-active turn with an empty reply:
-        // surface the last tool error / action log instead.
-        forceFinalizeEmptyToolTurn();
-        m_toolsActiveThisTurn = false;
-        m_toolCallsThisTurn = 0;
-        m_toolCallsTotal = 0;
-        m_toolRoundsThisTurn = 0;
-        m_finalAnswerRound = false;
-        m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
-        if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn (slot may fire after teardown)
-        endAssistantBubble();
+        onRoundStreamEnded(response);
     });
     // v0.1.115 — mid-stream truncation. Per the wave-1 ORDER GUARANTEE,
     // finished(partial) has ALREADY run (endAssistantBubble finalized the
@@ -2173,16 +2150,16 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             [this](const QString &partial, const QString &reason) {
         Q_UNUSED(partial);
         if (m_pendingWriteApprovals > 0) return;                       // paused on user
+        if (roundToolsBusy() || m_streamEndPending) return;            // its tools still run
         if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty())  // flush mid-flight
             return;
         m_truncatedActive = true;
         m_truncatedReason = reason;
         if (m_chatLayout) renderTranscript();  // hardening: only render if surface exists
     });
-    // v0.1.35 — Tool-call from the model. Execute against the workspace,
-    // queue the result for the agent loop, and render an inline 🔧 card.
-    connect(m_ollama, &OllamaClient::toolCallReceived, this,
-            &AIPanel::handleToolCall);
+    // v0.1.35 — Tool-call from the model. Only recorded here: it runs from
+    // the event loop (runQueuedToolCalls), never on the reply's call stack.
+    connect(m_ollama, &OllamaClient::toolCallReceived, this, &AIPanel::queueToolCall);
     // Per-response stats: tokens + elapsed time. Wired to attach onto the
     // last Assistant message (the one we just finalised in endAssistantBubble)
     // and trigger a re-render so the bubble shows "1234 tokens · 2.3s".
@@ -2209,10 +2186,20 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         if (m_chatLayout && m_pendingWriteApprovals == 0) renderTranscript();
     });
     connect(m_ollama, &OllamaClient::error, this, [this](const QString &msg) {
+        // The turn ends here: its queued or running tools are dropped.
+        abandonTurnWork();
         // v0.1.111 — a mid-stream error (e.g. dropped connection) after a write
         // tool-call must neutralise any open approval card too — otherwise it
         // stays clickable and a later Approve writes into a dead turn.
         cancelPendingWriteApprovals(QStringLiteral("stream-error"));
+        // Nothing of this turn goes on: no results to send, no tool round.
+        m_pendingToolResults = QJsonArray();
+        m_toolsActiveThisTurn = false;
+        m_toolCallsThisTurn = 0;
+        m_toolCallsTotal = 0;
+        m_toolRoundsThisTurn = 0;
+        m_finalAnswerRound = false;
+        m_turnWriteApprovalFile = false;
         endAssistantBubble();
         // hardening: surface even an empty error string with a generic notice
         // so a silent backend failure never becomes an invisible failure.
@@ -3352,6 +3339,7 @@ void AIPanel::stopActiveRun() {
     // (m_inAssistantBubble is false by then). Also guard m_stopBtn
     // pointer in case the slot fires during teardown.
     if (m_stopBtn) m_stopBtn->setEnabled(false);
+    abandonTurnWork();
     // hardening: also flush any half-built agent state so the next
     // turn doesn't carry stale tool-result fragments from the aborted run.
     m_pendingToolResults = QJsonArray();
@@ -3922,6 +3910,7 @@ void AIPanel::sendPrompt(const QString &action) {
     //   3. The user actually has a workspace root open (no point
     //      offering file tools without a workspace).
     QJsonArray toolsForRequest;
+    abandonTurnWork();  // nothing of an earlier turn may land in this one
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
@@ -4026,6 +4015,7 @@ void AIPanel::sendPrompt(const QString &action) {
 
 void AIPanel::clearChat() {
     if (m_ollama) m_ollama->cancel();  // hardening: guard m_ollama (clearChat can be invoked during teardown)
+    abandonTurnWork();
     if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn
     // v0.1.111 — clearing the chat deletes any open approval card; trip its
     // decided flag + reset the gate counters so nothing strands.
@@ -5718,6 +5708,7 @@ void AIPanel::retryLastTurn() {
 
     // Re-establish the per-turn tool loop state (mirrors sendPrompt) so the
     // replayed generate() drives the agent loop exactly as the first attempt.
+    abandonTurnWork();
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
@@ -5900,6 +5891,7 @@ QFrame *aiAddToolCallCard(QVBoxLayout *target,
 void AIPanel::handleToolCall(const QString &id, const QString &name,
                              const QJsonObject &args) {
     if (!m_chatLayout) return;  // hardening: drop tool calls if chat surface is gone
+    const quint64 serial = m_turnSerial;  // a wait below may see the turn end
     // The final, tool-less request of a turn offers no tools. A call that
     // arrives anyway is not run and gets no result: the turn ends with this
     // reply.
@@ -6161,9 +6153,9 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
         } else {
             // Read-only — run guarded through the read gate, never as approved.
             result = runDbToolGuarded(call, /*approvedMutation=*/false);
-            // Re-resolve turn state: the nested event loop may have processed a
-            // Stop / mode-switch that tore the turn down while we waited.
-            if (!m_chatLayout || !m_toolsActiveThisTurn) return;
+            // While it waited the turn may have been stopped, failed or
+            // replaced by a new question: then its result belongs nowhere.
+            if (!m_chatLayout || serial != m_turnSerial) return;
         }
     } else if (name == QLatin1String("read_file")) {
         // Cut read_file at a line boundary to what the model's context window
@@ -6439,6 +6431,7 @@ void AIPanel::enqueueWriteApproval(const QString &id, const QString &name,
     }
 
     auto pa = QSharedPointer<PendingApproval>::create();
+    pa->serial = m_turnSerial;
     pa->kind        = PendingApproval::Kind::FileWrite;
     pa->id          = id;
     pa->name        = name;
@@ -6470,6 +6463,7 @@ void AIPanel::enqueueSqlApproval(const QString &id, const QString &name,
                                  const QString &sql, const QString &sqlContext) {
     if (!m_chatLayout) return;
     auto pa = QSharedPointer<PendingApproval>::create();
+    pa->serial = m_turnSerial;
     pa->kind        = PendingApproval::Kind::SqlMutation;
     pa->id          = id;
     pa->name        = name;
@@ -6623,6 +6617,7 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
 // its tool result, drop it from the open set, and resume the loop if idle.
 void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool approve) {
     if (!pa || !pa->decided || *pa->decided) return;
+    if (pa->serial != m_turnSerial) return;  // its turn is over (the card was cancelled)
     *pa->decided = true;
     if (pa->approveBtn) pa->approveBtn->setEnabled(false);
     if (pa->allBtn)     pa->allBtn->setEnabled(false);
@@ -6668,6 +6663,9 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
         if (pa->kind == PendingApproval::Kind::FileWrite
                 && !real.isError && !realAbsPath.isEmpty())
             emit fileWrittenByAgent(realAbsPath, created);
+        // The query wait may have seen the turn stopped or replaced: the
+        // card says what happened, the result goes to no turn.
+        if (pa->serial != m_turnSerial) return;
         // Mirror the direct-execute path's post-tool bookkeeping.
         if (real.isError) {
             QString emsg;
@@ -6796,9 +6794,9 @@ void AIPanel::cancelPendingWriteApprovals(const QString &reason) {
 // editor. The old code called AiTools::execute (→ DbConnections::runQuery /
 // QSqlQuery::exec) directly on the GUI thread with no timeout and no cancel.
 // Here AiTools::execute is dispatched to a QtConcurrent worker and awaited in a
-// LOCAL event loop that EXCLUDES socket notifiers — so the streaming HTTP socket
-// cannot re-enter handleToolCall mid-wait — bounded by a 30 s timeout and
-// cancellable via the Stop button.
+// local event loop (tool calls are queued, so the streaming socket cannot
+// re-enter handleToolCall mid-wait), bounded by a 30 s timeout, cancellable via
+// the Stop button and ended by abandonTurnWork() (Stop, error, new question).
 //
 // F1 — on timeout/Stop we now GENUINELY interrupt the query via a shared
 // QueryInterruptToken: the worker binds the live DuckDb::Client to it, and
@@ -6847,7 +6845,13 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         stopConn = connect(m_stopBtn, &QPushButton::clicked, &loop, &QEventLoop::quit);
     watcher.setFuture(fut);
     timer.start(30000);
-    loop.exec(QEventLoop::ExcludeSocketNotifiers);
+    // Tool calls never run on a reply's call stack (they are queued), so the
+    // wait can process network events: the stream goes on, and a new
+    // question sent meanwhile is answered at once (abandonTurnWork() ends
+    // this wait and the result is dropped).
+    m_dbWaitLoop = &loop;
+    loop.exec();
+    m_dbWaitLoop = nullptr;
     if (stopConn) disconnect(stopConn);
 
     if (watcher.isFinished())
@@ -6908,6 +6912,85 @@ void AIPanel::forceFinalizeEmptyToolTurn() {
     const QString forced = AgentRepeatGuard::forcedFinalText(
         m_lastToolErrorText, m_turnToolActions);
     if (!forced.isEmpty()) streamIntoAssistantBubble(forced);
+}
+
+// The round's stream ended and its tool calls (if any) have run.
+void AIPanel::onRoundStreamEnded(const QString &response) {
+    m_lastResponse = response;
+    // v0.1.111 — if Agent write-approval cards are still awaiting the
+    // user, DON'T flush or finalise: the turn is paused on the user, not
+    // the model. The card's button (maybeResumeAfterApprovals) flushes
+    // once the last approval resolves. Leave the bubble in its streaming
+    // state ("agent paused, awaiting you").
+    if (m_pendingWriteApprovals > 0) {
+        m_streamFinishedAwaitingApproval = true;
+        if (m_stopBtn) m_stopBtn->setEnabled(false);
+        return;
+    }
+    // v0.1.35 — agent loop: if any tool calls landed during this
+    // stream, flush them back to the model BEFORE finalising the
+    // bubble. flushPendingToolResults handles the round-trip and
+    // re-opens the assistant bubble for the next response chunk.
+    if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()
+        && !m_finalAnswerRound) {
+        flushPendingToolResults();
+        return;
+    }
+    // The final tool-less round ends the turn whatever the model sent.
+    m_pendingToolResults = QJsonArray();
+    // v0.1.112 — never end a tool-active turn with an empty reply:
+    // surface the last tool error / action log instead.
+    forceFinalizeEmptyToolTurn();
+    m_toolsActiveThisTurn = false;
+    m_toolCallsThisTurn = 0;
+    m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
+    m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
+    if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn (slot may fire after teardown)
+    endAssistantBubble();
+}
+
+void AIPanel::queueToolCall(const QString &id, const QString &name,
+                            const QJsonObject &args) {
+    m_queuedToolCalls.append(QueuedToolCall{id, name, args, m_turnSerial});
+    QMetaObject::invokeMethod(this, &AIPanel::runQueuedToolCalls, Qt::QueuedConnection);
+}
+
+bool AIPanel::roundToolsBusy() const {
+    if (m_toolExecRunning && m_toolExecSerial == m_turnSerial) return true;
+    for (const QueuedToolCall &c : m_queuedToolCalls)
+        if (c.serial == m_turnSerial) return true;
+    return false;
+}
+
+// Runs the recorded calls in arrival order, from the event loop. A call may
+// wait (query_sql / csv_query) in a local event loop; calls recorded during
+// that wait are picked up by this same drain. Then the held stream end, if
+// it is the current turn's, continues or ends the round.
+void AIPanel::runQueuedToolCalls() {
+    if (m_toolExecRunning) return;  // the drain below picks new calls up
+    m_toolExecRunning = true;
+    while (!m_queuedToolCalls.isEmpty()) {
+        const QueuedToolCall c = m_queuedToolCalls.takeFirst();
+        if (c.serial != m_turnSerial) continue;  // its turn was stopped or replaced
+        m_toolExecSerial = c.serial;
+        handleToolCall(c.id, c.name, c.args);
+    }
+    m_toolExecRunning = false;
+    if (!m_streamEndPending) return;
+    m_streamEndPending = false;
+    const QString text = m_streamEndText;
+    m_streamEndText.clear();
+    if (m_streamEndSerial == m_turnSerial) onRoundStreamEnded(text);
+}
+
+void AIPanel::abandonTurnWork() {
+    ++m_turnSerial;
+    m_queuedToolCalls.clear();
+    m_streamEndPending = false;
+    m_streamEndText.clear();
+    if (m_dbWaitLoop) m_dbWaitLoop->quit();
 }
 
 void AIPanel::flushPendingToolResults() {

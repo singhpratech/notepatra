@@ -25,6 +25,7 @@
 #include "ollama.h"
 
 class QProcess;
+class QEventLoop;
 class QUrl;
 class QTabWidget;
 class QCompleter;
@@ -519,8 +520,37 @@ private:
         // resolution can update whichever card instance is currently on screen.
         QPointer<QLabel> statusLbl;
         QPointer<QPushButton> approveBtn, allBtn, rejectBtn;
+        quint64 serial = 0;     // the turn it belongs to (m_turnSerial)
     };
     QVector<QSharedPointer<PendingApproval>> m_openApprovals;
+
+    // Tool calls are recorded while the reply streams (queueToolCall) and run
+    // from the event loop (runQueuedToolCalls), never on the reply's call
+    // stack. Each carries the turn serial it arrived in; a call, a result or
+    // a stream end whose serial is no longer m_turnSerial belongs to a turn
+    // that was stopped or replaced and is dropped. finished() that arrives
+    // while calls of the current turn are queued or running is held
+    // (m_streamEnd*) and handled when they are done.
+    struct QueuedToolCall {
+        QString id, name;
+        QJsonObject args;
+        quint64 serial = 0;
+    };
+    QVector<QueuedToolCall> m_queuedToolCalls;
+    quint64 m_turnSerial = 1;
+    bool m_toolExecRunning = false;
+    quint64 m_toolExecSerial = 0;
+    bool m_streamEndPending = false;
+    quint64 m_streamEndSerial = 0;
+    QString m_streamEndText;
+    QPointer<QEventLoop> m_dbWaitLoop;  // the query wait running, if any
+    void queueToolCall(const QString &id, const QString &name, const QJsonObject &args);
+    void runQueuedToolCalls();
+    bool roundToolsBusy() const;
+    void onRoundStreamEnded(const QString &response);
+    // The current turn's tools and stream end no longer count: new serial,
+    // queue and held stream end dropped, a running query wait ended.
+    void abandonTurnWork();
 
     // Build the approval record (FileWrite via a forced dry-run preview) and
     // render its card. Pauses the turn until the user decides.
@@ -552,9 +582,9 @@ private:
 
     // v0.1.114 (B1, item 5) — run a query_sql / csv_query tool call OFF the
     // synchronous GUI path: AiTools::execute is dispatched to a worker via
-    // QtConcurrent and awaited in a local QEventLoop that excludes socket
-    // notifiers (so the streaming HTTP socket can't re-enter handleToolCall),
-    // bounded by a 30 s timeout and cancellable via the Stop button. Guarded by
+    // QtConcurrent and awaited in a local QEventLoop (tool calls are queued,
+    // so the stream can't re-enter handleToolCall), bounded by a 30 s timeout,
+    // cancellable via Stop and ended by abandonTurnWork(). Guarded by
     // m_inDbQueryLoop so a nested DB call can't spin a second event loop. The
     // GUI thread can therefore never block forever on a slow/hung query.
     AiTools::ToolResult runDbToolGuarded(const AiTools::ToolCall &call,

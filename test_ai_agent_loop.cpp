@@ -64,6 +64,8 @@ public:
     static void setWorkspace(AIPanel *p, const QString &dir) { p->m_workspaceRoot = dir; }
     static OllamaClient *client(AIPanel *p) { return p->m_ollama; }
     static bool inDbQueryWait(AIPanel *p) { return p->m_inDbQueryLoop; }
+    static int queuedCalls(AIPanel *p) { return p->m_queuedToolCalls.size(); }
+    static bool streamEndHeld(AIPanel *p) { return p->m_streamEndPending; }
     static void prepareModel(AIPanel *p, const QString &model) {
         p->m_modelCombo->clear();
         p->m_modelCombo->addItem(model);
@@ -82,6 +84,10 @@ public:
     static void setAgent(AIPanel *p) {
         if (p->m_codingMode) p->m_codingMode->setChecked(true);
         p->chatModeSelectorChanged(static_cast<int>(AIPanel::ChatModeSegment::Agent));
+    }
+    static bool stopEnabled(AIPanel *p) { return p->m_stopBtn && p->m_stopBtn->isEnabled(); }
+    static void clickStop(AIPanel *p) {
+        if (p->m_stopBtn) p->m_stopBtn->click();
     }
     static void setPlainChat(AIPanel *p) {
         if (p->m_chatMode) p->m_chatMode->setChecked(true);
@@ -153,6 +159,9 @@ public:
     std::function<int(const QJsonObject &)> splitAt;  // < 0: no split
     int splitDelayMs = 40;
     std::function<bool(const QJsonObject &)> dropAfterSplit;
+    // Chat answers without Content-Length: the body ends when the
+    // connection closes (so a split reply stays open until its second part).
+    bool closeDelimited = false;
     int count(const QString &path) const {
         QMutexLocker lock(&m_lock);
         int n = 0;
@@ -255,9 +264,11 @@ private:
         } else {
             payload = R"({"error":"not found"})";
         }
-        const QByteArray header = "HTTP/1.1 " + status + "\r\nContent-Type: " + type +
-                                  "\r\nConnection: close\r\nContent-Length: " +
-                                  QByteArray::number(payload.size()) + "\r\n\r\n";
+        const QByteArray header =
+            "HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nConnection: close\r\n" +
+            ((chat && closeDelimited) ? QByteArray()
+                                      : "Content-Length: " + QByteArray::number(payload.size()) + "\r\n") +
+            "\r\n";
         buf->clear();
         const int split = (chat && splitAt) ? splitAt(r.body) : -1;
         const bool drop = chat && dropAfterSplit && dropAfterSplit(r.body);
@@ -1385,9 +1396,10 @@ static void testLongDataTurn(const QString &ws) {
 
 // ═══════════════════════════════════════════════════════════════════════
 // D7b — a slow query_sql: the reply that carried the call finishes while the
-// panel waits for the query in a local event loop. The reply must not be
-// finished or freed under its own readyRead handler (that crashed), and the
-// turn goes on once the query is done.
+// panel waits for the query in a local event loop. That wait must never run
+// under the reply's own readyRead (a reply freed there crashed): the call is
+// only recorded while the reply is read, and runs later from the event loop.
+// The turn goes on once the query is done.
 // ═══════════════════════════════════════════════════════════════════════
 static void testSlowQueryReplyLifetime(const QString &ws) {
     std::printf("\n=== D7b: a slow query does not free the reply under its handler ===\n");
@@ -1421,36 +1433,38 @@ static void testSlowQueryReplyLifetime(const QString &ws) {
     QObject ctx;
     QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
                      [&](const QString &m) { errorSeen = m; });
-    // Watch every reply of the client: none may be destroyed while the
-    // panel waits for a query (that wait runs inside the reply's readyRead).
-    QSet<QObject *> watched;
-    int freedDuringWait = 0, freedTotal = 0;
-    auto watchReplies = [&]() {
-        for (QNetworkReply *r : AIPanelTestAccess::client(panel)->findChildren<QNetworkReply *>()) {
-            if (watched.contains(r)) continue;
-            watched.insert(r);
-            QObject::connect(r, &QObject::destroyed, &ctx, [&, r]() {
-                watched.remove(r);
-                ++freedTotal;
-                if (AIPanelTestAccess::inDbQueryWait(panel)) ++freedDuringWait;
-            });
-        }
-    };
+    // This slot runs after the panel's own (connected first), still on the
+    // reader's call stack: the panel must only have recorded the call.
+    int callsSeen = 0, onlyRecorded = 0, waitsSeen = 0;
+    QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::toolCallReceived, &ctx,
+                     [&](const QString &, const QString &, const QJsonObject &) {
+        ++callsSeen;
+        if (AIPanelTestAccess::queuedCalls(panel) > 0 && !AIPanelTestAccess::inDbQueryWait(panel))
+            ++onlyRecorded;
+    });
+    // The wait runs inside the panel; a timer sees it from there.
+    bool wasWaiting = false;
+    QTimer poll;
+    poll.setInterval(5);
+    QObject::connect(&poll, &QTimer::timeout, &ctx, [&]() {
+        const bool w = AIPanelTestAccess::inDbQueryWait(panel);
+        if (w && !wasWaiting) ++waitsSeen;
+        wasWaiting = w;
+    });
+    poll.start();
     AIPanelTestAccess::send(panel, QStringLiteral("Count slowly, three times."));
-    watchReplies();
     QElapsedTimer t;
     t.start();
-    while (t.elapsed() < 120000 && AIPanelTestAccess::turnRunning(panel)) {
+    while (t.elapsed() < 120000 && AIPanelTestAccess::turnRunning(panel))
         QApplication::processEvents(QEventLoop::AllEvents, 20);
-        watchReplies();
-    }
+    poll.stop();
     check("the turn ended", !AIPanelTestAccess::turnRunning(panel));
     settle(100);
-    check(QStringLiteral("vacuity: the chat replies were watched until freed (%1)").arg(freedTotal),
-          freedTotal >= 3);
-    check(QStringLiteral("no reply was freed while a query was awaited inside its handler (%1)")
-              .arg(freedDuringWait),
-          freedDuringWait == 0);
+    check(QStringLiteral("vacuity: the queries were awaited (%1 waits seen)").arg(waitsSeen),
+          waitsSeen >= 1);
+    check(QStringLiteral("every call was only recorded on the reader's stack (%1 of %2)")
+              .arg(onlyRecorded).arg(callsSeen),
+          callsSeen == 3 && onlyRecorded == 3);
     const auto reqs = mock.chatRequests();
     int okResults = 0;
     if (!reqs.isEmpty())
@@ -1920,6 +1934,299 @@ static void testReplayedArgumentsShape(const QString &ws) {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// G — the user acts while a query_sql runs (Send, Stop) or the connection
+// drops, on both wires and every frame shape the servers send. A turn is
+// never cross-wired (an old result in a new question's request), never
+// hangs, and Stop leaves nothing open.
+// ═══════════════════════════════════════════════════════════════════════
+static QJsonObject slowCountCall() {
+    return QJsonObject{{"connection_name", "nums"},
+                       {"sql", QStringLiteral("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL "
+                                              "SELECT x + 1 FROM c WHERE x < 4000000) "
+                                              "SELECT count(*) AS n FROM c")}};
+}
+
+// Ollama frame shapes: "split" (text + tool_calls, done:false; then done),
+// "single" (tool_calls and done:true in one frame), "modern" (text frame,
+// then an empty-content tool_calls frame, then done), "nodone" (text +
+// tool_calls, the stream ends without a done frame), "nodone-empty" (the
+// same with empty content).
+static QByteArray shapedOllama(const QString &shape, const QString &text, const QJsonArray &calls) {
+    auto frame = [](const QJsonObject &msg, bool done) {
+        QJsonObject o{{"message", msg}, {"done", done}};
+        if (done) {
+            o["done_reason"] = "stop";
+            o["prompt_eval_count"] = 100;
+            o["eval_count"] = 5;
+        }
+        return ndjson(o);
+    };
+    const QJsonObject doneMsg{{"role", "assistant"}, {"content", ""}};
+    if (calls.isEmpty()) return chatReply(text, QJsonArray());
+    if (shape == "single")
+        return frame(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}}, true);
+    if (shape == "nodone")
+        return frame(QJsonObject{{"role", "assistant"}, {"content", text}, {"tool_calls", calls}}, false);
+    if (shape == "nodone-empty")
+        return frame(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}}, false);
+    if (shape == "modern")
+        return frame(QJsonObject{{"role", "assistant"}, {"content", text}}, false)
+               + frame(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", calls}}, false)
+               + frame(doneMsg, true);
+    return chatReply(text, calls);  // "split"
+}
+
+// OpenAI shapes: "standard" (deltas, finish_reason tool_calls, [DONE]) and
+// "nodone" (the deltas only: no finish_reason, no [DONE]).
+static QByteArray shapedSse(const QString &shape, const QString &text, const QString &tool,
+                            const QJsonObject &args) {
+    if (tool.isEmpty() || shape == "standard") return sseReply(text, tool, args, "call_1");
+    QByteArray out = sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+        {"index", 0}, {"delta", QJsonObject{{"role", "assistant"}, {"content", text}}}}}}});
+    QJsonObject fn{{"name", tool},
+                   {"arguments", QString::fromUtf8(QJsonDocument(args).toJson(QJsonDocument::Compact))}};
+    out += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+        {"index", 0}, {"delta", QJsonObject{{"tool_calls", QJsonArray{QJsonObject{
+            {"index", 0}, {"id", "call_1"}, {"type", "function"}, {"function", fn}}}}}}}}}});
+    return out;
+}
+
+static QString lastUserOfBody(const QJsonObject &body) {
+    QString last;
+    for (const QJsonValue &m : body.value("messages").toArray())
+        if (m.toObject().value("role").toString() == "user")
+            last = m.toObject().value("content").toString();
+    return last;
+}
+static QString lastUserOf(const MockOllama::Request &r) {
+    QString last;
+    for (const QJsonValue &m : r.body.value("messages").toArray())
+        if (m.toObject().value("role").toString() == "user")
+            last = m.toObject().value("content").toString();
+    return last;
+}
+static int toolMsgsOf(const MockOllama::Request &r) {
+    int n = 0;
+    for (const QJsonValue &m : r.body.value("messages").toArray())
+        n += m.toObject().value("role").toString() == "tool"
+             || !m.toObject().value("tool_calls").toArray().isEmpty();
+    return n;
+}
+
+static void testActDuringToolWait(const QString &ws) {
+    std::printf("\n=== G: Send / Stop / connection drop while a query runs ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    struct Shape { bool oa; const char *name; };
+    const Shape shapes[] = {{false, "split"}, {false, "single"}, {false, "modern"},
+                            {false, "nodone"}, {false, "nodone-empty"},
+                            {true, "standard"}, {true, "nodone"}};
+    const char *modes[] = {"none", "send", "stop", "drop"};
+    for (const Shape &sh : shapes) {
+        for (const char *mode : modes) {
+            const QString shape = QString::fromLatin1(sh.name);
+            const QString m = QString::fromLatin1(mode);
+            const QString tag = QStringLiteral("%1 %2, %3:").arg(sh.oa ? "OpenAI" : "Ollama", shape, m);
+            // Threaded mock: the wait processes network events, and a drop
+            // must reach the panel during it.
+            MockOllama mock;
+            mock.start(/*ownThread=*/true);
+            auto answer = [shape, sh](const QJsonObject &body) -> QByteArray {
+                QString last;
+                int tools = 0;
+                for (const QJsonValue &v : body.value("messages").toArray()) {
+                    const QJsonObject o = v.toObject();
+                    if (o.value("role").toString() == "user") last = o.value("content").toString();
+                    if (o.value("role").toString() == "tool") ++tools;
+                }
+                const bool first = last.contains("first") && tools == 0;
+                const QString text = first ? QStringLiteral("Let me count.")
+                                   : last.contains("second") && tools == 0
+                                       ? QStringLiteral("SECOND ANSWER")
+                                       : QStringLiteral("ANSWER AFTER %1 TOOL RESULTS").arg(tools);
+                if (sh.oa)
+                    return shapedSse(shape, text, first ? QStringLiteral("query_sql") : QString(),
+                                     slowCountCall());
+                return shapedOllama(shape, text,
+                                    first ? QJsonArray{toolCall("query_sql", slowCountCall())}
+                                          : QJsonArray());
+            };
+            mock.chatHandler = answer;
+            mock.openAiHandler = answer;
+            if (m == "drop") {
+                // Cut the first reply after its tool-call frame(s): before
+                // the done frame / [DONE], while the panel waits.
+                mock.splitDelayMs = 300;
+                mock.splitAt = [answer, sh](const QJsonObject &body) {
+                    const QByteArray all = answer(body);
+                    if (!lastUserOfBody(body).contains("first")) return -1;
+                    const int cut = sh.oa ? all.indexOf("data: [DONE]") : all.indexOf("\"done\":true");
+                    if (cut < 0) return int(all.size());
+                    const int at = sh.oa ? cut : int(all.lastIndexOf('\n', cut) + 1);
+                    return at > 0 ? at : int(all.size());  // done in the only frame
+                };
+                mock.dropAfterSplit = [](const QJsonObject &body) {
+                    return lastUserOfBody(body).contains("first");
+                };
+            }
+            AIPanel *panel = makePanel(mock, ws, sh.oa);
+            panel->show();
+            AIPanelTestAccess::setData(panel);
+            QObject ctx;
+            QString errorSeen;
+            int finishedAfterStop = 0;
+            bool stopped = false, acted = false, stopWasEnabled = false;
+            QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                             [&](const QString &e) { errorSeen = e; });
+            QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::finished, &ctx,
+                             [&](const QString &) { finishedAfterStop += stopped; });
+            QElapsedTimer clock;
+            clock.start();
+            qint64 actedAt = -1, waitEndedAt = -1;
+            bool sawWait = false;
+            QTimer poll;
+            poll.setInterval(5);
+            QObject::connect(&poll, &QTimer::timeout, &ctx, [&]() {
+                const bool w = AIPanelTestAccess::inDbQueryWait(panel);
+                if (w) sawWait = true;
+                if (w && !acted && (m == "send" || m == "stop")) {
+                    acted = true;
+                    actedAt = clock.elapsed();
+                    if (m == "send") {
+                        AIPanelTestAccess::send(panel, QStringLiteral("second question"));
+                    } else {
+                        stopWasEnabled = AIPanelTestAccess::stopEnabled(panel);
+                        stopped = true;
+                        AIPanelTestAccess::clickStop(panel);
+                    }
+                }
+                if (!w && acted && waitEndedAt < 0) waitEndedAt = clock.elapsed();
+            });
+            poll.start();
+            AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+            const bool ended = waitUntil([&]() {
+                return (m == "none" || m == "drop" || acted) && !AIPanelTestAccess::turnRunning(panel)
+                       && !AIPanelTestAccess::inDbQueryWait(panel);
+            }, 60000);
+            settle(250);  // anything late would land now
+            poll.stop();
+            const auto reqs = mock.chatRequests();
+            const QString last = AIPanelTestAccess::lastAssistantText(panel);
+            check(tag + QStringLiteral(" the turn ended (no hang)"), ended && !AIPanelTestAccess::turnRunning(panel));
+            check(tag + QStringLiteral(" no bubble left open"), !AIPanelTestAccess::bubbleOpen(panel));
+            if (m == "none") {
+                check(tag + QStringLiteral(" the query was awaited"), sawWait);
+                check(tag + QStringLiteral(" answered after the result (\"%1\", %2 requests)")
+                                .arg(last.left(40)).arg(reqs.size()),
+                      reqs.size() == 2 && last.contains("ANSWER AFTER 1 TOOL RESULTS")
+                          && errorSeen.isEmpty());
+            } else if (m == "send") {
+                check(tag + QStringLiteral(" vacuity: sent during the wait"), acted);
+                check(tag + QStringLiteral(" the wait ended at once (%1 ms)").arg(waitEndedAt - actedAt),
+                      waitEndedAt >= 0 && waitEndedAt - actedAt < 1500);
+                check(tag + QStringLiteral(" the new question was answered (\"%1\")").arg(last.left(40)),
+                      last.contains("SECOND ANSWER") && errorSeen.isEmpty());
+                bool clean = reqs.size() == 2;
+                if (clean) {
+                    clean = lastUserOf(reqs[1]).contains("second question") && toolMsgsOf(reqs[1]) == 0;
+                }
+                check(tag + QStringLiteral(" only the new question's request followed, with no old tool "
+                                           "result (%1 requests)").arg(reqs.size()),
+                      clean);
+            } else if (m == "stop") {
+                check(tag + QStringLiteral(" vacuity: Stop clicked during the wait (enabled %1)")
+                                .arg(stopWasEnabled),
+                      acted && stopWasEnabled);
+                check(tag + QStringLiteral(" the wait ended at once (%1 ms)").arg(waitEndedAt - actedAt),
+                      waitEndedAt >= 0 && waitEndedAt - actedAt < 1500);
+                check(tag + QStringLiteral(" nothing sent after Stop (%1 requests)").arg(reqs.size()),
+                      reqs.size() == 1);
+                check(tag + QStringLiteral(" no finished() after Stop (%1)").arg(finishedAfterStop),
+                      finishedAfterStop == 0);
+                check(tag + QStringLiteral(" no answer appeared"), !last.contains("ANSWER AFTER"));
+            } else {  // drop
+                const bool answered = reqs.size() == 2 && last.contains("ANSWER AFTER 1 TOOL RESULTS")
+                                      && toolMsgsOf(reqs[1]) > 0;
+                const bool failedClearly = reqs.size() == 1 && !errorSeen.isEmpty();
+                check(tag + QStringLiteral(" either answered after the result or ended with an error "
+                                           "(%1 requests, error \"%2\")")
+                                .arg(reqs.size()).arg(errorSeen.left(60)),
+                      answered || failedClearly);
+            }
+            delete panel;
+        }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// G2 — the call has already run when its stream ends: the done frame (with
+// a stray frame after it) or, with no done frame, the end of the connection
+// comes later. The continuation started from that end is the one that goes
+// on: the old reply's reader and cleanup must not touch it.
+// ═══════════════════════════════════════════════════════════════════════
+static void testStreamEndAfterCallsRan(const QString &ws) {
+    std::printf("\n=== G2: the stream ends after its tool call already ran ===\n");
+    const char *shapes[] = {"late-done", "late-close"};
+    for (const char *shapeName : shapes) {
+        const QString shape = QString::fromLatin1(shapeName);
+        MockOllama mock;
+        mock.start();
+        mock.closeDelimited = true;
+        mock.splitDelayMs = 400;
+        auto answer = [shape](const QJsonObject &body) -> QByteArray {
+            const bool first = lastUserOfBody(body).contains("first")
+                               && toolMsgsOf(MockOllama::Request{QString(), body, QByteArray()}) == 0;
+            if (!first) return chatReply(QStringLiteral("ANSWER AFTER 1 TOOL RESULTS"), QJsonArray());
+            const QJsonArray calls{toolCall("list_dir", QJsonObject{{"path", "."}})};
+            QByteArray out = ndjson(QJsonObject{
+                {"message", QJsonObject{{"role", "assistant"}, {"content", "Looking."}, {"tool_calls", calls}}},
+                {"done", false}});
+            if (shape == "late-done") {
+                out += ndjson(QJsonObject{{"message", QJsonObject{{"role", "assistant"}, {"content", ""}}},
+                                          {"done", true}, {"done_reason", "stop"}});
+                // A stray frame after done must not reach the next request.
+                out += ndjson(QJsonObject{{"message", QJsonObject{{"role", "assistant"},
+                                                                  {"content", "STALE TAIL"}}},
+                                          {"done", false}});
+            }
+            return out;
+        };
+        mock.chatHandler = answer;
+        mock.splitAt = [answer](const QJsonObject &body) {
+            const QByteArray all = answer(body);
+            if (!lastUserOfBody(body).contains("first")) return -1;
+            return int(all.indexOf('\n') + 1);  // the tool-call frame now, the rest later
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        QObject ctx;
+        QString errorSeen;
+        bool ranBeforeEnd = false;
+        int finishedCount = 0;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                         [&](const QString &e) { errorSeen = e; });
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::finished, &ctx,
+                         [&](const QString &) {
+            if (++finishedCount == 1) ranBeforeEnd = !AIPanelTestAccess::turnActions(panel).isEmpty();
+        });
+        AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+        const bool ended = waitForTurnEnd(panel, mock, 20000);
+        const auto reqs = mock.chatRequests();
+        const QString last = AIPanelTestAccess::lastAssistantText(panel);
+        check(shape + QStringLiteral(": vacuity: the call ran before its stream ended"), ranBeforeEnd);
+        check(shape + QStringLiteral(": the turn ended"), ended);
+        check(shape + QStringLiteral(": answered after the result (\"%1\", %2 requests, error \"%3\")")
+                          .arg(last.left(60)).arg(reqs.size()).arg(errorSeen.left(60)),
+              reqs.size() == 2 && last.contains("ANSWER AFTER 1 TOOL RESULTS") && errorSeen.isEmpty());
+        check(shape + QStringLiteral(": nothing of the old stream after the answer"),
+              !last.contains("STALE"));
+        delete panel;
+    }
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -1968,6 +2275,8 @@ int main(int argc, char *argv[]) {
     testOpenAiStatsAfterFinished(ws.path());
     testNdjsonSplitFrames(ws.path());
     testReplayedArgumentsShape(ws.path());
+    testActDuringToolWait(ws.path());
+    testStreamEndAfterCallsRan(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -181,9 +181,10 @@ signals:
     // v0.1.35 — Emitted when the backend's stream contains a tool_calls
     // frame (Ollama atomic NDJSON / OpenAI accumulated SSE). `id` is
     // synthesized client-side for Ollama (which doesn't supply one) and
-    // backend-supplied for OpenAI-compat. AIPanel listens for this,
-    // executes the tool against the workspace, and replies via
-    // continueWithToolResults().
+    // backend-supplied for OpenAI-compat. A receiver only records the call:
+    // it runs it from the event loop later and replies via
+    // continueWithToolResults() after finished(). See the ordering contract
+    // at the top of ollama.cpp.
     void toolCallReceived(const QString &id, const QString &name,
                           const QJsonObject &args);
 
@@ -209,20 +210,14 @@ private:
     void onReadyReadOpenAI();
     void onFinishedOllama();
     void onFinishedOpenAI();
-    // A tool call is handled inside the reply's readyRead, and a slot may run
-    // a local event loop there (query_sql waits for its worker). Events of
-    // the same reply delivered in that loop — its finished(), more
-    // readyRead, or cancel() from Stop — would free the reply under its own
-    // readyRead. They are held until the outermost readyRead returns.
     void readOllamaFrames();
     void parseOllamaLines(const QList<QByteArray> &lines);
     void readOpenAiFrames();
-    void endRead();
-    int m_readDepth = 0;
-    QPointer<QNetworkReply> m_deferredRead;
-    QPointer<QNetworkReply> m_deferredFinish;
-    bool m_deferredOllama = false;
-    QList<QPointer<QNetworkReply>> m_retiredReplies;
+    // OpenAI-compatible: report the calls accumulated from the deltas.
+    void emitPendingOpenAiToolCalls();
+    // The stream ended without its done frame / finish_reason: finished(),
+    // finishedTruncated() or error(), whichever is true (never nothing).
+    void endWithoutDoneFrame(QNetworkReply *reply, const QString &backendTag);
     // Single source of the per-backend "how do I start the server" wording
     // ("Ollama not running. Start it with: ollama serve", …). onError and
     // BOTH onFinished* transport-error short-circuits route through it, so
@@ -244,6 +239,7 @@ private:
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
     QByteArray m_ndjsonCarry;  // Ollama NDJSON: a line not ended by '\n' yet
     bool m_done = false;
+    int m_toolCallsThisRequest = 0;  // toolCallReceived() emitted for this request
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is
     // a chat message ({role, content, tool_calls?, tool_call_id?}). The

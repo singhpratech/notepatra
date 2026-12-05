@@ -12,10 +12,26 @@
 #include <QJsonParseError>
 #include <QNetworkRequest>
 #include <QPointer>
+#include <QScopeGuard>
 #include <QUrl>
 #include <QEventLoop>
 #include <QTimer>
 #include <QDateTime>
+
+// ── Ordering contract of one chat request (both wires) ─────────────────
+// 1. While the stream is read, each complete tool call is reported with
+//    toolCallReceived(). Receivers only record it: nothing is run, waited
+//    for or sent on the reader's call stack.
+// 2. finished() means "this request's stream has ended" (done frame, [DONE]
+//    or finish_reason, or the connection closed after text or tool calls);
+//    exactly one of finished() / error() per request, and finishedTruncated()
+//    / responseStats() only right after finished().
+// 3. The receiver runs the recorded calls from the event loop and sends the
+//    continuation (continueWithToolResults) once the calls are done and
+//    finished() has arrived; the client never starts one by itself. Any
+//    handler may cancel or start the next request: after every emit the
+//    reader re-checks that its reply is still current, and cleanup frees
+//    only the reply that handler started with.
 
 // v0.1.72 — cloud-free build flavor. The macros below are no-ops in the
 // regular build; under NOTEPATRA_NO_CLOUD they interpose at every QNAM
@@ -710,6 +726,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     m_evalTokens = -1;
     m_startMs = QDateTime::currentMSecsSinceEpoch();
     m_pendingToolCalls.clear();
+    m_toolCallsThisRequest = 0;
     m_messages = QJsonArray();
     m_lastSystemPrompt = systemPrompt;
     m_lastTools = tools;
@@ -1001,10 +1018,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     // and set m_done before this lambda runs — so it only ever fires if a
     // future finished-handler forgets the error short-circuit. m_done is
     // set before emitting to keep the single-outcome contract.
-    connect(m_reply, &QNetworkReply::finished, this, [this]() {
-        // While a readyRead is handled, onFinished* is held back and handles
-        // the error itself when it runs.
-        if (m_readDepth == 0 && m_reply && m_reply->error() != QNetworkReply::NoError && !m_done) {
+    connect(m_reply, &QNetworkReply::finished, this, [this, r = QPointer<QNetworkReply>(m_reply)]() {
+        if (r && r == m_reply && m_reply->error() != QNetworkReply::NoError && !m_done) {
             m_done = true;
             emit error(friendlyTransportMessage(m_reply));
         }
@@ -1043,6 +1058,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     m_evalTokens = -1;
     m_startMs = QDateTime::currentMSecsSinceEpoch();
     m_pendingToolCalls.clear();
+    m_toolCallsThisRequest = 0;
 
     if (!systemPrompt.isEmpty()) m_lastSystemPrompt = systemPrompt;
     if (!tools.isEmpty())        m_lastTools = tools;
@@ -1184,10 +1200,7 @@ void OllamaClient::cancel() {
     if (m_reply) {
         disconnect(m_reply, nullptr, this, nullptr);
         m_reply->abort();
-        // Under a readyRead handler (possibly in a local event loop), a
-        // deleteLater could run before that handler returns: free it after.
-        if (m_readDepth > 0) m_retiredReplies.append(m_reply);
-        else m_reply->deleteLater();
+        m_reply->deleteLater();  // never delete: this may run under its readyRead
         m_reply = nullptr;
     }
     m_sseBuffer.clear();
@@ -1211,44 +1224,7 @@ void OllamaClient::onReadyRead() {
 //     v0.1.35 wire-format research; no partial accumulator needed for
 //     Ollama (unlike OpenAI streaming).
 void OllamaClient::onReadyReadOllama() {
-    if (!m_reply) return;
-    if (m_readDepth > 0) {  // inside a slot's local event loop: read later
-        m_deferredRead = m_reply;
-        m_deferredOllama = true;
-        return;
-    }
-    ++m_readDepth;
     readOllamaFrames();
-    endRead();
-}
-
-// Runs once the outermost readyRead handler is done: frees replies retired
-// meanwhile, then reads and finishes what was held back, in arrival order.
-void OllamaClient::endRead() {
-    if (--m_readDepth > 0) return;
-    while (true) {
-        for (const QPointer<QNetworkReply> &r : m_retiredReplies)
-            if (r) r->deleteLater();
-        m_retiredReplies.clear();
-        if (m_deferredRead && m_deferredRead == m_reply) {
-            m_deferredRead.clear();
-            ++m_readDepth;
-            if (m_deferredOllama) readOllamaFrames();
-            else readOpenAiFrames();
-            --m_readDepth;
-            continue;
-        }
-        m_deferredRead.clear();
-        if (m_deferredFinish && m_deferredFinish == m_reply) {
-            m_deferredFinish.clear();
-            if (m_deferredOllama) onFinishedOllama();
-            else onFinishedOpenAI();
-            if (m_readDepth == 0 && (m_deferredRead || m_deferredFinish || !m_retiredReplies.isEmpty()))
-                continue;
-        }
-        m_deferredFinish.clear();
-        break;
-    }
 }
 
 // Complete NDJSON lines of `incoming`, after the partial line kept from the
@@ -1340,7 +1316,9 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
                     // supply one. AIPanel will round-trip it back on
                     // continueWithToolResults().
                     QString id = QString("call_n%1").arg(++m_toolCallSeq);
+                    ++m_toolCallsThisRequest;
                     emit toolCallReceived(id, name, args);
+                    if (m_reply != reply) return;
                 }
                 }  // hardening: close else (isArray) branch
             }
@@ -1348,6 +1326,7 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
         if (!token.isEmpty()) {
             m_fullResponse += token;
             emit tokenReceived(token);
+            if (m_reply != reply) return;
         }
         if (obj["done"].toBool() && !m_done) {
             m_done = true;
@@ -1372,6 +1351,7 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
             // That is about this request's prompt, whatever happens next.
             if (AiContextBudget::promptLikelyTruncated(promptTokens, numCtx))
                 emit promptTruncated(promptTokens, numCtx);
+            if (m_reply != reply) return;
             emit finished(text);
             emit responseStats(promptTokens, evalTokens, elapsed);
             AiInteractionLog::recordAssistant(
@@ -1392,15 +1372,7 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
 // we see "\n\n" between frames. Each frame starts with "data: " and
 // ends with "\n\n"; the terminal frame is the literal string "data: [DONE]".
 void OllamaClient::onReadyReadOpenAI() {
-    if (!m_reply) return;
-    if (m_readDepth > 0) {  // inside a slot's local event loop: read later
-        m_deferredRead = m_reply;
-        m_deferredOllama = false;
-        return;
-    }
-    ++m_readDepth;
     readOpenAiFrames();
-    endRead();
 }
 
 void OllamaClient::readOpenAiFrames() {
@@ -1473,6 +1445,7 @@ void OllamaClient::readOpenAiFrames() {
             if (!tok.isEmpty()) {
                 m_fullResponse += tok;
                 emit tokenReceived(tok);
+                if (m_reply != reply) return;
             }
 
             // ─── OpenAI-compat tool_calls streaming ─────────────────────
@@ -1525,30 +1498,10 @@ void OllamaClient::readOpenAiFrames() {
             // going. Don't fire `finished` yet — the conversation isn't
             // over until the model returns plain content with stop reason.
             if (finishReason == "tool_calls" && !m_pendingToolCalls.isEmpty()) {
-                QList<int> indices = m_pendingToolCalls.keys();
-                std::sort(indices.begin(), indices.end());
-                for (int idx : indices) {
-                    const PendingToolCall &p = m_pendingToolCalls.value(idx);
-                    QString id = p.id.isEmpty()
-                        ? QString("call_o%1").arg(++m_toolCallSeq)
-                        : p.id;
-                    // v0.1.40: same parse-error surfacing as the Ollama path.
-                    const QByteArray rawArgs = p.argsBuffer.toUtf8();
-                    QJsonParseError perr;
-                    QJsonDocument d = QJsonDocument::fromJson(rawArgs, &perr);
-                    QJsonObject args;
-                    if (perr.error != QJsonParseError::NoError && !rawArgs.trimmed().isEmpty()) {
-                        args["_notepatra_parse_error"] = perr.errorString();
-                        args["_notepatra_raw_args"] = QString::fromUtf8(rawArgs);
-                    } else {
-                        args = d.object();
-                    }
-                    emit toolCallReceived(id, p.name, args);
-                }
-                m_pendingToolCalls.clear();
-                // The connection stays open — the next /v1/chat/completions
-                // response (kicked off by AIPanel via continueWithToolResults)
-                // is a separate request.
+                emitPendingOpenAiToolCalls();
+                if (m_reply != reply) return;
+                // The next /v1/chat/completions request (sent by the
+                // receiver via continueWithToolResults) is a separate one.
                 if (!m_done) {
                     m_done = true;
                     emitOpenAiEnd(QString());
@@ -1571,6 +1524,72 @@ void OllamaClient::readOpenAiFrames() {
             }
         }
     }
+}
+
+void OllamaClient::emitPendingOpenAiToolCalls() {
+    if (!m_reply) return;
+    QNetworkReply *const reply = m_reply;
+    const QHash<int, PendingToolCall> pending = m_pendingToolCalls;
+    m_pendingToolCalls.clear();
+    QList<int> indices = pending.keys();
+    std::sort(indices.begin(), indices.end());
+    for (int idx : indices) {
+        const PendingToolCall &p = pending[idx];
+        QString id = p.id.isEmpty() ? QString("call_o%1").arg(++m_toolCallSeq) : p.id;
+        // v0.1.40: same parse-error surfacing as the Ollama path.
+        const QByteArray rawArgs = p.argsBuffer.toUtf8();
+        QJsonParseError perr;
+        QJsonDocument d = QJsonDocument::fromJson(rawArgs, &perr);
+        QJsonObject args;
+        if (perr.error != QJsonParseError::NoError && !rawArgs.trimmed().isEmpty()) {
+            args["_notepatra_parse_error"] = perr.errorString();
+            args["_notepatra_raw_args"] = QString::fromUtf8(rawArgs);
+        } else {
+            args = d.object();
+        }
+        ++m_toolCallsThisRequest;
+        emit toolCallReceived(id, p.name, args);
+        if (m_reply != reply) return;
+    }
+}
+
+// The stream of `reply` (still m_reply) ended without its completion marker.
+//  - Tool calls arrived and the connection closed cleanly: the calls are
+//    complete, so the round ended: finished().
+//  - The connection failed after tool calls: error() (the results would
+//    go to a server that just dropped us; the turn ends with the reason).
+//  - Text but no tool calls: finished() + finishedTruncated() (cut off).
+//  - Nothing at all: error(), so the caller never waits forever.
+void OllamaClient::endWithoutDoneFrame(QNetworkReply *reply, const QString &tag) {
+    if (m_done || !reply || m_reply != reply) return;
+    m_done = true;
+    const bool failed = reply->error() != QNetworkReply::NoError;
+    if (m_toolCallsThisRequest > 0 && failed) {
+        emit error(tr("The connection to the AI server was lost before its reply ended (%1).")
+                       .arg(reply->errorString()));
+        return;
+    }
+    if (m_toolCallsThisRequest == 0 && m_fullResponse.isEmpty()) {
+        emit error(failed ? friendlyTransportMessage(reply)
+                          : tr("The AI server ended its reply without sending anything."));
+        return;
+    }
+    // A transport-level error (reset / timeout) => network-drop; a clean EOF
+    // that merely lacked the completion marker => backend-abort.
+    const QString reason = failed ? (QStringLiteral("network-drop: ") + reply->errorString())
+                                  : QStringLiteral("backend-abort");
+    const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
+    // finished() may start the next request: read the members first.
+    const QString text = m_fullResponse;
+    const QString model = m_model, mode = m_mode;
+    const int promptTokens = m_promptTokens, evalTokens = m_evalTokens;
+    const bool hadCalls = m_toolCallsThisRequest > 0;
+    emit finished(text);
+    // Interaction-log parity with the completed paths: a cut reply is still
+    // a reply (record() scrubs credentials).
+    AiInteractionLog::recordAssistant(tag, model, mode, text, promptTokens, evalTokens,
+                                      int(elapsed));
+    if (!hadCalls && m_reply == reply) emit finishedTruncated(text, reason);
 }
 
 // End of an OpenAI-compatible reply: finished(), responseStats(), the
@@ -1603,12 +1622,12 @@ void OllamaClient::onFinished() {
 
 void OllamaClient::onFinishedOllama() {
     if (!m_reply) return;
-    if (m_readDepth > 0) {  // its readyRead is still being handled
-        m_deferredFinish = m_reply;
-        m_deferredOllama = true;
-        return;
-    }
-    QNetworkReply *const reply = m_reply;
+    // Cleanup frees this reply only: a handler may start the next request.
+    const QPointer<QNetworkReply> reply = m_reply;
+    const auto cleanup = qScopeGuard([this, reply]() {
+        if (reply) reply->deleteLater();
+        if (m_reply == reply) m_reply = nullptr;
+    });
     // Everything not parsed yet: the partial last line and the rest.
     QByteArray remaining = m_ndjsonCarry + m_reply->readAll();
     m_ndjsonCarry.clear();
@@ -1639,8 +1658,7 @@ void OllamaClient::onFinishedOllama() {
                                friendlyTransportMessage(m_reply))
             : friendlyTransportMessage(m_reply);
         m_done = true;
-        m_reply->deleteLater();
-        m_reply = nullptr;
+        m_reply = nullptr;  // before the emit: a handler's cancel() finds no live reply
         emit error(msg);
         return;
     }
@@ -1649,46 +1667,17 @@ void OllamaClient::onFinishedOllama() {
     // shape is parsed (a done frame may arrive only now).
     parseOllamaLines(remaining.split('\n'));
     if (m_reply != reply) return;  // a handler cancelled it or started the next
-    if (!m_done && !m_fullResponse.isEmpty()) {
-        m_done = true;
-        // v0.1.115 — mid-stream truncation. The transport finished but no
-        // Ollama `done:true` frame ever arrived, yet partial text had
-        // accumulated: the response was cut off, not completed. Compute the
-        // reason BEFORE emitting (a finished() slot may call cancel() and null
-        // m_reply — see the re-check below). A transport-level error (reset /
-        // timeout) ⇒ network-drop; a clean EOF that merely lacked the
-        // completion marker ⇒ backend-abort (server killed the generation,
-        // model unloaded, OOM, …).
-        const QString reason = (m_reply && m_reply->error() != QNetworkReply::NoError)
-            ? (QStringLiteral("network-drop: ") + m_reply->errorString())
-            : QStringLiteral("backend-abort");
-        const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-        // finished() may start the next request: read the members first.
-        const QString text = m_fullResponse;
-        const QString model = m_model, mode = m_mode;
-        const int promptTokens = m_promptTokens, evalTokens = m_evalTokens;
-        emit finished(text);
-        // Interaction-log parity with the normal `done`-frame path (which
-        // records the assistant turn via recordAssistant): a truncated reply is
-        // still a reply and must appear in the audit log. record() scrubs
-        // credentials internally, so this opens no new exfil path.
-        AiInteractionLog::recordAssistant(QStringLiteral("ollama"), model,
-            mode, text, promptTokens, evalTokens, int(elapsed));
-        emit finishedTruncated(text, reason);
-    }
-    if (m_reply) {  // hardening: re-check pointer (cancel may have nulled it)
-        m_reply->deleteLater();
-        m_reply = nullptr;
-    }
+    endWithoutDoneFrame(reply, QStringLiteral("ollama"));
 }
 
 void OllamaClient::onFinishedOpenAI() {
     if (!m_reply) return;
-    if (m_readDepth > 0) {  // its readyRead is still being handled
-        m_deferredFinish = m_reply;
-        m_deferredOllama = false;
-        return;
-    }
+    // Cleanup frees this reply only: a handler may start the next request.
+    const QPointer<QNetworkReply> reply = m_reply;
+    const auto cleanup = qScopeGuard([this, reply]() {
+        if (reply) reply->deleteLater();
+        if (m_reply == reply) m_reply = nullptr;
+    });
     // Capture trailing bytes + HTTP status once, before parsing/cleanup.
     m_sseBuffer += m_reply->readAll();
     const int httpStatus =
@@ -1715,8 +1704,7 @@ void OllamaClient::onFinishedOpenAI() {
                              friendlyTransportMessage(m_reply));
         m_done = true;
         m_sseBuffer.clear();
-        m_reply->deleteLater();
-        m_reply = nullptr;
+        m_reply = nullptr;  // before the emit: a handler's cancel() finds no live reply
         emit error(msg);
         return;
     }
@@ -1724,37 +1712,15 @@ void OllamaClient::onFinishedOpenAI() {
     // Flush any trailing SSE data (success path).
     if (!m_sseBuffer.isEmpty()) {
         m_sseBuffer += "\n\n";  // force a final frame boundary
-        onReadyReadOpenAI();
+        readOpenAiFrames();
     }
-    if (!m_done && !m_fullResponse.isEmpty()) {
-        m_done = true;
-        // v0.1.115 — mid-stream truncation. The transport finished but no SSE
-        // `[DONE]` / finish_reason frame ever arrived, yet partial text had
-        // accumulated. m_reply may ALREADY be null here — the trailing-flush
-        // onReadyReadOpenAI() call above can emit a signal whose slot calls
-        // cancel() — so guard before reading transport state. Transport error
-        // ⇒ network-drop; clean EOF without a terminator ⇒ backend-abort.
-        const QString reason = (m_reply && m_reply->error() != QNetworkReply::NoError)
-            ? (QStringLiteral("network-drop: ") + m_reply->errorString())
-            : QStringLiteral("backend-abort");
-        const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-        // finished() may start the next request: read the members first.
-        const QString bt = backendTag();
-        const QString text = m_fullResponse;
-        const QString model = m_model, mode = m_mode;
-        const int promptTokens = m_promptTokens, evalTokens = m_evalTokens;
-        emit finished(text);
-        // Interaction-log parity with the [DONE] / finish_reason completion
-        // paths: log the partial (scrubbed inside record()) so a truncated
-        // reply still lands in the audit log.
-        AiInteractionLog::recordAssistant(bt, model, mode, text, promptTokens, evalTokens,
-                                          int(elapsed));
-        emit finishedTruncated(text, reason);
+    if (m_reply != reply) return;  // a handler cancelled it or started the next
+    // Calls whose finish_reason never came are reported now: the stream is over.
+    if (!m_done && !m_pendingToolCalls.isEmpty()) {
+        emitPendingOpenAiToolCalls();
+        if (m_reply != reply) return;
     }
-    if (m_reply) {  // hardening: re-check pointer (cancel may have nulled it during onReadyReadOpenAI)
-        m_reply->deleteLater();
-        m_reply = nullptr;
-    }
+    endWithoutDoneFrame(reply, backendTag());
 }
 
 // ─── friendlyTransportMessage ──────────────────────────────────────────
