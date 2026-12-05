@@ -49,7 +49,12 @@
 // gathered, and then ends the turn.
 struct AgentTurnBudget {
     static constexpr int kMaxToolCalls = 25;   // tool calls per user turn
-    static constexpr int kMaxToolRounds = 12;  // tool-result round trips per turn
+    // Tool-result round trips per turn. Every round carries at least one
+    // counted call, so with this equal to the call budget it never ends a
+    // turn before the 25 calls are spent (a model that sends one call per
+    // message, or an Agent turn where each approved write is its own round,
+    // gets the full budget). It stays as a backstop for the loop itself.
+    static constexpr int kMaxToolRounds = kMaxToolCalls;
 
     // True when the next round trip must be the final, tool-less one.
     // `roundsSoFar` counts round trips including the one about to be sent.

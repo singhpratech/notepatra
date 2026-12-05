@@ -1725,6 +1725,39 @@ int main(int argc, char *argv[]) {
         g.recordFailure(sf);
         g.recordSuccessResult(sb, "ok");
         check("success guard: a success ends the failure streak", !g.shouldRefuse(sf));
+
+        // Legitimate repeats are never refused.
+        // (1) Re-read after a write: the write calls stateChanged(), and the
+        //     re-read returns different text.
+        AgentRepeatGuard h;
+        h.recordSuccessResult(sa, "{\"content\":\"old\"}");
+        h.recordSuccessResult(sa, "{\"content\":\"old\"}");
+        check("legit repeat: two identical reads -> a third would be refused",
+              h.shouldRefuseRepeatedResult(sa));
+        h.stateChanged();  // write_file / apply_diff succeeded
+        check("legit repeat: re-read after a write is allowed", !h.shouldRefuseRepeatedResult(sa));
+        h.recordSuccessResult(sa, "{\"content\":\"new\"}");
+        check("legit repeat: the post-write read (different result) counts once",
+              h.identicalResultCount(sa) == 1 && !h.shouldRefuseRepeatedResult(sa));
+        // (2) The same search after an edit, even with the same output.
+        QJsonObject q; q["pattern"] = "TODO";
+        const QString ss = AgentRepeatGuard::signature("search_project", q);
+        h.recordSuccessResult(ss, "{\"hits\":3}");
+        h.recordSuccessResult(ss, "{\"hits\":3}");
+        check("legit repeat: two identical searches -> a third would be refused",
+              h.shouldRefuseRepeatedResult(ss));
+        h.stateChanged();  // an edit landed
+        check("legit repeat: the same search after an edit is allowed",
+              !h.shouldRefuseRepeatedResult(ss));
+        h.recordSuccessResult(ss, "{\"hits\":3}");
+        check("legit repeat: the post-edit search starts a fresh count",
+              h.identicalResultCount(ss) == 1);
+        // (3) Without a write in between, a changed result also restarts.
+        h.recordSuccessResult(sb, "{\"content\":\"v1\"}");
+        h.recordSuccessResult(sb, "{\"content\":\"v2\"}");
+        h.recordSuccessResult(sb, "{\"content\":\"v3\"}");
+        check("legit repeat: a read whose result keeps changing is never refused",
+              !h.shouldRefuseRepeatedResult(sb));
         check("success guard: refusal message says the output is already there",
               AgentRepeatGuard::repeatedResultMessage(2).contains("already have that output"));
     }
@@ -1751,7 +1784,10 @@ int main(int argc, char *argv[]) {
     // AgentTurnBudget — the per-turn caps that guarantee a turn ends.
     {
         check("budget: 25 calls", AgentTurnBudget::kMaxToolCalls == 25);
-        check("budget: round cap set", AgentTurnBudget::kMaxToolRounds > 0);
+        check("budget: round cap never below the call budget (cannot end a steady turn early)",
+              AgentTurnBudget::kMaxToolRounds >= AgentTurnBudget::kMaxToolCalls);
+        check("budget: 24 one-call rounds are not exhausted",
+              !AgentTurnBudget::exhausted(24, 24));
         check("budget: fresh turn not exhausted", !AgentTurnBudget::exhausted(0, 1));
         check("budget: call budget exhausts",
               AgentTurnBudget::exhausted(AgentTurnBudget::kMaxToolCalls, 1));

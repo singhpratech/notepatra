@@ -65,6 +65,9 @@ public:
         p->m_customInput->setPlainText(text);
         p->sendPrompt(QStringLiteral("custom"));
     }
+    static bool capsHaveTools(AIPanel *p, const QString &model) {
+        return p->m_ollamaModelCaps.value(model).contains(QStringLiteral("tools"));
+    }
     static bool turnRunning(AIPanel *p) {
         return p->m_inAssistantBubble || p->m_toolsActiveThisTurn;
     }
@@ -87,9 +90,17 @@ public:
         QString path;
         QJsonObject body;
     };
-    std::function<QByteArray(const QJsonObject &)> chatHandler;
-    QJsonObject showReply;
+    std::function<QByteArray(const QJsonObject &)> chatHandler;   // Ollama /api/chat
+    std::function<QByteArray(const QJsonObject &)> openAiHandler; // /v1/chat/completions
+    // Every mock model reports the tools capability, so a late /api/show
+    // can never take tools away from the turn under test.
+    QJsonObject showReply{{"capabilities", QJsonArray{"completion", "tools"}}};
     QVector<Request> requests;
+    int count(const QString &path) const {
+        int n = 0;
+        for (const Request &r : requests) n += (r.path == path);
+        return n;
+    }
 
     bool start() {
         connect(&m_server, &QTcpServer::newConnection, this, [this]() {
@@ -123,6 +134,11 @@ public:
                     } else if (path == QLatin1String("/api/chat") && chatHandler) {
                         payload = chatHandler(r.body);
                         type = "application/x-ndjson";
+                    } else if (path == QLatin1String("/v1/models")) {
+                        payload = R"({"object":"list","data":[{"id":"mock-model"}]})";
+                    } else if (path == QLatin1String("/v1/chat/completions") && openAiHandler) {
+                        payload = openAiHandler(r.body);
+                        type = "text/event-stream";
                     } else {
                         payload = R"({"error":"not found"})";
                     }
@@ -146,7 +162,9 @@ public:
     QVector<Request> chatRequests() const {
         QVector<Request> out;
         for (const Request &r : requests)
-            if (r.path == QLatin1String("/api/chat")) out.append(r);
+            if (r.path == QLatin1String("/api/chat")
+                || r.path == QLatin1String("/v1/chat/completions"))
+                out.append(r);
         return out;
     }
 
@@ -201,18 +219,48 @@ static void settle(int ms) {
     while (t.elapsed() < ms) QApplication::processEvents(QEventLoop::AllEvents, 20);
 }
 
+// Process events until `done()` or `capMs` (bounded: slow CI gets time, a
+// broken run still ends).
+static bool waitUntil(const std::function<bool()> &done, int capMs = 15000) {
+    QElapsedTimer t;
+    t.start();
+    while (!done()) {
+        if (t.elapsed() > capMs) return false;
+        QApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+    return true;
+}
+
 // Build a panel wired to the mock, in Coding mode (Ask segment) with a workspace.
-static AIPanel *makePanel(MockOllama &mock, const QString &ws) {
+// No fixed sleeps: wait until the mock has actually answered the model list
+// and (Ollama) the /api/show probe has been received AND applied, so a late
+// probe reply cannot change the capabilities in the middle of the test.
+static AIPanel *makePanel(MockOllama &mock, const QString &ws, bool openAiCompat = false) {
     // Point the configured backend at the mock BEFORE the panel exists, so
     // even its constructor's model refresh never reaches a real server.
-    Config::instance().aiBackend = QStringLiteral("Ollama");
+    Config::instance().aiBackend =
+        openAiCompat ? QStringLiteral("llama.cpp") : QStringLiteral("Ollama");
     Config::instance().aiBaseUrl = mock.url();
     auto *panel = new AIPanel;
-    settle(300);  // the constructor's model refresh hits the mock's /api/tags
-    AIPanelTestAccess::client(panel)->setBackend(OllamaClient::Ollama);
+    const QString listPath = openAiCompat ? QStringLiteral("/v1/models") : QStringLiteral("/api/tags");
+    if (!waitUntil([&]() { return mock.count(listPath) > 0; }))
+        std::printf("  [note] model list was not requested within the wait\n");
+    settle(50);  // let the list reply land
+    AIPanelTestAccess::client(panel)->setBackend(openAiCompat ? OllamaClient::LlamaCpp
+                                                              : OllamaClient::Ollama);
     AIPanelTestAccess::client(panel)->setBaseUrl(mock.url());
     AIPanelTestAccess::setWorkspace(panel, ws);
-    AIPanelTestAccess::prepareModel(panel, QStringLiteral("mock-model"));
+    const QString model = QStringLiteral("mock-model");
+    if (!openAiCompat) {
+        const int showsBefore = mock.count(QStringLiteral("/api/show"));
+        AIPanelTestAccess::prepareModel(panel, model);
+        // The model switch probes /api/show (unless already cached).
+        waitUntil([&]() {
+            return mock.count(QStringLiteral("/api/show")) > showsBefore
+                && AIPanelTestAccess::capsHaveTools(panel, model);
+        }, 5000);
+    }
+    AIPanelTestAccess::prepareModel(panel, model);  // idempotent; sets tools caps
     return panel;
 }
 
@@ -379,6 +427,130 @@ static void testAssistantTextKept(const QString &ws) {
     delete panel;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// C4 — a model making steady progress, one distinct successful call per
+// message, gets the whole 25-call budget before the final tool-less request
+// (the round cap must never bind first).
+// ═══════════════════════════════════════════════════════════════════════
+static void testSteadyOneCallPerMessage(const QString &ws) {
+    std::printf("\n=== C4: one successful call per message gets all 25 calls ===\n");
+    for (int i = 1; i <= 30; ++i) {
+        QFile f(ws + QStringLiteral("/step%1.txt").arg(i));
+        f.open(QIODevice::WriteOnly);
+        f.write(QByteArray("content of step ") + QByteArray::number(i) + "\n");
+    }
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    int seq = 0;
+    mock.chatHandler = [&seq](const QJsonObject &body) -> QByteArray {
+        if (!body.contains(QStringLiteral("tools")))
+            return chatReply(QStringLiteral("FINAL ANSWER after 25 reads"), QJsonArray());
+        ++seq;
+        return chatReply(QString(), QJsonArray{toolCall(
+            "read_file", QJsonObject{{"path", QStringLiteral("step%1.txt").arg(seq)}})});
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("Read step1.txt, step2.txt, ... in order."));
+    check("the turn ended", waitForTurnEnd(panel, mock, 60000));
+    const auto reqs = mock.chatRequests();
+    int withTools = 0;
+    for (const auto &r : reqs) if (r.body.contains("tools")) ++withTools;
+    check(QStringLiteral("25 requests offered tools (%1)").arg(withTools),
+          withTools == AgentTurnBudget::kMaxToolCalls);
+    check("then exactly one tool-less request, last",
+          !reqs.isEmpty() && !reqs.last().body.contains("tools")
+              && reqs.size() == withTools + 1);
+    int okResults = 0, badResults = 0;
+    if (!reqs.isEmpty()) {
+        for (const QJsonValue &m : reqs.last().body.value("messages").toArray()) {
+            const QJsonObject mo = m.toObject();
+            if (mo.value("role").toString() != QLatin1String("tool")) continue;
+            const QJsonObject res = QJsonDocument::fromJson(
+                mo.value("content").toString().toUtf8()).object();
+            (res.value("ok").toBool() ? okResults : badResults)++;
+        }
+    }
+    check(QStringLiteral("the final request carries 25 successful results (%1 ok, %2 not)")
+              .arg(okResults).arg(badResults),
+          okResults == AgentTurnBudget::kMaxToolCalls && badResults == 0);
+    check("the final answer ended the turn",
+          AIPanelTestAccess::lastAssistantText(panel).contains("FINAL ANSWER"));
+    delete panel;
+}
+
+// ── OpenAI-compatible SSE helpers ──
+static QByteArray sse(const QJsonObject &o) {
+    return "data: " + QJsonDocument(o).toJson(QJsonDocument::Compact) + "\n\n";
+}
+static QByteArray sseReply(const QString &text, const QString &toolName, const QJsonObject &args,
+                           const QString &callId) {
+    QByteArray out;
+    if (!text.isEmpty())
+        out += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+            {"index", 0}, {"delta", QJsonObject{{"role", "assistant"}, {"content", text}}}}}}});
+    if (!toolName.isEmpty()) {
+        QJsonObject fn{{"name", toolName},
+                       {"arguments", QString::fromUtf8(QJsonDocument(args).toJson(QJsonDocument::Compact))}};
+        QJsonObject tc{{"index", 0}, {"id", callId}, {"type", "function"}, {"function", fn}};
+        out += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+            {"index", 0}, {"delta", QJsonObject{{"tool_calls", QJsonArray{tc}}}}}}}});
+    }
+    out += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+        {"index", 0}, {"delta", QJsonObject()},
+        {"finish_reason", toolName.isEmpty() ? "stop" : "tool_calls"}}}}});
+    out += "data: [DONE]\n\n";
+    return out;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// C5 — OpenAI-compatible final round keeps the tool definitions and sends
+// tool_choice "none" (gateways reject tool history without tools); a model
+// that calls a tool anyway still ends the turn.
+// ═══════════════════════════════════════════════════════════════════════
+static void testOpenAiFinalRound(const QString &ws) {
+    std::printf("\n=== C5: OpenAI-compatible final round: tools kept, tool_choice none ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    int seq = 0;
+    mock.openAiHandler = [&seq](const QJsonObject &) -> QByteArray {
+        ++seq;
+        // Ignores tool_choice entirely: always another distinct call.
+        return sseReply(seq > 1 ? QStringLiteral("partial ") : QString(), QStringLiteral("list_dir"),
+                        QJsonObject{{"path", "."}, {"n", seq}}, QStringLiteral("call_%1").arg(seq));
+    };
+    AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+    AIPanelTestAccess::setCodingAsk(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("List the directory forever."));
+    check("the turn ended although the model never stops calling tools",
+          waitForTurnEnd(panel, mock, 60000));
+    const auto reqs = mock.chatRequests();
+    check(QStringLiteral("bounded request count (%1)").arg(reqs.size()),
+          reqs.size() >= 2 && reqs.size() <= 1 + AgentTurnBudget::kMaxToolRounds);
+    bool allHaveTools = true;
+    int noneCount = 0;
+    for (const auto &r : reqs) {
+        if (r.body.value("tools").toArray().isEmpty()) allHaveTools = false;
+        if (r.body.value("tool_choice").toString() == QLatin1String("none")) ++noneCount;
+    }
+    check("every request carries the tool definitions", allHaveTools);
+    check(QStringLiteral("exactly one request has tool_choice none (%1)").arg(noneCount),
+          noneCount == 1);
+    check("tool_choice none is on the last request",
+          !reqs.isEmpty() && reqs.last().body.value("tool_choice").toString() == "none");
+    bool historyHasToolUse = false;
+    if (!reqs.isEmpty())
+        for (const QJsonValue &m : reqs.last().body.value("messages").toArray())
+            if (m.toObject().value("role").toString() == QLatin1String("tool"))
+                historyHasToolUse = true;
+    check("the final request's history has tool results (why tools must stay)", historyHasToolUse);
+    bool notRun = false;
+    for (const QString &a : AIPanelTestAccess::turnActions(panel))
+        if (a.contains("not run (tool budget used up)")) notRun = true;
+    check("the call sent in the final round was not run", notRun);
+    delete panel;
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -408,6 +580,8 @@ int main(int argc, char *argv[]) {
     testEndlessManyCalls(ws.path());
     testToolCallInFinalRound(ws.path());
     testAssistantTextKept(ws.path());
+    testSteadyOneCallPerMessage(ws.path());
+    testOpenAiFinalRound(ws.path());
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

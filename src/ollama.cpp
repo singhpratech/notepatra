@@ -940,9 +940,12 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         body["temperature"] = 0.1;
         body["max_tokens"]  = 2048;
         applyOpenAiParamFixes(body);
-        if (offerTools) {
+        // Final round (offerTools=false): keep the definitions, forbid calls.
+        // Some OpenAI-compatible gateways return 400 when the history holds
+        // tool calls / tool results but the request has no tools.
+        if (!m_lastTools.isEmpty()) {
             body["tools"] = m_lastTools;
-            body["tool_choice"] = "auto";
+            body["tool_choice"] = offerTools ? "auto" : "none";
         }
 
         QUrl url = isAzureBackend()

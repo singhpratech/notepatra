@@ -76,9 +76,11 @@ public:
     // inject the perseveration-breaker nudge ("the identical call failed
     // twice; change strategy") exactly once, without touching the sticky
     // system prompt.
-    // offerTools=false sends the request WITHOUT a tools list (and without
-    // tool_choice): the agent loop's final round once the turn's tool budget
-    // is used up, so the model has to answer in text.
+    // offerTools=false is the agent loop's final round once the turn's tool
+    // budget is used up, so the model has to answer in text. Ollama: the
+    // request carries no tools list. OpenAI-compatible: the tools list stays
+    // (gateways reject a history with tool calls but no tool definitions)
+    // and tool_choice is "none".
     void continueWithToolResults(const QJsonArray &toolResults,
                                  const QString &systemPrompt = "",
                                  const QJsonArray &tools = QJsonArray(),
