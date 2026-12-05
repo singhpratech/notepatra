@@ -204,6 +204,14 @@ private:
     void sendPrompt(const QString &action);
     // Stop button handler: ends the live reply (partial text kept) and resets run state.
     void stopActiveRun();
+    // Ends the turn now, as Stop does: the request is cancelled, queued and
+    // running tools are dropped, open approval cards are cancelled with
+    // `reason`, nothing more is sent, and the bubble closes. Used by Stop and
+    // by a mode, segment, backend or model switch.
+    void endTurnNow(const QString &reason);
+    // A turn is running: streaming, between tool rounds, or waiting on an
+    // approval card.
+    bool turnActive() const;
     // v0.1.110 — single source of truth for the chrome header label: shows the
     // active intent AND the Coding segment (Compose/Agent), so the user can
     // always read their effective posture ("AI · CODING · AGENT" in red when
@@ -546,6 +554,9 @@ private:
     quint64 m_streamEndSerial = 0;
     QString m_streamEndText;
     QPointer<QEventLoop> m_dbWaitLoop;  // the query wait running, if any
+    // Backend + server + model the current turn was started on
+    // (OllamaClient::capsKey): no continuation of it goes anywhere else.
+    QString m_turnClientKey;
     void queueToolCall(const QString &id, const QString &name, const QJsonObject &args);
     void runQueuedToolCalls();
     bool roundToolsBusy() const;

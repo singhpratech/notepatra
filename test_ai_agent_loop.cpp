@@ -83,6 +83,8 @@ public:
     }
     static void setAgent(AIPanel *p) {
         if (p->m_codingMode) p->m_codingMode->setChecked(true);
+        // The segment strip is what the write gate reads.
+        if (p->m_agentSegBtn) p->m_agentSegBtn->setChecked(true);
         p->chatModeSelectorChanged(static_cast<int>(AIPanel::ChatModeSegment::Agent));
     }
     static bool stopEnabled(AIPanel *p) { return p->m_stopBtn && p->m_stopBtn->isEnabled(); }
@@ -96,6 +98,18 @@ public:
         if (!p->m_openApprovals.isEmpty()) p->approveAllOpenFileWrites();
     }
     static void rerender(AIPanel *p) { p->renderTranscript(); }
+    static int openApprovals(AIPanel *p) { return p->m_openApprovals.size(); }
+    // The user picks another model in the dropdown (as from its popup).
+    static void pickModel(AIPanel *p, const QString &model) {
+        p->m_modelCombo->addItem(model);
+        const int idx = p->m_modelCombo->count() - 1;
+        p->m_modelCombo->setCurrentIndex(idx);
+        emit p->m_modelCombo->activated(idx);
+    }
+    static void setSegmentAsk(AIPanel *p) {
+        if (p->m_chatSegBtn) p->m_chatSegBtn->setChecked(true);
+        p->chatModeSelectorChanged(static_cast<int>(AIPanel::ChatModeSegment::Chat));
+    }
     static void send(AIPanel *p, const QString &text) {
         p->m_customInput->setPlainText(text);
         p->sendPrompt(QStringLiteral("custom"));
@@ -1997,6 +2011,111 @@ static void testEstimateFactor(const QString &) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// L — switching model, backend or server mid-turn ends the turn like a mode
+// switch: nothing of it goes on, on the old server or on a new one. A mode
+// or segment switch with only an approval card left (the stream ended)
+// ends the turn too: no bubble, Stop off.
+// ═══════════════════════════════════════════════════════════════════════
+static void testSwitchMidTurn(const QString &ws) {
+    std::printf("\n=== L: a model, server or mode switch mid-turn ends the turn ===\n");
+    writeBigFiles(ws);
+    auto readThenAnswer = [](const QJsonObject &body) -> QByteArray {
+        bool hasTool = false;
+        for (const QJsonValue &m : body.value("messages").toArray())
+            if (m.toObject().value("role").toString() == "tool") hasTool = true;
+        if (!hasTool)
+            return chatReply(QString(), QJsonArray{toolCall("read_file", QJsonObject{{"path", "big1.txt"}})});
+        return chatReply(QStringLiteral("OLD TURN ANSWER"), QJsonArray());
+    };
+    {
+        // A model picked in the dropdown while the first reply is awaited.
+        MockOllama mock;
+        mock.start();
+        mock.chatDelayMs = 600;
+        mock.chatHandler = readThenAnswer;
+        AIPanel *panel = makePanel(mock, ws);
+        panel->show();
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("What is in big1.txt?"));
+        check("model switch: the request went out", waitUntil([&]() { return mock.chatRequests().size() == 1; }, 5000));
+        check("model switch: vacuity, the turn is running", AIPanelTestAccess::turnRunning(panel));
+        AIPanelTestAccess::pickModel(panel, QStringLiteral("other-model"));
+        check("model switch: the turn ended at once (no bubble, Stop off)",
+              !AIPanelTestAccess::turnRunning(panel) && !AIPanelTestAccess::bubbleOpen(panel)
+                  && !AIPanelTestAccess::stopEnabled(panel));
+        settle(1500);
+        check(QStringLiteral("model switch: nothing more was sent (%1 requests)").arg(mock.chatRequests().size()),
+              mock.chatRequests().size() == 1);
+        check("model switch: the old turn's answer never arrived",
+              !AIPanelTestAccess::lastAssistantText(panel).contains("OLD TURN ANSWER"));
+        delete panel;
+    }
+    {
+        // The client is pointed at another server (what a backend switch
+        // does) while the first reply is awaited; that reply carries a tool
+        // call. Its result must reach neither server.
+        MockOllama a, b;
+        a.start();
+        b.start();
+        a.chatDelayMs = 600;
+        a.chatHandler = readThenAnswer;
+        b.chatHandler = readThenAnswer;
+        AIPanel *panel = makePanel(a, ws);
+        panel->show();
+        AIPanelTestAccess::setCodingAsk(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("What is in big1.txt?"));
+        check("server switch: the request went out", waitUntil([&]() { return a.chatRequests().size() == 1; }, 5000));
+        AIPanelTestAccess::client(panel)->setBaseUrl(b.url());
+        waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 8000);
+        settle(800);
+        check(QStringLiteral("server switch: the new server received nothing of the old turn (%1 requests)")
+                  .arg(b.chatRequests().size()),
+              b.chatRequests().isEmpty());
+        check(QStringLiteral("server switch: the old server got no continuation (%1 requests)").arg(a.chatRequests().size()),
+              a.chatRequests().size() == 1);
+        check("server switch: the turn ended (no bubble, Stop off)",
+              !AIPanelTestAccess::turnRunning(panel) && !AIPanelTestAccess::stopEnabled(panel));
+        delete panel;
+    }
+    struct Sw { const char *name; bool segment; };
+    for (const Sw &sw : {Sw{"mode switch", false}, Sw{"segment switch", true}}) {
+        // Agent: the reply asks for a write and ends; the card waits. Then
+        // the user switches away.
+        MockOllama mock;
+        mock.start();
+        mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
+            bool hasTool = false;
+            for (const QJsonValue &m : body.value("messages").toArray())
+                if (m.toObject().value("role").toString() == "tool") hasTool = true;
+            if (!hasTool)
+                return chatReply(QStringLiteral("Writing it."), QJsonArray{toolCall(
+                    "write_file", QJsonObject{{"path", "switched/never.txt"}, {"content", "never written"}})});
+            return chatReply(QStringLiteral("OLD TURN ANSWER"), QJsonArray());
+        };
+        AIPanel *panel = makePanel(mock, ws);
+        panel->show();
+        AIPanelTestAccess::setAgent(panel);
+        AIPanelTestAccess::send(panel, QStringLiteral("Write the file."));
+        const bool card = waitUntil([&]() { return AIPanelTestAccess::openApprovals(panel) > 0; }, 8000);
+        settle(300);  // the stream has ended; only the card is left
+        const QString tag = QString::fromLatin1(sw.name) + QStringLiteral(": ");
+        check(tag + "vacuity: a card waits for the user", card && mock.chatRequests().size() == 1);
+        if (sw.segment) AIPanelTestAccess::setSegmentAsk(panel);
+        else AIPanelTestAccess::setPlainChat(panel);
+        settle(300);
+        check(tag + "the card is gone", AIPanelTestAccess::openApprovals(panel) == 0);
+        check(tag + "the turn ended (no bubble, Stop off)",
+              !AIPanelTestAccess::turnRunning(panel) && !AIPanelTestAccess::bubbleOpen(panel)
+                  && !AIPanelTestAccess::stopEnabled(panel));
+        settle(500);
+        check(QStringLiteral("%1nothing more was sent (%2 requests)").arg(tag).arg(mock.chatRequests().size()),
+              mock.chatRequests().size() == 1);
+        check(tag + "nothing was written", !QFileInfo::exists(ws + "/switched/never.txt"));
+        delete panel;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // F1 — an Ollama NDJSON frame split across two network reads is kept, at
 // every byte boundary (also inside a multi-byte character), and end to end.
 // ═══════════════════════════════════════════════════════════════════════
@@ -2671,6 +2790,7 @@ int main(int argc, char *argv[]) {
     testForcedFinalRound(ws.path());
     testNotShownToolRound(ws.path());
     testEstimateFactor(ws.path());
+    testSwitchMidTurn(ws.path());
     testOpenAiFinalRoundBudget(ws.path());
     testInsertionCutReported(ws.path());
     testReadFileNotCutTwice(ws.path());

@@ -761,6 +761,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     backendCombo->blockSignals(false);
     connect(backendCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this, backendCombo](int) {
+        // A turn running on the old backend ends here, as on a mode switch:
+        // none of it continues on the new one.
+        if (turnActive()) endTurnNow(QStringLiteral("backend-switched"));
         const QString key = backendCombo->currentData().toString();
         auto &cfg = Config::instance();
         // v0.1.55 — preserve the per-provider distinction in cfg.aiBackend.
@@ -1260,18 +1263,14 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // the outgoing mode hit disk — the next mode toggle could otherwise
     // race the 2-second debounce.
     auto applyModeWithCancel = [this, applyMode]() {
-        if (m_inAssistantBubble && m_ollama) {
-            m_ollama->cancel();   // hardening: kill in-flight stream on mode swap
-            abandonTurnWork();
-            m_inAssistantBubble = false;
-            if (m_stopBtn) m_stopBtn->setEnabled(false);
-        }
-        // v0.1.114 (B1, item 6) — a mode switch DISCARDS the outgoing mode's
-        // pending approval (it belongs to a conversation we're leaving). Do it
-        // BEFORE applyMode()'s renderTranscript so the card isn't re-created in
-        // the new mode; the held tool call is resolved with a structured cancel.
-        if (!m_openApprovals.isEmpty())
-            cancelPendingWriteApprovals(QStringLiteral("mode-switched"));
+        // hardening: kill the in-flight stream on mode swap. v0.1.114 (B1,
+        // item 6) — a mode switch DISCARDS the outgoing mode's pending
+        // approval (it belongs to a conversation we're leaving), BEFORE
+        // applyMode()'s renderTranscript so the card isn't re-created in the
+        // new mode. The turn ends with it, also when its stream had already
+        // ended and only the card was left: bubble closed, Stop off.
+        if (turnActive())
+            endTurnNow(QStringLiteral("mode-switched"));
         // v0.1.115 — a truncation notice belongs to the conversation we're
         // leaving; drop it so it doesn't bleed into the incoming mode's empty
         // transcript. The retry snapshot is left intact but m_retryValid alone
@@ -1386,6 +1385,16 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     if (m_modelCombo) {
         connect(m_modelCombo, &QComboBox::currentTextChanged,
                 this, [this](const QString &) { updateInputAvailability(); });
+        // A model picked while a turn runs ends that turn, as a mode switch
+        // does: none of it continues on the new model. Only a pick by the
+        // user counts (activated), not a refresh of the list.
+        connect(m_modelCombo, QOverload<int>::of(&QComboBox::activated), this, [this](int idx) {
+            if (!turnActive() || !m_ollama) return;
+            const QString id = idx >= 0 ? m_modelCombo->itemData(idx, Qt::UserRole).toString() : QString();
+            const QString picked = id.isEmpty() ? m_modelCombo->currentText().trimmed() : id;
+            if (!picked.isEmpty() && picked != m_ollama->model())
+                endTurnNow(QStringLiteral("model-switched"));
+        });
     }
 
     // Initial mode is set at the END of the constructor, once all
@@ -3338,6 +3347,17 @@ void AIPanel::showContextPopover() {
 }
 
 void AIPanel::stopActiveRun() {
+    endTurnNow(QStringLiteral("run-stopped"));
+}
+
+bool AIPanel::turnActive() const {
+    return m_inAssistantBubble || m_toolsActiveThisTurn || !m_openApprovals.isEmpty()
+           || m_streamFinishedAwaitingApproval || !m_queuedToolCalls.isEmpty();
+}
+
+void AIPanel::endTurnNow(const QString &reason) {
+    // The live request (if any) ends first: nothing of it may arrive later.
+    if (m_ollama && (m_inAssistantBubble || m_toolsActiveThisTurn)) m_ollama->cancel();
     // hardening: safe to invoke even if the reply already finished
     // (m_inAssistantBubble is false by then). Also guard m_stopBtn
     // pointer in case the slot fires during teardown.
@@ -3359,10 +3379,15 @@ void AIPanel::stopActiveRun() {
     // v0.1.111 — Stop means "cancel this run": neutralise any open write-
     // approval card so clicking Approve on it AFTER Stop can't still write
     // to disk, and reset the gate counters so the next turn isn't stranded.
-    cancelPendingWriteApprovals(QStringLiteral("run-stopped"));
+    cancelPendingWriteApprovals(reason);
+    // The cancelled cards' results belong to the turn that ended: none is
+    // sent anywhere.
+    m_pendingToolResults = QJsonArray();
+    m_turnClientKey.clear();
     if (m_inAssistantBubble) {
         endAssistantBubble();
     }
+    updateInputAvailability();
 }
 
 void AIPanel::sendPrompt(const QString &action) {
@@ -4016,6 +4041,7 @@ void AIPanel::sendPrompt(const QString &action) {
 
     m_ollama->generate(prompt, systemPrompt, m_thinkingCheck->isChecked(),
                        imagesBase64, toolsForRequest, priorJson);
+    m_turnClientKey = m_ollama->capsKey(m_ollama->model());
 }
 
 // ───── Chat-bubble rendering ──────────────────────────────────────────
@@ -4587,9 +4613,9 @@ void AIPanel::appendErrorBubble(const QString &text) {
 // model entries with a "<provider>/<model>  ·  $in/$out" price suffix.
 // ─────────────────────────────────────────────────────────────────────────────
 QString AIPanel::currentModelName() const {
-    // m_ollama->model() is kept in sync with the model combo as the user
-    // selects, so it IS the user's current choice. Returns empty for a
-    // placeholder like "(detecting…)" so callers can fall back gracefully.
+    // m_ollama->model() is the model of the last request sent (set in
+    // sendPrompt). Returns empty for a placeholder like "(detecting…)" so
+    // callers can fall back gracefully.
     if (!m_ollama) return QString();
     const QString m = m_ollama->model().trimmed();
     if (m.isEmpty() || m.startsWith('(')) return QString();
@@ -5750,6 +5776,7 @@ void AIPanel::retryLastTurn() {
     }
     m_ollama->generate(m_retryPrompt, m_retrySystemPrompt, m_retryThinking,
                        m_retryImages, m_retryTools, m_retryPriorJson);
+    m_turnClientKey = m_ollama->capsKey(m_ollama->model());
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -7012,6 +7039,14 @@ void AIPanel::flushPendingToolResults() {
         return;
     }
 
+    // The backend, server or model changed since the turn began: its
+    // results go nowhere (never to another server), and the turn ends.
+    if (!m_turnClientKey.isEmpty() && m_ollama->capsKey(m_ollama->model()) != m_turnClientKey) {
+        endTurnNow(QStringLiteral("backend-switched"));
+        setStatus(tr("The turn ended: the backend or model changed while it ran."), true);
+        return;
+    }
+
     const QJsonArray batch = m_pendingToolResults;
     m_pendingToolResults = QJsonArray();
 
@@ -8067,11 +8102,12 @@ void AIPanel::chatModeSelectorChanged(int segment) {
     // reviewed no longer matches the surface). Mirrors applyModeWithCancel's
     // intent-mode discard — the held tool call is resolved with a structured
     // cancel so the model never hangs waiting on it.
+    // The turn that waited on the card ends with it.
     if (m_chatModeSegment == ChatModeSegment::Chat
             && (prevSegment == ChatModeSegment::Compose
                 || prevSegment == ChatModeSegment::Agent)
             && !m_openApprovals.isEmpty())
-        cancelPendingWriteApprovals(QStringLiteral("segment-switched"));
+        endTurnNow(QStringLiteral("segment-switched"));
 
     // v0.1.115 (item 5) — persist the segment so a re-entered Coding session
     // (or the next launch) restores it. Guarded to Coding mode: the strip only
