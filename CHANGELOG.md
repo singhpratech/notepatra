@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
-## [0.1.137] — 2026-12-05
+## [0.1.137] — 2026-12-19
 
 **Windows installers that are tested before they are published, a Full MSI, and an updater that keeps the kind of install you chose.**
 

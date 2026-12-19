@@ -80,10 +80,11 @@ InstallKind detectInstallKind(const WindowsInstallFacts &facts) {
     // MSIs before v0.1.137 wrote neither InstallDir nor ARP InstallLocation.
     // Their per-machine "Edit with ..." verb names the installed exe; it only
     // counts while our MSI is still registered (a leftover verb alone is not
-    // enough evidence).
+    // enough evidence). Compared by folder, like the two rules above: any
+    // binary in the MSI's folder is part of that install.
     if (!msi && ourMsiRegistered) {
         for (const QString &cmd : facts.machineShellCommands)
-            if (normPath(exeFromShellCommand(cmd)) == exe) msi = true;
+            if (parentOf(normPath(exeFromShellCommand(cmd))) == dir) msi = true;
     }
 
     if (msi && perUser) return InstallKind::Unknown;

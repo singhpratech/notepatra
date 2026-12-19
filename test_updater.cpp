@@ -521,6 +521,18 @@ int main(int argc, char **argv) {
                        InstallKind::Msi);
             f.exePath = "c:/program files/NOTEPATRA/Notepatra.exe";
             expectKind("OLD MSI, exe path in other case / separators → Msi", f, InstallKind::Msi);
+            // The rule is about the folder, as for InstallDir and InstallLocation:
+            // another binary in the MSI's folder (the CI probe is test_updater.exe
+            // copied next to notepatra.exe) belongs to the same install.
+            f.exePath = "C:\\Program Files\\Notepatra\\test_updater.exe";
+            expectKind("OLD MSI, another binary in the install folder → Msi", f,
+                       InstallKind::Msi);
+            f.exePath = "C:\\Program Files\\Notepatra\\tools\\notepatra.exe";
+            expectKind("OLD MSI, exe in a subfolder of the install folder → Portable", f,
+                       InstallKind::Portable);
+            f.exePath = "D:\\Apps\\Notepatra\\notepatra.exe";
+            expectKind("OLD MSI registered, exe in an unrelated folder → Portable", f,
+                       InstallKind::Portable);
         }
         {
             WindowsInstallFacts f;
