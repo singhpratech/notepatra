@@ -2605,11 +2605,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // Enter-to-send wiring lives in eventFilter() — the event filter
     // intercepts Return (no modifier) on the QPlainTextEdit and fires
     // this click. Shift+Return falls through and inserts a newline.
-    connect(m_stopBtn, &QPushButton::clicked, m_ollama, &OllamaClient::cancel);
     // OllamaClient::cancel() disconnects + aborts the reply silently — no
     // finished/error signal fires after that. So the streaming card would
-    // stay active with the live-stats timer still ticking. Hook the stop
-    // button to also end the bubble cleanly + stop the timer.
+    // stay active with the live-stats timer still ticking. stopActiveRun
+    // cancels the reply and ends the bubble cleanly + stops the timer.
     connect(m_stopBtn, &QPushButton::clicked, this, &AIPanel::stopActiveRun);
     connect(insertBtn, &QPushButton::clicked, this, [this]() {
         if (!m_lastResponse.isEmpty()) emit insertText(m_lastResponse);
@@ -3384,6 +3383,18 @@ void AIPanel::showContextPopover() {
 }
 
 void AIPanel::stopActiveRun() {
+    // A send waiting for the server's answer about the model: Stop ends only
+    // that wait (the question comes back). Approved changes of earlier turns
+    // go on; Stop stays enabled while one can still be stopped, so pressing
+    // it again reaches them.
+    if (!m_heldSendKey.isEmpty()) {
+        cancelHeldSend();
+        setStatus(tr("Not sent: you stopped it while it waited for the server; your question "
+                     "is back in the input."), false);
+        if (!turnActive()) settleStopButton();
+        return;
+    }
+    if (m_ollama) m_ollama->cancel();
     endTurnNow(QStringLiteral("run-stopped"));
 }
 
@@ -3448,11 +3459,19 @@ QString AIPanel::inputTextForSend() const {
 }
 
 // A question that was taken from the input and not sent goes back to it,
-// before anything typed there since.
+// before anything typed there since: inserted at the start, as an edit (it
+// can be undone, the undo history is kept), and the user's cursor stays in
+// the text it was in (it moves on by what was inserted before it).
 void AIPanel::giveBackQuestion(const QString &text) {
     if (text.isEmpty() || !m_customInput) return;
-    const QString typed = m_customInput->toPlainText();
-    m_customInput->setPlainText(typed.trimmed().isEmpty() ? text : text + QStringLiteral("\n\n") + typed);
+    QString insert = text;
+    if (!m_customInput->toPlainText().trimmed().isEmpty())
+        insert += text.endsWith(QLatin1String("\n\n")) ? QString()
+                  : text.endsWith(QLatin1Char('\n'))     ? QStringLiteral("\n")
+                                                         : QStringLiteral("\n\n");
+    QTextCursor at(m_customInput->document());
+    at.movePosition(QTextCursor::Start);
+    at.insertText(insert);
 }
 
 void AIPanel::cancelHeldSend() {
@@ -5913,6 +5932,12 @@ void AIPanel::renderTruncationNotice(const QString &reason) {
 
 void AIPanel::retryLastTurn() {
     if (!m_retryValid || !m_ollama) return;
+    // A question waits to be sent: its release would end the retried reply.
+    if (!m_heldSendKey.isEmpty()) {
+        setStatus(tr("A question is waiting to be sent; Retry works once it is sent, or after "
+                     "Stop."), false);
+        return;
+    }
     if (m_inAssistantBubble) return;          // a stream is already running
     if (m_pendingWriteApprovals > 0) return;  // paused on the user
     if (mutationsOfThisTurn() > 0) return;    // waits on an approved change
@@ -7074,11 +7099,16 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
     // The wait processes events: the panel may be deleted in it.
     const QPointer<AIPanel> self(this);
     const quint64 serialAtStart = m_turnSerial;
-    const auto gate = qScopeGuard([this, self]() {
+    // The wait was ended from outside (the application is quitting): a
+    // change approved during it is not started; the quit records it as not
+    // run (closeApprovedChanges).
+    bool endedFromOutside = false;
+    const auto gate = qScopeGuard([this, self, &endedFromOutside]() {
         if (!self) return;
         m_inDbQueryLoop = false;
-        // A change approved during this wait starts now, before anything
-        // that runs after this read (the turn's next call) can start.
+        if (endedFromOutside) return;
+        // A change approved during this wait is queued now; approved
+        // changes run in the order approved.
         launchWaitingMutations();
     });
 
@@ -7104,16 +7134,29 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         });
     watcher.setFuture(fut);
     timer.start(30000);
-    // A query waiting for its database file says who holds it.
+    // A query waiting for its database file says who holds it; once it runs
+    // (or the wait ends) the status line shows again what it showed before.
     QTimer waitPoll;
-    QString shownHolder;
+    QString shownHolder, shownText, statusBefore;
+    auto clearWaitStatus = [this, &shownHolder, &shownText, &statusBefore]() {
+        if (!shownHolder.isEmpty() && m_statusLabel && m_statusLabel->text() == shownText)
+            setStatus(statusBefore, false);
+        shownHolder.clear();
+        shownText.clear();
+    };
     waitPoll.setInterval(150);
-    connect(&waitPoll, &QTimer::timeout, &loop, [this, token, &shownHolder]() {
+    connect(&waitPoll, &QTimer::timeout, &loop, [this, token, &shownHolder, &shownText, &statusBefore,
+                                                 &clearWaitStatus]() {
         const QString w = token->started() ? QString() : token->waitingFor();
         if (w == shownHolder) return;
+        if (w.isEmpty()) {
+            clearWaitStatus();
+            return;
+        }
+        if (shownHolder.isEmpty() && m_statusLabel) statusBefore = m_statusLabel->text();
         shownHolder = w;
-        if (!w.isEmpty())
-            setStatus(tr("Waiting for the database file, which %1 is using…").arg(w), false);
+        shownText = tr("Waiting for the database file, which %1 is using…").arg(w);
+        setStatus(shownText, false);
     });
     waitPoll.start();
     // Tool calls never run on a reply's call stack (they are queued), so the
@@ -7135,13 +7178,18 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
     }
     m_dbWaitLoop = nullptr;
     if (stopConn) disconnect(stopConn);
+    waitPoll.stop();
+    clearWaitStatus();
 
     if (watcher.isFinished())
         return fut.result();
     // The loop was ended from outside (the application is quitting: every
-    // event loop is told to exit): the turn sends nothing more.
-    if (!timedOut && !stopClicked && m_turnSerial == serialAtStart)
+    // event loop is told to exit): the turn sends nothing more, and no
+    // change approved meanwhile is started.
+    if (!timedOut && !stopClicked && m_turnSerial == serialAtStart) {
+        endedFromOutside = true;
         abandonTurnWork();
+    }
 
     // Timed out or user-cancelled — GENUINELY abort the running query so the
     // engine unwinds and frees its worker thread (F1), then return a readable,
@@ -7215,6 +7263,7 @@ static QThreadPool *approvedChangePool() {
 // How long quitting (or closing the panel) waits for a running approved
 // change before interrupting it, and then before leaving it behind.
 int AIPanel::s_changeCloseWaitMs = 15000;
+std::function<void()> AIPanel::s_changeWorkerTestHook;
 
 AIPanel::~AIPanel() {
     closeApprovedChanges(/*record=*/false);
@@ -7230,29 +7279,46 @@ void AIPanel::settleStopButton() {
     if (m_stopBtn) m_stopBtn->setEnabled(stoppableMutations());
 }
 
+// The worker pool left behind at quit, while its change still ran.
+static QThreadPool *s_leftBehindPool = nullptr;
+
+bool AIPanel::approvedChangeLeftRunning() {
+    return s_leftBehindPool && s_leftBehindPool->activeThreadCount() > 0;
+}
+
 void AIPanel::closeApprovedChanges(bool record) {
     if (m_runningMutations.isEmpty()) return;
     m_closingChanges = true;
     const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
     // Nothing that has not started runs: not queued, not waiting in the
-    // worker's queue, not waiting for its database file.
+    // worker's queue, not waiting for its database file. One the worker has
+    // taken but whose statement has not started (it opens its database) is
+    // cancelled atomically (cancelIfNotStarted): it never runs either,
+    // however long the worker takes to give up.
     QVector<QSharedPointer<ApprovedMutation>> notStarted, started;
+    bool workerBusy = false;
     for (const auto &run : snapshot) {
         if (!run) continue;
         run->movedOn = true;  // its turn sends nothing more
         int waiting = 0;
         if (!run->launched || run->phase->compare_exchange_strong(waiting, 2)) {
             notStarted.append(run);
+        } else if (run->token->cancelIfNotStarted()) {
+            run->stopRequested = true;
+            workerBusy = true;
+            notStarted.append(run);
         } else {
-            if (run->token->cancelIfNotStarted()) run->stopRequested = true;
+            workerBusy = true;
             started.append(run);
         }
     }
     // One may be running: it gets a bounded time to finish, then is
     // interrupted where the engine can be, then is left behind (the pool is
     // detached so the application's exit does not wait for it; the worker
-    // holds only its own copies and the token, nothing of this panel).
-    if (!started.isEmpty()) {
+    // holds only its own copies and the token, nothing of this panel). With
+    // a worker left behind the process ends without static destruction
+    // (main.cpp, approvedChangeLeftRunning).
+    if (workerBusy) {
         QThreadPool *pool = approvedChangePool();
         bool done = pool->waitForDone(s_changeCloseWaitMs);
         if (!done) {
@@ -7262,7 +7328,10 @@ void AIPanel::closeApprovedChanges(bool record) {
             }
             done = pool->waitForDone(qMax(1000, s_changeCloseWaitMs / 3));
         }
-        if (!done) pool->setParent(nullptr);
+        if (!done) {
+            pool->setParent(nullptr);
+            s_leftBehindPool = pool;
+        }
     }
     if (!record) return;  // the panel is going: no widget is touched
     for (const auto &run : notStarted) {
@@ -7399,6 +7468,9 @@ void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run
             r.errorKind = QStringLiteral("not_started");
             return r;
         }
+        // Tests only: the worker is held here, as one opening a database
+        // that is slow to answer is, before its statement starts.
+        if (s_changeWorkerTestHook) s_changeWorkerTestHook();
         return AiTools::execute(c, ws, token.get());
     });
     watcher->setFuture(run->future);
@@ -8832,6 +8904,14 @@ void AIPanel::chatModeSelectorChanged(int segment) {
                 || prevSegment == ChatModeSegment::Agent)
             && !m_openApprovals.isEmpty())
         endTurnNow(QStringLiteral("segment-switched"));
+    // A question waiting to be sent was asked in the segment just left: as
+    // on a mode switch, it is not sent and comes back to the input.
+    if (m_chatModeSegment != prevSegment && !m_heldSendKey.isEmpty()) {
+        cancelHeldSend();
+        setStatus(tr("Not sent: the segment changed while your question waited; it is back in "
+                     "the input."), false);
+        if (!turnActive()) settleStopButton();
+    }
 
     // v0.1.115 (item 5) — persist the segment so a re-entered Coding session
     // (or the next launch) restores it. Guarded to Coding mode: the strip only

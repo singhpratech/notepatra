@@ -599,8 +599,17 @@ private:
     // then is interrupted where the engine can be, then is left behind (the
     // pool is detached so quitting does not wait for it forever).
     void closeApprovedChanges(bool record);
+public:
+    // True when quitting left an approved change's worker still running
+    // past the bound: the process must then end without static destruction
+    // (main.cpp), which that worker could still be using.
+    static bool approvedChangeLeftRunning();
+private:
     bool m_closingChanges = false;
     static int s_changeCloseWaitMs;
+    // Tests only: run on the worker before an approved change's statement
+    // is started (unset in the application).
+    static std::function<void()> s_changeWorkerTestHook;
     class QTimer *m_mutationWaitPoll = nullptr;  // cards of changes waiting for a file
     void refreshMutationCards();
     int mutationsOfThisTurn() const;
