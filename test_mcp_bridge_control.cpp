@@ -495,17 +495,24 @@ int main(int argc, char *argv[]) {
     EXPECT("test_connection answers through the async path", ok(r) && ran("data:test_connection"));
 
     // ── R2: line breaks and control characters on the card ──
+    // A comment holding a line break engines read differently is refused by
+    // the gate before any card (round 9); outside a comment those breaks
+    // are shown as line breaks on the card.
+    r = call("execute_sql", {{"connection_name", "db"},
+                             {"sql", "UPDATE t SET a=1 WHERE id=5 -- note\rOR 1=1"}});
+    EXPECT("R2: a comment holding a bare CR is refused, no card",
+           !ok(r) && errOf(r).contains("line-break character"));
+    r = call("execute_sql", {{"connection_name", "db"},
+                             {"sql", QStringLiteral("UPDATE t SET a=1 -- x") + QChar(0x2028) + "WHERE 1=1"}});
+    EXPECT("R2: a comment holding U+2028 is refused, no card",
+           !ok(r) && errOf(r).contains("line-break character"));
     r = callCard("execute_sql", {{"connection_name", "db"},
-                                 {"sql", "UPDATE t SET a=1 WHERE id=5 -- note\rOR 1=1"}}, false);
-    EXPECT("R2: a bare CR ends the comment on the card too (two lines, nothing hidden)",
-           g_cardPreview.contains("-- note\nOR 1=1") && !g_cardPreview.contains("noteOR"));
-    r = callCard("execute_sql", {{"connection_name", "db"},
-                                 {"sql", QStringLiteral("UPDATE t SET a=1 -- x") + QChar(0x2028) +
-                                             "WHERE 1=1" + QChar(0x0B) + "AND b=2" + QChar(0x0C) +
-                                             "AND c=3" + QChar(0x85) + "AND d=4" + QChar(0x2029) + "AND e=5"}},
+                                 {"sql", QStringLiteral("UPDATE t SET a=1\rWHERE 1=1") + QChar(0x2028) +
+                                             "AND b=2" + QChar(0x0B) + "AND c=3" + QChar(0x0C) +
+                                             "AND d=4" + QChar(0x85) + "AND e=5" + QChar(0x2029) + "AND f=6"}},
                  false);
-    EXPECT("R2: LS, VT, FF, NEL and PS are line breaks on the card",
-           g_cardPreview.contains("-- x\nWHERE 1=1\nAND b=2\nAND c=3\nAND d=4\nAND e=5"));
+    EXPECT("R2: CR, LS, VT, FF, NEL and PS are line breaks on the card",
+           g_cardPreview.contains("UPDATE t SET a=1\nWHERE 1=1\nAND b=2\nAND c=3\nAND d=4\nAND e=5\nAND f=6"));
     r = callCard("git_commit", {{"message", QStringLiteral("fix: a\x1b[2Kb") + QChar(0x202E) + "cba"}}, false);
     EXPECT("R2: ESC and an RLO show as visible escapes, nothing deleted",
            g_cardPreview.contains("fix: a\\x1b[2Kb\\u202ecba"));
