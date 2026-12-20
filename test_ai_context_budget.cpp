@@ -13,12 +13,14 @@
 #include "ai_context_budget.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <algorithm>
 #include <array>
 #include <iterator>
 #include <cstdio>
@@ -131,6 +133,41 @@ static QJsonObject assistantCallOa(const QString &name, const QJsonObject &args,
 }
 static QJsonObject toolMsgOa(const QString &name, const QString &id, const QString &content) {
     return QJsonObject{{"role", "tool"}, {"tool_call_id", id}, {"name", name}, {"content", content}};
+}
+
+// Samples for the estimate pin below (their real counts are in the test).
+static QByteArray controlByteSample() {
+    QByteArray out;
+    for (int i = 0; i < 120; ++i) {
+        // grep --color=always output: ESC sequences around file, line, match.
+        out += "\x1b[35m\x1b[Ksrc/module" + QByteArray::number(i % 17) + ".cpp\x1b[m\x1b[K\x1b[36m\x1b[K:\x1b[m\x1b[K"
+               "\x1b[32m\x1b[K" + QByteArray::number(100 + i * 7) + "\x1b[m\x1b[K\x1b[36m\x1b[K:\x1b[m\x1b[K"
+               "    int \x1b[01;31m\x1b[Kvalue\x1b[m\x1b[K = compute(" + QByteArray::number(i) + ");\n";
+        if (i % 4 == 0) {
+            // A fixed-width record padded with NULs, with other control bytes.
+            QByteArray rec = "id" + QByteArray::number(i) + QByteArray(8, '\0') + "\x01\x02name\x07\x08" +
+                             QByteArray(5, '\0') + "\x7f\n";
+            out += rec;
+        }
+    }
+    return out;
+}
+static QByteArray asciiEscapedJsonSample() {
+    // json.dumps(..., ensure_ascii=True) of Cyrillic, CJK and accented text.
+    static const char *const words[] = {
+        "\\u0418\\u0432\\u0430\\u043d", "\\u041c\\u043e\\u0441\\u043a\\u0432\\u0430",
+        "\\u5317\\u4eac", "\\u6771\\u4eac\\u90fd", "caf\\u00e9", "\\u00fcber",
+        "\\u043f\\u0440\\u0438\\u0432\\u0435\\u0442", "\\u6570\\u636e\\u5e93", "na\\u00efve \\u2014 ok",
+        "\\u0414\\u0430\\u043d\\u043d\\u044b\\u0435",
+    };
+    QByteArray out = "[\n";
+    for (int i = 0; i < 150; ++i) {
+        out += "  {\"id\": " + QByteArray::number(i) + ", \"name\": \"" + words[i % 10] + "\", \"city\": \"" +
+               words[(i * 3 + 1) % 10] + "\", \"note\": \"" + words[(i * 7 + 2) % 10] + " " + words[(i + 5) % 10] +
+               "\"}" + (i < 149 ? ",\n" : "\n");
+    }
+    out += "]\n";
+    return out;
 }
 
 int main(int argc, char **argv) {
@@ -322,14 +359,6 @@ int main(int argc, char **argv) {
             {"tibetan.txt", {1976, 3008, 2192}, {1984, 3016, 2200}},
             {"ukrainian.txt", {867, 1037, 639}, {875, 1045, 647}},
             {"vietnamese2.txt", {474, 760, 488}, {482, 768, 496}},
-            // Round 7: ASCII-escaped JSON (\uXXXX for every Cyrillic and CJK
-            // letter, as json.dumps writes it by default) and NUL-padded
-            // records with control bytes, counted the same way with the
-            // tokenizers library (Qwen3) and tiktoken (cl100k, o200k), no
-            // network. Before round 7 the estimate was 0.35 and 0.44 of
-            // these raw, 0.23 of the control bytes escaped.
-            {"json_ascii_escaped.txt", {5261, 3696, 3696}, {6265, 4700, 4700}},
-            {"control_bytes.txt", {2775, 2645, 1682}, {11831, 7179, 7179}},
         };
         auto most = [](const Counts &c) { return qMax(c.qwen3, qMax(c.cl100k, c.o200k)); };
         int read = 0;
@@ -376,16 +405,35 @@ int main(int argc, char **argv) {
               estimateTokens(QByteArray("qzxvbnmlkjhgfdsptrwcvbnmqwrtzpsd")) >= 17);
         check("estimate: a run of one repeated character is cheap",
               estimateTokens(QByteArray(320, '=')) == 10);
-        // A \uXXXX escape is 3 (cl100k) to 6 (Gemma 4) tokens; a control
-        // byte, NUL included, is a token of its own in every tokenizer.
-        check("estimate: a \\uXXXX escape costs 6",
-              estimateTokens(QByteArray("\\u0430\\u4E2D")) == 12);
-        check("estimate: a backslash-u without four hex digits is one token as before",
-              estimateTokens(QByteArray("\\user")) == 1);
-        check("estimate: every NUL is a token, a run of them included",
-              estimateTokens(QByteArray(300, '\0')) == 300);
-        check("estimate: control bytes are not punctuation pairs",
-              estimateTokens(QByteArray("\x01\x02\x1b\x7f")) == 4);
+        // What is sent, not raw text: the estimate of a message (serialized
+        // as JSON, as messageTokens counts it) with control bytes, and with
+        // ASCII-escaped JSON, against what the model's tokenizer counts in
+        // the decoded text. Counted offline (no network) with the tokenizers
+        // library (Qwen3 1.7B and Gemma 4 E2B tokenizer.json) and tiktoken
+        // (cl100k, o200k ranks); the samples are pinned by their hash, so a
+        // change to them needs a new count.
+        {
+            struct Pin { const char *name; QByteArray text; const char *sha; std::array<int, 4> real; };
+            const Pin pins[] = {
+                // Qwen3, cl100k, o200k, Gemma 4
+                {"control bytes (grep colours, NUL-padded records)", controlByteSample(), "96c65b919ef732d1",
+                 {9391, 8220, 10440, 9751}},
+                {"ASCII-escaped JSON", asciiEscapedJsonSample(), "82d1e4c26defe200", {13872, 10142, 10142, 15524}},
+            };
+            for (const Pin &pin : pins) {
+                const QByteArray sha =
+                    QCryptographicHash::hash(pin.text, QCryptographicHash::Sha256).toHex().left(16);
+                const QString text = QString::fromUtf8(pin.text.constData(), pin.text.size());
+                const int est = messageTokens(msg(QStringLiteral("user"), text))
+                                - messageTokens(msg(QStringLiteral("user"), QString()));
+                const int most = *std::max_element(pin.real.begin(), pin.real.end());
+                const double ratio = double(est) / most;
+                check(QStringLiteral("estimate through the message JSON: %1 (sample %2): %3 = %4 of the "
+                                     "largest real count %5")
+                          .arg(pin.name, QString::fromLatin1(sha)).arg(est).arg(ratio, 0, 'f', 2).arg(most),
+                      sha == pin.sha && ratio >= 0.95 && ratio <= 1.4);
+            }
+        }
         check("estimate: a Hebrew letter costs its block's measured rate",
               estimateTokens(QString::fromUtf8("\xD7\xA9").repeated(100)) == 120);
         // A script nobody measured (Cherokee, 3 bytes a letter) counts at the

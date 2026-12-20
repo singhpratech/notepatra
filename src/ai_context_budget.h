@@ -26,8 +26,10 @@
 //     0, negative, non-numeric or absurd values mean unknown.
 //
 // Estimate (estimateTokens): a rough imitation of a BPE tokenizer (words,
-// digits, punctuation runs, random-looking runs, multi-byte characters, JSON
-// \uXXXX escapes, control bytes). It is approximate. On the pinned samples
+// digits, punctuation runs, random-looking runs, multi-byte characters). It
+// is approximate. It is given what is sent: messages serialized as JSON, so
+// a control byte in the text is counted as its \u00XX escape, about the one
+// token the model sees. On the pinned samples
 // (test_ai_context_budget) it stays at or above 0.90 of the largest of the
 // Qwen3, cl100k and o200k counts, but on other content it can be far below
 // the real count: in an offline comparison with those three and Gemma 4 it
@@ -38,7 +40,10 @@
 // When a server counts a prompt higher than estimated, later requests to
 // that model are planned with the estimate raised by that ratio (planRequest's
 // factor, nextEstimateFactor): the factor only rises and is capped at 3, and
-// the first request of a model has no such correction. A request that is
+// the first request of a model has no such correction. It learns only from
+// counts the app reads: on Ollama a prompt kept from the previous request is
+// left out of the count, and many OpenAI-compatible servers report their
+// count in a form the app does not read yet. A request that is
 // still too long: Ollama cuts the prompt to the window itself, and the app
 // shows a notice when the count Ollama reports shows the cut
 // (promptLikelyTruncated); other OpenAI-compatible servers answer with their
@@ -122,17 +127,6 @@ inline bool isRunChar(uchar c) {  // base64 / id alphabet
 }
 inline bool isLower(uchar c) { return c >= 'a' && c <= 'z'; }
 inline bool isUpper(uchar c) { return c >= 'A' && c <= 'Z'; }
-inline bool isHexDigit(uchar c) {
-    return isAsciiDigit(c) || ((c | 0x20) >= 'a' && (c | 0x20) <= 'f');
-}
-// NUL and the other control bytes (tab and line ends are spaces): each is a
-// token of its own in every tokenizer measured (Qwen3, Gemma 4, cl100k,
-// o200k; o200k joins two NULs).
-inline bool isControlByte(uchar c) { return (c < 0x20 && !isAsciiSpace(c)) || c == 0x7F; }
-// A JSON \uXXXX escape (ASCII-escaped JSON, a control character in a tool
-// result): 3 to 3.7 tokens in cl100k and o200k, 4.5 to 5 in Qwen3, 5.6 to 6
-// in Gemma 4, by what the four hex digits are. Charged at the highest.
-constexpr int kUnicodeEscapeCost = 600;
 
 inline bool isVowel(uchar c) {
     switch (c | 0x20) {
@@ -235,7 +229,6 @@ inline int charCost(uint cp, int bytes) {
 // token), a single space joins the next word but not a digit, long space
 // runs 64 a token,
 // a JSON escape is a token of its own (letters after it start a new word),
-// a \uXXXX escape kUnicodeEscapeCost, a control byte (NUL...) one token,
 // long random-looking runs of [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5
 // bytes a token and their digits one each, every other character what its
 // Unicode block costs (charCost). Linear in the input: every byte is looked
@@ -344,24 +337,12 @@ inline int estimateTokens(const QByteArray &utf8) {
             continue;
         }
         if (c == '\\') {  // a JSON escape
-            if (i + 5 < n && p[i + 1] == 'u' && isHexDigit(p[i + 2]) && isHexDigit(p[i + 3])
-                && isHexDigit(p[i + 4]) && isHexDigit(p[i + 5])) {
-                t += kUnicodeEscapeCost;
-                i += 6;
-                continue;
-            }
             t += 100;
             i += (i + 1 < n && p[i + 1] == 'u') ? 6 : 2;
             continue;
         }
-        if (isControlByte(c)) {
-            t += 100;
-            ++i;
-            continue;
-        }
         int j = i;
-        while (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j]) && !isAsciiSpace(p[j]) && p[j] != '\\'
-               && !isControlByte(p[j]))
+        while (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j]) && !isAsciiSpace(p[j]) && p[j] != '\\')
             ++j;
         int other = 0;
         for (int k = i; k < j;) {
