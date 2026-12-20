@@ -259,6 +259,7 @@ public:
         if (p->m_dbWaitLoop) p->m_dbWaitLoop->exit(0);
     }
     static bool sendHeld(AIPanel *p) { return !p->m_heldSendKey.isEmpty(); }
+    static int probeWaitsRunOut(AIPanel *p) { return p->m_probeWaitsRunOut; }
     static QString inputText(AIPanel *p) { return p->m_customInput->toPlainText(); }
     static void typeOnly(AIPanel *p, const QString &text) { p->m_customInput->setPlainText(text); }
     // A quick action (Explain) on a selection.
@@ -3919,12 +3920,20 @@ static void testModelFreshness(const QString &ws) {
         };
         const int showsBefore = mock.count(QStringLiteral("/api/show"));
         const qint64 first = timedSend(QStringLiteral("first question"));
+        const int runOutFirst = AIPanelTestAccess::probeWaitsRunOut(panel);
         const qint64 second = timedSend(QStringLiteral("second question"));
         const qint64 third = timedSend(QStringLiteral("third question"));
-        const bool firstOk = hang ? first >= 1900 : slow ? (first >= 1400 && first < 1900) : first < 1000;
-        check(QStringLiteral("P %1 /api/show: the first send waited (%2 ms), later ones not (%3, %4 ms)")
-                  .arg(kind).arg(first).arg(second).arg(third),
-              firstOk && second < 1000 && third < 1000 && modelRequestsOf(mock).size() == 3);
+        // Which ended the first wait is counted, not timed: the 2 s limit for
+        // a hang, the failure's answer for a slow failure (lower bounds only,
+        // so a slow machine stays green).
+        const bool firstOk = hang ? first >= 1900 && runOutFirst == 1
+                             : slow ? first >= 1400 && runOutFirst == 0
+                                    : first < 1000;
+        check(QStringLiteral("P %1 /api/show: the first send waited (%2 ms, %3 run out), later ones not "
+                             "(%4, %5 ms)")
+                  .arg(kind).arg(first).arg(runOutFirst).arg(second).arg(third),
+              firstOk && second < 1000 && third < 1000 && modelRequestsOf(mock).size() == 3
+                  && AIPanelTestAccess::probeWaitsRunOut(panel) == runOutFirst);
         if (!hang && !slow)  // a slow answer still in flight is not asked twice
             check(QStringLiteral("P %1 /api/show: asked again at each send (%2 -> %3)")
                       .arg(kind).arg(showsBefore).arg(mock.count(QStringLiteral("/api/show"))),

@@ -3410,6 +3410,7 @@ void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
         m_heldSendTimer->setSingleShot(true);
         connect(m_heldSendTimer, &QTimer::timeout, this, [this]() {
             m_probeWaitSpent.insert(m_heldSendKey);  // hung: not waited for again
+            ++m_probeWaitsRunOut;
             releaseHeldSend(m_heldSendKey);
         });
     }

@@ -850,6 +850,7 @@ private:
     // waited for again this session (m_probeWaitSpent): /api/show is still
     // asked, the send goes on. A quick failure is waited for again.
     static constexpr int kProbeWaitMs = 2000;
+    int m_probeWaitsRunOut = 0;  // waits ended by kProbeWaitMs, not an answer
     QString m_heldSendAction, m_heldSendKey, m_heldSendText;
     // The released question is sent from here, not from the input, so what
     // was typed meanwhile stays in the input untouched.

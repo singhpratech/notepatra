@@ -413,12 +413,19 @@ int main(int argc, char **argv) {
         // (cl100k, o200k ranks); the samples are pinned by their hash, so a
         // change to them needs a new count.
         {
-            struct Pin { const char *name; QByteArray text; const char *sha; std::array<int, 4> real; };
+            // `ratio`: the estimate over the largest real count when the pin
+            // was set (11972 / 10440 and 16844 / 15524). The estimate must
+            // stay within 10% of it either way, so a drift of 20% up (over-
+            // counting: the window fills too soon) or down (under-counting:
+            // the prompt overflows the window) fails; and it never drops
+            // below 0.95 of a real count.
+            struct Pin { const char *name; QByteArray text; const char *sha; std::array<int, 4> real; double ratio; };
             const Pin pins[] = {
                 // Qwen3, cl100k, o200k, Gemma 4
                 {"control bytes (grep colours, NUL-padded records)", controlByteSample(), "96c65b919ef732d1",
-                 {9391, 8220, 10440, 9751}},
-                {"ASCII-escaped JSON", asciiEscapedJsonSample(), "82d1e4c26defe200", {13872, 10142, 10142, 15524}},
+                 {9391, 8220, 10440, 9751}, 1.1467},
+                {"ASCII-escaped JSON", asciiEscapedJsonSample(), "82d1e4c26defe200", {13872, 10142, 10142, 15524},
+                 1.0850},
             };
             for (const Pin &pin : pins) {
                 const QByteArray sha =
@@ -429,9 +436,10 @@ int main(int argc, char **argv) {
                 const int most = *std::max_element(pin.real.begin(), pin.real.end());
                 const double ratio = double(est) / most;
                 check(QStringLiteral("estimate through the message JSON: %1 (sample %2): %3 = %4 of the "
-                                     "largest real count %5")
-                          .arg(pin.name, QString::fromLatin1(sha)).arg(est).arg(ratio, 0, 'f', 2).arg(most),
-                      sha == pin.sha && ratio >= 0.95 && ratio <= 1.4);
+                                     "largest real count %5, pinned at %6 +- 10%")
+                          .arg(pin.name, QString::fromLatin1(sha)).arg(est).arg(ratio, 0, 'f', 2).arg(most)
+                          .arg(pin.ratio, 0, 'f', 2),
+                      sha == pin.sha && ratio >= 0.95 && qAbs(ratio / pin.ratio - 1.0) <= 0.10);
             }
         }
         check("estimate: a Hebrew letter costs its block's measured rate",
