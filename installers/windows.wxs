@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Notepatra Windows MSI installer — WiX Toolset v3.
-  Enterprise-grade Windows installer. Produces notepatra-<VERSION>.msi
-  which installs per-machine (Program Files + HKLM registry) or per-user
-  based on MSIINSTALLPERUSER property.
+  Per-machine only (Package InstallScope="perMachine"): installs into
+  %ProgramFiles%\<ProductName>, writes HKLM / HKCR registry entries and the
+  machine PATH, and needs elevation. There is no per-user MSI; the per-user
+  install is the NSIS setup (installers/windows.nsi) or docs/install.ps1.
 
-  Build command (CI):
-    candle -arch x64 -dVersion=%VERSION% -dSourceDir=notepatra-win installers\windows.wxs
-    light -ext WixUIExtension -ext WixUtilExtension -cultures:en-us -out notepatra-%VERSION%.msi windows.wixobj
-
-  Output: notepatra-<VERSION>.msi (signed via signtool in CI post-build)
+  Build (CI): scripts/windows-build-msi.ps1 runs heat on the bundle directory
+  (with installers/heat-exclude-main-exe.xsl), then candle + light on this file
+  and the harvest. One source for three MSIs:
+    notepatra-<VERSION>.msi            Lite bundle
+    notepatra-full-<VERSION>.msi       Full bundle, same product identity as Lite
+                                       (same UpgradeCode: they replace each other)
+    notepatra-local-ai-<VERSION>.msi   -dNoCloud, a separate product
 -->
 
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
@@ -95,7 +98,18 @@
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/singhpratech/notepatra/releases/latest" />
     <Property Id="ARPNOMODIFY" Value="1" />
 
-    <!-- Launch after install checkbox -->
+    <!-- Add/Remove Programs "InstallLocation". MSIs before v0.1.137 left it
+         empty; the in-app updater reads it (with the InstallDir value below)
+         to tell an MSI install from a per-user or portable copy. -->
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" />
+
+    <!-- Launch after install checkbox. LaunchApplication runs ONLY from the
+         Finish button of the full-UI ExitDialog (the <UI> Publish below), as
+         the user who ran the installer. A silent or basic-UI install (/qn,
+         /qb, winget, SCCM/Intune) never shows ExitDialog, so it never starts
+         the app. Up to v0.1.136 the action sat in InstallExecuteSequence,
+         where the checkbox property defaulted to 1, so every silent install
+         started Notepatra. -->
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="$(var.LaunchText)" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#NotepatraExe]" />
@@ -226,10 +240,27 @@
                          System="yes" />
           </Component>
 
-          <!-- All other files (Qt DLLs, platforms, etc) harvested by heat.exe
-               into a generated HarvestedFiles.wxs during CI build. That file
-               defines the component group "HarvestedComponents" referenced
-               in the Feature below. -->
+          <!-- "This copy was installed by the MSI, into this folder."
+               HKLM\Software\<Publisher>\<ProductName> InstallDir. The in-app
+               updater (src/install_kind.cpp) reads it to offer an MSI update
+               to MSI installs only. Removed on uninstall. -->
+          <Component Id="MsiInstallMarker" Guid="*" Win64="yes">
+            <RegistryValue Root="HKLM"
+                           Key="Software\$(var.Publisher)\$(var.ProductName)"
+                           Name="InstallDir"
+                           Type="string"
+                           Value="[INSTALLFOLDER]"
+                           KeyPath="yes" />
+          </Component>
+
+          <!-- All other files (Qt DLLs, platforms, etc) are harvested by
+               heat.exe into a generated HarvestedFiles.wxs that defines the
+               component group "HarvestedComponents" referenced in the Feature
+               below. notepatra.exe is authored above, so the heat transform
+               installers/heat-exclude-main-exe.xsl drops heat's copy of it:
+               one file in two components fails ICE30. Any other file authored
+               here must be excluded the same way (windows-build-msi.ps1 fails
+               the build if one is harvested too). -->
         </Directory>
       </Directory>
 
@@ -283,8 +314,9 @@
     <Feature Id="ProductFeature" Title="Notepatra" Level="1"
              Description="Notepatra editor core (required)." Absent="disallow">
       <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="MsiInstallMarker" />
       <ComponentRef Id="ApplicationShortcut" />
-      <!-- ComponentGroupRef Id="HarvestedComponents" / — injected at build time -->
+      <ComponentGroupRef Id="HarvestedComponents" />
     </Feature>
 
     <Feature Id="DesktopShortcutFeature" Title="Desktop Shortcut" Level="1"
@@ -292,15 +324,16 @@
       <ComponentRef Id="DesktopShortcut" />
     </Feature>
 
-    <!-- Use the standard WiX UI with license page -->
-    <UIRef Id="WixUI_FeatureTree" />
+    <!-- Use the standard WiX UI with license page. The Finish-button
+         Publish is the WiX v3 "How To: Run the Installed Application After
+         Installation" pattern; NOT Installed keeps it off the maintenance
+         (repair / remove) ExitDialog. -->
+    <UI>
+      <UIRef Id="WixUI_FeatureTree" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction"
+               Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed</Publish>
+    </UI>
     <UIRef Id="WixUI_ErrorProgressText" />
     <WixVariable Id="WixUILicenseRtf" Value="installers\license.rtf" />
-
-    <InstallExecuteSequence>
-      <Custom Action="LaunchApplication" After="InstallFinalize">
-        NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX=1
-      </Custom>
-    </InstallExecuteSequence>
   </Product>
 </Wix>

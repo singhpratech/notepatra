@@ -21,6 +21,14 @@
 #    together in ~/.local/opt/notepatra with ~/.local/bin/notepatra linked to it.
 #  - Failure paths must exit non-zero with a true message (Intel Mac, GitHub
 #    API rate limit, missing asset, unreachable SHA256SUMS, missing libraries).
+#  - macOS signature handling: the first Developer ID check ran `codesign -dv`
+#    and grepped for "Authority=", which codesign prints only from -dvv up
+#    (cs_dump.cpp: note(2, "Authority=...")), so a notarized app would have
+#    been stripped and re-signed ad hoc. The macOS cases run the full DMG path
+#    with stub hdiutil/ditto/codesign/spctl/xattr and assert: a valid
+#    Developer ID app is left untouched even when spctl says no (offline);
+#    ad-hoc and unsigned apps take the old strip + re-sign path; a Developer
+#    ID app whose seal is broken is refused and removed.
 #
 # INSTALL_SH=/path/to/install.sh overrides the script under test (used to
 # prove the test goes red against older behaviour).
@@ -142,7 +150,7 @@ run_install() {
   local name="$1" os="$2" arch="$3" full="$4"; shift 4
   local dir="$WORK/$name"; mkdir -p "$dir/home"
   : > "$FIX/curl.log"
-  ( cd "$dir" && env "$@" HOME="$dir/home" PATH="$STUB:/usr/bin:/bin" FIX="$FIX" \
+  ( cd "$dir" && env "$@" HOME="$dir/home" PATH="${PRE_PATH:+$PRE_PATH:}$STUB:/usr/bin:/bin" FIX="$FIX" \
       FAKE_OS="$os" FAKE_ARCH="$arch" NOTEPATRA_FULL="$full" \
       sh "$INSTALL_SH" ) > "$dir/out" 2>&1 < /dev/null
   echo $? > "$dir/rc"
@@ -263,6 +271,151 @@ expect_fail f-ldd "libQt5Charts.so.5" "missing shared library -> listed, exit 1"
 out_has f-ldd "Installed to" && bad "missing shared library: success banner still printed" || ok "missing shared library: no success banner"
 
 echo ""
+echo "=== macOS: Developer ID signature kept, ad-hoc re-signed, broken refused ==="
+# Stubs that only the macOS cases put first on PATH. The codesign stub
+# follows Apple's cs_dump.cpp verbosity rules: Authority= lines need -dvv,
+# Signature=adhoc, TeamIdentifier= and Timestamp= appear at -dv. FAKE_SIG
+# picks the app: devid | devid-broken | adhoc | unsigned. Every call is logged.
+MSTUB="$WORK/stub-macos"
+mkdir -p "$MSTUB" "$FIX/macapp/Notepatra.app/Contents/MacOS"
+printf '#!/bin/sh\necho fixture mac app\n' > "$FIX/macapp/Notepatra.app/Contents/MacOS/notepatra"
+chmod 755 "$FIX/macapp/Notepatra.app/Contents/MacOS/notepatra"
+cat > "$MSTUB/hdiutil" <<'STUB_EOF'
+#!/bin/sh
+echo "hdiutil $*" >> "$MACLOG"
+case "$1" in
+  attach) mp=""
+          while [ $# -gt 0 ]; do [ "$1" = -mountpoint ] && mp="$2"; shift; done
+          [ -n "$mp" ] && [ -d "$mp" ] || exit 1
+          cp -R "$FIX/macapp/Notepatra.app" "$mp/" ;;
+  detach) exit 0 ;;
+  *) exit 1 ;;
+esac
+STUB_EOF
+cat > "$MSTUB/ditto" <<'STUB_EOF'
+#!/bin/sh
+echo "ditto $*" >> "$MACLOG"
+cp -R "$1" "$2"
+STUB_EOF
+cat > "$MSTUB/xattr" <<'STUB_EOF'
+#!/bin/sh
+echo "xattr $*" >> "$MACLOG"
+STUB_EOF
+cat > "$MSTUB/spctl" <<'STUB_EOF'
+#!/bin/sh
+echo "spctl $*" >> "$MACLOG"
+# An offline Mac, or one that cannot fetch the ticket: always "rejected".
+echo "rejected" >&2
+exit 3
+STUB_EOF
+cat > "$MSTUB/codesign" <<'STUB_EOF'
+#!/bin/sh
+echo "codesign $*" >> "$MACLOG"
+display=0; verify=0; force=0; reqout=0; req=""; v=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --verify) verify=1 ;;
+    --display) display=1 ;;
+    --force) force=1 ;;
+    -R) req="$2"; shift ;;
+    -R*) req="${1#-R}" ;;
+    -r-) reqout=1 ;;
+    --verbose=*) v=$((v + ${1#--verbose=})) ;;
+    --sign|--options|--entitlements|-i) shift ;;
+    --*) ;;
+    -*) f="${1#-}"
+        case "$f" in *d*) display=1 ;; esac
+        case "$f" in *f*) force=1 ;; esac
+        case "$f" in *s) shift ;; esac
+        n=$(printf '%s' "$f" | tr -cd v | wc -c); v=$((v + n)) ;;
+  esac
+  shift
+done
+[ "$force" = 1 ] && exit 0
+DR_DEVID='designated => anchor apple generic and identifier "com.notepatra.editor" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = ABCDE12345)'
+if [ "$display" = 1 ]; then
+  [ "$FAKE_SIG" = unsigned ] && { echo "code object is not signed at all" >&2; exit 1; }
+  echo "Executable=/fake/Notepatra.app/Contents/MacOS/notepatra" >&2
+  echo "Identifier=com.notepatra.editor" >&2
+  case "$FAKE_SIG" in
+    adhoc) [ "$v" -ge 1 ] && echo "Signature=adhoc" >&2
+           [ "$v" -ge 1 ] && echo "TeamIdentifier=not set" >&2
+           [ "$reqout" = 1 ] && echo 'designated => cdhash H"0123456789abcdef0123456789abcdef01234567"' ;;
+    devid*) if [ "$v" -ge 2 ]; then
+              echo "Authority=Developer ID Application: Example Corp (ABCDE12345)" >&2
+              echo "Authority=Developer ID Certification Authority" >&2
+              echo "Authority=Apple Root CA" >&2
+            fi
+            [ "$v" -ge 1 ] && echo "Timestamp=Dec 5, 2026 at 10:00:00" >&2
+            [ "$v" -ge 1 ] && echo "TeamIdentifier=ABCDE12345" >&2
+            [ "$reqout" = 1 ] && echo "$DR_DEVID" ;;
+  esac
+  exit 0
+fi
+case "$FAKE_SIG" in
+  unsigned) echo "code object is not signed at all" >&2; exit 1 ;;
+  devid-broken) echo "a sealed resource is missing or invalid" >&2; exit 1 ;;
+  adhoc) if [ -n "$req" ]; then
+           echo "test-requirement: code failed to satisfy specified code requirement(s)" >&2; exit 3
+         fi ;;
+  devid) case "$req" in
+           ""|*"anchor apple generic"*"certificate 1[field.1.2.840.113635.100.6.2.6]"*"certificate leaf[field.1.2.840.113635.100.6.1.13]"*) ;;
+           *) echo "test-requirement: code failed to satisfy specified code requirement(s)" >&2; exit 3 ;;
+         esac ;;
+esac
+exit 0
+STUB_EOF
+chmod +x "$MSTUB/hdiutil" "$MSTUB/ditto" "$MSTUB/xattr" "$MSTUB/spctl" "$MSTUB/codesign"
+
+# mac_case NAME FAKE_SIG: the real install.sh on darwin/arm64 (Lite DMG).
+mac_case() {
+  : > "$FIX/mac.log"
+  PRE_PATH="$MSTUB" run_install "$1" darwin arm64 0 FAKE_SIG="$2" MACLOG="$FIX/mac.log"
+  cp "$FIX/mac.log" "$WORK/$1/mac.log"
+}
+mlog_has() { grep -qE -- "$2" "$WORK/$1/mac.log"; }
+mac_app() { echo "$WORK/$1/home/Applications/Notepatra.app"; }
+show_mlog() { sed 's/^/        log| /' "$WORK/$1/mac.log" | head -12; }
+RESIGN='^codesign (.* )?(--force|-f[a-z]*) '
+
+mac_case m-devid devid
+if [ "$(rc_of m-devid)" = 0 ] && out_has m-devid "Developer ID signature verified" &&
+   ! mlog_has m-devid "$RESIGN" && ! mlog_has m-devid '^xattr ' &&
+   [ -x "$(mac_app m-devid)/Contents/MacOS/notepatra" ] && out_has m-devid "Installed to"; then
+  ok "valid Developer ID app installed untouched (no re-sign, no xattr), even with spctl rejecting"
+else
+  bad "valid Developer ID app was modified or not installed (rc=$(rc_of m-devid))"
+  show_tail m-devid; show_mlog m-devid
+fi
+if mlog_has m-devid '^codesign --verify --deep --strict -R =anchor apple generic and certificate 1\[field\.1\.2\.840\.113635\.100\.6\.2\.6\] exists and certificate leaf\[field\.1\.2\.840\.113635\.100\.6\.1\.13\] exists '; then
+  ok "Developer ID detection is a requirement check (generic Developer ID requirement, no Team ID)"
+else
+  bad "Developer ID detection did not use the generic Developer ID requirement"; show_mlog m-devid
+fi
+
+for sig in adhoc unsigned; do
+  mac_case "m-$sig" "$sig"
+  if [ "$(rc_of "m-$sig")" = 0 ] && out_has "m-$sig" "Clearing ALL xattrs" &&
+     mlog_has "m-$sig" '^xattr -cr ' && mlog_has "m-$sig" '^codesign --force --deep --sign - ' &&
+     out_has "m-$sig" "Installed to"; then
+    ok "$sig app takes the old path: xattrs stripped, re-signed ad hoc, installed"
+  else
+    bad "$sig app did not take the strip + ad-hoc re-sign path (rc=$(rc_of "m-$sig"))"
+    show_tail "m-$sig"; show_mlog "m-$sig"
+  fi
+done
+
+mac_case m-broken devid-broken
+if [ "$(rc_of m-broken)" != 0 ] && out_has m-broken "does not verify" &&
+   ! mlog_has m-broken "$RESIGN" && ! mlog_has m-broken '^xattr ' &&
+   [ ! -e "$(mac_app m-broken)" ] && ! out_has m-broken "Installed to"; then
+  ok "Developer ID app with a broken seal: refused and removed, never re-signed ad hoc"
+else
+  bad "Developer ID app with a broken seal was not refused (rc=$(rc_of m-broken))"
+  show_tail m-broken; show_mlog m-broken
+fi
+
+echo ""
 echo "=== fixture honesty: the OLD naive matcher MUST desync on darwin/arm64 ==="
 # Old logic: substring grep + head -1, independently on each list.
 old_url=$(grep "browser_download_url.*notepatra-macos-arm64" "$FIX/release.json" | head -1 | cut -d '"' -f4)
@@ -272,6 +425,45 @@ if [ "$(basename "$old_url")" != "$old_hash_name" ]; then
   ok "old matcher desyncs (dl=$(basename "$old_url") vs hash=$old_hash_name) — fixture reproduces the bug"
 else
   bad "fixture no longer reproduces the bug (old matcher agreed) — regression value lost"
+fi
+
+echo ""
+echo "=== docs/install.ps1 asset selection (Windows) ==="
+# install.ps1 makes a portable per-user install from a zip. It must never pick
+# an MSI (per-machine) or a setup .exe, nor the MCP sidecar zip that GitHub
+# lists before the editor's zip, whatever the asset order. The REAL selection
+# code is run: the statements of the try block that fetches the release, with
+# the fixture standing in for Invoke-RestMethod. Needs pwsh ($PWSH or on PATH);
+# SKIP without it. INSTALL_PS1=/path overrides the script under test.
+INSTALL_PS1="${INSTALL_PS1:-$PWD/docs/install.ps1}"
+case "$INSTALL_PS1" in /*) ;; *) INSTALL_PS1="$PWD/$INSTALL_PS1" ;; esac
+PWSH_BIN="${PWSH:-$(command -v pwsh || true)}"
+if [ -z "$PWSH_BIN" ]; then
+  echo "  SKIP  pwsh not available (set PWSH=/path/to/pwsh)"
+else
+  cat > "$WORK/pick.ps1" <<'PSEOF'
+param([string]$Script, [string]$Names, [string]$Full)
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($Script, [ref]$null, [ref]$null)
+$try = $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.TryStatementAst] -and
+                      $args[0].Body.Extent.Text -match 'Invoke-RestMethod' -and
+                      $args[0].Body.Extent.Text -match '\$asset' }, $true) | Select-Object -First 1
+if (-not $try) { Write-Output 'NO-SELECTION-BLOCK'; exit 3 }
+$stmts = @($try.Body.Statements | Where-Object { $_.Extent.Text -notmatch 'Invoke-RestMethod' })
+$release = [pscustomobject]@{ tag_name = 'v9.9.9'; assets = @($Names -split ',' | ForEach-Object {
+    [pscustomobject]@{ name = $_; browser_download_url = "https://example.test/$_" } }) }
+if ($Full) { $env:NOTEPATRA_FULL = $Full } else { Remove-Item Env:NOTEPATRA_FULL -ErrorAction SilentlyContinue }
+try { foreach ($st in $stmts) { . ([scriptblock]::Create($st.Extent.Text)) }; Write-Output "PICK $fileName" }
+catch { Write-Output "THROW $($_.Exception.Message)" }
+PSEOF
+  # Real v0.1.137 Windows names, installers and the MCP zip listed FIRST.
+  ALLWIN="notepatra-full-9.9.9.msi,notepatra-9.9.9.msi,notepatra-local-ai-9.9.9.msi,notepatra-9.9.9.msi.sig,notepatra-mcp-windows-x64.zip,notepatra-mcp-windows-x64.zip.sig,notepatra-setup-9.9.9-full.exe,notepatra-setup-9.9.9.exe,notepatra-windows-x64-full.zip.pem,notepatra-windows-x64-full.zip,notepatra-windows-x64.zip.sig,notepatra-windows-x64.zip,SHA256SUMS"
+  NOZIP="notepatra-full-9.9.9.msi,notepatra-9.9.9.msi,notepatra-local-ai-9.9.9.msi,notepatra-mcp-windows-x64.zip,notepatra-setup-9.9.9.exe,notepatra-windows-x64.zip.sig,SHA256SUMS"
+  MOVED="notepatra-9.9.9.msi,notepatra-mcp-windows-x64.zip,notepatra-setup-9.9.9.exe,notepatra-9.9.9-windows-x64.zip,SHA256SUMS"
+  pick() { "$PWSH_BIN" -NoProfile -NonInteractive -File "$WORK/pick.ps1" -Script "$INSTALL_PS1" -Names "$1" -Full "$2" 2>&1 | tail -1; }
+  r=$(pick "$ALLWIN" ""); [ "$r" = "PICK notepatra-windows-x64.zip" ] && ok "install.ps1 Lite: the Lite zip, not an MSI/setup/MCP zip listed first" || bad "install.ps1 Lite picked: $r"
+  r=$(pick "$ALLWIN" "1"); [ "$r" = "PICK notepatra-windows-x64-full.zip" ] && ok "install.ps1 NOTEPATRA_FULL=1: the Full zip" || bad "install.ps1 Full picked: $r"
+  r=$(pick "$NOZIP" ""); case "$r" in "THROW No Windows release found") ok "install.ps1, no editor zip in the release: refuses (never an MSI, setup.exe or the MCP zip)" ;; *) bad "install.ps1 without an editor zip: $r" ;; esac
+  r=$(pick "$MOVED" ""); [ "$r" = "PICK notepatra-9.9.9-windows-x64.zip" ] && ok "install.ps1 fallback (exact name moved): the editor zip, not the MCP zip listed first" || bad "install.ps1 fallback picked: $r"
 fi
 
 echo ""

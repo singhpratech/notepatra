@@ -12,6 +12,8 @@
 #   • notepatra-mcp/Cargo.toml version matches the tag
 #   • crates.io already carries the PREVIOUS release (the sidecar publish
 #     is manual and silently rotted for 8 releases once already)
+#   • packaging/ (winget, Homebrew, Flatpak draft, AUR) names the latest
+#     published release and matches its SHA256SUMS
 #   • git working tree is clean
 #   • No vendored binary (vendor/, build/, etc.) is staged
 #
@@ -70,11 +72,24 @@ else
 fi
 
 echo
+echo "── website visit counter tests (site-counter/, Node built-in runner) ──"
+if command -v node >/dev/null 2>&1; then
+    if node --test site-counter/test/*.test.mjs >/tmp/site-counter-tests.log 2>&1; then
+        check "site-counter tests: page script inert/GPC/DNT, counter mapping, collector deltas, self-check red states" "true"
+    else
+        check "site-counter tests: page script inert/GPC/DNT, counter mapping, collector deltas, self-check red states" "false"
+        grep -E '^not ok|^# (pass|fail)' /tmp/site-counter-tests.log | sed 's/^/    /'
+    fi
+else
+    echo "  ⚠ node not installed — site-counter tests skipped (site-counter-check.sh still runs inside stale-text-check.sh)"
+fi
+
+echo
 echo "── install.sh regression lock (asset selection, Linux Full layout, failure exits) ──"
 if bash scripts/test-install-selection.sh >/tmp/install-sel-check.log 2>&1; then
-    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits)" "true"
+    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits, macOS Developer ID kept / ad-hoc re-signed / broken refused)" "true"
 else
-    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits)" "false"
+    check "test-install-selection.sh: real docs/install.sh picks + verifies + installs the right asset (incl. Linux Full layout, failure exits, macOS Developer ID kept / ad-hoc re-signed / broken refused)" "false"
     sed 's/^/    /' /tmp/install-sel-check.log | tail -30 || true
 fi
 
@@ -98,6 +113,35 @@ check "build.yml: cocoa launch smoke test runs on both macOS bundles" \
      grep -qF 'scripts/macos-launch-smoke.sh build-full/Notepatra.app' .github/workflows/build.yml"
 
 echo
+echo "── macOS Developer ID signing + notarization (active only when the 5 secrets are set) ──"
+if bash scripts/test-macos-sign-notarize.sh >/tmp/macos-sign-check.log 2>&1; then
+    check "test-macos-sign-notarize.sh: mode event gate, rehearsal, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "true"
+else
+    check "test-macos-sign-notarize.sh: mode event gate, rehearsal, inside-out signing, notarize/staple order, keychain cleanup, no secret leaks, verify gate" "false"
+    grep -E 'FAIL|self-test:' /tmp/macos-sign-check.log | sed 's/^/    /' | tail -30
+fi
+# The script protects a release only if build.yml decides the mode once,
+# rehearses the signing of both bundles on every build, signs both DMGs and
+# the sidecar in developer-id mode, verifies the uploaded DMGs and binaries
+# in EVERY mode, and publishes only from a tag PUSH (a workflow_dispatch run
+# on a tag ref has the same github.ref and must not release).
+check "build.yml: signing mode step, rehearsal on both bundles, both DMGs + sidecar signed, shipped state verified, install.sh smoke on both DMGs, release only on tag push" \
+    "[[ \$(grep -cF 'bash scripts/macos-sign-notarize.sh mode' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cF 'bash scripts/test-macos-sign-notarize.sh' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cF 'bash scripts/macos-sign-notarize.sh rehearse' .github/workflows/build.yml) -eq 2 ]] &&
+     grep -qF -- '--entitlements \"\$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist\" build/Notepatra.app' .github/workflows/build.yml &&
+     grep -qF -- '--entitlements \"\$GITHUB_WORKSPACE/resources/entitlements-developer-id.plist\" build-full/Notepatra.app' .github/workflows/build.yml &&
+     grep -qF \"if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\" .github/workflows/build.yml &&
+     ! grep -qE \"^    if: startsWith\\(github.ref, 'refs/tags/v'\\)\" .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh dmg --app build/Notepatra.app --dmg build/Notepatra.dmg' .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh dmg --app build-full/Notepatra.app --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF -- '--dmg build/Notepatra.dmg --dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF -- 'macos-install-smoke.sh --mode \"\$MODE\"' .github/workflows/build.yml &&
+     grep -qF -- '--dmg build/Notepatra.dmg --full-dmg build-full/Notepatra-full.dmg' .github/workflows/build.yml &&
+     grep -qF 'macos-sign-notarize.sh binaries --identifier com.notepatra.mcp' .github/workflows/build.yml &&
+     grep -qF -- '--binary notepatra-mcp/target/release/notepatra-mcp --binary notepatra-mcp/target/notepatra-mcp-universal' .github/workflows/build.yml"
+
+echo
 echo "── Linux/Windows packaged-artifact launch smoke (same class: CI never started a shipped package) ──"
 if bash scripts/test-linux-launch-smoke.sh >/tmp/linux-launch-check.log 2>&1; then
     check "test-linux-launch-smoke.sh: missing/foreign lib, plugin error, early exit, crash caught; clean app passes; no Xvfb exits 2" "true"
@@ -117,6 +161,28 @@ check "build.yml: launch smoke on Lite+Full tarballs, both .debs (clean containe
        \$(grep -cF 'scripts/windows-launch-smoke.ps1 -Exe' .github/workflows/build.yml) -eq 1 ]] &&
      grep -qF 'for DEB in notepatra_*_amd64.deb notepatra-local-ai_*_amd64.deb' .github/workflows/build.yml &&
      grep -qF 'for DEB in notepatra_*_arm64.deb notepatra-local-ai_*_arm64.deb' .github/workflows/build.yml"
+
+# v0.1.137: every MSI is built by the script that drops the harvested
+# notepatra.exe (ICE30) and deletes a failed link's output, then silently
+# installed, launched and uninstalled; no MSI step may be continue-on-error
+# again (v0.1.136 published two MSIs from a link that failed validation).
+check "build.yml: Lite/Full/Local AI MSIs built by windows-build-msi.ps1, install-smoked, never continue-on-error" \
+    "[[ \$(grep -cF 'pwsh -NoProfile -File scripts/windows-build-msi.ps1 -BundleDir' .github/workflows/build.yml) -eq 3 &&
+       \$(grep -cF 'pwsh -NoProfile -File scripts/windows-msi-smoke.ps1 -Msi' .github/workflows/build.yml) -eq 1 &&
+       \$(grep -cE 'Msi = \"notepatra-(full-|local-ai-)?\\\$v\.msi\"' .github/workflows/build.yml) -eq 3 ]] &&
+     grep -qF -- '-t installers\\heat-exclude-main-exe.xsl' scripts/windows-build-msi.ps1 &&
+     ! awk '/^      - name: /{m=(\$0 ~ /MSI|cloud-free/)} m && /^        continue-on-error:/{f=1} END{exit !f}' .github/workflows/build.yml"
+# v0.1.137: a silent MSI install (winget, SCCM, msiexec /qn) must not start the
+# app. LaunchApplication runs only from the full-UI ExitDialog Finish button;
+# the smoke installs with no property override and asserts no notepatra.exe
+# appeared, and proves the updater's MSI detection from the install folder.
+check "windows.wxs: app launch only from the ExitDialog Finish button; MSI smoke asserts a silent install starts nothing" \
+    "grep -qF 'Publish Dialog=\"ExitDialog\" Control=\"Finish\" Event=\"DoAction\"' installers/windows.wxs &&
+     ! grep -qF 'Custom Action=\"LaunchApplication\"' installers/windows.wxs &&
+     ! grep -qF 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0' scripts/windows-msi-smoke.ps1 &&
+     grep -qF 'silent install started no notepatra.exe' scripts/windows-msi-smoke.ps1 &&
+     grep -qF -- '-KindProbe build\\Release\\test_updater.exe' .github/workflows/build.yml &&
+     grep -qF 'Name=\"InstallDir\"' installers/windows.wxs"
 
 echo
 echo "── download-size byte cross-check (vs GitHub release artifacts) ──"
@@ -296,7 +362,8 @@ echo "── crates.io ──"
 # The invariant that would have caught it on the very next release: by the time
 # you cut vN, the PREVIOUS tag must already be on crates.io. Checking for the
 # version being cut would be wrong — that one is published after the tag.
-prev_tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+# --match: only version tags; the website counter's site-stats tag is not one.
+prev_tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
 prev_ver="${prev_tag#v}"
 crate_ver="$(grep -m1 -oE '^version = "[0-9]+\.[0-9]+\.[0-9]+"' notepatra-mcp/Cargo.toml \
              | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)"
@@ -324,6 +391,28 @@ else
 fi
 echo
 echo "  → after tagging: cd notepatra-mcp && cargo publish   (publishes $VERSION)"
+
+echo
+echo "── package-manager channels (packaging/: winget, Homebrew, Flatpak draft, AUR) ──"
+# Same invariant as crates.io: a channel file nobody regenerates rots. Before
+# cutting vN, packaging/ must name the latest PUBLISHED release with hashes that
+# match its SHA256SUMS (vN's assets do not exist yet, so it cannot name vN).
+# Regenerate after each release: bash scripts/gen-package-manifests.sh <version>
+if bash scripts/test-gen-package-manifests.sh >/tmp/pkg-gen-selftest.log 2>&1; then
+    check "test-gen-package-manifests.sh: fixture release renders, hashes land in the right fields, gate catches tamper/stale" "true"
+else
+    check "test-gen-package-manifests.sh: fixture release renders, hashes land in the right fields, gate catches tamper/stale" "false"
+    grep -E 'FAIL|self-test:' /tmp/pkg-gen-selftest.log | sed 's/^/    /' | tail -20
+fi
+pkg_rc=0
+VERSION="$VERSION" bash scripts/gen-package-manifests.sh --check >/tmp/pkg-channels.log 2>&1 || pkg_rc=$?
+sed 's/^/  /' /tmp/pkg-channels.log
+case "$pkg_rc" in
+    0) check "packaging/ names $TAG; every hash matches its SHA256SUMS" "true" ;;
+    3) check "packaging/ current as of the latest published release ($TAG not published yet)" "true" ;;
+    2) echo "  ⚠ GitHub unreachable — packaging/ channel files unverified" ;;
+    *) check "packaging/ channel files current and hash-correct" "false" ;;
+esac
 
 echo
 echo "── tag ──"
