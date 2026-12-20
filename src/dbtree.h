@@ -5,6 +5,7 @@
 
 #include <QDialog>
 #include <QHash>
+#include <QPair>
 #include <QString>
 #include <QVector>
 
@@ -12,6 +13,7 @@ class QTreeWidget;
 class QTreeWidgetItem;
 
 namespace DbConnections { struct Record; }
+namespace DuckDb { class Client; }
 
 // v0.1.133 — the schema browser's introspection as a function (the MCP
 // describe_table tool reads it). primaryKey is known only where the catalog
@@ -30,6 +32,20 @@ struct Table {
     bool keysKnown = false;
 };
 QVector<Table> introspect(const DbConnections::Record &r, QString *outError);
+#ifdef NOTEPATRA_HAVE_DUCKDB
+// The DuckDB instance introspect() reads a DuckDB-backed record through: a
+// .duckdb file is opened with external access and extension auto-install /
+// auto-load off from the start; a CSV / Parquet / JSON record registers its
+// view, then external access is turned off. False (and *outError) on failure.
+bool openDuckDbForIntrospection(const DbConnections::Record &r, DuckDb::Client &c,
+                                QString *outError);
+#endif
+// The tree's clipboard snippet: SELECT * FROM schema.name [LIMIT n], each part
+// quoted for the engine (`driver`: a Record driver name); limit 0 = none.
+QString selectSnippet(const QString &driver, const QString &schema, const QString &name, int limit);
+// The "Send schema to AI" text, names quoted the same way.
+QString schemaText(const QString &connection, const QString &driver, const QString &schema,
+                   const QString &name, const QVector<QPair<QString, QString>> &columns);
 } // namespace DbSchema
 class QPushButton;
 class QLineEdit;

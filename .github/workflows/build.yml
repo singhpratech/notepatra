@@ -18,8 +18,9 @@ concurrency:
 jobs:
   build-linux:
     runs-on: ubuntu-24.04
-    # Fail fast instead of burning the 360-minute default on a wedge.
-    timeout-minutes: 120
+    # Fail fast instead of burning the 360-minute default on a wedge. 150, not
+    # 120: the last step builds and runs the Full-only DuckDB tests too.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -284,6 +285,27 @@ jobs:
           APPIMAGE=$(ls Notepatra-*x86_64.AppImage)
           [ -f "$APPIMAGE" ] || { echo "::error::expected exactly one x86_64 AppImage"; exit 1; }
           bash scripts/linux-launch-smoke.sh "$APPIMAGE" 8
+
+      # Tests that need DuckDB (the DuckDB wrapper, the database tree on
+      # DuckDB files, MCP describe on a DuckDB file). No Lite tree builds them,
+      # so they run here, in the existing build-full tree, configured with the
+      # same flags as above plus -DBUILD_TESTING=ON. LAST in the job, after
+      # every upload and smoke test, and it builds only these three test
+      # targets: no shipped artifact is rebuilt, repacked or uploaded again.
+      - name: Full-only DuckDB tests (build-full)
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          cd build-full
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DNOTEPATRA_WITH_WEBENGINE=ON -DBUILD_TESTING=ON
+          cmake --build . --parallel "$(nproc)" \
+            --target test_duckdb test_db_query_runner test_mcp_host_control
+          for T in test_duckdb test_db_query_runner test_mcp_host_control; do
+            LISTED=$(ctest -N -R "^${T}\$")
+            grep -q "Total Tests: 1" <<<"$LISTED" || { echo "::error::$T is not registered in build-full"; echo "$LISTED"; exit 1; }
+          done
+          QT_QPA_PLATFORM=offscreen NOTEPATRA_NO_UPDATE_CHECK=1 \
+            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_mcp_host_control)$'
 
   build-linux-arm:
     runs-on: ubuntu-24.04-arm

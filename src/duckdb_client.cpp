@@ -1,17 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "duckdb_client.h"
+#include "sql_ident.h"
 
 #include <QFileInfo>
+#include <QVector>
 #include <QRegularExpression>
 
 #include <atomic>
+#include <map>
+#include <tuple>
 
 #ifdef NOTEPATRA_HAVE_DUCKDB
 #include <duckdb.h>
 #endif
 
 namespace DuckDb {
+
+namespace {
+std::atomic<quint64> g_statementsRun{0};
+}  // namespace
+
+quint64 Client::statementsRun() { return g_statementsRun.load(); }
 
 #ifdef NOTEPATRA_HAVE_DUCKDB
 
@@ -55,7 +65,8 @@ Client::~Client() { delete m_impl; }
 
 bool Client::available() { return true; }
 
-bool Client::open(const QString &path, QString *outError, bool readOnly) {
+bool Client::open(const QString &path, QString *outError, bool readOnly,
+                  bool noExternalAccess) {
     close();
     const QByteArray pathUtf8 = path.toUtf8();
     const bool inMemory = path.isEmpty() || path == ":memory:";
@@ -66,7 +77,8 @@ bool Client::open(const QString &path, QString *outError, bool readOnly) {
     // as views for analysis, so we never force it read-only even when the
     // caller asks — there is nothing persistent to protect and ingestion
     // needs the writes.
-    if (readOnly && !inMemory) {
+    const bool forceReadOnly = readOnly && !inMemory;
+    if (forceReadOnly || noExternalAccess) {
         duckdb_config config = nullptr;
         if (duckdb_create_config(&config) == DuckDBError) {
             if (outError) *outError = "duckdb_create_config failed";
@@ -77,7 +89,24 @@ bool Client::open(const QString &path, QString *outError, bool readOnly) {
         // the authoritative enforcement layer, independent of the SQL
         // classifier. Opening a not-yet-existing file read-only fails, which
         // is the correct behaviour (we never want to create a user DB here).
-        duckdb_set_config(config, "access_mode", "READ_ONLY");
+        struct Setting { const char *key; const char *value; };
+        QVector<Setting> settings;
+        if (forceReadOnly) settings.append(Setting{"access_mode", "READ_ONLY"});
+        // Set before the open, so the engine starts locked down: no step of
+        // opening or reading the file can touch another file, the network or
+        // the extension repository.
+        if (noExternalAccess) {
+            settings.append(Setting{"enable_external_access", "false"});
+            settings.append(Setting{"autoinstall_known_extensions", "false"});
+            settings.append(Setting{"autoload_known_extensions", "false"});
+        }
+        for (const Setting &kv : settings) {
+            if (duckdb_set_config(config, kv.key, kv.value) == DuckDBError) {
+                if (outError) *outError = QStringLiteral("could not set %1").arg(QString::fromLatin1(kv.key));
+                duckdb_destroy_config(&config);
+                return false;
+            }
+        }
         char *openErr = nullptr;
         const duckdb_state st =
             duckdb_open_ext(cpath, &m_impl->database, config, &openErr);
@@ -85,7 +114,8 @@ bool Client::open(const QString &path, QString *outError, bool readOnly) {
         if (st == DuckDBError) {
             if (outError)
                 *outError = openErr ? QString::fromUtf8(openErr)
-                                    : QStringLiteral("duckdb_open (read-only) failed");
+                                    : forceReadOnly ? QStringLiteral("duckdb_open (read-only) failed")
+                                                    : QStringLiteral("duckdb_open failed");
             if (openErr) duckdb_free(openErr);
             m_impl->database = nullptr;
             return false;
@@ -195,7 +225,7 @@ ResultSet Client::execRaw(const QString &sql, int rowCap) {
 // top-level LIMIT short-circuits the pipeline — a cross-join can't OOM),
 // and drives execution through the pending-task API so requestInterrupt()
 // can abort it between tasks.
-ResultSet Client::execCapped(const QString &querySql, int rowCap) {
+ResultSet Client::execCapped(const QString &querySql, int rowCap, bool single) {
     ResultSet rs;
     const QString effective =
         QStringLiteral("SELECT * FROM (\n%1\n) AS _np_capped LIMIT %2")
@@ -207,9 +237,11 @@ ResultSet Client::execCapped(const QString &querySql, int rowCap) {
                        &prep) == DuckDBError) {
         // Our wrappability heuristic can be wrong (e.g. a statement that
         // isn't valid inside a subquery); fall back to the direct capped
-        // path rather than surfacing a spurious syntax error.
+        // path rather than surfacing a spurious syntax error. Vetted SQL
+        // falls back to execOne, which runs exactly one statement or none:
+        // execRaw would run every statement DuckDB reads in the text.
         duckdb_destroy_prepare(&prep);
-        return execRaw(querySql, rowCap);
+        return single ? execOne(querySql, QStringList(), rowCap) : execRaw(querySql, rowCap);
     }
 
     duckdb_pending_result pending = nullptr;
@@ -258,6 +290,7 @@ ResultSet Client::execCapped(const QString &querySql, int rowCap) {
 
 ResultSet Client::exec(const QString &sql, int rowCap) {
     ResultSet rs;
+    g_statementsRun.fetch_add(1);
     if (!isOpen()) {
         rs.errorMessage = "not connected";
         return rs;
@@ -280,14 +313,64 @@ ResultSet Client::exec(const QString &sql, int rowCap) {
         trimmed = trimmed.trimmed();
     }
     if (rowCap > 0 && isWrappableQuery(trimmed))
-        return execCapped(trimmed, rowCap);
+        return execCapped(trimmed, rowCap, /*single=*/false);
     return execRaw(sql, rowCap);
+}
+
+ResultSet Client::execSingle(const QString &sql, int rowCap) {
+    ResultSet rs;
+    if (!isOpen()) {
+        rs.errorMessage = "not connected";
+        return rs;
+    }
+    struct FlagReset {
+        std::atomic<bool> *f;
+        ~FlagReset() { f->store(false); }
+    } flagReset{&m_impl->interruptRequested};
+    // DuckDB is given a C string: at a NUL it would parse less than was vetted.
+    if (sql.contains(QChar(0))) {
+        rs.errorMessage = QStringLiteral("refused: the statement contains a NUL character; "
+                                         "nothing was run");
+        return rs;
+    }
+    // DuckDB's own parser decides; anything but one statement runs nothing.
+    duckdb_extracted_statements extracted = nullptr;
+    const idx_t count = duckdb_extract_statements(m_impl->connection.load(),
+                                                  sql.toUtf8().constData(), &extracted);
+    if (count != 1) {
+        const char *why = count == 0 ? duckdb_extract_statements_error(extracted) : nullptr;
+        rs.errorMessage = why && *why
+            ? QString::fromUtf8(why)
+            : QStringLiteral("refused: DuckDB reads this as %1 statements, but only one "
+                             "statement can run here; nothing was run")
+                  .arg(qulonglong(count));
+        // DuckDB's parser expands a PIVOT with no value list into two statements.
+        static const QRegularExpression pivotWord(QStringLiteral("\\bPIVOT(_WIDER)?\\b"),
+                                                  QRegularExpression::CaseInsensitiveOption);
+        if (count > 1 && sql.contains(pivotWord))
+            rs.errorMessage += QStringLiteral(". DuckDB counts a PIVOT without a value list as "
+                                              "two statements; list the values with IN (...).");
+        duckdb_destroy_extracted(&extracted);
+        return rs;
+    }
+    duckdb_destroy_extracted(&extracted);
+    QString trimmed = sql.trimmed();
+    while (trimmed.endsWith(QLatin1Char(';'))) {
+        trimmed.chop(1);
+        trimmed = trimmed.trimmed();
+    }
+    if (rowCap > 0 && isWrappableQuery(trimmed)) {
+        g_statementsRun.fetch_add(1);
+        return execCapped(trimmed, rowCap, /*single=*/true);
+    }
+    return execOne(sql, QStringList(), rowCap);
 }
 
 QStringList Client::execStreaming(const QString &sql,
                                   const RowCallback &cb,
                                   QString *outError) {
     QStringList columns;
+    g_statementsRun.fetch_add(1);
     if (!isOpen()) {
         if (outError) *outError = "not connected";
         return columns;
@@ -327,38 +410,115 @@ QStringList Client::execStreaming(const QString &sql,
     return columns;
 }
 
+ResultSet Client::execOne(const QString &sql, const QStringList &params, int rowCap) {
+    ResultSet rs;
+    g_statementsRun.fetch_add(1);
+    if (!isOpen()) {
+        rs.errorMessage = "not connected";
+        return rs;
+    }
+    struct FlagReset {
+        std::atomic<bool> *f;
+        ~FlagReset() { f->store(false); }
+    } flagReset{&m_impl->interruptRequested};
+    duckdb_connection con = m_impl->connection.load();
+    // DuckDB's own parser splits the text; anything but one statement is
+    // refused before any of it runs.
+    duckdb_extracted_statements extracted = nullptr;
+    const idx_t count = duckdb_extract_statements(con, sql.toUtf8().constData(), &extracted);
+    if (count != 1) {
+        const char *why = count == 0 ? duckdb_extract_statements_error(extracted) : nullptr;
+        rs.errorMessage = why && *why
+            ? QString::fromUtf8(why)
+            : QStringLiteral("refused: an internal statement must be exactly one SQL statement "
+                             "(found %1); nothing was run").arg(qulonglong(count));
+        duckdb_destroy_extracted(&extracted);
+        return rs;
+    }
+    duckdb_prepared_statement prep = nullptr;
+    const bool prepared =
+        duckdb_prepare_extracted_statement(con, extracted, 0, &prep) != DuckDBError;
+    duckdb_destroy_extracted(&extracted);
+    if (!prepared) {
+        rs.errorMessage = QString::fromUtf8(duckdb_prepare_error(prep));
+        if (rs.errorMessage.isEmpty()) rs.errorMessage = QStringLiteral("prepare failed");
+        duckdb_destroy_prepare(&prep);
+        return rs;
+    }
+    for (int i = 0; i < params.size(); ++i) {
+        const QByteArray v = params.at(i).toUtf8();
+        if (duckdb_bind_varchar_length(prep, idx_t(i) + 1, v.constData(), idx_t(v.size()))
+                == DuckDBError) {
+            rs.errorMessage = QStringLiteral("could not bind parameter %1").arg(i + 1);
+            duckdb_destroy_prepare(&prep);
+            return rs;
+        }
+    }
+    duckdb_result result;
+    if (duckdb_execute_prepared(prep, &result) == DuckDBError) {
+        rs.cancelled = m_impl->interruptRequested.load();
+        rs.errorMessage = QString::fromUtf8(duckdb_result_error(&result));
+        if (rs.errorMessage.isEmpty())
+            rs.errorMessage = rs.cancelled ? QStringLiteral("query cancelled")
+                                           : QStringLiteral("query failed");
+        duckdb_destroy_result(&result);
+        duckdb_destroy_prepare(&prep);
+        return rs;
+    }
+    fillResultSet(&result, rs, rowCap);
+    duckdb_destroy_result(&result);
+    duckdb_destroy_prepare(&prep);
+    return rs;
+}
+
 QVector<Client::TableInfo> Client::listTables(QString *outError) {
     QVector<TableInfo> out;
     // information_schema.tables works across attached databases too.
     const QString sql =
-        "SELECT table_schema, table_name, table_type "
+        "SELECT table_catalog, table_schema, table_name, table_type "
         "FROM information_schema.tables "
         "WHERE table_schema NOT IN ('information_schema','pg_catalog') "
         "ORDER BY table_schema, table_name";
-    ResultSet rs = exec(sql, 0);
+    ResultSet rs = execOne(sql);
     if (!rs.errorMessage.isEmpty()) {
         if (outError) *outError = rs.errorMessage;
         return out;
     }
     out.reserve(rs.rows.size());
     for (const Row &r : rs.rows) {
-        if (r.values.size() < 3) continue;
+        if (r.values.size() < 4) continue;
         TableInfo t;
-        t.schema = r.values[0];
-        t.name   = r.values[1];
-        t.kind   = r.values[2];
+        t.catalog = r.values[0];
+        t.schema = r.values[1];
+        t.name   = r.values[2];
+        t.kind   = r.values[3];
         out.append(t);
     }
     return out;
 }
 
-QVector<Client::ColumnInfo> Client::describeTable(const QString &qualifiedName,
-                                                  QString *outError) {
+QVector<Client::ColumnInfo> Client::describeTable(const QString &schema, const QString &name,
+                                                  QString *outError, const QString &catalog) {
     QVector<ColumnInfo> out;
-    // DESCRIBE accepts a qualified name; the result has columns
-    // (column_name, column_type, null, key, default, extra).
-    const QString sql = "DESCRIBE " + qualifiedName;
-    ResultSet rs = exec(sql, 0);
+    // The catalog, not DESCRIBE: the names are bound as values, so no table
+    // name ever becomes SQL text (DuckDB 1.1's DESCRIBE also fails to parse
+    // some properly quoted names).
+    QString sql = QStringLiteral(
+        "SELECT column_name, data_type, is_nullable FROM information_schema.columns "
+        "WHERE table_name = $1");
+    QStringList params{name};
+    if (!schema.isEmpty()) {
+        params << schema;
+        sql += QStringLiteral(" AND table_schema = $%1").arg(params.size());
+    }
+    if (!catalog.isEmpty()) {
+        params << catalog;
+        sql += QStringLiteral(" AND table_catalog = $%1").arg(params.size());
+    } else {
+        sql += QStringLiteral(" AND table_catalog = current_database()");
+    }
+    sql += QStringLiteral(" ORDER BY ordinal_position");
+    ResultSet rs = execOne(sql, params);
     if (!rs.errorMessage.isEmpty()) {
         if (outError) *outError = rs.errorMessage;
         return out;
@@ -375,6 +535,44 @@ QVector<Client::ColumnInfo> Client::describeTable(const QString &qualifiedName,
     return out;
 }
 
+QVector<QVector<Client::ColumnInfo>> Client::describeTables(const QVector<TableInfo> &tables,
+                                                            QString *outError) {
+    QVector<QVector<ColumnInfo>> out(tables.size());
+    QStringList catalogs;
+    for (const TableInfo &t : tables)
+        if (!catalogs.contains(t.catalog)) catalogs << t.catalog;
+    if (catalogs.isEmpty()) return out;
+    // The catalogs are bound as values, one placeholder each.
+    QStringList placeholders;
+    for (int i = 1; i <= catalogs.size(); ++i) placeholders << QStringLiteral("$%1").arg(i);
+    const QString sql = QStringLiteral(
+        "SELECT table_catalog, table_schema, table_name, column_name, data_type, is_nullable "
+        "FROM information_schema.columns WHERE table_catalog IN (%1) "
+        "ORDER BY 1, 2, 3, ordinal_position").arg(placeholders.join(QStringLiteral(", ")));
+    const ResultSet rs = execOne(sql, catalogs);
+    if (!rs.errorMessage.isEmpty()) {
+        if (outError) *outError = rs.errorMessage;
+        return out;
+    }
+    // Grouped by the three names as separate values: no joined string key
+    // that two different tables could share.
+    using Key = std::tuple<QString, QString, QString>;
+    std::map<Key, int> index;
+    for (int i = 0; i < tables.size(); ++i)
+        index.emplace(Key(tables[i].catalog, tables[i].schema, tables[i].name), i);
+    for (const Row &r : rs.rows) {
+        if (r.values.size() < 6) continue;
+        const auto it = index.find(Key(r.values[0], r.values[1], r.values[2]));
+        if (it == index.end()) continue;
+        ColumnInfo c;
+        c.name     = r.values[3];
+        c.dataType = r.values[4];
+        c.nullable = r.values[5].compare(QStringLiteral("YES"), Qt::CaseInsensitive) == 0;
+        out[it->second].append(c);
+    }
+    return out;
+}
+
 bool Client::installAndLoad(const QString &name, QString *outError) {
     // INSTALL is a no-op if already installed. LOAD must run on every
     // connection — extensions aren't sticky across reconnects.
@@ -383,11 +581,12 @@ bool Client::installAndLoad(const QString &name, QString *outError) {
         if (outError) *outError = "invalid extension name";
         return false;
     }
-    const QString sql = QString("INSTALL %1; LOAD %1;").arg(safe);
-    ResultSet rs = exec(sql, 0);
-    if (!rs.errorMessage.isEmpty()) {
-        if (outError) *outError = rs.errorMessage;
-        return false;
+    for (const QString &sql : {QStringLiteral("INSTALL %1").arg(safe), QStringLiteral("LOAD %1").arg(safe)}) {
+        const ResultSet rs = execOne(sql);
+        if (!rs.errorMessage.isEmpty()) {
+            if (outError) *outError = rs.errorMessage;
+            return false;
+        }
     }
     return true;
 }
@@ -420,7 +619,7 @@ bool Client::configureS3(const QString &region,
             stmts << QString("SET s3_session_token='%1';").arg(sqlEscape(sessionToken));
     }
     for (const QString &s : stmts) {
-        ResultSet rs = exec(s, 0);
+        ResultSet rs = execOne(s);
         if (!rs.errorMessage.isEmpty()) {
             if (outError) *outError = rs.errorMessage;
             return false;
@@ -448,7 +647,7 @@ static QString ingestSql(const QString &name, const QString &reader,
     return QString(materialize
                        ? "CREATE OR REPLACE TABLE %1 AS SELECT * FROM %2('%3');"
                        : "CREATE OR REPLACE VIEW %1 AS SELECT * FROM %2('%3');")
-        .arg(name, reader, escapedPath);
+        .arg(SqlIdent::quote(name), reader, escapedPath);
 }
 
 bool Client::registerCsv(const QString &csvPath,
@@ -458,7 +657,7 @@ bool Client::registerCsv(const QString &csvPath,
     const QString name = deriveTableName(csvPath, tableName);
     QString p = csvPath;
     p.replace(QChar('\''), QStringLiteral("''"));
-    ResultSet rs = exec(ingestSql(name, "read_csv_auto", p, materialize), 0);
+    ResultSet rs = execOne(ingestSql(name, "read_csv_auto", p, materialize));
     if (!rs.errorMessage.isEmpty()) {
         if (outError) *outError = rs.errorMessage;
         return false;
@@ -473,7 +672,7 @@ bool Client::registerParquet(const QString &parquetPath,
     const QString name = deriveTableName(parquetPath, tableName);
     QString p = parquetPath;
     p.replace(QChar('\''), QStringLiteral("''"));
-    ResultSet rs = exec(ingestSql(name, "read_parquet", p, materialize), 0);
+    ResultSet rs = execOne(ingestSql(name, "read_parquet", p, materialize));
     if (!rs.errorMessage.isEmpty()) {
         if (outError) *outError = rs.errorMessage;
         return false;
@@ -488,7 +687,7 @@ bool Client::registerJson(const QString &jsonPath,
     const QString name = deriveTableName(jsonPath, tableName);
     QString p = jsonPath;
     p.replace(QChar('\''), QStringLiteral("''"));
-    ResultSet rs = exec(ingestSql(name, "read_json_auto", p, materialize), 0);
+    ResultSet rs = execOne(ingestSql(name, "read_json_auto", p, materialize));
     if (!rs.errorMessage.isEmpty()) {
         if (outError) *outError = rs.errorMessage;
         return false;
@@ -499,8 +698,8 @@ bool Client::registerJson(const QString &jsonPath,
 bool Client::disableExternalAccess(QString *outError) {
     // One-way engine lockdown: after this, DuckDB refuses every local-file /
     // network access (replacement scan, read_*/glob table functions, COPY,
-    // ATTACH). SET is non-wrappable so exec() routes it through execRaw.
-    ResultSet rs = exec(QStringLiteral("SET enable_external_access=false"), 0);
+    // ATTACH).
+    ResultSet rs = execOne(QStringLiteral("SET enable_external_access=false"));
     if (!rs.errorMessage.isEmpty()) {
         if (outError) *outError = rs.errorMessage;
         return false;
@@ -525,7 +724,7 @@ static const char *kStubError =
     "DuckDB support not compiled in (rebuild with NOTEPATRA_USE_DUCKDB=ON "
     "and a vendored libduckdb in vendor/duckdb/)";
 
-bool Client::open(const QString &, QString *outError, bool) {
+bool Client::open(const QString &, QString *outError, bool, bool) {
     if (outError) *outError = kStubError;
     return false;
 }
@@ -535,7 +734,10 @@ void Client::requestInterrupt() {}
 ResultSet Client::exec(const QString &, int) {
     ResultSet rs; rs.errorMessage = kStubError; return rs;
 }
-ResultSet Client::execCapped(const QString &, int) {
+ResultSet Client::execSingle(const QString &, int) {
+    ResultSet rs; rs.errorMessage = kStubError; return rs;
+}
+ResultSet Client::execCapped(const QString &, int, bool) {
     ResultSet rs; rs.errorMessage = kStubError; return rs;
 }
 ResultSet Client::execRaw(const QString &, int) {
@@ -549,9 +751,18 @@ QVector<Client::TableInfo> Client::listTables(QString *outError) {
     if (outError) *outError = kStubError;
     return {};
 }
-QVector<Client::ColumnInfo> Client::describeTable(const QString &, QString *outError) {
+QVector<Client::ColumnInfo> Client::describeTable(const QString &, const QString &, QString *outError,
+                                                  const QString &) {
     if (outError) *outError = kStubError;
     return {};
+}
+ResultSet Client::execOne(const QString &, const QStringList &, int) {
+    ResultSet rs; rs.errorMessage = kStubError; return rs;
+}
+QVector<QVector<Client::ColumnInfo>> Client::describeTables(const QVector<TableInfo> &tables,
+                                                            QString *outError) {
+    if (outError) *outError = kStubError;
+    return QVector<QVector<ColumnInfo>>(tables.size());
 }
 bool Client::installAndLoad(const QString &, QString *outError) {
     if (outError) *outError = kStubError;

@@ -980,6 +980,353 @@ int main(int argc, char **argv) {
                     ok ? "PASS" : "FAIL");
     }
 
+    // A line comment ends only at LF. One holding another line break (a lone
+    // CR, VT, FF, NEL, U+2028, U+2029) or NUL is refused on every path: some
+    // engines end the comment there and run what follows, others do not.
+    std::printf("== LINE BREAKS: a comment with a break engines read differently ==\n");
+    {
+        const QString breaks[] = {QStringLiteral("\f"), QStringLiteral("\v"), QString(QChar(0x85)),
+                                  QString(QChar(0x2028)), QString(QChar(0x2029)),
+                                  QStringLiteral("\r"), QString(QChar(0))};
+        const char *const breakNames[] = {"FF", "VT", "NEL", "U+2028", "U+2029", "CR", "NUL"};
+        const QString second = QStringLiteral("\n; CREATE TABLE ran(i INTEGER)");
+        const char *const drivers[] = {"DUCKDB", "QSQLITE", "QPSQL", "QMYSQL", "QODBC", "QODBC3",
+                                       "QOCI"};
+        int rows = 0, fails = 0;
+        for (int b = 0; b < 7; ++b) {
+            const QString t = breaks[b];
+            const QStringList forms = {
+                QStringLiteral("SELECT 1 --") + t + QStringLiteral("'") + second,
+                QStringLiteral("SELECT 1 -- note") + t + QStringLiteral("'") + second,
+                QStringLiteral("SELECT 1 # note") + t + QStringLiteral("'") + second,
+                QStringLiteral("-- head") + t + QStringLiteral("; DELETE FROM t\nSELECT 1"),
+                QStringLiteral("UPDATE t SET a = 1 --") + t + QStringLiteral("'") + second,
+                QStringLiteral("DELETE FROM t WHERE id = 1 --") + t + QStringLiteral("; DROP TABLE u"),
+            };
+            for (const QString &sql : forms) {
+                for (int m = 0; m < 4; ++m) {
+                    const SqlVerdict v = classifySql(sql, m & 1, m & 2);
+                    // NUL outside what one engine reads as a comment gets the NUL message.
+                    const bool ok = !v.readOnly && v.hardFail
+                                    && (v.reason.contains(QStringLiteral("line-break character"))
+                                        || (b == 6 && v.reason.contains(QStringLiteral("NUL"))));
+                    ++rows;
+                    if (!ok && ++fails <= 20)
+                        std::printf("  [FAIL] classifySql(rf=%d strict=%d) %s: %s  (readOnly=%d "
+                                    "hardFail=%d reason=\"%s\")\n", m & 1, (m & 2) >> 1,
+                                    breakNames[b], shown(sql.toUtf8().constData()).toUtf8().constData(),
+                                    v.readOnly, v.hardFail, v.reason.toUtf8().constData());
+                }
+                for (const char *drv : drivers) {
+                    const SqlVerdict v = classifyApprovedWrite(sql, QString::fromLatin1(drv));
+                    const bool ok = v.hardFail
+                                    && (v.hardReason.contains(QStringLiteral("line-break character"))
+                                        || (b == 6 && v.hardReason.contains(QStringLiteral("NUL"))));
+                    ++rows;
+                    if (!ok && ++fails <= 20)
+                        std::printf("  [FAIL] classifyApprovedWrite(%s) %s: %s  (hardFail=%d "
+                                    "reason=\"%s\")\n", drv, breakNames[b],
+                                    shown(sql.toUtf8().constData()).toUtf8().constData(), v.hardFail,
+                                    v.hardReason.toUtf8().constData());
+                }
+            }
+        }
+        fails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] %d texts with such a comment refused on every path (%d not)\n",
+                    fails == 0 ? "PASS" : "FAIL", rows, fails);
+
+        // MySQL starts a '--' comment only before an ASCII space or control
+        // character: '--' then a Unicode space is code there, so what follows
+        // is a second statement to MySQL and must not hide in a "comment".
+        int myFails = 0;
+        for (const QChar sp : {QChar(0xA0), QChar(0x3000), QChar(0x2003), QChar(0x85)}) {
+            const QString read = QStringLiteral("SELECT 1 --") + sp + QStringLiteral("; DELETE FROM t");
+            const QString write = QStringLiteral("UPDATE t SET a = 1 --") + sp
+                                  + QStringLiteral("; DROP TABLE u");
+            const SqlVerdict r = classifySql(read, true, false);
+            const SqlVerdict w = classifyApprovedWrite(write, QStringLiteral("QMYSQL"));
+            // The approval path refuses on hardFail or on more than one statement.
+            if (r.readOnly || (!w.hardFail && w.singleStatement)) {
+                ++myFails;
+                std::printf("  [FAIL] '--' + U+%04X read as a MySQL comment (read readOnly=%d, "
+                            "write hardFail=%d single=%d)\n", sp.unicode(), r.readOnly,
+                            w.hardFail, w.singleStatement);
+            }
+        }
+        myFails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] '--' before a Unicode space is not a MySQL comment\n",
+                    myFails == 0 ? "PASS" : "FAIL");
+
+        // Ordinary comments are unchanged: LF and CRLF line ends, tabs and
+        // non-ASCII text inside, a comment at the very end.
+        const char *const reads[] = {
+            "SELECT 1 -- note\nFROM t",
+            "SELECT 1 -- note\r\nFROM t",
+            "-- header\r\n-- second line\r\nSELECT a FROM t\r\n",
+            "SELECT 1 --\tтабуляция \xE6\x95\xB0\xE6\x8D\xAE \xE2\x88\x91 caf\xC3\xA9\nFROM t",
+            "SELECT 1 -- trailing comment",
+            "SELECT 1 --\r\nFROM t -- two\r\n",
+            "SELECT a /* block\r\nstill block\f\v */ FROM t",
+            "SELECT 'a\fb\vc\rd' AS s, '\xE2\x80\xA8' AS ls FROM t",
+            "SELECT 1\r\nFROM t\rWHERE a = 1",
+        };
+        int posFails = 0;
+        for (const char *sql : reads) {
+            for (int m = 0; m < 4; ++m) {
+                const SqlVerdict v = classifySql(QString::fromUtf8(sql), m & 1, m & 2);
+                if (!(v.singleStatement && v.readOnly && !v.hardFail)) {
+                    ++posFails;
+                    std::printf("  [FAIL] ordinary comment refused (rf=%d strict=%d): %s (%s)\n",
+                                m & 1, (m & 2) >> 1, shown(sql).toUtf8().constData(),
+                                v.reason.toUtf8().constData());
+                }
+            }
+        }
+        const char *const writes[] = {
+            "UPDATE t SET a = 1 -- why\r\nWHERE id = 2",
+            "-- fix the typo\nUPDATE t SET name = 'caf\xC3\xA9'\tWHERE id = 2 -- done",
+            "INSERT INTO t (a) VALUES (1) -- \xE6\x95\xB0\xE6\x8D\xAE\r\n",
+        };
+        for (const char *sql : writes) {
+            for (const char *drv : drivers) {
+                const SqlVerdict v = classifyApprovedWrite(QString::fromUtf8(sql), QString::fromLatin1(drv));
+                if (v.hardFail || !v.mutation || !v.singleStatement) {
+                    ++posFails;
+                    std::printf("  [FAIL] ordinary write refused (%s): %s (%s)\n", drv,
+                                shown(sql).toUtf8().constData(), v.hardReason.toUtf8().constData());
+                }
+            }
+        }
+        posFails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] comments with LF / CRLF ends, tabs and non-ASCII text still pass\n",
+                    posFails == 0 ? "PASS" : "FAIL");
+
+        // NUL anywhere: drivers that pass C strings stop reading there.
+        const QString nulRead = QStringLiteral("SELECT 1") + QChar(0) + QStringLiteral(" FROM t");
+        const QString nulWrite = QStringLiteral("DELETE FROM t") + QChar(0)
+                                 + QStringLiteral(" WHERE id = 5");
+        const SqlVerdict nr = classifySql(nulRead, true, false);
+        const SqlVerdict nw = classifyApprovedWrite(nulWrite, QStringLiteral("DUCKDB"));
+        const bool nulOk = !nr.readOnly && nr.hardFail && nw.hardFail
+                           && nw.hardReason.contains(QStringLiteral("NUL"));
+        nulOk ? ++g_pass : ++g_fail;
+        std::printf("  [%s] a NUL outside a comment is refused too (read hardFail=%d, write "
+                    "hardFail=%d)\n", nulOk ? "PASS" : "FAIL", nr.hardFail, nw.hardFail);
+    }
+
+    // Quotes as each engine reads them: a backtick is not a quote to DuckDB,
+    // Postgres or SQL Server (DuckDB reads what follows it as code), and a dollar-quote
+    // tag may hold any non-ASCII character there, while a '$' after an
+    // identifier character continues the identifier. DuckDB first turns some
+    // Unicode spaces into spaces, so a '$' after one opens a string there.
+    std::printf("== ENGINE QUOTES: backticks and dollar-quote tags ==\n");
+    {
+        const char *const differ[] = {
+            "SELECT 1 `; CREATE TABLE ran(i INTEGER)",
+            "SELECT 1 `x`; CREATE TABLE q(a INT)",
+            "SELECT * FROM t `; INSERT INTO t VALUES (1)",
+            "SELECT $\xE2\x88\x91$ ' $\xE2\x88\x91$; CREATE TABLE q(a INT); --'",
+            "SELECT $\xD9\xA3$ ' $\xD9\xA3$; CREATE TABLE q(a INT); --'",
+            "SELECT $\xC2\xA0$ ' $\xC2\xA0$; CREATE TABLE q(a INT); --'",
+            "SELECT x$$$ AS a; CREATE TABLE q(a INT); SELECT 1 AS y$$",
+            "SELECT \xE2\x88\x91$a$ AS b; CREATE TABLE q(a INT); SELECT 1 AS c$a$",
+            // DuckDB reads these Unicode spaces as spaces; Postgres as part of a name.
+            "SELECT x\xE3\x80\x80$a$-- 1$a$; CREATE TABLE ran(i INTEGER)",
+            "SELECT x\xC2\xA0$a$-- 1$a$; CREATE TABLE ran(i INTEGER)",
+            "SELECT x\xE2\x80\x8B$a$-- 1$a$; CREATE TABLE ran(i INTEGER)",
+            "SELECT x\xEF\xBB\xBF$a$-- 1$a$; CREATE TABLE ran(i INTEGER)",
+            "SELECT x\xE2\x81\xA0$a$-- 1$a$; CREATE TABLE ran(i INTEGER)",
+        };
+        int fails = 0, rows = 0;
+        for (const char *q : differ) {
+            const QString sql = QString::fromUtf8(q);
+            QString write = sql;
+            write.replace(QStringLiteral("SELECT "), QStringLiteral("UPDATE t SET a = "));
+            for (int m = 0; m < 4; ++m) {
+                const SqlVerdict v = classifySql(sql, m & 1, m & 2);
+                ++rows;
+                if (v.singleStatement && v.readOnly) {
+                    ++fails;
+                    std::printf("  [FAIL] read accepted (rf=%d strict=%d): %s\n", m & 1, (m & 2) >> 1,
+                                shown(q).toUtf8().constData());
+                }
+            }
+            for (const char *drv : {"DUCKDB", "QPSQL"}) {
+                const SqlVerdict v = classifyApprovedWrite(write, QString::fromLatin1(drv));
+                ++rows;
+                if (!v.hardFail && v.singleStatement) {
+                    ++fails;
+                    std::printf("  [FAIL] write approvable (%s): %s\n", drv,
+                                shown(write.toUtf8().constData()).toUtf8().constData());
+                }
+            }
+        }
+        fails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] %d backtick / dollar-tag texts the engines read differently refused (%d not)\n",
+                    fails == 0 ? "PASS" : "FAIL", rows, fails);
+        const char *const reads[] = {
+            "SELECT `order`, `group` FROM `t`",
+            "SELECT `delete`, `update` FROM t",
+            "SELECT `a b` FROM `my table`",
+            "SELECT * FROM `db`.`t` WHERE `x` = 1",
+            "SELECT `it's` FROM t",
+            "SELECT $tag$ ' ; $tag$",
+            "SELECT 'a' || $$b$$",
+            "SELECT $a$x$a$ || $b$y$b$",
+            "SELECT $\xC3\xA9$x$\xC3\xA9$ AS s",
+            "SELECT x$a FROM t",
+            "SELECT $1",
+            "SELECT\xC2\xA0$a$x$a$ AS s",
+            "SELECT a\xE3\x80\x80" "FROM t",
+            "SELECT 'caf\xC3\xA9'\xE2\x80\x83" "AS s FROM t",
+        };
+        int posFails = 0;
+        for (const char *q : reads) {
+            const SqlVerdict v = classifySql(QString::fromUtf8(q), true, false);
+            if (!(v.singleStatement && v.readOnly)) {
+                ++posFails;
+                std::printf("  [FAIL] read refused: %s (%s)\n", shown(q).toUtf8().constData(),
+                            v.reason.toUtf8().constData());
+            }
+        }
+        posFails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] backtick names and dollar-quoted strings still read\n",
+                    posFails == 0 ? "PASS" : "FAIL");
+    }
+
+    // Readings that depend on the engine: SQLite's name quotes, MySQL's '--',
+    // a refused comment at the start, Postgres E'' prefixes, lone surrogates
+    // and backticks on ODBC.
+    std::printf("== DRIVER READINGS: each engine's reading of names, comments and strings ==\n");
+    {
+        auto ck = [](const QString &label, bool ok) {
+            ok ? ++g_pass : ++g_fail;
+            std::printf("  [%s] %s\n", ok ? "PASS" : "FAIL", label.toUtf8().constData());
+        };
+        const QStringList drivers = {QString(), QStringLiteral("DUCKDB"), QStringLiteral("QSQLITE"),
+                                     QStringLiteral("QPSQL"), QStringLiteral("QMYSQL"),
+                                     QStringLiteral("QODBC")};
+        // SQLite reads both [name] and `name` as names: here a WITH whose
+        // aliases are a double quote and a single quote, then a write.
+        const QString sqliteNames = QStringLiteral("WITH c AS (SELECT 1 AS [\"], 2 AS `'`) DELETE FROM t");
+        for (const QString &d : drivers) {
+            for (int m = 0; m < 4; ++m) {
+                const SqlVerdict v = classifySql(sqliteNames, m & 1, m & 2, d);
+                ck(QStringLiteral("SQLite names (driver '%1', rf=%2 strict=%3): not a read, a mutation")
+                       .arg(d).arg(m & 1).arg((m & 2) >> 1),
+                   !(v.singleStatement && v.readOnly) && v.mutation);
+            }
+        }
+        for (const char *d : {"QSQLITE", "DUCKDB", "QPSQL", "QMYSQL", "QODBC"}) {
+            const SqlVerdict w = classifyApprovedWrite(sqliteNames, QString::fromLatin1(d));
+            ck(QStringLiteral("SQLite names: the approval card sees a write (%1)").arg(QString::fromLatin1(d)),
+               w.mutation);
+        }
+
+        // MySQL starts a '--' comment only before a plain space; the other
+        // engines always do. A comment line pasted with a non-ASCII space.
+        for (const ushort sp : {0x00A0, 0x202F, 0x3000, 0x2003}) {
+            const QString read = QStringLiteral("--") + QChar(sp)
+                                 + QStringLiteral("weekly report\nSELECT a FROM t");
+            const QString write = QStringLiteral("--") + QChar(sp)
+                                  + QStringLiteral("fix the total\nUPDATE t SET a = 1 WHERE id = 2");
+            for (const char *d : {"DUCKDB", "QSQLITE", "QPSQL"}) {
+                const SqlVerdict r = classifySql(read, true, false, QString::fromLatin1(d));
+                const SqlVerdict w = classifyApprovedWrite(write, QString::fromLatin1(d));
+                ck(QStringLiteral("'--' + U+%1 is a comment on %2 (read %3, write %4)")
+                       .arg(sp, 4, 16, QLatin1Char('0')).arg(QString::fromLatin1(d))
+                       .arg(r.reason, w.hardReason),
+                   r.singleStatement && r.readOnly && !w.hardFail && w.singleStatement && w.mutation);
+            }
+            for (const QString &d : {QString(), QStringLiteral("QMYSQL"), QStringLiteral("QODBC")}) {
+                const SqlVerdict r = classifySql(read, true, d == QStringLiteral("QODBC"), d);
+                ck(QStringLiteral("'--' + U+%1 on '%2': refused, the reason names MySQL's rule (%3)")
+                       .arg(sp, 4, 16, QLatin1Char('0')).arg(d, r.reason),
+                   !r.readOnly && r.reason.contains(QStringLiteral("plain space follows it")));
+            }
+        }
+        {
+            const QString tight = QStringLiteral("--note\nSELECT a FROM t");
+            const SqlVerdict duck = classifySql(tight, true, false, QStringLiteral("DUCKDB"));
+            const SqlVerdict my = classifySql(tight, true, false, QStringLiteral("QMYSQL"));
+            ck(QStringLiteral("'--note' is a comment on DuckDB, refused on MySQL (%1)").arg(my.reason),
+               duck.singleStatement && duck.readOnly && !my.readOnly
+                   && my.reason.contains(QStringLiteral("plain space follows it")));
+            const QString ordinary = QStringLiteral("-- note\nSELECT a FROM t");
+            for (const QString &d : drivers) {
+                const SqlVerdict v = classifySql(ordinary, true, false, d);
+                ck(QStringLiteral("'-- note' reads on '%1'").arg(d), v.singleStatement && v.readOnly);
+            }
+        }
+
+        // A refused comment at the very start still reports why, and the
+        // mutation an engine would run after it still counts.
+        {
+            const SqlVerdict r = classifySql(QStringLiteral("-- report\rSELECT a FROM t"), true, false);
+            ck(QStringLiteral("a refused comment first: its own reason (%1)").arg(r.reason),
+               !r.readOnly && r.hardFail && r.reason.contains(QStringLiteral("line-break character")));
+            const SqlVerdict m = classifySql(QStringLiteral("-- report\rDELETE FROM t"), true, false);
+            ck(QStringLiteral("a refused comment first: the write after it counts (%1)").arg(m.reason),
+               m.mutation && m.hardFail && m.reason.contains(QStringLiteral("line-break character")));
+            const SqlVerdict w = classifyApprovedWrite(QStringLiteral("-- report\rDELETE FROM t"),
+                                                       QStringLiteral("DUCKDB"));
+            ck(QStringLiteral("a refused comment first: the approval gate says why (%1)").arg(w.hardReason),
+               w.hardFail && w.mutation && w.hardReason.contains(QStringLiteral("line-break character")));
+        }
+
+        // Postgres and DuckDB read '$' and non-ASCII characters as part of a
+        // name, so E after one is not a string prefix.
+        for (const QString &head : {QStringLiteral("x$E"), QStringLiteral("x") + QChar(0x00B7) + QStringLiteral("E")}) {
+            const QString q = QStringLiteral("SELECT ") + head + QStringLiteral("'\\'' AS a, '\\' AS b; SELECT 2 AS c --'");
+            for (const char *d : {"DUCKDB", "QPSQL"}) {
+                const SqlVerdict v = classifySql(q, true, false, QString::fromLatin1(d));
+                ck(QStringLiteral("E after a name character is no prefix on %1: %2 (%3)")
+                       .arg(QString::fromLatin1(d), q, v.reason),
+                   v.singleStatement && v.readOnly);
+            }
+        }
+
+        // After a closed dollar quote or a lone '$', E does start a string
+        // with backslash escapes there; the text is two statements to them.
+        for (const QString &head : {QStringLiteral("$$a$$E"), QStringLiteral("$E")}) {
+            const QString q = QStringLiteral("SELECT ") + head + QStringLiteral("'\\'' AS a, '\\' AS b; SELECT 2 AS c --'");
+            for (const char *d : {"DUCKDB", "QPSQL"}) {
+                const SqlVerdict v = classifySql(q, true, false, QString::fromLatin1(d));
+                ck(QStringLiteral("E after %1 is a prefix on %2: refused (%3)")
+                       .arg(head, QString::fromLatin1(d), v.reason),
+                   !(v.singleStatement && v.readOnly));
+            }
+        }
+
+        // Half a surrogate pair: UTF-8 conversion would change it.
+        {
+            const QString lone = QStringLiteral("SELECT 'a") + QChar(0xD800) + QStringLiteral("' AS s");
+            const SqlVerdict r = classifySql(lone, true, false);
+            const SqlVerdict w = classifyApprovedWrite(
+                QStringLiteral("UPDATE t SET s = 'a") + QChar(0xDC00) + QStringLiteral("'"), QStringLiteral("DUCKDB"));
+            ck(QStringLiteral("a lone surrogate is refused (%1 | %2)").arg(r.reason, w.hardReason),
+               !r.readOnly && r.hardFail && r.reason.contains(QStringLiteral("surrogate"))
+                   && w.hardFail && w.hardReason.contains(QStringLiteral("surrogate")));
+            const QString pair = QStringLiteral("SELECT 'a") + QChar(0xD83D) + QChar(0xDE00) + QStringLiteral("' AS s");
+            const SqlVerdict ok = classifySql(pair, true, false);
+            ck("a complete surrogate pair reads", ok.singleStatement && ok.readOnly);
+        }
+
+        // ODBC: a backtick is not a name quote (the engine is unknown); say so.
+        {
+            const SqlVerdict r = classifySql(QStringLiteral("SELECT `delete` FROM t"), true, true,
+                                             QStringLiteral("QODBC"));
+            ck(QStringLiteral("ODBC read with a backtick name: refused, says why (%1)").arg(r.reason),
+               !r.readOnly && r.reason.contains(QStringLiteral("backticks are not read as name quotes")));
+            const QString upd = QStringLiteral("UPDATE `t` SET `delete` = 1 WHERE `id` = 2");
+            const SqlVerdict w = classifyApprovedWrite(upd, QStringLiteral("QODBC"));
+            ck(QStringLiteral("ODBC write with backtick names: refused, says why (%1)").arg(w.hardReason),
+               w.hardFail && w.hardReason.contains(QStringLiteral("backticks are not read as name quotes")));
+            const SqlVerdict my = classifyApprovedWrite(upd, QStringLiteral("QMYSQL"));
+            ck("the same write is approvable on MySQL", !my.hardFail && my.singleStatement && my.mutation);
+        }
+    }
+
     // Every item keeps a real reject table (guards against a truncated array).
     for (int item = 1; item <= 9; ++item) {
         if (perItem[item] < 5) {

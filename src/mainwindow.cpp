@@ -2357,8 +2357,16 @@ MainWindow::MainWindow(bool standaloneNoSession)
             // classifier passes them). The desktop data-analyst calls classifySql
             // WITHOUT this flag, so a power user typing read_csv_auto('x.csv')
             // in the SQL console is unaffected.
-            const DbConnections::SqlVerdict v =
-                DbConnections::classifySql(sql, /*restrictFilesystem=*/true);
+            // The engine is DuckDB (a CSV in Full) or SQLite (a CSV in Lite,
+            // or no CSV): neither needs MySQL's reading of '--'.
+#ifdef NOTEPATRA_HAVE_DUCKDB
+            const QString engineDriver =
+                csvPath.isEmpty() ? QStringLiteral("QSQLITE") : QStringLiteral("DUCKDB");
+#else
+            const QString engineDriver = QStringLiteral("QSQLITE");
+#endif
+            const DbConnections::SqlVerdict v = DbConnections::classifySql(
+                sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, engineDriver);
             if (!(v.singleStatement && v.readOnly)) {
                 if (err)
                     *err = v.reason.isEmpty()
@@ -2619,9 +2627,13 @@ MainWindow::MainWindow(bool standaloneNoSession)
             return out;
         };
         // Pure classification for the bridge's export fail-fast.
-        host.classifySqlReadOnly = [](const QString &sql, QString *reason) {
-            const DbConnections::SqlVerdict v =
-                DbConnections::classifySql(sql, /*restrictFilesystem=*/true);
+        host.classifySqlReadOnly = [](const QString &name, const QString &sql,
+                                      QString *reason) {
+            DbConnections::Record known;  // its driver picks the engines' reading
+            const QString driver =
+                DbConnections::findByName(name, &known) ? known.driver : QString();
+            const DbConnections::SqlVerdict v = DbConnections::classifySql(
+                sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, driver);
             if (v.singleStatement && v.readOnly) return true;
             if (reason)
                 *reason = v.reason.isEmpty()
@@ -2632,8 +2644,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
         // READ: SELECT-only query on a SAVED connection (what run_sql can't reach).
         host.runNamedQuery = [](const QString &name, const QString &sql,
                                 int maxRows, QString *err) -> QJsonObject {
-            const DbConnections::SqlVerdict v =
-                DbConnections::classifySql(sql, /*restrictFilesystem=*/true);
+            DbConnections::Record known;  // its driver picks the engines' reading
+            const QString driver =
+                DbConnections::findByName(name, &known) ? known.driver : QString();
+            const DbConnections::SqlVerdict v = DbConnections::classifySql(
+                sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, driver);
             if (!(v.singleStatement && v.readOnly)) {
                 if (err)
                     *err = v.reason.isEmpty()
@@ -2646,7 +2661,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 if (err) *err = QStringLiteral("no connection named: %1").arg(name);
                 return QJsonObject();
             }
-            if (rec.driver == QLatin1String("DUCKDB")) {
+            if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
                 rec.sandboxFilesystem = true; // engine-level file-read lockdown
 #else
@@ -2696,7 +2711,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 if (err) *err = QStringLiteral("no connection named: %1").arg(name);
                 return QJsonArray();
             }
-            if (rec.driver == QLatin1String("DUCKDB")) {
+            if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
                 rec.sandboxFilesystem = true; // engine-level file-read lockdown
 #else

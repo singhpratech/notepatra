@@ -59,6 +59,14 @@ struct Record {
     // v0.1.131: also set for unapproved AI query_sql; remote targets keep the network.
     bool sandboxFilesystem = false;
 
+    // TRANSIENT / runtime-only (never serialized), like sandboxFilesystem: set
+    // only by the SQL notebook for a cell run with "Allow writes" on. That cell
+    // is the user's own SQL that no classifier vetted, and on DuckDB it may run
+    // several statements (the notebook's batch feature). Every other DuckDB
+    // query (a classified read, an approved write) runs only if DuckDB's own
+    // parser reads exactly one statement in it.
+    bool unvettedBatch = false;
+
     QJsonObject toJson() const;
     static Record fromJson(const QJsonObject &o);
 };
@@ -131,8 +139,11 @@ struct SqlVerdict {
 // `strictBatch` (QODBC): a bare T-SQL verb anywhere is a mutation (SELECT 1 DROP TABLE x),
 // including one glued to a number's tail (1DROP, 2.DELETE, 0xUPDATE, 1. DROP); an ODBC
 // {call ...} escape is a hard refusal; USE HINT is exempt only inside OPTION ( ... ).
+// `driver` (the record's Qt driver name) selects which engines' lexing applies:
+// for DUCKDB, QSQLITE and QPSQL a '--' always starts a comment; any other or an
+// empty driver also gets MySQL's reading ('--' needs a space after it).
 SqlVerdict classifySql(const QString &sql, bool restrictFilesystem = false,
-                       bool strictBatch = false);
+                       bool strictBatch = false, const QString &driver = QString());
 
 // True for drivers whose server executes a whole batch without ';' separators.
 bool driverRunsUnterminatedBatches(const QString &driver);

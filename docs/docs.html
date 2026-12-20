@@ -424,7 +424,7 @@
   <div class="topbar-left">
     <img src="/icon-192.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
-    <span class="tag">v0.1.137 docs</span>
+    <span class="tag">v0.1.138 docs</span>
   </div>
   <nav class="topbar-right">
     <a href="/">Home</a>
@@ -545,13 +545,13 @@
   <!-- ══════════════ Getting started ══════════════ -->
 
   <h2 id="introduction" class="anchor-target">Introduction</h2>
-  <p>Notepatra is a <strong>native</strong> code editor written in C++17 with a Rust core for the heavy-lifting (memory-mapped file I/O, Aho-Corasick search, Myers diff, formatters). It targets <strong>Linux x64 / ARM64, macOS Apple Silicon, and Windows x64</strong>. The bare executable is ~14 MB (14.9 MB on Linux x64) on each platform; downloads range 5.0 MB (Linux ARM64) to ~45.4 MB (Windows MSI with Qt DLLs bundled).</p>
+  <p>Notepatra is a <strong>native</strong> code editor written in C++17 with a Rust core for the heavy-lifting (memory-mapped file I/O, Aho-Corasick search, Myers diff, formatters). It targets <strong>Linux x64 / ARM64, macOS Apple Silicon, and Windows x64</strong>. The bare executable is ~14 MB (14.9 MB on Linux x64) on each platform; downloads range 5.0 MB (Linux ARM64) to ~45.5 MB (Windows MSI with Qt DLLs bundled).</p>
   <p>Unlike Electron-based editors, Notepatra does not ship a browser runtime. It uses Qt5 + QScintilla — a battle-tested Scintilla-based editor engine — so 238 file types, 82 language lexers, brace matching, folding, and code completion are built in.</p>
   <p>Unlike cloud-first editors, Notepatra's AI is <strong>local-first</strong>. The AI dock dropdown ships <strong>six backends</strong>: <a href="https://ollama.com">Ollama</a> (default · <code>localhost:11434</code>), <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>'s llama-server (loads any GGUF directly · <code>localhost:8080</code>), <a href="https://openrouter.ai">OpenRouter</a> (cloud · 100+ models — Claude, GPT, Gemini, Grok, Kimi, …), <a href="https://ollama.com/cloud">Ollama Cloud</a> (cloud · gpt-oss:120b, qwen3-coder:480b, deepseek-v3.1:671b), <a href="https://openai.com">OpenAI</a> direct, and <a href="https://azure.microsoft.com/en-us/products/ai-services/openai-service">Azure OpenAI</a> (enterprise). The <code>llama.cpp</code> entry also accepts a user-configured base URL via Settings → Preferences → AI, so it can reach any OpenAI-compatible HTTP server you've installed. Nothing leaves your computer unless you pick a cloud backend. No mandatory API keys, no subscription, no telemetry.</p>
   <p><strong>The AI runs as an agent.</strong> Click <strong>Coding</strong> in the AI dock header (with a workspace open and a tool-capable model) and the model gets up to 13 native tools — file tools <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>search</code>, <code>apply_diff</code>; data tools <code>query_sql</code>, <code>csv_query</code>, <code>generate_chart</code>; and read-only git tools <code>git_status</code>, <code>git_diff</code>, <code>git_log</code>, <code>git_branch_list</code>, <code>git_show</code> — plus three-layer path safety, a 25-call hard cap per turn, and persistent per-workspace chat history. See <a href="#ai-coding-mode">Coding Mode (agentic)</a> below for the full surface.</p>
 
   <div class="callout info">
-    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. The roadmap is deliberately public. Latest release is v0.1.137 (December 2026). See <a href="#faq">the FAQ</a> for what's shipped vs. planned.
+    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. The roadmap is deliberately public. Latest release is v0.1.138 (December 2026). See <a href="#faq">the FAQ</a> for what's shipped vs. planned.
   </div>
 
   <h2 id="install" class="anchor-target">Install</h2>
@@ -580,8 +580,8 @@
       <tr><td>🐧 Linux x64</td><td><code>notepatra-linux-x64.tar.gz</code></td><td>~5.3 MB</td></tr>
       <tr><td>🐧 Linux ARM64</td><td><code>notepatra-linux-arm64.tar.gz</code></td><td>~5.0 MB</td></tr>
       <tr><td>🍎 macOS Apple Silicon</td><td><code>notepatra-macos-arm64.dmg</code></td><td>~28.8 MB</td></tr>
-      <tr><td>🪟 Windows x64 (MSI)</td><td><code>notepatra-&lt;version&gt;.msi</code></td><td>~45.4 MB</td></tr>
-      <tr><td>🪟 Windows x64 (installer)</td><td><code>notepatra-setup-&lt;version&gt;.exe</code></td><td>~33.4 MB</td></tr>
+      <tr><td>🪟 Windows x64 (MSI)</td><td><code>notepatra-&lt;version&gt;.msi</code></td><td>~45.5 MB</td></tr>
+      <tr><td>🪟 Windows x64 (installer)</td><td><code>notepatra-setup-&lt;version&gt;.exe</code></td><td>~33.5 MB</td></tr>
       <tr><td>🪟 Windows x64 (portable)</td><td><code>notepatra-windows-x64.zip</code></td><td>~38.3 MB</td></tr>
       <tr><td>Linux x64 / ARM64 (.deb)</td><td><code>notepatra_&lt;version&gt;_amd64.deb</code> / <code>_arm64.deb</code></td><td>~20.2 MB / 18.9 MB</td></tr>
       <tr><td>Linux x64 / ARM64 (.rpm)</td><td><code>notepatra-&lt;version&gt;-1.x86_64.rpm</code> / <code>.aarch64.rpm</code></td><td>~25.0 MB / 23.6 MB</td></tr>
@@ -589,7 +589,7 @@
       <tr><td>Full: Linux x64 / ARM64</td><td><code>notepatra-linux-x64-full.tar.gz</code> / <code>notepatra-linux-arm64-full.tar.gz</code></td><td>~23.2 MB / 21.8 MB</td></tr>
       <tr><td>Full: macOS Apple Silicon</td><td><code>notepatra-macos-arm64-full.dmg</code></td><td>~91.0 MB</td></tr>
       <tr><td>Full: Windows x64</td><td><code>notepatra-setup-&lt;version&gt;-full.exe</code> / <code>notepatra-windows-x64-full.zip</code></td><td>~82.0 MB / 103.8 MB</td></tr>
-      <tr><td>Full: Windows x64 (MSI)</td><td><code>notepatra-full-&lt;version&gt;.msi</code></td><td>published from v0.1.137 on; size listed after that release</td></tr>
+      <tr><td>Full: Windows x64 (MSI)</td><td><code>notepatra-full-&lt;version&gt;.msi</code></td><td>~100.1 MB (published from v0.1.137 on)</td></tr>
     </tbody>
   </table></div>
   <p>Install a <code>.deb</code> with <code>sudo apt install ./notepatra_&lt;version&gt;_amd64.deb</code> (it installs to <code>/opt/notepatra</code> and pulls in the Qt packages) and an <code>.rpm</code> with <code>sudo dnf install ./notepatra-&lt;version&gt;-1.x86_64.rpm</code>; remove them with <code>sudo apt remove notepatra</code> or <code>sudo dnf remove notepatra</code>. The AppImage is x86_64 only: <code>chmod +x</code> it and run it.</p>
@@ -795,7 +795,7 @@ Remove-Item -Recurse -Force "$env:APPDATA\Notepatra"</code></pre>
         <td><code>pdf</code></td>
         <td>≈ 12 MB</td>
         <td>Rasterises PDFs to PNG pages so vision-capable AI models can read them. Powered by Poppler-Qt5.</td>
-        <td>Still queued (not shipped as of v0.1.137). Until then, dropping a PDF into the AI dock extracts its text via <code>pdftotext</code> (poppler-utils) when available and attaches that as context.</td>
+        <td>Still queued (not shipped as of v0.1.138). Until then, dropping a PDF into the AI dock extracts its text via <code>pdftotext</code> (poppler-utils) when available and attaches that as context.</td>
       </tr>
     </tbody>
   </table></div>
@@ -844,7 +844,7 @@ make -j$(nproc)
     <li><strong>Do I lose anything by staying on Lite?</strong> No — every editor / lexer / AI / Git / data / plugin feature works identically. The only difference is that <code>generate_chart</code> tool results paint as a "Chart rendering requires the Charts Pack" card instead of as an inline rendered chart. You can still see the spec via [View JSON instead] and copy it elsewhere.</li>
     <li><strong>Can I downgrade Full → Lite?</strong> Yes. Just download the Lite tarball and replace the binary. Your config / chat history / connections are preserved (they live in your config directory — <code>~/.config/notepatra</code> on Linux, <code>~/Library/Application Support/Notepatra</code> on macOS, <code>%APPDATA%\Notepatra</code> on Windows — not inside the binary).</li>
     <li><strong>Will the chart spec data be lost if I'm on Lite?</strong> No — the AI's tool result is preserved in your chat history just like any other tool result. If you upgrade to Full later, opening the same chat shows the rendered chart for those past results.</li>
-    <li><strong>When does the in-app installer ship?</strong> Still queued as of v0.1.137. The architectural pieces (plugin_loader, manifest schema, download path) are scaffolded in v0.1.66; what's left is the actual HTTP fetch + SHA-256 verify + <code>QPluginLoader::load</code> wiring, plus testing across macOS / Windows runners.</li>
+    <li><strong>When does the in-app installer ship?</strong> Still queued as of v0.1.138. The architectural pieces (plugin_loader, manifest schema, download path) are scaffolded in v0.1.66; what's left is the actual HTTP fetch + SHA-256 verify + <code>QPluginLoader::load</code> wiring, plus testing across macOS / Windows runners.</li>
   </ul>
 
   <h2 id="ui-overview" class="anchor-target">UI overview</h2>
@@ -906,7 +906,7 @@ make -j$(nproc)
   <p>The detected encoding label ("UTF-16 LE BOM", "UTF-32 BE BOM", …) travels with the tab, and on save the matching BOM bytes are written back in front of the encoded content. Opening a UTF-16 LE BOM file and pressing <span class="kbd">Ctrl+S</span> writes it back as UTF-16 LE with its BOM intact — the BOM is never silently dropped.</p>
 
   <h2 id="languages-lexers" class="anchor-target">Languages &amp; lexers</h2>
-  <p>Notepatra ships <strong>82 language lexers</strong> as of v0.1.137 (covering 238 file extensions). The Language menu is split into a narrow two-tier layout — <em>Common</em> + <em>SQL Dialects</em> at the top, <em>More Languages</em> as an alphabetical submenu of the rest. Extensions are auto-detected from the filename.</p>
+  <p>Notepatra ships <strong>82 language lexers</strong> as of v0.1.138 (covering 238 file extensions). The Language menu is split into a narrow two-tier layout — <em>Common</em> + <em>SQL Dialects</em> at the top, <em>More Languages</em> as an alphabetical submenu of the rest. Extensions are auto-detected from the filename.</p>
   <p><strong>Core (Qt-bundled):</strong> Python, JavaScript/TypeScript/JSX, CoffeeScript, C/C++, C#, D, Java/Kotlin, HTML/PHP, CSS/SCSS/LESS, XML, JSON, SQL (ANSI / T-SQL / PL/SQL / MySQL / PostgreSQL / SQLite), Bash, Batch, Ruby, Perl, Lua, TCL, Fortran, Matlab, Octave, IDL, NASM, MASM, Verilog, VHDL, TeX, PostScript, POV, Spice, AVS, Properties, PO, IntelHex, SRecord, Markdown, YAML, Diff, Pascal, CMake, Makefile.</p>
   <p><strong>v0.1.55 additions (32 dedicated lexers, keyword tables verified against official specs):</strong> Dart · Solidity · Zig · Vala · Hack · Julia · R · Protobuf · F# · HCL/Terraform · Thrift · GraphQL · GDScript · Nim · Cython · Mojo · Crystal · Elixir · Scala · Groovy · Apex · Jinja · Liquid · Twig · Dockerfile · Fish · Nushell · TOML · DotEnv · Gitignore · JSON5 · BibTeX. Each ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing — <code>.dart</code>, <code>.zig</code>, <code>.jl</code>, <code>.toml</code>, <code>.ex</code>, <code>Cargo.toml</code>, <code>Dockerfile</code>, <code>.gitignore</code>, <code>.env</code>, <code>.fish</code>, <code>.json5</code>, <code>.tf</code>, etc. now point at their dedicated lexers instead of falling back to the closest-fit generic.</p>
 
@@ -2161,7 +2161,7 @@ textbox "Dashed hops are fire-and-forget."</code></pre>
 
   <h2 id="mcp" class="anchor-target">MCP server — your editor, readable by your AI (since v0.1.118)</h2>
   <div class="callout info">
-    <strong>Since v0.1.118; 119 tools as of v0.1.137 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
+    <strong>Since v0.1.118; 119 tools as of v0.1.138 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
   </div>
   <p>From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a standalone stdio JSON-RPC 2.0 <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server (protocol revision <code>2025-06-18</code>; <code>2025-03-26</code> and <code>2024-11-05</code> also accepted) that connects external AI assistants to the running editor over a dedicated per-user local connection (a Unix domain socket on Linux/macOS, or — added in v0.1.119 and working from v0.1.120, which fixed a deadlock that blocked every verb — a Windows named pipe). Pass <code>--socket</code> to target the live editor; without it the server runs against a built-in mock editor for protocol testing. It works with Claude Desktop, Claude Code, OpenAI Codex CLI, the OpenAI Agents SDK, and any spec-compliant stdio MCP client (Cursor, Windsurf, VS Code).</p>
   <p>The server exposes <strong>119 tools</strong> in three tiers:</p>
@@ -2403,7 +2403,7 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <p>The default download is <strong>Lite</strong>: the complete editor — all 82 lexers, the AI dock, diagrams, formatters, Git, terminal — with no browser engine bundled, which is why the bare binary stays ~14 MB. <strong>Full</strong> bundles the DuckDB engine on every platform, and — on <strong>Linux and Windows</strong> — adds QtWebEngine so the <code>generate_chart</code> AI tool can render interactive Vega-Lite charts inline. (<strong>macOS Full is DuckDB-only</strong>: Homebrew <code>qt@5</code> no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so inline Vega charts are a Linux/Windows feature.) Everything else is identical. Most people want Lite; reach for Full only if you need the DuckDB engine or WebEngine-rendered Vega charts — the native QtCharts inline charts and the <code>.npd</code> diagram renderer work in <em>both</em> flavors on <em>every</em> platform. See <a href="#lite-vs-full">Lite mode vs Full mode</a>.</p>
 
   <h4>How big is it, really?</h4>
-  <p>The bare executable is ~14 MB (~14.9 MB on Linux x64) on every platform — no Electron, no bundled browser runtime. Download sizes differ because Linux links Qt from your distro while macOS and Windows bundle it: roughly 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS DMG with Qt), 45.4 MB (Windows MSI with the Qt DLLs). The GitHub release page is always canonical for exact bytes.</p>
+  <p>The bare executable is ~14 MB (~14.9 MB on Linux x64) on every platform — no Electron, no bundled browser runtime. Download sizes differ because Linux links Qt from your distro while macOS and Windows bundle it: roughly 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS DMG with Qt), 45.5 MB (Windows MSI with the Qt DLLs). The GitHub release page is always canonical for exact bytes.</p>
 
   <h4>Does my code go to the cloud? Is there any telemetry?</h4>
   <p>No telemetry, no analytics, no account — the editor starts fully offline. Apart from the update check in (5), every outbound connection is one you trigger or approve: (1) your selected AI backend — a <em>local</em> Ollama (<code>localhost:11434</code>) or llama-server (<code>localhost:8080</code>) by default, or whichever URL you set on the llama.cpp entry; (2) <code>git push/pull/fetch</code> from the Git panel, or an approved MCP <code>git_push</code> / <code>git_pull</code> / <code>git_fetch</code>; (3) the REST client when you send a request, or an MCP client's <code>rest_request</code> after you approve it; (4) the database connections you save, when you, the AI assistant or an MCP client query them (MCP read tools such as <code>run_query</code> do so without an approval card); (5) the update check: about 3 seconds after launch, at most once every 24 hours, one request to <code>api.github.com</code> for the latest release tag. It is on by default; set <code>updates/checkOnStartup=false</code> in Notepatra's QSettings file to turn it off. Cloud AI backends (Ollama Cloud / OpenRouter / OpenAI / Azure OpenAI) are <strong>opt-in</strong> from the dropdown and use <em>your</em> key — your code leaves the machine only when you pick one and send it. All of this is verifiable with <code>strace</code>, and the built-in AI Interaction Log records exactly what was sent so you never have to take our word for it.</p>

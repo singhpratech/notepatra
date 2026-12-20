@@ -7,7 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
-## [0.1.137] — 2026-12-19
+## [0.1.138] — 2026-12-20
+
+**Database names are always quoted, and the check on SQL from the AI assistant and MCP clients is stricter.**
+
+### Fixed
+- Databases: table and column names read from a database are now always quoted when the app builds SQL from them (the database tree, the SQL it copies or sends to the AI assistant from its context menu, the MCP `describe_table` tool): double quotes for DuckDB, SQLite and PostgreSQL, standard double quotes on ODBC connections, backticks for MySQL. The app's own DuckDB helper statements run as exactly one statement. The tree opens a DuckDB file with access to other files, the network, and extension download and loading turned off from the start; a local CSV, Parquet or JSON connection reads its own file and then has outside access turned off. Because of that, a table whose type comes from an extension that is not built in is no longer listed by the tree (queries on it still work). SQLite table names containing a single quote are now shown and described under their real name (they used to appear with the quote doubled). A name with quotes, semicolons, brackets or other unusual characters is shown and described as it is, and the connection, table, column and type names in the schema text sent to the AI assistant stay on one line (line breaks and other control characters become a space).
+- Databases: the check that decides whether SQL from the AI assistant or an MCP client is a single read, or a single change to approve, now refuses text that databases could read differently, such as a comment holding unusual line-break characters, and reads comments, backticks and dollar-quoted strings per database. On DuckDB the app runs such SQL, and a SQL notebook cell run without "Allow writes", only if DuckDB itself counts exactly one statement. A PIVOT without a value list is refused on those paths (list the values with IN (...)). A SQL notebook cell with "Allow writes" on is unaffected.
+
+---
+
+## [0.1.137] — 2026-12-20
 
 **Windows installers that are tested before they are published, a Full MSI, and an updater that keeps the kind of install you chose.**
 

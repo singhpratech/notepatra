@@ -961,7 +961,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             done(QJsonObject(), QStringLiteral("no connection named: %1").arg(name));
             return;
         }
-        if (rec.driver == QLatin1String("DUCKDB")) {
+        if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
             rec.sandboxFilesystem = true; // engine-level file-read lockdown
 #else

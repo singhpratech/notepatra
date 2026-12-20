@@ -382,18 +382,45 @@ struct LexMode {
     bool backslashDouble = false;  // MySQL (no ANSI_QUOTES): "..." is a string with escapes
     bool backslashE = false;     // Postgres/DuckDB: '\' escapes only inside E'...'
     bool dollarQuotes = false;   // Postgres/DuckDB: $tag$ ... $tag$ strings
-    bool mysqlComments = false;  // '#' comments, '--' needs whitespace, /*! */ is code
+    bool mysqlComments = false;  // '#' comments, /*! */ is code
+    bool mysqlDashRule = false;  // MySQL: '--' starts a comment only before an ASCII
+                                 // space or control character
     bool brackets = false;       // T-SQL: [identifier]
     bool nestedComments = false; // Postgres / DuckDB / SQL Server / ANSI: /* */ nests
+    bool backticks = true;       // `name` (MySQL, SQLite); to DuckDB / Postgres /
+                                 // SQL Server a backtick is not a quote
+    bool breakEndsComment = false;  // the other reading: an ambiguous break ends a
+                                    // line comment (only for the mutation verdict)
+    bool unicodeSpaces = false;  // DuckDB: Unicode spaces outside quotes and comments
+                                 // are read as plain spaces before lexing
 };
 
 // Lexing findings that make a statement unsafe whatever its tokens say.
 struct LexFlags {
     bool nestedComment = false;  // a block comment's body contains '/*'
     bool unicodeQuote = false;   // Postgres U&"..." / U&'...' (escapes rewrite names)
+    bool lineBreakInComment = false;  // a line comment holds a break engines read differently
 };
 
 static bool isWordChar(QChar c) { return c.isLetterOrNumber() || c == QLatin1Char('_'); }
+
+// A Postgres / DuckDB identifier or dollar-quote tag character: their lexers
+// work on bytes and take every byte of a non-ASCII character as a letter.
+static bool isPgIdentChar(QChar c) {
+    const ushort u = c.unicode();
+    return u >= 0x80 || (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z')
+        || (u >= '0' && u <= '9') || u == '_';
+}
+
+// The Unicode spaces DuckDB turns into plain spaces before it lexes (outside
+// quotes and comments). Postgres reads the same characters as identifier
+// characters, so "x<U+3000>$a$" is one identifier there and a name followed by
+// a dollar-quoted string in DuckDB.
+static bool isDuckDbUnicodeSpace(QChar c) {
+    const ushort u = c.unicode();
+    return u == 0xA0 || (u >= 0x2000 && u <= 0x200B) || u == 0x202F || u == 0x205F
+        || u == 0x2060 || u == 0x3000 || u == 0xFEFF;
+}
 
 // File extensions DuckDB (and its extensions) open as a table by name.
 static const QSet<QString> &dataFileExtensions() {
@@ -434,11 +461,29 @@ static bool unicodePrefixBefore(const QString &sql, int i) {
         && (i < 3 || !isWordChar(sql[i - 3]));
 }
 
-// Engines end a line comment at CR, NEL, U+2028/9, VT and FF too, not only at LF.
-static bool isLineEnd(QChar c) {
-    const ushort u = c.unicode();
-    return u == '\n' || u == '\r' || u == 0x0B || u == 0x0C || u == 0x85
-        || u == 0x2028 || u == 0x2029;
+// A line comment ends only at LF here. Engines disagree on the other line
+// breaks: SQLite and MySQL end a comment only at LF, Postgres and DuckDB at CR
+// too, other lexers at VT, FF, NEL or U+2028/9, and a driver that passes the
+// text as a C string stops at NUL. Text after such a character is a comment
+// to one engine and code to another, so a line comment holding one (a CR
+// directly before LF excepted) makes the statement refused.
+static bool isAmbiguousLineBreak(const QString &s, int i) {
+    const ushort u = s[i].unicode();
+    if (u == '\r') return i + 1 >= s.size() || s[i + 1] != QLatin1Char('\n');
+    return u == 0 || u == 0x0B || u == 0x0C || u == 0x85 || u == 0x2028 || u == 0x2029;
+}
+
+// Skip a line comment starting at i; returns the index of its LF (or the end).
+static int skipLineComment(const QString &sql, int i, const LexMode &m, LexFlags &fl) {
+    const int n = sql.size();
+    while (i < n && sql[i] != QLatin1Char('\n')) {
+        if (isAmbiguousLineBreak(sql, i)) {
+            if (m.breakEndsComment) break;
+            fl.lineBreakInComment = true;
+        }
+        ++i;
+    }
+    return i;
 }
 
 // Replace comments with a space and string / quoted-identifier literals with
@@ -455,15 +500,17 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
     bool inExecComment = false;  // inside a MySQL /*! ... */ executable comment
     while (i < n) {
         const QChar c = sql[i];
+        // MySQL starts a '--' comment only before an ASCII space or control
+        // character (its lexer tests bytes); anything else is two minus signs.
         if (c == QLatin1Char('-') && i + 1 < n && sql[i + 1] == QLatin1Char('-')
-            && (!m.mysqlComments || i + 2 >= n || sql[i + 2].isSpace()
-                || sql[i + 2].category() == QChar::Other_Control)) {
-            while (i < n && !isLineEnd(sql[i])) ++i;
+            && (!m.mysqlDashRule || i + 2 >= n || sql[i + 2].unicode() <= 0x20
+                || sql[i + 2].unicode() == 0x7F)) {
+            i = skipLineComment(sql, i, m, fl);
             out += QLatin1Char(' ');
             continue;
         }
         if (m.mysqlComments && c == QLatin1Char('#')) {
-            while (i < n && !isLineEnd(sql[i])) ++i;
+            i = skipLineComment(sql, i, m, fl);
             out += QLatin1Char(' ');
             continue;
         }
@@ -514,9 +561,24 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
         }
         if (c == QLatin1Char('\'')) {              // single-quoted string
             if (unicodePrefixBefore(sql, i)) fl.unicodeQuote = true;
+            // Postgres and DuckDB read every non-ASCII character, and a '$'
+            // that continues a name, as part of a name, so an E right after
+            // one is not a string prefix. Read from `out` like the dollar-quote
+            // check: after a closed quote or comment, or a lone '$', the E is
+            // a prefix.
+            bool nameBeforeE = false;
+            if (out.size() >= 2 && out.back() == sql[i - 1]) {
+                int k = out.size() - 2;
+                if (out[k] == QLatin1Char('$')) {
+                    while (k >= 0 && out[k] == QLatin1Char('$')) --k;
+                    nameBeforeE = k >= 0 && isPgIdentChar(out[k]);
+                } else {
+                    nameBeforeE = isPgIdentChar(out[k]);
+                }
+            }
             const bool ePrefix = m.backslashE && i > 0
                 && (sql[i - 1] == QLatin1Char('E') || sql[i - 1] == QLatin1Char('e'))
-                && (i < 2 || !isWordChar(sql[i - 2]));
+                && !nameBeforeE;
             const bool bs = m.backslashSingle || ePrefix;
             ++i;
             while (i < n) {
@@ -549,7 +611,7 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
             out += quotedIdToken(name);
             continue;
         }
-        if (c == QLatin1Char('`')) {               // backtick identifier (MySQL), `` escapes
+        if (m.backticks && c == QLatin1Char('`')) {  // backtick identifier, `` escapes
             const int from = ++i;
             while (i < n) {
                 if (sql[i] == QLatin1Char('`')) {
@@ -579,10 +641,22 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
             out += quotedIdToken(name);
             continue;
         }
-        if (m.dollarQuotes && c == QLatin1Char('$') && (i == 0 || !isWordChar(sql[i - 1]))) {
+        // A '$' right after an identifier character (or another '$') continues
+        // that identifier; otherwise $tag$ opens a string. Tags follow the
+        // engines' byte rules: ASCII letters, digits (not first), '_', and any
+        // non-ASCII character. What came before is read from `out`, so a '$'
+        // right after a quoted string or comment can open a new one.
+        if (m.unicodeSpaces && isDuckDbUnicodeSpace(c)) {
+            out += QLatin1Char(' ');
+            ++i;
+            continue;
+        }
+        if (m.dollarQuotes && c == QLatin1Char('$')
+            && (out.isEmpty() || !(isPgIdentChar(out.back()) || out.back() == QLatin1Char('$')))) {
             int j = i + 1;
-            while (j < n && isWordChar(sql[j])) ++j;
-            if (j < n && sql[j] == QLatin1Char('$') && !(j > i + 1 && sql[i + 1].isDigit())) {
+            while (j < n && isPgIdentChar(sql[j])) ++j;
+            const ushort first = j > i + 1 ? sql[i + 1].unicode() : 0;
+            if (j < n && sql[j] == QLatin1Char('$') && !(first >= '0' && first <= '9')) {
                 const QString tag = sql.mid(i, j - i + 1);   // "$tag$" or "$$"
                 const int close = sql.indexOf(tag, j + 1);
                 i = (close < 0) ? n : close + tag.size();
@@ -1863,6 +1937,20 @@ static void classifyOneStatement(const QString &stmt, bool *mutation,
     *readOnly = true;
 }
 
+// A UTF-16 surrogate without its pair: converting the text to UTF-8 for the
+// driver replaces it, so the database would read different text.
+static bool hasLoneSurrogate(const QString &s) {
+    for (int i = 0; i < s.size(); ++i) {
+        const QChar c = s[i];
+        if (c.isHighSurrogate() && i + 1 < s.size() && s[i + 1].isLowSurrogate()) {
+            ++i;
+            continue;
+        }
+        if (c.isSurrogate()) return true;
+    }
+    return false;
+}
+
 // Classify under one lexing mode.
 static SqlVerdict classifyLexed(const QString &sql, const LexMode &mode,
                                 bool restrictFilesystem, bool strictBatch,
@@ -1870,7 +1958,11 @@ static SqlVerdict classifyLexed(const QString &sql, const LexMode &mode,
     SqlVerdict v;
     LexFlags flags;
     const QStringList stmts = splitStatements(stripSqlNoise(sql, mode, &flags));
-    if (stmts.isEmpty()) {
+    const bool loneSurrogate = hasLoneSurrogate(sql);
+    // Text that is all comment is empty, unless the comment itself is refused
+    // below (an engine may read part of it as a statement).
+    if (stmts.isEmpty() && !flags.nestedComment && !flags.lineBreakInComment
+        && !flags.unicodeQuote && !sql.contains(QChar(0)) && !loneSurrogate) {
         v.reason = QStringLiteral("empty query");
         return v;
     }
@@ -1909,6 +2001,42 @@ static SqlVerdict classifyLexed(const QString &sql, const LexMode &mode,
         v.hardReason = v.reason;
         return v;
     }
+    if (flags.lineBreakInComment) {
+        // Refused either way; the mutation verdict (the approval card, the
+        // notebook's warning) also counts what an engine that ends the
+        // comment at the break would run.
+        LexMode other = mode;
+        other.breakEndsComment = true;
+        v.mutation = v.mutation
+            || classifyLexed(sql, other, restrictFilesystem, strictBatch, writeGrammar).mutation;
+        v.readOnly = false;
+        v.reason = QStringLiteral(
+            "a comment contains a line-break character (a lone carriage return, vertical "
+            "tab, form feed, NEL, U+2028, U+2029 or NUL) that databases read differently, "
+            "so text after it could run as a statement; retype the comment on lines that "
+            "end normally");
+        v.hardFail = true;
+        v.hardReason = v.reason;
+        return v;
+    }
+    if (sql.contains(QChar(0))) {
+        v.readOnly = false;
+        v.reason = QStringLiteral(
+            "the query contains a NUL character: some databases stop reading at it and "
+            "would run different text from what was checked; remove it");
+        v.hardFail = true;
+        v.hardReason = v.reason;
+        return v;
+    }
+    if (loneSurrogate) {
+        v.readOnly = false;
+        v.reason = QStringLiteral(
+            "the query contains an invalid character (half of a UTF-16 surrogate pair) "
+            "that is changed when the text is sent to the database; remove it");
+        v.hardFail = true;
+        v.hardReason = v.reason;
+        return v;
+    }
     if (flags.unicodeQuote) {
         v.readOnly = false;
         v.reason = QStringLiteral(
@@ -1929,31 +2057,79 @@ static SqlVerdict classifyLexed(const QString &sql, const LexMode &mode,
     return v;
 }
 
-// Std, [brackets], Postgres, legacy PG, MySQL x3: every engine family's lexing.
+// Std, [brackets], SQLite, Postgres, DuckDB, legacy PG, MySQL x3: every
+// engine family's lexing.
 static const QVector<LexMode> &allLexModes() {
     static const QVector<LexMode> modes = [] {
-        LexMode std_, brk, pg, pgOld, my, myAnsi, myNoBs;
+        LexMode std_, brk, sqlite, pg, pgOld, my, myAnsi, myNoBs;
         std_.nestedComments = brk.nestedComments = pg.nestedComments = pgOld.nestedComments = true;
+        brk.backticks = pg.backticks = pgOld.backticks = false;
         brk.brackets = true;
         pg.backslashE = pg.dollarQuotes = true;
         pgOld.backslashSingle = pgOld.dollarQuotes = true;
         my.backslashSingle = my.backslashDouble = my.mysqlComments = true;
         myAnsi.backslashSingle = myAnsi.mysqlComments = true;
         myNoBs.mysqlComments = true;
-        return QVector<LexMode>{std_, brk, pg, pgOld, my, myAnsi, myNoBs};
+        my.mysqlDashRule = myAnsi.mysqlDashRule = myNoBs.mysqlDashRule = true;
+        // SQLite reads both [name] and `name` as names, and closes /* at the
+        // first */ (a '/*' inside a comment is refused in every mode anyway).
+        sqlite.brackets = true;
+        LexMode duck = pg;  // Postgres lexing after DuckDB's Unicode-space pass
+        duck.unicodeSpaces = true;
+        return QVector<LexMode>{std_, brk, sqlite, pg, duck, pgOld, my, myAnsi, myNoBs};
     }();
     return modes;
+}
+
+// DuckDB, SQLite and PostgreSQL always start a comment at '--'; only MySQL /
+// MariaDB require a space after it. A driver that may reach MySQL (QMYSQL,
+// QMARIADB, ODBC, an unknown or empty driver) keeps that reading too.
+static bool driverMayBeMySql(const QString &driver) {
+    return !(driver.compare(QStringLiteral("DUCKDB"), Qt::CaseInsensitive) == 0
+             || driver == QStringLiteral("QSQLITE") || driver == QStringLiteral("QPSQL"));
+}
+
+// The lexing modes for a driver: without the MySQL '--' reading when the
+// engine cannot be MySQL.
+static const QVector<LexMode> &lexModesFor(bool mysqlPossible) {
+    static const QVector<LexMode> noMySqlDash = [] {
+        QVector<LexMode> m = allLexModes();
+        for (LexMode &x : m) x.mysqlDashRule = false;
+        return m;
+    }();
+    return mysqlPossible ? allLexModes() : noMySqlDash;
+}
+
+// A '--' that MySQL does not read as a comment start (not followed by an
+// ASCII space or control character), outside any check of quoting.
+static bool hasMySqlOnlyDash(const QString &sql) {
+    for (int i = 0; i + 1 < sql.size(); ++i) {
+        if (sql[i] == QLatin1Char('-') && sql[i + 1] == QLatin1Char('-')
+            && i + 2 < sql.size() && sql[i + 2].unicode() > 0x20 && sql[i + 2].unicode() != 0x7F)
+            return true;
+    }
+    return false;
+}
+
+// A backtick outside strings and comments, as an engine that does not quote
+// names with backticks reads the text.
+static bool hasBareBacktick(const QString &sql) {
+    LexMode m;
+    m.nestedComments = true;
+    m.backticks = false;
+    m.brackets = true;
+    return stripSqlNoise(sql, m).contains(QLatin1Char('`'));
 }
 
 // `writeGrammar` (approved writes only): with strictBatch, a batch keyword in
 // its slot of one recognized write (tsqlWriteGrammar) is not another statement.
 static SqlVerdict classifySqlImpl(const QString &sql, bool restrictFilesystem, bool strictBatch,
-                                  bool writeGrammar) {
+                                  bool writeGrammar, bool mysqlPossible) {
     // Read-only only if every lexing mode agrees.
     SqlVerdict out;
     out.singleStatement = true;
     out.readOnly = true;
-    for (const LexMode &m : allLexModes()) {
+    for (const LexMode &m : lexModesFor(mysqlPossible)) {
         // The batch-keyword scan models SQL Server's own (bracket-aware) lexing.
         const bool strict = strictBatch && m.brackets;
         const SqlVerdict v = classifyLexed(sql, m, restrictFilesystem, strict,
@@ -1975,25 +2151,84 @@ static SqlVerdict classifySqlImpl(const QString &sql, bool restrictFilesystem, b
     if (out.hardFail) out.reason = out.hardReason;
     // A file-reader rejection returns early; keep the full mutation verdict.
     if (restrictFilesystem && !out.mutation)
-        out.mutation = classifySqlImpl(sql, false, strictBatch, writeGrammar).mutation;
+        out.mutation = classifySqlImpl(sql, false, strictBatch, writeGrammar, mysqlPossible).mutation;
     return out;
 }
 
-SqlVerdict classifySql(const QString &sql, bool restrictFilesystem, bool strictBatch) {
-    return classifySqlImpl(sql, restrictFilesystem, strictBatch, /*writeGrammar=*/false);
+static const QString &mySqlDashReason() {
+    static const QString r = QStringLiteral(
+        "to MySQL, '--' starts a comment only when a plain space follows it, so the "
+        "rest of that line would be read as SQL; retype the space after '--'");
+    return r;
+}
+
+static const QString &odbcBacktickReason() {
+    static const QString r = QStringLiteral(
+        "on an ODBC connection backticks are not read as name quotes; use double quotes");
+    return r;
+}
+
+SqlVerdict classifySql(const QString &sql, bool restrictFilesystem, bool strictBatch,
+                       const QString &driver) {
+    const bool mysqlPossible = driverMayBeMySql(driver);
+    SqlVerdict v = classifySqlImpl(sql, restrictFilesystem, strictBatch,
+                                   /*writeGrammar=*/false, mysqlPossible);
+    if (v.singleStatement && v.readOnly) return v;
+    // Say plainly when one engine's reading is what refused the text.
+    if (mysqlPossible && hasMySqlOnlyDash(sql)) {
+        const SqlVerdict alt = classifySqlImpl(sql, restrictFilesystem, strictBatch, false, false);
+        if (alt.singleStatement && alt.readOnly) {
+            v.reason = mySqlDashReason();
+            if (v.hardFail) v.hardReason = v.reason;
+            return v;
+        }
+    }
+    if (strictBatch && hasBareBacktick(sql)) {
+        v.reason = odbcBacktickReason() + QStringLiteral(" (") + v.reason + QLatin1Char(')');
+        if (v.hardFail) v.hardReason = v.reason;
+    }
+    return v;
 }
 
 bool driverRunsUnterminatedBatches(const QString &driver) {
     return driver == QStringLiteral("QODBC") || driver == QStringLiteral("QODBC3");
 }
 
+static SqlVerdict classifyApprovedWriteImpl(const QString &sql, const QString &driver,
+                                            bool mysqlPossible);
+
 SqlVerdict classifyApprovedWrite(const QString &sql, const QString &driver) {
+    const bool mysqlPossible = driverMayBeMySql(driver);
+    SqlVerdict v = classifyApprovedWriteImpl(sql, driver, mysqlPossible);
+    if (!v.hardFail && v.singleStatement) return v;
+    // Refused: say plainly when one engine's reading is the cause. These are
+    // refusals no approval overrides, like the reasons they replace.
+    QString why;
+    if (mysqlPossible && hasMySqlOnlyDash(sql)) {
+        const SqlVerdict alt = classifyApprovedWriteImpl(sql, driver, false);
+        if (!alt.hardFail && alt.singleStatement) why = mySqlDashReason();
+    }
+    if (why.isEmpty() && driverRunsUnterminatedBatches(driver) && hasBareBacktick(sql)) {
+        const QString was = v.hardFail ? v.hardReason
+                                       : QStringLiteral("more than one statement");
+        why = odbcBacktickReason() + QStringLiteral(" (") + was + QLatin1Char(')');
+    }
+    if (!why.isEmpty()) {
+        v.hardFail = true;
+        v.hardReason = why;
+        v.reason = why;
+    }
+    return v;
+}
+
+static SqlVerdict classifyApprovedWriteImpl(const QString &sql, const QString &driver,
+                                            bool mysqlPossible) {
     // On a driver that runs whole batches, one ordinary write keeps its own
     // keywords (UPDATE ... SET, MERGE ... THEN INSERT); any other statement
     // keyword is still a second statement and a hard refusal.
     const bool batches = driverRunsUnterminatedBatches(driver);
     SqlVerdict v = classifySqlImpl(sql, /*restrictFilesystem=*/true, batches,
-                                   /*writeGrammar=*/batches);
+                                   /*writeGrammar=*/batches, mysqlPossible);
     if (v.hardFail) return v;
     // Statement forms that escape the database: files, network, code, session.
     static const QSet<QString> escapeBases = {
@@ -2016,7 +2251,7 @@ SqlVerdict classifyApprovedWrite(const QString &sql, const QString &driver) {
     };
     // Scan the text as every engine family lexes it: MySQL runs /*! ... */ as
     // code, so a standard-only reading missed /*!LOAD DATA LOCAL INFILE ...*/.
-    for (const LexMode &m : allLexModes()) {
+    for (const LexMode &m : lexModesFor(mysqlPossible)) {
         const QString stripped = stripSqlNoise(sql, m);
         const QStringList toks = wordTokens(stripped);
         // The statement's verb, and the verb an EXPLAIN / DESCRIBE wraps (EXPLAIN
@@ -2195,7 +2430,7 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
         if (!isS3) client.installAndLoad(QStringLiteral("httpfs"));  // best effort
         for (const QString &stmt : {QStringLiteral("SET disabled_filesystems='LocalFileSystem'"),
                                     QStringLiteral("SET lock_configuration=true")}) {
-            const DuckDb::ResultSet rs = client.exec(stmt, 0);
+            const DuckDb::ResultSet rs = client.execOne(stmt);
             if (!rs.errorMessage.isEmpty())
                 return fail(rs.errorMessage, QStringLiteral("open_failed"));
         }
@@ -2238,7 +2473,7 @@ QueryResult runQuery(const Record &r,
     // INTO, no stacking, restricted PRAGMA). allowMutation=true bypasses it
     // only after the ai_tools human-approval gate has cleared the write.
     const SqlVerdict v = allowMutation ? SqlVerdict()
-        : classifySql(sql, r.sandboxFilesystem, driverRunsUnterminatedBatches(r.driver));
+        : classifySql(sql, r.sandboxFilesystem, driverRunsUnterminatedBatches(r.driver), r.driver);
     if (!allowMutation && !(v.singleStatement && v.readOnly)) {
         out.error = QStringLiteral(
             "Only read-only, single-statement queries are allowed by default "
@@ -2272,7 +2507,12 @@ QueryResult runQuery(const Record &r,
             token->bind([&client]() { client.requestInterrupt(); });
             if (token->interruptRequested()) client.requestInterrupt();
         }
-        DuckDb::ResultSet rs = client.exec(sql, cap);
+        // Vetted SQL (a classified read, an approved write) runs only as the
+        // one statement DuckDB's own parser reads in it, never through the
+        // multi-statement path; only a notebook cell with writes allowed,
+        // which nothing vetted, may run several.
+        const bool vetted = !(allowMutation && r.unvettedBatch);
+        DuckDb::ResultSet rs = vetted ? client.execSingle(sql, cap) : client.exec(sql, cap);
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
             out.error = rs.errorMessage;

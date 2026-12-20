@@ -463,7 +463,7 @@ private:
         };
         // ── Phase 2 ──
         h.listConnections = [this] { return m_connections; };
-        h.classifySqlReadOnly = [](const QString &sql, QString *reason) {
+        h.classifySqlReadOnly = [](const QString &, const QString &sql, QString *reason) {
             const auto v = DbConnections::classifySql(sql, /*restrict=*/true);
             if (v.singleStatement && v.readOnly) return true;
             if (reason) *reason = v.reason;

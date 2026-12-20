@@ -3380,7 +3380,7 @@ void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
     // Fail fast: a mutation SQL or an unknown connection never queues a card.
     if (m_host.classifySqlReadOnly) {
         QString reason;
-        if (!m_host.classifySqlReadOnly(sql, &reason)) {
+        if (!m_host.classifySqlReadOnly(name, sql, &reason)) {
             sendError(client, id, QStringLiteral("query rejected: %1").arg(reason));
             return;
         }

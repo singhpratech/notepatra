@@ -183,8 +183,9 @@ struct McpEditorHost {
                               int maxRows, QString *err)> runNamedQuery;
     // READ: user tables over a saved connection; *err on open failure.
     std::function<QJsonArray(const QString &name, QString *err)> listTables;
-    // Pure static classification (DbConnections::classifySql, restrictFilesystem=true); false ⇒ *reason.
-    std::function<bool(const QString &sql, QString *reason)> classifySqlReadOnly;
+    // Pure static classification (DbConnections::classifySql, restrictFilesystem=true, with
+    // the named connection's driver as run_query uses it); false ⇒ *reason.
+    std::function<bool(const QString &name, const QString &sql, QString *reason)> classifySqlReadOnly;
     // ACT: reveal the AI dock in Data Analyst mode.
     std::function<bool()> openDataAnalyst;
     // ACT: inline chart card in the Data transcript → {chart_id,rendered}; *err on failure/Lite.
