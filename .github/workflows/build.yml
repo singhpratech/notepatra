@@ -18,8 +18,9 @@ concurrency:
 jobs:
   build-linux:
     runs-on: ubuntu-24.04
-    # Fail fast instead of burning the 360-minute default on a wedge.
-    timeout-minutes: 120
+    # Fail fast instead of burning the 360-minute default on a wedge. 150,
+    # not 120: the job also builds and runs the Full-tree DuckDB tests.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -299,6 +300,7 @@ jobs:
             --target test_duckdb test_db_query_runner test_ai_agent_loop
           ctest -N | grep -q 'test_duckdb$' || { echo "::error::test_duckdb is not registered in the Full tree"; exit 1; }
           ctest -N | grep -q 'test_db_query_runner$' || { echo "::error::test_db_query_runner is not registered in the Full tree"; exit 1; }
+          ctest -N | grep -q 'test_ai_agent_loop$' || { echo "::error::test_ai_agent_loop is not registered in the Full tree"; exit 1; }
           QT_QPA_PLATFORM=offscreen NOTEPATRA_NO_UPDATE_CHECK=1 \
             ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_ai_agent_loop)$'
 

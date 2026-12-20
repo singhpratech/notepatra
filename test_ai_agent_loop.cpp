@@ -2154,13 +2154,14 @@ static void testEstimateFactor(const QString &) {
         client.setReportedWindow(model, w);
         const int before = mock.chatRequests().size();
         QEventLoop loop;
+        bool done = false;  // the signal can come inside the call, before exec()
         QTimer::singleShot(10000, &loop, &QEventLoop::quit);
         QObject ctx;
-        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { loop.quit(); });
-        QObject::connect(&client, &OllamaClient::error, &ctx, [&](const QString &) { loop.quit(); });
+        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { done = true; loop.quit(); });
+        QObject::connect(&client, &OllamaClient::error, &ctx, [&](const QString &) { done = true; loop.quit(); });
         client.generate(QStringLiteral("and now?"), QStringLiteral("You answer."), false, QStringList(),
                         QJsonArray(), prior);
-        loop.exec();
+        if (!done) loop.exec();
         settle(50);
         const auto reqs = mock.chatRequests();
         return reqs.size() > before ? reqs.last().body : QJsonObject();
@@ -2195,15 +2196,16 @@ static void testEstimateFactor(const QString &) {
     // it, test P).
     {
         QEventLoop loop;
+        bool done = false;  // the signal can come inside the call, before exec()
         QTimer::singleShot(10000, &loop, &QEventLoop::quit);
         QObject ctx;
         QObject::connect(&client, &OllamaClient::modelCapabilitiesLoaded, &ctx,
-                         [&](const QString &, const QStringList &, const QString &) { loop.quit(); });
+                         [&](const QString &, const QStringList &, const QString &) { done = true; loop.quit(); });
         QObject::connect(&client, &OllamaClient::modelCapabilitiesError, &ctx,
-                         [&](const QString &, const QString &, const QString &) { loop.quit(); });
+                         [&](const QString &, const QString &, const QString &) { done = true; loop.quit(); });
         client.setModel(QStringLiteral("model-a"));
         client.showModel(QStringLiteral("model-a"));
-        loop.exec();
+        if (!done) loop.exec();
     }
     check(QStringLiteral("model-a: kept when its details are asked again (%1)").arg(client.estimateFactor("model-a")),
           qAbs(client.estimateFactor("model-a") - 2.0) < 0.01);
@@ -3904,7 +3906,9 @@ static void testModelFreshness(const QString &ws) {
             AIPanelTestAccess::send(panel, q);
             waitUntil([&]() { return modelRequestsOf(mock).size() > before; }, 9000);
             const qint64 ms = t.elapsed();
-            waitForTurnEnd(panel, mock, 10000);
+            // A first plain question goes to /api/generate: count it as sent.
+            waitForTurnEnd(panel, mock, 10000, false,
+                           [&]() { return modelRequestsOf(mock).size() > before; });
             return ms;
         };
         const int showsBefore = mock.count(QStringLiteral("/api/show"));
@@ -3934,7 +3938,7 @@ static void testModelFreshness(const QString &ws) {
         mock.showFailures = 1000;
         AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("flaky-show-model"));
         AIPanelTestAccess::send(panel, QStringLiteral("first question"));
-        waitForTurnEnd(panel, mock, 10000);
+        waitForTurnEnd(panel, mock, 10000, false, [&]() { return !modelRequestsOf(mock).isEmpty(); });
         const int shows = mock.count(QStringLiteral("/api/show"));
         const int sent = modelRequestsOf(mock).size();
         mock.showFailures = 0;
@@ -3979,7 +3983,7 @@ static void testModelFreshness(const QString &ws) {
         AIPanelTestAccess::send(panel, QStringLiteral("first question"));
         waitUntil([&]() { return !modelRequests().isEmpty(); }, 6000);
         const qint64 ms = t.elapsed();
-        waitForTurnEnd(panel, mock, 15000);
+        waitForTurnEnd(panel, mock, 15000, false, [&]() { return !modelRequests().isEmpty(); });
         const auto reqs = modelRequests();
         check(QStringLiteral("P slow /api/show: the send waited at most 2 s (%1 ms), with the unknown-model "
                              "window, not the late answer (%2)")
@@ -4979,14 +4983,15 @@ static void testFactorRecovers(const QString &ws) {
     const QString filler = QString(1600, 'q').replace(QStringLiteral("qqqq"), QStringLiteral("word "));
     auto ask = [&](const QStringList &images = QStringList()) {
         QEventLoop loop;
+        bool done = false;  // the signal can come inside the call, before exec()
         QTimer::singleShot(10000, &loop, &QEventLoop::quit);
         QObject ctx;
-        QObject::connect(client, &OllamaClient::finished, &ctx, [&](const QString &) { loop.quit(); });
-        QObject::connect(client, &OllamaClient::error, &ctx, [&](const QString &) { loop.quit(); });
+        QObject::connect(client, &OllamaClient::finished, &ctx, [&](const QString &) { done = true; loop.quit(); });
+        QObject::connect(client, &OllamaClient::error, &ctx, [&](const QString &) { done = true; loop.quit(); });
         client->setModel(QStringLiteral("mock-model"));
         client->generate(QStringLiteral("question ") + filler, QStringLiteral("You answer."), false, images,
                          QJsonArray(), QJsonArray());
-        loop.exec();
+        if (!done) loop.exec();
         settle(50);
     };
     auto f = [&]() { return client->estimateFactor(QStringLiteral("mock-model")); };
@@ -5045,13 +5050,14 @@ static void testCachedPrefixCounts(const QString &) {
         w.trained = 8192;
         client.setReportedWindow(QStringLiteral("m"), w);
         QEventLoop loop;
+        bool done = false;  // the signal can come inside the call, before exec()
         QTimer::singleShot(10000, &loop, &QEventLoop::quit);
         QObject ctx;
-        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { loop.quit(); });
-        QObject::connect(&client, &OllamaClient::error, &ctx, [&](const QString &) { loop.quit(); });
+        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { done = true; loop.quit(); });
+        QObject::connect(&client, &OllamaClient::error, &ctx, [&](const QString &) { done = true; loop.quit(); });
         client.generate(QStringLiteral("and now?"), QStringLiteral("You answer."), false, QStringList(),
                         QJsonArray(), prior);
-        loop.exec();
+        if (!done) loop.exec();
         settle(50);
         return mock.chatRequests().isEmpty() ? QJsonObject() : mock.chatRequests().last().body;
     };
@@ -5105,18 +5111,20 @@ static void testRefusalNamesFactor(const QString &) {
         client.setReportedWindow(QStringLiteral("m"), w);
         QString err;
         QEventLoop loop;
+        bool done = false;  // the signal can come inside the call, before exec()
         QTimer::singleShot(10000, &loop, &QEventLoop::quit);
         QObject ctx;
-        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { loop.quit(); });
+        QObject::connect(&client, &OllamaClient::finished, &ctx, [&](const QString &) { done = true; loop.quit(); });
         QObject::connect(&client, &OllamaClient::error, &ctx, [&](const QString &e) {
             err = e;
+            done = true;
             loop.quit();
         });
         // With a conversation before it: a chat request (/api/chat).
         const QJsonArray prior{QJsonObject{{"role", "user"}, {"content", "hello"}},
                                QJsonObject{{"role", "assistant"}, {"content", "hello"}}};
         client.generate(prompt, QStringLiteral("You answer."), false, QStringList(), QJsonArray(), prior);
-        loop.exec();
+        if (!done) loop.exec();
         settle(50);
         return err;
     };
@@ -5640,68 +5648,76 @@ int main(int argc, char *argv[]) {
     const QStringList only = QString::fromLocal8Bit(qgetenv("NP_AGENT_LOOP_ONLY"))
                                  .split(QLatin1Char(','), Qt::SkipEmptyParts);
     auto want = [&only](const char *name) { return only.isEmpty() || only.contains(QLatin1String(name)); };
+    // Each section prints how long it took, to find the slow ones in a CI log.
+    auto run = [&](const char *name, void (*section)(const QString &)) {
+        if (!want(name)) return;
+        QElapsedTimer t;
+        t.start();
+        section(ws.path());
+        std::printf("  [time] %s %.1f s\n", name, t.elapsed() / 1000.0);
+    };
     std::printf("=== AI agent loop against a mock Ollama server ===\n");
-    if (want("testEndlessSingleCall")) testEndlessSingleCall(ws.path());
-    if (want("testEndlessManyCalls")) testEndlessManyCalls(ws.path());
-    if (want("testToolCallInFinalRound")) testToolCallInFinalRound(ws.path());
-    if (want("testWindowFromBackend")) testWindowFromBackend(ws.path());
-    if (want("testShowRace")) testShowRace(ws.path());
-    if (want("testRequestsFitWindow")) testRequestsFitWindow(ws.path());
-    if (want("testDoneReasonNotices")) testDoneReasonNotices(ws.path());
-    if (want("testAssistantTextKept")) testAssistantTextKept(ws.path());
-    if (want("testSteadyOneCallPerMessage")) testSteadyOneCallPerMessage(ws.path());
-    if (want("testOpenAiFinalRound")) testOpenAiFinalRound(ws.path());
-    if (want("testOpenAiWindow")) testOpenAiWindow(ws.path());
-    if (want("testCannotFit")) testCannotFit(ws.path());
-    if (want("testLongAgentTurn")) testLongAgentTurn(ws.path());
-    if (want("testLongDataTurn")) testLongDataTurn(ws.path());
-    if (want("testSlowQueryReplyLifetime")) testSlowQueryReplyLifetime(ws.path());
-    if (want("testSmallWindows")) testSmallWindows(ws.path());
-    if (want("testForcedFinalRound")) testForcedFinalRound(ws.path());
-    if (want("testNotShownToolRound")) testNotShownToolRound(ws.path());
-    if (want("testEstimateFactor")) testEstimateFactor(ws.path());
-    if (want("testSwitchMidTurn")) testSwitchMidTurn(ws.path());
-    if (want("testOpenAiFinalRoundBudget")) testOpenAiFinalRoundBudget(ws.path());
-    if (want("testInsertionCutReported")) testInsertionCutReported(ws.path());
-    if (want("testReadFileNotCutTwice")) testReadFileNotCutTwice(ws.path());
-    if (want("testOpenAiStatsAfterFinished")) testOpenAiStatsAfterFinished(ws.path());
-    if (want("testNdjsonSplitFrames")) testNdjsonSplitFrames(ws.path());
-    if (want("testStreamReaders")) testStreamReaders(ws.path());
-    if (want("testStopReachesEarlierChanges")) testStopReachesEarlierChanges(ws.path());
-    if (want("testChangesAtQuit")) testChangesAtQuit(ws.path());
-    if (want("testChangeLaunchesWhenReadEnds")) testChangeLaunchesWhenReadEnds(ws.path());
+    run("testEndlessSingleCall", testEndlessSingleCall);
+    run("testEndlessManyCalls", testEndlessManyCalls);
+    run("testToolCallInFinalRound", testToolCallInFinalRound);
+    run("testWindowFromBackend", testWindowFromBackend);
+    run("testShowRace", testShowRace);
+    run("testRequestsFitWindow", testRequestsFitWindow);
+    run("testDoneReasonNotices", testDoneReasonNotices);
+    run("testAssistantTextKept", testAssistantTextKept);
+    run("testSteadyOneCallPerMessage", testSteadyOneCallPerMessage);
+    run("testOpenAiFinalRound", testOpenAiFinalRound);
+    run("testOpenAiWindow", testOpenAiWindow);
+    run("testCannotFit", testCannotFit);
+    run("testLongAgentTurn", testLongAgentTurn);
+    run("testLongDataTurn", testLongDataTurn);
+    run("testSlowQueryReplyLifetime", testSlowQueryReplyLifetime);
+    run("testSmallWindows", testSmallWindows);
+    run("testForcedFinalRound", testForcedFinalRound);
+    run("testNotShownToolRound", testNotShownToolRound);
+    run("testEstimateFactor", testEstimateFactor);
+    run("testSwitchMidTurn", testSwitchMidTurn);
+    run("testOpenAiFinalRoundBudget", testOpenAiFinalRoundBudget);
+    run("testInsertionCutReported", testInsertionCutReported);
+    run("testReadFileNotCutTwice", testReadFileNotCutTwice);
+    run("testOpenAiStatsAfterFinished", testOpenAiStatsAfterFinished);
+    run("testNdjsonSplitFrames", testNdjsonSplitFrames);
+    run("testStreamReaders", testStreamReaders);
+    run("testStopReachesEarlierChanges", testStopReachesEarlierChanges);
+    run("testChangesAtQuit", testChangesAtQuit);
+    run("testChangeLaunchesWhenReadEnds", testChangeLaunchesWhenReadEnds);
 #ifdef NOTEPATRA_HAVE_DUCKDB
-    if (want("testWaitingForFileSaysWho")) testWaitingForFileSaysWho(ws.path());
+    run("testWaitingForFileSaysWho", testWaitingForFileSaysWho);
 #endif
-    if (want("testSseLastEventAtEnd")) testSseLastEventAtEnd(ws.path());
-    if (want("testSseEventParsedOnce")) testSseEventParsedOnce(ws.path());
-    if (want("testFactorRecovers")) testFactorRecovers(ws.path());
-    if (want("testCachedPrefixCounts")) testCachedPrefixCounts(ws.path());
-    if (want("testSseLenientChunks")) testSseLenientChunks(ws.path());
-    if (want("testRefusalNamesFactor")) testRefusalNamesFactor(ws.path());
-    if (want("testHeldQuestionGivenBack")) testHeldQuestionGivenBack(ws.path());
-    if (want("testHeldSegmentAndRetry")) testHeldSegmentAndRetry(ws.path());
-    if (want("testStopDuringHold")) testStopDuringHold(ws.path());
-    if (want("testHoldEdges")) testHoldEdges(ws.path());
-    if (want("testQuitDuringReadWait")) testQuitDuringReadWait(ws.path());
-    if (want("testCsvQueryStoppedWhileRunning")) testCsvQueryStoppedWhileRunning(ws.path());
-    if (want("testQuitWhileChangeOpens")) testQuitWhileChangeOpens(ws.path());
-    if (want("testReplayedArgumentsShape")) testReplayedArgumentsShape(ws.path());
-    if (want("testActDuringToolWait")) testActDuringToolWait(ws.path());
-    if (want("testApprovedChangeOutcome")) testApprovedChangeOutcome(ws.path());
-    if (want("testApproveDuringQueryWait")) testApproveDuringQueryWait(ws.path());
-    if (want("testLongQueryWaitEnds")) testLongQueryWaitEnds(ws.path());
-    if (want("testApprovedChangesInOrder")) testApprovedChangesInOrder(ws.path());
-    if (want("testRetryWhileChangeRuns")) testRetryWhileChangeRuns(ws.path());
+    run("testSseLastEventAtEnd", testSseLastEventAtEnd);
+    run("testSseEventParsedOnce", testSseEventParsedOnce);
+    run("testFactorRecovers", testFactorRecovers);
+    run("testCachedPrefixCounts", testCachedPrefixCounts);
+    run("testSseLenientChunks", testSseLenientChunks);
+    run("testRefusalNamesFactor", testRefusalNamesFactor);
+    run("testHeldQuestionGivenBack", testHeldQuestionGivenBack);
+    run("testHeldSegmentAndRetry", testHeldSegmentAndRetry);
+    run("testStopDuringHold", testStopDuringHold);
+    run("testHoldEdges", testHoldEdges);
+    run("testQuitDuringReadWait", testQuitDuringReadWait);
+    run("testCsvQueryStoppedWhileRunning", testCsvQueryStoppedWhileRunning);
+    run("testQuitWhileChangeOpens", testQuitWhileChangeOpens);
+    run("testReplayedArgumentsShape", testReplayedArgumentsShape);
+    run("testActDuringToolWait", testActDuringToolWait);
+    run("testApprovedChangeOutcome", testApprovedChangeOutcome);
+    run("testApproveDuringQueryWait", testApproveDuringQueryWait);
+    run("testLongQueryWaitEnds", testLongQueryWaitEnds);
+    run("testApprovedChangesInOrder", testApprovedChangesInOrder);
+    run("testRetryWhileChangeRuns", testRetryWhileChangeRuns);
 #ifdef NOTEPATRA_HAVE_DUCKDB
-    if (want("testDuckDbChangesOneWriter")) testDuckDbChangesOneWriter(ws.path());
+    run("testDuckDbChangesOneWriter", testDuckDbChangesOneWriter);
 #endif
-    if (want("testModelFreshness")) testModelFreshness(ws.path());
-    if (want("testTurnEdges")) testTurnEdges(ws.path());
-    if (want("testStreamEndAfterCallsRan")) testStreamEndAfterCallsRan(ws.path());
-    if (want("testReplyRoomGrid")) testReplyRoomGrid(ws.path());
-    if (want("testCapsFollowServer")) testCapsFollowServer(ws.path());
-    if (want("testGenerateEndpointFits")) testGenerateEndpointFits(ws.path());
+    run("testModelFreshness", testModelFreshness);
+    run("testTurnEdges", testTurnEdges);
+    run("testStreamEndAfterCallsRan", testStreamEndAfterCallsRan);
+    run("testReplyRoomGrid", testReplyRoomGrid);
+    run("testCapsFollowServer", testCapsFollowServer);
+    run("testGenerateEndpointFits", testGenerateEndpointFits);
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -1529,7 +1529,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_agent_loop.cpp"
     set_tests_properties(test_ai_agent_loop PROPERTIES
         LABELS "integration;ai;agent-loop"
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 480)  # long-turn cases run ~100 s alone; slower under ctest -j
+        TIMEOUT 900)  # ~3 min alone locally; CI runners are slower, more so under ctest -j
 endif()
 
 # v0.1.68 — integration test for AI dock auto-exit-fullscreen on tab
