@@ -391,6 +391,7 @@ struct LexMode {
 struct LexFlags {
     bool nestedComment = false;  // a block comment's body contains '/*'
     bool unicodeQuote = false;   // Postgres U&"..." / U&'...' (escapes rewrite names)
+    bool lineBreakInComment = false;  // a line comment holds a break engines read differently
 };
 
 static bool isWordChar(QChar c) { return c.isLetterOrNumber() || c == QLatin1Char('_'); }
@@ -434,11 +435,26 @@ static bool unicodePrefixBefore(const QString &sql, int i) {
         && (i < 3 || !isWordChar(sql[i - 3]));
 }
 
-// Engines end a line comment at CR, NEL, U+2028/9, VT and FF too, not only at LF.
-static bool isLineEnd(QChar c) {
-    const ushort u = c.unicode();
-    return u == '\n' || u == '\r' || u == 0x0B || u == 0x0C || u == 0x85
-        || u == 0x2028 || u == 0x2029;
+// A line comment ends only at LF here. Engines disagree on the other line
+// breaks: SQLite and MySQL end a comment only at LF, Postgres and DuckDB at CR
+// too, other lexers at VT, FF, NEL or U+2028/9, and a driver that passes the
+// text as a C string stops at NUL. Text after such a character is a comment
+// to one engine and code to another, so a line comment holding one (a CR
+// directly before LF excepted) makes the statement refused.
+static bool isAmbiguousLineBreak(const QString &s, int i) {
+    const ushort u = s[i].unicode();
+    if (u == '\r') return i + 1 >= s.size() || s[i + 1] != QLatin1Char('\n');
+    return u == 0 || u == 0x0B || u == 0x0C || u == 0x85 || u == 0x2028 || u == 0x2029;
+}
+
+// Skip a line comment starting at i; returns the index of its LF (or the end).
+static int skipLineComment(const QString &sql, int i, LexFlags &fl) {
+    const int n = sql.size();
+    while (i < n && sql[i] != QLatin1Char('\n')) {
+        if (isAmbiguousLineBreak(sql, i)) fl.lineBreakInComment = true;
+        ++i;
+    }
+    return i;
 }
 
 // Replace comments with a space and string / quoted-identifier literals with
@@ -455,15 +471,17 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
     bool inExecComment = false;  // inside a MySQL /*! ... */ executable comment
     while (i < n) {
         const QChar c = sql[i];
+        // MySQL starts a '--' comment only before an ASCII space or control
+        // character (its lexer tests bytes); anything else is two minus signs.
         if (c == QLatin1Char('-') && i + 1 < n && sql[i + 1] == QLatin1Char('-')
-            && (!m.mysqlComments || i + 2 >= n || sql[i + 2].isSpace()
-                || sql[i + 2].category() == QChar::Other_Control)) {
-            while (i < n && !isLineEnd(sql[i])) ++i;
+            && (!m.mysqlComments || i + 2 >= n || sql[i + 2].unicode() <= 0x20
+                || sql[i + 2].unicode() == 0x7F)) {
+            i = skipLineComment(sql, i, fl);
             out += QLatin1Char(' ');
             continue;
         }
         if (m.mysqlComments && c == QLatin1Char('#')) {
-            while (i < n && !isLineEnd(sql[i])) ++i;
+            i = skipLineComment(sql, i, fl);
             out += QLatin1Char(' ');
             continue;
         }
@@ -1905,6 +1923,26 @@ static SqlVerdict classifyLexed(const QString &sql, const LexMode &mode,
         v.reason = QStringLiteral(
             "a block comment containing '/*' is not allowed: nested comments are read "
             "differently by different databases and can hide a statement");
+        v.hardFail = true;
+        v.hardReason = v.reason;
+        return v;
+    }
+    if (flags.lineBreakInComment) {
+        v.readOnly = false;
+        v.reason = QStringLiteral(
+            "a comment contains a line-break character (a lone carriage return, vertical "
+            "tab, form feed, NEL, U+2028, U+2029 or NUL) that databases read differently, "
+            "so text after it could run as a statement; retype the comment on lines that "
+            "end normally");
+        v.hardFail = true;
+        v.hardReason = v.reason;
+        return v;
+    }
+    if (sql.contains(QChar(0))) {
+        v.readOnly = false;
+        v.reason = QStringLiteral(
+            "the query contains a NUL character: some databases stop reading at it and "
+            "would run different text from what was checked; remove it");
         v.hardFail = true;
         v.hardReason = v.reason;
         return v;

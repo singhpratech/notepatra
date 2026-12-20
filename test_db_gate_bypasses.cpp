@@ -980,6 +980,141 @@ int main(int argc, char **argv) {
                     ok ? "PASS" : "FAIL");
     }
 
+    // A line comment ends only at LF. One holding another line break (a lone
+    // CR, VT, FF, NEL, U+2028, U+2029) or NUL is refused on every path: some
+    // engines end the comment there and run what follows, others do not.
+    std::printf("== LINE BREAKS: a comment with a break engines read differently ==\n");
+    {
+        const QString breaks[] = {QStringLiteral("\f"), QStringLiteral("\v"), QString(QChar(0x85)),
+                                  QString(QChar(0x2028)), QString(QChar(0x2029)),
+                                  QStringLiteral("\r"), QString(QChar(0))};
+        const char *const breakNames[] = {"FF", "VT", "NEL", "U+2028", "U+2029", "CR", "NUL"};
+        const QString attach = QStringLiteral(
+            "\n; ATTACH 'b.duckdb' AS b (READ_WRITE); INSERT INTO b.t VALUES (99)");
+        const char *const drivers[] = {"DUCKDB", "QSQLITE", "QPSQL", "QMYSQL", "QODBC", "QODBC3",
+                                       "QOCI"};
+        int rows = 0, fails = 0;
+        for (int b = 0; b < 7; ++b) {
+            const QString t = breaks[b];
+            const QStringList forms = {
+                QStringLiteral("SELECT 1 --") + t + QStringLiteral("'") + attach,
+                QStringLiteral("SELECT 1 -- note") + t + QStringLiteral("'") + attach,
+                QStringLiteral("SELECT 1 # note") + t + QStringLiteral("'") + attach,
+                QStringLiteral("-- head") + t + QStringLiteral("; DELETE FROM t\nSELECT 1"),
+                QStringLiteral("UPDATE t SET a = 1 --") + t + QStringLiteral("'") + attach,
+                QStringLiteral("DELETE FROM t WHERE id = 1 --") + t + QStringLiteral("; DROP TABLE u"),
+            };
+            for (const QString &sql : forms) {
+                for (int m = 0; m < 4; ++m) {
+                    const SqlVerdict v = classifySql(sql, m & 1, m & 2);
+                    // NUL outside what one engine reads as a comment gets the NUL message.
+                    const bool ok = !v.readOnly && v.hardFail
+                                    && (v.reason.contains(QStringLiteral("line-break character"))
+                                        || (b == 6 && v.reason.contains(QStringLiteral("NUL"))));
+                    ++rows;
+                    if (!ok && ++fails <= 20)
+                        std::printf("  [FAIL] classifySql(rf=%d strict=%d) %s: %s  (readOnly=%d "
+                                    "hardFail=%d reason=\"%s\")\n", m & 1, (m & 2) >> 1,
+                                    breakNames[b], shown(sql.toUtf8().constData()).toUtf8().constData(),
+                                    v.readOnly, v.hardFail, v.reason.toUtf8().constData());
+                }
+                for (const char *drv : drivers) {
+                    const SqlVerdict v = classifyApprovedWrite(sql, QString::fromLatin1(drv));
+                    const bool ok = v.hardFail
+                                    && (v.hardReason.contains(QStringLiteral("line-break character"))
+                                        || (b == 6 && v.hardReason.contains(QStringLiteral("NUL"))));
+                    ++rows;
+                    if (!ok && ++fails <= 20)
+                        std::printf("  [FAIL] classifyApprovedWrite(%s) %s: %s  (hardFail=%d "
+                                    "reason=\"%s\")\n", drv, breakNames[b],
+                                    shown(sql.toUtf8().constData()).toUtf8().constData(), v.hardFail,
+                                    v.hardReason.toUtf8().constData());
+                }
+            }
+        }
+        fails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] %d line-break smuggles refused on every path (%d not)\n",
+                    fails == 0 ? "PASS" : "FAIL", rows, fails);
+
+        // MySQL starts a '--' comment only before an ASCII space or control
+        // character: '--' then a Unicode space is code there, so what follows
+        // is a second statement to MySQL and must not hide in a "comment".
+        int myFails = 0;
+        for (const QChar sp : {QChar(0xA0), QChar(0x3000), QChar(0x2003), QChar(0x85)}) {
+            const QString read = QStringLiteral("SELECT 1 --") + sp + QStringLiteral("; DELETE FROM t");
+            const QString write = QStringLiteral("UPDATE t SET a = 1 --") + sp
+                                  + QStringLiteral("; DROP TABLE u");
+            const SqlVerdict r = classifySql(read, true, false);
+            const SqlVerdict w = classifyApprovedWrite(write, QStringLiteral("QMYSQL"));
+            // The approval path refuses on hardFail or on more than one statement.
+            if (r.readOnly || (!w.hardFail && w.singleStatement)) {
+                ++myFails;
+                std::printf("  [FAIL] '--' + U+%04X read as a MySQL comment (read readOnly=%d, "
+                            "write hardFail=%d single=%d)\n", sp.unicode(), r.readOnly,
+                            w.hardFail, w.singleStatement);
+            }
+        }
+        myFails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] '--' before a Unicode space is not a MySQL comment\n",
+                    myFails == 0 ? "PASS" : "FAIL");
+
+        // Ordinary comments are unchanged: LF and CRLF line ends, tabs and
+        // non-ASCII text inside, a comment at the very end.
+        const char *const reads[] = {
+            "SELECT 1 -- note\nFROM t",
+            "SELECT 1 -- note\r\nFROM t",
+            "-- header\r\n-- second line\r\nSELECT a FROM t\r\n",
+            "SELECT 1 --\tтабуляция \xE6\x95\xB0\xE6\x8D\xAE \xE2\x88\x91 caf\xC3\xA9\nFROM t",
+            "SELECT 1 -- trailing comment",
+            "SELECT 1 --\r\nFROM t -- two\r\n",
+            "SELECT a /* block\r\nstill block\f\v */ FROM t",
+            "SELECT 'a\fb\vc\rd' AS s, '\xE2\x80\xA8' AS ls FROM t",
+            "SELECT 1\r\nFROM t\rWHERE a = 1",
+        };
+        int posFails = 0;
+        for (const char *sql : reads) {
+            for (int m = 0; m < 4; ++m) {
+                const SqlVerdict v = classifySql(QString::fromUtf8(sql), m & 1, m & 2);
+                if (!(v.singleStatement && v.readOnly && !v.hardFail)) {
+                    ++posFails;
+                    std::printf("  [FAIL] ordinary comment refused (rf=%d strict=%d): %s (%s)\n",
+                                m & 1, (m & 2) >> 1, shown(sql).toUtf8().constData(),
+                                v.reason.toUtf8().constData());
+                }
+            }
+        }
+        const char *const writes[] = {
+            "UPDATE t SET a = 1 -- why\r\nWHERE id = 2",
+            "-- fix the typo\nUPDATE t SET name = 'caf\xC3\xA9'\tWHERE id = 2 -- done",
+            "INSERT INTO t (a) VALUES (1) -- \xE6\x95\xB0\xE6\x8D\xAE\r\n",
+        };
+        for (const char *sql : writes) {
+            for (const char *drv : drivers) {
+                const SqlVerdict v = classifyApprovedWrite(QString::fromUtf8(sql), QString::fromLatin1(drv));
+                if (v.hardFail || !v.mutation || !v.singleStatement) {
+                    ++posFails;
+                    std::printf("  [FAIL] ordinary write refused (%s): %s (%s)\n", drv,
+                                shown(sql).toUtf8().constData(), v.hardReason.toUtf8().constData());
+                }
+            }
+        }
+        posFails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] comments with LF / CRLF ends, tabs and non-ASCII text still pass\n",
+                    posFails == 0 ? "PASS" : "FAIL");
+
+        // NUL anywhere: drivers that pass C strings stop reading there.
+        const QString nulRead = QStringLiteral("SELECT 1") + QChar(0) + QStringLiteral(" FROM t");
+        const QString nulWrite = QStringLiteral("DELETE FROM t") + QChar(0)
+                                 + QStringLiteral(" WHERE id = 5");
+        const SqlVerdict nr = classifySql(nulRead, true, false);
+        const SqlVerdict nw = classifyApprovedWrite(nulWrite, QStringLiteral("DUCKDB"));
+        const bool nulOk = !nr.readOnly && nr.hardFail && nw.hardFail
+                           && nw.hardReason.contains(QStringLiteral("NUL"));
+        nulOk ? ++g_pass : ++g_fail;
+        std::printf("  [%s] a NUL outside a comment is refused too (read hardFail=%d, write "
+                    "hardFail=%d)\n", nulOk ? "PASS" : "FAIL", nr.hardFail, nw.hardFail);
+    }
+
     // Every item keeps a real reject table (guards against a truncated array).
     for (int item = 1; item <= 9; ++item) {
         if (perItem[item] < 5) {
