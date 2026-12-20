@@ -245,8 +245,10 @@ public:
     void bind(std::function<void()> interruptFn);
     void unbind();
 
-    // Who holds the DuckDB file the query waits for (empty: not waiting).
-    // Set by the worker while DuckDb::Client::open waits; read anywhere.
+    // What the query waits for, as DuckDb::Client::Use::waiting words it
+    // ("the database file, which X is using", "DuckDB, which X is ...");
+    // empty: not waiting. Set by the worker while DuckDb::Client::open
+    // waits; read anywhere.
     void setWaitingFor(const QString &holder);
     QString waitingFor();
     // The statement starts (it got its connection): false, and it must not

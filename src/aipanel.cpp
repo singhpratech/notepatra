@@ -3746,11 +3746,11 @@ void AIPanel::sendPrompt(const QString &action) {
                 attached += QStringLiteral("- **%1** (%2, db=`%3`)")
                     .arg(r.name, r.driver, r.database.isEmpty()
                             ? QStringLiteral("(default)") : r.database);
-                // Busy, not broken: its queries wait for the file.
+                // Busy, not broken: its queries wait until it is free.
                 if (!listed && listError == QLatin1String("file_in_use"))
-                    attached += QStringLiteral(" — its file is in use elsewhere in the app just "
-                                               "now, so its tables are not listed; a query on it "
-                                               "waits for the file");
+                    attached += QStringLiteral(" — it is in use elsewhere in the app just now "
+                                               "(its file, or DuckDB itself), so its tables are not "
+                                               "listed; a query on it waits until that ends");
                 if (!tables.isEmpty()) {
                     const int cap = qMin(30, tables.size());
                     attached += QStringLiteral(" — tables: %1")
@@ -7134,8 +7134,9 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         });
     watcher.setFuture(fut);
     timer.start(30000);
-    // A query waiting for its database file says who holds it; once it runs
-    // (or the wait ends) the status line shows again what it showed before.
+    // A query waiting for its database file or for DuckDB says who holds it;
+    // once it runs (or the wait ends) the status line shows again what it
+    // showed before.
     QTimer waitPoll;
     QString shownHolder, shownText, statusBefore;
     auto clearWaitStatus = [this, &shownHolder, &shownText, &statusBefore]() {
@@ -7155,7 +7156,7 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         }
         if (shownHolder.isEmpty() && m_statusLabel) statusBefore = m_statusLabel->text();
         shownHolder = w;
-        shownText = tr("Waiting for the database file, which %1 is using…").arg(w);
+        shownText = tr("Waiting for %1…").arg(w);
         setStatus(shownText, false);
     });
     waitPoll.start();
@@ -7210,15 +7211,14 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         const QString why = holder.isEmpty()
             ? QStringLiteral("The query did not start (it was stopped, or its database did not "
                              "open within 30 seconds) and did not run.")
-            : QStringLiteral("The query waited for the database file, which %1 is using, and "
-                             "did not run (it was stopped, or waited 30 seconds). Try it again "
-                             "when that has finished; the query itself needs no change.")
+            : QStringLiteral("The query waited for %1, and did not run (it was stopped, or "
+                             "waited 30 seconds). Try it again when that has finished; the query "
+                             "itself needs no change.")
                   .arg(holder);
         r.content = QString::fromUtf8(
             QJsonDocument(QJsonObject{{"ok", false}, {"error_kind", r.errorKind}, {"message", why}})
                 .toJson(QJsonDocument::Compact));
-        if (!holder.isEmpty()) setStatus(tr("A query waited for the database file, which %1 is "
-                                            "using, and did not run.").arg(holder), true);
+        if (!holder.isEmpty()) setStatus(tr("A query waited for %1, and did not run.").arg(holder), true);
         return r;
     }
     r.errorKind = QStringLiteral("timeout");
@@ -7388,8 +7388,7 @@ void AIPanel::refreshMutationCards() {
                 : tr("Stop requested, but this database cannot cancel a statement that is "
                      "already running. The outcome will be shown here when it ends.");
         } else if (first && !run->waitingFor.isEmpty()) {
-            text = tr("Waiting for the database file, which %1 is using; it starts when that "
-                      "ends. Stop cancels it.").arg(run->waitingFor);
+            text = tr("Waiting for %1; it starts when that ends. Stop cancels it.").arg(run->waitingFor);
         } else if (first) {
             text = run->movedOn ? tr("Still applying after you moved on. The outcome will be "
                                      "shown here when it ends.")
@@ -7474,7 +7473,8 @@ void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run
         return AiTools::execute(c, ws, token.get());
     });
     watcher->setFuture(run->future);
-    // While it waits for its database file, its card says who holds it.
+    // While it waits for its database file or for DuckDB, its card says who
+    // holds it.
     if (!m_mutationWaitPoll) {
         m_mutationWaitPoll = new QTimer(this);
         m_mutationWaitPoll->setInterval(150);

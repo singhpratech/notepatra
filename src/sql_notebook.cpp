@@ -215,8 +215,8 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
             abandonRun(holder.isEmpty()
                            ? tr("Timed out after %1 before the statement started; the cell did "
                                 "not run.").arg(took)
-                           : tr("Waited %1 for the database, which %2 is using; the cell did not "
-                                "run. Run it again when that has finished.").arg(took, holder));
+                           : tr("Waited %1 for %2; the cell did not run. Run it again when that "
+                                "has finished.").arg(took, holder));
             return;
         }
         abandonRun(tr("Timed out after %1.").arg(took));

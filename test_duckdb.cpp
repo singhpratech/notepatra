@@ -418,7 +418,8 @@ int main() {
         EXPECT(!writerOpen.load());  // waits for r1
         {
             QMutexLocker lk(&toldMx);
-            EXPECT(toldHolder == QStringLiteral("the SQL notebook"));  // told who holds the file
+            // told who holds the file
+            EXPECT(toldHolder == QStringLiteral("the database file, which the SQL notebook is using"));
         }
         // A reader that cannot wait is refused while the writer waits.
         DuckDb::Client r3;
@@ -473,10 +474,30 @@ int main() {
             QString err;
             EXPECT(!other.open(path, &err));
             EXPECT(other.lastOpenFailure() == Failure::InUse);
-            EXPECT(err.contains("in use by the SQL notebook"));
+            // The app-wide lock is named as DuckDB, running.
+            EXPECT(err.contains("DuckDB is in use by the SQL notebook") && err.contains("which is running")
+                   && !err.contains("database file"));
             DuckDb::Client mem;
             EXPECT(!mem.open(":memory:", &err));
             std::printf("  shared while the notebook holds it: %s\n", qPrintable(err));
+            // One that waits is told the same.
+            DuckDb::Client w;
+            QString told;
+            QMutex toldMx;
+            std::atomic<bool> stopW{false};
+            QThread *wt = QThread::create([&]() {
+                w.open(":memory:", nullptr, false,
+                       Use{QStringLiteral("a query"), [&]() { return stopW.load(); },
+                           [&](const QString &h) { QMutexLocker lk(&toldMx); if (!h.isEmpty()) told = h; }});
+            });
+            wt->start();
+            EXPECT(waitFor([&]() { QMutexLocker lk(&toldMx); return !told.isEmpty(); }));
+            stopW = true;
+            EXPECT(wt->wait(10000));
+            delete wt;
+            QMutexLocker lk(&toldMx);
+            std::printf("  told while the notebook holds it: %s\n", qPrintable(told));
+            EXPECT(told == QStringLiteral("DuckDB, which the SQL notebook is using to run statements with writes allowed"));
         }
         {
             // An exclusive opener waits for the instances open now, holds
@@ -507,20 +528,33 @@ int main() {
             EXPECT(!nbOpen.load());
             {
                 QMutexLocker lk(&toldMx);
-                EXPECT(told == QStringLiteral("the database tree"));
+                EXPECT(told == QStringLiteral("DuckDB, which the database tree is using"));
             }
             DuckDb::Client r3;
             QString err;
             EXPECT(!r3.open(":memory:", &err));  // held back behind the waiting notebook
-            EXPECT(err.contains("in use by the SQL notebook"));
+            // Named as DuckDB, and as waiting to run, not running.
+            std::printf("  shared while the notebook waits: %s\n", qPrintable(err));
+            EXPECT(err.contains("DuckDB is reserved by the SQL notebook") && err.contains("is waiting to run")
+                   && !err.contains("which is running") && !err.contains("database file"));
+            QString r2Told;
             QThread *rt = QThread::create([&]() {
                 r2Open = r2.open(path, nullptr, false, Use{QStringLiteral("a change"), []() { return false; },
-                                                          [&](const QString &h) { if (!h.isEmpty()) r2Waiting = true; }});
+                                                          [&](const QString &h) {
+                                                              QMutexLocker lk(&toldMx);
+                                                              if (!h.isEmpty()) { r2Told = h; r2Waiting = true; }
+                                                          }});
                 r2Order = ++order;
             });
             rt->start();
             EXPECT(waitFor([&]() { return r2Waiting.load(); }));
             EXPECT(!r2Open.load());
+            {
+                QMutexLocker lk(&toldMx);
+                std::printf("  told while the notebook waits: %s\n", qPrintable(r2Told));
+                EXPECT(r2Told == QStringLiteral("DuckDB, which the SQL notebook is waiting to use for "
+                                                "statements with writes allowed"));
+            }
             delete r1;  // the last instance closes: the notebook goes first
             EXPECT(nt->wait(10000) && rt->wait(10000));
             delete nt;

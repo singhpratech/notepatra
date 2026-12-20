@@ -85,8 +85,8 @@ public:
     // writer's commit is lost when the first one checkpoints, and a reader can
     // read blocks a writer has reused. Every open passes this gate and holds
     // it until close(); ":memory:" is exempt. The gate knows a file however
-    // it is named: "duckdb:" and a leading "~" are read as DuckDB reads them
-    // (localPath, which is what DuckDB is given), and on Unix an existing
+    // it is named: "duckdb:" and a leading "~" are read as ATTACH reads them
+    // (localPath, which is also what DuckDB is given to open), and on Unix an existing
     // file is known by device and inode (hard links, symbolic links), a file
     // not created yet by where it will be created (a link to it included). On
     // Windows the key is the canonical path, case-folded: hard links and
@@ -104,8 +104,11 @@ public:
     // waits (off the GUI thread) until that returns true; one without is
     // refused at once with a message naming `who` holds it. A writer
     // waiting for readers to finish holds new readers back, so it is never
-    // starved. `waiting`, when set, is told who holds it each time the
-    // opener starts to wait (empty: it no longer waits).
+    // starved. `waiting`, when set, is told what the opener waits for each
+    // time that changes, as a phrase that fits "Waiting for …" ("the
+    // database file, which X is using", "DuckDB, which X is using to run
+    // statements with writes allowed", "DuckDB, which X is waiting to use
+    // for statements with writes allowed"); empty: it no longer waits.
     struct Use {
         QString who;                     // e.g. "the SQL notebook"
         std::function<bool()> cancelled; // set: wait; unset: refuse when taken
@@ -115,8 +118,9 @@ public:
     // `path` with a leading "~" replaced as DuckDB replaces it (HOME, or
     // USERPROFILE on Windows); other paths unchanged.
     static QString expandHome(const QString &path);
-    // The file DuckDB opens for the database name `path`: a leading
-    // "duckdb:" (any case) dropped, then expandHome.
+    // The file the database name `path` stands for, as ATTACH reads it: a
+    // leading "duckdb:" (any case) dropped, then expandHome. open() gives
+    // DuckDB this path (DuckDB's own open fails on the prefix).
     static QString localPath(const QString &path);
     enum class OpenFailure { None, InUse, Cancelled, Other };
     bool open(const QString &path, QString *outError = nullptr, bool readOnly = false);

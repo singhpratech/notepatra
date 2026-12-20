@@ -2277,6 +2277,16 @@ QueryResult runQuery(const Record &r,
                      bool allowMutation,
                      QueryInterruptToken *token) {
     QueryResult out;
+    // DuckDB, writes allowed but not vetted (the SQL notebook): a statement
+    // the read classifier accepts as a pure read runs exactly as it would
+    // without "Allow writes" (read-only open, DuckDB shared), so only
+    // statements that are not vetted reads take DuckDB to themselves.
+    if (allowMutation && !r.writeVetted
+        && r.driver.compare(QStringLiteral("DUCKDB"), Qt::CaseInsensitive) == 0) {
+        const SqlVerdict read =
+            classifySql(sql, r.sandboxFilesystem, driverRunsUnterminatedBatches(r.driver));
+        if (read.singleStatement && read.readOnly) allowMutation = false;
+    }
     // Authoritative read-only gate: the tokenizing classifier (single
     // statement, no CTE-embedded DML, no EXPLAIN-wrapped DML, no SELECT
     // INTO, no stacking, restricted PRAGMA). allowMutation=true bypasses it

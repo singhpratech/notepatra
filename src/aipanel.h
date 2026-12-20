@@ -567,7 +567,7 @@ private:
         bool launched = false;    // queued for the worker (not waiting for a read)
         QString sig;
         QFuture<AiTools::ToolResult> future;  // once launched
-        QString waitingFor;       // who holds its database file (shown on the card)
+        QString waitingFor;       // what it waits for, and who holds it (shown on the card)
     };
     QVector<QSharedPointer<ApprovedMutation>> m_runningMutations;
     // Outcomes of changes whose conversation was cleared: notices in the

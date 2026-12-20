@@ -35,9 +35,12 @@ QString Client::expandHome(const QString &path) {
     return home + path.mid(1);
 }
 
-// The one place a database name becomes the file opened: DuckDB reads a
-// leading "duckdb:" as "this is a DuckDB file", so "duckdb:/x.duckdb" is
-// /x.duckdb; then "~" is expanded.
+// The one place a database name becomes the file opened. In ATTACH,
+// DuckDB reads a leading "duckdb:" as the kind of database, so ATTACH
+// 'duckdb:/x.duckdb' attaches /x.duckdb; DuckDB's own open does not (it
+// looks for an extension named "duckdb" and fails). The app reads the name
+// as ATTACH does: the prefix is dropped here, then "~" is expanded, and the
+// result is both what the gate knows and what DuckDB opens.
 QString Client::localPath(const QString &path) {
     static const QLatin1String prefix("duckdb:");
     return expandHome(path.startsWith(prefix, Qt::CaseInsensitive) ? path.mid(prefix.size()) : path);
@@ -65,10 +68,36 @@ struct GlobalUse {
 };
 GlobalUse g_global;
 
-QString globalHolder() {
-    if (g_global.exclusive) return g_global.exclusiveWho;
-    if (!g_global.waitingExclusive.isEmpty()) return g_global.waitingExclusive.first();
-    return g_global.shared.isEmpty() ? QString() : g_global.shared.firstKey();
+// What an opener held back by the process-wide lock waits for, as told to
+// Use::waiting: who has DuckDB, and whether it runs or only waits to.
+QString globalWaitPhrase() {
+    if (g_global.exclusive)
+        return QStringLiteral("DuckDB, which %1 is using to run statements with writes allowed")
+            .arg(g_global.exclusiveWho);
+    if (!g_global.waitingExclusive.isEmpty())
+        return QStringLiteral("DuckDB, which %1 is waiting to use for statements with writes allowed")
+            .arg(g_global.waitingExclusive.first());
+    return g_global.shared.isEmpty() ? QString()
+                                     : QStringLiteral("DuckDB, which %1 is using").arg(g_global.shared.firstKey());
+}
+
+// Why an opener that cannot wait is refused by the process-wide lock.
+QString globalRefusal(bool exclusive) {
+    if (g_global.exclusive)
+        return QStringLiteral("DuckDB is in use by %1 in Notepatra, which is running statements "
+                              "with writes allowed; try again when it has finished.")
+            .arg(g_global.exclusiveWho);
+    if (!g_global.waitingExclusive.isEmpty())
+        return QStringLiteral("DuckDB is reserved by %1 in Notepatra, which is waiting to run "
+                              "statements with writes allowed (they run when nothing else in the "
+                              "app uses DuckDB); try again when it has run.")
+            .arg(g_global.waitingExclusive.first());
+    const QString who = g_global.shared.isEmpty() ? QStringLiteral("another query") : g_global.shared.firstKey();
+    return exclusive ? QStringLiteral("DuckDB is in use by %1 in Notepatra; statements with writes "
+                                      "allowed run only when nothing else in the app uses DuckDB. "
+                                      "Try again when it has finished.").arg(who)
+                     : QStringLiteral("DuckDB is in use by %1 in Notepatra; try again when it has "
+                                      "finished.").arg(who);
 }
 
 Client::OpenFailure acquireGlobal(bool exclusive, const Client::Use &use, QString *outError) {
@@ -94,28 +123,20 @@ Client::OpenFailure acquireGlobal(bool exclusive, const Client::Use &use, QStrin
             if (!told.isEmpty() && use.waiting) use.waiting(QString());
             return Client::OpenFailure::None;
         }
-        const QString holder = globalHolder();
+        const QString holder = globalWaitPhrase();
         auto leave = [&]() {
             if (counted) g_global.waitingExclusive.removeOne(who);
             if (!told.isEmpty() && use.waiting) use.waiting(QString());
             g_fileFreed.wakeAll();  // a shared opener held back by this one may go now
         };
         if (!use.cancelled) {
-            if (outError)
-                *outError = exclusive
-                    ? QStringLiteral("DuckDB is in use by %1 in Notepatra; statements with writes "
-                                     "allowed run only when nothing else in the app has a DuckDB "
-                                     "database open. Try again when it has finished.").arg(holder)
-                    : QStringLiteral("DuckDB is in use by %1 in Notepatra, which is running "
-                                     "statements with writes allowed; try again when it has "
-                                     "finished.").arg(holder);
+            if (outError) *outError = globalRefusal(exclusive);
             leave();
             return Client::OpenFailure::InUse;
         }
         if (use.cancelled()) {
             if (outError)
-                *outError = QStringLiteral("Stopped while waiting for %1 to finish with DuckDB; "
-                                           "nothing was run.").arg(holder);
+                *outError = QStringLiteral("Stopped while waiting for %1; nothing was run.").arg(holder);
             leave();
             return Client::OpenFailure::Cancelled;
         }
@@ -212,6 +233,13 @@ QString holderOf(const FileUse &u) {
     return u.writer ? u.writerWho : u.readers > 0 ? u.readerWho : u.waitingWho;
 }
 
+// What an opener held back by a file's gate waits for (see globalWaitPhrase).
+QString fileWaitPhrase(const FileUse &u) {
+    return u.writer || u.readers > 0
+        ? QStringLiteral("the database file, which %1 is using").arg(holderOf(u))
+        : QStringLiteral("the database file, which %1 is waiting to write to").arg(holderOf(u));
+}
+
 // Takes the file for one instance, or says why not. *outKey: the key held.
 Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client::Use &use,
                                 QString *outKey, QString *outError) {
@@ -239,7 +267,8 @@ Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client
             *outKey = key;
             return Client::OpenFailure::None;
         }
-        const QString holder = holderOf(u);
+        const QString holder = fileWaitPhrase(u);
+        const bool holderRuns = u.writer || u.readers > 0;
         auto leave = [&]() {
             if (counted) --u.waitingWriters;
             if (u.unused()) g_fileUses.remove(key);
@@ -248,17 +277,19 @@ Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client
         };
         if (!use.cancelled) {
             if (outError)
-                *outError = QStringLiteral("The database file %1 is in use by %2 in Notepatra; "
-                                           "try again when it has finished.")
-                                .arg(QFileInfo(path).fileName(), holder);
+                *outError = holderRuns
+                    ? QStringLiteral("The database file %1 is in use by %2 in Notepatra; "
+                                     "try again when it has finished.")
+                          .arg(QFileInfo(path).fileName(), holderOf(u))
+                    : QStringLiteral("%2 in Notepatra is waiting to write to the database file "
+                                     "%1; try again when it has finished.")
+                          .arg(QFileInfo(path).fileName(), holderOf(u));
             leave();
             return Client::OpenFailure::InUse;
         }
         if (use.cancelled()) {
             if (outError)
-                *outError = QStringLiteral("Stopped while waiting for the database file %1, "
-                                           "which %2 was using; nothing was run.")
-                                .arg(QFileInfo(path).fileName(), holder);
+                *outError = QStringLiteral("Stopped while waiting for %1; nothing was run.").arg(holder);
             leave();
             return Client::OpenFailure::Cancelled;
         }
@@ -352,7 +383,7 @@ bool Client::open(const QString &path, QString *outError, bool readOnly) {
 bool Client::open(const QString &path, QString *outError, bool readOnly, const Use &use) {
     close();
     // DuckDB gets the path the gate knows: "duckdb:" dropped and "~"
-    // expanded here, as DuckDB would read them.
+    // expanded here, as ATTACH would read them (see localPath).
     const QString local = localPath(path);
     const bool inMemory = local.isEmpty() || local == QLatin1String(":memory:");
     const QByteArray pathUtf8 = local.toUtf8();

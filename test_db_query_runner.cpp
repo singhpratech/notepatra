@@ -504,7 +504,7 @@ int main(int argc, char **argv) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             const QString holderSeen = token->waitingFor();
             check(qPrintable(QStringLiteral("the notebook waits, told who uses DuckDB ('%1')").arg(holderSeen)),
-                  !done && holderSeen == QStringLiteral("an approved change"));
+                  !done && holderSeen == QStringLiteral("DuckDB, which an approved change is using"));
             holder->exec(QStringLiteral("INSERT INTO t VALUES (2)"));
             delete holder;
             nt.join();
@@ -553,6 +553,15 @@ int main(int argc, char **argv) {
             const auto nb = DbConnections::runQuery(rec, QStringLiteral("INSERT INTO t VALUES (4)"), 100, true);
             check(qPrintable(QStringLiteral("an unvetted write that cannot wait is refused (%1: %2)").arg(nb.errorKind, nb.error)),
                   !nb.ok && nb.errorKind == QStringLiteral("file_in_use") && nb.error.contains(QStringLiteral("in use by a query")));
+            // A pure read with writes allowed runs as it would without them:
+            // DuckDB shared, so next to the other instance; still read-only.
+            const auto rd = DbConnections::runQuery(rec, QStringLiteral("SELECT count(*) FROM t"), 100, true);
+            check(qPrintable(QStringLiteral("a read cell with writes allowed shares DuckDB ('%1')").arg(rd.error)),
+                  rd.ok && !rd.rows.isEmpty());
+            const auto rdWrite = DbConnections::runQuery(
+                rec, QStringLiteral("SELECT count(*) FROM t; INSERT INTO t VALUES (5)"), 100, true);
+            check(qPrintable(QStringLiteral("a batch with a write still takes DuckDB alone (%1)").arg(rdWrite.errorKind)),
+                  !rdWrite.ok && rdWrite.errorKind == QStringLiteral("file_in_use"));
         }
         {
             // A record whose database is written "duckdb:<path>" is that file.
