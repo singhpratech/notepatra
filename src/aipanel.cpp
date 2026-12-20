@@ -3389,8 +3389,8 @@ void AIPanel::stopActiveRun() {
     // it again reaches them.
     if (!m_heldSendKey.isEmpty()) {
         cancelHeldSend();
-        setStatus(tr("Not sent: you stopped it while it waited for the server; your question "
-                     "is back in the input."), false);
+        setHoldOutcome(tr("Not sent: you stopped it while it waited for the server; your question "
+                          "is back in the input."), false);
         if (!turnActive()) settleStopButton();
         return;
     }
@@ -3413,14 +3413,22 @@ void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
             releaseHeldSend(m_heldSendKey);
         });
     }
-    if (m_heldSendKey.isEmpty() && m_statusLabel) m_statusBeforeHold = m_statusLabel->text();
+    // What an earlier wait's end said is not what the status comes back to.
+    if (m_heldSendKey.isEmpty() && m_statusLabel
+            && (m_holdOutcomeStatus.isEmpty() || m_statusLabel->text() != m_holdOutcomeStatus))
+        m_statusBeforeHold = m_statusLabel->text();
+    m_holdOutcomeStatus.clear();
     m_heldSendAction = action;
     m_heldSendKey = key;
-    // The question is taken: it leaves the input now, not after the wait.
+    // The question is taken: it leaves the input now, not after the wait,
+    // and its attachment with it.
     if (action == QLatin1String("custom") && m_customInput) {
         m_heldSendText = m_customInput->toPlainText();
         m_customInput->clear();
     }
+    m_heldFilePath = m_pendingFilePath;
+    m_heldFileKind = m_pendingFileKind;
+    if (!m_heldFilePath.isEmpty()) restorePendingAttachment(QString(), QString());
     m_heldSendTimer->start(kProbeWaitMs);
     setStatus(tr("Asking the server about this model…"), false);
     // Stop ends the wait and gives the question back.
@@ -3433,7 +3441,15 @@ void AIPanel::releaseHeldSend(const QString &key) {
     const QString action = m_heldSendAction;
     const QString text = m_heldSendText;
     m_heldSendText.clear();  // sent now, or given back below
+    const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
+    m_heldFilePath.clear();
+    m_heldFileKind.clear();
     cancelHeldSend();
+    // The question goes with the attachment it was sent with; one attached
+    // during the wait stays for the next question.
+    const QString laterFile = m_pendingFilePath, laterKind = m_pendingFileKind;
+    m_pendingFilePath = heldFile;
+    m_pendingFileKind = heldKind;
     // The held question is sent as it was taken; what was typed in the
     // input meanwhile stays there, untouched.
     const bool custom = action == QLatin1String("custom");
@@ -3448,8 +3464,14 @@ void AIPanel::releaseHeldSend(const QString &key) {
     m_useSendOverride = m_sendOverrideTaken = false;
     m_sendOverride.clear();
     m_releasedKey.clear();
-    // The send stopped before it took the question: it goes back.
+    // The send stopped before it took the question: it goes back, and so
+    // does its attachment.
     if (custom && !taken) giveBackQuestion(text);
+    const QString notTaken = m_pendingFilePath, notTakenKind = m_pendingFileKind;
+    m_pendingFilePath.clear();
+    m_pendingFileKind.clear();
+    if (!laterFile.isEmpty()) restorePendingAttachment(laterFile, laterKind);
+    else if (!notTaken.isEmpty()) restorePendingAttachment(notTaken, notTakenKind);
     if (!turnActive()) settleStopButton();
 }
 
@@ -3465,10 +3487,15 @@ QString AIPanel::inputTextForSend() const {
 void AIPanel::giveBackQuestion(const QString &text) {
     if (text.isEmpty() || !m_customInput) return;
     QString insert = text;
-    if (!m_customInput->toPlainText().trimmed().isEmpty())
-        insert += text.endsWith(QLatin1String("\n\n")) ? QString()
-                  : text.endsWith(QLatin1Char('\n'))     ? QStringLiteral("\n")
-                                                         : QStringLiteral("\n\n");
+    const QString typed = m_customInput->toPlainText();
+    if (!typed.trimmed().isEmpty()) {
+        // One blank line between the two, counting the newlines the question
+        // ends with and those the typed text starts with.
+        int have = 0;
+        for (int i = text.size() - 1; i >= 0 && text.at(i) == QLatin1Char('\n') && have < 2; --i) ++have;
+        for (int i = 0; i < typed.size() && typed.at(i) == QLatin1Char('\n') && have < 2; ++i) ++have;
+        insert += QString(2 - have, QLatin1Char('\n'));
+    }
     QTextCursor at(m_customInput->document());
     at.movePosition(QTextCursor::Start);
     at.insertText(insert);
@@ -3476,20 +3503,77 @@ void AIPanel::giveBackQuestion(const QString &text) {
 
 void AIPanel::cancelHeldSend() {
     if (m_heldSendTimer) m_heldSendTimer->stop();
-    // The wait's status goes; what was shown before comes back.
+    // The wait's status (or what was said during it) goes; what was shown
+    // before comes back.
     if (!m_heldSendKey.isEmpty() && m_statusLabel
-            && m_statusLabel->text() == tr("Asking the server about this model…"))
+            && (m_statusLabel->text() == tr("Asking the server about this model…")
+                || (!m_holdOutcomeStatus.isEmpty() && m_statusLabel->text() == m_holdOutcomeStatus))) {
         setStatus(m_statusBeforeHold, false);
+        m_holdOutcomeStatus.clear();
+    }
     m_heldSendKey.clear();
     m_heldSendAction.clear();
-    // A question that was waiting and is not sent goes back to the input.
+    // A question that was waiting and is not sent goes back to the input,
+    // with its attachment (unless another was attached meanwhile).
     const QString held = m_heldSendText;
     m_heldSendText.clear();
     giveBackQuestion(held);
+    const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
+    m_heldFilePath.clear();
+    m_heldFileKind.clear();
+    if (!heldFile.isEmpty() && m_pendingFilePath.isEmpty()) restorePendingAttachment(heldFile, heldKind);
+}
+
+void AIPanel::setHoldOutcome(const QString &text, bool isError) {
+    setStatus(text, isError);
+    m_holdOutcomeStatus = text;
+}
+
+void AIPanel::clearHoldOutcome() {
+    if (!m_holdOutcomeStatus.isEmpty() && m_statusLabel && m_statusLabel->text() == m_holdOutcomeStatus)
+        setStatus(m_statusBeforeHold, false);
+    m_holdOutcomeStatus.clear();
+}
+
+// The attachment slot shows `path` (empty: none), as attaching it does.
+void AIPanel::restorePendingAttachment(const QString &path, const QString &kind) {
+    m_pendingFilePath = path;
+    m_pendingFileKind = kind;
+    if (!m_attachmentChip) return;
+    if (path.isEmpty()) {
+        m_attachmentChip->setText(QString());
+        m_attachmentChip->setVisible(false);
+        m_attachmentChip->setFixedHeight(0);
+        return;
+    }
+    const QFileInfo fi(path);
+    QString icon = QStringLiteral("[file]");
+    if      (kind == QLatin1String("image")) icon = QStringLiteral("[img]");
+    else if (kind == QLatin1String("pdf"))   icon = QStringLiteral("[pdf]");
+    else if (kind == QLatin1String("docx"))  icon = QStringLiteral("[doc]");
+    else if (kind == QLatin1String("pptx"))  icon = QStringLiteral("[ppt]");
+    else if (kind == QLatin1String("xlsx"))  icon = QStringLiteral("[xls]");
+    m_attachmentChip->setText(QString("%1 %2 (%3 KB) — will be included as context. Click chip to remove.")
+                                  .arg(icon, fi.fileName()).arg(fi.size() / 1024));
+    m_attachmentChip->setVisible(true);
+    m_attachmentChip->setFixedHeight(24);
+    m_attachmentChip->installEventFilter(this);
 }
 
 void AIPanel::endTurnNow(const QString &reason) {
+    const bool wasHeld = !m_heldSendKey.isEmpty();
     cancelHeldSend();  // a send waiting on /api/show goes nowhere
+    // A question that waited is not sent: the status says why.
+    if (wasHeld) {
+        const QString why = reason == QLatin1String("mode-switched")      ? tr("the mode changed")
+                          : reason == QLatin1String("model-switched")     ? tr("another model was picked")
+                          : reason == QLatin1String("backend-switched")   ? tr("the backend changed")
+                          : reason == QLatin1String("segment-switched")   ? tr("the segment changed")
+                                                                          : QString();
+        if (!why.isEmpty())
+            setHoldOutcome(tr("Not sent: %1 while your question waited; it is back in the input.").arg(why),
+                           false);
+    }
     // The live request (if any) ends first: nothing of it may arrive later.
     if (m_ollama && (m_inAssistantBubble || m_toolsActiveThisTurn)) m_ollama->cancel();
     // An approved change still running goes on (its outcome is reported when
@@ -3662,8 +3746,8 @@ void AIPanel::sendPrompt(const QString &action) {
     // question was for the model it waited for, so it is not sent.
     if (m_probeReleased && m_ollama->capsKey(model) != m_releasedKey) {
         m_probeReleased = false;
-        setStatus(tr("The model changed while your question waited; nothing was sent. "
-                     "Your question is back in the input."), true);
+        setHoldOutcome(tr("The model changed while your question waited; nothing was sent. "
+                          "Your question is back in the input."), true);
         return;
     }
     if (m_ollama->backend() == OllamaClient::Ollama) {
@@ -4101,6 +4185,7 @@ void AIPanel::sendPrompt(const QString &action) {
         }
     }
 
+    clearHoldOutcome();  // the send goes out: a wait's "Not sent" is over
     beginAssistantBubble();
     if (m_stopBtn) m_stopBtn->setEnabled(true);  // hardening: guard m_stopBtn
 
@@ -4207,6 +4292,8 @@ void AIPanel::sendPrompt(const QString &action) {
     // re-deriving it from input + context state that may have since mutated.
     m_retryValid       = true;
     m_retryPrompt      = prompt;
+    m_retryModel       = m_ollama->model();
+    m_retryKey         = m_ollama->capsKey(m_retryModel);
     m_retrySystemPrompt = systemPrompt;
     m_retryThinking    = m_thinkingCheck->isChecked();
     m_retryImages      = imagesBase64;
@@ -4227,6 +4314,9 @@ void AIPanel::clearChat() {
     // to the input, after the input is cleared below.
     const QString heldQuestion = m_heldSendText;
     m_heldSendText.clear();
+    const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
+    m_heldFilePath.clear();
+    m_heldFileKind.clear();
     cancelHeldSend();
     for (int i = m_lateNotices.size() - 1; i >= 0; --i)
         if (m_lateNotices[i].first == &activeMessages()) m_lateNotices.remove(i);
@@ -4284,13 +4374,8 @@ void AIPanel::clearChat() {
     m_retryValid = false;
     if (m_customInput) m_customInput->clear();  // hardening: guard m_customInput
     giveBackQuestion(heldQuestion);
-    m_pendingFilePath.clear();
-    m_pendingFileKind.clear();
-    if (m_attachmentChip) {  // hardening: guard m_attachmentChip
-        m_attachmentChip->setText("");
-        m_attachmentChip->setVisible(false);
-        m_attachmentChip->setFixedHeight(0);
-    }
+    // The held question's attachment comes back with it.
+    restorePendingAttachment(heldFile, heldKind);
 
     if (!m_recordedAudioPath.isEmpty()) {
         QFileInfo audioInfo(m_recordedAudioPath);
@@ -5934,13 +6019,21 @@ void AIPanel::retryLastTurn() {
     if (!m_retryValid || !m_ollama) return;
     // A question waits to be sent: its release would end the retried reply.
     if (!m_heldSendKey.isEmpty()) {
-        setStatus(tr("A question is waiting to be sent; Retry works once it is sent, or after "
-                     "Stop."), false);
+        setHoldOutcome(tr("A question is waiting to be sent; Retry works once it is sent, or "
+                          "after Stop."), false);
         return;
     }
     if (m_inAssistantBubble) return;          // a stream is already running
     if (m_pendingWriteApprovals > 0) return;  // paused on the user
     if (mutationsOfThisTurn() > 0) return;    // waits on an approved change
+    // The request was built for one model on one server: it is retried
+    // there, or not at all.
+    if (m_ollama->capsKey(m_retryModel) != m_retryKey) {
+        setStatus(tr("Retry sends the same request to %1 on the server it went to; the backend "
+                     "or server has changed since. Send the question again instead.")
+                      .arg(m_retryModel), true);
+        return;
+    }
 
     // Drop the truncated partial so the retry replaces it rather than
     // appending a second assistant bubble.
@@ -5985,6 +6078,10 @@ void AIPanel::retryLastTurn() {
 
     // Repaint without the partial/notice, THEN open a fresh streaming bubble.
     renderTranscript();
+    clearHoldOutcome();
+    // The same request goes to the model it went to, also when another was
+    // selected since (a send that waited and was stopped leaves it selected).
+    if (!m_retryModel.isEmpty()) m_ollama->setModel(m_retryModel);
     beginAssistantBubble();
     if (m_stopBtn) m_stopBtn->setEnabled(true);
     {
@@ -8908,8 +9005,8 @@ void AIPanel::chatModeSelectorChanged(int segment) {
     // on a mode switch, it is not sent and comes back to the input.
     if (m_chatModeSegment != prevSegment && !m_heldSendKey.isEmpty()) {
         cancelHeldSend();
-        setStatus(tr("Not sent: the segment changed while your question waited; it is back in "
-                     "the input."), false);
+        setHoldOutcome(tr("Not sent: the segment changed while your question waited; it is back "
+                          "in the input."), false);
         if (!turnActive()) settleStopButton();
     }
 

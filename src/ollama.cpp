@@ -1641,18 +1641,28 @@ bool OllamaClient::handleOpenAiEvent(const QJsonObject *event) {
         return m_reply == reply;
     }
     const QJsonObject &obj = *event;
-    // "error": null is no error (some servers send it on every chunk).
-    if (obj.contains("error") && !obj.value("error").isNull()) {
-        QJsonValue err = obj.value("error");
+    // An empty "error" (null, {}, "", false, 0, []) is no error: some servers
+    // send one on every chunk. Anything else is an error, shown with what it
+    // carries: its message, or the value itself ({"code":500}).
+    const QJsonValue err = obj.value("error");
+    const bool noError = err.isNull() || err.isUndefined()
+                         || (err.isBool() && !err.toBool())
+                         || (err.isDouble() && err.toDouble() == 0)
+                         || (err.isString() && err.toString().isEmpty())
+                         || (err.isArray() && err.toArray().isEmpty())
+                         || (err.isObject() && err.toObject().isEmpty());
+    if (!noError) {
         QString msg = err.isObject() ? err.toObject().value("message").toString()
-                                      : err.toString();
-        if (!msg.isEmpty()) {
-            // Single-outcome guard — same as the Ollama path: block
-            // onFinishedOpenAI from emitting a second error() or a
-            // phantom finished() for this already-failed request.
-            m_done = true;
-            emit error(msg);
+                                     : err.toString();
+        if (msg.isEmpty()) {
+            const QString json = QString::fromUtf8(QJsonDocument(QJsonArray{err}).toJson(QJsonDocument::Compact));
+            msg = tr("The server reported an error: %1").arg(json.mid(1, json.size() - 2));
         }
+        // Single-outcome guard — same as the Ollama path: block
+        // onFinishedOpenAI from emitting a second error() or a
+        // phantom finished() for this already-failed request.
+        m_done = true;
+        emit error(msg);
         return false;
     }
     // OpenAI-compat servers emit a usage object on the final

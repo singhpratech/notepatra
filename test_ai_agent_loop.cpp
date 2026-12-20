@@ -284,6 +284,10 @@ public:
         c.args = args;
         return p->runDbToolGuarded(c, false);
     }
+    static void setStatusText(AIPanel *p, const QString &t) { p->setStatus(t, false); }
+    static void attach(AIPanel *p, const QString &path) { p->restorePendingAttachment(path, QStringLiteral("text")); }
+    static QString pendingFile(AIPanel *p) { return p->m_pendingFilePath; }
+    static bool chipShown(AIPanel *p) { return p->m_attachmentChip && !p->m_attachmentChip->isHidden(); }
     // Pick a model the panel has asked nothing about yet (no probe on pick).
     static void selectUncachedModel(AIPanel *p, const QString &model) {
         p->m_modelCombo->blockSignals(true);
@@ -4848,6 +4852,47 @@ static void testSseLenientChunks(const QString &ws) {
         delete panel;
     }
     {
+        // Other empty values are no error either; an error object without a
+        // message is an error, shown with what it carries.
+        MockOllama mock;
+        check("mock server listening", mock.start());
+        auto errValue = std::make_shared<QJsonValue>();
+        mock.openAiHandler = [errValue](const QJsonObject &) {
+            QByteArray body;
+            body += sse(QJsonObject{{"error", *errValue},
+                                    {"choices", QJsonArray{QJsonObject{
+                                        {"index", 0}, {"delta", QJsonObject{{"role", "assistant"}, {"content", "FIRST "}}}}}}});
+            body += sse(QJsonObject{{"error", *errValue},
+                                    {"choices", QJsonArray{QJsonObject{
+                                        {"index", 0}, {"delta", QJsonObject{{"content", "SECOND"}}}, {"finish_reason", "stop"}}}}});
+            body += "data: [DONE]\n\n";
+            return body;
+        };
+        AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+        AIPanelTestAccess::setCodingAsk(panel);
+        const QList<QPair<QString, QJsonValue>> empties = {
+            {QStringLiteral("{}"), QJsonObject()}, {QStringLiteral("\"\""), QString()},
+            {QStringLiteral("false"), false},     {QStringLiteral("0"), 0},
+            {QStringLiteral("[]"), QJsonArray()},
+        };
+        for (const auto &e : empties) {
+            *errValue = e.second;
+            AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+            waitForTurnEnd(panel, mock);
+            check(QStringLiteral("SSE2 \"error\": %1 is no error: every chunk is read (\"%2\")")
+                      .arg(e.first, AIPanelTestAccess::lastAssistantText(panel)),
+                  AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("FIRST SECOND"));
+        }
+        *errValue = QJsonObject{{"code", 500}};
+        const bool shownBefore = labelContains(panel, QStringLiteral("The server reported an error"));
+        AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+        waitForTurnEnd(panel, mock);
+        check(QStringLiteral("SSE2 \"error\": {\"code\":500} is shown as an error, with its code"),
+              !shownBefore && labelContains(panel, QStringLiteral("The server reported an error"))
+                  && labelContains(panel, QStringLiteral("500")));
+        delete panel;
+    }
+    {
         MockOllama mock;
         check("mock server listening", mock.start());
         auto requests = std::make_shared<int>(0);
@@ -5101,7 +5146,7 @@ static void testRefusalNamesFactor(const QString &) {
 // the cursor stays in the user's text, the undo history is kept, and a
 // question ending in a newline gets no third one. Stop during the wait ends
 // only the wait; a segment switch ends it as a mode switch does; Retry
-// waits for it.
+// during it is refused.
 // ═══════════════════════════════════════════════════════════════════════
 static void typeKeys(QWidget *w, const QString &t) {
     for (const QChar c : t) {
@@ -5280,6 +5325,154 @@ static void testStopDuringHold(const QString &ws) {
     check(QStringLiteral("Q3 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardText(cs[1]).left(80)),
           AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("not run"), Qt::CaseInsensitive));
     check("Q3 Stop is disabled once nothing is pending", !AIPanelTestAccess::stopEnabled(panel));
+    delete panel;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Q4 — what a held send's end leaves behind: its "Not sent" status goes at
+// the next send and is never the status a later wait comes back to; the
+// give-back adds one blank line; a mode or model switch says why; Retry goes
+// to the retried request's model; the attachment goes with the question.
+// ═══════════════════════════════════════════════════════════════════════
+static void testHoldEdges(const QString &ws) {
+    std::printf("\n=== Q4: a held send's status, blank lines, reasons, Retry's model, attachment ===\n");
+    MockOllama mock;
+    mock.showReply = showWithWindow(16384);
+    check("mock server listening", mock.start());
+    mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("OK"), QJsonArray()); };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    QPlainTextEdit *in = AIPanelTestAccess::inputWidget(panel);
+    const QString base = QStringLiteral("STATUS BEFORE THE WAIT");
+    int n = 0;
+    auto hold = [&](const QString &q, int showMs) {
+        mock.showDelayMs = showMs;
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("q4-%1").arg(++n));
+        AIPanelTestAccess::send(panel, q);
+        return AIPanelTestAccess::sendHeld(panel);
+    };
+    {
+        // a) Stop, then a send to a known model and its reply.
+        AIPanelTestAccess::setStatusText(panel, base);
+        const bool held = hold(QStringLiteral("A"), 30000);
+        AIPanelTestAccess::clickStop(panel);
+        const QString notSent = AIPanelTestAccess::statusText(panel);
+        in->clear();
+        AIPanelTestAccess::prepareModel(panel, QStringLiteral("known"));
+        AIPanelTestAccess::send(panel, QStringLiteral("next"));
+        waitForTurnEnd(panel, mock, 10000);
+        check(QStringLiteral("Q4a vacuity: held, Stop said \"%1\"").arg(notSent.left(40)),
+              held && notSent.startsWith(QStringLiteral("Not sent")));
+        check(QStringLiteral("Q4a the next send replaces \"Not sent\" (\"%1\")").arg(AIPanelTestAccess::statusText(panel).left(60)),
+              AIPanelTestAccess::statusText(panel) == base);
+    }
+    {
+        // b) Stop, then another held send that the server releases: the
+        // status comes back to what it was before the first wait.
+        AIPanelTestAccess::setStatusText(panel, base);
+        hold(QStringLiteral("B1"), 30000);
+        AIPanelTestAccess::clickStop(panel);
+        const bool notSent = AIPanelTestAccess::statusText(panel).startsWith(QStringLiteral("Not sent"));
+        in->clear();
+        const bool held = hold(QStringLiteral("B2"), 200);
+        waitUntil([&]() { return !AIPanelTestAccess::sendHeld(panel); }, 10000);
+        waitForTurnEnd(panel, mock, 10000);
+        check(QStringLiteral("Q4b vacuity: \"Not sent\", then held again (%1, %2)").arg(notSent).arg(held), notSent && held);
+        check(QStringLiteral("Q4b the second wait does not bring \"Not sent\" back (\"%1\")")
+                  .arg(AIPanelTestAccess::statusText(panel).left(60)),
+              AIPanelTestAccess::statusText(panel) == base);
+    }
+    {
+        // c) Typed text that starts with a blank line: one blank line between.
+        in->clear();
+        hold(QStringLiteral("Q"), 30000);
+        in->setFocus();
+        pressKey(in, Qt::Key_Return, Qt::ShiftModifier);
+        typeKeys(in, QStringLiteral("foo"));
+        const QString typed = in->toPlainText();
+        AIPanelTestAccess::clickStop(panel);
+        check(QStringLiteral("Q4c no third newline (typed \"%1\", now \"%2\")").arg(shown(typed), shown(in->toPlainText())),
+              typed == QStringLiteral("\nfoo") && in->toPlainText() == QStringLiteral("Q\n\nfoo"));
+    }
+    {
+        // d) A mode switch and a model pick during a wait say why.
+        in->clear();
+        hold(QStringLiteral("D1"), 30000);
+        AIPanelTestAccess::setData(panel);
+        const QString afterMode = AIPanelTestAccess::statusText(panel);
+        AIPanelTestAccess::setCodingAsk(panel);
+        in->clear();
+        hold(QStringLiteral("D2"), 30000);
+        AIPanelTestAccess::pickModel(panel, QStringLiteral("picked-model"));
+        const QString afterPick = AIPanelTestAccess::statusText(panel);
+        check(QStringLiteral("Q4d a mode switch says why (\"%1\")").arg(afterMode.left(70)),
+              afterMode.startsWith(QStringLiteral("Not sent: the mode changed")));
+        check(QStringLiteral("Q4d a model pick says why (\"%1\", held %2)").arg(afterPick.left(70)).arg(AIPanelTestAccess::sendHeld(panel)),
+              afterPick.startsWith(QStringLiteral("Not sent: another model was picked")) && !AIPanelTestAccess::sendHeld(panel));
+        in->clear();
+    }
+    {
+        // e) Retry right after a stopped wait goes to the retried request's model.
+        mock.showDelayMs = 0;
+        AIPanelTestAccess::prepareModel(panel, QStringLiteral("known"));
+        AIPanelTestAccess::send(panel, QStringLiteral("to retry"));
+        waitForTurnEnd(panel, mock, 10000);
+        const int before = modelRequestsOf(mock).size();
+        in->clear();
+        hold(QStringLiteral("E"), 30000);
+        AIPanelTestAccess::clickStop(panel);
+        AIPanelTestAccess::retry(panel);
+        waitForTurnEnd(panel, mock, 10000);
+        const auto reqs = modelRequestsOf(mock);
+        const QString model = reqs.size() > before ? reqs.last().body.value(QStringLiteral("model")).toString() : QString();
+        check(QStringLiteral("Q4e Retry goes to the model of the retried request (%1 new, model %2)")
+                  .arg(reqs.size() - before).arg(model),
+              reqs.size() == before + 1 && model == QStringLiteral("known")
+                  && lastUserOf(reqs.last()) == QStringLiteral("to retry"));
+        in->clear();
+    }
+    QTemporaryDir files;
+    const QString fileA = files.path() + QStringLiteral("/a.txt"), fileB = files.path() + QStringLiteral("/b.txt");
+    for (const QString &f : {fileA, fileB}) {
+        QFile out(f);
+        out.open(QIODevice::WriteOnly);
+        out.write(QFileInfo(f).fileName() == QStringLiteral("a.txt") ? "CONTENT-OF-A\n" : "CONTENT-OF-B\n");
+    }
+    {
+        // f) Clear during a wait: the question and its attachment come back.
+        AIPanelTestAccess::attach(panel, fileA);
+        const bool held = hold(QStringLiteral("F"), 30000);
+        const bool taken = AIPanelTestAccess::pendingFile(panel).isEmpty() && !AIPanelTestAccess::chipShown(panel);
+        AIPanelTestAccess::clearChat(panel);
+        check(QStringLiteral("Q4f vacuity: held, the attachment went with the question (%1, %2)").arg(held).arg(taken),
+              held && taken);
+        check(QStringLiteral("Q4f Clear gives back the question and its attachment (\"%1\", \"%2\", chip %3)")
+                  .arg(AIPanelTestAccess::inputText(panel), QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName())
+                  .arg(AIPanelTestAccess::chipShown(panel)),
+              AIPanelTestAccess::inputText(panel) == QStringLiteral("F") && AIPanelTestAccess::pendingFile(panel) == fileA
+                  && AIPanelTestAccess::chipShown(panel));
+        in->clear();
+        AIPanelTestAccess::attach(panel, QString());
+    }
+    {
+        // g) Another file attached during the wait: the question goes with
+        // the one it was sent with; the other stays for the next question.
+        AIPanelTestAccess::attach(panel, fileA);
+        const int before = modelRequestsOf(mock).size();
+        const bool held = hold(QStringLiteral("G"), 400);
+        AIPanelTestAccess::attach(panel, fileB);
+        waitUntil([&]() { return !AIPanelTestAccess::sendHeld(panel); }, 10000);
+        waitForTurnEnd(panel, mock, 10000);
+        const auto reqs = modelRequestsOf(mock);
+        const QString sent = reqs.size() > before ? lastUserOf(reqs.last()) : QString();
+        check(QStringLiteral("Q4g the held question went with its own attachment (held %1, %2 new)")
+                  .arg(held).arg(reqs.size() - before),
+              held && reqs.size() == before + 1 && sent.contains(QStringLiteral("CONTENT-OF-A"))
+                  && !sent.contains(QStringLiteral("CONTENT-OF-B")));
+        check(QStringLiteral("Q4g the file attached meanwhile stays for the next question (\"%1\")")
+                  .arg(QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName()),
+              AIPanelTestAccess::pendingFile(panel) == fileB && AIPanelTestAccess::chipShown(panel));
+    }
     delete panel;
 }
 
@@ -5489,6 +5682,7 @@ int main(int argc, char *argv[]) {
     if (want("testHeldQuestionGivenBack")) testHeldQuestionGivenBack(ws.path());
     if (want("testHeldSegmentAndRetry")) testHeldSegmentAndRetry(ws.path());
     if (want("testStopDuringHold")) testStopDuringHold(ws.path());
+    if (want("testHoldEdges")) testHoldEdges(ws.path());
     if (want("testQuitDuringReadWait")) testQuitDuringReadWait(ws.path());
     if (want("testCsvQueryStoppedWhileRunning")) testCsvQueryStoppedWhileRunning(ws.path());
     if (want("testQuitWhileChangeOpens")) testQuitWhileChangeOpens(ws.path());

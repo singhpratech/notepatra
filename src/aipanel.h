@@ -459,6 +459,8 @@ private:
     QString    m_truncatedReason;
     bool       m_retryValid = false;
     QString    m_retryPrompt;
+    QString    m_retryModel;  // the model the retried request was sent to
+    QString    m_retryKey;    // ... on that backend and server (capsKey)
     QString    m_retrySystemPrompt;
     bool       m_retryThinking = false;
     QStringList m_retryImages;
@@ -858,6 +860,16 @@ private:
     void giveBackQuestion(const QString &text);
     QSet<QString> m_probeWaitSpent;
     QString m_statusBeforeHold;  // shown again when the wait ends
+    // What a wait's end said ("Not sent: ..."): shown until the next send
+    // goes out, which puts back what the status showed before the wait;
+    // never itself kept as the status to come back to.
+    QString m_holdOutcomeStatus;
+    void setHoldOutcome(const QString &text, bool isError);
+    void clearHoldOutcome();
+    // The attachment is taken with the held question and goes where it goes:
+    // sent with it, or back with it (into an empty attachment slot).
+    QString m_heldFilePath, m_heldFileKind;
+    void restorePendingAttachment(const QString &path, const QString &kind);
     QTimer *m_heldSendTimer = nullptr;
     bool m_probeReleased = false;
     void holdSendForProbe(const QString &action, const QString &key);
