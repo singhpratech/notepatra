@@ -501,11 +501,12 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
                            "selection or file)");
         remedies << windowRemedy();
         // The estimate was raised by what the server counted for earlier
-        // requests, which may have carried other text.
-        if (factor > 1.0)
+        // requests, which may have carried other text. A factor that rounds
+        // to 1 is not worth a remedy.
+        if (factor >= 1.05)
             remedies << tr("press Refresh next to the model list to start again from the "
-                           "plain estimate (it was raised %1 times after the server counted "
-                           "an earlier request higher)").arg(factor, 0, 'f', 1);
+                           "plain estimate (it was multiplied by %1 after the server counted "
+                           "an earlier request higher)").arg(factor, 0, 'f', 2);
         const QString what = mayForceFinal
             ? (p.toolTokens > 0
                    ? tr("the system prompt, the tool definitions, your message and this turn's "
@@ -543,15 +544,18 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
     // text estimate: a request carrying one teaches the factor nothing.
     m_lastEstimate = hasImages(m_messages) ? 0 : r.after + p.toolTokens;
     m_lastEstimateKey = key;
+    m_lastEstimateWindow = window;
     return window;
 }
 
 // A response reported the real prompt size of the request in flight: the
-// model's correction factor follows it (AiContextBudget::nextEstimateFactor).
+// model's correction factor rises to it when it is higher than estimated
+// (AiContextBudget::nextEstimateFactor; a lower count teaches nothing).
 void OllamaClient::noteReportedPromptTokens(int reported) {
     if (m_lastEstimateKey.isEmpty() || m_lastEstimate <= 0) return;
     const double before = m_estimateFactors.value(m_lastEstimateKey, 1.0);
-    const double after = AiContextBudget::nextEstimateFactor(before, m_lastEstimate, reported);
+    const double after = AiContextBudget::nextEstimateFactor(before, m_lastEstimate, reported,
+                                                             m_lastEstimateWindow);
     if (after <= 1.0) m_estimateFactors.remove(m_lastEstimateKey);
     else m_estimateFactors.insert(m_lastEstimateKey, after);
     m_lastEstimate = 0;
@@ -665,8 +669,7 @@ void OllamaClient::listModels() {
                 const QJsonArray dataArr = dv.isArray() ? dv.toArray() : QJsonArray();  // hardening: type-check
                 // A list carries no digest to tell a model replaced under the
                 // same name: the learned factors are forgotten only when the
-                // user refreshes the list (forgetEstimateFactors), and they
-                // come down with later reports.
+                // user refreshes the list (forgetEstimateFactors).
                 for (const QJsonValue &v : dataArr) {
                     if (!v.isObject()) continue;  // hardening: skip malformed entries
                     QString id = v.toObject().value("id").toString();
@@ -1638,7 +1641,8 @@ bool OllamaClient::handleOpenAiEvent(const QJsonObject *event) {
         return m_reply == reply;
     }
     const QJsonObject &obj = *event;
-    if (obj.contains("error")) {
+    // "error": null is no error (some servers send it on every chunk).
+    if (obj.contains("error") && !obj.value("error").isNull()) {
         QJsonValue err = obj.value("error");
         QString msg = err.isObject() ? err.toObject().value("message").toString()
                                       : err.toString();
@@ -1694,7 +1698,7 @@ bool OllamaClient::handleOpenAiEvent(const QJsonObject *event) {
         if (tcv.isArray()) {  // hardening: tolerate non-array tool_calls field
         QJsonArray calls = tcv.toArray();
         for (const QJsonValue &cv : calls) {
-            if (!cv.isObject()) return true;  // hardening: skip malformed call entries
+            if (!cv.isObject()) continue;  // hardening: skip malformed call entries
             QJsonObject c = cv.toObject();
             int idx = c.value("index").toInt(0);
             PendingToolCall &p = m_pendingToolCalls[idx];

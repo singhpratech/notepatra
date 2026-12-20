@@ -316,8 +316,9 @@ private:
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
     bool m_lastFitGenerate = false;  // the last request fitted was an /api/generate one
     // capsKey(model) -> what the server's reported prompt sizes taught
-    // (AiContextBudget::nextEstimateFactor: up at once, down halfway per
-    // report, within [1, 3]). Requests with images teach nothing. Forgotten
+    // (AiContextBudget::nextEstimateFactor: it only rises, within [1, 3]; a
+    // count above the window sent is ignored). Requests with images teach
+    // nothing. Forgotten
     // when the Ollama model list shows the model under a new digest, and,
     // for every model of the server, when the user refreshes the model list
     // (forgetEstimateFactors); asking the model's details again keeps it.
@@ -327,6 +328,7 @@ private:
     QHash<QString, QString> m_modelStamps;
     int m_lastEstimate = 0;        // estimate of the request in flight (messages + tools)
     QString m_lastEstimateKey;     // capsKey of that request
+    int m_lastEstimateWindow = 0;  // the window it was planned for (0 = unknown)
     void noteReportedPromptTokens(int reported);
     int m_lastElided = 0;
     int m_replyTokens = AiContextBudget::kMaxReply;  // num_predict / max_tokens to send

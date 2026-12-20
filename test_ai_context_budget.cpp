@@ -322,6 +322,14 @@ int main(int argc, char **argv) {
             {"tibetan.txt", {1976, 3008, 2192}, {1984, 3016, 2200}},
             {"ukrainian.txt", {867, 1037, 639}, {875, 1045, 647}},
             {"vietnamese2.txt", {474, 760, 488}, {482, 768, 496}},
+            // Round 7: ASCII-escaped JSON (\uXXXX for every Cyrillic and CJK
+            // letter, as json.dumps writes it by default) and NUL-padded
+            // records with control bytes, counted the same way with the
+            // tokenizers library (Qwen3) and tiktoken (cl100k, o200k), no
+            // network. Before round 7 the estimate was 0.35 and 0.44 of
+            // these raw, 0.23 of the control bytes escaped.
+            {"json_ascii_escaped.txt", {5261, 3696, 3696}, {6265, 4700, 4700}},
+            {"control_bytes.txt", {2775, 2645, 1682}, {11831, 7179, 7179}},
         };
         auto most = [](const Counts &c) { return qMax(c.qwen3, qMax(c.cl100k, c.o200k)); };
         int read = 0;
@@ -337,7 +345,8 @@ int main(int argc, char **argv) {
             QByteArray raw = f.readAll();
             raw.replace("\r", "");
             const int r = estimateTokens(raw);
-            const int e = resultTokens(QString::fromUtf8(raw));
+            // With the size: QString::fromUtf8(QByteArray) stops at a NUL.
+            const int e = resultTokens(QString::fromUtf8(raw.constData(), raw.size()));
             const double rr = double(r) / most(sm.raw), er = double(e) / most(sm.escaped);
             const double low = qMin(rr, er);
             if (low < lowest) {
@@ -367,6 +376,16 @@ int main(int argc, char **argv) {
               estimateTokens(QByteArray("qzxvbnmlkjhgfdsptrwcvbnmqwrtzpsd")) >= 17);
         check("estimate: a run of one repeated character is cheap",
               estimateTokens(QByteArray(320, '=')) == 10);
+        // A \uXXXX escape is 3 (cl100k) to 6 (Gemma 4) tokens; a control
+        // byte, NUL included, is a token of its own in every tokenizer.
+        check("estimate: a \\uXXXX escape costs 6",
+              estimateTokens(QByteArray("\\u0430\\u4E2D")) == 12);
+        check("estimate: a backslash-u without four hex digits is one token as before",
+              estimateTokens(QByteArray("\\user")) == 1);
+        check("estimate: every NUL is a token, a run of them included",
+              estimateTokens(QByteArray(300, '\0')) == 300);
+        check("estimate: control bytes are not punctuation pairs",
+              estimateTokens(QByteArray("\x01\x02\x1b\x7f")) == 4);
         check("estimate: a Hebrew letter costs its block's measured rate",
               estimateTokens(QString::fromUtf8("\xD7\xA9").repeated(100)) == 120);
         // A script nobody measured (Cherokee, 3 bytes a letter) counts at the
@@ -1120,12 +1139,17 @@ int main(int argc, char **argv) {
     {
         std::printf("\n-- correction factor --\n");
         check("reported twice the estimate -> 2", nextEstimateFactor(1.0, 1000, 2000) == 2.0);
-        check("a lower report brings it halfway down", nextEstimateFactor(2.0, 1000, 1500) == 1.75);
-        check("a much lower report: halfway to 1, not below", nextEstimateFactor(2.0, 1000, 400) == 1.5);
-        check("from 3, three low reports bring it near 1",
+        // A lower count is no evidence (Ollama leaves a cached prefix out of
+        // it): the factor never comes down from a report.
+        check("a lower report leaves it", nextEstimateFactor(2.0, 1000, 1500) == 2.0);
+        check("a much lower report leaves it", nextEstimateFactor(2.0, 1000, 400) == 2.0);
+        check("from 3, three low reports leave it at 3",
               nextEstimateFactor(nextEstimateFactor(nextEstimateFactor(3.0, 1000, 1000), 1000, 1000), 1000, 1000)
-                  <= 1.25);
+                  == 3.0);
         check("a higher report is taken at once", nextEstimateFactor(1.5, 1000, 2500) == 2.5);
+        check("a count larger than the window is ignored", nextEstimateFactor(1.0, 1000, 9000, 8192) == 1.0);
+        check("a count at the window is taken", nextEstimateFactor(1.0, 4096, 8192, 8192) == 2.0);
+        check("window unknown: a large count is taken (capped)", nextEstimateFactor(1.0, 1000, 9000, 0) == 3.0);
         check("never below 1", nextEstimateFactor(1.0, 1000, 400) == 1.0);
         check("at most 3", nextEstimateFactor(1.0, 1000, 9000) == 3.0);
         check("a small request (estimate < 200) teaches nothing", nextEstimateFactor(1.0, 150, 600) == 1.0);

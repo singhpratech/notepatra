@@ -26,15 +26,23 @@
 //     0, negative, non-numeric or absurd values mean unknown.
 //
 // Estimate (estimateTokens): a rough imitation of a BPE tokenizer (words,
-// digits, punctuation runs, random-looking runs, multi-byte characters). It
-// is approximate: on the pinned samples (test_ai_context_budget) it stays at
-// or above 0.90 of the largest of the Qwen3, cl100k and o200k counts, but
-// text unlike them (some languages and scripts, symbol runs, numeric data
-// laid out in other ways) can come out lower, by a third or more. No
-// tokenizer, no per-model constants. Images count a fixed kImageTokens each.
-// What a server reports as the real prompt size corrects it after the first
-// response (planRequest's factor, nextEstimateFactor); the first request of a
-// model has no such correction.
+// digits, punctuation runs, random-looking runs, multi-byte characters, JSON
+// \uXXXX escapes, control bytes). It is approximate. On the pinned samples
+// (test_ai_context_budget) it stays at or above 0.90 of the largest of the
+// Qwen3, cl100k and o200k counts, but on other content it can be far below
+// the real count: in an offline comparison with those three and Gemma 4 it
+// came to 0.37 of the largest count on random rare Cyrillic letters, 0.43
+// on Latin-1 symbols, 0.45 on random Hangul, 0.62 on half-width katakana
+// and 0.66 on Russian in capitals. No tokenizer, no per-model constants.
+// Images count a fixed kImageTokens each.
+// When a server counts a prompt higher than estimated, later requests to
+// that model are planned with the estimate raised by that ratio (planRequest's
+// factor, nextEstimateFactor): the factor only rises and is capped at 3, and
+// the first request of a model has no such correction. A request that is
+// still too long: Ollama cuts the prompt to the window itself, and the app
+// shows a notice when the count Ollama reports shows the cut
+// (promptLikelyTruncated); other OpenAI-compatible servers answer with their
+// own error, which the app shows.
 //
 // Reply room: min(2048, window / 4), at least 256, is kept free for the
 // reply. A request that is over that budget but still leaves kMinReply is
@@ -114,6 +122,17 @@ inline bool isRunChar(uchar c) {  // base64 / id alphabet
 }
 inline bool isLower(uchar c) { return c >= 'a' && c <= 'z'; }
 inline bool isUpper(uchar c) { return c >= 'A' && c <= 'Z'; }
+inline bool isHexDigit(uchar c) {
+    return isAsciiDigit(c) || ((c | 0x20) >= 'a' && (c | 0x20) <= 'f');
+}
+// NUL and the other control bytes (tab and line ends are spaces): each is a
+// token of its own in every tokenizer measured (Qwen3, Gemma 4, cl100k,
+// o200k; o200k joins two NULs).
+inline bool isControlByte(uchar c) { return (c < 0x20 && !isAsciiSpace(c)) || c == 0x7F; }
+// A JSON \uXXXX escape (ASCII-escaped JSON, a control character in a tool
+// result): 3 to 3.7 tokens in cl100k and o200k, 4.5 to 5 in Qwen3, 5.6 to 6
+// in Gemma 4, by what the four hex digits are. Charged at the highest.
+constexpr int kUnicodeEscapeCost = 600;
 
 inline bool isVowel(uchar c) {
     switch (c | 0x20) {
@@ -216,6 +235,7 @@ inline int charCost(uint cp, int bytes) {
 // token), a single space joins the next word but not a digit, long space
 // runs 64 a token,
 // a JSON escape is a token of its own (letters after it start a new word),
+// a \uXXXX escape kUnicodeEscapeCost, a control byte (NUL...) one token,
 // long random-looking runs of [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5
 // bytes a token and their digits one each, every other character what its
 // Unicode block costs (charCost). Linear in the input: every byte is looked
@@ -324,12 +344,24 @@ inline int estimateTokens(const QByteArray &utf8) {
             continue;
         }
         if (c == '\\') {  // a JSON escape
+            if (i + 5 < n && p[i + 1] == 'u' && isHexDigit(p[i + 2]) && isHexDigit(p[i + 3])
+                && isHexDigit(p[i + 4]) && isHexDigit(p[i + 5])) {
+                t += kUnicodeEscapeCost;
+                i += 6;
+                continue;
+            }
             t += 100;
             i += (i + 1 < n && p[i + 1] == 'u') ? 6 : 2;
             continue;
         }
+        if (isControlByte(c)) {
+            t += 100;
+            ++i;
+            continue;
+        }
         int j = i;
-        while (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j]) && !isAsciiSpace(p[j]) && p[j] != '\\')
+        while (j < n && p[j] < 0x80 && !isAsciiAlnum(p[j]) && !isAsciiSpace(p[j]) && p[j] != '\\'
+               && !isControlByte(p[j]))
             ++j;
         int other = 0;
         for (int k = i; k < j;) {
@@ -1418,18 +1450,20 @@ inline QJsonArray wireShapedMessages(const QJsonArray &messages, bool stringArgs
 // for one backend, server and model (requests estimated at kFactorMinTokens
 // or more), within [1, 3]. Every estimate is multiplied by it, so a
 // tokenizer that counts more than the estimate shrinks what is kept instead
-// of overflowing the window. A higher ratio is taken at once; a lower one
-// brings the factor halfway down to it, so one costly request (a table of
-// numbers, a script the estimate counts low) cannot keep later requests,
-// which may carry other text, refused for the rest of the session, while a
-// tokenizer that always counts high keeps it high.
+// of overflowing the window. It only rises: a lower count is no evidence
+// that the estimate is high, because Ollama's prompt_eval_count leaves out
+// the part of the prompt it had cached from the previous request, so the
+// continuations of a turn report far less than they carry. A count larger
+// than the window the request was sent with (`window`, 0 = unknown) cannot
+// be real and is ignored. What brings it down: Refresh next to the model
+// list (that server's factors), and a model replaced under the same name.
 constexpr int kFactorMinTokens = 200;
 constexpr double kFactorMax = 3.0;
-inline double nextEstimateFactor(double factor, int estimated, int reported) {
+inline double nextEstimateFactor(double factor, int estimated, int reported, int window = 0) {
     factor = qBound(1.0, factor, kFactorMax);
     if (estimated < kFactorMinTokens || reported <= 0) return factor;
-    const double ratio = qBound(1.0, double(reported) / double(estimated), kFactorMax);
-    return ratio >= factor ? ratio : (factor + ratio) / 2.0;
+    if (window > 0 && reported > window) return factor;
+    return qMax(factor, qBound(1.0, double(reported) / double(estimated), kFactorMax));
 }
 // Whether a request carries images (Ollama "images", OpenAI image parts).
 inline bool hasImages(const QJsonArray &messages) {
