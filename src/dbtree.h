@@ -5,6 +5,7 @@
 
 #include <QDialog>
 #include <QHash>
+#include <QPair>
 #include <QString>
 #include <QVector>
 
@@ -30,6 +31,12 @@ struct Table {
     bool keysKnown = false;
 };
 QVector<Table> introspect(const DbConnections::Record &r, QString *outError);
+// The tree's clipboard snippet: SELECT * FROM schema.name [LIMIT n], each part
+// quoted for the engine (`driver`: a Record driver name); limit 0 = none.
+QString selectSnippet(const QString &driver, const QString &schema, const QString &name, int limit);
+// The "Send schema to AI" text, names quoted the same way.
+QString schemaText(const QString &connection, const QString &driver, const QString &schema,
+                   const QString &name, const QVector<QPair<QString, QString>> &columns);
 } // namespace DbSchema
 class QPushButton;
 class QLineEdit;

@@ -2215,7 +2215,7 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
         if (!isS3) client.installAndLoad(QStringLiteral("httpfs"));  // best effort
         for (const QString &stmt : {QStringLiteral("SET disabled_filesystems='LocalFileSystem'"),
                                     QStringLiteral("SET lock_configuration=true")}) {
-            const DuckDb::ResultSet rs = client.exec(stmt, 0);
+            const DuckDb::ResultSet rs = client.execOne(stmt);
             if (!rs.errorMessage.isEmpty())
                 return fail(rs.errorMessage, QStringLiteral("open_failed"));
         }

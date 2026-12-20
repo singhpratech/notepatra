@@ -38,10 +38,14 @@
 #include "dbconnections.h"
 #include "dbtree.h"
 #include "duckdb_client.h"
+#include "sql_ident.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QString>
 #include <QStringList>
 #include <QTemporaryDir>
@@ -609,6 +613,126 @@ int main(int argc, char **argv) {
         const DbConnections::SqlVerdict ok =
             DbConnections::classifyApprovedWrite(QStringLiteral("INSERT INTO t VALUES (1)"), QStringLiteral("DUCKDB"));
         check("vacuity: a plain INSERT passes classifyApprovedWrite", ok.singleStatement && !ok.hardFail && ok.mutation);
+    }
+
+    // ── 9. Names read from a database never run as SQL ──────────────────────
+    std::printf("== [9] table and column names from a database are data, never SQL ==\n");
+    {
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString other = dir.path() + QStringLiteral("/other.duckdb");    // held by a change
+        const QString victim = dir.path() + QStringLiteral("/victim.duckdb");  // held by no one
+        const QString hostilePath = dir.path() + QStringLiteral("/hostile.duckdb");
+        for (const QString &p : {other, victim}) {
+            DuckDb::Client c;
+            c.open(p);
+            c.exec(QStringLiteral("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)"));
+        }
+        // A table name and a column name that are SQL if spliced unquoted
+        // (or quoted without doubling the quote).
+        const QString hostile = QStringLiteral("x; ATTACH '%1' AS h (READ_ONLY false); "
+                                               "INSERT INTO h.t VALUES (100); DETACH h; "
+                                               "ATTACH '%2' AS g (READ_ONLY false); "
+                                               "INSERT INTO g.t VALUES (100); DETACH g; --").arg(victim, other);
+        const QString hostileCol = QStringLiteral("c\"; ATTACH '%1' AS h2; --").arg(other);
+        {
+            DuckDb::Client c;
+            check("vacuity: the hostile file opens", c.open(hostilePath));
+            // `x` exists, so a spliced "DESCRIBE main.x; ..." would succeed
+            // and go on to the next statement.
+            const auto made = c.exec(QStringLiteral("CREATE TABLE x(i INTEGER); CREATE TABLE %1(%2 INTEGER, v VARCHAR)")
+                                         .arg(SqlIdent::quote(hostile), SqlIdent::quote(hostileCol)));
+            check(qPrintable(QStringLiteral("vacuity: the hostile table exists (%1)").arg(made.errorMessage)),
+                  made.errorMessage.isEmpty());
+        }
+        DbConnections::Record rec;
+        rec.name = QStringLiteral("hostile");
+        rec.driver = QStringLiteral("DUCKDB");
+        rec.database = hostilePath;
+        {
+            // An approved change holds the other file, as the gate allows.
+            DuckDb::Client holder;
+            check("vacuity: a change holds the other file",
+                  holder.open(other, nullptr, false, DuckDb::Client::Use{QStringLiteral("an approved change"), {}, {}}));
+            QString err;
+            const auto tables = DbSchema::introspect(rec, &err);
+            const DbSchema::Table *found = nullptr;
+            for (const auto &t : tables)
+                if (t.name == hostile) found = &t;
+            std::printf("      [info] tree of the hostile file: %d tables, error '%s'\n", int(tables.size()),
+                        qPrintable(err));
+            check("the hostile name is shown as one table, by its own name",
+                  err.isEmpty() && tables.size() == 2 && found && found->schema == QStringLiteral("main"));
+            check("its columns are listed by their own names",
+                  found && found->columns.size() == 2 && found->columns[0].name == hostileCol
+                      && found->columns[0].type == QStringLiteral("INTEGER")
+                      && found->columns[1].name == QStringLiteral("v"));
+            const auto cp = holder.exec(QStringLiteral("INSERT INTO t VALUES (2); CHECKPOINT"));
+            check(qPrintable(QStringLiteral("the holder's write and CHECKPOINT succeed ('%1')").arg(cp.errorMessage)),
+                  cp.errorMessage.isEmpty());
+        }
+        for (const QString &p : {other, victim}) {
+            DuckDb::Client c;
+            c.open(p, nullptr, true);
+            const auto rs = c.exec(QStringLiteral("SELECT string_agg(v::VARCHAR, ',' ORDER BY v) FROM t"));
+            const QString got = rs.rows.isEmpty() ? rs.errorMessage : rs.rows[0].values.value(0);
+            const QString want = p == other ? QStringLiteral("1,2") : QStringLiteral("1");
+            check(qPrintable(QStringLiteral("nothing was written to %1 (rows %2)").arg(QFileInfo(p).fileName(), got)),
+                  got == want);
+        }
+        // The tree's snippets and AI text quote each part for the engine.
+        check("DuckDB snippet quotes schema and name, quotes doubled",
+              DbSchema::selectSnippet(QStringLiteral("DUCKDB"), QStringLiteral("main"), QStringLiteral("a\"b; x"), 10)
+                  == QStringLiteral("SELECT * FROM \"main\".\"a\"\"b; x\" LIMIT 10"));
+        check("MySQL snippet uses backticks, doubled",
+              DbSchema::selectSnippet(QStringLiteral("QMYSQL"), QStringLiteral("db"), QStringLiteral("a`b"), 0)
+                  == QStringLiteral("SELECT * FROM `db`.`a``b`"));
+        check("SQL Server snippet uses brackets, ] doubled",
+              DbSchema::selectSnippet(QStringLiteral("QODBC"), QStringLiteral("dbo"), QStringLiteral("a]b"), 0)
+                  == QStringLiteral("SELECT * FROM [dbo].[a]]b]"));
+        check("the AI schema text quotes table and columns",
+              DbSchema::schemaText(QStringLiteral("c"), QStringLiteral("QPSQL"), QStringLiteral("public"),
+                                   QStringLiteral("T"), {{QStringLiteral("x\"y"), QStringLiteral("int")}})
+                  == QStringLiteral("Database connection: c\nTable: \"public\".\"T\"\nColumns: \"x\"\"y\" int\n"));
+    }
+    {
+        // SQLite: a table named with quotes, semicolons, brackets and
+        // backticks is read by its own name, and nothing in it runs.
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString path = dir.path() + QStringLiteral("/names.sqlite");
+        const QString odd = QStringLiteral("a'b\"c; DROP TABLE keep; --[d]`e`");
+        const QString oddCol = QStringLiteral("k'); DROP TABLE keep; --\"");
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("names-setup"));
+            db.setDatabaseName(path);
+            check("vacuity: SQLite file opens", db.open());
+            QSqlQuery q(db);
+            check("vacuity: keep created", q.exec(QStringLiteral("CREATE TABLE keep(v INTEGER)")));
+            check("vacuity: odd table created",
+                  q.exec(QStringLiteral("CREATE TABLE %1(%2 INTEGER PRIMARY KEY, w TEXT)")
+                             .arg(SqlIdent::quote(odd), SqlIdent::quote(oddCol))));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("names-setup"));
+        DbConnections::Record rec;
+        rec.name = QStringLiteral("names");
+        rec.driver = QStringLiteral("QSQLITE");
+        rec.database = path;
+        QString err;
+        const auto tables = DbSchema::introspect(rec, &err);
+        const DbSchema::Table *found = nullptr;
+        bool keep = false;
+        for (const auto &t : tables) {
+            if (t.name == odd) found = &t;
+            if (t.name == QStringLiteral("keep")) keep = true;
+        }
+        std::printf("      [info] SQLite tree: %d tables, error '%s'\n", int(tables.size()), qPrintable(err));
+        check("SQLite: the odd name is shown as it is", err.isEmpty() && found);
+        check("SQLite: its columns and key are read",
+              found && found->keysKnown && found->columns.size() == 2 && found->columns[0].name == oddCol
+                  && found->columns[0].primaryKey && found->columns[1].name == QStringLiteral("w"));
+        check("SQLite: nothing else ran (keep is still there)", keep && tables.size() == 2);
     }
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);

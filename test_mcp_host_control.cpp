@@ -40,6 +40,10 @@
 
 #include "diagram/diagram_editor.h"
 #include "dbconnections.h"
+#ifdef NOTEPATRA_HAVE_DUCKDB
+#include "duckdb_client.h"
+#endif
+#include "sql_ident.h"
 #include "rest_history.h"
 
 #include <QTextEdit>
@@ -596,6 +600,39 @@ int main(int argc, char *argv[]) {
     EXPECT("describe_table never puts the argument into SQL", !ok(r));
     r = call("test_connection", {{"connection_name", "scratch"}});
     EXPECT("test_connection ok", ok(r) && res(r).value("ok").toBool());
+#ifdef NOTEPATRA_HAVE_DUCKDB
+    {
+        // A DuckDB file whose table names are SQL: describe reads them as
+        // names; nothing they spell runs, and no other file is written.
+        const QString victim = work.path() + "/victim.duckdb";
+        const QString hostileDb = work.path() + "/hostile.duckdb";
+        {
+            DuckDb::Client c;
+            c.open(victim);
+            c.exec("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)");
+        }
+        const QString hostile = QStringLiteral("x; ATTACH '%1' AS h (READ_ONLY false); "
+                                               "INSERT INTO h.t VALUES (100); DETACH h; --").arg(victim);
+        {
+            DuckDb::Client c;
+            c.open(hostileDb);
+            c.exec(QStringLiteral("CREATE TABLE x(i INTEGER); CREATE TABLE %1(%2 INTEGER)")
+                       .arg(SqlIdent::quote(hostile), SqlIdent::quote("c\"; DROP TABLE x; --")));
+        }
+        r = callCard("add_connection", {{"name", "hostile"}, {"driver", "DUCKDB"}, {"database", hostileDb}}, true);
+        EXPECT("fixture: the DuckDB connection is added", ok(r));
+        r = call("describe_table", {{"connection_name", "hostile"}, {"table", "x"}});
+        EXPECT("describe_table on a DuckDB file with SQL in its table names",
+               ok(r) && res(r).value("columns").toArray().size() == 1 &&
+                   res(r).value("columns").toArray().at(0).toObject().value("name").toString() == "i");
+        DuckDb::Client c;
+        c.open(victim, nullptr, true);
+        const DuckDb::ResultSet rs = c.exec("SELECT string_agg(v::VARCHAR, ',') FROM t");
+        EXPECT("describe_table ran nothing a table name spells (no row in another file)",
+               rs.errorMessage.isEmpty() && rs.rows.size() == 1 && rs.rows[0].values.value(0) == "1");
+        callCard("delete_connection", {{"name", "hostile"}}, true);
+    }
+#endif
     {
         const QString missingDb = work.path() + "/never-created.db";
         callCard("add_connection", {{"name", "ghost"}, {"driver", "QSQLITE"}, {"database", missingDb}}, true);

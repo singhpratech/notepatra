@@ -104,12 +104,55 @@ int main() {
         EXPECT(sawCustomers);
         EXPECT(sawOrders);
 
-        auto cols = c.describeTable("customers", &err);
+        auto cols = c.describeTable("main", "customers", &err);
         EXPECT(err.isEmpty());
         EXPECT(cols.size() == 3);
         EXPECT(cols[0].name == "id");
         EXPECT(cols[1].name == "name");
         EXPECT(cols[2].name == "signed_up");
+        EXPECT(cols[0].dataType == "INTEGER");
+        EXPECT(!cols[0].nullable && cols[1].nullable);
+    }
+
+    // ── The app's own statements run one statement at a time ────────────
+    {
+        DuckDb::Client c;
+        EXPECT(c.open(":memory:"));
+        // A second statement is refused, and nothing of the text runs.
+        const DuckDb::ResultSet two =
+            c.execOne(QStringLiteral("SELECT 1; CREATE TABLE smuggled(i INTEGER)"));
+        std::printf("test_duckdb: two statements through execOne: '%s'\n", qPrintable(two.errorMessage));
+        EXPECT(!two.errorMessage.isEmpty());
+        EXPECT(two.rows.isEmpty());
+        const DuckDb::ResultSet after = c.exec(
+            QStringLiteral("SELECT count(*) FROM information_schema.tables WHERE table_name = 'smuggled'"));
+        EXPECT(after.errorMessage.isEmpty() && after.rows.size() == 1 && after.rows[0].values[0] == "0");
+        // One statement (a trailing ';' is still one) runs, values bound.
+        const DuckDb::ResultSet one = c.execOne(QStringLiteral("SELECT $1 || '!';"), {QStringLiteral("a'; b")});
+        EXPECT(one.errorMessage.isEmpty() && one.rows.size() == 1 && one.rows[0].values[0] == "a'; b!");
+        EXPECT(!c.execOne(QString()).errorMessage.isEmpty());
+
+        // A table whose name and column hold SQL: listed and described by
+        // its own name, and nothing in it runs.
+        const QString hostile = QStringLiteral("x\"; CREATE TABLE ran(i INTEGER); --'[`]");
+        const QString hostileCol = QStringLiteral("c\"ol; DROP TABLE t --");
+        QString create = QStringLiteral("CREATE TABLE \"%1\"(\"%2\" INTEGER, v VARCHAR)");
+        create = create.arg(QString(hostile).replace("\"", "\"\""), QString(hostileCol).replace("\"", "\"\""));
+        EXPECT(c.exec(create).errorMessage.isEmpty());
+        QString err;
+        bool listed = false;
+        for (const auto &t : c.listTables(&err)) {
+            if (t.name != hostile) continue;
+            listed = true;
+            EXPECT(t.schema == "main");
+            const auto cols = c.describeTable(t.schema, t.name, &err, t.catalog);
+            EXPECT(err.isEmpty());
+            EXPECT(cols.size() == 2 && cols[0].name == hostileCol && cols[1].name == "v");
+        }
+        EXPECT(err.isEmpty() && listed);
+        const DuckDb::ResultSet ran = c.exec(
+            QStringLiteral("SELECT count(*) FROM information_schema.tables WHERE table_name = 'ran'"));
+        EXPECT(ran.errorMessage.isEmpty() && ran.rows.size() == 1 && ran.rows[0].values[0] == "0");
     }
 
     // ── Streaming row-by-row ────────────────────────────────────────────

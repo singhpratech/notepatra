@@ -159,6 +159,7 @@ public:
     // attached database (and any ATTACHed peers). Each entry: schema,
     // table name, row-count estimate (-1 if unavailable).
     struct TableInfo {
+        QString catalog;         // the attached database the table is in
         QString schema;
         QString name;
         QString kind;            // "BASE TABLE" / "VIEW" / etc.
@@ -171,8 +172,19 @@ public:
         QString dataType;        // DuckDB-reported type
         bool nullable = true;
     };
-    QVector<ColumnInfo> describeTable(const QString &qualifiedName,
-                                      QString *outError = nullptr);
+    // The columns of one table, found by its catalog names (bound as
+    // values, never put into SQL text). An empty `catalog` matches any.
+    QVector<ColumnInfo> describeTable(const QString &schema, const QString &name,
+                                      QString *outError = nullptr,
+                                      const QString &catalog = QString());
+
+    // The path for statements the app writes itself (introspection, ingestion,
+    // settings): `sql` must be exactly one statement, or nothing runs and the
+    // result carries an error; `params` are bound to $1, $2, ... as text.
+    // A name read from a database goes in `params`, or through
+    // SqlIdent::quote (src/sql_ident.h), never into the text as it is.
+    ResultSet execOne(const QString &sql, const QStringList &params = QStringList(),
+                      int rowCap = 0);
 
     // Extension installation/loading. DuckDB ships extensions out-of-band;
     // httpfs (for S3), postgres_scanner, mysql_scanner, sqlite_scanner all
