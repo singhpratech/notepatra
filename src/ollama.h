@@ -78,6 +78,9 @@ public:
     double estimateFactor(const QString &model) const {
         return m_estimateFactors.value(capsKey(model), 1.0);
     }
+    // Forget what was learned for every model of the current backend and
+    // server: the user asked for the model list again (Refresh).
+    void forgetEstimateFactors();
     // Last request's trimming (tests + diagnostics).
     int lastNumCtx() const { return m_sentNumCtx; }
     int lastReplyTokens() const { return m_replyTokens; }
@@ -245,6 +248,13 @@ private:
     void parseOllamaLines(const QList<QByteArray> &lines);
     void readOpenAiFrames();
     void parseOpenAiLines(const QList<QByteArray> &lines);
+    // One "data:" line of the event being read; a blank line or the end of
+    // the stream ends the event (flushSseEvent). Each returns false when
+    // reading must stop (the request ended or another started).
+    bool takeSseData(const QByteArray &part);
+    bool flushSseEvent();
+    // One whole SSE event: its JSON object, or [DONE] (obj null).
+    bool handleOpenAiEvent(const QJsonObject *obj);
     // A single line of the stream exceeded kMaxStreamLine: the request ends
     // with an error (nothing more of it is read).
     void failOversizedLine();
@@ -273,8 +283,17 @@ private:
     QString m_fullResponse;
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
     // The data lines of the SSE event being read: an event's data may span
-    // several "data:" lines, joined with "\n" (the SSE rule).
+    // several "data:" lines, joined with "\n" (the SSE rule). Its JSON nesting
+    // is followed as lines arrive (m_sseNest), so the event is parsed once,
+    // when its object closes, not again on every line.
     QByteArray m_sseEvent;
+    struct JsonNesting {
+        int depth = 0;
+        bool inString = false, escape = false, opened = false, broken = false;
+        void feed(const QByteArray &b);
+        bool closed() const { return opened && depth == 0 && !inString && !broken; }
+    };
+    JsonNesting m_sseNest;
     QByteArray m_ndjsonCarry;  // Ollama NDJSON: a line not ended by '\n' yet
     bool m_done = false;
     int m_toolCallsThisRequest = 0;  // toolCallReceived() emitted for this request
@@ -296,9 +315,12 @@ private:
     int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
     bool m_lastFitGenerate = false;  // the last request fitted was an /api/generate one
-    // capsKey(model) -> the largest real / estimated prompt size reported
-    // this session (AiContextBudget::nextEstimateFactor); reset when the
-    // model's details are asked again.
+    // capsKey(model) -> what the server's reported prompt sizes taught
+    // (AiContextBudget::nextEstimateFactor: up at once, down halfway per
+    // report, within [1, 3]). Requests with images teach nothing. Forgotten
+    // when the Ollama model list shows the model under a new digest, and,
+    // for every model of the server, when the user refreshes the model list
+    // (forgetEstimateFactors); asking the model's details again keeps it.
     QHash<QString, double> m_estimateFactors;
     // Ollama /api/tags: digest + modified_at per model key, to notice a model
     // replaced under the same name.

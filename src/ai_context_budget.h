@@ -26,11 +26,15 @@
 //     0, negative, non-numeric or absurd values mean unknown.
 //
 // Estimate (estimateTokens): a rough imitation of a BPE tokenizer (words,
-// digits, punctuation runs, random-looking runs, multi-byte characters) that
-// must not count less than 0.90 of cl100k, o200k or Qwen counts of any
-// content class (test_ai_context_budget). No tokenizer, no per-model
-// constants. Images count a fixed kImageTokens each. What a server reports
-// as the real prompt size corrects it further (planRequest's factor).
+// digits, punctuation runs, random-looking runs, multi-byte characters). It
+// is approximate: on the pinned samples (test_ai_context_budget) it stays at
+// or above 0.90 of the largest of the Qwen3, cl100k and o200k counts, but
+// text unlike them (some languages and scripts, symbol runs, numeric data
+// laid out in other ways) can come out lower, by a third or more. No
+// tokenizer, no per-model constants. Images count a fixed kImageTokens each.
+// What a server reports as the real prompt size corrects it after the first
+// response (planRequest's factor, nextEstimateFactor); the first request of a
+// model has no such correction.
 //
 // Reply room: min(2048, window / 4), at least 256, is kept free for the
 // reply. A request that is over that budget but still leaves kMinReply is
@@ -144,9 +148,11 @@ inline qint64 letterPieceCost(const uchar *w, int n) {
 
 // Cost of one character outside ASCII, in hundredths of a token, by Unicode
 // block. Each value was measured on ordinary text in that script: what the
-// estimate needs per character to reach the largest count of four published
-// tokenizers (Qwen3, Gemma 4, cl100k, o200k), rounded up; the samples and the
-// counts of Qwen3, cl100k and o200k are pinned in test_ai_context_budget.
+// estimate needs per character to reach the largest count of three published
+// tokenizers (Qwen3, cl100k, o200k), rounded up; the samples and their counts
+// are pinned in test_ai_context_budget. Other tokenizers (Gemma's among them)
+// were not part of the fit and can count more on some scripts; other text in
+// the same script (rarer letters, marks, capitals) can also count more.
 // A character in a block nobody measured costs kUnmeasuredPerByte per UTF-8
 // byte: the worst ratio measured (Armenian on cl100k, 1.08 tokens a byte), so
 // a script nobody tested is overestimated rather than undercounted.
@@ -203,12 +209,12 @@ inline int charCost(uint cp, int bytes) {
     return kUnmeasuredPerByte * bytes;
 }
 
-// A rough BPE imitation that must not count less than common tokenizers
-// (Qwen3, cl100k, o200k; see test_ai_context_budget): words and camel-case
+// A rough BPE imitation, approximate (see the top of this file): words and camel-case
 // pieces ~1 token (long ones see letterPieceCost), every ASCII digit one
 // token (some tokenizers split every digit), punctuation runs 2 characters
 // a token (a long run of one repeated character, like "=====", 32 a
-// token), a single space joins the next word, long space runs 64 a token,
+// token), a single space joins the next word but not a digit, long space
+// runs 64 a token,
 // a JSON escape is a token of its own (letters after it start a new word),
 // long random-looking runs of [A-Za-z0-9+/=_-] (base64, hashes, UUIDs) 1.5
 // bytes a token and their digits one each, every other character what its
@@ -310,7 +316,9 @@ inline int estimateTokens(const QByteArray &utf8) {
                 ++j;
             }
             const int len = j - i;
-            if (!(len == 1 && c == ' '))
+            // A single space joins the next word, but not a digit: " 7" is
+            // two tokens in every tokenizer measured.
+            if (!(len == 1 && c == ' ') || (j < n && isAsciiDigit(p[j])))
                 t += qint64(qMax(1, newlines) + (len > 16 ? 1 : 0) + len / 64) * 100;
             i = j;
             continue;
@@ -1407,16 +1415,35 @@ inline QJsonArray wireShapedMessages(const QJsonArray &messages, bool stringArgs
 
 // ── Planning one request ────────────────────────────────────────────────
 // What the server reports as the real prompt size, divided by the estimate,
-// for one backend, server and model: the largest ratio seen in this session
-// (requests estimated at kFactorMinTokens or more), within [1, 3]. Every
-// estimate is multiplied by it, so a tokenizer that counts more than the
-// estimate shrinks what is kept instead of overflowing the window.
+// for one backend, server and model (requests estimated at kFactorMinTokens
+// or more), within [1, 3]. Every estimate is multiplied by it, so a
+// tokenizer that counts more than the estimate shrinks what is kept instead
+// of overflowing the window. A higher ratio is taken at once; a lower one
+// brings the factor halfway down to it, so one costly request (a table of
+// numbers, a script the estimate counts low) cannot keep later requests,
+// which may carry other text, refused for the rest of the session, while a
+// tokenizer that always counts high keeps it high.
 constexpr int kFactorMinTokens = 200;
 constexpr double kFactorMax = 3.0;
 inline double nextEstimateFactor(double factor, int estimated, int reported) {
     factor = qBound(1.0, factor, kFactorMax);
     if (estimated < kFactorMinTokens || reported <= 0) return factor;
-    return qBound(factor, double(reported) / double(estimated), kFactorMax);
+    const double ratio = qBound(1.0, double(reported) / double(estimated), kFactorMax);
+    return ratio >= factor ? ratio : (factor + ratio) / 2.0;
+}
+// Whether a request carries images (Ollama "images", OpenAI image parts).
+inline bool hasImages(const QJsonArray &messages) {
+    for (const QJsonValue &v : messages) {
+        const QJsonObject m = v.toObject();
+        if (!m.value(QStringLiteral("images")).toArray().isEmpty()) return true;
+        for (const QJsonValue &part : m.value(QStringLiteral("content")).toArray()) {
+            const QString type = part.toObject().value(QStringLiteral("type")).toString();
+            if (type == QLatin1String("image_url") || type == QLatin1String("image")
+                || type == QLatin1String("input_image"))
+                return true;
+        }
+    }
+    return false;
 }
 // A budget for estimated tokens when the real count is `factor` times the
 // estimate: (budget + tool definitions) shrinks by the factor.
@@ -1430,7 +1457,8 @@ struct RequestPlan {
     bool forced = false;      // a tool round became the final, tool-less round
     bool offerTools = false;  // whether the request offers tools after planning
     int toolTokens = 0;       // the tool definitions in the body (estimate)
-    int essentials = 0;       // system prompt + user message (+ a note's room)
+    int essentials = 0;       // system prompt + user message (+ a note's room);
+                              // refused mid-turn: all the request still needs
     int budget = 0, hard = 0, room = 0;  // what fitMessages was given
     int replyTokens = kMaxReply;         // num_predict / max_tokens
     FitReport report;
@@ -1498,8 +1526,11 @@ inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int 
         p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, true, p.room);
     }
     if (!p.report.fitsHard) {
+        // Everything the request still needs, shortened as far as it goes
+        // (summary lines, the final round's note included): what a refusal
+        // reports, never less than the room it says is missing.
         p.refused = true;
-        p.essentials = essentialTokens(messages, currentUserIndex);
+        p.essentials = qMax(essentialTokens(messages, currentUserIndex), p.report.after);
         return p;
     }
     p.replyTokens = replyTokens(window, int(std::ceil(f * (p.report.after + p.toolTokens))), 0);

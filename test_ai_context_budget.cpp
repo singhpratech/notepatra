@@ -260,6 +260,7 @@ int main(int argc, char **argv) {
             {"emoji_chat.txt", {2430, 3304, 2432}, {2430, 3304, 2432}},
             {"french.txt", {1621, 1681, 1441}, {1621, 1681, 1441}},
             {"german_compounds.txt", {2762, 2802, 1802}, {2762, 2802, 1802}},
+            {"int_matrix.txt", {6560, 6560, 6560}, {6720, 6720, 6720}},
             {"hashes.txt", {8907, 5910, 5928}, {8917, 5920, 5933}},
             {"hashtags.txt", {3199, 3199, 3076}, {3199, 3199, 3076}},
             {"hebrew.txt", {850, 2100, 826}, {850, 2100, 826}},
@@ -314,6 +315,7 @@ int main(int argc, char **argv) {
             {"polish_turkish.txt", {650, 728, 576}, {658, 736, 584}},
             {"russian.txt", {699, 920, 520}, {707, 928, 528}},
             {"sinhala.txt", {2793, 3441, 968}, {2801, 3449, 976}},
+            {"spaced_ints.txt", {11604, 8000, 8000}, {11604, 8000, 8000}},
             {"tamil.txt", {2528, 3136, 791}, {2536, 3144, 799}},
             {"telugu.txt", {3352, 3904, 852}, {3360, 3912, 860}},
             {"thai2.txt", {778, 1504, 666}, {778, 1504, 666}},
@@ -354,6 +356,8 @@ int main(int argc, char **argv) {
         check("estimate: a word is one token", estimateTokens(QByteArray("hello")) == 1);
         check("estimate: a single space joins the next word",
               estimateTokens(QByteArray("hello world")) == 2);
+        check("estimate: a single space before a digit is a token of its own",
+              estimateTokens(QByteArray("7 8 9")) == 5);
         check("estimate: every digit is a token", estimateTokens(QByteArray("123456789")) == 9);
         check("estimate: digits in a float column each a token",
               estimateTokens(QByteArray("3.14159,2.71828")) == 12 + 3);
@@ -1116,7 +1120,12 @@ int main(int argc, char **argv) {
     {
         std::printf("\n-- correction factor --\n");
         check("reported twice the estimate -> 2", nextEstimateFactor(1.0, 1000, 2000) == 2.0);
-        check("never goes down", nextEstimateFactor(2.0, 1000, 1500) == 2.0);
+        check("a lower report brings it halfway down", nextEstimateFactor(2.0, 1000, 1500) == 1.75);
+        check("a much lower report: halfway to 1, not below", nextEstimateFactor(2.0, 1000, 400) == 1.5);
+        check("from 3, three low reports bring it near 1",
+              nextEstimateFactor(nextEstimateFactor(nextEstimateFactor(3.0, 1000, 1000), 1000, 1000), 1000, 1000)
+                  <= 1.25);
+        check("a higher report is taken at once", nextEstimateFactor(1.5, 1000, 2500) == 2.5);
         check("never below 1", nextEstimateFactor(1.0, 1000, 400) == 1.0);
         check("at most 3", nextEstimateFactor(1.0, 1000, 9000) == 3.0);
         check("a small request (estimate < 200) teaches nothing", nextEstimateFactor(1.0, 150, 600) == 1.0);
@@ -1177,6 +1186,36 @@ int main(int argc, char **argv) {
         }
         check(QStringLiteral("factor rises mid-turn: some continuations no longer fit and are refused (%1)")
                   .arg(refusedMid), refusedMid > 0);
+        // A refusal mid-turn names everything the request still needs,
+        // shortened as far as it goes (summary lines, the final round's
+        // note): never fewer tokens than the room it says is missing.
+        int refusals = 0, contradictions = 0;
+        for (int sysWords = 4500; sysWords <= 4900; sysWords += 2) {
+            const double f = 1.6;
+            QJsonArray m{msg("system", QString("word ").repeated(sysWords)), msg("user", "please read the file")};
+            const QJsonObject call{{"id", "c1"}, {"type", "function"},
+                                   {"function", QJsonObject{{"name", "read_file"},
+                                                            {"arguments", QJsonObject{{"path", "a.txt"}}}}}};
+            m.append(QJsonObject{{"role", "assistant"}, {"content", ""}, {"tool_calls", QJsonArray{call}}});
+            m.append(QJsonObject{{"role", "tool"}, {"tool_call_id", "c1"},
+                                 {"content", QString("{\"ok\":true,\"result\":{\"content\":\"%1\"}}")
+                                                 .arg(QString("x ").repeated(500))}});
+            int c = 1;
+            const RequestPlan p = planRequest(m, c, 8192, 1000, 0, true, true, f);
+            if (!p.refused) continue;
+            ++refusals;
+            const int shown = int(std::ceil(f * (p.essentials + p.toolTokens)));
+            const int leaves = 8192 - qMin(kMinReply, replyReserve(8192));
+            if (shown <= leaves) {
+                ++contradictions;
+                if (contradictions == 1)
+                    std::printf("  [info] system %d words: refusal says %d tokens, the window leaves %d\n",
+                                sysWords, shown, leaves);
+            }
+        }
+        check(QStringLiteral("refusal mid-turn: the number is never below the room it says is missing "
+                             "(%1 refusals, %2 contradictory)").arg(refusals).arg(contradictions),
+              refusals > 0 && contradictions == 0);
         check(QStringLiteral("factor rises mid-turn: others are still sent, trimmed or final (%1)")
                   .arg(sentRaised), sentRaised > 0);
     }

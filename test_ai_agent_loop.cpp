@@ -96,6 +96,9 @@ public:
         p->chatModeSelectorChanged(static_cast<int>(AIPanel::ChatModeSegment::Agent));
     }
     static bool stopEnabled(AIPanel *p) { return p->m_stopBtn && p->m_stopBtn->isEnabled(); }
+    static void clickRefreshModels(AIPanel *p) {
+        if (p->m_refreshBtn) p->m_refreshBtn->click();
+    }
     static void clickStop(AIPanel *p) {
         if (p->m_stopBtn) p->m_stopBtn->click();
     }
@@ -2050,7 +2053,8 @@ static void testOpenAiStatsAfterFinished(const QString &ws) {
 // K — the estimate learns from the server: a reported prompt size larger
 // than the estimate raises a per-(backend, server, model) factor that every
 // later fit multiplies its estimates by; never below 1, at most 3, kept
-// when the model's details are asked again (reset only by a new digest).
+// when the model's details are asked again (reset by a new digest, or by
+// the user's Refresh of the model list; lower reports bring it down: K2).
 // ═══════════════════════════════════════════════════════════════════════
 static int sentEstimate(const QJsonObject &body) {
     int e = AiContextBudget::estimateMessagesTokens(body.value("messages").toArray());
@@ -4358,6 +4362,119 @@ static void testGenerateEndpointFits(const QString &ws) {
     delete panel;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// SSE — the last event is read when the stream ends without its blank line
+// or newline, also when its data spans several "data:" lines; an event is
+// parsed once when its data closes, not again on every line.
+// ═══════════════════════════════════════════════════════════════════════
+static void testSseLastEventAtEnd(const QString &ws) {
+    std::printf("\n=== SSE: the last multi-line event at the stream's end ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    // No newline after the last data line, no [DONE]: the stream just ends.
+    const QByteArray body =
+        "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"FIRST \"}}]}\n"
+        "\n"
+        "data: {\"choices\":[{\"index\":0,\n"
+        "data: \"delta\":{\"content\":\"LAST\"},\"finish_reason\":\"stop\"}]}";
+    mock.openAiHandler = [body](const QJsonObject &) { return body; };
+    AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+    AIPanelTestAccess::setCodingAsk(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+    check("SSE end: the turn ended", waitForTurnEnd(panel, mock));
+    check(QStringLiteral("SSE end: the last event's text was read (\"%1\")")
+              .arg(AIPanelTestAccess::lastAssistantText(panel)),
+          AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("FIRST LAST"));
+    delete panel;
+}
+
+static void testSseEventParsedOnce(const QString &ws) {
+    std::printf("\n=== SSE: an event of many data lines is parsed once ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    const int kLines = 20000;
+    QByteArray body = "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"BIG\"},\"pad\":[\n";
+    for (int i = 0; i < kLines; ++i) body += "data: " + QByteArray::number(i) + ",\n";
+    body += "data: 0]}]}\n\n";
+    body += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+        {"index", 0}, {"delta", QJsonObject()}, {"finish_reason", "stop"}}}}});
+    body += "data: [DONE]\n\n";
+    mock.openAiHandler = [body](const QJsonObject &) { return body; };
+    AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+    AIPanelTestAccess::setCodingAsk(panel);
+    QElapsedTimer t;
+    t.start();
+    AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+    check("parsed once: the turn ended", waitForTurnEnd(panel, mock, 120000));
+    const qint64 ms = t.elapsed();
+    check(QStringLiteral("parsed once: the event's text (\"%1\")").arg(AIPanelTestAccess::lastAssistantText(panel)),
+          AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("BIG"));
+    check(QStringLiteral("parsed once: %1 data lines read in %2 ms (under 3000)").arg(kLines).arg(ms), ms < 3000);
+    delete panel;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// K2 — the learned factor cannot keep a model unusable: a request with an
+// image teaches nothing, a lower report brings the factor down, and the
+// user's Refresh of the model list forgets it; on an OpenAI-compatible
+// server (no digest in its model list) as on Ollama.
+// ═══════════════════════════════════════════════════════════════════════
+static void testFactorRecovers(const QString &ws) {
+    std::printf("\n=== K2: the learned factor comes down, ignores images, and Refresh forgets it ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    double ratio = 2.5;
+    mock.openAiHandler = [&ratio](const QJsonObject &body) {
+        QByteArray out = sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+            {"index", 0}, {"delta", QJsonObject{{"role", "assistant"}, {"content", "ok"}}}}}}});
+        out += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+                                   {"index", 0}, {"delta", QJsonObject()}, {"finish_reason", "stop"}}}},
+                               {"usage", QJsonObject{{"prompt_tokens", int(ratio * sentEstimate(body))},
+                                                     {"completion_tokens", 1}}}});
+        out += "data: [DONE]\n\n";
+        return out;
+    };
+    AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+    AIPanelTestAccess::setCodingAsk(panel);
+    OllamaClient *client = AIPanelTestAccess::client(panel);
+    AiContextBudget::ReportedWindow w;
+    w.trained = 8192;
+    client->setReportedWindow(QStringLiteral("mock-model"), w);
+    const QString filler = QString(1600, 'q').replace(QStringLiteral("qqqq"), QStringLiteral("word "));
+    auto ask = [&](const QStringList &images = QStringList()) {
+        QEventLoop loop;
+        QTimer::singleShot(10000, &loop, &QEventLoop::quit);
+        QObject ctx;
+        QObject::connect(client, &OllamaClient::finished, &ctx, [&](const QString &) { loop.quit(); });
+        QObject::connect(client, &OllamaClient::error, &ctx, [&](const QString &) { loop.quit(); });
+        client->setModel(QStringLiteral("mock-model"));
+        client->generate(QStringLiteral("question ") + filler, QStringLiteral("You answer."), false, images,
+                         QJsonArray(), QJsonArray());
+        loop.exec();
+        settle(50);
+    };
+    auto f = [&]() { return client->estimateFactor(QStringLiteral("mock-model")); };
+    ask();
+    check(QStringLiteral("K2 vacuity: the OpenAI-compatible report raised the factor (%1)").arg(f()),
+          qAbs(f() - 2.5) < 0.01);
+    // A request carrying an image teaches nothing, however high its count.
+    ratio = 3.0;
+    ask(QStringList{QStringLiteral("iVBORw0KGgo=")});
+    check(QStringLiteral("K2 an image request leaves the factor alone (%1)").arg(f()), qAbs(f() - 2.5) < 0.01);
+    // A lower report brings it down, not below what was reported.
+    ratio = 1.0;
+    ask();
+    const double down = f();
+    check(QStringLiteral("K2 a lower report brings it down (%1)").arg(down), down < 2.4 && down >= 1.0);
+    // The user's Refresh of the model list forgets it.
+    ratio = 2.5;
+    ask();
+    check(QStringLiteral("K2 vacuity: raised again (%1)").arg(f()), f() > 2.0);
+    AIPanelTestAccess::clickRefreshModels(panel);
+    check(QStringLiteral("K2 Refresh of the model list forgets it (%1)").arg(f()), f() == 1.0);
+    delete panel;
+}
+
 int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -4414,6 +4531,9 @@ int main(int argc, char *argv[]) {
     if (want("testOpenAiStatsAfterFinished")) testOpenAiStatsAfterFinished(ws.path());
     if (want("testNdjsonSplitFrames")) testNdjsonSplitFrames(ws.path());
     if (want("testStreamReaders")) testStreamReaders(ws.path());
+    if (want("testSseLastEventAtEnd")) testSseLastEventAtEnd(ws.path());
+    if (want("testSseEventParsedOnce")) testSseEventParsedOnce(ws.path());
+    if (want("testFactorRecovers")) testFactorRecovers(ws.path());
     if (want("testReplayedArgumentsShape")) testReplayedArgumentsShape(ws.path());
     if (want("testActDuringToolWait")) testActDuringToolWait(ws.path());
     if (want("testApprovedChangeOutcome")) testApprovedChangeOutcome(ws.path());

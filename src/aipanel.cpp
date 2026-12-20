@@ -2570,7 +2570,13 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         setStatus(tr("Run `ollama serve` (or start the Ollama app); then "
                      "click ↻ to refresh"), true);
     });
-    connect(m_refreshBtn, &QPushButton::clicked, this, &AIPanel::refreshModels);
+    connect(m_refreshBtn, &QPushButton::clicked, this, [this]() {
+        // The user asks the server again: what its reports taught the size
+        // estimate starts over (a model list may carry no digest to say a
+        // model was replaced).
+        if (m_ollama) m_ollama->forgetEstimateFactors();
+        refreshModels();
+    });
 
     // Kick off initial detection
     QTimer::singleShot(100, this, &AIPanel::refreshModels);

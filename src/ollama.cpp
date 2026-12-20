@@ -313,6 +313,7 @@ bool OllamaClient::retryWithoutRejectedParam() {
 
     m_sseBuffer.clear();
     m_sseEvent.clear();
+    m_sseNest = JsonNesting();
     m_reply->deleteLater();
     m_reply = m_nam->post(m_openAiRequest, QJsonDocument(m_openAiBody).toJson());
     if (!m_reply) {
@@ -499,9 +500,20 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
             remedies << tr("send less with your message (a shorter question, or a smaller "
                            "selection or file)");
         remedies << windowRemedy();
-        const QString what = p.toolTokens > 0
-            ? tr("the system prompt, the tool definitions and your message")
-            : tr("the system prompt and your message");
+        // The estimate was raised by what the server counted for earlier
+        // requests, which may have carried other text.
+        if (factor > 1.0)
+            remedies << tr("press Refresh next to the model list to start again from the "
+                           "plain estimate (it was raised %1 times after the server counted "
+                           "an earlier request higher)").arg(factor, 0, 'f', 1);
+        const QString what = mayForceFinal
+            ? (p.toolTokens > 0
+                   ? tr("the system prompt, the tool definitions, your message and this turn's "
+                        "steps, shortened as far as they go,")
+                   : tr("the system prompt, your message and this turn's steps, shortened as far "
+                        "as they go,"))
+            : p.toolTokens > 0 ? tr("the system prompt, the tool definitions and your message")
+                               : tr("the system prompt and your message");
         // Mid-turn (the server counted more than estimated): say so, and
         // that the turn ends here.
         const QString lead = mayForceFinal
@@ -527,19 +539,30 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
                             r.elidedCalls);
     if (p.forced) emit forcedFinalRound();
     m_replyTokens = p.replyTokens;
-    m_lastEstimate = r.after + p.toolTokens;
+    // An image's real cost depends on the model and the picture, not on the
+    // text estimate: a request carrying one teaches the factor nothing.
+    m_lastEstimate = hasImages(m_messages) ? 0 : r.after + p.toolTokens;
     m_lastEstimateKey = key;
     return window;
 }
 
 // A response reported the real prompt size of the request in flight: the
-// model's correction factor follows it (never down, within [1, 3]).
+// model's correction factor follows it (AiContextBudget::nextEstimateFactor).
 void OllamaClient::noteReportedPromptTokens(int reported) {
     if (m_lastEstimateKey.isEmpty() || m_lastEstimate <= 0) return;
     const double before = m_estimateFactors.value(m_lastEstimateKey, 1.0);
     const double after = AiContextBudget::nextEstimateFactor(before, m_lastEstimate, reported);
-    if (after > before) m_estimateFactors.insert(m_lastEstimateKey, after);
+    if (after <= 1.0) m_estimateFactors.remove(m_lastEstimateKey);
+    else m_estimateFactors.insert(m_lastEstimateKey, after);
     m_lastEstimate = 0;
+}
+
+void OllamaClient::forgetEstimateFactors() {
+    const QString base = windowKey(QString());
+    for (auto it = m_estimateFactors.begin(); it != m_estimateFactors.end();) {
+        if (it.key().startsWith(base)) it = m_estimateFactors.erase(it);
+        else ++it;
+    }
 }
 
 void OllamaClient::listModels() {
@@ -640,8 +663,10 @@ void OllamaClient::listModels() {
                 // OpenAI-compat /v1/models format: {"data": [{"id": "..."}, ...]}
                 const QJsonValue dv = root.value("data");
                 const QJsonArray dataArr = dv.isArray() ? dv.toArray() : QJsonArray();  // hardening: type-check
-                // The learned estimate factors stay: a list carries no digest
-                // to tell a model replaced under the same name.
+                // A list carries no digest to tell a model replaced under the
+                // same name: the learned factors are forgotten only when the
+                // user refreshes the list (forgetEstimateFactors), and they
+                // come down with later reports.
                 for (const QJsonValue &v : dataArr) {
                     if (!v.isObject()) continue;  // hardening: skip malformed entries
                     QString id = v.toObject().value("id").toString();
@@ -761,6 +786,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     m_fullResponse.clear();
     m_sseBuffer.clear();
     m_sseEvent.clear();
+    m_sseNest = JsonNesting();
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -1104,6 +1130,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     m_fullResponse.clear();
     m_sseBuffer.clear();
     m_sseEvent.clear();
+    m_sseNest = JsonNesting();
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -1257,6 +1284,7 @@ void OllamaClient::cancel() {
     }
     m_sseBuffer.clear();
     m_sseEvent.clear();
+    m_sseNest = JsonNesting();
     m_ndjsonCarry.clear();
 }
 
@@ -1313,6 +1341,7 @@ void OllamaClient::failOversizedLine() {
     m_ndjsonCarry.clear();
     m_sseBuffer.clear();
     m_sseEvent.clear();
+    m_sseNest = JsonNesting();
     m_pendingToolCalls.clear();
     disconnect(r, nullptr, this, nullptr);
     // This may run under the reply's readyRead: abort it from the event loop.
@@ -1486,172 +1515,245 @@ void OllamaClient::readOpenAiFrames() {
     parseOpenAiLines(lines);
 }
 
+void OllamaClient::JsonNesting::feed(const QByteArray &b) {
+    for (const char ch : b) {
+        if (broken) return;
+        if (inString) {
+            if (escape) escape = false;
+            else if (ch == '\\') escape = true;
+            else if (ch == '"') inString = false;
+            continue;
+        }
+        if (ch == '"') {
+            inString = true;
+        } else if (ch == '{' || ch == '[') {
+            if (opened && depth == 0) broken = true;  // a second value after the first
+            ++depth;
+            opened = true;
+        } else if (ch == '}' || ch == ']') {
+            if (--depth < 0) broken = true;
+        }
+    }
+}
+
+// A whole JSON object, or nothing.
+static bool sseObject(const QByteArray &payload, QJsonObject *out) {
+    QJsonParseError e{};
+    const QJsonDocument d = QJsonDocument::fromJson(payload, &e);
+    if (e.error != QJsonParseError::NoError || !d.isObject()) return false;
+    *out = d.object();
+    return true;
+}
+
 void OllamaClient::parseOpenAiLines(const QList<QByteArray> &lines) {
     if (!m_reply) return;
     QNetworkReply *const reply = m_reply;
-    {
-        // A handler may have cancelled this request or started the next.
-        for (const QByteArray &line : lines) {
-            if (m_reply != reply) return;
-            QByteArray trimmed = line.trimmed();
-            // A blank line ends an event: data that never made a whole
-            // payload is dropped (as a malformed one always was).
-            if (trimmed.isEmpty()) {
-                m_sseEvent.clear();
-                continue;
-            }
-            if (!trimmed.startsWith("data:")) continue;
-            const QByteArray part = trimmed.mid(5).trimmed();
-            // One event's data lines join with "\n"; the event is handled
-            // as soon as its data is a whole JSON object (or [DONE]), so a
-            // one-line event streams at once, as before.
-            QByteArray payload = m_sseEvent.isEmpty() ? part : m_sseEvent + '\n' + part;
-            auto whole = [](const QByteArray &p) {
-                if (p == "[DONE]") return true;
-                QJsonParseError e{};
-                return QJsonDocument::fromJson(p, &e).isObject() && e.error == QJsonParseError::NoError;
-            };
-            if (!whole(payload)) {
-                if (!m_sseEvent.isEmpty() && whole(part)) {
-                    payload = part;  // what came before was not part of it
-                } else {
-                    if (payload.size() > kMaxStreamLine) {
-                        failOversizedLine();
-                        return;
-                    }
-                    m_sseEvent = payload;  // the event's next data line follows
-                    continue;
-                }
-            }
+    // A handler may have cancelled this request or started the next.
+    for (const QByteArray &line : lines) {
+        if (m_reply != reply) return;
+        const QByteArray trimmed = line.trimmed();
+        if (trimmed.isEmpty()) {  // a blank line ends an event
+            if (!flushSseEvent()) return;
+            continue;
+        }
+        if (!trimmed.startsWith("data:")) continue;
+        if (!takeSseData(trimmed.mid(5).trimmed())) return;
+    }
+}
+
+// One event's data lines join with "\n". The event is handled as soon as
+// its data closes a JSON object (or is [DONE]), so a one-line event streams
+// at once and a server that never sends the blank line still works. Data
+// that never closes is dropped at the blank line, unless a later line is a
+// whole object by itself (what came before was not part of it). Each line
+// is scanned once; the joined data is parsed once, when it closes.
+bool OllamaClient::takeSseData(const QByteArray &part) {
+    if (part == "[DONE]") {
+        m_sseEvent.clear();
+        m_sseNest = JsonNesting();
+        return handleOpenAiEvent(nullptr);
+    }
+    if (!m_sseEvent.isEmpty()) {
+        m_sseEvent += '\n';
+        m_sseEvent += part;
+        if (m_sseEvent.size() > kMaxStreamLine) {
+            failOversizedLine();
+            return false;
+        }
+        m_sseNest.feed(QByteArray("\n") + part);
+        QJsonObject obj;
+        if (m_sseNest.closed() && sseObject(m_sseEvent, &obj)) {
             m_sseEvent.clear();
-            if (payload == "[DONE]") {
-                if (!m_done) {
-                    m_done = true;
-                    emitOpenAiEnd(QString());
-                }
-                continue;
+            m_sseNest = JsonNesting();
+            return handleOpenAiEvent(&obj);
+        }
+        // Not (or no longer) one object: this line may be one by itself.
+        JsonNesting alone;
+        alone.feed(part);
+        if (!alone.closed() || !sseObject(part, &obj)) {
+            if (m_sseNest.closed() || m_sseNest.broken) {  // it can never become one
+                m_sseEvent = part;
+                m_sseNest = alone;
             }
-            QJsonParseError perr{};  // hardening: capture parse error
-            QJsonDocument doc = QJsonDocument::fromJson(payload, &perr);
-            if (perr.error != QJsonParseError::NoError || !doc.isObject()) continue;  // hardening: skip malformed/non-object
-            QJsonObject obj = doc.object();
-            if (obj.contains("error")) {
-                QJsonValue err = obj.value("error");
-                QString msg = err.isObject() ? err.toObject().value("message").toString()
-                                              : err.toString();
-                if (!msg.isEmpty()) {
-                    // Single-outcome guard — same as the Ollama path: block
-                    // onFinishedOpenAI from emitting a second error() or a
-                    // phantom finished() for this already-failed request.
-                    m_done = true;
-                    emit error(msg);
-                }
-                return;
-            }
-            // OpenAI-compat servers emit a usage object on the final
-            // chunk (or sometimes a separate non-choice frame). Capture
-            // it before we look at choices.
-            if (obj.contains("usage")) {
-                const QJsonValue uv = obj.value("usage");
-                if (uv.isObject()) {  // hardening: type-check usage
-                    QJsonObject u = uv.toObject();
-                    if (u.contains("prompt_tokens"))      m_promptTokens = u.value("prompt_tokens").toInt();
-                    if (u.contains("completion_tokens"))  m_evalTokens   = u.value("completion_tokens").toInt();
-                }
-            }
-            // choices[0].delta.content — the streaming chunk token
-            const QJsonValue chv = obj.value("choices");
-            if (!chv.isArray()) continue;  // hardening: skip frames without choices array
-            QJsonArray choices = chv.toArray();
-            if (choices.isEmpty()) continue;
-            const QJsonValue cf = choices.first();
-            if (!cf.isObject()) continue;  // hardening: skip malformed first choice
-            QJsonObject choice = cf.toObject();
-            const QJsonValue dv = choice.value("delta");
-            QJsonObject delta  = dv.isObject() ? dv.toObject() : QJsonObject();  // hardening: type-check delta
-            QString tok = delta.value("content").toString();
-            if (!tok.isEmpty()) {
-                m_fullResponse += tok;
-                emit tokenReceived(tok);
-                if (m_reply != reply) return;
-            }
+            return true;
+        }
+        m_sseEvent.clear();
+        m_sseNest = JsonNesting();
+        return handleOpenAiEvent(&obj);
+    }
+    JsonNesting nest;
+    nest.feed(part);
+    QJsonObject obj;
+    if (nest.closed()) {
+        if (sseObject(part, &obj)) return handleOpenAiEvent(&obj);
+        return true;  // a malformed payload is skipped, as always
+    }
+    if (part.size() > kMaxStreamLine) {
+        failOversizedLine();
+        return false;
+    }
+    m_sseEvent = part;  // the event's next data line follows
+    m_sseNest = nest;
+    return true;
+}
 
-            // ─── OpenAI-compat tool_calls streaming ─────────────────────
-            //
-            // Per the wire-format research: the first delta for each
-            // tool_call carries id + type + function.name; subsequent
-            // deltas carry only function.arguments fragments keyed by
-            // `index`. Accumulate fragments per-index until we see
-            // finish_reason: "tool_calls", then parse + emit.
-            //
-            // OpenRouter / OpenAI / Anthropic-proxy / vLLM / llama.cpp
-            // (with --jinja) all use this canonical pattern.
-            if (delta.contains("tool_calls")) {
-                const QJsonValue tcv = delta.value("tool_calls");
-                if (tcv.isArray()) {  // hardening: tolerate non-array tool_calls field
-                QJsonArray calls = tcv.toArray();
-                for (const QJsonValue &cv : calls) {
-                    if (!cv.isObject()) continue;  // hardening: skip malformed call entries
-                    QJsonObject c = cv.toObject();
-                    int idx = c.value("index").toInt(0);
-                    PendingToolCall &p = m_pendingToolCalls[idx];
-                    if (c.contains("id") && !c.value("id").toString().isEmpty()) {
-                        p.id = c.value("id").toString();
-                    }
-                    const QJsonValue fnv = c.value("function");
-                    QJsonObject fn = fnv.isObject() ? fnv.toObject() : QJsonObject();  // hardening: type-check function
-                    if (fn.contains("name") && !fn.value("name").toString().isEmpty()) {
-                        p.name = fn.value("name").toString();
-                    }
-                    if (fn.contains("arguments")) {
-                        QJsonValue av = fn.value("arguments");
-                        if (av.isString()) {
-                            p.argsBuffer += av.toString();
-                        } else if (av.isObject()) {
-                            // llama.cpp Autoparser sends args as object
-                            // — concatenate already-stringified form.
-                            p.argsBuffer = QString::fromUtf8(
-                                QJsonDocument(av.toObject()).toJson(QJsonDocument::Compact));
-                        }
-                    }
-                }
-                }  // hardening: close isArray guard
-            }
+bool OllamaClient::flushSseEvent() {
+    if (m_sseEvent.isEmpty()) return true;
+    const QByteArray payload = m_sseEvent;
+    m_sseEvent.clear();
+    m_sseNest = JsonNesting();
+    QJsonObject obj;
+    if (!sseObject(payload, &obj)) return true;  // never a whole object: dropped
+    return handleOpenAiEvent(&obj);
+}
 
-            const QString finishReason = choice.value("finish_reason").toString();
-            // When finish_reason == "tool_calls", the assistant is done
-            // emitting calls for this turn — flush all accumulated calls
-            // and emit toolCallReceived for each. The agent loop will
-            // execute them and call continueWithToolResults to keep
-            // going. Don't fire `finished` yet — the conversation isn't
-            // over until the model returns plain content with stop reason.
-            if (finishReason == "tool_calls" && !m_pendingToolCalls.isEmpty()) {
-                emitPendingOpenAiToolCalls();
-                if (m_reply != reply) return;
-                // The next /v1/chat/completions request (sent by the
-                // receiver via continueWithToolResults) is a separate one.
-                if (!m_done) {
-                    m_done = true;
-                    emitOpenAiEnd(QString());
-                }
-                continue;
-            }
-
-            if (!finishReason.isEmpty() && !m_done) {
-                m_done = true;
-                // v0.1.115 — a terminal finish_reason of "length" (hit
-                // max_tokens / the context window) or "content_filter" means
-                // the answer was cut off, not completed. Surface it as a
-                // first-class truncation so the UI can offer Retry. "stop" and
-                // any other normal terminator stay a clean finished() only.
-                emitOpenAiEnd(finishReason == QLatin1String("length")
-                                  ? QStringLiteral("context-limit")
-                              : finishReason == QLatin1String("content_filter")
-                                  ? QStringLiteral("content-filter")
-                                  : QString());
-            }
+bool OllamaClient::handleOpenAiEvent(const QJsonObject *event) {
+    if (!m_reply) return false;
+    QNetworkReply *const reply = m_reply;
+    if (!event) {  // [DONE]
+        if (!m_done) {
+            m_done = true;
+            emitOpenAiEnd(QString());
+        }
+        return m_reply == reply;
+    }
+    const QJsonObject &obj = *event;
+    if (obj.contains("error")) {
+        QJsonValue err = obj.value("error");
+        QString msg = err.isObject() ? err.toObject().value("message").toString()
+                                      : err.toString();
+        if (!msg.isEmpty()) {
+            // Single-outcome guard — same as the Ollama path: block
+            // onFinishedOpenAI from emitting a second error() or a
+            // phantom finished() for this already-failed request.
+            m_done = true;
+            emit error(msg);
+        }
+        return false;
+    }
+    // OpenAI-compat servers emit a usage object on the final
+    // chunk (or sometimes a separate non-choice frame). Capture
+    // it before we look at choices.
+    if (obj.contains("usage")) {
+        const QJsonValue uv = obj.value("usage");
+        if (uv.isObject()) {  // hardening: type-check usage
+            QJsonObject u = uv.toObject();
+            if (u.contains("prompt_tokens"))      m_promptTokens = u.value("prompt_tokens").toInt();
+            if (u.contains("completion_tokens"))  m_evalTokens   = u.value("completion_tokens").toInt();
         }
     }
+    // choices[0].delta.content — the streaming chunk token
+    const QJsonValue chv = obj.value("choices");
+    if (!chv.isArray()) return true;  // hardening: skip frames without choices array
+    QJsonArray choices = chv.toArray();
+    if (choices.isEmpty()) return true;
+    const QJsonValue cf = choices.first();
+    if (!cf.isObject()) return true;  // hardening: skip malformed first choice
+    QJsonObject choice = cf.toObject();
+    const QJsonValue dv = choice.value("delta");
+    QJsonObject delta  = dv.isObject() ? dv.toObject() : QJsonObject();  // hardening: type-check delta
+    QString tok = delta.value("content").toString();
+    if (!tok.isEmpty()) {
+        m_fullResponse += tok;
+        emit tokenReceived(tok);
+        if (m_reply != reply) return false;
+    }
+
+    // ─── OpenAI-compat tool_calls streaming ─────────────────────
+    //
+    // Per the wire-format research: the first delta for each
+    // tool_call carries id + type + function.name; subsequent
+    // deltas carry only function.arguments fragments keyed by
+    // `index`. Accumulate fragments per-index until we see
+    // finish_reason: "tool_calls", then parse + emit.
+    //
+    // OpenRouter / OpenAI / Anthropic-proxy / vLLM / llama.cpp
+    // (with --jinja) all use this canonical pattern.
+    if (delta.contains("tool_calls")) {
+        const QJsonValue tcv = delta.value("tool_calls");
+        if (tcv.isArray()) {  // hardening: tolerate non-array tool_calls field
+        QJsonArray calls = tcv.toArray();
+        for (const QJsonValue &cv : calls) {
+            if (!cv.isObject()) return true;  // hardening: skip malformed call entries
+            QJsonObject c = cv.toObject();
+            int idx = c.value("index").toInt(0);
+            PendingToolCall &p = m_pendingToolCalls[idx];
+            if (c.contains("id") && !c.value("id").toString().isEmpty()) {
+                p.id = c.value("id").toString();
+            }
+            const QJsonValue fnv = c.value("function");
+            QJsonObject fn = fnv.isObject() ? fnv.toObject() : QJsonObject();  // hardening: type-check function
+            if (fn.contains("name") && !fn.value("name").toString().isEmpty()) {
+                p.name = fn.value("name").toString();
+            }
+            if (fn.contains("arguments")) {
+                QJsonValue av = fn.value("arguments");
+                if (av.isString()) {
+                    p.argsBuffer += av.toString();
+                } else if (av.isObject()) {
+                    // llama.cpp Autoparser sends args as object
+                    // — concatenate already-stringified form.
+                    p.argsBuffer = QString::fromUtf8(
+                        QJsonDocument(av.toObject()).toJson(QJsonDocument::Compact));
+                }
+            }
+        }
+        }  // hardening: close isArray guard
+    }
+
+    const QString finishReason = choice.value("finish_reason").toString();
+    // When finish_reason == "tool_calls", the assistant is done
+    // emitting calls for this turn — flush all accumulated calls
+    // and emit toolCallReceived for each. The agent loop will
+    // execute them and call continueWithToolResults to keep
+    // going. Don't fire `finished` yet — the conversation isn't
+    // over until the model returns plain content with stop reason.
+    if (finishReason == "tool_calls" && !m_pendingToolCalls.isEmpty()) {
+        emitPendingOpenAiToolCalls();
+        if (m_reply != reply) return false;
+        // The next /v1/chat/completions request (sent by the
+        // receiver via continueWithToolResults) is a separate one.
+        if (!m_done) {
+            m_done = true;
+            emitOpenAiEnd(QString());
+        }
+        return true;
+    }
+
+    if (!finishReason.isEmpty() && !m_done) {
+        m_done = true;
+        // v0.1.115 — a terminal finish_reason of "length" (hit
+        // max_tokens / the context window) or "content_filter" means
+        // the answer was cut off, not completed. Surface it as a
+        // first-class truncation so the UI can offer Retry. "stop" and
+        // any other normal terminator stay a clean finished() only.
+        emitOpenAiEnd(finishReason == QLatin1String("length")
+                          ? QStringLiteral("context-limit")
+                      : finishReason == QLatin1String("content_filter")
+                          ? QStringLiteral("content-filter")
+                          : QString());
+    }
+    return true;
 }
 
 void OllamaClient::emitPendingOpenAiToolCalls() {
@@ -1845,6 +1947,7 @@ void OllamaClient::onFinishedOpenAI() {
         m_done = true;
         m_sseBuffer.clear();
         m_sseEvent.clear();
+        m_sseNest = JsonNesting();
         m_reply = nullptr;  // before the emit: a handler's cancel() finds no live reply
         emit error(msg);
         return;
@@ -1859,9 +1962,11 @@ void OllamaClient::onFinishedOpenAI() {
         }
         const QByteArray rest = m_sseBuffer;
         m_sseBuffer.clear();
-        m_sseEvent.clear();
         parseOpenAiLines(rest.split('\n'));
     }
+    // The stream is over: so is the event being read (its blank line may
+    // never come).
+    if (m_reply == reply && !flushSseEvent()) return;
     if (m_reply != reply) return;  // a handler cancelled it or started the next
     // Calls whose finish_reason never came are reported now: the stream is
     // over. Not when the connection failed: their arguments may be cut, and
