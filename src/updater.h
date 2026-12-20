@@ -8,6 +8,8 @@
 #include <QStringList>
 #include <QJsonArray>
 
+#include "install_kind.h"
+
 class QWidget;
 
 /**
@@ -16,7 +18,8 @@ class QWidget;
  * Given the JSON payload from GitHub's `releases/latest` endpoint,
  * Updater::installReleaseInteractive():
  *   1. Picks the correct asset for the current platform (Linux x64 /
- *      arm64 AppImage, macOS DMG, Windows MSI > NSIS > zip).
+ *      arm64 AppImage, macOS DMG; on Windows the same kind of package this
+ *      copy was installed with: MSI, per-user setup.exe, or portable zip).
  *   2. Stream-downloads the asset to ~/Downloads/<name>.part with a
  *      cancellable QProgressDialog.
  *   3. Also downloads the release's SHA256SUMS file.
@@ -25,6 +28,8 @@ class QWidget;
  *   5. Atomic rename .part → final name (POSIX atomic on same FS).
  *   6. Hands off to the OS-native installer:
  *        Windows: msiexec /i <file>   (UI visible — MajorUpgrade rolls back)
+ *                 <setup>.exe         (per-user NSIS setup, UI visible)
+ *                 zip: open the containing folder; the user unpacks it
  *        macOS:   open <dmg>          (Finder → drag to /Applications)
  *        Linux:   open containing folder — user does the swap manually.
  *
@@ -64,11 +69,25 @@ PickedAsset pickAssetForPlatform(const QJsonArray &assets);
 // unit-test binary can exercise every OS × edition combination. Production
 // callers use the zero-arg overload above, which delegates here with the
 // compile-time edition (NOTEPATRA_BUILD_IS_FULL / _IS_LOCAL_AI) and the
-// runtime-detected platform + arch — so behaviour is byte-for-byte identical.
+// runtime-detected platform + arch + install kind — so behaviour is
+// byte-for-byte identical. `kind` (see install_kind.h) decides the Windows
+// format: Msi → .msi only, PerUserSetup → setup .exe only, Portable → zip
+// only, Unknown → nothing (found=false, the caller opens the release page).
+// It is ignored on macOS and Linux.
 PickedAsset pickAssetForPlatformEx(const QJsonArray &assets,
                                    const QString &platform,
                                    const QString &arch,
-                                   bool isFull, bool isLocalAI);
+                                   bool isFull, bool isLocalAI,
+                                   InstallKind kind);
+
+// How a verified download is handed to the OS. Pure, unit-testable.
+//   Msiexec        Windows .msi  → msiexec /i <file>
+//   RunInstaller   Windows .exe  → run the per-user setup
+//   OpenDiskImage  macOS .dmg    → open (Finder mounts it)
+//   ShowFolder     everything else (Windows zip, Linux AppImage / tarball):
+//                  open the containing folder; nothing is executed.
+enum class Handoff { Msiexec, RunInstaller, OpenDiskImage, ShowFolder };
+Handoff handoffFor(const QString &platform, const QString &fileName);
 
 // Parse a SHA256SUMS file body (`<hex>  <filename>` per line) into a map
 // {filename → hex hash}. Tolerates trailing whitespace, blank lines,

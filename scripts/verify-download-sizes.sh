@@ -13,6 +13,11 @@
 #
 # This approach is order-insensitive and works even when several variants
 # (e.g. all three Windows installers) share a line in the docs.
+#
+# The Full MSI (notepatra-full-<v>.msi) is published from v0.1.137 on. Its
+# first release has no size to quote beforehand, so docs/docs.html lists it
+# without one; this post-publish check then flags it and the size PR adds
+# the real number (the same path every other size takes).
 
 set -euo pipefail
 
@@ -110,7 +115,8 @@ for spec in \
     "notepatra-linux-arm64-full.tar.gz|Linux ARM64 Full tar.gz" \
     "notepatra-macos-arm64-full.dmg|macOS Full DMG" \
     "notepatra-setup-*-full.exe|Windows Full setup.exe" \
-    "notepatra-windows-x64-full.zip|Windows Full zip"
+    "notepatra-windows-x64-full.zip|Windows Full zip" \
+    "notepatra-full-[0-9]*.msi|Windows Full MSI"
 do
     glob="${spec%%|*}"; label="${spec##*|}"
     check_artifact "$glob" "$label" || failed=$((failed + 1))

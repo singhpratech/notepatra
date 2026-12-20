@@ -52,6 +52,7 @@ OPTIONAL_ARTIFACTS=(
     "notepatra-linux-arm64-full.tar.gz"
     "notepatra-setup-${VERSION}.exe"
     "notepatra-${VERSION}.msi"
+    "notepatra-full-${VERSION}.msi"
 )
 
 echo "=== post-release-verify: $TAG ==="

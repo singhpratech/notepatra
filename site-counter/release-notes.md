@@ -1,0 +1,3 @@
+**Not a download.** These files count visits to notepatra.org. Each page view on the site asks for a few of them (which page, which kind of site linked to it, phone/tablet/desktop; one more when a download button is clicked), and the project reads only GitHub's public download total per file. `control.txt` is never requested by the site; its count is the background of automated downloads.
+
+Nothing here is software. This pre-release is never marked as latest, so the updater, `install.sh`/`install.ps1` and "latest release" links never pick it. How it works: https://github.com/singhpratech/notepatra/tree/main/site-counter

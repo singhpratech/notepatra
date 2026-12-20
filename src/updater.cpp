@@ -3,6 +3,7 @@
 #include "updater.h"
 
 #include "build_flavor.h"   // NOTEPATRA_BUILD_IS_FULL / _IS_LOCAL_AI
+#include "install_kind.h"
 
 #include <QApplication>
 #include <QCryptographicHash>
@@ -69,6 +70,14 @@ AssetEdition editionOf(const QString &name) {
 //   900          unsuitable format / wrong arch / wrong OS → found=false
 //   210-230      suitable format, WRONG edition → last resort ONLY
 //    10- 30      suitable format, MATCHING edition → the deterministic winner
+// On Windows the suitable format is decided by HOW this copy was installed
+// (`kind`, see install_kind.h), never by a format ranking: an MSI install is
+// offered only .msi files, a per-user setup install only the setup .exe, a
+// portable copy only the zip. Offering the per-machine MSI to a per-user
+// install would put a second copy in Program Files next to the one in
+// %LOCALAPPDATA% (and the reverse loses admin-managed deployment), so a
+// release without the matching kind yields found=false and the caller opens
+// the release page. Unknown accepts nothing on Windows.
 // The 200-point edition penalty dominates the cross-format key (10/20/30), so
 // whenever a correct-edition asset exists it is STRICTLY the lowest score —
 // pickAssetForPlatform's first-seen-wins `<` can never pick a different one
@@ -76,7 +85,7 @@ AssetEdition editionOf(const QString &name) {
 // build (compile-time defaults supplied by pickAssetForPlatform()).
 Candidate scoreAsset(const QString &name, const QString &url, qint64 size,
                      const QString &platform, const QString &arch,
-                     bool wantFull, bool wantLocalAI) {
+                     bool wantFull, bool wantLocalAI, InstallKind kind) {
     // Reject signature / checksum / provenance files — we download
     // SHA256SUMS separately; we never try to "install" a .sig or .pem.
     const QString nLower = name.toLower();
@@ -84,15 +93,32 @@ Candidate scoreAsset(const QString &name, const QString &url, qint64 size,
         nLower.endsWith(".cert") || nLower.endsWith(".sbom.json") ||
         nLower == "sha256sums" || nLower.contains("attestation"))
         return { 999, name, url, size };
+    // The MCP sidecar ships beside the editor (notepatra-mcp-windows-x64.zip,
+    // notepatra-mcp-linux-arm64.tar.gz, notepatra-mcp.mcpb). It is not the
+    // editor: without this, a portable Windows copy or a Linux ARM64 copy
+    // would tie with it and the pick would depend on GitHub's asset order.
+    if (nLower.startsWith("notepatra-mcp"))
+        return { 999, name, url, size };
 
-    // ── cross-format priority (edition-independent secondary key) ──────
-    // msi > setup > zip on Windows; arch-matched dmg on macOS; AppImage >
-    // tar.gz on Linux. Unsuitable format / wrong arch stays at 900.
+    // ── format (edition-independent secondary key) ──────────────────────
+    // Windows: only the format of this install's kind; arch-matched dmg on
+    // macOS; AppImage > tar.gz on Linux. Unsuitable format / wrong arch
+    // stays at 900.
     int fmt = 900;
     if (platform == "windows") {
-        if (matchesAny(name, {".msi"}))                 fmt = 10;
-        else if (matchesAny(name, {"setup", ".exe"}))   fmt = 20;
-        else if (matchesAny(name, {"windows", ".zip"})) fmt = 30;
+        switch (kind) {
+        case InstallKind::Msi:
+            if (nLower.endsWith(".msi")) fmt = 10;
+            break;
+        case InstallKind::PerUserSetup:
+            if (nLower.endsWith(".exe") && nLower.contains("setup")) fmt = 20;
+            break;
+        case InstallKind::Portable:
+            if (nLower.endsWith(".zip") && nLower.contains("windows")) fmt = 30;
+            break;
+        case InstallKind::Unknown:
+            break;
+        }
     } else if (platform == "macos") {
         if (matchesAny(name, {".dmg"})) {
             // Prefer arch-matched DMG if the release separates them.
@@ -154,7 +180,8 @@ QString detectArch() {
 PickedAsset pickAssetForPlatformEx(const QJsonArray &assets,
                                    const QString &platform,
                                    const QString &arch,
-                                   bool isFull, bool isLocalAI) {
+                                   bool isFull, bool isLocalAI,
+                                   InstallKind kind) {
     int best = 999;
     PickedAsset picked;
     for (const QJsonValue &v : assets) {
@@ -165,7 +192,7 @@ PickedAsset pickAssetForPlatformEx(const QJsonArray &assets,
         const qint64 size  = static_cast<qint64>(o.value("size").toDouble());
         if (name.isEmpty() || url.isEmpty()) continue;
         Candidate c = scoreAsset(name, url, size, platform, arch,
-                                 isFull, isLocalAI);
+                                 isFull, isLocalAI, kind);
         if (c.priority < best) {
             best = c.priority;
             picked.name = c.name;
@@ -181,12 +208,33 @@ PickedAsset pickAssetForPlatformEx(const QJsonArray &assets,
     return picked;
 }
 
+static InstallKind runningInstallKind() {
+    // Only Windows has more than one way to install; elsewhere the kind is
+    // not consulted (Portable is a placeholder).
+    if (detectPlatform() != "windows") return InstallKind::Portable;
+    return detectInstallKind(
+        readWindowsInstallFacts(QCoreApplication::applicationFilePath()));
+}
+
 PickedAsset pickAssetForPlatform(const QJsonArray &assets) {
-    // Production entry: detect platform + arch at runtime, edition at compile
-    // time (this binary's own flavor). Delegates to the testable Ex overload.
+    // Production entry: detect platform + arch + install kind at runtime,
+    // edition at compile time (this binary's own flavor). Delegates to the
+    // testable Ex overload.
     return pickAssetForPlatformEx(assets, detectPlatform(), detectArch(),
                                   NOTEPATRA_BUILD_IS_FULL != 0,
-                                  NOTEPATRA_BUILD_IS_LOCAL_AI != 0);
+                                  NOTEPATRA_BUILD_IS_LOCAL_AI != 0,
+                                  runningInstallKind());
+}
+
+Handoff handoffFor(const QString &platform, const QString &fileName) {
+    const QString n = fileName.toLower();
+    if (platform == "windows") {
+        if (n.endsWith(".msi")) return Handoff::Msiexec;
+        if (n.endsWith(".exe")) return Handoff::RunInstaller;
+        return Handoff::ShowFolder;     // the portable zip: the user unpacks it
+    }
+    if (platform == "macos" && n.endsWith(".dmg")) return Handoff::OpenDiskImage;
+    return Handoff::ShowFolder;
 }
 
 QString parseSha256For(const QString &sha256SumsBody, const QString &filename) {
@@ -326,20 +374,21 @@ QNetworkReply::NetworkError downloadTo(QNetworkAccessManager &nam,
 // handoff (user may still click through further UI, but we've done
 // our part). Never modifies the running binary.
 bool handoffToInstaller(QWidget *parent, const QString &finalPath,
-                        const QString &platform) {
+                        Handoff how) {
     const QFileInfo fi(finalPath);
-    if (platform == "windows") {
-        // Launch the MSI / EXE with UI visible — the installer has its
-        // own UAC prompt and rollback. We intentionally do NOT pass
-        // /quiet, so the user sees every step and can cancel.
-        const QString ext = fi.suffix().toLower();
+    switch (how) {
+    case Handoff::Msiexec:
+    case Handoff::RunInstaller: {
+        // Launch the MSI / setup.exe with UI visible — the installer has its
+        // own UAC prompt and rollback. We intentionally do NOT pass /quiet,
+        // so the user sees every step and can cancel.
         QString program;
         QStringList args;
-        if (ext == "msi") {
+        if (how == Handoff::Msiexec) {
             program = "msiexec";
             args << "/i" << QDir::toNativeSeparators(finalPath);
         } else {
-            program = QDir::toNativeSeparators(finalPath);  // setup.exe / portable
+            program = QDir::toNativeSeparators(finalPath);  // per-user setup.exe
         }
         const bool ok = QProcess::startDetached(program, args);
         if (!ok) {
@@ -349,7 +398,7 @@ bool handoffToInstaller(QWidget *parent, const QString &finalPath,
         }
         return ok;
     }
-    if (platform == "macos") {
+    case Handoff::OpenDiskImage: {
         // `open` mounts the DMG in Finder. User drags Notepatra.app to
         // /Applications — standard macOS replace-confirm dialog. No
         // way this can break the running app.
@@ -361,11 +410,14 @@ bool handoffToInstaller(QWidget *parent, const QString &finalPath,
         }
         return ok;
     }
-    // Linux — the safest handoff: open the containing folder and let
-    // the user drop the new AppImage into place. This NEVER modifies
-    // the running binary; swapping is a conscious manual step the user
-    // controls. Our contribution is picking the right file + verifying
-    // its SHA-256, both of which users typically skip.
+    case Handoff::ShowFolder:
+        break;
+    }
+    // Linux, and the Windows portable zip — the safest handoff: open the
+    // containing folder and let the user put the new files in place. This
+    // NEVER modifies the running binary; swapping is a conscious manual step
+    // the user controls. Our contribution is picking the right file +
+    // verifying its SHA-256, both of which users typically skip.
     QFile(finalPath).setPermissions(QFile(finalPath).permissions() |
                                     QFile::ExeOwner | QFile::ExeUser |
                                     QFile::ExeGroup | QFile::ExeOther);
@@ -383,13 +435,31 @@ bool installReleaseInteractive(QWidget *parent,
     const QString platform = detectPlatform();
 
     // ─── Step 1: pick the asset ──────────────────────────────────
-    PickedAsset picked = pickAssetForPlatform(assets);
+    // Same selection as pickAssetForPlatform(); the install kind is kept
+    // here so the "nothing to offer" message can say why.
+    const InstallKind kind = runningInstallKind();
+    PickedAsset picked = pickAssetForPlatformEx(assets, platform, detectArch(),
+                                                NOTEPATRA_BUILD_IS_FULL != 0,
+                                                NOTEPATRA_BUILD_IS_LOCAL_AI != 0,
+                                                kind);
     if (!picked.found) {
+        QString why;
+        if (platform == "windows" && kind == InstallKind::Unknown)
+            why = QObject::tr("Notepatra could not tell how this copy was "
+                              "installed, so it will not guess which installer "
+                              "to use.");
+        else if (platform == "windows")
+            why = QObject::tr("This release has no %1 download, the kind of "
+                              "install this copy came from. Notepatra will not "
+                              "switch it to a different kind of install.")
+                      .arg(installKindLabel(kind));
+        else
+            why = QObject::tr("No installer matching your platform was found "
+                              "in this release.");
         QMessageBox::information(parent, QObject::tr("Update"),
-            QObject::tr("No installer matching your platform was found in "
-                        "this release. Opening the release page so you can "
-                        "pick a download manually.\n\n"
-                        "Your current installation is untouched."));
+            QObject::tr("%1 Opening the release page so you can pick a "
+                        "download manually.\n\n"
+                        "Your current installation is untouched.").arg(why));
         QDesktopServices::openUrl(QUrl(releaseHtmlUrl));
         return false;
     }
@@ -616,8 +686,22 @@ bool installReleaseInteractive(QWidget *parent,
     progress.close();
 
     // ─── Step 7: confirm + hand off to OS installer ──────────────
+    const Handoff how = handoffFor(platform, dest);
+    const bool runsInstaller = how == Handoff::Msiexec || how == Handoff::RunInstaller;
     QString msg;
-    if (platform == "windows") {
+    if (platform == "windows" && !runsInstaller) {
+        // Portable copy: the verified zip is unpacked by the user over the
+        // folder this copy runs from. Nothing is launched and nothing quits.
+        msg = QObject::tr(
+            "<b>Download verified.</b><br><br>"
+            "Notepatra %1 has been saved to your Downloads folder:<br>"
+            "<code>%2</code><br><br>"
+            "We'll open the folder. Close Notepatra, then unpack the zip over "
+            "the folder this copy runs from:<br><code>%3</code><br><br>"
+            "Your current installation is untouched until you do.")
+              .arg(tagName, QDir::toNativeSeparators(dest),
+                   QDir::toNativeSeparators(QCoreApplication::applicationDirPath()));
+    } else if (platform == "windows") {
         msg = QObject::tr(
             "<b>Download verified.</b><br><br>"
             "Notepatra %1 is ready to install.<br><br>"
@@ -683,7 +767,7 @@ bool installReleaseInteractive(QWidget *parent,
     confirm.setIcon(QMessageBox::Information);
     confirm.setTextFormat(Qt::RichText);
     confirm.setText(msg);
-    const QString goLabel = (platform == "windows")
+    const QString goLabel = (platform == "windows" && runsInstaller)
         ? QObject::tr("Close Notepatra && Install")
         : QObject::tr("Continue");
     QPushButton *go = confirm.addButton(goLabel, QMessageBox::AcceptRole);
@@ -698,7 +782,7 @@ bool installReleaseInteractive(QWidget *parent,
         return false;
     }
 
-    const bool handedOff = handoffToInstaller(parent, dest, platform);
+    const bool handedOff = handoffToInstaller(parent, dest, how);
 
     // On Windows the MSI / NSIS installer cannot overwrite a file that's
     // still mapped by the running Notepatra.exe — it errors with "app
@@ -707,7 +791,7 @@ bool installReleaseInteractive(QWidget *parent,
     // binary. macOS drags Notepatra.app into /Applications (no handle on
     // the running bundle), and Linux just shows the folder, so no quit
     // is needed there.
-    if (handedOff && platform == "windows") {
+    if (handedOff && platform == "windows" && runsInstaller) {
         // Give the detached installer a beat to latch on to its own
         // process before we pull our event loop out from under it.
         QTimer::singleShot(500, qApp, &QCoreApplication::quit);
