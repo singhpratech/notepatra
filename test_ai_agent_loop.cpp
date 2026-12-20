@@ -4746,9 +4746,14 @@ static void testWaitingForFileSaysWho(const QString &ws) {
     }
     {
         // A read waits for a writer, which then finishes: once the read
-        // runs, the status no longer says it waits.
+        // runs, the status no longer says it waits. (The read abandoned
+        // above may still be giving up its wait: the writer waits for it.)
         auto *holder = new DuckDb::Client;
-        holder->open(path, nullptr, false, DuckDb::Client::Use{QStringLiteral("the SQL notebook"), {}});
+        const auto notCancelled = []() { return false; };
+        QString holderErr;
+        const bool holding = holder->open(path, &holderErr, false,
+                                          DuckDb::Client::Use{QStringLiteral("the SQL notebook"), notCancelled});
+        check(QStringLiteral("N9 vacuity: the writer holds the file (%1)").arg(holderErr), holding);
         bool sawWaiting = false, clearedWhileRunning = false;
         QElapsedTimer sinceRelease;
         QTimer statusPoll;
