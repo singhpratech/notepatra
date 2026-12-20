@@ -870,6 +870,12 @@ private:
     // sent with it, or back with it (into an empty attachment slot).
     QString m_heldFilePath, m_heldFileKind;
     void restorePendingAttachment(const QString &path, const QString &kind);
+    // A question given back brings its attachment back only into an empty
+    // slot; otherwise the file the user attached since stays, and the status
+    // says which file was not attached again (taken by the next status set).
+    void giveBackAttachment(const QString &path, const QString &kind);
+    QString m_notReattached;
+    QString takeNotReattached();
     QTimer *m_heldSendTimer = nullptr;
     bool m_probeReleased = false;
     void holdSendForProbe(const QString &action, const QString &key);

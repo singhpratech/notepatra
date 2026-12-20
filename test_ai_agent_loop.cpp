@@ -5486,6 +5486,44 @@ static void testHoldEdges(const QString &ws) {
         check(QStringLiteral("Q4g the file attached meanwhile stays for the next question (\"%1\")")
                   .arg(QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName()),
               AIPanelTestAccess::pendingFile(panel) == fileB && AIPanelTestAccess::chipShown(panel));
+        in->clear();
+        AIPanelTestAccess::attach(panel, QString());
+    }
+    // h/i) Another file attached during the wait, then Stop or Clear: the
+    // question comes back; the file attached meanwhile stays attached; the
+    // question's own file is not attached again, and the status names it.
+    for (const bool viaClear : {false, true}) {
+        const QString tag = viaClear ? QStringLiteral("Q4i Clear") : QStringLiteral("Q4h Stop");
+        AIPanelTestAccess::attach(panel, fileA);
+        const bool held = hold(QStringLiteral("H"), 30000);
+        AIPanelTestAccess::attach(panel, fileB);
+        if (viaClear) AIPanelTestAccess::clearChat(panel);
+        else AIPanelTestAccess::clickStop(panel);
+        const QString status = AIPanelTestAccess::statusText(panel);
+        check(QStringLiteral("%1: the question is back, the later file stays, the status names the other "
+                             "(held %2, \"%3\", %4, \"%5\")")
+                  .arg(tag).arg(held).arg(AIPanelTestAccess::inputText(panel),
+                                          QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName(), status),
+              held && AIPanelTestAccess::inputText(panel) == QStringLiteral("H")
+                  && AIPanelTestAccess::pendingFile(panel) == fileB && AIPanelTestAccess::chipShown(panel)
+                  && status.contains(QStringLiteral("a.txt was not attached again"))
+                  && status.contains(QStringLiteral("b.txt is attached now")));
+        in->clear();
+        AIPanelTestAccess::attach(panel, QString());
+    }
+    {
+        // j) Stop with the slot free: the question's file comes back with it.
+        AIPanelTestAccess::attach(panel, fileA);
+        const bool held = hold(QStringLiteral("J"), 30000);
+        AIPanelTestAccess::clickStop(panel);
+        check(QStringLiteral("Q4j Stop gives back the question and its attachment (held %1, \"%2\", \"%3\")")
+                  .arg(held).arg(AIPanelTestAccess::inputText(panel),
+                                 QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName()),
+              held && AIPanelTestAccess::inputText(panel) == QStringLiteral("J")
+                  && AIPanelTestAccess::pendingFile(panel) == fileA && AIPanelTestAccess::chipShown(panel)
+                  && !AIPanelTestAccess::statusText(panel).contains(QStringLiteral("not attached again")));
+        in->clear();
+        AIPanelTestAccess::attach(panel, QString());
     }
     delete panel;
 }

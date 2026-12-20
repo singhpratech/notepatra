@@ -3390,7 +3390,7 @@ void AIPanel::stopActiveRun() {
     if (!m_heldSendKey.isEmpty()) {
         cancelHeldSend();
         setHoldOutcome(tr("Not sent: you stopped it while it waited for the server; your question "
-                          "is back in the input."), false);
+                          "is back in the input.") + takeNotReattached(), false);
         if (!turnActive()) settleStopButton();
         return;
     }
@@ -3470,8 +3470,10 @@ void AIPanel::releaseHeldSend(const QString &key) {
     const QString notTaken = m_pendingFilePath, notTakenKind = m_pendingFileKind;
     m_pendingFilePath.clear();
     m_pendingFileKind.clear();
-    if (!laterFile.isEmpty()) restorePendingAttachment(laterFile, laterKind);
-    else if (!notTaken.isEmpty()) restorePendingAttachment(notTaken, notTakenKind);
+    restorePendingAttachment(laterFile, laterKind);
+    giveBackAttachment(notTaken, notTakenKind);
+    if (!m_notReattached.isEmpty() && m_statusLabel)
+        setStatus(m_statusLabel->text() + takeNotReattached(), false);
     if (!turnActive()) settleStopButton();
 }
 
@@ -3521,7 +3523,24 @@ void AIPanel::cancelHeldSend() {
     const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
     m_heldFilePath.clear();
     m_heldFileKind.clear();
-    if (!heldFile.isEmpty() && m_pendingFilePath.isEmpty()) restorePendingAttachment(heldFile, heldKind);
+    giveBackAttachment(heldFile, heldKind);
+}
+
+void AIPanel::giveBackAttachment(const QString &path, const QString &kind) {
+    if (path.isEmpty() || path == m_pendingFilePath) return;
+    if (m_pendingFilePath.isEmpty()) {
+        restorePendingAttachment(path, kind);
+        return;
+    }
+    m_notReattached = tr("%1 was not attached again: %2 is attached now.")
+                          .arg(QFileInfo(path).fileName(), QFileInfo(m_pendingFilePath).fileName());
+}
+
+// " <note>" when a given-back question's file was not attached again; once.
+QString AIPanel::takeNotReattached() {
+    const QString note = m_notReattached;
+    m_notReattached.clear();
+    return note.isEmpty() ? note : QLatin1Char(' ') + note;
 }
 
 void AIPanel::setHoldOutcome(const QString &text, bool isError) {
@@ -3570,9 +3589,13 @@ void AIPanel::endTurnNow(const QString &reason) {
                           : reason == QLatin1String("backend-switched")   ? tr("the backend changed")
                           : reason == QLatin1String("segment-switched")   ? tr("the segment changed")
                                                                           : QString();
+        const QString note = takeNotReattached();
         if (!why.isEmpty())
-            setHoldOutcome(tr("Not sent: %1 while your question waited; it is back in the input.").arg(why),
+            setHoldOutcome(tr("Not sent: %1 while your question waited; it is back in the input.").arg(why)
+                               + note,
                            false);
+        else if (!note.isEmpty())
+            setHoldOutcome(note.trimmed(), false);
     }
     // The live request (if any) ends first: nothing of it may arrive later.
     if (m_ollama && (m_inAssistantBubble || m_toolsActiveThisTurn)) m_ollama->cancel();
@@ -4384,8 +4407,9 @@ void AIPanel::clearChat() {
     m_retryValid = false;
     if (m_customInput) m_customInput->clear();  // hardening: guard m_customInput
     giveBackQuestion(heldQuestion);
-    // The held question's attachment comes back with it.
-    restorePendingAttachment(heldFile, heldKind);
+    // The held question's attachment comes back with it, unless the user
+    // attached another file during the wait (that one stays).
+    giveBackAttachment(heldFile, heldKind);
 
     if (!m_recordedAudioPath.isEmpty()) {
         QFileInfo audioInfo(m_recordedAudioPath);
@@ -4401,7 +4425,11 @@ void AIPanel::clearChat() {
     // the cleared bubbles back.
     activeMessages().clear();
     saveChatHistoryNow();
-    setStatus("AI Assistant session reset (active mode only)", false);
+    const QString notReattached = takeNotReattached();
+    setStatus(notReattached.isEmpty() ? QStringLiteral("AI Assistant session reset (active mode only)")
+                                      : QStringLiteral("AI Assistant session reset (active mode only).")
+                                            + notReattached,
+              false);
 }
 
 void AIPanel::updateVoiceButtonVisual(bool recording) {
@@ -9016,7 +9044,7 @@ void AIPanel::chatModeSelectorChanged(int segment) {
     if (m_chatModeSegment != prevSegment && !m_heldSendKey.isEmpty()) {
         cancelHeldSend();
         setHoldOutcome(tr("Not sent: the segment changed while your question waited; it is back "
-                          "in the input."), false);
+                          "in the input.") + takeNotReattached(), false);
         if (!turnActive()) settleStopButton();
     }
 
