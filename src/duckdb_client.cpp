@@ -555,7 +555,7 @@ ResultSet Client::execRaw(const QString &sql, int rowCap) {
 // top-level LIMIT short-circuits the pipeline — a cross-join can't OOM),
 // and drives execution through the pending-task API so requestInterrupt()
 // can abort it between tasks.
-ResultSet Client::execCapped(const QString &querySql, int rowCap) {
+ResultSet Client::execCapped(const QString &querySql, int rowCap, bool single) {
     ResultSet rs;
     const QString effective =
         QStringLiteral("SELECT * FROM (\n%1\n) AS _np_capped LIMIT %2")
@@ -567,9 +567,11 @@ ResultSet Client::execCapped(const QString &querySql, int rowCap) {
                        &prep) == DuckDBError) {
         // Our wrappability heuristic can be wrong (e.g. a statement that
         // isn't valid inside a subquery); fall back to the direct capped
-        // path rather than surfacing a spurious syntax error.
+        // path rather than surfacing a spurious syntax error. Vetted SQL
+        // falls back to execOne, which runs exactly one statement or none:
+        // execRaw would run every statement DuckDB reads in the text.
         duckdb_destroy_prepare(&prep);
-        return execRaw(querySql, rowCap);
+        return single ? execOne(querySql, QStringList(), rowCap) : execRaw(querySql, rowCap);
     }
 
     duckdb_pending_result pending = nullptr;
@@ -640,8 +642,84 @@ ResultSet Client::exec(const QString &sql, int rowCap) {
         trimmed = trimmed.trimmed();
     }
     if (rowCap > 0 && isWrappableQuery(trimmed))
-        return execCapped(trimmed, rowCap);
+        return execCapped(trimmed, rowCap, /*single=*/false);
     return execRaw(sql, rowCap);
+}
+
+ResultSet Client::execSingle(const QString &sql, int rowCap) {
+    ResultSet rs;
+    if (!isOpen()) {
+        rs.errorMessage = "not connected";
+        return rs;
+    }
+    struct FlagReset {
+        std::atomic<bool> *f;
+        ~FlagReset() { f->store(false); }
+    } flagReset{&m_impl->interruptRequested};
+    // DuckDB is given a C string: at a NUL it would parse less than was vetted.
+    if (sql.contains(QChar(0))) {
+        rs.errorMessage = QStringLiteral("refused: the statement contains a NUL character; "
+                                         "nothing was run");
+        return rs;
+    }
+    // DuckDB's own parser decides; anything but one statement runs nothing.
+    duckdb_extracted_statements extracted = nullptr;
+    const idx_t count = duckdb_extract_statements(m_impl->connection.load(),
+                                                  sql.toUtf8().constData(), &extracted);
+    if (count != 1) {
+        const char *why = count == 0 ? duckdb_extract_statements_error(extracted) : nullptr;
+        rs.errorMessage = why && *why
+            ? QString::fromUtf8(why)
+            : QStringLiteral("refused: DuckDB reads this as %1 statements, but only one "
+                             "statement can run here; nothing was run")
+                  .arg(qulonglong(count));
+        duckdb_destroy_extracted(&extracted);
+        return rs;
+    }
+    duckdb_destroy_extracted(&extracted);
+    QString trimmed = sql.trimmed();
+    while (trimmed.endsWith(QLatin1Char(';'))) {
+        trimmed.chop(1);
+        trimmed = trimmed.trimmed();
+    }
+    if (rowCap > 0 && isWrappableQuery(trimmed))
+        return execCapped(trimmed, rowCap, /*single=*/true);
+    return execOne(sql, QStringList(), rowCap);
+}
+
+int Client::statementCount(const QString &sql, QString *parseError) {
+    // A throwaway in-memory instance that only parses: one thread, no file
+    // or network access, no extension loading.
+    duckdb_config config = nullptr;
+    if (duckdb_create_config(&config) == DuckDBError) {
+        duckdb_destroy_config(&config);
+        return -1;
+    }
+    duckdb_set_config(config, "threads", "1");
+    duckdb_set_config(config, "enable_external_access", "false");
+    duckdb_set_config(config, "autoinstall_known_extensions", "false");
+    duckdb_set_config(config, "autoload_known_extensions", "false");
+    duckdb_database db = nullptr;
+    char *openErr = nullptr;
+    const duckdb_state st = duckdb_open_ext(nullptr, &db, config, &openErr);
+    duckdb_destroy_config(&config);
+    if (openErr) duckdb_free(openErr);
+    if (st == DuckDBError) return -1;
+    duckdb_connection con = nullptr;
+    if (duckdb_connect(db, &con) == DuckDBError) {
+        duckdb_close(&db);
+        return -1;
+    }
+    duckdb_extracted_statements extracted = nullptr;
+    const idx_t count = duckdb_extract_statements(con, sql.toUtf8().constData(), &extracted);
+    if (count == 0 && parseError) {
+        const char *why = duckdb_extract_statements_error(extracted);
+        *parseError = why ? QString::fromUtf8(why) : QString();
+    }
+    duckdb_destroy_extracted(&extracted);
+    duckdb_disconnect(&con);
+    duckdb_close(&db);
+    return int(qMin<idx_t>(count, 1000000));
 }
 
 QStringList Client::execStreaming(const QString &sql,
@@ -975,7 +1053,14 @@ void Client::requestInterrupt() {}
 ResultSet Client::exec(const QString &, int) {
     ResultSet rs; rs.errorMessage = kStubError; return rs;
 }
-ResultSet Client::execCapped(const QString &, int) {
+ResultSet Client::execSingle(const QString &, int) {
+    ResultSet rs; rs.errorMessage = kStubError; return rs;
+}
+int Client::statementCount(const QString &, QString *parseError) {
+    if (parseError) *parseError = kStubError;
+    return -1;
+}
+ResultSet Client::execCapped(const QString &, int, bool) {
     ResultSet rs; rs.errorMessage = kStubError; return rs;
 }
 ResultSet Client::execRaw(const QString &, int) {

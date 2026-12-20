@@ -150,7 +150,21 @@ public:
     // for cancel + timeout). Non-query statements (DESCRIBE / PRAGMA / DDL /
     // introspection) run through the direct path with a post-fetch cap; those
     // are bounded by construction.
+    // exec() runs every statement in `sql` (the SQL notebook with writes
+    // allowed relies on that); use it only for SQL nothing has vetted and that
+    // runs alone in the process (Use::exclusive).
     ResultSet exec(const QString &sql, int rowCap = 10000);
+
+    // As exec(), for SQL a classifier vetted (a read, or an approved write):
+    // `sql` must be exactly one statement as DuckDB's own parser reads it, or
+    // nothing runs and the result carries an error. The vetting read the text
+    // as one statement; DuckDB reading more means the two disagree.
+    ResultSet execSingle(const QString &sql, int rowCap = 10000);
+
+    // How many statements DuckDB's parser reads in `sql`, without a database
+    // (a private in-memory instance that only parses): 0 when it does not
+    // parse (`parseError` set), -1 when DuckDB is not available.
+    static int statementCount(const QString &sql, QString *parseError = nullptr);
 
     // Same as exec but streams each row to `cb` instead of accumulating.
     // Returns column names (always populated) plus an error string (empty
@@ -248,9 +262,10 @@ public:
 
 private:
     // Internal exec paths — see duckdb_client.cpp. execCapped wraps a plain
-    // query in a LIMIT subquery and drives it interruptibly; execRaw is the
-    // direct duckdb_query fallback for non-wrappable / unbounded statements.
-    ResultSet execCapped(const QString &querySql, int rowCap);
+    // query in a LIMIT subquery and drives it interruptibly; when the wrap does
+    // not prepare it falls back to execOne (`single`) or to execRaw, the
+    // direct duckdb_query path that runs every statement.
+    ResultSet execCapped(const QString &querySql, int rowCap, bool single);
     ResultSet execRaw(const QString &sql, int rowCap);
 
     struct Impl;

@@ -2355,7 +2355,13 @@ QueryResult runQuery(const Record &r,
         && r.driver.compare(QStringLiteral("DUCKDB"), Qt::CaseInsensitive) == 0) {
         const SqlVerdict read =
             classifySql(sql, r.sandboxFilesystem, driverRunsUnterminatedBatches(r.driver));
-        if (read.singleStatement && read.readOnly) {
+        bool sharedRead = read.singleStatement && read.readOnly;
+#ifdef NOTEPATRA_HAVE_DUCKDB
+        // A vetted read is also one statement to DuckDB's own parser; a cell
+        // it reads as several is not a vetted read and takes DuckDB alone.
+        if (sharedRead && DuckDb::Client::statementCount(sql) != 1) sharedRead = false;
+#endif
+        if (sharedRead) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
             const QString field = r.database.trimmed();
             const bool fileDb = field.endsWith(QStringLiteral(".duckdb"), Qt::CaseInsensitive)
@@ -2419,7 +2425,11 @@ QueryResult runQuery(const Record &r,
                 return out;
             }
         }
-        DuckDb::ResultSet rs = client.exec(sql, cap);
+        // Vetted SQL (a classified read, an approved write) runs as exactly one
+        // statement by DuckDB's own parser; only an unvetted notebook cell,
+        // which holds DuckDB alone, may run several.
+        const bool vetted = !allowMutation || r.writeVetted;
+        DuckDb::ResultSet rs = vetted ? client.execSingle(sql, cap) : client.exec(sql, cap);
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
             out.error = rs.errorMessage;
