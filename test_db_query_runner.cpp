@@ -562,6 +562,14 @@ int main(int argc, char **argv) {
                 rec, QStringLiteral("SELECT count(*) FROM t; INSERT INTO t VALUES (5)"), 100, true);
             check(qPrintable(QStringLiteral("a batch with a write still takes DuckDB alone (%1)").arg(rdWrite.errorKind)),
                   !rdWrite.ok && rdWrite.errorKind == QStringLiteral("file_in_use"));
+            // A read cell with writes allowed on a file not created yet
+            // creates it, as before, and still shares DuckDB.
+            DbConnections::Record fresh = rec;
+            fresh.database = QFileInfo(path).absolutePath() + QStringLiteral("/fresh.duckdb");
+            const auto fr = DbConnections::runQuery(fresh, QStringLiteral("SELECT 1 AS one, NULL AS n"), 100, true);
+            check(qPrintable(QStringLiteral("a read cell with writes allowed creates a new file, sharing DuckDB ('%1')")
+                                 .arg(fr.error)),
+                  fr.ok && fr.rows.size() == 1 && QFileInfo::exists(fresh.database));
         }
         {
             // A record whose database is written "duckdb:<path>" is that file.

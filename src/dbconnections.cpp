@@ -2278,14 +2278,26 @@ QueryResult runQuery(const Record &r,
                      QueryInterruptToken *token) {
     QueryResult out;
     // DuckDB, writes allowed but not vetted (the SQL notebook): a statement
-    // the read classifier accepts as a pure read runs exactly as it would
-    // without "Allow writes" (read-only open, DuckDB shared), so only
-    // statements that are not vetted reads take DuckDB to themselves.
+    // the read classifier accepts as a pure read shares DuckDB, as it would
+    // without "Allow writes", so only statements that are not vetted reads
+    // take DuckDB to themselves. It opens read-only, as without "Allow
+    // writes", unless its database file does not exist yet: with "Allow
+    // writes" the open creates it, as before, still sharing DuckDB.
     if (allowMutation && !r.writeVetted
         && r.driver.compare(QStringLiteral("DUCKDB"), Qt::CaseInsensitive) == 0) {
         const SqlVerdict read =
             classifySql(sql, r.sandboxFilesystem, driverRunsUnterminatedBatches(r.driver));
-        if (read.singleStatement && read.readOnly) allowMutation = false;
+        if (read.singleStatement && read.readOnly) {
+            const QString field = r.database.trimmed();
+            const bool fileDb = field.endsWith(QStringLiteral(".duckdb"), Qt::CaseInsensitive)
+                                || field.endsWith(QStringLiteral(".db"), Qt::CaseInsensitive);
+            if (fileDb && !QFileInfo::exists(DuckDb::Client::localPath(field))) {
+                Record vetted = r;
+                vetted.writeVetted = true;
+                return runQuery(vetted, sql, maxRows, true, token);
+            }
+            allowMutation = false;
+        }
     }
     // Authoritative read-only gate: the tokenizing classifier (single
     // statement, no CTE-embedded DML, no EXPLAIN-wrapped DML, no SELECT
