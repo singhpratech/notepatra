@@ -385,6 +385,8 @@ struct LexMode {
     bool mysqlComments = false;  // '#' comments, '--' needs whitespace, /*! */ is code
     bool brackets = false;       // T-SQL: [identifier]
     bool nestedComments = false; // Postgres / DuckDB / SQL Server / ANSI: /* */ nests
+    bool backticks = true;       // `name` (MySQL, SQLite); to DuckDB / Postgres /
+                                 // SQL Server a backtick is not a quote
     bool breakEndsComment = false;  // the other reading: an ambiguous break ends a
                                     // line comment (only for the mutation verdict)
 };
@@ -397,6 +399,14 @@ struct LexFlags {
 };
 
 static bool isWordChar(QChar c) { return c.isLetterOrNumber() || c == QLatin1Char('_'); }
+
+// A Postgres / DuckDB identifier or dollar-quote tag character: their lexers
+// work on bytes and take every byte of a non-ASCII character as a letter.
+static bool isPgIdentChar(QChar c) {
+    const ushort u = c.unicode();
+    return u >= 0x80 || (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z')
+        || (u >= '0' && u <= '9') || u == '_';
+}
 
 // File extensions DuckDB (and its extensions) open as a table by name.
 static const QSet<QString> &dataFileExtensions() {
@@ -572,7 +582,7 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
             out += quotedIdToken(name);
             continue;
         }
-        if (c == QLatin1Char('`')) {               // backtick identifier (MySQL), `` escapes
+        if (m.backticks && c == QLatin1Char('`')) {  // backtick identifier, `` escapes
             const int from = ++i;
             while (i < n) {
                 if (sql[i] == QLatin1Char('`')) {
@@ -602,10 +612,17 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
             out += quotedIdToken(name);
             continue;
         }
-        if (m.dollarQuotes && c == QLatin1Char('$') && (i == 0 || !isWordChar(sql[i - 1]))) {
+        // A '$' right after an identifier character (or another '$') continues
+        // that identifier; otherwise $tag$ opens a string. Tags follow the
+        // engines' byte rules: ASCII letters, digits (not first), '_', and any
+        // non-ASCII character. What came before is read from `out`, so a '$'
+        // right after a quoted string or comment can open a new one.
+        if (m.dollarQuotes && c == QLatin1Char('$')
+            && (out.isEmpty() || !(isPgIdentChar(out.back()) || out.back() == QLatin1Char('$')))) {
             int j = i + 1;
-            while (j < n && isWordChar(sql[j])) ++j;
-            if (j < n && sql[j] == QLatin1Char('$') && !(j > i + 1 && sql[i + 1].isDigit())) {
+            while (j < n && isPgIdentChar(sql[j])) ++j;
+            const ushort first = j > i + 1 ? sql[i + 1].unicode() : 0;
+            if (j < n && sql[j] == QLatin1Char('$') && !(first >= '0' && first <= '9')) {
                 const QString tag = sql.mid(i, j - i + 1);   // "$tag$" or "$$"
                 const int close = sql.indexOf(tag, j + 1);
                 i = (close < 0) ? n : close + tag.size();
@@ -1984,6 +2001,7 @@ static const QVector<LexMode> &allLexModes() {
     static const QVector<LexMode> modes = [] {
         LexMode std_, brk, pg, pgOld, my, myAnsi, myNoBs;
         std_.nestedComments = brk.nestedComments = pg.nestedComments = pgOld.nestedComments = true;
+        brk.backticks = pg.backticks = pgOld.backticks = false;
         brk.brackets = true;
         pg.backslashE = pg.dollarQuotes = true;
         pgOld.backslashSingle = pgOld.dollarQuotes = true;

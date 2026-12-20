@@ -1115,6 +1115,76 @@ int main(int argc, char **argv) {
                     "hardFail=%d)\n", nulOk ? "PASS" : "FAIL", nr.hardFail, nw.hardFail);
     }
 
+    // Quotes as each engine reads them: a backtick is not a quote to DuckDB,
+    // Postgres or SQL Server (DuckDB runs what follows it), and a dollar-quote
+    // tag may hold any non-ASCII character there, while a '$' after an
+    // identifier character continues the identifier.
+    std::printf("== ENGINE QUOTES: backticks and dollar-quote tags ==\n");
+    {
+        const char *const smuggles[] = {
+            "SELECT 1 `; ATTACH 'b.duckdb' AS b",
+            "SELECT 1 `x`; CREATE TABLE q(a INT)",
+            "SELECT * FROM t `; INSERT INTO t VALUES (1)",
+            "SELECT $\xE2\x88\x91$ ' $\xE2\x88\x91$; CREATE TABLE q(a INT); --'",
+            "SELECT $\xD9\xA3$ ' $\xD9\xA3$; CREATE TABLE q(a INT); --'",
+            "SELECT $\xC2\xA0$ ' $\xC2\xA0$; CREATE TABLE q(a INT); --'",
+            "SELECT x$$$ AS a; CREATE TABLE q(a INT); SELECT 1 AS y$$",
+            "SELECT \xE2\x88\x91$a$ AS b; CREATE TABLE q(a INT); SELECT 1 AS c$a$",
+        };
+        int fails = 0, rows = 0;
+        for (const char *q : smuggles) {
+            const QString sql = QString::fromUtf8(q);
+            QString write = sql;
+            write.replace(QStringLiteral("SELECT "), QStringLiteral("UPDATE t SET a = "));
+            for (int m = 0; m < 4; ++m) {
+                const SqlVerdict v = classifySql(sql, m & 1, m & 2);
+                ++rows;
+                if (v.singleStatement && v.readOnly) {
+                    ++fails;
+                    std::printf("  [FAIL] read accepted (rf=%d strict=%d): %s\n", m & 1, (m & 2) >> 1,
+                                shown(q).toUtf8().constData());
+                }
+            }
+            for (const char *drv : {"DUCKDB", "QPSQL"}) {
+                const SqlVerdict v = classifyApprovedWrite(write, QString::fromLatin1(drv));
+                ++rows;
+                if (!v.hardFail && v.singleStatement) {
+                    ++fails;
+                    std::printf("  [FAIL] write approvable (%s): %s\n", drv,
+                                shown(write.toUtf8().constData()).toUtf8().constData());
+                }
+            }
+        }
+        fails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] %d backtick / dollar-tag smuggles refused (%d not)\n",
+                    fails == 0 ? "PASS" : "FAIL", rows, fails);
+        const char *const reads[] = {
+            "SELECT `order`, `group` FROM `t`",
+            "SELECT `delete`, `update` FROM t",
+            "SELECT `a b` FROM `my table`",
+            "SELECT * FROM `db`.`t` WHERE `x` = 1",
+            "SELECT `it's` FROM t",
+            "SELECT $tag$ ' ; $tag$",
+            "SELECT 'a' || $$b$$",
+            "SELECT $a$x$a$ || $b$y$b$",
+            "SELECT $\xC3\xA9$x$\xC3\xA9$ AS s",
+            "SELECT x$a FROM t",
+            "SELECT $1",
+        };
+        int posFails = 0;
+        for (const char *q : reads) {
+            const SqlVerdict v = classifySql(QString::fromUtf8(q), true, false);
+            if (!(v.singleStatement && v.readOnly)) {
+                ++posFails;
+                std::printf("  [FAIL] read refused: %s (%s)\n", shown(q).toUtf8().constData(),
+                            v.reason.toUtf8().constData());
+            }
+        }
+        posFails == 0 ? ++g_pass : ++g_fail;
+        std::printf("  [%s] backtick names and dollar-quoted strings still read\n",
+                    posFails == 0 ? "PASS" : "FAIL");
+    }
+
     // Every item keeps a real reject table (guards against a truncated array).
     for (int item = 1; item <= 9; ++item) {
         if (perItem[item] < 5) {
