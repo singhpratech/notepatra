@@ -2288,6 +2288,7 @@ QueryResult runQuery(const Record &r,
         const SqlVerdict read =
             classifySql(sql, r.sandboxFilesystem, driverRunsUnterminatedBatches(r.driver));
         if (read.singleStatement && read.readOnly) {
+#ifdef NOTEPATRA_HAVE_DUCKDB
             const QString field = r.database.trimmed();
             const bool fileDb = field.endsWith(QStringLiteral(".duckdb"), Qt::CaseInsensitive)
                                 || field.endsWith(QStringLiteral(".db"), Qt::CaseInsensitive);
@@ -2296,6 +2297,7 @@ QueryResult runQuery(const Record &r,
                 vetted.writeVetted = true;
                 return runQuery(vetted, sql, maxRows, true, token);
             }
+#endif
             allowMutation = false;
         }
     }
