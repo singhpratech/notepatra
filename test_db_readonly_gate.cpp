@@ -237,18 +237,20 @@ static void testV0131ReviewFindings() {
         const SqlVerdict v = classifySql(sql, rf);
         return v.singleStatement && v.readOnly;
     };
-    std::printf("== F1: any line terminator ends a -- / # comment ==\n");
+    // Since round 9 such a comment is refused outright (engines disagree on
+    // where it ends); it still counts as a mutation for what follows the break.
+    std::printf("== F1: a -- / # comment holding another line break is refused ==\n");
     const QChar ends[] = {QChar(0x0D), QChar(0x0B), QChar(0x0C), QChar(0x85),
                           QChar(0x2028), QChar(0x2029)};
     for (const QChar e : ends) {
         const QString sql = QStringLiteral("SELECT 1 -- x") + e + QStringLiteral("; DROP TABLE t");
-        const QString label = QStringLiteral("-- comment ended by U+%1 exposes the stacked DROP")
+        const QString label = QStringLiteral("-- comment holding U+%1: refused, the stacked DROP counts")
                                   .arg(int(e.unicode()), 4, 16, QLatin1Char('0'));
         check(label.toUtf8().constData(), !isReadOnlyQuery(sql) && isMutation(sql));
     }
-    check("# comment ended by CR exposes the stacked DROP (MySQL reading)",
+    check("# comment holding a CR is refused (MySQL reading)",
           !isReadOnlyQuery(QStringLiteral("SELECT 1 # x\r; DROP TABLE t")));
-    check("T-SQL strict: CR-ended comment then DROP (no ';') is a mutation",
+    check("T-SQL strict: comment holding a CR, then DROP (no ';') is a mutation",
           classifySql(QStringLiteral("SELECT 1 -- x\rDROP TABLE t"), false, true).mutation);
     check("';' inside a comment on the same line stays harmless",
           isReadOnlyQuery(QStringLiteral("SELECT a -- c; DROP TABLE t\nFROM t")));

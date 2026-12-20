@@ -385,6 +385,8 @@ struct LexMode {
     bool mysqlComments = false;  // '#' comments, '--' needs whitespace, /*! */ is code
     bool brackets = false;       // T-SQL: [identifier]
     bool nestedComments = false; // Postgres / DuckDB / SQL Server / ANSI: /* */ nests
+    bool breakEndsComment = false;  // the other reading: an ambiguous break ends a
+                                    // line comment (only for the mutation verdict)
 };
 
 // Lexing findings that make a statement unsafe whatever its tokens say.
@@ -448,10 +450,13 @@ static bool isAmbiguousLineBreak(const QString &s, int i) {
 }
 
 // Skip a line comment starting at i; returns the index of its LF (or the end).
-static int skipLineComment(const QString &sql, int i, LexFlags &fl) {
+static int skipLineComment(const QString &sql, int i, const LexMode &m, LexFlags &fl) {
     const int n = sql.size();
     while (i < n && sql[i] != QLatin1Char('\n')) {
-        if (isAmbiguousLineBreak(sql, i)) fl.lineBreakInComment = true;
+        if (isAmbiguousLineBreak(sql, i)) {
+            if (m.breakEndsComment) break;
+            fl.lineBreakInComment = true;
+        }
         ++i;
     }
     return i;
@@ -476,12 +481,12 @@ static QString stripSqlNoise(const QString &sql, const LexMode &m = LexMode(),
         if (c == QLatin1Char('-') && i + 1 < n && sql[i + 1] == QLatin1Char('-')
             && (!m.mysqlComments || i + 2 >= n || sql[i + 2].unicode() <= 0x20
                 || sql[i + 2].unicode() == 0x7F)) {
-            i = skipLineComment(sql, i, fl);
+            i = skipLineComment(sql, i, m, fl);
             out += QLatin1Char(' ');
             continue;
         }
         if (m.mysqlComments && c == QLatin1Char('#')) {
-            i = skipLineComment(sql, i, fl);
+            i = skipLineComment(sql, i, m, fl);
             out += QLatin1Char(' ');
             continue;
         }
@@ -1928,6 +1933,13 @@ static SqlVerdict classifyLexed(const QString &sql, const LexMode &mode,
         return v;
     }
     if (flags.lineBreakInComment) {
+        // Refused either way; the mutation verdict (the approval card, the
+        // notebook's warning) also counts what an engine that ends the
+        // comment at the break would run.
+        LexMode other = mode;
+        other.breakEndsComment = true;
+        v.mutation = v.mutation
+            || classifyLexed(sql, other, restrictFilesystem, strictBatch, writeGrammar).mutation;
         v.readOnly = false;
         v.reason = QStringLiteral(
             "a comment contains a line-break character (a lone carriage return, vertical "
