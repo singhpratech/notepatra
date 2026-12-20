@@ -680,6 +680,23 @@ foreach(_npt test_db_gate_bypasses test_db_connections_perms)
         message(STATUS "Regression test enabled — target: ${_npt}")
     endif()
 endforeach()
+# Names read from a database in the database tree (SQLite introspection,
+# per-engine SELECT snippets, the AI schema text). Needs no DuckDB, so every
+# flavor and every CI platform builds and runs it; the DuckDB half is in
+# test_db_query_runner (Full only).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_db_names.cpp")
+    add_executable(test_db_names
+        test_db_names.cpp
+        src/dbconnections.cpp
+        src/dbtree.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_db_names PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_db_names PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql)
+    notepatra_add_qt_test(test_db_names)
+    set_tests_properties(test_db_names PROPERTIES LABELS "unit;db;security" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_db_names")
+endif()
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_csv_loader_typing.cpp")
     add_executable(test_csv_loader_typing
         test_csv_loader_typing.cpp
@@ -3662,6 +3679,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_db_query_runner.cp
     add_executable(test_db_query_runner
         test_db_query_runner.cpp
         src/dbconnections.cpp
+        src/dbtree.cpp
         src/atomic_write.cpp
         src/duckdb_client.cpp
     )

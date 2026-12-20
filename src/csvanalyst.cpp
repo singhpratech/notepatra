@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "csvanalyst.h"
+#include "sql_ident.h"
 
 #include <QDate>
 #include <QDateTime>
@@ -718,7 +719,7 @@ bool loadIntoSqlite(const QString &filePath,
     QStringList colDefs;
     QStringList placeholders;
     for (const auto &c : schema.columns) {
-        colDefs.append(QStringLiteral("\"%1\" %2").arg(c.ident, sqliteTypeFor(c.type)));
+        colDefs.append(QStringLiteral("%1 %2").arg(SqlIdent::quote(c.ident), sqliteTypeFor(c.type)));
         placeholders.append(QStringLiteral("?"));
     }
     const QString createSql = QStringLiteral(

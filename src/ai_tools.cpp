@@ -1972,7 +1972,8 @@ ToolResult executeQuerySql(const ToolCall &call,
     // several statements or file reads. runQuery skips its read-only classifier
     // when allowMutation is set, so this check is the one that applies here.
     if (allowMutation) {
-        const QString why = approvedSqlWriteRefusal(QStringLiteral("query_sql"), call.args);
+        // The driver of the record that runs below, not a second lookup.
+        const QString why = approvedSqlWriteRefusal(QStringLiteral("query_sql"), call.args, &rec.driver);
         if (!why.isEmpty())
             return makeError(call, "refused",
                              QString("Refused by the SQL write gate (%1). Approval does "
@@ -2190,13 +2191,17 @@ ToolResult executeGenerateChart(const ToolCall &call) {
 
 DbConnections::SqlVerdict sqlToolVerdict(const QString &toolName, const QJsonObject &args) {
     bool strictBatch = false;
+    QString driver = QStringLiteral("QSQLITE");  // csv_query: in-memory SQLite
     if (toolName == QLatin1String("query_sql")) {
         DbConnections::Record rec;
-        if (DbConnections::findByName(args.value("connection_name").toString(), &rec))
+        driver.clear();  // unknown connection: every engine's reading
+        if (DbConnections::findByName(args.value("connection_name").toString(), &rec)) {
             strictBatch = DbConnections::driverRunsUnterminatedBatches(rec.driver);
+            driver = rec.driver;
+        }
     }
     return DbConnections::classifySql(args.value("sql").toString(),
-                                      /*restrictFilesystem=*/true, strictBatch);
+                                      /*restrictFilesystem=*/true, strictBatch, driver);
 }
 
 bool aiSqlRecord(const QString &connectionName, bool approvedMutation,
@@ -2211,10 +2216,14 @@ bool aiSqlRecord(const QString &connectionName, bool approvedMutation,
     return true;
 }
 
-QString approvedSqlWriteRefusal(const QString &toolName, const QJsonObject &args) {
+QString approvedSqlWriteRefusal(const QString &toolName, const QJsonObject &args,
+                                const QString *runDriver) {
     QString driver = QStringLiteral("QSQLITE");  // csv_query: in-memory SQLite
-    if (toolName == QLatin1String("query_sql")) {
+    if (runDriver) {
+        driver = *runDriver;
+    } else if (toolName == QLatin1String("query_sql")) {
         DbConnections::Record rec;
+        driver.clear();  // unknown connection: every engine's reading
         if (DbConnections::findByName(args.value("connection_name").toString(), &rec))
             driver = rec.driver;
     }

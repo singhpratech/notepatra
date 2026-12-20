@@ -155,11 +155,14 @@ DbConnections::SqlVerdict sqlToolVerdict(const QString &toolName, const QJsonObj
 
 // The gate for a mutation the user approves in the AI panel: the same
 // DbConnections::classifyApprovedWrite the MCP execute_sql path runs, with the
-// driver of the named connection (query_sql) or SQLite (csv_query). Returns an
-// empty string when the statement may run once approved, else the refusal
-// reason. No approval overrides a refusal (COPY, ATTACH, LOAD/INSTALL, SET,
-// several statements, file reads, ...).
-QString approvedSqlWriteRefusal(const QString &toolName, const QJsonObject &args);
+// driver of the named connection (query_sql; every engine's reading when the
+// name is unknown) or SQLite (csv_query). A caller that already holds the
+// record that will run passes its driver in `driver`, so the gate reads the
+// text as that engine will. Returns an empty string when the statement may run
+// once approved, else the refusal reason. No approval overrides a refusal
+// (COPY, ATTACH, LOAD/INSTALL, SET, several statements, file reads, ...).
+QString approvedSqlWriteRefusal(const QString &toolName, const QJsonObject &args,
+                                const QString *driver = nullptr);
 
 // The saved connection an AI query_sql runs against, as executeQuerySql uses
 // it: the filesystem sandbox (classifier + DuckDB engine lockdown) is on for

@@ -799,6 +799,25 @@ static void testApprovedSqlStrict(const QString &scratch, const QString &sqliteP
         check("approved csv_query ATTACH created no file", !QFileInfo::exists(attachTarget));
     }
 
+    // (3b) The approval gate reads the text as the engine that will run it:
+    // the driver of the record the executor holds, or every engine's reading
+    // when the connection is unknown. '--x' starts a comment for DuckDB but
+    // not for MySQL, which then reads a second statement.
+    {
+        QJsonObject a;
+        a["connection_name"] = QStringLiteral("no-such-connection");
+        a["sql"] = QStringLiteral("UPDATE t SET a = 1 --x; DELETE FROM t");
+        const QString unknown = AiTools::approvedSqlWriteRefusal(QStringLiteral("query_sql"), a);
+        check(qPrintable(QStringLiteral("unknown connection: every engine's reading (%1)").arg(unknown)),
+              unknown.contains(QStringLiteral("plain space follows it")));
+        const QString duck = QStringLiteral("DUCKDB");
+        check("the executor's record driver decides",
+              AiTools::approvedSqlWriteRefusal(QStringLiteral("query_sql"), a, &duck).isEmpty());
+        const QString my = QStringLiteral("QMYSQL");
+        check("the executor's record driver decides (MySQL)",
+              !AiTools::approvedSqlWriteRefusal(QStringLiteral("query_sql"), a, &my).isEmpty());
+    }
+
     // (4) The filesystem sandbox stays on for an approved write.
     {
         DbConnections::Record r;

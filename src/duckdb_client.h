@@ -78,8 +78,15 @@ public:
     // Data-analyst read-only contract. It has no effect on in-memory /
     // ":memory:" databases: those are the writable scratch space used to
     // ingest CSV/Parquet/JSON views for analysis, and must stay writable.
+    //
+    // `noExternalAccess` opens the database with external access and
+    // extension auto-install / auto-load turned off in the configuration the
+    // engine starts with (enable_external_access, autoinstall_known_extensions,
+    // autoload_known_extensions = false), so nothing, from the moment the file
+    // is opened, can read another file, ATTACH one, reach the network or fetch
+    // an extension. For callers that only read the catalog of the file.
     bool open(const QString &path, QString *outError = nullptr,
-              bool readOnly = false);
+              bool readOnly = false, bool noExternalAccess = false);
 
     // Close any open connection / database. Safe to call repeatedly.
     void close();
@@ -103,7 +110,15 @@ public:
     // for cancel + timeout). Non-query statements (DESCRIBE / PRAGMA / DDL /
     // introspection) run through the direct path with a post-fetch cap; those
     // are bounded by construction.
+    // exec() runs every statement in `sql` (the SQL notebook with writes
+    // allowed relies on that); use it only for SQL nothing has vetted.
     ResultSet exec(const QString &sql, int rowCap = 10000);
+
+    // As exec(), for SQL a classifier vetted (a read, or an approved write):
+    // `sql` must be exactly one statement as DuckDB's own parser reads it, or
+    // nothing runs and the result carries an error. The vetting read the text
+    // as one statement; DuckDB reading more means the two disagree.
+    ResultSet execSingle(const QString &sql, int rowCap = 10000);
 
     // Same as exec but streams each row to `cb` instead of accumulating.
     // Returns column names (always populated) plus an error string (empty
@@ -116,6 +131,7 @@ public:
     // attached database (and any ATTACHed peers). Each entry: schema,
     // table name, row-count estimate (-1 if unavailable).
     struct TableInfo {
+        QString catalog;         // the attached database the table is in
         QString schema;
         QString name;
         QString kind;            // "BASE TABLE" / "VIEW" / etc.
@@ -128,8 +144,35 @@ public:
         QString dataType;        // DuckDB-reported type
         bool nullable = true;
     };
-    QVector<ColumnInfo> describeTable(const QString &qualifiedName,
-                                      QString *outError = nullptr);
+    // The columns of one table, found by its catalog names (bound as
+    // values, never put into SQL text). An empty `catalog` means the
+    // default catalog (the database that was opened); an empty `schema`
+    // matches any schema in it.
+    QVector<ColumnInfo> describeTable(const QString &schema, const QString &name,
+                                      QString *outError = nullptr,
+                                      const QString &catalog = QString());
+
+    // The columns of every table in `tables` (as listTables() returns them),
+    // read with ONE query over information_schema.columns for the catalogs
+    // the list names and grouped here by (catalog, schema, name). The result
+    // is parallel to `tables`. One query, not one per table: DuckDB rebuilds
+    // information_schema.columns on every query, so a per-table read of a
+    // file with thousands of tables is quadratic.
+    QVector<QVector<ColumnInfo>> describeTables(const QVector<TableInfo> &tables,
+                                                QString *outError = nullptr);
+
+    // How many statements the app has sent to DuckDB through exec(),
+    // execOne() and execStreaming() in this process, on any Client. Tests
+    // use it to pin how many statements an operation costs.
+    static quint64 statementsRun();
+
+    // The path for statements the app writes itself (introspection, ingestion,
+    // settings): `sql` must be exactly one statement, or nothing runs and the
+    // result carries an error; `params` are bound to $1, $2, ... as text.
+    // A name read from a database goes in `params`, or through
+    // SqlIdent::quote (src/sql_ident.h), never into the text as it is.
+    ResultSet execOne(const QString &sql, const QStringList &params = QStringList(),
+                      int rowCap = 0);
 
     // Extension installation/loading. DuckDB ships extensions out-of-band;
     // httpfs (for S3), postgres_scanner, mysql_scanner, sqlite_scanner all
@@ -189,9 +232,10 @@ public:
 
 private:
     // Internal exec paths — see duckdb_client.cpp. execCapped wraps a plain
-    // query in a LIMIT subquery and drives it interruptibly; execRaw is the
-    // direct duckdb_query fallback for non-wrappable / unbounded statements.
-    ResultSet execCapped(const QString &querySql, int rowCap);
+    // query in a LIMIT subquery and drives it interruptibly; when the wrap does
+    // not prepare it falls back to execOne (`single`) or to execRaw, the
+    // direct duckdb_query path that runs every statement.
+    ResultSet execCapped(const QString &querySql, int rowCap, bool single);
     ResultSet execRaw(const QString &sql, int rowCap);
 
     struct Impl;
