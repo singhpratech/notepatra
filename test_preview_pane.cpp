@@ -771,6 +771,28 @@ int main(int argc, char *argv[]) {
                             && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
                             && nb->statusTextAt(0).contains(QLatin1String("an approved change")));
             nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+            writer.close();
+            // A write cell (Allow writes) waiting for DuckDB while an AI read
+            // uses it names the AI assistant, never the notebook itself.
+            DuckDb::Client aiRead;
+            const bool reading = aiRead.open(heldDb, nullptr, true,
+                                             DuckDb::Client::Use{QStringLiteral("a query from the AI assistant"), {}, {}});
+            const QString writeSql = writeFile(work.path(), "held_write.sql", "insert into t values (2);\n");
+            mw.openFile(writeSql);
+            QTest::qWait(30);
+            nb->allowWritesBox()->setChecked(true);
+            nb->setTimeoutMs(700);
+            nb->runCell(0);
+            ht.restart();
+            while (nb->isBusy() && ht.elapsed() < 4000) QTest::qWait(20);
+            std::printf("     write-cell status=%s\n", qPrintable(nb->statusTextAt(0)));
+            EXPECT_TRUE("o: a write cell waiting on an AI read names the AI assistant, not itself",
+                        reading && !nb->isBusy()
+                            && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
+                            && nb->statusTextAt(0).contains(QLatin1String("which a query from the AI assistant is using"))
+                            && !nb->statusTextAt(0).contains(QLatin1String("the SQL notebook")));
+            nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+            nb->allowWritesBox()->setChecked(false);
         }
         nb->connectionCombo()->setCurrentIndex(0);
 #endif

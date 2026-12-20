@@ -774,6 +774,49 @@ int main(int argc, char **argv) {
               batch.ok && !xs.rows.isEmpty() && xs.rows[0].value(0) == QStringLiteral("7,8,9"));
     }
 
+    // ── 11. A waiting writer names who holds DuckDB, never itself ──────────
+    std::printf("== [11] a notebook write cell waiting on an AI read names the AI assistant ==\n");
+    {
+        QTemporaryDir dir;
+        const QString F = dir.path() + QStringLiteral("/held.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(F);
+            c.execOne(QStringLiteral("CREATE TABLE t(v INTEGER)"));
+        }
+        DuckDb::Client aiRead;  // an AI read: DuckDB shared, the file read-only
+        check("vacuity: an AI read holds DuckDB",
+              aiRead.open(F, nullptr, true, DuckDb::Client::Use{QStringLiteral("a query from the AI assistant"), {}, {}}));
+        DbConnections::Record nb;
+        nb.name = QStringLiteral("nb");
+        nb.driver = QStringLiteral("DUCKDB");
+        nb.database = QStringLiteral(":memory:");
+        nb.usedBy = QStringLiteral("the SQL notebook");
+        auto token = std::make_shared<DbConnections::QueryInterruptToken>();
+        std::atomic<bool> done{false};
+        DbConnections::QueryResult qr;
+        std::thread th([&]() {
+            qr = DbConnections::runQuery(nb, QStringLiteral("CREATE TABLE w(a INT)"), 100, true, token.get());
+            done = true;
+        });
+        // Sample the status well past the first re-check (every 50 ms).
+        const QString want = QStringLiteral("DuckDB, which a query from the AI assistant is using");
+        QStringList seen;
+        QElapsedTimer t;
+        t.start();
+        while (!done && t.elapsed() < 600) {
+            const QString w = token->waitingFor();
+            if (!w.isEmpty() && (seen.isEmpty() || seen.last() != w)) seen << w;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        check(qPrintable(QStringLiteral("the status names the AI assistant throughout (%1)").arg(seen.join(QStringLiteral(" | ")))),
+              !done && seen == QStringList{want});
+        token->requestInterrupt();
+        th.join();
+        check(qPrintable(QStringLiteral("the Stop text names the AI assistant (%1)").arg(qr.error)),
+              !qr.ok && qr.error == QStringLiteral("Stopped while waiting for %1; nothing was run.").arg(want));
+    }
+
     // ── 9. Names read from a database never run as SQL ──────────────────────
     std::printf("== [9] table and column names from a database are data, never SQL ==\n");
     {

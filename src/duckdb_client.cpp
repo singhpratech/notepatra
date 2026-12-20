@@ -69,16 +69,25 @@ struct GlobalUse {
 GlobalUse g_global;
 
 // What an opener held back by the process-wide lock waits for, as told to
-// Use::waiting: who has DuckDB, and whether it runs or only waits to.
-QString globalWaitPhrase() {
+// Use::waiting: who has DuckDB, and whether it runs or only waits to. An
+// exclusive opener (`exclusive`) waits for the instances open, then for the
+// exclusive openers queued before it; `self` is its own entry in that queue
+// when it has one, and is never named as what it waits for.
+QString globalWaitPhrase(bool exclusive = false, const QString &self = QString(),
+                         bool selfQueued = false) {
     if (g_global.exclusive)
         return QStringLiteral("DuckDB, which %1 is using to run statements with writes allowed")
             .arg(g_global.exclusiveWho);
-    if (!g_global.waitingExclusive.isEmpty())
+    QStringList others = g_global.waitingExclusive;
+    if (selfQueued) others.removeOne(self);
+    const QString using_ = g_global.shared.isEmpty()
+        ? QString()
+        : QStringLiteral("DuckDB, which %1 is using").arg(g_global.shared.firstKey());
+    if (exclusive && !using_.isEmpty()) return using_;
+    if (!others.isEmpty())
         return QStringLiteral("DuckDB, which %1 is waiting to use for statements with writes allowed")
-            .arg(g_global.waitingExclusive.first());
-    return g_global.shared.isEmpty() ? QString()
-                                     : QStringLiteral("DuckDB, which %1 is using").arg(g_global.shared.firstKey());
+            .arg(others.first());
+    return using_;
 }
 
 // Why an opener that cannot wait is refused by the process-wide lock.
@@ -123,7 +132,7 @@ Client::OpenFailure acquireGlobal(bool exclusive, const Client::Use &use, QStrin
             if (!told.isEmpty() && use.waiting) use.waiting(QString());
             return Client::OpenFailure::None;
         }
-        const QString holder = globalWaitPhrase();
+        const QString holder = globalWaitPhrase(exclusive, who, counted);
         auto leave = [&]() {
             if (counted) g_global.waitingExclusive.removeOne(who);
             if (!told.isEmpty() && use.waiting) use.waiting(QString());
