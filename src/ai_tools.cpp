@@ -2019,6 +2019,7 @@ ToolResult executeQuerySql(const ToolCall &call,
             return makeError(call, "refused",
                              QString("Refused by the SQL write gate (%1). Approval does "
                                      "not allow this statement.").arg(why));
+        rec.writeVetted = true;  // the gate above vetted it: no exclusive DuckDB lock
     }
     rec.usedBy = allowMutation ? QStringLiteral("an approved change from the AI assistant")
                                : QStringLiteral("a query from the AI assistant");
@@ -2363,6 +2364,12 @@ ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
                          bad + " " + call.name + " was not run. Send the call again with every "
                          "required argument.");
     }
+    // query_sql starts its statement through the token itself (runQuery's
+    // tryStart). Any other tool handed one starts now, so a caller that
+    // stops or times it out learns "did not start" only of work that truly
+    // never began (csv_query runs its statement uninterruptibly).
+    if (dbInterrupt && call.name != QLatin1String("query_sql") && !dbInterrupt->tryStart())
+        return makeError(call, "not_started", "Stopped before it started; nothing was run.");
     if (call.name == "read_file")       return executeReadFile(call, workspaceRoot);
     if (call.name == "list_dir")        return executeListDir(call, workspaceRoot);
     if (call.name == "write_file")      return executeWriteFile(call, workspaceRoot);

@@ -62,6 +62,12 @@ struct Record {
     // DuckDB database file in use by it can be named to anyone else who
     // wants it ("the SQL notebook").
     QString usedBy;
+    // Runtime-only (never serialized): a write run with allowMutation passed
+    // classifyApprovedWrite first (one statement, no ATTACH / IMPORT / COPY /
+    // LOAD ...). A write that did not (the SQL notebook with "Allow writes")
+    // opens DuckDB exclusive (DuckDb::Client::Use::exclusive): no other
+    // DuckDB instance of the app is open while it runs.
+    bool writeVetted = false;
 
     QJsonObject toJson() const;
     static Record fromJson(const QJsonObject &o);

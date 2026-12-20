@@ -147,7 +147,7 @@ QVector<TableEntry> introspectViaDuckDb(const DbConnections::Record &r,
     // Reading the tree needs a reader slot only, so it works next to other
     // readers; a file that does not exist yet is created as before.
     const bool readOnly = openPath != QLatin1String(":memory:")
-                          && QFileInfo::exists(DuckDb::Client::expandHome(openPath));
+                          && QFileInfo::exists(DuckDb::Client::localPath(openPath));
     if (!c.open(openPath, &openErr, readOnly, use)) {
         if (outError) *outError = openErr;
         return out;

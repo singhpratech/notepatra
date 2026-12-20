@@ -207,12 +207,16 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
     connect(m_timeout, &QTimer::timeout, this, [this]() {
         const QString took = m_timeoutMs % 1000 == 0 ? tr("%1 s").arg(m_timeoutMs / 1000)
                                                      : tr("%1 ms").arg(m_timeoutMs);
-        // A cell that only waited for its database file did not run at all.
-        const QString holder =
-            (m_token && !m_token->started()) ? m_token->waitingFor() : QString();
-        if (!holder.isEmpty()) {
-            abandonRun(tr("Waited %1 for the database file, which %2 is using; the cell did not "
-                          "run. Run it again when that has finished.").arg(took, holder));
+        // A cell whose statement had not started (it waited for its
+        // database, or was still opening it) is cancelled atomically: it
+        // never runs, and says so.
+        if (m_token && m_token->cancelIfNotStarted()) {
+            const QString holder = m_token->waitingFor();
+            abandonRun(holder.isEmpty()
+                           ? tr("Timed out after %1 before the statement started; the cell did "
+                                "not run.").arg(took)
+                           : tr("Waited %1 for the database, which %2 is using; the cell did not "
+                                "run. Run it again when that has finished.").arg(took, holder));
             return;
         }
         abandonRun(tr("Timed out after %1.").arg(took));

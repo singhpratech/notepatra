@@ -1005,11 +1005,14 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                                         .arg(v.hardFail ? v.hardReason : v.reason));
                 return;
             }
-            runGuarded(this, kSqlTimeoutMs, [rec, sql, name](QString *e) {
+            // Vetted by the gate just above: DuckDB is opened shared.
+            DbConnections::Record vetted = rec;
+            vetted.writeVetted = true;
+            runGuarded(this, kSqlTimeoutMs, [vetted, sql, name](QString *e) {
                 const DbConnections::QueryResult qr =
-                    DbConnections::runQuery(rec, sql, 200, /*allowMutation=*/true, nullptr);
+                    DbConnections::runQuery(vetted, sql, 200, /*allowMutation=*/true, nullptr);
                 if (!qr.ok) {
-                    *e = scrubDbError(qr.error.isEmpty() ? QStringLiteral("query failed") : qr.error, rec);
+                    *e = scrubDbError(qr.error.isEmpty() ? QStringLiteral("query failed") : qr.error, vetted);
                     return QJsonObject();
                 }
                 QJsonArray cols, rows;
@@ -1027,7 +1030,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                     r[QStringLiteral("rows")] = rows;
                     r[QStringLiteral("truncated")] = qr.truncated;
                 }
-                if (!qr.warning.isEmpty()) r[QStringLiteral("warning")] = scrubDbError(qr.warning, rec);
+                if (!qr.warning.isEmpty()) r[QStringLiteral("warning")] = scrubDbError(qr.warning, vetted);
                 return r;
             }, done, QStringLiteral("execute_sql timed out after %1 s (the statement may still "
                                     "complete on the server)").arg(kSqlTimeoutMs / 1000));

@@ -22,6 +22,18 @@
         std::exit(1); \
     } } while (0)
 
+// Polls `cond` until it holds or `ms` pass (a watchdog for the waits below).
+template <typename F>
+static bool waitFor(F cond, int ms = 10000) {
+    QElapsedTimer t;
+    t.start();
+    while (!cond()) {
+        if (t.elapsed() > ms) return false;
+        QThread::msleep(5);
+    }
+    return true;
+}
+
 int main() {
     if (!DuckDb::Client::available()) {
         std::printf("test_duckdb: SKIP — built without DuckDB support\n");
@@ -257,8 +269,11 @@ int main() {
         using Failure = DuckDb::Client::OpenFailure;
         // "~" is expanded as DuckDB expands it, and DuckDB opens what the
         // gate keyed.
+        // DuckDB reads HOME, or USERPROFILE on Windows: set both.
         const QByteArray oldHome = qgetenv("HOME");
+        const QByteArray oldProfile = qgetenv("USERPROFILE");
         qputenv("HOME", dir.path().toUtf8());
+        qputenv("USERPROFILE", dir.path().toUtf8());
         {
             DuckDb::Client viaTilde;
             QString err;
@@ -278,6 +293,7 @@ int main() {
             EXPECT(viaTilde.lastOpenFailure() == Failure::InUse);
         }
         qputenv("HOME", oldHome);
+        qputenv("USERPROFILE", oldProfile);
 #ifdef Q_OS_UNIX
         // A hard link is the same file.
         const QString path = dir.path() + "/hard.duckdb";
@@ -343,6 +359,7 @@ int main() {
         int writerOrder = 0, r2Order = 0;
         QString toldHolder;
         QMutex toldMx;
+        std::atomic<bool> r2Waiting{false};
         QThread *wt = QThread::create([&]() {
             Use u{QStringLiteral("a change"), [&]() { return false; },
                   [&](const QString &h) { QMutexLocker lk(&toldMx); if (!h.isEmpty()) toldHolder = h; }};
@@ -353,7 +370,8 @@ int main() {
             writerDone = true;
         });
         wt->start();
-        QThread::msleep(200);
+        // The writer has started to wait: it was told who holds the file.
+        EXPECT(waitFor([&]() { QMutexLocker lk(&toldMx); return !toldHolder.isEmpty(); }));
         EXPECT(!writerOpen.load());  // waits for r1
         {
             QMutexLocker lk(&toldMx);
@@ -366,11 +384,12 @@ int main() {
         std::printf("  reader while a writer waits: %s\n", qPrintable(err));
         // A reader that may wait goes after the writer.
         QThread *rt = QThread::create([&]() {
-            r2Open = r2.open(path, nullptr, true, Use{QStringLiteral("a query"), [&]() { return false; }, {}});
+            r2Open = r2.open(path, nullptr, true, Use{QStringLiteral("a query"), [&]() { return false; },
+                                                      [&](const QString &h) { if (!h.isEmpty()) r2Waiting = true; }});
             r2Order = ++order;
         });
         rt->start();
-        QThread::msleep(200);
+        EXPECT(waitFor([&]() { return r2Waiting.load(); }));  // the reader waits, behind the writer
         EXPECT(!r2Open.load());
         delete r1;  // the first reader finishes: the writer goes first
         EXPECT(wt->wait(10000) && rt->wait(10000));
@@ -380,103 +399,240 @@ int main() {
         EXPECT(writerOrder == 1 && r2Order == 2);
     }
 
-    // ── ATTACH takes the attached file through the gate ─────────────────
+    // ── The process-wide DuckDB lock ───────────────────────────────────────
+    // Every open takes it shared; an instance that runs statements nothing
+    // vetted (the SQL notebook with writes allowed) takes it exclusive, so
+    // no other instance is open while it is, whatever it ATTACHes.
     {
         QTemporaryDir dir;
         EXPECT(dir.isValid());
         using Use = DuckDb::Client::Use;
-        const QString path = dir.path() + "/att.duckdb";
+        using Failure = DuckDb::Client::OpenFailure;
+        const QString path = dir.path() + "/lock.duckdb";
+        const Use notebook{QStringLiteral("the SQL notebook"), {}, {}, /*exclusive=*/true};
         {
-            DuckDb::Client c;
-            EXPECT(c.open(path));
-            EXPECT(c.exec("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)").errorMessage.isEmpty());
-        }
-        auto count = [&]() {
-            DuckDb::Client c;
-            EXPECT(c.open(path, nullptr, true));
-            const DuckDb::ResultSet rs = c.exec("SELECT count(*) FROM t");
-            return rs.rows.isEmpty() ? QString() : rs.rows[0].values[0];
-        };
-        {
-            // Held by a writer: the notebook's ATTACH is refused, nothing runs.
-            DuckDb::Client holder;
-            EXPECT(holder.open(path, nullptr, false, Use{QStringLiteral("an approved change"), {}, {}}));
+            // An exclusive opener that cannot wait is refused while any
+            // instance is open, in memory too, and told who has DuckDB open.
+            DuckDb::Client mem;
+            EXPECT(mem.open(":memory:", nullptr, false, Use{QStringLiteral("a query from the AI assistant"), {}, {}}));
             DuckDb::Client nb;
-            EXPECT(nb.open(":memory:", nullptr, false, Use{QStringLiteral("the SQL notebook"), {}, {}}));
-            const DuckDb::ResultSet rs =
-                nb.exec(QStringLiteral("CREATE TABLE before_it(x INT); ATTACH '%1' AS x; "
-                                       "INSERT INTO x.t VALUES (2);").arg(path));
-            std::printf("  ATTACH of a held file: %s\n", qPrintable(rs.errorMessage));
-            EXPECT(!rs.errorMessage.isEmpty() && rs.fileInUse);
-            EXPECT(rs.errorMessage.contains("in use by an approved change"));
-            EXPECT(!nb.exec("SELECT * FROM before_it").errorMessage.isEmpty());  // nothing ran
-            EXPECT(holder.exec("INSERT INTO t VALUES (3)").errorMessage.isEmpty());
+            QString err;
+            EXPECT(!nb.open(":memory:", &err, false, notebook));
+            EXPECT(nb.lastOpenFailure() == Failure::InUse);
+            EXPECT(err.contains("in use by a query from the AI assistant"));
+            std::printf("  exclusive while another instance is open: %s\n", qPrintable(err));
         }
-        EXPECT(count() == "2");
         {
-            // Free: it attaches, and holds the file while attached.
+            // Held exclusive: an opener that cannot wait is refused, named.
             DuckDb::Client nb;
-            EXPECT(nb.open(":memory:"));
-            const DuckDb::ResultSet rs =
-                nb.exec(QStringLiteral("ATTACH '%1' AS x; INSERT INTO x.t VALUES (4)").arg(path));
-            EXPECT(rs.errorMessage.isEmpty());
+            EXPECT(nb.open(":memory:", nullptr, false, notebook));
             DuckDb::Client other;
             QString err;
-            EXPECT(!other.open(path, &err, true));
-            EXPECT(err.contains("in use"));
-        }
-        EXPECT(count() == "3");
-        {
-            // READ_ONLY takes a reader slot: other readers go on.
-            DuckDb::Client reader;
-            EXPECT(reader.open(path, nullptr, true));
-            DuckDb::Client nb;
-            EXPECT(nb.open(":memory:"));
-            EXPECT(nb.exec(QStringLiteral("ATTACH '%1' AS x (READ_ONLY); SELECT count(*) FROM x.t").arg(path))
-                       .errorMessage.isEmpty());
-            DuckDb::Client w;
-            EXPECT(!w.open(path));
+            EXPECT(!other.open(path, &err));
+            EXPECT(other.lastOpenFailure() == Failure::InUse);
+            EXPECT(err.contains("in use by the SQL notebook"));
+            DuckDb::Client mem;
+            EXPECT(!mem.open(":memory:", &err));
+            std::printf("  shared while the notebook holds it: %s\n", qPrintable(err));
         }
         {
-            // The file named any other way than a quoted string: refused.
-            DuckDb::Client nb;
-            EXPECT(nb.open(":memory:"));
-            const DuckDb::ResultSet rs = nb.exec("ATTACH ('a' || '.duckdb') AS y");
-            EXPECT(rs.errorMessage.contains("quoted name"));
-            // ATTACH in a comment or a string is no ATTACH.
-            EXPECT(nb.exec("SELECT 'ATTACH x' AS a /* attach */ -- attach").errorMessage.isEmpty());
+            // An exclusive opener waits for the instances open now, holds
+            // new ones back meanwhile (one that cannot wait is refused, one
+            // that can goes after it), and its cancel wakes them.
+            auto *r1 = new DuckDb::Client;
+            EXPECT(r1->open(":memory:", nullptr, false, Use{QStringLiteral("the database tree"), {}, {}}));
+            DuckDb::Client nb, r2;
+            std::atomic<bool> nbWaiting{false}, nbOpen{false}, r2Waiting{false}, r2Open{false};
+            std::atomic<int> order{0};
+            int nbOrder = 0, r2Order = 0;
+            QString told;
+            QMutex toldMx;
+            QThread *nt = QThread::create([&]() {
+                Use u = notebook;
+                u.cancelled = []() { return false; };
+                u.waiting = [&](const QString &h) {
+                    QMutexLocker lk(&toldMx);
+                    if (!h.isEmpty()) { told = h; nbWaiting = true; }
+                };
+                nbOpen = nb.open(":memory:", nullptr, false, u);
+                nbOrder = ++order;
+                QThread::msleep(100);
+                nb.close();
+            });
+            nt->start();
+            EXPECT(waitFor([&]() { return nbWaiting.load(); }));
+            EXPECT(!nbOpen.load());
+            {
+                QMutexLocker lk(&toldMx);
+                EXPECT(told == QStringLiteral("the database tree"));
+            }
+            DuckDb::Client r3;
+            QString err;
+            EXPECT(!r3.open(":memory:", &err));  // held back behind the waiting notebook
+            EXPECT(err.contains("in use by the SQL notebook"));
+            QThread *rt = QThread::create([&]() {
+                r2Open = r2.open(path, nullptr, false, Use{QStringLiteral("a change"), []() { return false; },
+                                                          [&](const QString &h) { if (!h.isEmpty()) r2Waiting = true; }});
+                r2Order = ++order;
+            });
+            rt->start();
+            EXPECT(waitFor([&]() { return r2Waiting.load(); }));
+            EXPECT(!r2Open.load());
+            delete r1;  // the last instance closes: the notebook goes first
+            EXPECT(nt->wait(10000) && rt->wait(10000));
+            delete nt;
+            delete rt;
+            EXPECT(nbOpen.load() && r2Open.load() && nbOrder == 1 && r2Order == 2);
+            r2.close();
         }
         {
-            // A database DuckDB attached under a name the scan resolved
-            // differently is detached again and reported.
-            DuckDb::Client holder;
-            EXPECT(holder.open(path));
-            DuckDb::Client nb;
-            EXPECT(nb.open(":memory:"));
-            // E'\x61' is "a" to DuckDB; the scan reads it as "x61".
-            const DuckDb::ResultSet rs = nb.exec(
-                QStringLiteral("ATTACH E'%1/\\x61tt.duckdb' AS h").arg(dir.path()));
-            std::printf("  an ATTACH name the scan read differently: %s\n", qPrintable(rs.errorMessage));
-            EXPECT(!rs.errorMessage.isEmpty());
-            const DuckDb::ResultSet dbs =
-                nb.exec("SELECT count(*) FROM duckdb_databases() WHERE database_name = 'h'");
-            EXPECT(!dbs.rows.isEmpty() && dbs.rows[0].values[0] == "0");
+            // A waiting exclusive opener that is cancelled lets the openers
+            // it held back go at once, while the instance it waited for is
+            // still open.
+            DuckDb::Client r1;
+            EXPECT(r1.open(":memory:"));
+            DuckDb::Client nb, r2;
+            std::atomic<bool> stop{false}, nbWaiting{false}, r2Waiting{false}, r2Open{false};
+            Failure nbFailure = Failure::None;
+            QString nbErr;
+            QThread *nt = QThread::create([&]() {
+                Use u = notebook;
+                u.cancelled = [&]() { return stop.load(); };
+                u.waiting = [&](const QString &h) { if (!h.isEmpty()) nbWaiting = true; };
+                nb.open(":memory:", &nbErr, false, u);
+                nbFailure = nb.lastOpenFailure();
+            });
+            nt->start();
+            EXPECT(waitFor([&]() { return nbWaiting.load(); }));
+            QThread *rt = QThread::create([&]() {
+                r2Open = r2.open(":memory:", nullptr, false, Use{QStringLiteral("a query"), []() { return false; },
+                                                                [&](const QString &h) { if (!h.isEmpty()) r2Waiting = true; }});
+            });
+            rt->start();
+            EXPECT(waitFor([&]() { return r2Waiting.load(); }));
+            stop = true;
+            EXPECT(nt->wait(10000) && rt->wait(10000));
+            delete nt;
+            delete rt;
+            EXPECT(nbFailure == Failure::Cancelled && nbErr.contains("nothing was run"));
+            EXPECT(r2Open.load() && r1.isOpen());
         }
-        {
-            // IMPORT DATABASE whose statements ATTACH a file: refused.
+    }
+
+    // ── Statements the notebook runs with writes allowed never meet another
+    // instance of the file they ATTACH, however they name it ─────────────────
+    {
+        using Use = DuckDb::Client::Use;
+        struct Case { const char *label; const char *sql; };
+        const Case cases[] = {
+            {"a -- comment ended by a bare CR", "SELECT 1; -- x\rATTACH '%F' AS h; INSERT INTO h.t VALUES (100); DETACH h;"},
+            {"a duckdb: prefix", "ATTACH 'duckdb:%F' AS h; INSERT INTO h.t VALUES (100); DETACH h;"},
+            {"an alias named read_only", "ATTACH '%F' AS read_only; INSERT INTO read_only.t VALUES (100);"},
+            {"READ_ONLY 'false'", "ATTACH '%F' AS h (READ_ONLY 'false'); INSERT INTO h.t VALUES (100);"},
+            // DuckDB 1.1 itself refuses ATTACH inside an import ("statement
+            // type mismatch"); it still waits, and loses nothing.
+            {"IMPORT DATABASE whose load.sql ATTACHes it", "IMPORT DATABASE '%D/exp'"},
+        };
+        for (const Case &c : cases) {
+            QTemporaryDir dir;
+            EXPECT(dir.isValid());
+            const QString path = dir.path() + "/f.duckdb";
+            {
+                DuckDb::Client seed;
+                EXPECT(seed.open(path));
+                EXPECT(seed.exec("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)").errorMessage.isEmpty());
+            }
             EXPECT(QDir(dir.path()).mkpath("exp"));
-            QFile s(dir.path() + "/exp/schema.sql");
-            EXPECT(s.open(QIODevice::WriteOnly));
-            s.write(QStringLiteral("ATTACH '%1' AS z;\n").arg(path).toUtf8());
-            s.close();
-            QFile l(dir.path() + "/exp/load.sql");
-            EXPECT(l.open(QIODevice::WriteOnly));
-            l.close();
+            {
+                QFile sch(dir.path() + "/exp/schema.sql");
+                EXPECT(sch.open(QIODevice::WriteOnly));
+                QFile load(dir.path() + "/exp/load.sql");
+                EXPECT(load.open(QIODevice::WriteOnly));
+                load.write(QStringLiteral("ATTACH '%1' AS h;\nINSERT INTO h.t VALUES (100);\n").arg(path).toUtf8());
+            }
+            QString sql = QString::fromUtf8(c.sql);
+            sql.replace("%F", path).replace("%D", dir.path());
+            // A writer elsewhere in the app holds the file and goes on writing.
+            auto *holder = new DuckDb::Client;
+            EXPECT(holder->open(path, nullptr, false, Use{QStringLiteral("an approved change"), {}, {}}));
+            EXPECT(holder->exec("INSERT INTO t VALUES (2)").errorMessage.isEmpty());
             DuckDb::Client nb;
-            EXPECT(nb.open(":memory:"));
-            const DuckDb::ResultSet rs = nb.exec(QStringLiteral("IMPORT DATABASE '%1/exp'").arg(dir.path()));
-            EXPECT(rs.errorMessage.contains("IMPORT DATABASE was not run"));
+            std::atomic<bool> nbWaiting{false}, nbOpen{false}, nbRan{false};
+            QString nbErr;
+            QThread *nt = QThread::create([&]() {
+                Use u{QStringLiteral("the SQL notebook"), []() { return false; },
+                      [&](const QString &h) { if (!h.isEmpty()) nbWaiting = true; }, /*exclusive=*/true};
+                nbOpen = nb.open(":memory:", nullptr, false, u);
+                if (!nbOpen) return;
+                nbErr = nb.exec(sql).errorMessage;
+                nbRan = true;
+                nb.close();  // what it attached closes with it
+            });
+            nt->start();
+            // It cannot run while the holder is open.
+            EXPECT(waitFor([&]() { return nbWaiting.load() || nbRan.load(); }));
+            const bool waited = nbWaiting.load() && !nbRan.load();
+            EXPECT(holder->exec("INSERT INTO t VALUES (3)").errorMessage.isEmpty());
+            EXPECT(holder->exec("CHECKPOINT").errorMessage.isEmpty());
+            delete holder;  // done: the notebook runs now
+            EXPECT(nt->wait(30000));
+            delete nt;
+            DuckDb::Client check;
+            EXPECT(check.open(path, nullptr, true));
+            const DuckDb::ResultSet rs = check.exec("SELECT string_agg(v::VARCHAR, ',' ORDER BY v) FROM t");
+            const QString rows = rs.rows.isEmpty() ? QString() : rs.rows[0].values[0];
+            std::printf("  %s: waited=%d, notebook error='%s', rows %s\n", c.label, int(waited),
+                        qPrintable(nbErr.left(80)), qPrintable(rows));
+            EXPECT(waited);
+            const bool imports = sql.startsWith(QLatin1String("IMPORT"));
+            EXPECT(nbOpen.load() && (nbErr.isEmpty() || imports));
+            // No row lost: the holder's and, when it ran, the notebook's.
+            EXPECT(rows == QStringLiteral("1,2,3,100") || (imports && rows == QStringLiteral("1,2,3")));
         }
+    }
+
+    // ── Names that only look like ATTACH are not refused ──────────────────
+    {
+        QTemporaryDir dir;
+        EXPECT(dir.isValid());
+        using Use = DuckDb::Client::Use;
+        const Use notebook{QStringLiteral("the SQL notebook"), {}, {}, true};
+        {
+            DuckDb::Client nb;
+            EXPECT(nb.open(":memory:", nullptr, false, notebook));
+            EXPECT(nb.exec("CREATE TABLE attachments(id INTEGER); INSERT INTO attachments VALUES (7)")
+                       .errorMessage.isEmpty());
+            EXPECT(nb.exec(QStringLiteral("EXPORT DATABASE '%1/Attachments'").arg(dir.path()))
+                       .errorMessage.isEmpty());
+        }
+        DuckDb::Client nb;
+        EXPECT(nb.open(":memory:", nullptr, false, notebook));
+        const DuckDb::ResultSet imp = nb.exec(QStringLiteral("IMPORT DATABASE '%1/Attachments'").arg(dir.path()));
+        std::printf("  IMPORT DATABASE of a folder named Attachments: '%s'\n", qPrintable(imp.errorMessage));
+        EXPECT(imp.errorMessage.isEmpty());
+        const DuckDb::ResultSet rs = nb.exec("SELECT id FROM attachments");
+        EXPECT(rs.rows.size() == 1 && rs.rows[0].values[0] == "7");
+    }
+
+    // ── "duckdb:<path>" is the file <path> ────────────────────────────────
+    {
+        QTemporaryDir dir;
+        EXPECT(dir.isValid());
+        using Failure = DuckDb::Client::OpenFailure;
+        const QString path = dir.path() + "/prefixed.duckdb";
+        EXPECT(DuckDb::Client::localPath("DuckDB:" + path) == path);
+        EXPECT(DuckDb::Client::localPath("duckdb:" + path) == path);
+        DuckDb::Client viaPrefix;
+        QString err;
+        EXPECT(viaPrefix.open("duckdb:" + path, &err));
+        EXPECT(viaPrefix.exec("CREATE TABLE t(v INTEGER)").errorMessage.isEmpty());
+        EXPECT(QFileInfo::exists(path));
+        DuckDb::Client plain;
+        EXPECT(!plain.open(path, &err));
+        EXPECT(plain.lastOpenFailure() == Failure::InUse);
+        DuckDb::Client upper;
+        EXPECT(!upper.open("DUCKDB:" + path, &err));
+        EXPECT(upper.lastOpenFailure() == Failure::InUse);
     }
 
     std::printf("test_duckdb: all assertions passed\n");

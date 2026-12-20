@@ -2177,6 +2177,9 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
     QString openErr;
     DuckDb::Client::Use use;
     use.who = r.usedBy;
+    // Statements nothing vetted may ATTACH any database file: no other
+    // DuckDB instance is open while they run.
+    use.exclusive = allowMutation && !r.writeVetted;
     if (token) {
         use.cancelled = [token]() { return token->interruptRequested(); };
         use.waiting = [token](const QString &holder) { token->setWaitingFor(holder); };
@@ -2328,8 +2331,7 @@ QueryResult runQuery(const Record &r,
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
             out.error = rs.errorMessage;
-            out.errorKind = rs.fileInUse ? QStringLiteral("file_in_use")
-                          : rs.cancelled ? QStringLiteral("cancelled")
+            out.errorKind = rs.cancelled ? QStringLiteral("cancelled")
                                          : QStringLiteral("exec_failed");
             return out;
         }
