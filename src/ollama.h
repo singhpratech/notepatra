@@ -11,6 +11,7 @@
 #include <QNetworkRequest>
 #include <QList>
 #include <QObject>
+#include <QJsonValue>
 #include <QPointer>
 #include <QString>
 
@@ -45,6 +46,9 @@ public:
     static QList<QByteArray> takeNdjsonLines(QByteArray &carry, const QByteArray &incoming,
                                              bool *tooLong = nullptr);
     static QString  backendToString(Backend b);
+    // What a streamed chunk's "error" member says, or "" when it is no error
+    // (the rule is stated at the definition).
+    static QString streamErrorText(const QJsonValue &err);
 
     explicit OllamaClient(QObject *parent = nullptr);
 

@@ -4903,6 +4903,118 @@ static void testSseLenientChunks(const QString &ws) {
         delete panel;
     }
     {
+        // The one rule for a streamed "error" value, as a table: an error only
+        // when it says something.
+        struct Row { const char *what; QJsonValue v; bool isError; };
+        const QList<Row> rows = {
+            {"null", QJsonValue(), false},
+            {"undefined", QJsonValue(QJsonValue::Undefined), false},
+            {"false", false, false},
+            {"true", true, false},
+            {"0", 0, false},
+            {"1", 1, false},
+            {"\"\"", QString(), false},
+            {"\"  \"", QStringLiteral("  "), false},
+            {"\"boom\"", QStringLiteral("boom"), true},
+            {"[]", QJsonArray(), false},
+            {"[\"boom\"]", QJsonArray{QStringLiteral("boom")}, false},
+            {"{}", QJsonObject(), false},
+            {"{type}", QJsonObject{{"type", "x"}}, false},
+            {"{message:\"\"}", QJsonObject{{"message", ""}}, false},
+            {"{message:null}", QJsonObject{{"message", QJsonValue()}}, false},
+            {"{code:0}", QJsonObject{{"code", 0}}, false},
+            {"{code:\"\"}", QJsonObject{{"code", ""}}, false},
+            {"{message:\"\",code:0}", QJsonObject{{"message", ""}, {"code", 0}}, false},
+            {"{message:\"bad\"}", QJsonObject{{"message", "bad"}}, true},
+            {"{code:500}", QJsonObject{{"code", 500}}, true},
+            {"{code:\"rate_limited\"}", QJsonObject{{"code", "rate_limited"}}, true},
+            {"{message:\"bad\",code:0}", QJsonObject{{"message", "bad"}, {"code", 0}}, true},
+        };
+        for (const Row &r : rows) {
+            const QString text = OllamaClient::streamErrorText(r.v);
+            check(QStringLiteral("SSE2 rule: \"error\": %1 is %2 (\"%3\")")
+                      .arg(QLatin1String(r.what), r.isError ? QStringLiteral("an error") : QStringLiteral("no error"), text),
+                  text.isEmpty() != r.isError);
+        }
+        check("SSE2 rule: a message is shown as it is",
+              OllamaClient::streamErrorText(QJsonObject{{"message", "bad"}}) == QStringLiteral("bad"));
+        check("SSE2 rule: a code without a message is shown with its code",
+              OllamaClient::streamErrorText(QJsonObject{{"code", 500}}).contains(QStringLiteral("500")));
+    }
+    {
+        // A value that says nothing is no error on the wire either (here
+        // true, 1 and an object with neither message nor code).
+        MockOllama mock;
+        check("mock server listening", mock.start());
+        auto errValue = std::make_shared<QJsonValue>();
+        mock.openAiHandler = [errValue](const QJsonObject &) {
+            QByteArray body;
+            body += sse(QJsonObject{{"error", *errValue},
+                                    {"choices", QJsonArray{QJsonObject{
+                                        {"index", 0}, {"delta", QJsonObject{{"role", "assistant"}, {"content", "FIRST "}}}}}}});
+            body += sse(QJsonObject{{"error", *errValue},
+                                    {"choices", QJsonArray{QJsonObject{
+                                        {"index", 0}, {"delta", QJsonObject{{"content", "SECOND"}}}, {"finish_reason", "stop"}}}}});
+            body += "data: [DONE]\n\n";
+            return body;
+        };
+        AIPanel *panel = makePanel(mock, ws, /*openAiCompat=*/true);
+        AIPanelTestAccess::setCodingAsk(panel);
+        const QList<QPair<QString, QJsonValue>> silent = {
+            {QStringLiteral("true"), true}, {QStringLiteral("1"), 1},
+            {QStringLiteral("{\"type\":\"x\"}"), QJsonObject{{"type", "x"}}},
+        };
+        for (const auto &e : silent) {
+            *errValue = e.second;
+            AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+            waitForTurnEnd(panel, mock);
+            check(QStringLiteral("SSE2 \"error\": %1 is no error: every chunk is read (\"%2\")")
+                      .arg(e.first, AIPanelTestAccess::lastAssistantText(panel)),
+                  AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("FIRST SECOND")
+                      && !labelContains(panel, QStringLiteral("The server reported an error")));
+        }
+        delete panel;
+    }
+    {
+        // After the reply finished (finish_reason, or Ollama's done frame), a
+        // later chunk with an error is no second outcome: the answer stands
+        // and no error is shown.
+        for (const bool openAi : {true, false}) {
+            const QString tag = openAi ? QStringLiteral("SSE2 OpenAI") : QStringLiteral("SSE2 Ollama");
+            MockOllama mock;
+            check("mock server listening", mock.start());
+            mock.openAiHandler = [](const QJsonObject &) {
+                QByteArray body;
+                body += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+                    {"index", 0}, {"delta", QJsonObject{{"role", "assistant"}, {"content", "ANSWER"}}}, {"finish_reason", "stop"}}}}});
+                body += sse(QJsonObject{{"error", QJsonObject{{"message", "LATE BOOM"}}}});
+                body += sse(QJsonObject{{"choices", QJsonArray{QJsonObject{
+                    {"index", 0}, {"delta", QJsonObject{{"content", " MORE"}}}, {"finish_reason", "stop"}}}}});
+                body += "data: [DONE]\n\n";
+                return body;
+            };
+            mock.chatHandler = [](const QJsonObject &) {
+                return chatReply(QStringLiteral("ANSWER"), QJsonArray())
+                       + ndjson(QJsonObject{{"error", "LATE BOOM"}})
+                       + ndjson(QJsonObject{{"message", QJsonObject{{"role", "assistant"}, {"content", " MORE"}}},
+                                            {"done", true}});
+            };
+            AIPanel *panel = makePanel(mock, ws, openAi);
+            AIPanelTestAccess::setCodingAsk(panel);
+            AIPanelTestAccess::send(panel, QStringLiteral("hello"));
+            const bool ended = waitForTurnEnd(panel, mock);
+            QElapsedTimer settle;
+            settle.start();
+            while (settle.elapsed() < 300) QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            check(QStringLiteral("%1: a chunk after the end is no second outcome (ended %2, \"%3\", status \"%4\")")
+                      .arg(tag).arg(ended).arg(AIPanelTestAccess::lastAssistantText(panel),
+                                                AIPanelTestAccess::statusText(panel).left(80)),
+                  ended && AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("ANSWER")
+                      && !labelContains(panel, QStringLiteral("LATE BOOM")));
+            delete panel;
+        }
+    }
+    {
         MockOllama mock;
         check("mock server listening", mock.start());
         auto requests = std::make_shared<int>(0);

@@ -1376,12 +1376,16 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
         QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
         if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) continue;  // hardening: skip malformed/non-object frames
         QJsonObject obj = doc.object();
-        if (obj.contains("error")) {
+        // After the done frame the reply has had its outcome: nothing later
+        // is read as a second one.
+        if (m_done) return;
+        const QString errText = streamErrorText(obj.value("error"));
+        if (!errText.isEmpty()) {
             // Single-outcome guard: mark the request terminal BEFORE emitting
             // so onFinishedOllama's error short-circuit (and its finished()/
             // stats emission) can't fire a second signal for this request.
             m_done = true;
-            emit error(obj["error"].toString());
+            emit error(errText);
             return;
         }
 
@@ -1641,23 +1645,19 @@ bool OllamaClient::handleOpenAiEvent(const QJsonObject *event) {
         return m_reply == reply;
     }
     const QJsonObject &obj = *event;
-    // An empty "error" (null, {}, "", false, 0, []) is no error: some servers
-    // send one on every chunk. Anything else is an error, shown with what it
-    // carries: its message, or the value itself ({"code":500}).
-    const QJsonValue err = obj.value("error");
-    const bool noError = err.isNull() || err.isUndefined()
-                         || (err.isBool() && !err.toBool())
-                         || (err.isDouble() && err.toDouble() == 0)
-                         || (err.isString() && err.toString().isEmpty())
-                         || (err.isArray() && err.toArray().isEmpty())
-                         || (err.isObject() && err.toObject().isEmpty());
-    if (!noError) {
-        QString msg = err.isObject() ? err.toObject().value("message").toString()
-                                     : err.toString();
-        if (msg.isEmpty()) {
-            const QString json = QString::fromUtf8(QJsonDocument(QJsonArray{err}).toJson(QJsonDocument::Compact));
-            msg = tr("The server reported an error: %1").arg(json.mid(1, json.size() - 2));
+    // The reply has had its one outcome (finish_reason or [DONE]): what comes
+    // after it is read for usage only, never as a second outcome.
+    if (m_done) {
+        const QJsonValue uv = obj.value("usage");
+        if (uv.isObject()) {
+            const QJsonObject u = uv.toObject();
+            if (u.contains("prompt_tokens"))     m_promptTokens = u.value("prompt_tokens").toInt();
+            if (u.contains("completion_tokens")) m_evalTokens   = u.value("completion_tokens").toInt();
         }
+        return true;
+    }
+    const QString msg = streamErrorText(obj.value("error"));
+    if (!msg.isEmpty()) {
         // Single-outcome guard — same as the Ollama path: block
         // onFinishedOpenAI from emitting a second error() or a
         // phantom finished() for this already-failed request.
@@ -1768,6 +1768,26 @@ bool OllamaClient::handleOpenAiEvent(const QJsonObject *event) {
                           : QString());
     }
     return true;
+}
+
+// A streamed "error" member is an error only when it says something: a
+// non-empty string, or an object with a non-empty "message" or a non-zero
+// (or non-empty string) "code". Anything else (null, false, true, numbers,
+// "", arrays, {}, an object with neither) is no error: some servers send
+// such a value on every chunk. An object with a code and no message is shown
+// as it came ({"code":500}).
+QString OllamaClient::streamErrorText(const QJsonValue &err) {
+    if (err.isString()) return err.toString().trimmed().isEmpty() ? QString() : err.toString();
+    if (!err.isObject()) return QString();
+    const QJsonObject o = err.toObject();
+    const QString message = o.value(QStringLiteral("message")).toString();
+    if (!message.trimmed().isEmpty()) return message;
+    const QJsonValue code = o.value(QStringLiteral("code"));
+    const bool hasCode = (code.isDouble() && code.toDouble() != 0)
+                         || (code.isString() && !code.toString().trimmed().isEmpty());
+    if (!hasCode) return QString();
+    const QString json = QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+    return tr("The server reported an error: %1").arg(json);
 }
 
 void OllamaClient::emitPendingOpenAiToolCalls() {
