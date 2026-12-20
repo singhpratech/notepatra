@@ -3025,6 +3025,9 @@ static void testApprovedChangeOutcome(const QString &ws) {
             if (v == "mode" || v == "clear" || v == "error")
                 check(tag + " the turn ended at once (no bubble), Stop still on for the change",
                       !AIPanelTestAccess::bubbleOpen(panel) && AIPanelTestAccess::stopEnabled(panel));
+            if (v == "clear")
+                check(tag + " nothing of the cleared turn is still active",
+                      !AIPanelTestAccess::turnActive(panel) && !AIPanelTestAccess::turnRunning(panel));
         }
         bool streamingAtEnd = false;
         const bool finished = waitUntil([&]() {
@@ -3040,6 +3043,9 @@ static void testApprovedChangeOutcome(const QString &ws) {
         *changeDone = true;
         check(tag + " the change finished", finished);
         check(tag + QStringLiteral(" the change was applied (v = %1)").arg(slowV()), slowV() == double(kSlowCount));
+        if (v == "clear")
+            check(tag + " no turn runs once the change ended (no wait needed)",
+                  !AIPanelTestAccess::turnRunning(panel) && !AIPanelTestAccess::turnActive(panel));
         waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
         settle(300);
         if (v == "mode" || v == "clear" || v == "error")

@@ -4328,6 +4328,16 @@ void AIPanel::clearChat() {
     // v0.1.111 — clearing the chat deletes any open approval card; trip its
     // decided flag + reset the gate counters so nothing strands.
     cancelPendingWriteApprovals(QStringLiteral("chat-cleared"));
+    // The cleared turn is over, as after Stop: no tool round goes on and no
+    // result is sent (a change still running reports in a notice). Its reply
+    // had often ended already, so no stream handler resets this.
+    m_pendingToolResults = QJsonArray();
+    m_toolsActiveThisTurn = false;
+    m_toolCallsThisTurn = 0;
+    m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
+    m_turnClientKey.clear();
 
     if (m_recordProcess) {
         QProcess *recordProcess = m_recordProcess;
