@@ -243,9 +243,14 @@ public:
     // Set by the worker while DuckDb::Client::open waits; read anywhere.
     void setWaitingFor(const QString &holder);
     QString waitingFor();
-    // True once the statement itself was started (it got its connection).
-    void markStarted() { m_started.store(true); }
+    // The statement starts (it got its connection): false, and it must not
+    // run, when an interrupt came first. Atomic with cancelIfNotStarted.
+    bool tryStart();
     bool started() const { return m_started.load(); }
+    // Interrupts the statement only if it has not started: true when it
+    // now never will (a change waiting for its file is cancelled, one
+    // already running is left to finish).
+    bool cancelIfNotStarted();
 
 private:
     std::atomic<bool> m_flag{false};
@@ -272,7 +277,9 @@ QueryResult runQuery(const Record &r,
 // connect"). Used to drive the Data-mode attached-schema chip + system
 // prompt injection so the model knows what's available before it picks
 // a query.
-QStringList listTables(const Record &r, bool *outOk = nullptr);
+// outErrorKind: runQuery's errorKind when it fails ("file_in_use": a DuckDB
+// file another part of the app has open just now).
+QStringList listTables(const Record &r, bool *outOk = nullptr, QString *outErrorKind = nullptr);
 
 // Returns the list of QSqlDatabase driver IDs available at runtime
 // (after Qt has loaded its plugins). Used by the dialog to warn when a

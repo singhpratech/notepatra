@@ -2063,8 +2063,9 @@ bool isMutation(const QString &sql) {
     return classifySql(sql).mutation;
 }
 
-QStringList listTables(const Record &r, bool *outOk) {
+QStringList listTables(const Record &r, bool *outOk, QString *outErrorKind) {
     if (outOk) *outOk = false;
+    if (outErrorKind) outErrorKind->clear();
     QStringList tables;
 
     // Per-driver introspection query. Each one filters to user tables only —
@@ -2106,7 +2107,10 @@ QStringList listTables(const Record &r, bool *outOk) {
     Record lr = r;
     if (lr.usedBy.isEmpty()) lr.usedBy = QStringLiteral("a table listing");
     QueryResult q = runQuery(lr, sql, 500, /*allowMutation=*/false);
-    if (!q.ok) return tables;
+    if (!q.ok) {
+        if (outErrorKind) *outErrorKind = q.errorKind;
+        return tables;
+    }
     for (const auto &row : q.rows) {
         if (!row.isEmpty()) tables.append(row.first());
     }
@@ -2251,6 +2255,18 @@ QString QueryInterruptToken::waitingFor() {
     QMutexLocker lk(&m_mx);
     return m_waitingFor;
 }
+bool QueryInterruptToken::tryStart() {
+    QMutexLocker lk(&m_mx);
+    if (m_flag.load()) return false;
+    m_started.store(true);
+    return true;
+}
+bool QueryInterruptToken::cancelIfNotStarted() {
+    QMutexLocker lk(&m_mx);
+    if (m_started.load()) return false;
+    m_flag.store(true);
+    return true;
+}
 
 QueryResult runQuery(const Record &r,
                      const QString &sql,
@@ -2301,9 +2317,13 @@ QueryResult runQuery(const Record &r,
         // interrupt at its top.
         if (token) {
             token->bind([&client]() { client.requestInterrupt(); });
-            if (token->interruptRequested()) client.requestInterrupt();
+            if (!token->tryStart()) {  // interrupted before it started
+                token->unbind();
+                out.error = QStringLiteral("Stopped before it started; nothing was run.");
+                out.errorKind = QStringLiteral("not_started");
+                return out;
+            }
         }
-        if (token) token->markStarted();
         DuckDb::ResultSet rs = client.exec(sql, cap);
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
@@ -2351,7 +2371,14 @@ QueryResult runQuery(const Record &r,
     {
         QSqlDatabase db = QSqlDatabase::database(cname);
         QSqlQuery q(db);
-        if (token) token->markStarted();
+        if (token && !token->tryStart()) {  // interrupted before it started
+            q = QSqlQuery();
+            db = QSqlDatabase();
+            QSqlDatabase::removeDatabase(cname);
+            out.error = QStringLiteral("Stopped before it started; nothing was run.");
+            out.errorKind = QStringLiteral("not_started");
+            return out;
+        }
         if (!q.exec(sql)) {
             out.error = q.lastError().text();
             out.errorKind = QStringLiteral("exec_failed");

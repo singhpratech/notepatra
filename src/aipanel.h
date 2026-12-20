@@ -18,6 +18,7 @@
 #include <QPointer>
 #include <QSharedPointer>
 #include <QJsonObject>
+#include <QFuture>
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -48,6 +49,9 @@ class AIPanel : public QWidget {
     friend class AIPanelTestAccess;
 public:
     explicit AIPanel(QWidget *parent = nullptr);
+    // Approved changes that have not started are cancelled; a running one
+    // gets a bounded time to finish (closeApprovedChanges).
+    ~AIPanel() override;
 
     // One entry per Editor tab currently open in the main window. Passed in
     // via setWorkspaceContext() so the AI can reference other files the user
@@ -562,6 +566,8 @@ private:
         bool engineInterruptible = false;  // DuckDB: Stop interrupts it
         bool launched = false;    // queued for the worker (not waiting for a read)
         QString sig;
+        QFuture<AiTools::ToolResult> future;  // once launched
+        QString waitingFor;       // who holds its database file (shown on the card)
     };
     QVector<QSharedPointer<ApprovedMutation>> m_runningMutations;
     // Outcomes of changes whose conversation was cleared: notices in the
@@ -579,7 +585,23 @@ private:
     // The running changes of the current turn are left: their cards say so.
     // Stop cancels one that has not started and interrupts a running one
     // where the engine can be interrupted.
+    // Stop reaches every approved change, whatever turn approved it; leaving
+    // a turn (stop false) only marks that turn's changes as moved on.
     void markMutationsMovedOn(bool stop);
+    // An approved change Stop can still stop (queued, waiting or running and
+    // not yet asked to stop): Stop stays enabled for it, turn or no turn.
+    bool stoppableMutations() const;
+    // Stop when no request is in flight: enabled only for such changes.
+    void settleStopButton();
+    // Quit (record: the panel still shows and saves what happened) or panel
+    // destruction (record false: no widget is touched). Changes that have not
+    // started never run; a running one gets s_changeCloseWaitMs to finish,
+    // then is interrupted where the engine can be, then is left behind (the
+    // pool is detached so quitting does not wait for it forever).
+    void closeApprovedChanges(bool record);
+    bool m_closingChanges = false;
+    static int s_changeCloseWaitMs;
+    class QTimer *m_mutationWaitPoll = nullptr;  // cards of changes waiting for a file
     void refreshMutationCards();
     int mutationsOfThisTurn() const;
     void setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa, const QString &text);
@@ -818,6 +840,13 @@ private:
     // asked, the send goes on. A quick failure is waited for again.
     static constexpr int kProbeWaitMs = 2000;
     QString m_heldSendAction, m_heldSendKey, m_heldSendText;
+    // The released question is sent from here, not from the input, so what
+    // was typed meanwhile stays in the input untouched.
+    QString m_sendOverride;
+    bool m_useSendOverride = false, m_sendOverrideTaken = false;
+    QString m_releasedKey;  // the model the held send waited for
+    QString inputTextForSend() const;
+    void giveBackQuestion(const QString &text);
     QSet<QString> m_probeWaitSpent;
     QString m_statusBeforeHold;  // shown again when the wait ends
     QTimer *m_heldSendTimer = nullptr;

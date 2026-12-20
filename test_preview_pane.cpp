@@ -25,6 +25,9 @@
 #include "mainwindow.h"
 #include "aipanel.h"
 #include "dbconnections.h"
+#ifdef NOTEPATRA_HAVE_DUCKDB
+#include "duckdb_client.h"
+#endif
 #include "editor.h"
 #include "preview_pane.h"
 #include "sql_notebook.h"
@@ -731,6 +734,44 @@ int main(int argc, char *argv[]) {
                     dShaped && d->item(0, 2)->text() == QLatin1String("NULL") &&
                         !d->item(0, 2)->data(Qt::ForegroundRole).isValid());
         if (!dShaped) std::printf("     duck status=%s\n", qPrintable(nb->statusTextAt(0)));
+        {
+            // A cell whose DuckDB file another part of the app writes to
+            // waits for it; when its time runs out it says it only waited
+            // and did not run, not "Timed out".
+            const QString heldDb = work.path() + QStringLiteral("/held.duckdb");
+            {
+                DuckDb::Client seed;
+                seed.open(heldDb);
+                seed.exec(QStringLiteral("CREATE TABLE t AS SELECT 1 AS v"));
+            }
+            QVector<DbConnections::Record> recs = DbConnections::loadAll();
+            DbConnections::Record held;
+            held.name = QStringLiteral("Held DuckDB");
+            held.driver = QStringLiteral("DUCKDB");
+            held.database = heldDb;
+            recs.append(held);
+            DbConnections::saveAll(recs);
+            nb->refreshConnections();
+            const int heldIdx = nb->connectionCombo()->findText(held.name);
+            nb->connectionCombo()->setCurrentIndex(heldIdx);
+            const QString heldSql = writeFile(work.path(), "held.sql", "select v from t;\n");
+            mw.openFile(heldSql);
+            QTest::qWait(30);
+            DuckDb::Client writer;
+            const bool holding =
+                writer.open(heldDb, nullptr, false, DuckDb::Client::Use{QStringLiteral("an approved change"), {}, {}});
+            nb->setTimeoutMs(700);
+            nb->runCell(0);
+            QElapsedTimer ht;
+            ht.start();
+            while (nb->isBusy() && ht.elapsed() < 4000) QTest::qWait(20);
+            std::printf("     held status=%s\n", qPrintable(nb->statusTextAt(0)));
+            EXPECT_TRUE("o: a cell that only waited for its file says so, not Timed out",
+                        heldIdx >= 0 && holding && !nb->isBusy()
+                            && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
+                            && nb->statusTextAt(0).contains(QLatin1String("an approved change")));
+            nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+        }
         nb->connectionCombo()->setCurrentIndex(0);
 #endif
     }

@@ -205,8 +205,17 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
     m_timeout->setSingleShot(true);
     m_timeout->setInterval(m_timeoutMs);
     connect(m_timeout, &QTimer::timeout, this, [this]() {
-        abandonRun(m_timeoutMs % 1000 == 0 ? tr("Timed out after %1 s.").arg(m_timeoutMs / 1000)
-                                            : tr("Timed out after %1 ms.").arg(m_timeoutMs));
+        const QString took = m_timeoutMs % 1000 == 0 ? tr("%1 s").arg(m_timeoutMs / 1000)
+                                                     : tr("%1 ms").arg(m_timeoutMs);
+        // A cell that only waited for its database file did not run at all.
+        const QString holder =
+            (m_token && !m_token->started()) ? m_token->waitingFor() : QString();
+        if (!holder.isEmpty()) {
+            abandonRun(tr("Waited %1 for the database file, which %2 is using; the cell did not "
+                          "run. Run it again when that has finished.").arg(took, holder));
+            return;
+        }
+        abandonRun(tr("Timed out after %1.").arg(took));
     });
 
     connect(m_conn, QOverload<int>::of(&QComboBox::currentIndexChanged), this,

@@ -102,6 +102,36 @@ public:
     static void clickStop(AIPanel *p) {
         if (p->m_stopBtn) p->m_stopBtn->click();
     }
+    // A query_sql call awaited as a turn's tool call is (no model needed).
+    static AiTools::ToolResult runDbTool(AIPanel *p, const QJsonObject &args) {
+        AiTools::ToolCall c;
+        c.id = QStringLiteral("direct");
+        c.name = QStringLiteral("query_sql");
+        c.args = args;
+        return p->runDbToolGuarded(c, false);
+    }
+    // An approved change, as a card's Approve starts it.
+    static QSharedPointer<AIPanel::PendingApproval> startChange(AIPanel *p, const QJsonObject &args) {
+        auto pa = QSharedPointer<AIPanel::PendingApproval>::create();
+        pa->kind = AIPanel::PendingApproval::Kind::SqlMutation;
+        pa->id = QStringLiteral("chg");
+        pa->name = QStringLiteral("query_sql");
+        pa->args = args;
+        pa->sql = args.value(QStringLiteral("sql")).toString();
+        pa->sqlContext = QStringLiteral("connection 'test'");
+        pa->decided = QSharedPointer<bool>::create(true);
+        pa->serial = p->m_turnSerial;
+        p->startApprovedMutation(pa);
+        return pa;
+    }
+    static void setCloseWait(int ms) { AIPanel::s_changeCloseWaitMs = ms; }
+    // What the application's aboutToQuit runs.
+    static void quitClose(AIPanel *p) { p->closeApprovedChanges(true); }
+    static QStringList lateNotices(AIPanel *p) {
+        QStringList out;
+        for (const auto &n : p->m_lateNotices) out << n.second;
+        return out;
+    }
     static void setPlainChat(AIPanel *p) {
         if (p->m_chatMode) p->m_chatMode->setChecked(true);
     }
@@ -2949,9 +2979,14 @@ static void testApprovedChangeOutcome(const QString &ws) {
                 check(tag + QStringLiteral(" the card says it is stopping ('%1')").arg(shown.left(60)),
                       shown.contains(QStringLiteral("Stopping")));
             }
-            if (v == "stop" || v == "stop-interruptible" || v == "mode" || v == "clear" || v == "error")
+            // The turn ends at once. Stop stays on for the change that still
+            // runs and can still be stopped; once Stop asked it to, it is off.
+            if (v == "stop" || v == "stop-interruptible")
                 check(tag + " the turn ended at once (no bubble, Stop off)",
                       !AIPanelTestAccess::bubbleOpen(panel) && !AIPanelTestAccess::stopEnabled(panel));
+            if (v == "mode" || v == "clear" || v == "error")
+                check(tag + " the turn ended at once (no bubble), Stop still on for the change",
+                      !AIPanelTestAccess::bubbleOpen(panel) && AIPanelTestAccess::stopEnabled(panel));
         }
         bool streamingAtEnd = false;
         const bool finished = waitUntil([&]() {
@@ -2969,6 +3004,8 @@ static void testApprovedChangeOutcome(const QString &ws) {
         check(tag + QStringLiteral(" the change was applied (v = %1)").arg(slowV()), slowV() == double(kSlowCount));
         waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
         settle(300);
+        if (v == "mode" || v == "clear" || v == "error")
+            check(tag + " Stop is off once the change ended", !AIPanelTestAccess::stopEnabled(panel));
         const auto reqs = mock.chatRequests();
         const QString note = QStringLiteral("finished after you moved on");
         if (v == "none") {
@@ -3735,7 +3772,11 @@ static void testModelFreshness(const QString &ws) {
         check(QStringLiteral("P held: the wait was not restarted (sent after %1 ms)").arg(ms), ms >= 550 && ms < 900);
         check(QStringLiteral("P held: one request, with the held question (%1 requests: \"%2\")")
                   .arg(reqs.size()).arg(reqs.isEmpty() ? QString() : lastUserOfBody(reqs[0].body).left(40)),
-              reqs.size() == 1 && lastUserOfBody(reqs[0].body).contains(QStringLiteral("the held question")));
+              reqs.size() == 1 && lastUserOfBody(reqs[0].body).contains(QStringLiteral("the held question"))
+                  && !lastUserOfBody(reqs[0].body).contains(QStringLiteral("a second question")));
+        check(QStringLiteral("P held: what was typed during the wait is still in the input after the "
+                             "release (\"%1\")").arg(AIPanelTestAccess::inputText(panel)),
+              AIPanelTestAccess::inputText(panel) == QLatin1String("a second question"));
         // A mode switch while held: nothing is sent and the question is back.
         AIPanelTestAccess::typeOnly(panel, QString());
         AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("held-model-2"));
@@ -3747,6 +3788,55 @@ static void testModelFreshness(const QString &ws) {
                   .arg(AIPanelTestAccess::inputText(panel)).arg(modelRequestsOf(mock).size()),
               heldAgain && AIPanelTestAccess::inputText(panel) == QLatin1String("unsent question")
                   && modelRequestsOf(mock).size() == 1);
+        delete panel;
+    }
+    {
+        // While a send waits for /api/show: Clear gives the question back
+        // (it is not part of the chat); Stop is enabled, ends the wait and
+        // gives it back; a model changed in the list without a pick (a
+        // refresh) sends nothing to the other model and gives it back.
+        MockOllama mock;
+        mock.showReply = showWithWindow(16384);
+        mock.start();
+        mock.chatHandler = plain;
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        mock.showDelayMs = 700;
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("clear-model"));
+        AIPanelTestAccess::send(panel, QStringLiteral("held for clear"));
+        const bool held1 = AIPanelTestAccess::sendHeld(panel);
+        const bool stopOn = AIPanelTestAccess::stopEnabled(panel);
+        AIPanelTestAccess::clearChat(panel);
+        settle(1100);
+        check(QStringLiteral("P held: Clear gives the waiting question back (\"%1\", %2 requests)")
+                  .arg(AIPanelTestAccess::inputText(panel)).arg(modelRequestsOf(mock).size()),
+              held1 && AIPanelTestAccess::inputText(panel) == QLatin1String("held for clear")
+                  && modelRequestsOf(mock).isEmpty());
+        check("P held: Stop is enabled while the send waits", held1 && stopOn);
+        AIPanelTestAccess::typeOnly(panel, QString());
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("stop-model"));
+        AIPanelTestAccess::send(panel, QStringLiteral("held for stop"));
+        const bool held2 = AIPanelTestAccess::sendHeld(panel);
+        AIPanelTestAccess::clickStop(panel);
+        const bool endedAtOnce = !AIPanelTestAccess::sendHeld(panel);
+        settle(1100);
+        check(QStringLiteral("P held: Stop ends the wait and gives the question back (\"%1\", %2 requests)")
+                  .arg(AIPanelTestAccess::inputText(panel)).arg(modelRequestsOf(mock).size()),
+              held2 && endedAtOnce && AIPanelTestAccess::inputText(panel) == QLatin1String("held for stop")
+                  && modelRequestsOf(mock).isEmpty());
+        check("P held: Stop is disabled again after it", !AIPanelTestAccess::stopEnabled(panel));
+        AIPanelTestAccess::typeOnly(panel, QString());
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("asked-model"));
+        AIPanelTestAccess::send(panel, QStringLiteral("held for a model change"));
+        const bool held3 = AIPanelTestAccess::sendHeld(panel);
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("other-model"));  // no pick
+        waitUntil([&]() { return !AIPanelTestAccess::sendHeld(panel); }, 4000);
+        settle(400);
+        check(QStringLiteral("P held: a model changed without a pick gets nothing sent and the question "
+                             "back (\"%1\", %2 requests)")
+                  .arg(AIPanelTestAccess::inputText(panel)).arg(modelRequestsOf(mock).size()),
+              held3 && modelRequestsOf(mock).isEmpty()
+                  && AIPanelTestAccess::inputText(panel) == QLatin1String("held for a model change"));
         delete panel;
     }
     for (const int how : {0, 1, 2}) {
@@ -4363,6 +4453,251 @@ static void testGenerateEndpointFits(const QString &ws) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// N6 — Stop reaches every approved change that has not started, whatever
+// turn approved it, and is enabled for it with no turn running. Quitting or
+// closing the panel runs none of them; a running one gets a bounded time.
+// A change approved during a query's wait is launched as that wait ends,
+// before anything after it runs.
+// ═══════════════════════════════════════════════════════════════════════
+static QJsonObject slowUpdateOf(int n) {
+    return QJsonObject{{"connection_name", "slow"},
+                       {"sql", QStringLiteral("UPDATE s SET v = (WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL "
+                                              "SELECT x + 1 FROM c WHERE x < %1) SELECT count(*) FROM c) "
+                                              "WHERE id = 1").arg(n)}};
+}
+static QJsonObject plusOneCall() {
+    return QJsonObject{{"connection_name", "slow"}, {"sql", "UPDATE s SET v = v + 1 WHERE id = 1"}};
+}
+
+static void testStopReachesEarlierChanges(const QString &ws) {
+    std::printf("\n=== N6: Stop after Send stops the earlier turn's queued change ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    resetSlowV();
+    const int kLong = 60000000;  // several seconds
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    mock.chatHandler = [kLong](const QJsonObject &body) -> QByteArray {
+        const QString last = lastUserOfBody(body);
+        const int tools = toolResultsOf(body);
+        if (last.contains("first") && tools == 0)
+            return chatReply(QStringLiteral("Two changes."),
+                             QJsonArray{toolCall("query_sql", slowUpdateOf(kLong)), toolCall("query_sql", plusOneCall())});
+        return chatReply(QStringLiteral("ANSWER %1").arg(tools), QJsonArray());
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    panel->show();
+    AIPanelTestAccess::setData(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+    const bool up = waitUntil([&]() { return AIPanelTestAccess::openApprovals(panel) == 2; }, 15000);
+    check("N6 vacuity: two cards", up);
+    if (!up) {
+        delete panel;
+        return;
+    }
+    const auto cs = AIPanelTestAccess::cards(panel);
+    AIPanelTestAccess::clickCard(cs[0], true);
+    AIPanelTestAccess::clickCard(cs[1], true);
+    settle(100);
+    AIPanelTestAccess::send(panel, QStringLiteral("second question"));
+    const bool secondEnded = waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel)
+                                                      && mock.chatRequests().size() >= 2; }, 15000);
+    const int running = AIPanelTestAccess::runningChanges(panel);
+    const bool stopOn = AIPanelTestAccess::stopEnabled(panel);
+    check(QStringLiteral("N6 vacuity: the second turn ended while both changes are pending (%1)").arg(running),
+          secondEnded && running == 2);
+    check("N6 Stop is enabled with no turn running while changes are pending", stopOn);
+    AIPanelTestAccess::clickStop(panel);
+    waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 90000);
+    settle(300);
+    check(QStringLiteral("N6 Stop after Send: the queued change of the earlier turn never ran (v = %1)").arg(slowV(), 0, 'f', 0),
+          slowV() == double(kLong));
+    check(QStringLiteral("N6 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardText(cs[1]).left(80)),
+          AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("not run"), Qt::CaseInsensitive));
+    check("N6 Stop is disabled once nothing is pending", !AIPanelTestAccess::stopEnabled(panel));
+    delete panel;
+}
+
+static void testChangesAtQuit(const QString &ws) {
+    std::printf("\n=== N7: quitting or closing the panel runs no change that has not started ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("ok"), QJsonArray()); };
+    auto finalV = [&]() {
+        double v = -1;
+        waitUntil([&]() { v = slowV(); return v == double(kSlowCount) || v == double(kSlowCount + 1); }, 60000);
+        return v;
+    };
+    {
+        // Quit: the running change finishes, the queued one does not run,
+        // and the conversation says so.
+        resetSlowV();
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setData(panel);
+        AIPanelTestAccess::startChange(panel, slowUpdateCall());
+        AIPanelTestAccess::startChange(panel, plusOneCall());
+        settle(150);
+        check("N7 quit vacuity: two changes pending, Stop enabled with no turn",
+              AIPanelTestAccess::runningChanges(panel) == 2 && AIPanelTestAccess::stopEnabled(panel));
+        AIPanelTestAccess::setCloseWait(60000);
+        AIPanelTestAccess::quitClose(panel);
+        const int left = AIPanelTestAccess::runningChanges(panel);
+        const double v = finalV();
+        settle(500);
+        check(QStringLiteral("N7 quit: the running change finished, the queued one never ran (v = %1, %2 left)")
+                  .arg(slowV(), 0, 'f', 0).arg(left),
+              v == double(kSlowCount) && slowV() == double(kSlowCount) && left == 0);
+        const QString notes = AIPanelTestAccess::lateNotices(panel).join(QStringLiteral(" | "));
+        check(QStringLiteral("N7 quit: the conversation says it was not run (\"%1\")").arg(notes.left(160)),
+              notes.contains(QStringLiteral("Notepatra was closing")));
+        delete panel;
+    }
+    {
+        // The panel is closed (deleted): the same, with no panel to report to.
+        resetSlowV();
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setData(panel);
+        AIPanelTestAccess::startChange(panel, slowUpdateCall());
+        AIPanelTestAccess::startChange(panel, plusOneCall());
+        settle(150);
+        AIPanelTestAccess::setCloseWait(60000);
+        delete panel;
+        const double v = finalV();
+        QThread::msleep(1500);
+        check(QStringLiteral("N7 panel closed: the queued change never ran (v = %1, then %2)")
+                  .arg(v, 0, 'f', 0).arg(slowV(), 0, 'f', 0),
+              v == double(kSlowCount) && slowV() == double(kSlowCount));
+    }
+    {
+        // A change still running past the bound is left behind: quitting
+        // does not wait for it forever.
+        resetSlowV();
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setData(panel);
+        const auto pa = AIPanelTestAccess::startChange(panel, slowUpdateOf(60000000));
+        settle(200);
+        AIPanelTestAccess::setCloseWait(300);
+        QElapsedTimer t;
+        t.start();
+        AIPanelTestAccess::quitClose(panel);
+        const qint64 ms = t.elapsed();
+        const bool stillRunning = slowV() == 1.25;
+        check(QStringLiteral("N7 bounded: quitting waited %1 ms for a change still running").arg(ms),
+              ms < 3000 && stillRunning);
+        const QString notes = AIPanelTestAccess::lateNotices(panel).join(QStringLiteral(" | "));
+        check(QStringLiteral("N7 bounded: the conversation says its outcome is not known (\"%1\")").arg(notes.left(160)),
+              notes.contains(QStringLiteral("outcome is not known")));
+        delete panel;
+        waitUntil([&]() { return slowV() != 1.25; }, 60000);  // let it end before the next test
+        settle(200);
+    }
+    AIPanelTestAccess::setCloseWait(15000);
+}
+
+static void testChangeLaunchesWhenReadEnds(const QString &ws) {
+    std::printf("\n=== N8: a change approved during a query's wait starts as the wait ends ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    resetSlowV();
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setData(panel);
+    int launchedDuring = -1;
+    QTimer::singleShot(300, panel, [&]() {
+        AIPanelTestAccess::startChange(panel, plusOneCall());
+        launchedDuring = AIPanelTestAccess::launchedChanges(panel);
+    });
+    const AiTools::ToolResult r = AIPanelTestAccess::runDbTool(panel, slowReadCall(kSlowCount));
+    // Nothing has been processed since the wait ended.
+    const int launchedAfter = AIPanelTestAccess::launchedChanges(panel);
+    check(QStringLiteral("N8 vacuity: the read ran (%1) and the change waited for it (%2 launched)")
+              .arg(r.isError ? r.errorKind : QStringLiteral("ok")).arg(launchedDuring),
+          !r.isError && launchedDuring == 0);
+    check(QStringLiteral("N8 the change is launched as the read's wait ends (%1)").arg(launchedAfter),
+          launchedAfter == 1);
+    waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 30000);
+    check(QStringLiteral("N8 it ran (v = %1)").arg(slowV()), slowV() == 2.25);
+    delete panel;
+}
+
+#ifdef NOTEPATRA_HAVE_DUCKDB
+// N9 — what the card and a read say while they wait for a database file
+// another part of the app holds; a read that only waited is not told to
+// narrow its query.
+static void testWaitingForFileSaysWho(const QString &ws) {
+    std::printf("\n=== N9: a change or read waiting for its file says who holds it ===\n");
+    const QString path = ws + QStringLiteral("/n9.duckdb");
+    QFile::remove(path);
+    QFile::remove(path + ".wal");
+    {
+        DuckDb::Client c;
+        c.open(path);
+        c.exec(QStringLiteral("CREATE TABLE t AS SELECT 1 AS id, 0 AS v"));
+    }
+    DbConnections::Record rec;
+    rec.name = QStringLiteral("duckn9");
+    rec.driver = QStringLiteral("DUCKDB");
+    rec.database = path;
+    QVector<DbConnections::Record> all = DbConnections::loadAll();
+    for (int i = all.size() - 1; i >= 0; --i)
+        if (all[i].name == rec.name) all.remove(i);
+    all.append(rec);
+    DbConnections::saveAll(all);
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setData(panel);
+    {
+        // A writer elsewhere holds the file: the change waits, and says so.
+        auto *holder = new DuckDb::Client;
+        holder->open(path, nullptr, false, DuckDb::Client::Use{QStringLiteral("the SQL notebook"), {}});
+        const auto pa = AIPanelTestAccess::startChange(
+            panel, QJsonObject{{"connection_name", "duckn9"}, {"sql", "UPDATE t SET v = v + 1"}});
+        const bool said = waitUntil([&]() {
+            return AIPanelTestAccess::cardLiveStatus(pa).contains(QStringLiteral("which the SQL notebook is using"));
+        }, 5000);
+        check(QStringLiteral("N9 the change's card says who holds the file (\"%1\")")
+                  .arg(AIPanelTestAccess::cardLiveStatus(pa).left(90)), said);
+        delete holder;
+        waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 15000);
+    }
+    {
+        // A read waits for a writer, then gives up: it did not run, and is
+        // not told to add a LIMIT.
+        auto *holder = new DuckDb::Client;
+        holder->open(path, nullptr, false, DuckDb::Client::Use{QStringLiteral("the SQL notebook"), {}});
+        QString statusDuring;
+        QTimer::singleShot(700, panel, [&]() {
+            statusDuring = AIPanelTestAccess::statusText(panel);
+            AIPanelTestAccess::exitWaitFromOutside(panel);
+        });
+        const AiTools::ToolResult r =
+            AIPanelTestAccess::runDbTool(panel, QJsonObject{{"connection_name", "duckn9"}, {"sql", "SELECT v FROM t"}});
+        check(QStringLiteral("N9 the status says the read waits for the file (\"%1\")").arg(statusDuring.left(90)),
+              statusDuring.contains(QStringLiteral("which the SQL notebook is using")));
+        check(QStringLiteral("N9 a read that only waited is reported as not run, not as slow (%1: %2)")
+                  .arg(r.errorKind, r.content.left(120)),
+              r.isError && r.errorKind == QLatin1String("file_in_use") && !r.content.contains(QStringLiteral("LIMIT"))
+                  && r.content.contains(QStringLiteral("did not run")));
+        delete holder;
+    }
+    delete panel;
+}
+#endif
+
+// ═══════════════════════════════════════════════════════════════════════
 // SSE — the last event is read when the stream ends without its blank line
 // or newline, also when its data spans several "data:" lines; an event is
 // parsed once when its data closes, not again on every line.
@@ -4531,6 +4866,12 @@ int main(int argc, char *argv[]) {
     if (want("testOpenAiStatsAfterFinished")) testOpenAiStatsAfterFinished(ws.path());
     if (want("testNdjsonSplitFrames")) testNdjsonSplitFrames(ws.path());
     if (want("testStreamReaders")) testStreamReaders(ws.path());
+    if (want("testStopReachesEarlierChanges")) testStopReachesEarlierChanges(ws.path());
+    if (want("testChangesAtQuit")) testChangesAtQuit(ws.path());
+    if (want("testChangeLaunchesWhenReadEnds")) testChangeLaunchesWhenReadEnds(ws.path());
+#ifdef NOTEPATRA_HAVE_DUCKDB
+    if (want("testWaitingForFileSaysWho")) testWaitingForFileSaysWho(ws.path());
+#endif
     if (want("testSseLastEventAtEnd")) testSseLastEventAtEnd(ws.path());
     if (want("testSseEventParsedOnce")) testSseEventParsedOnce(ws.path());
     if (want("testFactorRecovers")) testFactorRecovers(ws.path());
