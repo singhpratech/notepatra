@@ -45,6 +45,7 @@ struct ResultSet {
                                 // if a row cap was applied)
     bool truncated = false;     // true if more rows existed but we stopped
     bool cancelled = false;     // true iff exec aborted via requestInterrupt()
+    bool fileInUse = false;     // refused: a file it ATTACHes is in use (nothing ran)
     QString errorMessage;       // non-empty iff the query failed
 };
 
@@ -83,15 +84,29 @@ public:
     // read-write instance and nothing else, or by read-only instances only.
     // DuckDB's file lock does not separate instances of one process: a second
     // writer's commit is lost when the first one checkpoints, and a reader can
-    // read blocks a writer has reused. Every open passes this gate (keyed by
-    // the file's canonical path; ":memory:" is exempt) and holds it until
-    // close(). When the file is taken, an opener with `use.cancelled` waits
-    // for it (off the GUI thread) until that returns true; one without is
-    // refused at once with a message naming `who` holds the file.
+    // read blocks a writer has reused. Every open passes this gate and holds
+    // it until close(); ":memory:" is exempt. The gate knows a file however
+    // it is named: a leading "~" is expanded as DuckDB expands it (and the
+    // expanded path is what DuckDB opens), and on Unix an existing file is
+    // known by device and inode (hard links, symbolic links), a file not
+    // created yet by where it will be created (a link to it included). On
+    // Windows the key is the canonical path, case-folded: hard links and
+    // other names of one file there are not recognised. A file a statement
+    // ATTACHes is taken through the same gate before the statement runs
+    // (exec()). When the file is taken, an opener with `use.cancelled`
+    // waits for it (off the GUI thread) until that returns true; one without
+    // is refused at once with a message naming `who` holds the file. A
+    // writer waiting for readers to finish holds new readers back, so it is
+    // never starved. `waiting`, when set, is told who holds the file each
+    // time the opener starts to wait (empty: it no longer waits).
     struct Use {
         QString who;                     // e.g. "the SQL notebook"
         std::function<bool()> cancelled; // set: wait; unset: refuse when taken
+        std::function<void(const QString &holder)> waiting;
     };
+    // `path` with a leading "~" replaced as DuckDB replaces it (HOME, or
+    // USERPROFILE on Windows); other paths unchanged.
+    static QString expandHome(const QString &path);
     enum class OpenFailure { None, InUse, Cancelled, Other };
     bool open(const QString &path, QString *outError = nullptr,
               bool readOnly = false, const Use &use = Use());
@@ -110,6 +125,15 @@ public:
     void requestInterrupt();
 
     // Execute SQL and return up to `rowCap` rows. Use 0 for unbounded.
+    //
+    // ATTACH: a statement that attaches a DuckDB file takes that file
+    // through the one-writer gate first (a reader slot for READ_ONLY), for
+    // as long as this instance stays open, and is refused, with nothing run,
+    // when another instance holds it (fileInUse) or when its file name is
+    // not a plain quoted string. IMPORT DATABASE runs the statements of its
+    // folder: it is refused when they ATTACH a file. After such a batch the
+    // attached databases are checked again; one that is not held through
+    // the gate is detached and the batch reports an error.
     //
     // Row-cap-BEFORE-materialization: for a plain query (SELECT / WITH /
     // TABLE / VALUES / FROM) the statement is wrapped in a subquery with a
@@ -210,6 +234,9 @@ private:
     // direct duckdb_query fallback for non-wrappable / unbounded statements.
     ResultSet execCapped(const QString &querySql, int rowCap);
     ResultSet execRaw(const QString &sql, int rowCap);
+    ResultSet execUnchecked(const QString &sql, int rowCap);
+    // exec() for a batch that may ATTACH another file (see exec()).
+    ResultSet execAttachChecked(const QString &sql, int rowCap);
 
     struct Impl;
     Impl *m_impl;   // owned; pimpl so duckdb.h doesn't bleed into the header

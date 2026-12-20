@@ -2,6 +2,8 @@
 
 #include "duckdb_client.h"
 
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QHash>
 #include <QMutex>
@@ -10,11 +12,27 @@
 
 #include <atomic>
 
+#ifdef Q_OS_UNIX
+#include <sys/stat.h>
+#endif
+
 #ifdef NOTEPATRA_HAVE_DUCKDB
 #include <duckdb.h>
 #endif
 
 namespace DuckDb {
+
+// DuckDB's FileSystem::ExpandPath: a leading '~' becomes the home folder
+// (HOME; USERPROFILE on Windows) followed by the rest of the path as is.
+QString Client::expandHome(const QString &path) {
+    if (!path.startsWith(QLatin1Char('~'))) return path;
+#ifdef Q_OS_WIN
+    const QString home = qEnvironmentVariable("USERPROFILE");
+#else
+    const QString home = qEnvironmentVariable("HOME");
+#endif
+    return home + path.mid(1);
+}
 
 #ifdef NOTEPATRA_HAVE_DUCKDB
 
@@ -23,14 +41,44 @@ namespace {
 struct FileUse {
     int readers = 0;
     bool writer = false;
-    QString writerWho, readerWho;
+    int waitingWriters = 0;  // writers waiting for the readers to finish
+    QString writerWho, readerWho, waitingWho;
+    bool unused() const { return readers <= 0 && !writer && waitingWriters <= 0; }
 };
 QMutex g_fileMx;
 QWaitCondition g_fileFreed;
 QHash<QString, FileUse> g_fileUses;
 
-QString fileKey(const QString &path) {
-    const QFileInfo fi(path);
+#ifdef Q_OS_UNIX
+// "i:<device>:<inode>" of an existing file (links followed); empty otherwise.
+QString inodeKey(const QString &absPath) {
+    struct stat st;
+    if (::stat(QFile::encodeName(absPath).constData(), &st) != 0) return QString();
+    return QStringLiteral("i:%1:%2").arg(qulonglong(st.st_dev)).arg(qulonglong(st.st_ino));
+}
+#endif
+
+// The gate's name for the file `path` (already ~-expanded) opens. Unix: an
+// existing file by device and inode, so every name of it (hard links,
+// symbolic links, "." and ".." paths) is one key. A file not created yet by
+// the path it will be created at: a dangling symbolic link is followed to
+// its target, the folder made canonical ("p:<path>"). Windows: the
+// canonical path, case-folded.
+QString rawFileKey(const QString &path) {
+    const QString abs = QFileInfo(path).absoluteFilePath();
+#ifdef Q_OS_UNIX
+    const QString inode = inodeKey(abs);
+    if (!inode.isEmpty()) return inode;
+#endif
+    QString target = abs;
+    for (int hop = 0; hop < 40; ++hop) {
+        const QFileInfo t(target);
+        if (!t.isSymLink()) break;
+        const QString next = t.symLinkTarget();
+        if (next.isEmpty() || next == target) break;
+        target = next;
+    }
+    const QFileInfo fi(target);
     QString key = fi.canonicalFilePath();  // empty when the file does not exist yet
     if (key.isEmpty()) {
         const QString dir = QFileInfo(fi.absolutePath()).canonicalFilePath();
@@ -39,17 +87,43 @@ QString fileKey(const QString &path) {
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     key = key.toLower();  // case-insensitive file systems
 #endif
+    return QStringLiteral("p:") + key;
+}
+
+// The key under g_fileMx: a file created since another instance took it by
+// the path it was to be created at has that instance's key.
+QString fileKeyLocked(const QString &path) {
+    const QString key = rawFileKey(path);
+#ifdef Q_OS_UNIX
+    if (key.startsWith(QLatin1String("i:"))) {
+        for (auto it = g_fileUses.constBegin(); it != g_fileUses.constEnd(); ++it)
+            if (it.key().startsWith(QLatin1String("p:")) && inodeKey(it.key().mid(2)) == key)
+                return it.key();
+    }
+#endif
     return key;
 }
 
-// Takes the file for one instance, or says why not.
-Client::OpenFailure acquireFile(const QString &key, bool readOnly, const Client::Use &use,
-                                const QString &path, QString *outError) {
+QString holderOf(const FileUse &u) {
+    return u.writer ? u.writerWho : u.readers > 0 ? u.readerWho : u.waitingWho;
+}
+
+// Takes the file for one instance, or says why not. *outKey: the key held.
+Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client::Use &use,
+                                QString *outKey, QString *outError) {
     const QString who = use.who.isEmpty() ? QStringLiteral("another query") : use.who;
     QMutexLocker lk(&g_fileMx);
+    bool counted = false;  // this writer is counted in waitingWriters
+    QString told;          // the holder `use.waiting` was last told of
+    QString key;
     for (;;) {
+        if (!counted) key = fileKeyLocked(path);  // a counted writer keeps its entry
         FileUse &u = g_fileUses[key];
-        if (readOnly ? !u.writer : (!u.writer && u.readers == 0)) {
+        // A reader waits behind a writer that waits; that writer's own
+        // count is not in its way.
+        const int othersWaiting = u.waitingWriters - (counted ? 1 : 0);
+        if (readOnly ? (!u.writer && othersWaiting <= 0) : (!u.writer && u.readers == 0)) {
+            if (counted) --u.waitingWriters;
             if (readOnly) {
                 ++u.readers;
                 u.readerWho = who;
@@ -57,22 +131,41 @@ Client::OpenFailure acquireFile(const QString &key, bool readOnly, const Client:
                 u.writer = true;
                 u.writerWho = who;
             }
+            if (!told.isEmpty() && use.waiting) use.waiting(QString());
+            *outKey = key;
             return Client::OpenFailure::None;
         }
-        if (u.readers == 0 && !u.writer) g_fileUses.remove(key);
+        const QString holder = holderOf(u);
+        auto leave = [&]() {
+            if (counted) --u.waitingWriters;
+            if (u.unused()) g_fileUses.remove(key);
+            if (!told.isEmpty() && use.waiting) use.waiting(QString());
+            g_fileFreed.wakeAll();  // a reader held back by this writer may go now
+        };
         if (!use.cancelled) {
             if (outError)
                 *outError = QStringLiteral("The database file %1 is in use by %2 in Notepatra; "
                                            "try again when it has finished.")
-                                .arg(QFileInfo(path).fileName(), u.writer ? u.writerWho : u.readerWho);
+                                .arg(QFileInfo(path).fileName(), holder);
+            leave();
             return Client::OpenFailure::InUse;
         }
         if (use.cancelled()) {
             if (outError)
                 *outError = QStringLiteral("Stopped while waiting for the database file %1, "
                                            "which %2 was using; nothing was run.")
-                                .arg(QFileInfo(path).fileName(), u.writer ? u.writerWho : u.readerWho);
+                                .arg(QFileInfo(path).fileName(), holder);
+            leave();
             return Client::OpenFailure::Cancelled;
+        }
+        if (!readOnly && !counted) {
+            ++u.waitingWriters;
+            u.waitingWho = who;
+            counted = true;
+        }
+        if (use.waiting && holder != told) {
+            told = holder;
+            use.waiting(holder);
         }
         g_fileFreed.wait(&g_fileMx, 50);
     }
@@ -84,7 +177,7 @@ void releaseFile(const QString &key, bool readOnly) {
     if (it == g_fileUses.end()) return;
     if (readOnly) --it->readers;
     else it->writer = false;
-    if (it->readers <= 0 && !it->writer) g_fileUses.erase(it);
+    if (it->unused()) g_fileUses.erase(it);
     g_fileFreed.wakeAll();
 }
 }  // namespace
@@ -107,6 +200,10 @@ struct Client::Impl {
     // The database file this instance holds (empty: none, or in memory).
     QString heldKey;
     bool heldReadOnly = false;
+    // Files ATTACHed through this instance: key -> read-only. Held until
+    // the instance closes (DuckDB closes them with it).
+    QHash<QString, bool> attachedKeys;
+    QString who;  // Use::who of the open, for files it ATTACHes
     OpenFailure lastFailure = OpenFailure::None;
 
     ~Impl() { closeAll(); }
@@ -125,6 +222,9 @@ struct Client::Impl {
             releaseFile(heldKey, heldReadOnly);
             heldKey.clear();
         }
+        for (auto it = attachedKeys.constBegin(); it != attachedKeys.constEnd(); ++it)
+            releaseFile(it.key(), it.value());
+        attachedKeys.clear();
     }
 
     bool isOpen() const {
@@ -141,14 +241,17 @@ Client::OpenFailure Client::lastOpenFailure() const { return m_impl->lastFailure
 
 bool Client::open(const QString &path, QString *outError, bool readOnly, const Use &use) {
     close();
-    const QByteArray pathUtf8 = path.toUtf8();
     const bool inMemory = path.isEmpty() || path == ":memory:";
+    // DuckDB gets the path the gate knows: "~" expanded here, as DuckDB
+    // would expand it.
+    const QByteArray pathUtf8 = expandHome(path).toUtf8();
     const char *cpath = inMemory ? nullptr : pathUtf8.constData();
 
     m_impl->lastFailure = OpenFailure::None;
+    m_impl->who = use.who;
     if (!inMemory) {
-        const QString key = fileKey(path);
-        const OpenFailure f = acquireFile(key, readOnly, use, path, outError);
+        QString key;
+        const OpenFailure f = acquireFile(QString::fromUtf8(pathUtf8), readOnly, use, &key, outError);
         if (f != OpenFailure::None) {
             m_impl->lastFailure = f;
             return false;
@@ -381,6 +484,15 @@ ResultSet Client::exec(const QString &sql, int rowCap) {
         ~FlagReset() { f->store(false); }
     } flagReset{&m_impl->interruptRequested};
 
+    // Only a batch that names ATTACH or IMPORT can open another database
+    // file (a keyword cannot be spelt otherwise); the rest runs as is.
+    if (sql.contains(QLatin1String("attach"), Qt::CaseInsensitive)
+        || sql.contains(QLatin1String("import"), Qt::CaseInsensitive))
+        return execAttachChecked(sql, rowCap);
+    return execUnchecked(sql, rowCap);
+}
+
+ResultSet Client::execUnchecked(const QString &sql, int rowCap) {
     QString trimmed = sql.trimmed();
     while (trimmed.endsWith(QLatin1Char(';'))) {
         trimmed.chop(1);
@@ -389,6 +501,270 @@ ResultSet Client::exec(const QString &sql, int rowCap) {
     if (rowCap > 0 && isWrappableQuery(trimmed))
         return execCapped(trimmed, rowCap);
     return execRaw(sql, rowCap);
+}
+
+// ── Files a batch ATTACHes ───────────────────────────────────────────────
+namespace {
+struct SqlTok {
+    enum Kind { Word, Str, Quoted, Punct } kind;
+    QString text;  // a string's value (quotes and escapes resolved)
+};
+
+// The statements of `sql` as tokens, read as DuckDB's parser reads them:
+// '...' with '' escapes, E'...' with backslash escapes (\n \t \r and a
+// quoted character; numeric forms such as \x41 are read literally, and the
+// check after the batch catches a name read differently), "..." identifiers,
+// $tag$...$tag$ strings, -- comments and nested /* */ comments; ';' ends a
+// statement. Numbers and operators are single-character tokens: only words
+// and strings matter here.
+QVector<QVector<SqlTok>> sqlStatements(const QString &sql) {
+    QVector<QVector<SqlTok>> out;
+    QVector<SqlTok> cur;
+    const int n = sql.size();
+    int i = 0;
+    while (i < n) {
+        const QChar c = sql.at(i);
+        if (c.isSpace()) {
+            ++i;
+        } else if (c == QLatin1Char('-') && i + 1 < n && sql.at(i + 1) == QLatin1Char('-')) {
+            while (i < n && sql.at(i) != QLatin1Char('\n')) ++i;
+        } else if (c == QLatin1Char('/') && i + 1 < n && sql.at(i + 1) == QLatin1Char('*')) {
+            int depth = 0;
+            while (i < n) {
+                if (sql.at(i) == QLatin1Char('/') && i + 1 < n && sql.at(i + 1) == QLatin1Char('*')) {
+                    ++depth;
+                    i += 2;
+                } else if (sql.at(i) == QLatin1Char('*') && i + 1 < n && sql.at(i + 1) == QLatin1Char('/')) {
+                    i += 2;
+                    if (--depth == 0) break;
+                } else {
+                    ++i;
+                }
+            }
+        } else if (c == QLatin1Char(';')) {
+            if (!cur.isEmpty()) out.append(cur);
+            cur.clear();
+            ++i;
+        } else if (c == QLatin1Char('\'')
+                   || ((c == QLatin1Char('E') || c == QLatin1Char('e')) && i + 1 < n
+                       && sql.at(i + 1) == QLatin1Char('\''))) {
+            const bool backslash = c != QLatin1Char('\'');
+            i += backslash ? 2 : 1;
+            QString v;
+            while (i < n) {
+                const QChar d = sql.at(i);
+                if (backslash && d == QLatin1Char('\\') && i + 1 < n) {
+                    const QChar e = sql.at(i + 1);
+                    v += e == QLatin1Char('n') ? QChar('\n') : e == QLatin1Char('t') ? QChar('\t')
+                       : e == QLatin1Char('r') ? QChar('\r') : e;
+                    i += 2;
+                } else if (d == QLatin1Char('\'')) {
+                    if (i + 1 < n && sql.at(i + 1) == QLatin1Char('\'')) {
+                        v += d;
+                        i += 2;
+                    } else {
+                        ++i;
+                        break;
+                    }
+                } else {
+                    v += d;
+                    ++i;
+                }
+            }
+            cur.append(SqlTok{SqlTok::Str, v});
+        } else if (c == QLatin1Char('"')) {
+            ++i;
+            QString v;
+            while (i < n) {
+                if (sql.at(i) == QLatin1Char('"')) {
+                    if (i + 1 < n && sql.at(i + 1) == QLatin1Char('"')) {
+                        v += QLatin1Char('"');
+                        i += 2;
+                        continue;
+                    }
+                    ++i;
+                    break;
+                }
+                v += sql.at(i++);
+            }
+            cur.append(SqlTok{SqlTok::Quoted, v});
+        } else if (c == QLatin1Char('$')) {
+            int j = i + 1;
+            while (j < n && (sql.at(j).isLetterOrNumber() || sql.at(j) == QLatin1Char('_'))) ++j;
+            if (j < n && sql.at(j) == QLatin1Char('$') && !(j > i + 1 && sql.at(i + 1).isDigit())) {
+                const QString tag = sql.mid(i, j - i + 1);
+                const int end = sql.indexOf(tag, j + 1);
+                cur.append(SqlTok{SqlTok::Str, sql.mid(j + 1, (end < 0 ? n : end) - j - 1)});
+                i = end < 0 ? n : end + tag.size();
+            } else {
+                cur.append(SqlTok{SqlTok::Punct, QStringLiteral("$")});
+                ++i;
+            }
+        } else if (c.isLetter() || c == QLatin1Char('_')) {
+            int j = i;
+            while (j < n && (sql.at(j).isLetterOrNumber() || sql.at(j) == QLatin1Char('_')
+                             || sql.at(j) == QLatin1Char('$')))
+                ++j;
+            cur.append(SqlTok{SqlTok::Word, sql.mid(i, j - i)});
+            i = j;
+        } else {
+            cur.append(SqlTok{SqlTok::Punct, QString(c)});
+            ++i;
+        }
+    }
+    if (!cur.isEmpty()) out.append(cur);
+    return out;
+}
+
+bool isWord(const QVector<SqlTok> &st, int k, const char *w) {
+    return k < st.size() && st.at(k).kind == SqlTok::Word
+           && st.at(k).text.compare(QLatin1String(w), Qt::CaseInsensitive) == 0;
+}
+
+// A database "path" that is no file: in memory, or a URL / scheme
+// ("md:", "s3://…"). A Windows drive letter ("C:") is a file.
+bool notAFile(const QString &path) {
+    if (path.isEmpty() || path.startsWith(QLatin1String(":memory:"))) return true;
+    static const QRegularExpression scheme(QStringLiteral("^[A-Za-z][A-Za-z0-9+.-]+:"));
+    return scheme.match(path).hasMatch();
+}
+
+struct AttachSpec {
+    QString path;
+    bool readOnly = false;
+};
+
+const char *kAttachNeedsName =
+    "ATTACH needs the database file as a quoted name, for example "
+    "ATTACH '/path/file.duckdb' AS x, so Notepatra can check that nothing else in the "
+    "app has that file open. Nothing was run.";
+
+// The DuckDB files the statements ATTACH, or why the batch cannot run.
+bool scanAttaches(const QString &sql, QVector<AttachSpec> *out, QString *why) {
+    for (const QVector<SqlTok> &st : sqlStatements(sql)) {
+        if (isWord(st, 0, "ATTACH")) {
+            int k = 1;
+            if (isWord(st, k, "OR") && isWord(st, k + 1, "REPLACE")) k += 2;
+            if (isWord(st, k, "DATABASE")) ++k;
+            if (isWord(st, k, "IF") && isWord(st, k + 1, "NOT") && isWord(st, k + 2, "EXISTS")) k += 3;
+            if (k >= st.size() || st.at(k).kind != SqlTok::Str) {
+                *why = QString::fromLatin1(kAttachNeedsName);
+                return false;
+            }
+            AttachSpec a;
+            a.path = st.at(k).text;
+            QString type;
+            for (int m = k + 1; m < st.size(); ++m) {
+                if (isWord(st, m, "READ_ONLY") || isWord(st, m, "READONLY"))
+                    a.readOnly = !(isWord(st, m + 1, "false")
+                                   || (m + 1 < st.size() && st.at(m + 1).text == QLatin1String("0")));
+                if (isWord(st, m, "TYPE") && m + 1 < st.size()) type = st.at(m + 1).text.toLower();
+            }
+            // Another engine's file or a server (sqlite, postgres, mysql) is
+            // not a DuckDB file of this gate.
+            if ((type.isEmpty() || type == QLatin1String("duckdb")) && !notAFile(a.path))
+                out->append(a);
+            continue;
+        }
+        // IMPORT DATABASE runs the statements of its folder's schema.sql and
+        // load.sql: refused when they ATTACH a file.
+        QString folder;
+        bool imports = false;
+        if (isWord(st, 0, "IMPORT") && isWord(st, 1, "DATABASE")) {
+            imports = true;
+            if (st.size() > 2 && st.at(2).kind == SqlTok::Str) folder = st.at(2).text;
+        } else if (isWord(st, 0, "PRAGMA") && isWord(st, 1, "import_database")) {
+            imports = true;
+            for (int m = 2; m < st.size() && folder.isEmpty(); ++m)
+                if (st.at(m).kind == SqlTok::Str) folder = st.at(m).text;
+        }
+        if (!imports) continue;
+        if (folder.isEmpty()) {
+            *why = QStringLiteral("IMPORT DATABASE needs its folder as a quoted name, so Notepatra "
+                                  "can check what it runs. Nothing was run.");
+            return false;
+        }
+        const QDir dir(Client::expandHome(folder));
+        for (const char *name : {"schema.sql", "load.sql"}) {
+            QFile f(dir.filePath(QLatin1String(name)));
+            if (f.open(QIODevice::ReadOnly)
+                && QString::fromUtf8(f.readAll()).contains(QLatin1String("attach"), Qt::CaseInsensitive)) {
+                *why = QStringLiteral("IMPORT DATABASE was not run: %1 in that folder attaches a "
+                                      "database file, which the notebook only allows in an ATTACH "
+                                      "statement of its own. Nothing was run.")
+                           .arg(QLatin1String(name));
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// The key of `path` now (under the gate's lock).
+QString currentFileKey(const QString &path) {
+    QMutexLocker lk(&g_fileMx);
+    return fileKeyLocked(path);
+}
+}  // namespace
+
+ResultSet Client::execAttachChecked(const QString &sql, int rowCap) {
+    ResultSet rs;
+    QVector<AttachSpec> attaches;
+    QString why;
+    if (!scanAttaches(sql, &attaches, &why)) {
+        rs.errorMessage = why;
+        return rs;
+    }
+    // Take each file before anything runs; none is waited for (this
+    // instance already holds its own file: waiting here could deadlock).
+    QVector<QPair<QString, bool>> taken;
+    for (const AttachSpec &a : attaches) {
+        const QString path = expandHome(a.path);
+        const QString key = currentFileKey(path);
+        if (key == m_impl->heldKey || m_impl->attachedKeys.contains(key)) continue;  // DuckDB's own check
+        QString held, err;
+        const Use use{m_impl->who, {}, {}};
+        if (acquireFile(path, a.readOnly, use, &held, &err) != OpenFailure::None) {
+            for (const auto &t : taken) {
+                m_impl->attachedKeys.remove(t.first);
+                releaseFile(t.first, t.second);
+            }
+            rs.errorMessage = err + QStringLiteral(" Nothing was run.");
+            rs.fileInUse = true;
+            return rs;
+        }
+        taken.append(qMakePair(held, a.readOnly));
+        m_impl->attachedKeys.insert(held, a.readOnly);
+    }
+    rs = execUnchecked(sql, rowCap);
+
+    // Every DuckDB file attached now must be one this instance holds (a
+    // reader slot only for a read-only database); one the scan did not see
+    // is detached at once.
+    const ResultSet dbs = execRaw(QStringLiteral(
+        "SELECT database_name, path, readonly FROM duckdb_databases() "
+        "WHERE NOT internal AND type = 'duckdb' AND path IS NOT NULL"), 0);
+    QStringList unchecked;
+    for (const Row &r : dbs.rows) {
+        if (r.values.size() < 3 || notAFile(r.values.at(1))) continue;
+        const QString key = currentFileKey(expandHome(r.values.at(1)));
+        const bool readOnlyDb = r.values.at(2).compare(QLatin1String("true"), Qt::CaseInsensitive) == 0;
+        const auto it = m_impl->attachedKeys.constFind(key);
+        if (key == m_impl->heldKey || (it != m_impl->attachedKeys.constEnd() && (!it.value() || readOnlyDb)))
+            continue;
+        QString name = r.values.at(0);
+        execRaw(QStringLiteral("DETACH \"%1\"").arg(name.replace(QLatin1Char('"'), QStringLiteral("\"\""))), 0);
+        unchecked << QFileInfo(r.values.at(1)).fileName();
+    }
+    if (!unchecked.isEmpty()) {
+        ResultSet bad;
+        bad.errorMessage = QStringLiteral(
+            "The statements attached %1, which Notepatra could not check against other parts of "
+            "the app using the file; it was detached again. Write the file name in ATTACH as a "
+            "plain quoted string, such as '/path/file.duckdb'.").arg(unchecked.join(QStringLiteral(", ")));
+        return bad;
+    }
+    return rs;
 }
 
 QStringList Client::execStreaming(const QString &sql,

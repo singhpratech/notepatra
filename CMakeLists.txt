@@ -3677,7 +3677,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_duckdb.cpp"
         )
     endif()
     add_test(NAME test_duckdb COMMAND $<TARGET_FILE:test_duckdb>)
-    set_tests_properties(test_duckdb PROPERTIES LABELS "unit;duckdb;data")
+    set_tests_properties(test_duckdb PROPERTIES LABELS "unit;duckdb;data" TIMEOUT 120)
     message(STATUS "DuckDB smoke test enabled — target: test_duckdb")
 endif()
 
@@ -3691,6 +3691,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_db_query_runner.cp
     add_executable(test_db_query_runner
         test_db_query_runner.cpp
         src/dbconnections.cpp
+        src/dbtree.cpp
         src/atomic_write.cpp
         src/duckdb_client.cpp
     )

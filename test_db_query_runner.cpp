@@ -36,6 +36,7 @@
 // runQuery + QueryInterruptToken — is identical.)
 
 #include "dbconnections.h"
+#include "dbtree.h"
 #include "duckdb_client.h"
 
 #include <QCoreApplication>
@@ -83,6 +84,64 @@ static QString heavyQuery() {
 // Print the summary and hard-exit (skips static destructors so a detached,
 // still-churning worker thread from a BROKEN interrupt can never wedge shutdown).
 [[noreturn]] static void hardFailExit() {
+    // ── 6. One writer per file, for the tree and the notebook ──────────────
+    std::printf("== [6] the DB tree reads next to a reader; the notebook's ATTACH takes the gate ==\n");
+    {
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString path = dir.path() + QStringLiteral("/tree.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(path);
+            c.exec(QStringLiteral("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)"));
+        }
+        DbConnections::Record rec;
+        rec.name = QStringLiteral("tree");
+        rec.driver = QStringLiteral("DUCKDB");
+        rec.database = path;
+        {
+            // The schema browser (and MCP describe) only reads: it takes a
+            // reader slot and works while another reader holds the file.
+            DuckDb::Client reader;
+            check("vacuity: a reader holds the file",
+                  reader.open(path, nullptr, true, DuckDb::Client::Use{QStringLiteral("a query"), {}, {}}));
+            QString err;
+            const auto tables = DbSchema::introspect(rec, &err);
+            std::printf("      [info] tree next to a reader: %d tables, error '%s'\n", int(tables.size()),
+                        qPrintable(err));
+            check("the tree reads while another reader reads", tables.size() == 1 && err.isEmpty());
+        }
+        {
+            // A notebook cell with writes allowed ATTACHes a file an approved
+            // change holds: refused as in use, nothing written.
+            DuckDb::Client holder;
+            check("vacuity: a change holds the file",
+                  holder.open(path, nullptr, false,
+                              DuckDb::Client::Use{QStringLiteral("an approved change from the AI assistant"), {}, {}}));
+            DbConnections::Record mem;
+            mem.name = QStringLiteral("scratch");
+            mem.driver = QStringLiteral("DUCKDB");
+            mem.database = QStringLiteral(":memory:");
+            mem.usedBy = QStringLiteral("the SQL notebook");
+            const auto qr = DbConnections::runQuery(
+                mem, QStringLiteral("ATTACH '%1' AS x; INSERT INTO x.t VALUES (2);").arg(path), 100, true);
+            std::printf("      [info] notebook ATTACH: ok=%d kind=%s error '%s'\n", qr.ok, qPrintable(qr.errorKind),
+                        qPrintable(qr.error));
+            check("the notebook's ATTACH of a held file is refused as in use",
+                  !qr.ok && qr.errorKind == QStringLiteral("file_in_use")
+                      && qr.error.contains(QStringLiteral("an approved change from the AI assistant")));
+            // Without writes allowed (the AI and MCP paths), ATTACH stays refused.
+            const auto ro = DbConnections::runQuery(mem, QStringLiteral("ATTACH '%1' AS x").arg(path), 100, false);
+            check("ATTACH without writes allowed is still refused", !ro.ok && ro.errorKind == QStringLiteral("non_select"));
+        }
+        {
+            DuckDb::Client c;
+            c.open(path, nullptr, true);
+            const auto rs = c.exec(QStringLiteral("SELECT count(*) FROM t"));
+            check("nothing was lost or added", !rs.rows.isEmpty() && rs.rows[0].values[0] == QStringLiteral("1"));
+        }
+    }
+
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     std::fflush(stdout);
     std::_Exit(1);   // skip static dtors so a detached churning worker can't wedge exit
@@ -388,6 +447,64 @@ int main(int argc, char **argv) {
         check("early-cancel query is NOT ok", !oc.result.ok);
         std::printf("      [info] early-cancel elapsed = %lld ms (ceiling %d)\n",
                     (long long)oc.elapsedMs, kCeilingMs);
+    }
+
+    // ── 6. One writer per file, for the tree and the notebook ──────────────
+    std::printf("== [6] the DB tree reads next to a reader; the notebook's ATTACH takes the gate ==\n");
+    {
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString path = dir.path() + QStringLiteral("/tree.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(path);
+            c.exec(QStringLiteral("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)"));
+        }
+        DbConnections::Record rec;
+        rec.name = QStringLiteral("tree");
+        rec.driver = QStringLiteral("DUCKDB");
+        rec.database = path;
+        {
+            // The schema browser (and MCP describe) only reads: it takes a
+            // reader slot and works while another reader holds the file.
+            DuckDb::Client reader;
+            check("vacuity: a reader holds the file",
+                  reader.open(path, nullptr, true, DuckDb::Client::Use{QStringLiteral("a query"), {}, {}}));
+            QString err;
+            const auto tables = DbSchema::introspect(rec, &err);
+            std::printf("      [info] tree next to a reader: %d tables, error '%s'\n", int(tables.size()),
+                        qPrintable(err));
+            check("the tree reads while another reader reads", tables.size() == 1 && err.isEmpty());
+        }
+        {
+            // A notebook cell with writes allowed ATTACHes a file an approved
+            // change holds: refused as in use, nothing written.
+            DuckDb::Client holder;
+            check("vacuity: a change holds the file",
+                  holder.open(path, nullptr, false,
+                              DuckDb::Client::Use{QStringLiteral("an approved change from the AI assistant"), {}, {}}));
+            DbConnections::Record mem;
+            mem.name = QStringLiteral("scratch");
+            mem.driver = QStringLiteral("DUCKDB");
+            mem.database = QStringLiteral(":memory:");
+            mem.usedBy = QStringLiteral("the SQL notebook");
+            const auto qr = DbConnections::runQuery(
+                mem, QStringLiteral("ATTACH '%1' AS x; INSERT INTO x.t VALUES (2);").arg(path), 100, true);
+            std::printf("      [info] notebook ATTACH: ok=%d kind=%s error '%s'\n", qr.ok, qPrintable(qr.errorKind),
+                        qPrintable(qr.error));
+            check("the notebook's ATTACH of a held file is refused as in use",
+                  !qr.ok && qr.errorKind == QStringLiteral("file_in_use")
+                      && qr.error.contains(QStringLiteral("an approved change from the AI assistant")));
+            // Without writes allowed (the AI and MCP paths), ATTACH stays refused.
+            const auto ro = DbConnections::runQuery(mem, QStringLiteral("ATTACH '%1' AS x").arg(path), 100, false);
+            check("ATTACH without writes allowed is still refused", !ro.ok && ro.errorKind == QStringLiteral("non_select"));
+        }
+        {
+            DuckDb::Client c;
+            c.open(path, nullptr, true);
+            const auto rs = c.exec(QStringLiteral("SELECT count(*) FROM t"));
+            check("nothing was lost or added", !rs.rows.isEmpty() && rs.rows[0].values[0] == QStringLiteral("1"));
+        }
     }
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);

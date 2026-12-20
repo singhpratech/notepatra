@@ -11,6 +11,7 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QJsonArray>
@@ -143,7 +144,11 @@ QVector<TableEntry> introspectViaDuckDb(const DbConnections::Record &r,
           || dbField.endsWith(".ndjson",  Qt::CaseInsensitive)) registerJson    = dbField;
     DuckDb::Client::Use use;
     use.who = QStringLiteral("the database tree");
-    if (!c.open(openPath, &openErr, /*readOnly=*/false, use)) {
+    // Reading the tree needs a reader slot only, so it works next to other
+    // readers; a file that does not exist yet is created as before.
+    const bool readOnly = openPath != QLatin1String(":memory:")
+                          && QFileInfo::exists(DuckDb::Client::expandHome(openPath));
+    if (!c.open(openPath, &openErr, readOnly, use)) {
         if (outError) *outError = openErr;
         return out;
     }

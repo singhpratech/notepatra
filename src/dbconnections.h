@@ -239,10 +239,20 @@ public:
     void bind(std::function<void()> interruptFn);
     void unbind();
 
+    // Who holds the DuckDB file the query waits for (empty: not waiting).
+    // Set by the worker while DuckDb::Client::open waits; read anywhere.
+    void setWaitingFor(const QString &holder);
+    QString waitingFor();
+    // True once the statement itself was started (it got its connection).
+    void markStarted() { m_started.store(true); }
+    bool started() const { return m_started.load(); }
+
 private:
     std::atomic<bool> m_flag{false};
-    QMutex m_mx;                          // guards m_interrupt
+    std::atomic<bool> m_started{false};
+    QMutex m_mx;                          // guards m_interrupt, m_waitingFor
     std::function<void()> m_interrupt;
+    QString m_waitingFor;
 };
 
 // `token` (optional) makes a DuckDB query interruptible from another thread —

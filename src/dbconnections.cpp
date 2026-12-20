@@ -2173,7 +2173,10 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
     QString openErr;
     DuckDb::Client::Use use;
     use.who = r.usedBy;
-    if (token) use.cancelled = [token]() { return token->interruptRequested(); };
+    if (token) {
+        use.cancelled = [token]() { return token->interruptRequested(); };
+        use.waiting = [token](const QString &holder) { token->setWaitingFor(holder); };
+    }
     if (!client.open(openPath, &openErr, openReadOnly, use)) {
         const DuckDb::Client::OpenFailure why = client.lastOpenFailure();
         return fail(openErr, why == DuckDb::Client::OpenFailure::InUse ? QStringLiteral("file_in_use")
@@ -2240,6 +2243,14 @@ void QueryInterruptToken::unbind() {
     QMutexLocker lk(&m_mx);
     m_interrupt = nullptr;
 }
+void QueryInterruptToken::setWaitingFor(const QString &holder) {
+    QMutexLocker lk(&m_mx);
+    m_waitingFor = holder;
+}
+QString QueryInterruptToken::waitingFor() {
+    QMutexLocker lk(&m_mx);
+    return m_waitingFor;
+}
 
 QueryResult runQuery(const Record &r,
                      const QString &sql,
@@ -2292,11 +2303,13 @@ QueryResult runQuery(const Record &r,
             token->bind([&client]() { client.requestInterrupt(); });
             if (token->interruptRequested()) client.requestInterrupt();
         }
+        if (token) token->markStarted();
         DuckDb::ResultSet rs = client.exec(sql, cap);
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
             out.error = rs.errorMessage;
-            out.errorKind = rs.cancelled ? QStringLiteral("cancelled")
+            out.errorKind = rs.fileInUse ? QStringLiteral("file_in_use")
+                          : rs.cancelled ? QStringLiteral("cancelled")
                                          : QStringLiteral("exec_failed");
             return out;
         }
@@ -2338,6 +2351,7 @@ QueryResult runQuery(const Record &r,
     {
         QSqlDatabase db = QSqlDatabase::database(cname);
         QSqlQuery q(db);
+        if (token) token->markStarted();
         if (!q.exec(sql)) {
             out.error = q.lastError().text();
             out.errorKind = QStringLiteral("exec_failed");
