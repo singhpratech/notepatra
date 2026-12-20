@@ -285,6 +285,23 @@ jobs:
           [ -f "$APPIMAGE" ] || { echo "::error::expected exactly one x86_64 AppImage"; exit 1; }
           bash scripts/linux-launch-smoke.sh "$APPIMAGE" 8
 
+      # Every other ctest run is a Lite tree, where DuckDB is not built:
+      # test_duckdb and test_db_query_runner are not even registered there,
+      # and test_ai_agent_loop compiles without its DuckDB sections. Run
+      # those three in the Full tree. Last in the job: reconfiguring
+      # build-full changes nothing that is uploaded or smoke-tested above.
+      - name: DuckDB regression tests (Full tree)
+        timeout-minutes: 45
+        run: |
+          cd build-full
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DNOTEPATRA_WITH_WEBENGINE=ON -DBUILD_TESTING=ON
+          cmake --build . --parallel "$(nproc)" \
+            --target test_duckdb test_db_query_runner test_ai_agent_loop
+          ctest -N | grep -q 'test_duckdb$' || { echo "::error::test_duckdb is not registered in the Full tree"; exit 1; }
+          ctest -N | grep -q 'test_db_query_runner$' || { echo "::error::test_db_query_runner is not registered in the Full tree"; exit 1; }
+          QT_QPA_PLATFORM=offscreen NOTEPATRA_NO_UPDATE_CHECK=1 \
+            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_ai_agent_loop)$'
+
   build-linux-arm:
     runs-on: ubuntu-24.04-arm
     # Fail fast instead of burning the 360-minute default on a wedge.
