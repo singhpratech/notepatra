@@ -560,8 +560,15 @@ static void testCodeFontDevanagariFallback() {
         EXPECT(QString("Devanagari drawn with Noto Sans Devanagari (runs: %1)")
                    .arg(shown).toUtf8().constData(),
                fams.contains("Noto Sans Devanagari") && !fams.contains("FreeMono"));
-        EXPECT("ASCII still drawn with the code family",
-               glyphFamilies(code, "abc").value(0) == QFontInfo(code).family());
+        // Compare first families: a family string may carry the
+        // substitution list ("DejaVu Sans Mono,noto sans devanagari,...").
+        auto first = [](const QString &f) { return f.section(QLatin1Char(','), 0, 0).trimmed(); };
+        const QString asciiRun = glyphFamilies(code, "abc").value(0);
+        const QString codeFamily = QFontInfo(code).family();
+        EXPECT(QString("ASCII still drawn with the code family (%1, code font %2)")
+                   .arg(asciiRun, codeFamily).toUtf8().constData(),
+               !asciiRun.isEmpty() &&
+                   first(asciiRun).compare(first(codeFamily), Qt::CaseInsensitive) == 0);
     } else {
         std::printf("  [SKIP] Noto Sans Devanagari not installed; render check skipped\n");
     }
@@ -1908,6 +1915,10 @@ int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
 
     qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
+    // A pinned theme: with "System", every dialog status line asks gsettings
+    // (a process per Find Next or Count click, ~40 ms), which made one
+    // section of this test take over 100 s.
+    qputenv("NOTEPATRA_THEME", "Light");
     QApplication app(argc, argv);
     EXPECT(QString("the test runs in its own home (%1)").arg(QDir::homePath()).toUtf8().constData(),
            QDir(QDir::homePath()).canonicalPath() == QDir(cfg.path()).canonicalPath());
