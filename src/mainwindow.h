@@ -40,6 +40,7 @@ class QMenu;
 class NotesPanel;
 class NotesReminderEngine;
 class PreviewPane;
+class VirtualKeyboard;
 struct McpEditorHost;
 
 class MainWindow : public QMainWindow {
@@ -149,6 +150,10 @@ public:
     // and a dry run that returns right after counting, before any network.
     int updateChecksStartedForTest() const { return m_updateChecksStarted; }
     void setUpdateCheckDryRunForTest(bool on) { m_updateCheckDryRunForTest = on; }
+
+    // Tools > On-Screen Keyboard (created on first use).
+    void setOnScreenKeyboardVisible(bool show);
+    VirtualKeyboard *onScreenKeyboard() const { return m_vkb; }
 
 signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
@@ -396,6 +401,9 @@ private:
     QAction *m_macroLoadAct = nullptr;
     void macroUpdateActions();
     void macroEnsureObject();       // (re)create QsciMacro on current editor
+
+    VirtualKeyboard *m_vkb = nullptr;
+    QAction *m_vkbAct = nullptr;
 };
 
 #endif

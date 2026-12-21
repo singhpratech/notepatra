@@ -21,6 +21,7 @@
 #include "numerals.h"
 #include "numerals_render.h"
 #include "passwordgen_core.h"
+#include "vkeyboard.h"
 #include "diagram/mermaid_import.h"
 #include <QSaveFile>
 #include <QCryptographicHash>
@@ -5250,6 +5251,15 @@ void MainWindow::buildMenus() {
         }
     });
 
+    // --- On-Screen Keyboard ---
+    m_vkbAct = feat->addAction(tr("On-Screen Keyboard"));
+    m_vkbAct->setObjectName(QStringLiteral("actionOnScreenKeyboard"));
+    m_vkbAct->setCheckable(true);
+    m_vkbAct->setShortcut(Shortcuts::onScreenKeyboard());
+    m_vkbAct->setStatusTip(tr("A keyboard for every supported language that types into the editor: "
+                              "click its keys, or type on yours through its layout."));
+    connect(m_vkbAct, &QAction::triggered, this, [this](bool on) { setOnScreenKeyboardVisible(on); });
+
     feat->addSeparator();
 
     // --- How features work ---
@@ -6754,7 +6764,9 @@ void MainWindow::buildMenus() {
             .arg(col(Shortcuts::replace()), col(Shortcuts::fullScreen()),
                  col(Shortcuts::terminal()),
                  Shortcuts::aiAssistantHint().leftJustified(15) + QLatin1Char(' '),
-                 col(Shortcuts::sendHttpRequest())));
+                 col(Shortcuts::sendHttpRequest()))
+            //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
+            + tr("\n\nKEYBOARD\n  %1On-Screen Keyboard").arg(col(Shortcuts::onScreenKeyboard())));
     });
 
     help->addSeparator();
@@ -7897,6 +7909,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 
     // Save session including unsaved buffers and untitled tabs.
     saveSession();   // no-ops in both session-less modes
+    if (m_vkb && m_vkb->isOpen()) m_vkb->saveState();
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();
         Config::instance().save();
@@ -8286,6 +8299,21 @@ void MainWindow::populateAiContext(AIPanel *panel) {
 // is persisted on every toggle so the layout survives quit/relaunch.
 void MainWindow::toggleAiDock() {
     setAiDockVisible(!isAiDockVisible());
+}
+
+void MainWindow::setOnScreenKeyboardVisible(bool show) {
+    if (show && !m_vkb) {
+        m_vkb = new VirtualKeyboard(this);
+        m_vkb->setTargetFallback([this]() -> QWidget * { return currentEditor(); });
+        connect(this, &MainWindow::themeChanged, m_vkb, &VirtualKeyboard::applyTheme);
+        connect(m_vkb, &VirtualKeyboard::openChanged, this, [this](bool open) {
+            if (m_vkbAct) m_vkbAct->setChecked(open);
+        });
+    }
+    if (!m_vkb) return;
+    if (show) m_vkb->open();
+    else m_vkb->dismiss();
+    if (m_vkbAct) m_vkbAct->setChecked(m_vkb->isOpen());
 }
 
 bool MainWindow::isAiDockVisible() const {

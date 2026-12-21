@@ -1,0 +1,56 @@
+# Korean 2-set (Dubeolsik, KS X 5002); jamo compose into syllables
+# key base shift altgr altgr+shift; -- = nothing
+id ko-2set
+name 한국어 — 두벌식
+english Korean (2-set Dubeolsik)
+geometry ansi
+script Hang
+digits ascii
+compose ko-2set
+TLDE ` ~
+AE01 1 !
+AE02 2 @
+AE03 3 \#
+AE04 4 $
+AE05 5 %
+AE06 6 ^
+AE07 7 &
+AE08 8 *
+AE09 9 (
+AE10 0 )
+AE11 - _
+AE12 = +
+AD01 ㅂ ㅃ
+AD02 ㅈ ㅉ
+AD03 ㄷ ㄸ
+AD04 ㄱ ㄲ
+AD05 ㅅ ㅆ
+AD06 ㅛ ㅛ
+AD07 ㅕ ㅕ
+AD08 ㅑ ㅑ
+AD09 ㅐ ㅒ
+AD10 ㅔ ㅖ
+AD11 [ {
+AD12 ] }
+BKSL \\ |
+AC01 ㅁ ㅁ
+AC02 ㄴ ㄴ
+AC03 ㅇ ㅇ
+AC04 ㄹ ㄹ
+AC05 ㅎ ㅎ
+AC06 ㅗ ㅗ
+AC07 ㅓ ㅓ
+AC08 ㅏ ㅏ
+AC09 ㅣ ㅣ
+AC10 ; :
+AC11 ' "
+AB01 ㅋ ㅋ
+AB02 ㅌ ㅌ
+AB03 ㅊ ㅊ
+AB04 ㅍ ㅍ
+AB05 ㅠ ㅠ
+AB06 ㅜ ㅜ
+AB07 ㅡ ㅡ
+AB08 , <
+AB09 . >
+AB10 / ?

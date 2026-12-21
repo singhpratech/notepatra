@@ -1,0 +1,54 @@
+# Gujarati (InScript): Enhanced InScript (BIS) via m17n-db gu-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id gu-inscript
+name ગુજરાતી — InScript
+english Gujarati (InScript)
+geometry ansi
+script Gujr
+digits ascii
+quick ક્ષ ત્ર જ્ઞ શ્ર ૐ ₹ ૱ । ॥ ઽ
+AE01 1 ઍ \u{200D} ૧
+AE02 2 ૅ \u{200C} ૨
+AE03 3 ્ર ૩
+AE04 4 ર્ ₹ ૪
+AE05 5 જ્ઞ ૫
+AE06 6 ત્ર ૬
+AE07 7 ક્ષ ૭
+AE08 8 શ્ર ૮
+AE09 9 ( ૯
+AE10 0 ) ૦
+AE11 - ઃ
+AE12 ૃ ઋ ૄ ૠ
+AD01 ૌ ઔ
+AD02 ૈ ઐ
+AD03 ા આ
+AD04 ી ઈ ૣ ૡ
+AD05 ૂ ઊ
+AD06 બ ભ
+AD07 હ ઙ
+AD08 ગ ઘ
+AD09 દ ધ
+AD10 જ ઝ
+AD11 ડ ઢ
+AD12 ઼ ઞ
+BKSL ૉ ઑ
+AC01 ો ઓ
+AC02 ે એ
+AC03 ્ અ
+AC04 િ ઇ ૢ ઌ
+AC05 ુ ઉ
+AC06 પ ફ
+AC07 ર
+AC08 ક ખ
+AC09 ત થ
+AC10 ચ છ
+AC11 ટ ઠ
+AB02 ં ઁ -- ૐ
+AB03 મ ણ
+AB04 ન
+AB05 વ
+AB06 લ ળ
+AB07 સ શ
+AB08 , ષ ૱ ॰
+AB09 . । ॥ ઽ
+AB10 ય

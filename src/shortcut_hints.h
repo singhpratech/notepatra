@@ -63,6 +63,11 @@ inline QKeySequence sendHttpRequest() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+R"));
 }
 
+// Tools > On-Screen Keyboard (Cmd+Option+K on macOS).
+inline QKeySequence onScreenKeyboard() {
+    return QKeySequence(QStringLiteral("Ctrl+Alt+K"));
+}
+
 inline QString nativeText(const QKeySequence &k) {
     return k.toString(QKeySequence::NativeText);
 }

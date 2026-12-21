@@ -1,0 +1,1059 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "vkeyboard.h"
+
+#include "config.h"
+#include "fonts.h"
+#include "numerals.h"
+#include "text_commit.h"
+#include "themes.h"
+
+#include <QApplication>
+#include <QComboBox>
+#include <QDockWidget>
+#include <QEvent>
+#include <QGlyphRun>
+#include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QHelpEvent>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMainWindow>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPlainTextEdit>
+#include <QScopedValueRollback>
+#include <QScreen>
+#include <QSizeGrip>
+#include <QSlider>
+#include <QStyle>
+#include <QTextEdit>
+#include <QTextLayout>
+#include <QTimer>
+#include <QToolButton>
+#include <QToolTip>
+#include <QVBoxLayout>
+
+#include <Qsci/qsciscintilla.h>
+
+#include <algorithm>
+#include <cmath>
+
+namespace {
+
+struct VkColors {
+    QColor panel, bar, border, key, keyBorder, special, text, shiftText, latin, litBg, litBorder,
+        accent, accentText, dead;
+};
+
+VkColors &colors() {
+    static VkColors c;
+    return c;
+}
+
+void resolveColors() {
+    const QString name = resolveTheme(Config::instance().theme).name;
+    VkColors &c = colors();
+    c.accent = QColor("#CC785C");
+    c.accentText = QColor("#FFFFFF");
+    if (name == QLatin1String("Dark")) {
+        c.panel = QColor("#252526"); c.bar = QColor("#2D2D30"); c.border = QColor("#45454A");
+        c.key = QColor("#333337"); c.keyBorder = QColor("#4A4A50"); c.special = QColor("#2B2B2F");
+        c.text = QColor("#ECEAE6"); c.shiftText = QColor("#BDBAB5"); c.latin = QColor("#9E9B96");
+        c.litBg = QColor("#5A3A2E"); c.litBorder = QColor("#E0906F"); c.dead = QColor("#E0906F");
+    } else if (name == QLatin1String("Monokai")) {
+        c.panel = QColor("#1E1F1C"); c.bar = QColor("#272822"); c.border = QColor("#49483E");
+        c.key = QColor("#2D2E27"); c.keyBorder = QColor("#55544A"); c.special = QColor("#272822");
+        c.text = QColor("#F8F8F2"); c.shiftText = QColor("#CFCFC2"); c.latin = QColor("#A6A69C");
+        c.litBg = QColor("#4F4A33"); c.litBorder = QColor("#E6DB74"); c.dead = QColor("#E6DB74");
+    } else {
+        c.panel = QColor("#F4F3F0"); c.bar = QColor("#E9E6DF"); c.border = QColor("#BDB8AE");
+        c.key = QColor("#FFFFFF"); c.keyBorder = QColor("#CFCAC0"); c.special = QColor("#F9F8F6");
+        c.text = QColor("#1F1F1F"); c.shiftText = QColor("#5E5E5E"); c.latin = QColor("#6B6B6B");
+        c.litBg = QColor("#F6E9E3"); c.litBorder = QColor("#CC785C"); c.dead = QColor("#9A4F33");
+    }
+}
+
+// The editable widget `w` is, or is inside (an editor, a text field).
+QWidget *editableTarget(QWidget *w) {
+    for (QWidget *p = w; p; p = p->parentWidget()) {
+        if (qobject_cast<QsciScintilla *>(p) || qobject_cast<QLineEdit *>(p) ||
+            qobject_cast<QPlainTextEdit *>(p) || qobject_cast<QTextEdit *>(p))
+            return p;
+        if (p->isWindow()) break;
+    }
+    return nullptr;
+}
+
+bool isReadOnly(QWidget *t) {
+    if (auto *s = qobject_cast<QsciScintilla *>(t)) return s->isReadOnly();
+    if (auto *l = qobject_cast<QLineEdit *>(t)) return l->isReadOnly();
+    if (auto *p = qobject_cast<QPlainTextEdit *>(t)) return p->isReadOnly();
+    if (auto *e = qobject_cast<QTextEdit *>(t)) return e->isReadOnly();
+    return true;
+}
+
+QFont legendFont(const QString &script, qreal px, bool bold = false) {
+    QFont f = notepatraUiFont();
+    QStringList fam{f.family()};
+    fam << Vk::scriptFamilies(script);
+    f.setFamilies(fam);
+    f.setPixelSize(qMax(1, qRound(px)));
+    if (bold) f.setWeight(QFont::DemiBold);
+    return f;
+}
+
+// Shaped text and the box its ink covers, relative to the layout's origin.
+struct Ink {
+    QRectF rect;
+    bool ok = false;
+};
+
+Ink measure(QTextLayout &tl) {
+    tl.beginLayout();
+    QTextLine line = tl.createLine();
+    if (line.isValid()) line.setLineWidth(1e6);
+    tl.endLayout();
+    Ink ink;
+    for (const QGlyphRun &g : tl.glyphRuns()) ink.rect |= g.boundingRect();
+    ink.ok = !ink.rect.isEmpty();
+    return ink;
+}
+
+enum class Place { Center, TopLeft, BottomRight };
+
+// Draws `text` (when `p` is set) inside `box` by its ink, shrinking the font
+// until the ink fits; returns the ink rect as drawn.
+QRectF placeLegend(QPainter *p, const QString &text, QFont font, const QRectF &box, Place where,
+                   const QColor &color, qreal minPx = 7) {
+    if (text.isEmpty()) return QRectF();
+    for (;;) {
+        QTextLayout tl(text, font);
+        const Ink ink = measure(tl);
+        if (!ink.ok) return QRectF();
+        const bool fits = ink.rect.width() <= box.width() && ink.rect.height() <= box.height();
+        if (fits || font.pixelSize() <= minPx) {
+            QPointF at;
+            switch (where) {
+            case Place::Center:
+                at = box.center() - ink.rect.center();
+                break;
+            case Place::TopLeft:
+                at = box.topLeft() - ink.rect.topLeft();
+                break;
+            case Place::BottomRight:
+                at = box.bottomRight() - ink.rect.bottomRight();
+                break;
+            }
+            at = QPointF(std::round(at.x()), std::round(at.y()));
+            if (p) {
+                p->setPen(color);
+                tl.draw(p, at);
+            }
+            return ink.rect.translated(at);
+        }
+        font.setPixelSize(font.pixelSize() - 1);
+    }
+}
+
+QString keyId(const QString &kind, int n = -1) {
+    return n < 0 ? kind : kind + QLatin1Char(':') + QString::number(n);
+}
+
+}  // namespace
+
+// ── Key area ────────────────────────────────────────────────────────────────
+
+class VkKeyArea : public QWidget {
+public:
+    explicit VkKeyArea(VirtualKeyboard *kb) : QWidget(kb), m_kb(kb) {
+        setFocusPolicy(Qt::NoFocus);
+        setMouseTracking(true);
+        setAttribute(Qt::WA_OpaquePaintEvent);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        setAccessibleName(VirtualKeyboard::tr("Keys"));
+        m_repeat = new QTimer(this);
+        connect(m_repeat, &QTimer::timeout, this, [this]() {
+            m_repeat->setInterval(50);
+            if (!m_down.isEmpty()) m_kb->pressKey(m_down);
+        });
+    }
+
+    struct Cell {
+        QString id;
+        QRectF rect;
+    };
+
+    QSize sizeHint() const override { return QSize(900, 330); }
+    QSize minimumSizeHint() const override { return QSize(440, 170); }
+
+    qreal keyHeight() const {
+        const QVector<Cell> c = cells();
+        for (const Cell &cell : c)
+            if (cell.id == QLatin1String("AD01")) return cell.rect.height();
+        return 0;
+    }
+
+    QVector<Cell> cells() const {
+        QVector<Cell> out;
+        const Vk::Layout *l = m_kb->m_engine.layout();
+        const Vk::Geometry g = l ? l->geometry : Vk::Geometry::Ansi;
+        const QVector<QStringList> rows = Vk::rows(g);
+        const bool iso = g == Vk::Geometry::Iso || g == Vk::Geometry::Abnt2;
+        const qreal indent[4] = {0, 0.5, 0.75, iso ? 0.25 : 1.25};
+        qreal maxW = 0;
+        for (int i = 0; i < 4; ++i) maxW = qMax(maxW, indent[i] + rows[i].size());
+        const bool quick = l && !l->quick.isEmpty();
+        const qreal rowH = 0.92, bottomH = 0.74, quickH = 0.70;
+        const qreal hUnits = 4 * rowH + bottomH + (quick ? quickH : 0);
+        const qreal u = qMin(width() / maxW, height() / hUnits);
+        const qreal gap = u * 0.08;
+        const qreal x0 = (width() - maxW * u) / 2;
+        qreal y = (height() - hUnits * u) / 2;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < rows[i].size(); ++j)
+                out.append({rows[i].at(j), QRectF(x0 + (indent[i] + j) * u + gap / 2, y + gap / 2,
+                                                  u - gap, rowH * u - gap)});
+            y += rowH * u;
+        }
+        // Shift, AltGr, Space, Backspace, Enter.
+        QVector<QPair<QString, qreal>> bottom = {{keyId("shift"), 2.0}};
+        if (l && l->hasAltGr) bottom.append({keyId("altgr"), 1.5});
+        qreal used = 0;
+        for (const auto &b : bottom) used += b.second;
+        bottom.append({keyId("space"), maxW - used - 4.0});
+        bottom.append({keyId("backspace"), 2.0});
+        bottom.append({keyId("enter"), 2.0});
+        qreal x = x0;
+        for (const auto &b : bottom) {
+            out.append({b.first, QRectF(x + gap / 2, y + gap / 2, b.second * u - gap, bottomH * u - gap)});
+            x += b.second * u;
+        }
+        y += bottomH * u;
+        if (quick) {
+            const QFont f = legendFont(l->script, (quickH * u - gap) * 0.42);
+            const QFontMetricsF fm(f);
+            const qreal labelW = QFontMetricsF(legendFont(QString(), u * 0.2))
+                                     .horizontalAdvance(VirtualKeyboard::tr("Quick insert:")) +
+                                 u * 0.25;
+            QVector<qreal> widths;
+            qreal total = labelW;
+            for (const Vk::KeyOut &o : l->quick) {
+                const qreal w = qMax(0.8 * u, fm.horizontalAdvance(m_kb->m_engine.label(o)) + 0.4 * u);
+                widths.append(w);
+                total += w;
+            }
+            const qreal scale = total > maxW * u ? (maxW * u - labelW) / (total - labelW) : 1.0;
+            qreal qx = x0 + (maxW * u - qMin(total, maxW * u)) / 2;
+            out.append({keyId("quicklabel"), QRectF(qx, y + gap / 2, labelW - u * 0.1, quickH * u - gap)});
+            qx += labelW;
+            for (int i = 0; i < widths.size(); ++i) {
+                const qreal w = widths.at(i) * scale;
+                out.append({keyId("quick", i), QRectF(qx + gap / 2, y + gap / 2 + u * 0.04, w - gap,
+                                                      quickH * u - gap - u * 0.04)});
+                qx += w;
+            }
+        }
+        return out;
+    }
+
+    QString cellAt(const QPointF &pt) const {
+        for (const Cell &c : cells())
+            if (c.rect.contains(pt) && c.id != QLatin1String("quicklabel")) return c.id;
+        return QString();
+    }
+
+    // Draws one key (or only measures when `p` is null); returns the legends'
+    // ink rects that fall outside the key.
+    QStringList drawCell(QPainter *p, const Cell &c) const {
+        QStringList clipped;
+        const VkColors &col = colors();
+        const Vk::Layout *l = m_kb->m_engine.layout();
+        if (!l) return clipped;
+        const QRectF r = c.rect;
+        const qreal h = r.height();
+        const bool isPos = c.id.size() == 4 && c.id.at(0).isUpper() && c.id != QLatin1String("quic");
+        const bool shiftOn = m_kb->m_shift || m_kb->m_physShift;
+        const bool altOn = m_kb->m_altgr || m_kb->m_physAltGr;
+        const bool latched = (c.id == QLatin1String("shift") && shiftOn) ||
+                             (c.id == QLatin1String("altgr") && altOn);
+        const bool lit = c.id == m_kb->m_lit;
+        if (c.id == QLatin1String("quicklabel")) {
+            if (p)
+                placeLegend(p, VirtualKeyboard::tr("Quick insert:"), legendFont(QString(), h * 0.36),
+                            r, Place::Center, col.shiftText);
+            return clipped;
+        }
+        if (p) {
+            p->setRenderHint(QPainter::Antialiasing, true);
+            QPainterPath path;
+            path.addRoundedRect(r, qMin(7.0, h * 0.12), qMin(7.0, h * 0.12));
+            p->fillPath(path.translated(0, 1), col.keyBorder);
+            QColor bg = isPos || c.id.startsWith(QLatin1String("quick")) ? col.key : col.special;
+            if (lit) bg = col.litBg;
+            if (latched) bg = col.accent;
+            p->fillPath(path, bg);
+            p->setPen(QPen(lit ? col.litBorder : (latched ? col.accent : col.keyBorder),
+                           lit ? 1.6 : 1.0));
+            p->drawPath(path);
+        }
+        const QRectF inner = r.adjusted(2, 2, -2, -2);
+        const auto check = [&](const QRectF &ink, const QString &what) {
+            if (!ink.isEmpty() && !r.adjusted(-0.5, -0.5, 0.5, 0.5).contains(ink))
+                clipped << c.id + QLatin1Char('/') + what;
+        };
+        if (isPos) {
+            const Vk::KeyOut mainO = l->out(c.id, shiftOn, altOn);
+            const Vk::KeyOut cornerO = l->out(c.id, !shiftOn, altOn);
+            const QString main = m_kb->m_engine.label(mainO);
+            QString corner = m_kb->m_engine.label(cornerO);
+            if (corner == main) corner.clear();
+            const QColor mainColor = mainO.kind == Vk::KeyOut::Dead || mainO.kind == Vk::KeyOut::Voice
+                                         ? col.dead : col.text;
+            const qreal pad = h * 0.07;
+            // Main legend: centred, clear of the corner legends.
+            const QRectF mainBox = inner.adjusted(pad, h * 0.17, -pad, -h * 0.17);
+            check(placeLegend(p, main, legendFont(l->script, h * 0.44), mainBox, Place::Center,
+                              mainColor, 8),
+                  QStringLiteral("main"));
+            const QRectF cornerBox(inner.left() + pad, inner.top() + pad * 0.6, inner.width() * 0.6,
+                                   h * 0.30);
+            check(placeLegend(p, corner, legendFont(l->script, h * 0.26), cornerBox, Place::TopLeft,
+                              col.shiftText, 6),
+                  QStringLiteral("shift"));
+            const QRectF latinBox(inner.right() - inner.width() * 0.5, inner.bottom() - h * 0.24,
+                                  inner.width() * 0.5 - pad * 0.6, h * 0.24 - pad * 0.4);
+            QString latin = Vk::usLabel(c.id);
+            if (latin == main.toUpper() || latin == corner) latin.clear();
+            check(placeLegend(p, latin, legendFont(QString(), h * 0.19), latinBox,
+                              Place::BottomRight, col.latin, 6),
+                  QStringLiteral("latin"));
+            return clipped;
+        }
+        QString text;
+        QFont font = legendFont(QString(), h * 0.34);
+        if (c.id == QLatin1String("shift")) text = VirtualKeyboard::tr("Shift");
+        else if (c.id == QLatin1String("altgr")) text = VirtualKeyboard::tr("AltGr");
+        else if (c.id == QLatin1String("space")) text = VirtualKeyboard::tr("Space");
+        else if (c.id == QLatin1String("backspace")) text = VirtualKeyboard::tr("← Backspace");
+        else if (c.id == QLatin1String("enter")) text = VirtualKeyboard::tr("Enter");
+        else if (c.id.startsWith(QLatin1String("quick:"))) {
+            const int i = c.id.mid(6).toInt();
+            text = m_kb->m_engine.label(l->quick.value(i));
+            font = legendFont(l->script, h * 0.50);
+        }
+        check(placeLegend(p, text, font, inner.adjusted(h * 0.06, h * 0.08, -h * 0.06, -h * 0.08),
+                          Place::Center, latched ? col.accentText : col.text, 7),
+              QStringLiteral("label"));
+        return clipped;
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);
+        p.fillRect(rect(), colors().panel);
+        for (const Cell &c : cells()) drawCell(&p, c);
+    }
+
+    void mousePressEvent(QMouseEvent *e) override {
+        if (e->button() != Qt::LeftButton) return;
+        m_down = cellAt(e->pos());
+        if (m_down.isEmpty()) return;
+        m_kb->pressKey(m_down);
+        if (m_down == QLatin1String("backspace")) {
+            m_repeat->setInterval(450);
+            m_repeat->start();
+        }
+        e->accept();
+    }
+
+    void mouseReleaseEvent(QMouseEvent *) override {
+        m_repeat->stop();
+        m_down.clear();
+    }
+
+    bool event(QEvent *e) override {
+        if (e->type() == QEvent::ToolTip) {
+            auto *he = static_cast<QHelpEvent *>(e);
+            const QString id = cellAt(he->pos());
+            const Vk::Layout *l = m_kb->m_engine.layout();
+            if (l && id.size() == 4 && id.at(0).isUpper()) {
+                const QString base = m_kb->m_engine.label(l->out(id, false, false));
+                const QString sh = m_kb->m_engine.label(l->out(id, true, false));
+                QString tip = Vk::usLabel(id) + QStringLiteral(": ") + base;
+                if (!sh.isEmpty() && sh != base)
+                    tip = VirtualKeyboard::tr("%1 (Shift: %2)").arg(tip, sh);
+                QToolTip::showText(he->globalPos(), tip, this);
+            } else {
+                QToolTip::hideText();
+            }
+            return true;
+        }
+        return QWidget::event(e);
+    }
+
+private:
+    VirtualKeyboard *m_kb;
+    QString m_down;
+    QTimer *m_repeat;
+};
+
+// ── Keyboard ────────────────────────────────────────────────────────────────
+
+VirtualKeyboard::VirtualKeyboard(QMainWindow *mainWindow) : QWidget(nullptr), m_mw(mainWindow) {
+    setObjectName(QStringLiteral("onScreenKeyboard"));
+    setFocusPolicy(Qt::NoFocus);
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    // Floating: a frameless tool window that is never activated, so the
+    // editor keeps the caret and keyboard focus while keys are clicked.
+    m_shell = new QWidget(mainWindow, Qt::Tool | Qt::FramelessWindowHint |
+                                          Qt::WindowDoesNotAcceptFocus);
+    m_shell->setObjectName(QStringLiteral("onScreenKeyboardWindow"));
+    m_shell->setAttribute(Qt::WA_ShowWithoutActivating, true);
+    m_shell->setAttribute(Qt::WA_StyledBackground, true);
+    m_shell->setFocusPolicy(Qt::NoFocus);
+    m_shell->setWindowTitle(tr("On-Screen Keyboard"));
+    auto *shellLay = new QVBoxLayout(m_shell);
+    shellLay->setContentsMargins(1, 1, 1, 1);
+    auto *grip = new QSizeGrip(m_shell);
+    grip->setObjectName(QStringLiteral("onScreenKeyboardGrip"));
+    grip->setFixedSize(16, 16);
+    m_shell->installEventFilter(this);
+
+    m_dock = new QDockWidget(mainWindow);
+    m_dock->setObjectName(QStringLiteral("onScreenKeyboardDock"));
+    m_dock->setWindowTitle(tr("On-Screen Keyboard"));
+    m_dock->setTitleBarWidget(new QWidget(m_dock));
+    m_dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+    m_dock->setAllowedAreas(Qt::BottomDockWidgetArea);
+    m_dock->setFocusPolicy(Qt::NoFocus);
+    m_dock->installEventFilter(this);
+    mainWindow->addDockWidget(Qt::BottomDockWidgetArea, m_dock);
+    m_dock->hide();
+
+    m_saveTimer = new QTimer(this);
+    m_saveTimer->setSingleShot(true);
+    m_saveTimer->setInterval(600);
+    connect(m_saveTimer, &QTimer::timeout, this, &VirtualKeyboard::saveState);
+    m_unlightTimer = new QTimer(this);
+    m_unlightTimer->setSingleShot(true);
+    connect(m_unlightTimer, &QTimer::timeout, this, [this]() {
+        m_lit.clear();
+        m_keys->update();
+    });
+
+    buildUi();
+    loadState();
+    shellLay->addWidget(this);
+    connect(qApp, &QApplication::focusChanged, this, [this](QWidget *, QWidget *now) {
+        QWidget *t = editableTarget(now);
+        if (t && belongsHere(t) && !isAncestorOf(t)) m_target = t;
+    });
+    applyTheme();
+}
+
+VirtualKeyboard::~VirtualKeyboard() {
+    if (m_filterInstalled) qApp->removeEventFilter(this);
+}
+
+void VirtualKeyboard::buildUi() {
+    auto *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->setSpacing(0);
+    auto *body = new QVBoxLayout;
+    body->setContentsMargins(12, 8, 12, 10);
+    body->setSpacing(8);
+
+    const auto tool = [this](const QString &text) {
+        auto *b = new QToolButton(this);
+        b->setText(text);
+        b->setFocusPolicy(Qt::NoFocus);
+        b->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        return b;
+    };
+
+    // Top bar: drag handle (floating), dock/float, transparency.
+    m_dragBar = new QWidget(this);
+    m_dragBar->setObjectName(QStringLiteral("vkbDragBar"));
+    m_dragBar->setAttribute(Qt::WA_StyledBackground, true);
+    m_dragBar->installEventFilter(this);
+    auto *bar = new QHBoxLayout(m_dragBar);
+    bar->setContentsMargins(10, 5, 10, 5);
+    bar->setSpacing(8);
+    m_grip = new QLabel(QStringLiteral("⋮⋮"), m_dragBar);
+    m_grip->setObjectName(QStringLiteral("vkbGrip"));
+    m_hint = new QLabel(tr("Drag to move · resize from the corner"), m_dragBar);
+    m_hint->setObjectName(QStringLiteral("vkbHint"));
+    for (QLabel *lab : {m_grip, m_hint}) lab->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_dockBtn = tool(QString());
+    m_dockBtn->setObjectName(QStringLiteral("vkbDockButton"));
+    connect(m_dockBtn, &QToolButton::clicked, this, [this]() { setDocked(!m_docked); });
+    m_transBtn = tool(tr("Transparent"));
+    m_transBtn->setObjectName(QStringLiteral("vkbTransparentButton"));
+    m_transBtn->setCheckable(true);
+    m_transBtn->setToolTip(tr("Let the editor show through the floating keyboard"));
+    connect(m_transBtn, &QToolButton::toggled, this, [this](bool on) { setTransparent(on); });
+    m_opacitySlider = new QSlider(Qt::Horizontal, m_dragBar);
+    m_opacitySlider->setObjectName(QStringLiteral("vkbOpacitySlider"));
+    m_opacitySlider->setRange(40, 100);
+    m_opacitySlider->setFixedWidth(110);
+    m_opacitySlider->setFocusPolicy(Qt::NoFocus);
+    m_opacitySlider->setAccessibleName(tr("Opacity"));
+    m_opacitySlider->setToolTip(tr("Opacity"));
+    connect(m_opacitySlider, &QSlider::valueChanged, this,
+            [this](int v) { setOpacityPercent(v); });
+    bar->addWidget(m_grip);
+    bar->addWidget(m_hint);
+    bar->addStretch(1);
+    bar->addWidget(m_dockBtn);
+    bar->addWidget(m_transBtn);
+    bar->addWidget(m_opacitySlider);
+    outer->addWidget(m_dragBar);
+
+    // Title row: layout, input mode, last key, close.
+    auto *head = new QHBoxLayout;
+    head->setSpacing(10);
+    m_title = new QLabel(tr("On-Screen Keyboard"), this);
+    m_title->setObjectName(QStringLiteral("vkbTitle"));
+    QFont tf = m_title->font();
+    tf.setWeight(QFont::DemiBold);
+    m_title->setFont(tf);
+    m_layoutCombo = new QComboBox(this);
+    m_layoutCombo->setObjectName(QStringLiteral("vkbLayoutCombo"));
+    m_layoutCombo->setFocusPolicy(Qt::NoFocus);
+    m_layoutCombo->setAccessibleName(tr("Layout"));
+    m_layoutCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    for (const QString &id : Vk::layoutIds()) {
+        const Vk::Layout &l = Vk::layout(id);
+        if (!l.isValid()) continue;
+        m_layoutCombo->addItem(l.name, id);
+        m_layoutCombo->setItemData(m_layoutCombo->count() - 1, l.english, Qt::ToolTipRole);
+    }
+    connect(m_layoutCombo, QOverload<int>::of(&QComboBox::activated), this,
+            [this](int i) { setLayoutId(m_layoutCombo->itemData(i).toString()); });
+    m_clickBtn = tool(tr("Click with the mouse"));
+    m_clickBtn->setObjectName(QStringLiteral("vkbClickMode"));
+    m_physBtn = tool(tr("Type on your keyboard"));
+    m_physBtn->setObjectName(QStringLiteral("vkbPhysicalMode"));
+    m_physBtn->setToolTip(tr("Each key you press on your own keyboard types the key in the same "
+                             "place on this layout. Shortcuts with Ctrl, Alt or Cmd work as usual."));
+    for (QToolButton *b : {m_clickBtn, m_physBtn}) b->setCheckable(true);
+    connect(m_clickBtn, &QToolButton::clicked, this, [this]() { setMode(ClickMode); });
+    connect(m_physBtn, &QToolButton::clicked, this, [this]() { setMode(PhysicalMode); });
+    auto *seg = new QHBoxLayout;
+    seg->setSpacing(0);
+    seg->addWidget(m_clickBtn);
+    seg->addWidget(m_physBtn);
+    m_pressed = new QLabel(this);
+    m_pressed->setObjectName(QStringLiteral("vkbPressed"));
+    m_closeBtn = tool(QString());
+    m_closeBtn->setObjectName(QStringLiteral("vkbClose"));
+    m_closeBtn->setIcon(style()->standardIcon(QStyle::SP_TitleBarCloseButton));
+    m_closeBtn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    m_closeBtn->setToolTip(tr("Close the keyboard"));
+    m_closeBtn->setAccessibleName(tr("Close the keyboard"));
+    connect(m_closeBtn, &QToolButton::clicked, this, &VirtualKeyboard::dismiss);
+    head->addWidget(m_title);
+    head->addWidget(m_layoutCombo);
+    head->addLayout(seg);
+    head->addStretch(1);
+    head->addWidget(m_pressed);
+    head->addWidget(m_closeBtn);
+    body->addLayout(head);
+
+    m_keys = new VkKeyArea(this);
+    body->addWidget(m_keys, 1);
+    outer->addLayout(body, 1);
+}
+
+void VirtualKeyboard::loadState() {
+    const Config &cfg = Config::instance();
+    QString id = cfg.vkbLayout;
+    if (!Vk::layoutIds().contains(id)) id = Vk::defaultLayoutFor(cfg.uiLanguage);
+    m_layoutId.clear();
+    setLayoutId(id);
+    m_mode = cfg.vkbMode == QLatin1String("physical") ? PhysicalMode : ClickMode;
+    m_docked = cfg.vkbDocked;
+    m_transparent = cfg.vkbTransparent;
+    m_opacity = qBound(40, cfg.vkbOpacity, 100);
+    if (cfg.vkbW > 0 && cfg.vkbH > 0) m_floatRect = QRect(cfg.vkbX, cfg.vkbY, cfg.vkbW, cfg.vkbH);
+    m_dockHeight = cfg.vkbDockHeight;
+    syncHeader();
+}
+
+void VirtualKeyboard::saveState() {
+    Config &cfg = Config::instance();
+    if (m_shell->isVisible()) m_floatRect = m_shell->geometry();
+    if (m_docked && m_dock->isVisible()) m_dockHeight = m_dock->height();
+    cfg.vkbLayout = m_layoutId;
+    cfg.vkbMode = m_mode == PhysicalMode ? QStringLiteral("physical") : QStringLiteral("click");
+    cfg.vkbDocked = m_docked;
+    cfg.vkbTransparent = m_transparent;
+    cfg.vkbOpacity = m_opacity;
+    if (m_floatRect.isValid()) {
+        cfg.vkbX = m_floatRect.x();
+        cfg.vkbY = m_floatRect.y();
+        cfg.vkbW = m_floatRect.width();
+        cfg.vkbH = m_floatRect.height();
+    }
+    cfg.vkbDockHeight = m_dockHeight;
+    cfg.save();
+}
+
+void VirtualKeyboard::scheduleSave() { m_saveTimer->start(); }
+
+QRect VirtualKeyboard::clampToScreens(const QRect &want, const QVector<QRect> &screens,
+                                      const QRect &primary) {
+    const QRect home = primary.isValid() ? primary
+                       : screens.isEmpty() ? QRect(0, 0, 1280, 800)
+                                           : screens.first();
+    if (want.isValid()) {
+        for (const QRect &s : screens) {
+            const QRect inter = s.intersected(want);
+            if (inter.width() >= 100 && inter.height() >= 100) return want;
+        }
+    }
+    int w = want.isValid() ? want.width() : 920;
+    int h = want.isValid() ? want.height() : 400;
+    w = qBound(qMin(440, home.width()), w, home.width() * 9 / 10);
+    h = qBound(qMin(220, home.height()), h, home.height() * 9 / 10);
+    return QRect(home.x() + (home.width() - w) / 2, home.y() + home.height() - h - home.height() / 20,
+                 w, h);
+}
+
+void VirtualKeyboard::place() {
+    QVector<QRect> screens;
+    for (QScreen *s : QGuiApplication::screens()) screens << s->availableGeometry();
+    QScreen *prim = QGuiApplication::primaryScreen();
+    m_shell->setGeometry(
+        clampToScreens(m_floatRect, screens, prim ? prim->availableGeometry() : QRect()));
+}
+
+void VirtualKeyboard::open() {
+    m_open = true;
+    if (m_docked) {
+        m_shell->hide();
+        m_dock->setWidget(this);
+        m_dock->show();
+        const int h = m_dockHeight > 120 ? m_dockHeight : 330;
+        m_mw->resizeDocks({m_dock}, {h}, Qt::Vertical);
+    } else {
+        m_dock->hide();
+        m_shell->layout()->addWidget(this);
+        place();
+        m_shell->show();
+        m_shell->raise();
+    }
+    show();
+    applyOpacity();
+    syncHeader();
+    updateFilter();
+    emit openChanged(true);
+}
+
+void VirtualKeyboard::dismiss() {
+    if (!m_open) return;
+    saveState();
+    m_open = false;
+    m_shell->hide();
+    m_dock->hide();
+    m_engine.clearDead();
+    m_shift = m_altgr = m_physShift = m_physAltGr = false;
+    m_physDown.clear();
+    updateFilter();
+    emit openChanged(false);
+}
+
+void VirtualKeyboard::setLayoutId(const QString &id) {
+    const Vk::Layout &l = Vk::layout(id);
+    if (!l.isValid() || id == m_layoutId) return;
+    m_layoutId = id;
+    m_engine.setLayout(&l);
+    m_altgr = false;
+    const int i = m_layoutCombo->findData(id);
+    if (i >= 0) m_layoutCombo->setCurrentIndex(i);
+    m_pressed->clear();
+    m_keys->update();
+    scheduleSave();
+}
+
+void VirtualKeyboard::setMode(Mode m) {
+    m_mode = m;
+    m_physShift = m_physAltGr = false;
+    m_physDown.clear();
+    syncHeader();
+    updateFilter();
+    m_keys->update();
+    scheduleSave();
+}
+
+void VirtualKeyboard::setDocked(bool on) {
+    if (m_open && on != m_docked && m_shell->isVisible()) m_floatRect = m_shell->geometry();
+    if (m_open && m_docked && m_dock->isVisible()) m_dockHeight = m_dock->height();
+    m_docked = on;
+    if (m_open) open();
+    syncHeader();
+    scheduleSave();
+}
+
+void VirtualKeyboard::setTransparent(bool on) {
+    m_transparent = on;
+    applyOpacity();
+    syncHeader();
+    scheduleSave();
+}
+
+void VirtualKeyboard::setOpacityPercent(int percent) {
+    m_opacity = qBound(40, percent, 100);
+    applyOpacity();
+    syncHeader();
+    scheduleSave();
+}
+
+void VirtualKeyboard::applyOpacity() {
+    m_shell->setWindowOpacity(m_transparent && !m_docked ? m_opacity / 100.0 : 1.0);
+}
+
+void VirtualKeyboard::syncHeader() {
+    const QSignalBlocker b1(m_transBtn), b2(m_opacitySlider);
+    m_clickBtn->setChecked(m_mode == ClickMode);
+    m_physBtn->setChecked(m_mode == PhysicalMode);
+    m_dockBtn->setText(m_docked ? tr("Float") : tr("Dock at bottom"));
+    m_dockBtn->setToolTip(m_docked ? tr("Undock into a window you can move")
+                                   : tr("Dock the keyboard at the bottom of the window"));
+    m_grip->setVisible(!m_docked);
+    m_hint->setVisible(!m_docked);
+    m_transBtn->setVisible(!m_docked);
+    m_transBtn->setChecked(m_transparent);
+    m_opacitySlider->setVisible(!m_docked && m_transparent);
+    m_opacitySlider->setValue(m_opacity);
+}
+
+void VirtualKeyboard::applyTheme() {
+    resolveColors();
+    const VkColors &c = colors();
+    const QString btn = QStringLiteral(
+        "QToolButton { background: %1; color: %2; border: 1px solid %3; border-radius: 6px;"
+        " padding: 3px 10px; min-height: 22px; }"
+        "QToolButton:hover { border-color: %4; }"
+        "QToolButton:checked { background: %4; color: %5; border-color: %4; }")
+        .arg(c.key.name(), c.text.name(), c.keyBorder.name(), c.accent.name(), c.accentText.name());
+    setStyleSheet(QStringLiteral("#onScreenKeyboard { background: %1; }"
+                                 "QLabel { color: %2; background: transparent; }"
+                                 "QComboBox { background: %3; color: %2; border: 1px solid %4;"
+                                 " border-radius: 6px; padding: 3px 10px; }"
+                                 "QComboBox QAbstractItemView { background: %3; color: %2;"
+                                 " selection-background-color: %5; selection-color: %6; }")
+                      .arg(c.panel.name(), c.text.name(), c.key.name(), c.keyBorder.name(),
+                           c.accent.name(), c.accentText.name()) +
+                  btn +
+                  QStringLiteral("#vkbDragBar { background: %1; border-bottom: 1px solid %2; }"
+                                 "#vkbHint, #vkbGrip, #vkbPressed { color: %3; }")
+                      .arg(c.bar.name(), c.border.name(), c.shiftText.name()));
+    m_shell->setStyleSheet(QStringLiteral("#onScreenKeyboardWindow { background: %1;"
+                                          " border: 1px solid %2; }")
+                               .arg(c.panel.name(), c.border.name()));
+    m_dock->setStyleSheet(QStringLiteral("QDockWidget { background: %1; border-top: 1px solid %2; }")
+                              .arg(c.panel.name(), c.border.name()));
+    m_keys->update();
+}
+
+void VirtualKeyboard::updateFilter() {
+    const bool want = m_open && m_mode == PhysicalMode;
+    if (want == m_filterInstalled) return;
+    if (want) qApp->installEventFilter(this);
+    else qApp->removeEventFilter(this);
+    m_filterInstalled = want;
+}
+
+bool VirtualKeyboard::belongsHere(QWidget *w) const {
+    for (QWidget *p = w ? w->window() : nullptr; p; p = p->parentWidget() ? p->parentWidget()->window() : nullptr)
+        if (p == m_mw) return true;
+    return false;
+}
+
+QWidget *VirtualKeyboard::target() const {
+    if (m_target && m_target->isVisible()) return m_target;
+    QWidget *t = editableTarget(QApplication::focusWidget());
+    if (t && belongsHere(t) && !isAncestorOf(t)) return t;
+    return m_fallback ? m_fallback() : nullptr;
+}
+
+QWidget *VirtualKeyboard::keyArea() const { return m_keys; }
+
+QRect VirtualKeyboard::keyRect(const QString &id) const {
+    for (const VkKeyArea::Cell &c : m_keys->cells())
+        if (c.id == id) return c.rect.toAlignedRect();
+    return QRect();
+}
+
+QStringList VirtualKeyboard::keyIds() const {
+    QStringList out;
+    for (const VkKeyArea::Cell &c : m_keys->cells())
+        if (c.id != QLatin1String("quicklabel")) out << c.id;
+    return out;
+}
+
+QStringList VirtualKeyboard::clippedKeys() const {
+    QStringList out;
+    for (const VkKeyArea::Cell &c : m_keys->cells()) out << m_keys->drawCell(nullptr, c);
+    return out;
+}
+
+int VirtualKeyboard::mainFontPixelSize() const { return qRound(m_keys->keyHeight() * 0.44); }
+
+QString VirtualKeyboard::pressedText() const { return m_pressed->text(); }
+
+void VirtualKeyboard::light(const QString &id, int ms) {
+    m_lit = id;
+    m_keys->update();
+    if (ms > 0) m_unlightTimer->start(ms);
+    else m_unlightTimer->stop();
+}
+
+void VirtualKeyboard::setPressedLabel(const QString &pos, const QString &out) {
+    if (out.isEmpty()) return;
+    m_pressed->setText(tr("Key pressed: %1").arg(Vk::usLabel(pos) + QStringLiteral(" → ") + out));
+}
+
+void VirtualKeyboard::pressKey(const QString &id) {
+    m_engine.setAsciiDigits(Config::instance().uiNumerals == npNumeralsLatin());
+    const bool compose = m_engine.layout() && !m_engine.layout()->compose.isEmpty();
+    if (id == QLatin1String("shift")) {
+        m_shift = !m_shift;
+    } else if (id == QLatin1String("altgr")) {
+        m_altgr = !m_altgr;
+    } else if (id == QLatin1String("space")) {
+        if (compose) sendKey(Qt::Key_Space, QStringLiteral(" "));
+        else run(m_engine.space());
+    } else if (id == QLatin1String("backspace")) {
+        if (!m_engine.pendingDead().isEmpty()) m_engine.clearDead();
+        else sendKey(Qt::Key_Backspace);
+    } else if (id == QLatin1String("enter")) {
+        m_engine.clearDead();
+        if (!compose && qobject_cast<QsciScintilla *>(target())) insertText(QStringLiteral("\n"));
+        else sendKey(Qt::Key_Return, QStringLiteral("\r"));
+    } else if (id.startsWith(QLatin1String("quick:"))) {
+        run(m_engine.quick(id.mid(6).toInt()));
+    } else if (Vk::allPositions().contains(id)) {
+        handlePosition(id, m_shift, m_altgr);
+        m_shift = m_altgr = false;  // one-shot latches
+    } else {
+        return;
+    }
+    light(id, 160);
+}
+
+void VirtualKeyboard::handlePosition(const QString &pos, bool shift, bool altgr) {
+    const Vk::Layout *l = m_engine.layout();
+    if (!l) return;
+    const Vk::Action a = m_engine.press(pos, shift, altgr);
+    const Vk::KeyOut o = l->out(pos, shift, altgr);
+    setPressedLabel(pos, m_engine.label(o));
+    run(a, o.kind == Vk::KeyOut::Text ? o.text : QString());
+}
+
+void VirtualKeyboard::run(const Vk::Action &a, const QString &fallback) {
+    const Vk::Layout *l = m_engine.layout();
+    switch (a.type) {
+    case Vk::Action::None:
+        return;
+    case Vk::Action::Commit:
+        insertText(a.text);
+        return;
+    case Vk::Action::Compose: {
+        QWidget *t = target();
+        if (t && !isReadOnly(t) && m_composeFeed) {
+            const QScopedValueRollback<bool> guard(m_sending, true);
+            if (m_composeFeed(t, l->compose, a.text)) return;
+        }
+        // No composer: the key's own letter (jamo, Latin) is typed as it is.
+        insertText(fallback.isEmpty() ? a.text : fallback);
+        return;
+    }
+    case Vk::Action::Voice:
+        joinMark(a.text == QStringLiteral("゛") ? 0x3099 : 0x309A, a.text);
+        return;
+    case Vk::Action::Tone: {
+        QWidget *t = target();
+        if (t && l && !l->compose.isEmpty() && m_composeFeed) {
+            const QScopedValueRollback<bool> guard(m_sending, true);
+            if (m_composeFeed(t, l->compose, a.text)) return;
+        }
+        static const ushort marks[] = {0x0304, 0x0301, 0x030C, 0x0300};
+        const int n = a.text.at(0).unicode() - '1';
+        if (n >= 0 && n < 4) joinMark(marks[n], QString(QChar(marks[n])));
+        return;
+    }
+    }
+}
+
+void VirtualKeyboard::insertText(const QString &text) {
+    QWidget *t = target();
+    if (!t || text.isEmpty() || isReadOnly(t)) return;
+    if (auto *s = qobject_cast<QsciScintilla *>(t)) {
+        NpTextCommit::commit(s, text);
+    } else if (auto *le = qobject_cast<QLineEdit *>(t)) {
+        le->insert(text);
+    } else if (auto *pe = qobject_cast<QPlainTextEdit *>(t)) {
+        pe->insertPlainText(text);
+    } else if (auto *te = qobject_cast<QTextEdit *>(t)) {
+        te->insertPlainText(text);
+    }
+}
+
+// Joins a combining mark (kana voicing, pinyin tone) to the character before
+// the caret when Unicode has the composed letter; else types `spacing`.
+void VirtualKeyboard::joinMark(ushort mark, const QString &spacing) {
+    QWidget *t = target();
+    if (!t || isReadOnly(t)) return;
+    const auto composeWith = [mark](const QString &prev) {
+        if (prev.isEmpty()) return QString();
+        const QString c = (prev + QChar(mark)).normalized(QString::NormalizationForm_C);
+        return c.size() == prev.size() && c != prev ? c : QString();
+    };
+    if (auto *s = qobject_cast<QsciScintilla *>(t)) {
+        const long pos = s->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+        const long anchor = s->SendScintilla(QsciScintillaBase::SCI_GETANCHOR);
+        const long prev = s->SendScintilla(QsciScintillaBase::SCI_POSITIONBEFORE, pos);
+        const QString joined = pos == anchor && prev < pos ? composeWith(s->text(int(prev), int(pos))) : QString();
+        if (!joined.isEmpty()) {
+            s->SendScintilla(QsciScintillaBase::SCI_SETSEL, prev, pos);
+            NpTextCommit::commit(s, joined);
+            return;
+        }
+    } else if (auto *le = qobject_cast<QLineEdit *>(t)) {
+        const int c = le->cursorPosition();
+        const QString joined = !le->hasSelectedText() && c > 0 ? composeWith(le->text().mid(c - 1, 1)) : QString();
+        if (!joined.isEmpty()) {
+            le->setSelection(c - 1, 1);
+            le->insert(joined);
+            return;
+        }
+    } else {
+        QTextCursor cur;
+        if (auto *pe = qobject_cast<QPlainTextEdit *>(t)) cur = pe->textCursor();
+        else if (auto *te = qobject_cast<QTextEdit *>(t)) cur = te->textCursor();
+        if (!cur.isNull() && !cur.hasSelection() && cur.position() > 0) {
+            cur.movePosition(QTextCursor::Left, QTextCursor::KeepAnchor);
+            const QString joined = composeWith(cur.selectedText());
+            if (!joined.isEmpty()) {
+                cur.insertText(joined);
+                return;
+            }
+        }
+    }
+    insertText(spacing);
+}
+
+void VirtualKeyboard::sendKey(int key, const QString &text) {
+    QWidget *t = target();
+    if (!t) return;
+    const QScopedValueRollback<bool> guard(m_sending, true);
+    QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, text);
+    QCoreApplication::sendEvent(t, &press);
+    QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, text);
+    QCoreApplication::sendEvent(t, &release);
+}
+
+bool VirtualKeyboard::eventFilter(QObject *obj, QEvent *ev) {
+    if (obj == m_shell) {
+        if ((ev->type() == QEvent::Resize || ev->type() == QEvent::Move) && m_shell->isVisible()) {
+            m_floatRect = m_shell->geometry();
+            if (auto *g = m_shell->findChild<QSizeGrip *>())
+                g->move(m_shell->width() - g->width() - 2, m_shell->height() - g->height() - 2), g->raise();
+            scheduleSave();
+        }
+        return false;
+    }
+    if (obj == m_dock) {
+        if (ev->type() == QEvent::Resize && m_docked && m_dock->isVisible()) {
+            m_dockHeight = m_dock->height();
+            scheduleSave();
+        }
+        return false;
+    }
+    if (obj == m_dragBar && !m_docked) {
+        auto *me = static_cast<QMouseEvent *>(ev);
+        switch (ev->type()) {
+        case QEvent::MouseButtonPress:
+            if (me->button() == Qt::LeftButton) {
+                m_dragging = true;
+                m_dragOffset = me->globalPos() - m_shell->frameGeometry().topLeft();
+                return true;
+            }
+            break;
+        case QEvent::MouseMove:
+            if (m_dragging) {
+                m_shell->move(me->globalPos() - m_dragOffset);
+                return true;
+            }
+            break;
+        case QEvent::MouseButtonRelease:
+            if (m_dragging) {
+                m_dragging = false;
+                scheduleSave();
+                return true;
+            }
+            break;
+        default:
+            break;
+        }
+        return false;
+    }
+    if (ev->type() == QEvent::KeyPress || ev->type() == QEvent::KeyRelease)
+        return physicalKey(obj, ev);
+    return false;
+}
+
+// Physical mode: a character key typed in an editor or text field of this
+// window is read by its position and typed through the layout instead.
+bool VirtualKeyboard::physicalKey(QObject *obj, QEvent *ev) {
+    auto *ke = static_cast<QKeyEvent *>(ev);
+    const bool press = ev->type() == QEvent::KeyPress;
+    if (ke->key() == Qt::Key_Shift || ke->key() == Qt::Key_AltGr) {
+        bool &flag = ke->key() == Qt::Key_Shift ? m_physShift : m_physAltGr;
+        if (flag != press) {
+            flag = press;
+            m_keys->update();
+        }
+        return false;
+    }
+    if (m_sending || NpTextCommit::inProgress() || !obj->isWidgetType()) return false;
+    QWidget *t = editableTarget(static_cast<QWidget *>(obj));
+    if (!t || !belongsHere(t) || isAncestorOf(t)) return false;
+    Qt::KeyboardModifiers mods = ke->modifiers();
+    if (m_physAltGr) mods &= ~(Qt::ControlModifier | Qt::AltModifier);
+    if (mods & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier | Qt::KeypadModifier))
+        return false;
+    quint32 code = ke->nativeScanCode();
+#ifdef Q_OS_MACOS
+    if (code == 0) code = ke->nativeVirtualKey();
+#endif
+    QString pos = Vk::positionForScanCode(code);
+    if (pos.isEmpty() && code == 0) pos = Vk::positionForQtKey(ke->key());
+    if (pos.isEmpty()) {
+        // A pending dead key types its accent on Space.
+        if (press && ke->key() == Qt::Key_Space && !m_engine.pendingDead().isEmpty()) {
+            m_target = t;
+            run(m_engine.space());
+            return true;
+        }
+        return false;
+    }
+    if (!press) {
+        if (!m_physDown.removeOne(pos)) return false;
+        if (m_lit == pos) light(QString());
+        return true;
+    }
+    m_target = t;
+    if (!m_physDown.contains(pos)) m_physDown << pos;
+    m_engine.setAsciiDigits(Config::instance().uiNumerals == npNumeralsLatin());
+    handlePosition(pos, (mods & Qt::ShiftModifier) || m_shift, m_physAltGr || m_altgr);
+    m_shift = m_altgr = false;
+    light(pos);
+    return true;
+}

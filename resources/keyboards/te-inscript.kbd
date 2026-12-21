@@ -1,0 +1,55 @@
+# Telugu (InScript): Enhanced InScript (BIS) via m17n-db te-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id te-inscript
+name తెలుగు — InScript
+english Telugu (InScript)
+geometry ansi
+script Telu
+digits ascii
+quick క్ష త్ర జ్ఞ శ్ర ఓం ₹ । ॥ ఽ
+TLDE ొ ఒ
+AE01 1 -- \u{200D} ౹
+AE02 2 -- \u{200C} ౼
+AE03 3 ్ర ౩ ౺
+AE04 4 -- ₹ ౽
+AE05 5 జ్ఞ ౫ ౻
+AE06 6 త్ర ౬ ౾
+AE07 7 క్ష ౭
+AE08 8 శ్ర ౮
+AE09 9 ( ౯
+AE10 0 ) ౦
+AE11 - ః ౿
+AE12 ృ ఋ ౄ ౠ
+AD01 ౌ ఔ
+AD02 ై ఐ
+AD03 ా ఆ
+AD04 ీ ఈ ౡ ౣ
+AD05 ూ ఊ
+AD06 బ భ
+AD07 హ ఙ
+AD08 గ ఘ
+AD09 ద ధ
+AD10 జ ఝ ౙ
+AD11 డ ఢ
+AD12 -- ఞ
+AC01 ో ఓ
+AC02 ే ఏ
+AC03 ్ అ
+AC04 ి ఇ ౢ ఌ
+AC05 ు ఉ
+AC06 ప ఫ
+AC07 ర ఱ
+AC08 క ఖ
+AC09 త థ
+AC10 చ ఛ ౘ
+AC11 ట ఠ
+AB01 ె ఎ ౕ ౖ
+AB02 ం ఁ
+AB03 మ ణ
+AB04 న
+AB05 వ
+AB06 ల ళ
+AB07 స శ
+AB08 , ష
+AB09 . । ॥ ఽ
+AB10 య

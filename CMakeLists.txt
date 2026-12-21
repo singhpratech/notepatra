@@ -236,6 +236,8 @@ list(APPEND SOURCES ${DIAGRAM_SOURCES})
 # <img src=':/icons/foo.svg' width='14' height='14'> embeds them inline
 # in QLabel rich text.
 list(APPEND SOURCES resources/icons.qrc)
+# On-screen keyboard layouts (one small text table per layout).
+list(APPEND SOURCES resources/keyboards.qrc)
 
 set(HEADERS
     src/mainwindow.h
