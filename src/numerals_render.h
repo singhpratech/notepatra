@@ -58,6 +58,16 @@ inline QString npDigitFamily() {
     return family;
 }
 
+// Puts `f` in the digit family. A row font with a family list (the result
+// trees add emoji fonts) keeps using its list unless the list is replaced.
+inline void npUseDigitFamily(QFont &f) {
+    if (npDigitFamily().isEmpty()) return;
+    f.setFamily(npDigitFamily());
+#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
+    f.setFamilies(QStringList{npDigitFamily()});
+#endif
+}
+
 // Height of a string's glyphs above the baseline, from the font's metrics.
 inline qreal npAboveBaseline(const QFont &font, const QString &text) {
     return -QFontMetricsF(font).tightBoundingRect(text).top();
@@ -73,7 +83,7 @@ inline QFont npDigitFont(const QFont &base) {
     const auto hit = cache.constFind(key);
     if (hit != cache.constEnd()) return hit.value();
     QFont f(base);
-    if (!npDigitFamily().isEmpty()) f.setFamily(npDigitFamily());
+    npUseDigitFamily(f);
     // Measured at 48pt: at UI sizes hinting rounds every digit to the same
     // pixel height and hides the difference the eye still sees.
     QFont refBase(base), refDigit(f);
@@ -123,7 +133,7 @@ inline QFont npDevanagariFont(const QFont &base) {
     const auto hit = cache.constFind(key);
     if (hit != cache.constEnd()) return hit.value();
     QFont f(base);
-    if (!npDigitFamily().isEmpty()) f.setFamily(npDigitFamily());
+    npUseDigitFamily(f);
     QFont refBase(base), refDeva(f);
     refBase.setPointSizeF(48);
     refDeva.setPointSizeF(48);

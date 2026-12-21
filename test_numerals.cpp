@@ -972,7 +972,7 @@ void testDevanagariWords(MainWindow *mw) {
         EXPECT("Project Search tree (setup)", pt != nullptr);
         if (pt) checkWordRow("Project Search row", pt->font());
     }
-    EXPECT("row with Devanagari words but no digits is run-painted (taller row)", [&]() {
+    EXPECT("tree font: Devanagari runs use the Devanagari family; a words-only row grows to fit", [&]() {
         QTreeWidget tree;
         tree.setFont(srTree ? srTree->font() : QApplication::font());
         tree.setItemDelegate(new NpDigitRunDelegate(&tree));
@@ -983,7 +983,11 @@ void testDevanagariWords(MainWindow *mw) {
         opt.font = tree.font();
         const int hp = tree.itemDelegate()->sizeHint(opt, tree.model()->index(0, 0)).height();
         const int hw = tree.itemDelegate()->sizeHint(opt, tree.model()->index(1, 0)).height();
-        return hw >= QFontMetrics(npDevanagariFont(tree.font())).height() && hw >= hp;
+        const int need = QFontMetrics(npDevanagariFont(tree.font())).height();
+        std::printf("     row heights: plain %d, Devanagari words %d, Devanagari font %s %d\n", hp, hw,
+                    qPrintable(QFontInfo(npDevanagariFont(tree.font())).family()), need);
+        return QFontInfo(npDevanagariFont(tree.font())).family() == npDigitFamily() &&
+               QFontInfo(npDigitFont(tree.font())).family() == npDigitFamily() && hw >= need && hw >= hp;
     }());
 
     // Rich-text labels: the word runs carry the Devanagari font too.
