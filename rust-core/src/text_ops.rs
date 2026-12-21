@@ -195,8 +195,8 @@ fn parse_int(s: &str) -> i64 {
 mod unicode_tests {
     use super::*;
 
-    // Numeric sort read only ASCII digits: every Devanagari-numbered line
-    // parsed as "not a number" and sank to the end in input order.
+    // Sentence case only ended sentences at . ! ? and a line break, so the
+    // English after a Hindi danda (।) was lowercased like mid-sentence text.
     #[test]
     fn sentence_case_ends_at_danda() {
         assert_eq!(
@@ -216,6 +216,8 @@ mod unicode_tests {
         assert_eq!(convert_case("aBC \u{0130}X", 3), "Abc i\u{0307}x");
     }
 
+    // Numeric sort read only ASCII digits: every Devanagari-numbered line
+    // parsed as "not a number" and sank to the end in input order.
     #[test]
     fn numeric_sort_reads_devanagari_digits() {
         let input = "१२०\n९\n३५\n१००२\n";
