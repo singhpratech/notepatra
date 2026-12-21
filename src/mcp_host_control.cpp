@@ -837,6 +837,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                 return out;
             }
             QString e;
+            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
             const QVector<DbSchema::Table> tables = DbSchema::introspect(rec, &e);
             if (tables.isEmpty() && !e.isEmpty()) {
                 *err = QStringLiteral("could not read the schema: %1").arg(scrubDbError(e, rec));
@@ -961,8 +962,9 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             done(QJsonObject(), QStringLiteral("no connection named: %1").arg(name));
             return;
         }
-        rec.usedBy = op == QLatin1String("execute_sql") ? QStringLiteral("a change approved for an MCP client")
-                                                        : QStringLiteral("a query from an MCP client");
+        rec.usedBy = QString::fromLatin1(op == QLatin1String("execute_sql")
+                                              ? QT_TRANSLATE_NOOP("DuckDb", "a change approved for an MCP client")
+                                              : QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
         if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
             rec.sandboxFilesystem = true; // engine-level file-read lockdown

@@ -116,10 +116,12 @@ public:
     // database file, which X is using", "DuckDB, which X is using to run
     // statements with writes allowed", "DuckDB, which X is waiting to use
     // for statements with writes allowed"); empty: it no longer waits.
+    // `holder` is English (it may reach the model or an MCP client),
+    // `shown` the same in the user's language.
     struct Use {
-        QString who;                     // e.g. "the SQL notebook"
+        QString who;                     // English, marked QT_TRANSLATE_NOOP("DuckDb", ...)
         std::function<bool()> cancelled; // set: wait; unset: refuse when taken
-        std::function<void(const QString &holder)> waiting;
+        std::function<void(const QString &holder, const QString &shown)> waiting;
         bool exclusive = false;          // no other DuckDB instance open meanwhile
     };
     // `path` with a leading "~" replaced as DuckDB replaces it (HOME, or
@@ -129,6 +131,8 @@ public:
     // leading "duckdb:" (any case) dropped, then expandHome. open() gives
     // DuckDB this path (DuckDB's own open fails on the prefix).
     static QString localPath(const QString &path);
+    // A `Use::who` in the user's language, for display.
+    static QString shownWho(const QString &who);
     enum class OpenFailure { None, InUse, Cancelled, Other };
     bool open(const QString &path, QString *outError = nullptr,
               bool readOnly = false, bool noExternalAccess = false);

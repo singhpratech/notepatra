@@ -2375,7 +2375,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 return QJsonObject();
             }
             DbConnections::Record rec;
-            rec.usedBy = QStringLiteral("a query from an MCP client");
+            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
             QString engine;
             if (!csvPath.isEmpty()) {
                 // Confine csv_path to the workspace root the git verbs use
@@ -2665,7 +2665,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
             if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
                 rec.sandboxFilesystem = true; // engine-level file-read lockdown
-                rec.usedBy = QStringLiteral("a query from an MCP client");
+                rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
 #else
                 if (err)
                     *err = QStringLiteral(
@@ -2716,7 +2716,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
             if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
                 rec.sandboxFilesystem = true; // engine-level file-read lockdown
-                rec.usedBy = QStringLiteral("a query from an MCP client");
+                rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
 #else
                 if (err)
                     *err = QStringLiteral(

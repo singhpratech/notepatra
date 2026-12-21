@@ -2340,7 +2340,7 @@ QStringList listTables(const Record &r, bool *outOk, QString *outErrorKind) {
     }
 
     Record lr = r;
-    if (lr.usedBy.isEmpty()) lr.usedBy = QStringLiteral("a table listing");
+    if (lr.usedBy.isEmpty()) lr.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a table listing"));
     QueryResult q = runQuery(lr, sql, 500, /*allowMutation=*/false);
     if (!q.ok) {
         if (outErrorKind) *outErrorKind = q.errorKind;
@@ -2417,7 +2417,9 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
     use.exclusive = allowMutation && !r.writeVetted;
     if (token) {
         use.cancelled = [token]() { return token->interruptRequested(); };
-        use.waiting = [token](const QString &holder) { token->setWaitingFor(holder); };
+        use.waiting = [token](const QString &holder, const QString &shown) {
+            token->setWaitingFor(holder, shown);
+        };
     }
     if (!client.open(openPath, &openErr, openReadOnly, use)) {
         const DuckDb::Client::OpenFailure why = client.lastOpenFailure();
@@ -2485,13 +2487,18 @@ void QueryInterruptToken::unbind() {
     QMutexLocker lk(&m_mx);
     m_interrupt = nullptr;
 }
-void QueryInterruptToken::setWaitingFor(const QString &holder) {
+void QueryInterruptToken::setWaitingFor(const QString &holder, const QString &shown) {
     QMutexLocker lk(&m_mx);
     m_waitingFor = holder;
+    m_waitingForShown = shown;
 }
 QString QueryInterruptToken::waitingFor() {
     QMutexLocker lk(&m_mx);
     return m_waitingFor;
+}
+QString QueryInterruptToken::waitingForShown() {
+    QMutexLocker lk(&m_mx);
+    return m_waitingForShown;
 }
 bool QueryInterruptToken::tryStart() {
     QMutexLocker lk(&m_mx);

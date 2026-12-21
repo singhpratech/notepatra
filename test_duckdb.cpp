@@ -16,10 +16,13 @@
 #include <unistd.h>
 #endif
 
+// A failure ends the process at once: threads a section started may still
+// use its locals, so nothing is destroyed on the way out.
 #define EXPECT(cond) \
     do { if (!(cond)) { \
         std::fprintf(stderr, "FAIL: %s line %d: %s\n", __FILE__, __LINE__, #cond); \
-        std::exit(1); \
+        std::fflush(nullptr); \
+        std::_Exit(1); \
     } } while (0)
 
 // Polls `cond` until it holds or `ms` pass (a watchdog for the waits below).
@@ -434,7 +437,7 @@ int main() {
         std::atomic<bool> r2Waiting{false};
         QThread *wt = QThread::create([&]() {
             Use u{QStringLiteral("a change"), [&]() { return false; },
-                  [&](const QString &h) { QMutexLocker lk(&toldMx); if (!h.isEmpty()) toldHolder = h; }};
+                  [&](const QString &h, const QString &) { QMutexLocker lk(&toldMx); if (!h.isEmpty()) toldHolder = h; }};
             writerOpen = writer.open(path, nullptr, false, u);
             writerOrder = ++order;
             QThread::msleep(300);  // the change runs
@@ -458,7 +461,7 @@ int main() {
         // A reader that may wait goes after the writer.
         QThread *rt = QThread::create([&]() {
             r2Open = r2.open(path, nullptr, true, Use{QStringLiteral("a query"), [&]() { return false; },
-                                                      [&](const QString &h) { if (!h.isEmpty()) r2Waiting = true; }});
+                                                      [&](const QString &h, const QString &) { if (!h.isEmpty()) r2Waiting = true; }});
             r2Order = ++order;
         });
         rt->start();
@@ -517,7 +520,7 @@ int main() {
             QThread *wt = QThread::create([&]() {
                 w.open(":memory:", nullptr, false,
                        Use{QStringLiteral("a query"), [&]() { return stopW.load(); },
-                           [&](const QString &h) { QMutexLocker lk(&toldMx); if (!h.isEmpty()) told = h; }});
+                           [&](const QString &h, const QString &) { QMutexLocker lk(&toldMx); if (!h.isEmpty()) told = h; }});
             });
             wt->start();
             EXPECT(waitFor([&]() { QMutexLocker lk(&toldMx); return !told.isEmpty(); }));
@@ -543,7 +546,7 @@ int main() {
             QThread *nt = QThread::create([&]() {
                 Use u = notebook;
                 u.cancelled = []() { return false; };
-                u.waiting = [&](const QString &h) {
+                u.waiting = [&](const QString &h, const QString &) {
                     QMutexLocker lk(&toldMx);
                     if (!h.isEmpty()) { told = h; nbWaiting = true; }
                 };
@@ -569,7 +572,7 @@ int main() {
             QString r2Told;
             QThread *rt = QThread::create([&]() {
                 r2Open = r2.open(path, nullptr, false, Use{QStringLiteral("a change"), []() { return false; },
-                                                          [&](const QString &h) {
+                                                          [&](const QString &h, const QString &) {
                                                               QMutexLocker lk(&toldMx);
                                                               if (!h.isEmpty()) { r2Told = h; r2Waiting = true; }
                                                           }});
@@ -604,7 +607,7 @@ int main() {
             QThread *nt = QThread::create([&]() {
                 Use u = notebook;
                 u.cancelled = [&]() { return stop.load(); };
-                u.waiting = [&](const QString &h) { if (!h.isEmpty()) nbWaiting = true; };
+                u.waiting = [&](const QString &h, const QString &) { if (!h.isEmpty()) nbWaiting = true; };
                 nb.open(":memory:", &nbErr, false, u);
                 nbFailure = nb.lastOpenFailure();
             });
@@ -612,7 +615,7 @@ int main() {
             EXPECT(waitFor([&]() { return nbWaiting.load(); }));
             QThread *rt = QThread::create([&]() {
                 r2Open = r2.open(":memory:", nullptr, false, Use{QStringLiteral("a query"), []() { return false; },
-                                                                [&](const QString &h) { if (!h.isEmpty()) r2Waiting = true; }});
+                                                                [&](const QString &h, const QString &) { if (!h.isEmpty()) r2Waiting = true; }});
             });
             rt->start();
             EXPECT(waitFor([&]() { return r2Waiting.load(); }));
@@ -675,7 +678,7 @@ int main() {
             QString nbErr, nbSaw;
             QThread *nt = QThread::create([&]() {
                 Use u{QStringLiteral("the SQL notebook"), []() { return false; },
-                      [&](const QString &h) { if (!h.isEmpty()) nbWaiting = true; }, /*exclusive=*/true};
+                      [&](const QString &h, const QString &) { if (!h.isEmpty()) nbWaiting = true; }, /*exclusive=*/true};
                 nbOpen = nb.open(":memory:", nullptr, false, u);
                 if (!nbOpen) return;
                 nbErr = nb.exec(sql).errorMessage;

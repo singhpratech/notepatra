@@ -3,6 +3,7 @@
 #include "duckdb_client.h"
 #include "sql_ident.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
@@ -49,6 +50,10 @@ QString Client::expandHome(const QString &path) {
 // looks for an extension named "duckdb" and fails). The app reads the name
 // as ATTACH does: the prefix is dropped here, then "~" is expanded, and the
 // result is both what the gate knows and what DuckDB opens.
+QString Client::shownWho(const QString &who) {
+    return QCoreApplication::translate("DuckDb", who.toUtf8().constData());
+}
+
 QString Client::localPath(const QString &path) {
     static const QLatin1String prefix("duckdb:");
     return expandHome(path.startsWith(prefix, Qt::CaseInsensitive) ? path.mid(prefix.size()) : path);
@@ -81,20 +86,27 @@ GlobalUse g_global;
 // exclusive opener (`exclusive`) waits for the instances open, then for the
 // exclusive openers queued before it; `self` is its own entry in that queue
 // when it has one, and is never named as what it waits for.
-QString globalWaitPhrase(bool exclusive = false, const QString &self = QString(),
-                         bool selfQueued = false) {
+// `shown`: in the user's language, for display (see Client::shownWho);
+// otherwise English, for messages that reach the model or an MCP client.
+QString globalWaitPhrase(bool exclusive, const QString &self, bool selfQueued, bool shown) {
+    auto say = [shown](const char *en, const QString &who) {
+        return shown ? QCoreApplication::translate("DuckDb", en).arg(Client::shownWho(who))
+                     : QString::fromLatin1(en).arg(who);
+    };
     if (g_global.exclusive)
-        return QStringLiteral("DuckDB, which %1 is using to run statements with writes allowed")
-            .arg(g_global.exclusiveWho);
+        return say(QT_TRANSLATE_NOOP("DuckDb", "DuckDB, which %1 is using to run statements with "
+                                               "writes allowed"),
+                   g_global.exclusiveWho);
     QStringList others = g_global.waitingExclusive;
     if (selfQueued) others.removeOne(self);
     const QString using_ = g_global.shared.isEmpty()
         ? QString()
-        : QStringLiteral("DuckDB, which %1 is using").arg(g_global.shared.firstKey());
+        : say(QT_TRANSLATE_NOOP("DuckDb", "DuckDB, which %1 is using"), g_global.shared.firstKey());
     if (exclusive && !using_.isEmpty()) return using_;
     if (!others.isEmpty())
-        return QStringLiteral("DuckDB, which %1 is waiting to use for statements with writes allowed")
-            .arg(others.first());
+        return say(QT_TRANSLATE_NOOP("DuckDb", "DuckDB, which %1 is waiting to use for statements "
+                                               "with writes allowed"),
+                   others.first());
     return using_;
 }
 
@@ -118,7 +130,7 @@ QString globalRefusal(bool exclusive) {
 }
 
 Client::OpenFailure acquireGlobal(bool exclusive, const Client::Use &use, QString *outError) {
-    const QString who = use.who.isEmpty() ? QStringLiteral("another query") : use.who;
+    const QString who = use.who.isEmpty() ? QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "another query")) : use.who;
     QMutexLocker lk(&g_fileMx);
     bool counted = false;  // this exclusive opener is in waitingExclusive
     QString told;          // the holder `use.waiting` was last told of
@@ -137,13 +149,13 @@ Client::OpenFailure acquireGlobal(bool exclusive, const Client::Use &use, QStrin
             } else {
                 ++g_global.shared[who];
             }
-            if (!told.isEmpty() && use.waiting) use.waiting(QString());
+            if (!told.isEmpty() && use.waiting) use.waiting(QString(), QString());
             return Client::OpenFailure::None;
         }
-        const QString holder = globalWaitPhrase(exclusive, who, counted);
+        const QString holder = globalWaitPhrase(exclusive, who, counted, false);
         auto leave = [&]() {
             if (counted) g_global.waitingExclusive.removeOne(who);
-            if (!told.isEmpty() && use.waiting) use.waiting(QString());
+            if (!told.isEmpty() && use.waiting) use.waiting(QString(), QString());
             g_fileFreed.wakeAll();  // a shared opener held back by this one may go now
         };
         if (!use.cancelled) {
@@ -163,7 +175,7 @@ Client::OpenFailure acquireGlobal(bool exclusive, const Client::Use &use, QStrin
         }
         if (use.waiting && holder != told) {
             told = holder;
-            use.waiting(holder);
+            use.waiting(holder, globalWaitPhrase(exclusive, who, counted, true));
         }
         g_fileFreed.wait(&g_fileMx, 50);
     }
@@ -251,16 +263,18 @@ QString holderOf(const FileUse &u) {
 }
 
 // What an opener held back by a file's gate waits for (see globalWaitPhrase).
-QString fileWaitPhrase(const FileUse &u) {
-    return u.writer || u.readers > 0
-        ? QStringLiteral("the database file, which %1 is using").arg(holderOf(u))
-        : QStringLiteral("the database file, which %1 is waiting to write to").arg(holderOf(u));
+QString fileWaitPhrase(const FileUse &u, bool shown) {
+    const char *en = u.writer || u.readers > 0
+        ? QT_TRANSLATE_NOOP("DuckDb", "the database file, which %1 is using")
+        : QT_TRANSLATE_NOOP("DuckDb", "the database file, which %1 is waiting to write to");
+    return shown ? QCoreApplication::translate("DuckDb", en).arg(Client::shownWho(holderOf(u)))
+                 : QString::fromLatin1(en).arg(holderOf(u));
 }
 
 // Takes the file for one instance, or says why not. *outKey: the key held.
 Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client::Use &use,
                                 QString *outKey, QString *outError) {
-    const QString who = use.who.isEmpty() ? QStringLiteral("another query") : use.who;
+    const QString who = use.who.isEmpty() ? QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "another query")) : use.who;
     QMutexLocker lk(&g_fileMx);
     bool counted = false;  // this writer is counted in waitingWriters
     QString told;          // the holder `use.waiting` was last told of
@@ -280,16 +294,16 @@ Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client
                 u.writer = true;
                 u.writerWho = who;
             }
-            if (!told.isEmpty() && use.waiting) use.waiting(QString());
+            if (!told.isEmpty() && use.waiting) use.waiting(QString(), QString());
             *outKey = key;
             return Client::OpenFailure::None;
         }
-        const QString holder = fileWaitPhrase(u);
+        const QString holder = fileWaitPhrase(u, false);
         const bool holderRuns = u.writer || u.readers > 0;
         auto leave = [&]() {
             if (counted) --u.waitingWriters;
             if (u.unused()) g_fileUses.remove(key);
-            if (!told.isEmpty() && use.waiting) use.waiting(QString());
+            if (!told.isEmpty() && use.waiting) use.waiting(QString(), QString());
             g_fileFreed.wakeAll();  // a reader held back by this writer may go now
         };
         if (!use.cancelled) {
@@ -317,7 +331,7 @@ Client::OpenFailure acquireFile(const QString &path, bool readOnly, const Client
         }
         if (use.waiting && holder != told) {
             told = holder;
-            use.waiting(holder);
+            use.waiting(holder, fileWaitPhrase(u, true));
         }
         g_fileFreed.wait(&g_fileMx, 50);
     }
@@ -409,7 +423,7 @@ bool Client::open(const QString &path, QString *outError, bool readOnly, const U
     const char *cpath = inMemory ? nullptr : pathUtf8.constData();
 
     m_impl->lastFailure = OpenFailure::None;
-    m_impl->who = use.who.isEmpty() ? QStringLiteral("another query") : use.who;
+    m_impl->who = use.who.isEmpty() ? QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "another query")) : use.who;
     // The process-wide lock first, then the file's gate.
     const OpenFailure g = acquireGlobal(use.exclusive, use, outError);
     if (g != OpenFailure::None) {

@@ -262,9 +262,11 @@ public:
     // What the query waits for, as DuckDb::Client::Use::waiting words it
     // ("the database file, which X is using", "DuckDB, which X is ...");
     // empty: not waiting. Set by the worker while DuckDb::Client::open
-    // waits; read anywhere.
-    void setWaitingFor(const QString &holder);
+    // waits; read anywhere. waitingFor() is English (for the model and MCP),
+    // waitingForShown() the same in the user's language.
+    void setWaitingFor(const QString &holder, const QString &shown);
     QString waitingFor();
+    QString waitingForShown();
     // The statement starts (it got its connection): false, and it must not
     // run, when an interrupt came first. Atomic with cancelIfNotStarted.
     bool tryStart();
@@ -280,6 +282,7 @@ private:
     QMutex m_mx;                          // guards m_interrupt, m_waitingFor
     std::function<void()> m_interrupt;
     QString m_waitingFor;
+    QString m_waitingForShown;
 };
 
 // `token` (optional) makes a DuckDB query interruptible from another thread —

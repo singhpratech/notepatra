@@ -2022,8 +2022,9 @@ ToolResult executeQuerySql(const ToolCall &call,
                                      "not allow this statement.").arg(why));
         rec.writeVetted = true;  // the gate above vetted it: no exclusive DuckDB lock
     }
-    rec.usedBy = allowMutation ? QStringLiteral("an approved change from the AI assistant")
-                               : QStringLiteral("a query from the AI assistant");
+    rec.usedBy = QString::fromLatin1(allowMutation
+                                         ? QT_TRANSLATE_NOOP("DuckDb", "an approved change from the AI assistant")
+                                         : QT_TRANSLATE_NOOP("DuckDb", "a query from the AI assistant"));
     DbConnections::QueryResult qr =
         DbConnections::runQuery(rec, sql, maxRows, allowMutation, token);
     if (!qr.ok) {

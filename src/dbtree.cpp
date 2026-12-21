@@ -196,7 +196,9 @@ bool DbSchema::openDuckDbForIntrospection(const DbConnections::Record &r, DuckDb
     const bool registersAView =
         !registerCsv.isEmpty() || !registerParquet.isEmpty() || !registerJson.isEmpty();
     DuckDb::Client::Use use;
-    use.who = QStringLiteral("the database tree");
+    // The record's caller when it named one (MCP's describe), else the tree.
+    use.who = r.usedBy.isEmpty() ? QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "the database tree"))
+                                 : r.usedBy;
     // Reading the tree needs a reader slot only, so it works next to other
     // readers; a file that does not exist yet is created as before.
     const bool readOnly = openPath != QLatin1String(":memory:")

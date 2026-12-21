@@ -211,7 +211,7 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
         // database, or was still opening it) is cancelled atomically: it
         // never runs, and says so.
         if (m_token && m_token->cancelIfNotStarted()) {
-            const QString holder = m_token->waitingFor();
+            const QString holder = m_token->waitingForShown();
             abandonRun(holder.isEmpty()
                            ? tr("Timed out after %1 before the statement started; the cell did "
                                 "not run.").arg(took)
@@ -220,6 +220,15 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
             return;
         }
         abandonRun(tr("Timed out after %1.").arg(took));
+    });
+
+    m_waitPoll = new QTimer(this);
+    m_waitPoll->setInterval(150);
+    connect(m_waitPoll, &QTimer::timeout, this, [this]() {
+        const QString w = m_token && !m_token->started() ? m_token->waitingForShown() : QString();
+        if (w == m_runWaitingFor) return;
+        m_runWaitingFor = w;
+        updateAllCards();
     });
 
     connect(m_conn, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
@@ -472,7 +481,10 @@ void SqlNotebookWidget::updateCard(int index) {
     const bool running = m_busy && m_runDoc == m_doc && m_runId == slot.id;
     if (card.run) card.run->setEnabled(!m_busy);
     if (!slot.hasResult || running) {
-        card.status->setText(running ? tr("Running...") : QString());
+        card.status->setText(!running ? QString()
+                             : m_runWaitingFor.isEmpty()
+                             ? tr("Running...")
+                             : tr("Waiting for %1. The cell runs when that has finished.").arg(m_runWaitingFor));
         card.status->setVisible(running);
         card.status->setStyleSheet(QString());
         card.table->hide();
@@ -527,6 +539,9 @@ void SqlNotebookWidget::updateAllCards() {
 void SqlNotebookWidget::setBusy(bool busy) {
     if (m_busy == busy) return;
     m_busy = busy;
+    m_runWaitingFor.clear();
+    if (busy) m_waitPoll->start();
+    else m_waitPoll->stop();
     m_stopBtn->setEnabled(busy);
     m_runAllBtn->setEnabled(!busy);
     m_conn->setEnabled(!busy);
@@ -562,7 +577,7 @@ void SqlNotebookWidget::startRun(QObject *doc, int id, const QString &sql, const
     m_runId = id;
     m_runText = slot->cell.text;
     m_runPrefix = statusPrefix;
-    rec.usedBy = tr("the SQL notebook");
+    rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "the SQL notebook"));
     m_token = std::make_shared<DbConnections::QueryInterruptToken>();
     auto token = m_token;
     auto keepDir = m_scratchDir;  // the temp DB outlives this widget until the worker returns

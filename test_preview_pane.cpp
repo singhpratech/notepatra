@@ -764,8 +764,17 @@ int main(int argc, char *argv[]) {
             nb->runCell(0);
             QElapsedTimer ht;
             ht.start();
-            while (nb->isBusy() && ht.elapsed() < 4000) QTest::qWait(20);
-            std::printf("     held status=%s\n", qPrintable(nb->statusTextAt(0)));
+            QString whileBusy;  // what the cell said last while it waited
+            while (nb->isBusy() && ht.elapsed() < 4000) {
+                QTest::qWait(20);
+                if (nb->isBusy() && !nb->statusTextAt(0).isEmpty()) whileBusy = nb->statusTextAt(0);
+            }
+            std::printf("     held status=%s (while waiting: %s)\n", qPrintable(nb->statusTextAt(0)),
+                        qPrintable(whileBusy));
+            EXPECT_TRUE("o: while it waits the cell says who holds the file, not Running...",
+                        whileBusy == SqlNotebookWidget::tr("Waiting for %1. The cell runs when that has finished.")
+                                         .arg(QCoreApplication::translate("DuckDb", "the database file, which %1 is using")
+                                                  .arg(DuckDb::Client::shownWho(QStringLiteral("an approved change")))));
             EXPECT_TRUE("o: a cell that only waited for its file says so, not Timed out",
                         heldIdx >= 0 && holding && !nb->isBusy()
                             && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
