@@ -81,7 +81,7 @@ static INDIC: [Scheme; 9] = [
         true,
         Junction::Schwa,
         false,
-        &[BASE],
+        &[BASE, include_str!("../../data/translit/indic_hi.tsv")],
         include_str!("../../data/translit/words_hi.tsv"),
     ),
     sch(
