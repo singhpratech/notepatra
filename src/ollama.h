@@ -287,6 +287,7 @@ private:
     QString m_mode;             // v0.1.71 — "chat" / "coding" / "data" tag for the interaction log
     QString m_fullResponse;
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
+    void appendErrorBody(const QByteArray &bytes);  // capped at kMaxStreamLine
     // The data lines of the SSE event being read: an event's data may span
     // several "data:" lines, joined with "\n" (the SSE rule). Its JSON nesting
     // is followed as lines arrive (m_sseNest), so the event is parsed once,

@@ -232,8 +232,14 @@ static QString httpErrorMessage(int status, const QByteArray &body,
                 head = fallback.isEmpty() ? QStringLiteral("Request failed.") : fallback;
             break;
     }
-    if (!providerMsg.isEmpty())
-        head += QStringLiteral("  [%1]").arg(providerMsg.trimmed());
+    if (!providerMsg.isEmpty()) {
+        // The server's own words, but not a whole page of them in the bubble.
+        constexpr int kShownProviderChars = 2000;
+        providerMsg = providerMsg.trimmed();
+        if (providerMsg.size() > kShownProviderChars)
+            providerMsg = providerMsg.left(kShownProviderChars) + QStringLiteral("…");
+        head += QStringLiteral("  [%1]").arg(providerMsg);
+    }
     return head;
 }
 
@@ -1517,6 +1523,12 @@ void OllamaClient::parseOllamaLines(const QList<QByteArray> &lines) {
 // A single network read can contain a partial frame, so we buffer until
 // we see "\n\n" between frames. Each frame starts with "data: " and
 // ends with "\n\n"; the terminal frame is the literal string "data: [DONE]".
+// An HTTP error body is kept only up to kMaxStreamLine bytes.
+void OllamaClient::appendErrorBody(const QByteArray &bytes) {
+    const qint64 room = qint64(kMaxStreamLine) - m_sseBuffer.size();
+    if (room > 0) m_sseBuffer += bytes.left(int(qMin<qint64>(room, bytes.size())));
+}
+
 void OllamaClient::onReadyReadOpenAI() {
     readOpenAiFrames();
 }
@@ -1528,9 +1540,10 @@ void OllamaClient::onReadyReadOpenAI() {
 void OllamaClient::readOpenAiFrames() {
     if (!m_reply) return;
     const QByteArray incoming = m_reply->readAll();
-    // An HTTP error body is plain JSON, not SSE: leave it whole for onFinishedOpenAI.
+    // An HTTP error body is plain JSON, not SSE: leave it whole for
+    // onFinishedOpenAI, up to kMaxStreamLine (the rest is read and dropped).
     if (m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() >= 400) {
-        m_sseBuffer += incoming;
+        appendErrorBody(incoming);
         return;
     }
     bool tooLong = false;
@@ -1974,9 +1987,10 @@ void OllamaClient::onFinishedOpenAI() {
         if (m_reply == reply) m_reply = nullptr;
     });
     // Capture trailing bytes + HTTP status once, before parsing/cleanup.
-    m_sseBuffer += m_reply->readAll();
     const int httpStatus =
         m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (httpStatus >= 400) appendErrorBody(m_reply->readAll());
+    else m_sseBuffer += m_reply->readAll();
 
     // ── HTTP / transport error short-circuit (v0.1.98) ──────────────────
     // When a chat stream fails before any token arrives — bad/expired key
