@@ -157,9 +157,10 @@ inline SystemThemeCache &systemThemeCache() {
 }
 
 // The OS light/dark preference: probed once, then cached. MainWindow
-// re-probes with refreshSystemTheme() when the user picks "System", when Qt
-// reports a theme or palette change, and when the window is activated (at
-// most every few seconds), and re-applies the theme if it changed.
+// re-probes with refreshSystemTheme() when the user picks "System" or Qt
+// reports a theme change; on a palette change or window activation (at most
+// every few seconds) it probes on a worker thread and stores the answer
+// with storeSystemTheme(). Either way it re-applies the theme if it changed.
 inline QString detectSystemTheme() {
     // Explicit override via env so power users / CI can pin this.
     const QByteArray np = qgetenv("NOTEPATRA_THEME");
@@ -171,6 +172,15 @@ inline QString detectSystemTheme() {
         ++c.probes;
     }
     return c.value;
+}
+
+// Store a probe's answer that was run elsewhere (off the GUI thread). Call
+// on the GUI thread only.
+inline void storeSystemTheme(const QString &value) {
+    SystemThemeCache &c = systemThemeCache();
+    c.value = value;
+    c.valid = true;
+    ++c.probes;
 }
 
 // Probe the OS again (not on a hot path); returns the fresh preference.

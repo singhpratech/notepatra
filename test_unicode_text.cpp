@@ -48,6 +48,8 @@
 #include <QThread>
 #include <QInputMethodEvent>
 #include <QFontDatabase>
+#include <atomic>
+#include <functional>
 #include <QGlyphRun>
 #include <QRawFont>
 #include <QTextLayout>
@@ -1693,6 +1695,74 @@ static void testSystemThemeNotProbedPerClick(MainWindow &mw, Editor *ed) {
     ed->setText(QString());
 }
 
+// Window activation re-probes the OS preference, and the probe starts
+// gsettings (up to 2 x 500 ms) or `defaults` (up to 800 ms): run on the GUI
+// thread, every click into the window froze it that long. It now runs on a
+// worker, and the answer is applied when it arrives, if it changed.
+static std::atomic<int> g_slowProbes{0};
+static QString slowFakeThemeProbe() {
+    ++g_slowProbes;
+    QThread::msleep(500);
+    return g_fakeSystemTheme;
+}
+
+static void testSystemThemeProbeOffGuiThread(MainWindow &mw, Editor *ed) {
+    std::printf("-- System theme: activation never blocks on the OS probe\n");
+    SystemThemeCache &cache = systemThemeCache();
+    QString (*const realProbe)() = cache.probe;
+    const QString savedTheme = Config::instance().theme;
+    Config::instance().theme = "System";
+    auto paperIsDark = [&] {
+        const long bgr = ed->SendScintilla(QsciScintilla::SCI_STYLEGETBACK, 32UL);
+        const int r = bgr & 0xFF, g = (bgr >> 8) & 0xFF, b = (bgr >> 16) & 0xFF;
+        return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    };
+    auto pump = [](int ms, const std::function<bool()> &done) {
+        QElapsedTimer t;
+        t.start();
+        while (t.elapsed() < ms && !(done && done())) {
+            QApplication::processEvents(QEventLoop::AllEvents, 20);
+            QThread::msleep(5);
+        }
+    };
+    // Active, Light, and the 3 s activation throttle run out.
+    cache.probe = fakeThemeProbe;
+    g_fakeSystemTheme = "Light";
+    mw.show();
+    mw.activateWindow();
+    QApplication::setActiveWindow(&mw);
+    QEvent themeChange(QEvent::ThemeChange);
+    QApplication::sendEvent(&mw, &themeChange);
+    pump(3200, nullptr);
+    EXPECT("the window is active (else activation is not tested)",
+           mw.isActiveWindow() && !paperIsDark());
+
+    cache.probe = slowFakeThemeProbe;
+    g_fakeSystemTheme = "Dark";
+    const int before = g_slowProbes;
+    QEvent activation(QEvent::ActivationChange);
+    QElapsedTimer t;
+    t.start();
+    QApplication::sendEvent(&mw, &activation);
+    const double ms = double(t.nsecsElapsed()) / 1e6;
+    EXPECT(QString("activation returns in %1 ms with a 500 ms probe (want < 20)")
+               .arg(ms, 0, 'f', 1).toUtf8().constData(),
+           ms < 20 && !paperIsDark());
+    pump(3000, [&] { return paperIsDark(); });
+    EXPECT(QString("the probe ran once on a worker (%1) and its Dark was applied (dark %2, "
+                   "editor dark %3)")
+               .arg(g_slowProbes - before).arg(npIsDarkTheme()).arg(paperIsDark())
+               .toUtf8().constData(),
+           g_slowProbes == before + 1 && npIsDarkTheme() && paperIsDark());
+
+    cache.probe = fakeThemeProbe;
+    g_fakeSystemTheme = "Light";
+    QApplication::sendEvent(&mw, &themeChange);
+    QApplication::processEvents();
+    Config::instance().theme = savedTheme;
+    cache.probe = realProbe;
+}
+
 // ── Review B10b: regex replacement takes \1 as well as $1 ───────────────────
 static void testRegexReplacementSyntax(MainWindow &mw, Editor *ed) {
     std::printf("-- regex replacement: \\1 and $1\n");
@@ -2016,6 +2086,7 @@ int main(int argc, char *argv[]) {
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
     testSystemThemeNotProbedPerClick(mw, ed);
+    testSystemThemeProbeOffGuiThread(mw, ed);
     testRegexReplacementSyntax(mw, ed);
     testEmptyRegexMatches(mw, ed);
     testEditMenuMnemonics(mw);
