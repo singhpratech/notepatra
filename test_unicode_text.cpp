@@ -481,6 +481,27 @@ static void testCompareWholeWords() {
         if (s->text().startsWith("alpha beta")) left = s;
     }
     EXPECT("ASCII highlight is just 'beta'", indicatorRun(left, 10) == qMakePair(6L, 10L));
+
+    // E5: emoji are whole tokens: 🇮🇳 vs 🇮🇸 share a regional indicator and a
+    // high surrogate, and the old per-unit tokens highlighted half a flag.
+    struct Pair { const char *a, *b; };
+    for (const Pair &p : {Pair{"🇮🇳", "🇮🇸"}, Pair{"👍🏽", "👍🏿"}, Pair{"👨‍👩‍👧", "👨‍👩‍👦"},
+                          Pair{"😀", "😁"}}) {
+        const QString a = u(p.a), b = u(p.b);
+        cw.compare("x " + a + " y\n", "a.txt", "x " + b + " y\n", "b.txt");
+        QApplication::processEvents();
+        for (QsciScintilla *s : cw.findChildren<QsciScintilla *>()) {
+            if (s->text().startsWith("x " + a)) left = s;
+            if (s->text().startsWith("x " + b)) right = s;
+        }
+        const auto runL = indicatorRun(left, 10), runR = indicatorRun(right, 11);
+        EXPECT(QString("Compare highlights the whole %1 (got %2-%3)").arg(a).arg(runL.first)
+                   .arg(runL.second).toUtf8().constData(),
+               runL == qMakePair(2L, 2L + a.toUtf8().size()));
+        EXPECT(QString("Compare highlights the whole %1 (got %2-%3)").arg(b).arg(runR.first)
+                   .arg(runR.second).toUtf8().constData(),
+               runR == qMakePair(2L, 2L + b.toUtf8().size()));
+    }
 }
 
 // ── Fix 13: code font falls back to a Devanagari font that shapes ────────────

@@ -10,6 +10,7 @@
 
 #include "compare.h"
 #include "unicode_text.h"
+#include "grapheme.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "npp_palette.h"
@@ -185,15 +186,22 @@ static QVector<InlineToken> tokenizeLine(const QString &line) {
     QVector<InlineToken> tokens;
     const int n = line.size();
     int i = 0;
+    // Walk by grapheme cluster (grapheme.h): a flag, a ZWJ family or an
+    // emoji with a skin tone is one token, and no token boundary falls
+    // between the two halves of a surrogate pair, so a highlight never lands
+    // inside a character.
+    auto wordCluster = [&](int at) {
+        int units = 0;
+        const uint cp = Grapheme::codePointAt(line, at, &units);
+        return QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == '_' ||
+               cp == 0x200C || cp == 0x200D;
+    };
     while (i < n) {
-        int j = i;
+        int j = Grapheme::clusterEnd(line, i);
         // Combining marks and joiners belong to the word: पंक्ति is one token,
         // not प + ं + क + ् + त + ि.
-        if (UnicodeText::isWordChar(line[i])) {
-            while (j < n && UnicodeText::isWordChar(line[j])) ++j;
-        } else {
-            // one-char token for punctuation, whitespace, etc
-            j = i + 1;
+        if (wordCluster(i)) {
+            while (j < n && wordCluster(j)) j = Grapheme::clusterEnd(line, j);
         }
         tokens.append({i, j - i, line.mid(i, j - i)});
         i = j;
