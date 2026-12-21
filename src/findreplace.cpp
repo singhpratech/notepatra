@@ -631,6 +631,7 @@ void FindReplaceDialog::buildGotoTab(QWidget *tab) {
     auto *row2 = new QHBoxLayout;
     m_gotoInput = new QLineEdit;
     m_gotoInput->setPlaceholderText(tr("Enter line number or byte offset..."));
+    m_gotoInput->setInputMethodHints(Qt::ImhDigitsOnly);
     row2->addWidget(m_gotoInput);
     layout->addLayout(row2);
 
@@ -648,8 +649,12 @@ void FindReplaceDialog::buildGotoTab(QWidget *tab) {
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::close);
     connect(goBtn, &QPushButton::clicked, this, [this]() {
         auto *e = getEditor(); if (!e) return;
+        // Any script's digits (२३, ٢٣) read as the number.
+        QString digits = m_gotoInput->text().trimmed();
+        for (QChar &c : digits)
+            if (c.digitValue() >= 0) c = QChar('0' + c.digitValue());
         bool ok;
-        int val = m_gotoInput->text().toInt(&ok);
+        int val = digits.toInt(&ok);
         if (!ok || val < 1) return;
         if (m_gotoLine->isChecked()) {
             e->gotoLine(val);

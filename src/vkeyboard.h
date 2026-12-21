@@ -13,6 +13,7 @@
 #include <functional>
 
 class QComboBox;
+class QHBoxLayout;
 class QDockWidget;
 class QLabel;
 class QMainWindow;
@@ -114,12 +115,16 @@ private:
     bool belongsHere(QWidget *w) const;
     bool physicalKey(QObject *obj, QEvent *ev);
     void scheduleSave();
+    void updateImBypass();
+    bool sensitiveFocus() const;
 
     QMainWindow *m_mw = nullptr;
     QWidget *m_shell = nullptr;  // floating tool window
     QDockWidget *m_dock = nullptr;
     VkKeyArea *m_keys = nullptr;
     QWidget *m_dragBar = nullptr;
+    QHBoxLayout *m_barLay = nullptr;
+    QHBoxLayout *m_headLay = nullptr;
     QLabel *m_grip = nullptr;
     QLabel *m_hint = nullptr;
     QLabel *m_title = nullptr;
@@ -155,6 +160,10 @@ private:
     int m_dockHeight = 0;
     QPointer<QWidget> m_target;
     TypingComposer *m_composer = nullptr;
+    QPointer<QWidget> m_composeTarget;  // the one widget the composer is on
+    QObject *m_composeGuard = nullptr;
+    QPointer<QWidget> m_imTarget;  // input method bypassed in physical mode
+    bool m_imWasEnabled = false;
     TargetFallback m_fallback;
 };
 

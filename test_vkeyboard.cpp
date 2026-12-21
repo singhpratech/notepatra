@@ -10,6 +10,11 @@
 // that fit their keys.
 
 #include "mainwindow.h"
+#include "aipanel.h"
+#include "dbconnections.h"
+#include "findreplace.h"
+#include "passwordgen.h"
+#include "preferences.h"
 #include "numerals.h"
 #include "editor.h"
 #include "typing_composer.h"
@@ -28,6 +33,11 @@
 #include <QSlider>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QPlainTextEdit>
+#include <QPointer>
+#include <QPushButton>
+#include <QStackedWidget>
+#include <QTimer>
 #include <QImage>
 #include <QScreen>
 
@@ -197,6 +207,42 @@ static void testTables() {
     EXPECT("Tamil: no ba/ga/da keys (reduced set)",
            ta.out("AD06", false, false).isEmpty() && ta.out("AD08", false, false).isEmpty() &&
                ta.out("AD09", false, false).isEmpty());
+    // Every Indic layout reaches all ten of its script's digits somewhere.
+    const QHash<QString, int> zero{{"Deva", 0x966}, {"Beng", 0x9E6}, {"Gujr", 0xAE6}, {"Guru", 0xA66},
+                                   {"Taml", 0xBE6}, {"Telu", 0xC66}, {"Knda", 0xCE6}, {"Mlym", 0xD66}};
+    for (const QString &id : Vk::layoutIds()) {
+        const Vk::Layout &l = Vk::layout(id);
+        QSet<QString> outs;
+        bool nfc = true;
+        QString notNfc;
+        for (auto it = l.keys.constBegin(); it != l.keys.constEnd(); ++it)
+            for (int lv = 0; lv < 4; ++lv) {
+                const QString t = l.out(it.key(), lv & 1, lv & 2).text;
+                outs << t;
+                if (t != t.normalized(QString::NormalizationForm_C)) nfc = false, notNfc = it.key();
+            }
+        for (const Vk::KeyOut &o : l.quick) {
+            outs << o.text;
+            if (o.text != o.text.normalized(QString::NormalizationForm_C)) nfc = false, notNfc = o.text;
+        }
+        EXPECT(q(id + ": every key types NFC text " + notNfc), nfc);
+        QFile f(":/keyboards/" + id + ".kbd");
+        f.open(QIODevice::ReadOnly);
+        const QString raw = QString::fromUtf8(f.readAll());
+        EXPECT(q(id + ": the file is NFC"), raw == raw.normalized(QString::NormalizationForm_C));
+        if (!zero.contains(l.script) || !id.endsWith(QLatin1String("-inscript"))) continue;
+        QString missing;
+        for (int d = 0; d < 10; ++d)
+            if (!outs.contains(QString(QChar(zero.value(l.script) + d)))) missing += QString::number(d);
+        EXPECT(q(id + ": all ten native digits can be typed (missing: " + missing + ")"), missing.isEmpty());
+    }
+    EXPECT("Russian AltGr+8 = ₽", Vk::layout("ru").out("AE08", false, true).text == u("₽"));
+    int lla = 0;
+    const Vk::Layout &hil = Vk::layout("hi-inscript");
+    for (auto it = hil.keys.constBegin(); it != hil.keys.constEnd(); ++it)
+        for (int lv = 0; lv < 4; ++lv) lla += hil.out(it.key(), lv & 1, lv & 2).text == u("ळ");
+    EXPECT("Hindi: ळ on one key level only (" + QByteArray::number(lla) + ")", lla == 1);
+    EXPECT("Bengali Z = ৎ", Vk::layout("bn-inscript").out("AB01", false, false).text == u("ৎ"));
     EXPECT("dead keys: FR ^, DE ´, ES ´, PT ~",
            Vk::layout("fr-azerty").out("AD11", false, false).kind == Vk::KeyOut::Dead &&
                Vk::layout("de-qwertz").out("AE12", false, false).kind == Vk::KeyOut::Dead &&
@@ -482,6 +528,299 @@ static void testPhysical(MainWindow &mw, VirtualKeyboard *kb) {
     EXPECT("click mode leaves physical keys alone (k)", ed->text() == u("k"));
 }
 
+// ── Fields the keyboard must leave alone, or find ─────────────────────────
+
+static QAction *act(MainWindow &mw) { return actionNamed(mw, "On-Screen Keyboard"); }
+
+class AIPanelTestAccess {
+public:
+    static void openSettings(AIPanel *p) { p->openAiSettingsDialog(); }
+};
+
+static QLineEdit *passwordIn(QWidget *root) {
+    for (QLineEdit *l : root->findChildren<QLineEdit *>())
+        if (l->echoMode() == QLineEdit::Password) return l;
+    return nullptr;
+}
+
+// Brings `w` on screen: its window shown and active, its stack page and tab current.
+static bool focusField(QWidget *w) {
+    w->window()->show();
+    for (QWidget *p = w; p && !p->isWindow(); p = p->parentWidget()) {
+        if (auto *st = qobject_cast<QStackedWidget *>(p->parentWidget())) st->setCurrentWidget(p);
+        if (!p->isVisible() && !p->isWindow()) p->show();
+    }
+    QApplication::setActiveWindow(w->window());
+    w->setFocus();
+    settle();
+    if (QApplication::focusWidget() != w)
+        std::printf("    (field enabled %d visible %d, focus on %s)\n", w->isEnabled(), w->isVisible(),
+                    QApplication::focusWidget() ? QApplication::focusWidget()->metaObject()->className() : "none");
+    return QApplication::focusWidget() == w;
+}
+
+static void checkPassword(Editor *ed, VirtualKeyboard *kb, QLineEdit *pw, const QByteArray &name) {
+    EXPECT(name + ": the password field is there and focused", pw && focusField(pw));
+    if (!pw) return;
+    const QString edText = ed->text();
+    kb->setLayoutId("en-us");
+    kb->setLayoutId("hi-inscript");  // clears "Key pressed"
+    const bool im = pw->testAttribute(Qt::WA_InputMethodEnabled);
+    kb->setMode(VirtualKeyboard::PhysicalMode);
+    pw->clear();
+    physical(pw, 38, Qt::Key_A, "a");
+    physical(pw, 33, Qt::Key_P, "p");
+    EXPECT(name + ": physical keys stay as the OS typed them (" + q(pw->text()) + ")", pw->text() == u("ap"));
+    EXPECT(name + ": no key shown in Key pressed (" + q(kb->pressedText()) + ")", kb->pressedText().isEmpty());
+    EXPECT(name + ": its input method setting is left alone", pw->testAttribute(Qt::WA_InputMethodEnabled) == im);
+    kb->setMode(VirtualKeyboard::ClickMode);
+    pw->clear();
+    click(kb, "AC08");
+    click(kb, "quick:0");
+    EXPECT(name + ": clicks type nothing anywhere (field \"" + q(pw->text()) + "\")",
+           pw->text().isEmpty() && ed->text() == edText && kb->pressedText().isEmpty());
+}
+
+static void testPasswords(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- password fields are never typed into or echoed\n");
+    Editor *ed = freshTab(mw);
+    ed->setText("keep");
+
+    auto *prefs = new PreferencesDialog(&mw);
+    checkPassword(ed, kb, passwordIn(prefs), "Preferences API key");
+    delete prefs;
+
+    auto *db = new DbConnectionsDialog(&mw);
+    for (QComboBox *c : db->findChildren<QComboBox *>()) {  // a networked driver enables the password
+        const int i = c->findText(QStringLiteral("Postgre"), Qt::MatchContains);
+        if (i >= 0) c->setCurrentIndex(i);
+    }
+    checkPassword(ed, kb, passwordIn(db), "Database password");
+    delete db;
+
+    auto *gen = new PasswordGenPanel(&mw);
+    gen->setWindowFlags(Qt::Window);
+    checkPassword(ed, kb, passwordIn(gen), "SSH key passphrase");
+    delete gen;
+
+#ifndef NOTEPATRA_NO_CLOUD
+    auto *ai = new AIPanel(&mw);
+    ai->setWindowFlags(Qt::Window);
+    bool ran = false;
+    QTimer::singleShot(0, &mw, [&]() {
+        auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        if (dlg) {
+            ran = true;
+            checkPassword(ed, kb, passwordIn(dlg), "AI provider key");
+            dlg->reject();
+        }
+    });
+    AIPanelTestAccess::openSettings(ai);
+    EXPECT("AI Settings dialog was reached", ran);
+    delete ai;
+#endif
+    QApplication::setActiveWindow(&mw);
+    ed->setFocus();
+    settle();
+}
+
+static void testFindField(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- the Find field (an editable combo box)\n");
+    Editor *ed = freshTab(mw);
+    ed->setText("doc");
+    actionNamed(mw, "Find...")->trigger();
+    settle();
+    auto *fd = mw.findChild<FindReplaceDialog *>();
+    EXPECT("Find dialog is open", fd != nullptr);
+    if (!fd) return;
+    QComboBox *cb = fd->findInput();
+    QApplication::setActiveWindow(fd);
+    cb->setFocus();
+    cb->lineEdit()->clear();
+    settle();
+    QWidget *fw = QApplication::focusWidget();
+    EXPECT("focus is in the Find box", fw == cb || fw == cb->lineEdit());
+    kb->setLayoutId("hi-inscript");
+    kb->setMode(VirtualKeyboard::PhysicalMode);
+    physical(fw, 45, Qt::Key_K, "k");
+    EXPECT("physical K types क into the Find box (" + q(cb->lineEdit()->text()) + ")",
+           cb->lineEdit()->text() == u("क"));
+    kb->setMode(VirtualKeyboard::ClickMode);
+    cb->lineEdit()->clear();
+    click(kb, "AC08");
+    click(kb, "AD03");
+    EXPECT("clicks type का into the Find box, not the document (box \"" + q(cb->lineEdit()->text()) +
+               "\", doc \"" + q(ed->text()) + "\")",
+           cb->lineEdit()->text() == u("का") && ed->text() == u("doc"));
+
+    // Focus on something that is not a text field: nothing is typed anywhere.
+    QPushButton *btn = nullptr;
+    for (QPushButton *b : fd->findChildren<QPushButton *>())
+        if (b->isVisible() && b->focusPolicy() != Qt::NoFocus) btn = b;
+    if (btn) {
+        btn->setFocus();
+        settle();
+        const QString box = cb->lineEdit()->text();
+        click(kb, "AC08");
+        EXPECT("focus on a button: a click types nowhere",
+               QApplication::focusWidget() == btn && ed->text() == u("doc") && cb->lineEdit()->text() == box);
+    }
+
+    // Go To: digits stay digits, and other scripts' digits work.
+    QLineEdit *go = nullptr;
+    for (QLineEdit *x : fd->findChildren<QLineEdit *>())
+        if (x->placeholderText().contains(QLatin1String("line number"))) go = x;
+    EXPECT("Go To field found", go != nullptr);
+    if (go) {
+        kb->setMode(VirtualKeyboard::PhysicalMode);
+        EXPECT("Go To field focused", focusField(go));
+        go->clear();
+        physical(go, 11, Qt::Key_2, "2");
+        physical(go, 12, Qt::Key_3, "3");
+        EXPECT("Go To: physical 2 3 stay 23 (" + q(go->text()) + ")", go->text() == u("23"));
+        kb->setMode(VirtualKeyboard::ClickMode);
+        QString lines;
+        for (int i = 1; i <= 30; ++i) lines += QString::number(i) + "\n";
+        ed->setText(lines);
+        ed->setCursorPosition(0, 0);
+        go->setText(u("१२"));
+        QPushButton *goBtn = nullptr;
+        for (QPushButton *b : fd->findChildren<QPushButton *>())
+            if (QString(b->text()).remove('&') == QLatin1String("Go")) goBtn = b;
+        if (goBtn) goBtn->click();
+        int line = -1, col = -1;
+        ed->getCursorPosition(&line, &col);
+        EXPECT("Go To १२ goes to line 12 (" + QByteArray::number(line + 1) + ")", line == 11);
+    }
+    fd->hide();
+    QApplication::setActiveWindow(&mw);
+    ed->setFocus();
+    settle();
+}
+
+static void testComposerScope(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- the composer only takes the keyboard's own keys\n");
+    kb->setMode(VirtualKeyboard::ClickMode);
+    Editor *ed = freshTab(mw);
+    kb->setLayoutId("ko-2set");
+    clicks(kb, {"AC05", "AC08"});  // ㅎ ㅏ
+    EXPECT("Korean click: composing", kb->composer()->isComposing());
+    physical(ed, 42, Qt::Key_G, "g");  // the real keyboard, click mode
+    physical(ed, 45, Qt::Key_K, "k");
+    settle();
+    EXPECT("a real key commits 하 and types as usual (" + q(ed->text()) + ")", ed->text() == u("하gk"));
+    clicks(kb, {"AC05", "AC08"});
+    QPointer<TypingComposer> tc = kb->composer();
+    act(mw)->trigger();  // close
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    settle();
+    EXPECT("closing commits the syllable (" + q(ed->text()) + ")", ed->text() == u("하gk하"));
+    EXPECT("closing takes the composer off the editor", tc.isNull());
+    QTest::keyClicks(ed, "gk");
+    EXPECT("closed: the real keyboard types Latin (" + q(ed->text()) + ")", ed->text() == u("하gk하gk"));
+    act(mw)->trigger();  // open again
+    settle();
+    kb->setLayoutId("hi-inscript");
+}
+
+static void testPhysicalDetails(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- physical mode: input method, AltGr, CapsLock, read-only\n");
+    kb->setLayoutId("hi-inscript");
+    Editor *ed = freshTab(mw);
+    kb->setMode(VirtualKeyboard::PhysicalMode);
+    settle();
+    EXPECT("physical mode turns the OS input method off on the editor",
+           !ed->testAttribute(Qt::WA_InputMethodEnabled));
+    physical(ed, 34, Qt::Key_Dead_Circumflex, QString());  // an OS dead key on the [ key
+    physical(ed, 26, Qt::Key_E, "e");
+    EXPECT("an OS dead key types by its place: [ then E = डा (" + q(ed->text()) + ")", ed->text() == u("डा"));
+    kb->setMode(VirtualKeyboard::ClickMode);
+    EXPECT("click mode gives the input method back", ed->testAttribute(Qt::WA_InputMethodEnabled));
+    kb->setMode(VirtualKeyboard::PhysicalMode);
+    act(mw)->trigger();  // close in physical mode
+    settle();
+    EXPECT("closing gives the input method back", ed->testAttribute(Qt::WA_InputMethodEnabled));
+    act(mw)->trigger();
+    settle();
+
+    // AltGr released in another application.
+    ed = freshTab(mw);
+    QKeyEvent altgr(QEvent::KeyPress, Qt::Key_AltGr, Qt::NoModifier, 108, 0, 0);
+    QApplication::sendEvent(ed, &altgr);
+    QApplicationStateChangeEvent away(Qt::ApplicationInactive);
+    QApplication::sendEvent(qApp, &away);
+    physical(ed, 45, Qt::Key_K, "k");
+    EXPECT("AltGr let go outside the app is not stuck (" + q(ed->text()) + ")", ed->text() == u("क"));
+
+    // CapsLock: the OS sends K without Shift.
+    ed = freshTab(mw);
+    kb->setLayoutId("ru");
+    physical(ed, 45, Qt::Key_K, "K");
+    physical(ed, 45, Qt::Key_K, "k", Qt::ShiftModifier);
+    physical(ed, 45, Qt::Key_K, "k");
+    EXPECT("CapsLock: Л, Shift+CapsLock: л, then л (" + q(ed->text()) + ")", ed->text() == u("Ллл"));
+
+    // Read-only: keys pass through to the widget.
+    kb->setLayoutId("hi-inscript");
+    auto *ro = new QPlainTextEdit(&mw);
+    ro->setReadOnly(true);
+    ro->show();
+    ro->setFocus();
+    settle();
+    int seen = 0;
+    struct Count : QObject {
+        int *n;
+        explicit Count(int *c) : n(c) {}
+        bool eventFilter(QObject *, QEvent *e) override {
+            if (e->type() == QEvent::KeyPress) ++*n;
+            return false;
+        }
+    } counter(&seen);
+    ro->installEventFilter(&counter);
+    physical(ro, 45, Qt::Key_K, "k");
+    EXPECT("read-only: the key reaches the widget (Ctrl+C, arrows keep working)", seen == 1);
+    ro->removeEventFilter(&counter);
+    delete ro;
+
+    // Switching mode drops a pending dead key and the latches.
+    kb->setMode(VirtualKeyboard::ClickMode);
+    kb->setLayoutId("fr-azerty");
+    click(kb, "AD11");
+    click(kb, "shift");
+    kb->setMode(VirtualKeyboard::PhysicalMode);
+    EXPECT("mode switch clears the dead key and Shift", kb->pendingDead().isEmpty() && !kb->shiftLatched());
+    kb->setMode(VirtualKeyboard::ClickMode);
+    kb->setLayoutId("hi-inscript");
+    ed->setFocus();
+    settle();
+}
+
+static void testDocked(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- docked: Float in the header, room for the editor\n");
+    const QSize keep = mw.size();
+    mw.resize(1000, 560);
+    settle();
+    kb->setDocked(true);
+    settle();
+    QWidget *bar = kb->findChild<QWidget *>("vkbDragBar");
+    QWidget *dockBtn = kb->findChild<QWidget *>("vkbDockButton");
+    QWidget *close = kb->findChild<QWidget *>("vkbClose");
+    const int dy = qAbs(dockBtn->mapTo(kb, dockBtn->rect().center()).y() - close->mapTo(kb, close->rect().center()).y());
+    EXPECT("docked: no drag bar; Float is on the Close row",
+           !bar->isVisible() && dockBtn->isVisible() && dy <= 4);
+    EXPECT("docked: at most 40 % of the window (" + QByteArray::number(kb->dock()->height()) + " of " +
+               QByteArray::number(mw.height()) + ")",
+           kb->dock()->height() <= mw.height() * 2 / 5 + 2);
+    QStringList clipped = kb->clippedKeys();
+    EXPECT("docked: legends still fit (" + q(clipped.mid(0, 4).join(' ')) + ")", clipped.isEmpty());
+    kb->setDocked(false);
+    settle();
+    EXPECT("floating: the drag bar holds Dock at bottom again",
+           bar->isVisible() && dockBtn->parentWidget() == bar);
+    mw.resize(keep);
+    settle();
+}
+
 static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
     std::printf("-- window: clamp, dock, opacity\n");
     const QRect screen(0, 0, 1600, 900);
@@ -496,6 +835,15 @@ static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
     EXPECT("a rect on the second screen is kept",
            VirtualKeyboard::clampToScreens(QRect(1800, 200, 900, 380), {screen, second}, screen) ==
                QRect(1800, 200, 900, 380));
+    const QRect strip = [](const QRect &r) { return QRect(r.x(), r.y(), r.width(), 96); }(
+        VirtualKeyboard::clampToScreens(QRect(100, -280, 900, 380), {screen}, screen));
+    EXPECT("a rect whose top bar is above the screen comes down: bar fully on screen (y " +
+               QByteArray::number(strip.y()) + ")",
+           screen.contains(strip));
+    const QRect left = VirtualKeyboard::clampToScreens(QRect(-790, 100, 900, 380), {screen}, screen);
+    EXPECT("110 px on screen at the left: moved so Dock and Close are reachable (x " +
+               QByteArray::number(left.x()) + ")",
+           screen.contains(QRect(left.x(), left.y(), left.width(), 96)) && left.y() == 100);
     const QRect none = VirtualKeyboard::clampToScreens(QRect(), {screen}, screen);
     EXPECT("never placed: low and centred on the primary screen",
            screen.contains(none) && none.center().x() == screen.center().x());
@@ -534,7 +882,7 @@ static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
     EXPECT("Float: back in its own window",
            !kb->isDocked() && !kb->dock()->isVisible() && kb->floatingWindow()->isVisible() &&
                kb->parentWidget() == kb->floatingWindow());
-    kb->floatingWindow()->setGeometry(140, 160, 980, 420);
+    kb->floatingWindow()->setGeometry(40, 60, 720, 400);
     settle();
 
     // Transparency, remembered.
@@ -547,6 +895,7 @@ static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
     EXPECT("docked keyboards are opaque", qAbs(kb->floatingWindow()->windowOpacity() - 1.0) < 0.01);
     kb->setDocked(false);
     kb->setLayoutId("ta-inscript");
+    const QRect placed = kb->floatingWindow()->geometry();
     kb->dismiss();
     cfg.vkbOpacity = 0;
     cfg.vkbTransparent = false;
@@ -558,7 +907,7 @@ static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
                 cfg.vkbH);
     EXPECT("saved: opacity 60, transparent, Tamil, floating, rect",
            cfg.vkbOpacity == 60 && cfg.vkbTransparent && cfg.vkbLayout == u("ta-inscript") && !cfg.vkbDocked &&
-               cfg.vkbX == 140 && cfg.vkbY == 160 && cfg.vkbW == 980 && cfg.vkbH == 420);
+               QRect(cfg.vkbX, cfg.vkbY, cfg.vkbW, cfg.vkbH) == placed);
     auto *again = new VirtualKeyboard(&mw);
     EXPECT("a new keyboard starts transparent at 60 % with Tamil",
            again->isTransparent() && again->opacityPercent() == 60 && again->layoutId() == u("ta-inscript"));
@@ -653,6 +1002,11 @@ int main(int argc, char *argv[]) {
     testNumerals(mw, kb);
     testFocus(mw, kb);
     testPhysical(mw, kb);
+    testPasswords(mw, kb);
+    testFindField(mw, kb);
+    testComposerScope(mw, kb);
+    testPhysicalDetails(mw, kb);
+    testDocked(mw, kb);
     testWindow(mw, kb);
     testLegends(kb);
 

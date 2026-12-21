@@ -10,6 +10,8 @@
 #include "themes.h"
 #include "typing_composer.h"
 
+#include <QAbstractScrollArea>
+#include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
 #include <QDockWidget>
@@ -18,6 +20,7 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHelpEvent>
+#include <QInputMethod>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -34,6 +37,7 @@
 #include <QTextEdit>
 #include <QTextLayout>
 #include <QTimer>
+#include <QValidator>
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -41,6 +45,7 @@
 #include <Qsci/qsciscintilla.h>
 
 #include <algorithm>
+#include <functional>
 #include <cmath>
 
 namespace {
@@ -78,15 +83,65 @@ void resolveColors() {
     }
 }
 
-// The editable widget `w` is, or is inside (an editor, a text field).
+// The editable widget `w` is, or is inside (an editor, a text field, the
+// field of an editable combo box such as Find).
 QWidget *editableTarget(QWidget *w) {
     for (QWidget *p = w; p; p = p->parentWidget()) {
+        if (auto *cb = qobject_cast<QComboBox *>(p))
+            return cb->isEditable() ? cb->lineEdit() : nullptr;
         if (qobject_cast<QsciScintilla *>(p) || qobject_cast<QLineEdit *>(p) ||
             qobject_cast<QPlainTextEdit *>(p) || qobject_cast<QTextEdit *>(p))
             return p;
         if (p->isWindow()) break;
     }
     return nullptr;
+}
+
+// Password fields and other hidden text: never typed into, remapped or echoed.
+bool isSensitive(QWidget *t) {
+    if (!t) return false;
+    if (auto *l = qobject_cast<QLineEdit *>(t))
+        if (l->echoMode() != QLineEdit::Normal) return true;
+    return t->inputMethodHints() & (Qt::ImhSensitiveData | Qt::ImhHiddenText);
+}
+
+// Fields that take only a number (spin boxes, Go To): physical keys stay digits.
+bool isNumericField(QWidget *t) {
+    if (!t) return false;
+    if (t->inputMethodHints() & (Qt::ImhDigitsOnly | Qt::ImhFormattedNumbersOnly |
+                                 Qt::ImhDialableCharactersOnly))
+        return true;
+    if (auto *l = qobject_cast<QLineEdit *>(t)) {
+        if (qobject_cast<const QIntValidator *>(l->validator()) ||
+            qobject_cast<const QDoubleValidator *>(l->validator()))
+            return true;
+        if (qobject_cast<QAbstractSpinBox *>(l->parentWidget())) return true;
+    }
+    return false;
+}
+
+// An event filter that runs a function.
+class FnFilter : public QObject {
+public:
+    FnFilter(std::function<bool(QObject *, QEvent *)> fn, QObject *parent)
+        : QObject(parent), m_fn(std::move(fn)) {}
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *ev) override { return m_fn(obj, ev); }
+
+private:
+    std::function<bool(QObject *, QEvent *)> m_fn;
+};
+
+bool isModifierOnly(int key) {
+    switch (key) {
+    case Qt::Key_Shift: case Qt::Key_Control: case Qt::Key_Alt: case Qt::Key_Meta:
+    case Qt::Key_AltGr: case Qt::Key_CapsLock: case Qt::Key_NumLock: case Qt::Key_Super_L:
+    case Qt::Key_Super_R:
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool isReadOnly(QWidget *t) {
@@ -189,7 +244,7 @@ public:
     };
 
     QSize sizeHint() const override { return QSize(900, 330); }
-    QSize minimumSizeHint() const override { return QSize(440, 170); }
+    QSize minimumSizeHint() const override { return QSize(440, 120); }
 
     qreal keyHeight() const {
         const QVector<Cell> c = cells();
@@ -452,13 +507,15 @@ VirtualKeyboard::VirtualKeyboard(QMainWindow *mainWindow) : QWidget(nullptr), m_
     shellLay->addWidget(this);
     connect(qApp, &QApplication::focusChanged, this, [this](QWidget *, QWidget *now) {
         QWidget *t = editableTarget(now);
-        if (t && belongsHere(t) && !isAncestorOf(t)) m_target = t;
+        if (t && !isSensitive(t) && belongsHere(t) && !isAncestorOf(t)) m_target = t;
+        updateImBypass();
     });
     applyTheme();
 }
 
 VirtualKeyboard::~VirtualKeyboard() {
     if (m_filterInstalled) qApp->removeEventFilter(this);
+    if (m_imTarget) m_imTarget->setAttribute(Qt::WA_InputMethodEnabled, m_imWasEnabled);
 }
 
 void VirtualKeyboard::buildUi() {
@@ -482,7 +539,7 @@ void VirtualKeyboard::buildUi() {
     m_dragBar->setObjectName(QStringLiteral("vkbDragBar"));
     m_dragBar->setAttribute(Qt::WA_StyledBackground, true);
     m_dragBar->installEventFilter(this);
-    auto *bar = new QHBoxLayout(m_dragBar);
+    auto *bar = m_barLay = new QHBoxLayout(m_dragBar);
     bar->setContentsMargins(10, 5, 10, 5);
     bar->setSpacing(8);
     m_grip = new QLabel(QStringLiteral("⋮⋮"), m_dragBar);
@@ -517,7 +574,7 @@ void VirtualKeyboard::buildUi() {
     outer->addWidget(m_dragBar);
 
     // Title row: layout, input mode, last key, close.
-    auto *head = new QHBoxLayout;
+    auto *head = m_headLay = new QHBoxLayout;
     head->setSpacing(10);
     m_title = new QLabel(tr("On-Screen Keyboard"), this);
     m_title->setObjectName(QStringLiteral("vkbTitle"));
@@ -616,9 +673,22 @@ QRect VirtualKeyboard::clampToScreens(const QRect &want, const QVector<QRect> &s
                        : screens.isEmpty() ? QRect(0, 0, 1280, 800)
                                            : screens.first();
     if (want.isValid()) {
+        // The top strip holds the drag bar, Dock and Close: all of it on one screen.
+        const QRect strip(want.x(), want.y(), want.width(), qMin(want.height(), 96));
+        const QRect *best = nullptr;
+        int bestArea = 0;
         for (const QRect &s : screens) {
+            if (s.contains(strip)) return want;
             const QRect inter = s.intersected(want);
-            if (inter.width() >= 100 && inter.height() >= 100) return want;
+            const int area = inter.isValid() ? inter.width() * inter.height() : 0;
+            if (area > bestArea) best = &s, bestArea = area;
+        }
+        if (best && bestArea >= 100 * 100) {
+            const QRect &s = *best;
+            const int w = qMin(want.width(), s.width());
+            const int h = qMin(want.height(), s.height());
+            return QRect(qBound(s.left(), want.x(), s.right() + 1 - w),
+                         qBound(s.top(), want.y(), s.bottom() + 1 - h), w, h);
         }
     }
     int w = want.isValid() ? want.width() : 920;
@@ -643,7 +713,8 @@ void VirtualKeyboard::open() {
         m_shell->hide();
         m_dock->setWidget(this);
         m_dock->show();
-        const int h = m_dockHeight > 120 ? m_dockHeight : 330;
+        // At most 40 % of the window, so the editor keeps room; keys scale down.
+        const int h = qMin(m_dockHeight > 120 ? m_dockHeight : 330, qMax(170, m_mw->height() * 2 / 5));
         m_mw->resizeDocks({m_dock}, {h}, Qt::Vertical);
     } else {
         m_dock->hide();
@@ -657,6 +728,7 @@ void VirtualKeyboard::open() {
     applyOpacity();
     syncHeader();
     updateFilter();
+    updateImBypass();
     emit openChanged(true);
 }
 
@@ -671,6 +743,7 @@ void VirtualKeyboard::dismiss() {
     m_shift = m_altgr = m_physShift = m_physAltGr = false;
     m_physDown.clear();
     updateFilter();
+    updateImBypass();
     emit openChanged(false);
 }
 
@@ -689,9 +762,12 @@ void VirtualKeyboard::setLayoutId(const QString &id) {
 }
 
 void VirtualKeyboard::setMode(Mode m) {
+    stopComposer();
+    m_engine.clearDead();
     m_mode = m;
-    m_physShift = m_physAltGr = false;
+    m_shift = m_altgr = m_physShift = m_physAltGr = false;
     m_physDown.clear();
+    updateImBypass();
     syncHeader();
     updateFilter();
     m_keys->update();
@@ -732,8 +808,16 @@ void VirtualKeyboard::syncHeader() {
     m_dockBtn->setText(m_docked ? tr("Float") : tr("Dock at bottom"));
     m_dockBtn->setToolTip(m_docked ? tr("Undock into a window you can move")
                                    : tr("Dock the keyboard at the bottom of the window"));
-    m_grip->setVisible(!m_docked);
-    m_hint->setVisible(!m_docked);
+    // Docked: no drag bar; Float sits next to Close.
+    QHBoxLayout *home = m_docked ? m_headLay : m_barLay;
+    if (home->indexOf(m_dockBtn) < 0) {
+        m_barLay->removeWidget(m_dockBtn);
+        m_headLay->removeWidget(m_dockBtn);
+        home->insertWidget(home->indexOf(m_docked ? static_cast<QWidget *>(m_closeBtn) : m_transBtn),
+                           m_dockBtn);
+        m_dockBtn->show();
+    }
+    m_dragBar->setVisible(!m_docked);
     m_transBtn->setVisible(!m_docked);
     m_transBtn->setChecked(m_transparent);
     m_opacitySlider->setVisible(!m_docked && m_transparent);
@@ -750,7 +834,8 @@ void VirtualKeyboard::fitHeader() {
         for (QWidget *x : ws) w += x->sizeHint().width() + 10;
         return w;
     };
-    const int fixed = need({m_layoutCombo, m_clickBtn, m_physBtn, m_closeBtn});
+    const int fixed = need({m_layoutCombo, m_clickBtn, m_physBtn, m_closeBtn}) +
+                      (m_docked ? need({m_dockBtn}) : 0);
     m_title->setVisible(fixed + need({m_title}) <= avail);
     m_pressed->setVisible(fixed + need({m_title, m_pressed}) <= avail);
     if (!m_docked) {
@@ -807,11 +892,40 @@ bool VirtualKeyboard::belongsHere(QWidget *w) const {
     return false;
 }
 
+// The focused field; nothing when focus is on something else (a button, a
+// password). Only with no focus at all: the last field, then the editor.
 QWidget *VirtualKeyboard::target() const {
-    if (m_target && m_target->isVisible()) return m_target;
-    QWidget *t = editableTarget(QApplication::focusWidget());
-    if (t && belongsHere(t) && !isAncestorOf(t)) return t;
+    QWidget *fw = QApplication::focusWidget();
+    if (fw && !isAncestorOf(fw)) {
+        QWidget *t = belongsHere(fw) ? editableTarget(fw) : nullptr;
+        return t && !isSensitive(t) ? t : nullptr;
+    }
+    if (m_target && m_target->isVisible() && !isSensitive(m_target)) return m_target;
     return m_fallback ? m_fallback() : nullptr;
+}
+
+bool VirtualKeyboard::sensitiveFocus() const {
+    QWidget *fw = QApplication::focusWidget();
+    return fw && (isSensitive(fw) || isSensitive(editableTarget(fw)));
+}
+
+// Physical mode reads keys by position, so the platform input context (OS
+// dead keys, compose) must not eat them first; restored when it ends.
+void VirtualKeyboard::updateImBypass() {
+    QWidget *want = nullptr;
+    if (m_open && m_mode == PhysicalMode) {
+        QWidget *fw = QApplication::focusWidget();
+        QWidget *t = fw && belongsHere(fw) && !isAncestorOf(fw) ? editableTarget(fw) : nullptr;
+        if (t && !isSensitive(t) && !isNumericField(t) && !isReadOnly(t)) want = fw;
+    }
+    if (want == m_imTarget) return;
+    if (m_imTarget) m_imTarget->setAttribute(Qt::WA_InputMethodEnabled, m_imWasEnabled);
+    m_imTarget = want;
+    if (want) {
+        m_imWasEnabled = want->testAttribute(Qt::WA_InputMethodEnabled);
+        want->setAttribute(Qt::WA_InputMethodEnabled, false);
+    }
+    QGuiApplication::inputMethod()->update(Qt::ImEnabled);
 }
 
 QWidget *VirtualKeyboard::keyArea() const { return m_keys; }
@@ -853,6 +967,7 @@ void VirtualKeyboard::setPressedLabel(const QString &pos, const QString &out) {
 }
 
 void VirtualKeyboard::pressKey(const QString &id) {
+    if (sensitiveFocus()) return;
     m_engine.setAsciiDigits(Config::instance().uiNumerals == npNumeralsLatin());
     const bool compose = m_engine.layout() && !m_engine.layout()->compose.isEmpty();
     if (id == QLatin1String("shift")) {
@@ -989,6 +1104,7 @@ bool VirtualKeyboard::feedComposer(const QString &latin) {
     const Vk::Layout *l = m_engine.layout();
     QWidget *t = target();
     if (!l || l->compose.isEmpty() || !t || isReadOnly(t) || latin.isEmpty()) return false;
+    if (m_composeTarget && m_composeTarget != t) stopComposer();
     TypingComposer *tc = composer();
     const bool composing = tc->isComposing() && tc->target() == t;
     if (!composing) {
@@ -1005,10 +1121,25 @@ bool VirtualKeyboard::feedComposer(const QString &latin) {
         }
     }
     tc->setEnabled(true);
-    tc->attach(t);
-    // First in line on this widget, ahead of the window's own composer.
-    t->removeEventFilter(tc);
-    t->installEventFilter(tc);
+    if (m_composeTarget != t) {
+        tc->attach(t);
+        // First in line on this widget, ahead of the window's own composer.
+        t->removeEventFilter(tc);
+        t->installEventFilter(tc);
+        // Ahead of that: a key from the real keyboard in click mode ends the
+        // composition (committed as is) and types as usual.
+        m_composeGuard = new FnFilter(
+            [this](QObject *, QEvent *e) {
+                if ((e->type() == QEvent::KeyPress || e->type() == QEvent::ShortcutOverride) &&
+                    !m_sending && m_mode == ClickMode &&
+                    !isModifierOnly(static_cast<QKeyEvent *>(e)->key()))
+                    stopComposer();
+                return false;
+            },
+            this);
+        t->installEventFilter(m_composeGuard);
+        m_composeTarget = t;
+    }
     QString keyText;
     const int key = NpTextCommit::keyFor(latin, &keyText);
     const QScopedValueRollback<bool> guard(m_sending, true);
@@ -1019,10 +1150,23 @@ bool VirtualKeyboard::feedComposer(const QString &latin) {
     return true;
 }
 
+// Commits what is pending and takes the composer off its widget entirely.
 void VirtualKeyboard::stopComposer() {
     if (!m_composer) return;
-    m_composer->commitPending();
-    m_composer->setEnabled(false);
+    TypingComposer *tc = m_composer;
+    m_composer = nullptr;
+    tc->commitPending();
+    tc->setEnabled(false);
+    if (QWidget *t = m_composeTarget) {
+        t->removeEventFilter(tc);
+        if (auto *area = qobject_cast<QAbstractScrollArea *>(t))
+            area->viewport()->removeEventFilter(tc);
+        if (m_composeGuard) t->removeEventFilter(m_composeGuard);
+    }
+    if (m_composeGuard) m_composeGuard->deleteLater();
+    m_composeGuard = nullptr;
+    m_composeTarget = nullptr;
+    tc->deleteLater();  // may be inside its own event filter
 }
 
 void VirtualKeyboard::sendKey(int key, const QString &text) {
@@ -1052,19 +1196,25 @@ bool VirtualKeyboard::eventFilter(QObject *obj, QEvent *ev) {
         }
         return false;
     }
+    if (ev->type() == QEvent::ApplicationStateChange || ev->type() == QEvent::WindowDeactivate) {
+        // A Shift or AltGr released in another window never reaches us.
+        m_physShift = m_physAltGr = false;
+        m_physDown.clear();
+    }
     if (obj == m_dragBar && !m_docked) {
-        auto *me = static_cast<QMouseEvent *>(ev);
         switch (ev->type()) {
-        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonPress: {
+            auto *me = static_cast<QMouseEvent *>(ev);
             if (me->button() == Qt::LeftButton) {
                 m_dragging = true;
                 m_dragOffset = me->globalPos() - m_shell->frameGeometry().topLeft();
                 return true;
             }
             break;
+        }
         case QEvent::MouseMove:
             if (m_dragging) {
-                m_shell->move(me->globalPos() - m_dragOffset);
+                m_shell->move(static_cast<QMouseEvent *>(ev)->globalPos() - m_dragOffset);
                 return true;
             }
             break;
@@ -1101,6 +1251,7 @@ bool VirtualKeyboard::physicalKey(QObject *obj, QEvent *ev) {
     if (m_sending || NpTextCommit::inProgress() || !obj->isWidgetType()) return false;
     QWidget *t = editableTarget(static_cast<QWidget *>(obj));
     if (!t || !belongsHere(t) || isAncestorOf(t)) return false;
+    if (isSensitive(t) || isReadOnly(t) || isNumericField(t)) return false;
     Qt::KeyboardModifiers mods = ke->modifiers();
     if (m_physAltGr) mods &= ~(Qt::ControlModifier | Qt::AltModifier);
     if (mods & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier | Qt::KeypadModifier))
@@ -1128,7 +1279,17 @@ bool VirtualKeyboard::physicalKey(QObject *obj, QEvent *ev) {
     m_target = t;
     if (!m_physDown.contains(pos)) m_physDown << pos;
     m_engine.setAsciiDigits(Config::instance().uiNumerals == npNumeralsLatin());
-    handlePosition(pos, (mods & Qt::ShiftModifier) || m_shift, m_physAltGr || m_altgr);
+    bool shift = (mods & Qt::ShiftModifier) || m_shift;
+    const bool altgr = m_physAltGr || m_altgr;
+    // CapsLock: the OS letter's case disagrees with Shift. Cased layouts follow it.
+    const QString os = ke->text();
+    if (os.size() == 1 && os.at(0).isUpper() != os.at(0).isLower() &&
+        os.at(0).isUpper() != bool(mods & Qt::ShiftModifier) && m_engine.layout()) {
+        const QString lo = m_engine.layout()->out(pos, false, altgr).text;
+        const QString up = m_engine.layout()->out(pos, true, altgr).text;
+        if (lo.size() == 1 && lo != up && lo.toUpper() == up) shift = !shift;
+    }
+    handlePosition(pos, shift, altgr);
     m_shift = m_altgr = false;
     light(pos);
     return true;
