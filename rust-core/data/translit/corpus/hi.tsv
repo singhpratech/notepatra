@@ -34,8 +34,8 @@ pai	पाई	in
 aai	आई
 nai	नई
 uThaa	उठा
-Thag	ठग	in
-Thag	थग
+Thag	ठग
+Thag	थग	in
 ghaas	घास
 khet	खेत
 ghee	घी
@@ -58,7 +58,8 @@ pyaala	प्याला
 swaad	स्वाद
 svar	स्वर
 prem	प्रेम
-pran	प्रण	nottop
+pran	प्रण	in
+pran	प्राण	in
 pradesh	प्रदेश
 kram	क्रम
 shri	श्री
@@ -131,14 +132,14 @@ nahin	नहीं
 hain	हैं
 # ── ITRANS uppercase and signs ──
 TamaaTar	टमाटर
-Tamaatar	टमाटर	in
-Tamaatar	तमातर
+Tamaatar	टमाटर
+Tamaatar	तमातर	in
 jhaNDa	झण्डा
 kaShT	कष्ट
 kRShNa	कृष्ण	exact
 RShi	ऋषि	exact
-kripa	कृपा	in
-kripa	क्रिपा
+kripa	कृपा
+kripa	क्रिपा	in
 Rtu	ऋतु	in
 RtU	ऋतू	exact
 duHkh	दुःख
@@ -172,11 +173,13 @@ miThaai	मिठाई
 ka.Dvaa	कड़वा
 LaLa	ळळा
 # ── nukta ──
-qila	क़िला
+qila	किला
+qila	क़िला	in
 zara	ज़रा
 zara	जरा	in
 fauj	फ़ौज
-fal	फ़ल
+fal	फल
+fal	फ़ल	in
 Gam	ग़म	in
 khaas	खास
 khaas	ख़ास	in
@@ -378,7 +381,8 @@ sochunga	सोचूँगा
 sunaunga	सुनाऊँगा
 chalunga	चलूंगा	in
 # non-final letters keep their old reading
-ungali	उंगली
+ungali	उँगली
+ungali	उंगली	in
 sona	सोना
 rona	रोना
 gond	गोंद
@@ -409,40 +413,42 @@ main	में	in
 tab	टैब	in
 use	यूज़	in
 yahan	यहाँ
-# ── Known rule gaps (2026-12 native review). Expected output in a comment
-# so the suite stays green; uncomment when the rule or a lexicon lands. ──
+# ── Former rule gaps (2026-12 native review), now solved by the lexicon.
+# A line still commented out is a known gap. ──
 # Plain "c" before a/o/u in English loanwords is क, before e/i स:
-#cancel	कैंसल
-#cup	कप
-#cover	कवर
+cancel	कैंसल
+cup	कप
+cover	कवर
+# gap: सीती (sews) still ranks first
 #city	सिटी
-#police	पुलिस
+city	सिटी	in
+police	पुलिस
 # English "-tion" is शन:
-#condition	कंडीशन
-#location	लोकेशन
-# Unmarked long ā in the middle of a word (needs a lexicon re-rank):
-#makanon	मकानों
-#vyavahar	व्यवहार
-#mahavir	महावीर
-#bhashaon	भाषाओं
-# Retroflex ण ष ठ typed as n sh th (lexicon):
-#praman	प्रमाण
-#parikshan	परीक्षण
-#kanth	कंठ
+condition	कंडीशन
+location	लोकेशन
+# Unmarked long ā in the middle of a word:
+makanon	मकानों
+vyavahar	व्यवहार
+mahavir	महावीर
+bhashaon	भाषाओं
+# Retroflex ण ष ठ typed as n sh th:
+praman	प्रमाण
+parikshan	परीक्षण
+kanth	कंठ
 # Tatsama words ending in short i:
-#buddhi	बुद्धि
-#vidhi	विधि
+buddhi	बुद्धि
+vidhi	विधि
 # d dh after a vowel as ड़ ढ़:
-#ladkon	लड़कों
-#padhein	पढ़ें
-#jodein	जोड़ें
-#gaadiyan	गाड़ियाँ
-#lomdi	लोमड़ी
+ladkon	लड़कों
+padhein	पढ़ें
+jodein	जोड़ें
+gaadiyan	गाड़ियाँ
+lomdi	लोमड़ी
 # t th as ट ठ:
-#uthao	उठाओ
-#hatao	हटाओ
-#mitti	मिट्टी
+uthao	उठाओ
+hatao	हटाओ
+mitti	मिट्टी
 # Final -a after a conjunct in tatsama words is schwa:
-#vastra	वस्त्र
-#shastra	शस्त्र
-#netra	नेत्र
+vastra	वस्त्र
+shastra	शस्त्र
+netra	नेत्र

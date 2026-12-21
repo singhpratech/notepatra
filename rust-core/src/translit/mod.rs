@@ -13,10 +13,13 @@ mod indic;
 mod kana;
 mod kbest;
 mod korean;
+mod lexicon;
 mod pinyin;
 mod table;
 #[cfg(test)]
 mod tests;
+
+use std::sync::OnceLock;
 
 /// Most candidates returned for one word.
 pub const MAX_CANDIDATES: usize = 8;
@@ -181,7 +184,130 @@ pub fn convert(scheme: &str, input: &str, flags: u32) -> Output {
         },
     };
     finish(&mut out);
+    demote_offensive(scheme, &mut out);
     out
+}
+
+struct Pattern {
+    scheme: String,
+    text: String,
+    prefix: bool,
+    part: bool,
+    exception: bool,
+}
+
+/// data/translit/offensive.tsv: `scheme<TAB>[!]word | stem* | *part*`
+/// (`!` marks a clean word the other patterns would catch).
+fn offensive_list() -> &'static [Pattern] {
+    static LIST: OnceLock<Vec<Pattern>> = OnceLock::new();
+    LIST.get_or_init(|| {
+        include_str!("../../data/translit/offensive.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .filter_map(|l| l.split_once('\t'))
+            .filter_map(|(sc, pat)| {
+                let pat = pat.trim();
+                let (exception, pat) = match pat.strip_prefix('!') {
+                    Some(p) => (true, p),
+                    None => (false, pat),
+                };
+                let part = pat.starts_with('*');
+                let core = pat.trim_start_matches('*');
+                let prefix = !part && core.ends_with('*');
+                let text = fold(&table::nfc_fix(core.trim_end_matches('*')));
+                (!text.is_empty()).then(|| Pattern {
+                    scheme: sc.to_string(),
+                    text,
+                    prefix,
+                    part,
+                    exception,
+                })
+            })
+            .collect()
+    })
+}
+
+/// Spelling-insensitive form for matching: no nukta, candrabindu and tippi
+/// as anusvara, a nasal + virama before a consonant as anusvara, no virama.
+fn fold(s: &str) -> String {
+    let cps: Vec<u32> = s.chars().map(|c| c as u32).collect();
+    let mut out = String::with_capacity(s.len());
+    let rel = |cp: u32| {
+        (0x900..0xD80)
+            .contains(&cp)
+            .then_some((cp & !0x7F, cp & 0x7F))
+    };
+    for (i, &cp) in cps.iter().enumerate() {
+        let Some((block, r)) = rel(cp) else {
+            out.push(char::from_u32(cp).unwrap_or(' '));
+            continue;
+        };
+        let mapped = match r {
+            0x3C => None,
+            0x01 => Some(block + 0x02),
+            0x70 if block == 0xA00 => Some(0xA02),
+            0x4D => {
+                let prev_nasal = i > 0
+                    && rel(cps[i - 1]).is_some_and(|(b, pr)| {
+                        b == block && matches!(pr, 0x19 | 0x1E | 0x23 | 0x28 | 0x2E)
+                    });
+                let next_cons = cps
+                    .get(i + 1)
+                    .and_then(|&n| rel(n))
+                    .is_some_and(|(b, nr)| b == block && (0x15..=0x39).contains(&nr));
+                if prev_nasal && next_cons {
+                    out.pop();
+                    Some(block + 0x02)
+                } else {
+                    None
+                }
+            }
+            _ => Some(cp),
+        };
+        if let Some(c) = mapped.and_then(char::from_u32) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn is_offensive(scheme: &str, word: &str) -> bool {
+    let w = fold(word);
+    let hit = |p: &Pattern| {
+        p.scheme == scheme
+            && if p.part {
+                w.contains(&p.text)
+            } else if p.prefix {
+                w.starts_with(&p.text)
+            } else {
+                w == p.text
+            }
+    };
+    let list = offensive_list();
+    list.iter().any(|p| !p.exception && hit(p)) && !list.iter().any(|p| p.exception && hit(p))
+}
+
+/// Offensive words never fill one of the first three places: they move to
+/// the end, and one that would still be in the top three is dropped, except
+/// `exact`, which always stays.
+fn demote_offensive(scheme: &str, out: &mut Output) {
+    if !out.candidates.iter().any(|c| is_offensive(scheme, c)) {
+        return;
+    }
+    let (bad, mut good): (Vec<String>, Vec<String>) = out
+        .candidates
+        .drain(..)
+        .partition(|c| is_offensive(scheme, c));
+    let has_exact = bad.contains(&out.exact);
+    for b in bad {
+        if good.len() >= 3 && b != out.exact {
+            good.push(b);
+        }
+    }
+    if has_exact {
+        good.push(out.exact.clone());
+    }
+    out.candidates = good;
 }
 
 /// Dedupe, drop empties, cap, and keep `exact` reachable.

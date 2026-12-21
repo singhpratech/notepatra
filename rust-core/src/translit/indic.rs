@@ -5,6 +5,7 @@
 //! Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada or Malayalam (the
 //! Unicode blocks share the ISCII layout, so most letters are an offset).
 
+use super::lexicon::Lexicon;
 use super::{is_title_case, kbest, table, Output, MAX_CANDIDATES};
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -67,8 +68,11 @@ pub struct Scheme {
     final_virama: bool,
     layers: &'static [&'static str],
     words_tsv: &'static str,
+    /// Packed `lexicon_<id>.txt` (build.rs), empty when the scheme has none.
+    lexicon_bin: &'static [u8],
     rules: OnceLock<RuleTable>,
     words: OnceLock<table::WordTable>,
+    lexicon: OnceLock<Option<Lexicon>>,
 }
 
 const BASE: &str = include_str!("../../data/translit/indic_base.tsv");
@@ -83,7 +87,8 @@ static INDIC: [Scheme; 9] = [
         false,
         &[BASE, include_str!("../../data/translit/indic_hi.tsv")],
         include_str!("../../data/translit/words_hi.tsv"),
-    ),
+    )
+    .with_lexicon(include_bytes!(concat!(env!("OUT_DIR"), "/lexicon_hi.bin"))),
     sch(
         "mr",
         Script::Deva,
@@ -175,8 +180,17 @@ const fn sch(
         final_virama,
         layers,
         words_tsv,
+        lexicon_bin: &[],
         rules: OnceLock::new(),
         words: OnceLock::new(),
+        lexicon: OnceLock::new(),
+    }
+}
+
+impl Scheme {
+    const fn with_lexicon(mut self, bin: &'static [u8]) -> Scheme {
+        self.lexicon_bin = bin;
+        self
     }
 }
 
@@ -218,6 +232,18 @@ pub struct RuleTable {
     map: HashMap<String, Vec<Rule>>,
     max_key: usize,
     pub word_chars: String,
+    /// `@` lines: extra readings of one phoneme, tried only against the lexicon.
+    variants: Vec<(Ph, Vec<(Ph, u16)>)>,
+    /// `=` lines: English-spelling respellings of the typed word.
+    respell: Vec<Respell>,
+}
+
+struct Respell {
+    from: String,
+    at_end: bool,
+    to: String,
+    /// Applied only when another rewrite applies too.
+    weak: bool,
 }
 
 fn parse_key(full: &str) -> (Pre, &str, Post) {
@@ -314,6 +340,8 @@ fn parse_alt(a: &str, pos: usize) -> (Vec<Ph>, u16) {
 
 fn build_rules(layers: &[&str]) -> RuleTable {
     let mut map: HashMap<String, Vec<Rule>> = HashMap::new();
+    let mut variants: Vec<(Ph, Vec<(Ph, u16)>)> = Vec::new();
+    let mut respell: Vec<Respell> = Vec::new();
     for text in layers {
         for line in text.lines() {
             let line = line.trim_end_matches('\r');
@@ -325,7 +353,41 @@ fn build_rules(layers: &[&str]) -> RuleTable {
                 Some(k) if !k.is_empty() => k,
                 _ => continue,
             };
-            let alts: Vec<&str> = cols.filter(|a| !a.is_empty()).collect();
+            let raw: Vec<&str> = cols.collect();
+            let alts: Vec<&str> = raw.iter().copied().filter(|a| !a.is_empty()).collect();
+            if let Some(ph) = full.strip_prefix('@') {
+                let from = parse_phonemes(ph);
+                variants.retain(|v: &(Ph, Vec<(Ph, u16)>)| Some(&v.0) != from.first());
+                if let ([from], false) = (from.as_slice(), alts.is_empty() || alts == ["-"]) {
+                    let to = alts
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, a)| match parse_alt(a, i + 1) {
+                            (p, c) if p.len() == 1 => Some((p[0], c)),
+                            _ => None,
+                        })
+                        .collect();
+                    variants.push((*from, to));
+                }
+                continue;
+            }
+            if let Some(from) = full.strip_prefix('=') {
+                let (from, at_end) = match from.strip_suffix('$') {
+                    Some(f) => (f, true),
+                    None => (from, false),
+                };
+                respell.retain(|r: &Respell| r.from != from || r.at_end != at_end);
+                let to = raw.first().copied().unwrap_or("");
+                if !from.is_empty() && to != "-" {
+                    respell.push(Respell {
+                        from: from.to_string(),
+                        at_end,
+                        to: to.to_string(),
+                        weak: raw.get(1) == Some(&"weak"),
+                    });
+                }
+                continue;
+            }
             let (pre, key, post) = parse_key(full);
             let list = map.entry(key.to_string()).or_default();
             list.retain(|r| r.full != full);
@@ -359,6 +421,8 @@ fn build_rules(layers: &[&str]) -> RuleTable {
         map,
         max_key,
         word_chars: wc.into_iter().collect(),
+        variants,
+        respell,
     }
 }
 
@@ -430,34 +494,189 @@ impl Scheme {
     }
 
     #[cfg(test)]
+    pub fn lexicon_for_test(&self) -> Option<&Lexicon> {
+        self.lexicon()
+    }
+
+    #[cfg(test)]
     pub fn words_for_test(&self) -> &table::WordTable {
         self.word_table()
     }
 
+    fn lexicon(&self) -> Option<&Lexicon> {
+        self.lexicon
+            .get_or_init(|| Lexicon::decode(self.lexicon_bin))
+            .as_ref()
+            .filter(|l| l.len() > 0)
+    }
+
+    /// Word table first, then lexicon words found among the alternative
+    /// readings (confident ones before the rule output), then the rules.
     pub fn convert(&self, input: &str, native_digits: bool) -> Output {
         let words = self.word_table();
         let mut cands: Vec<String> = Vec::new();
+        let push = |list: &[String], cands: &mut Vec<String>| {
+            for w in list {
+                if !cands.contains(w) {
+                    cands.push(w.clone());
+                }
+            }
+        };
         let push_words = |key: &str, cands: &mut Vec<String>| {
             if let Some(v) = words.get(key) {
-                for w in v {
-                    if !cands.contains(w) {
-                        cands.push(w.clone());
-                    }
-                }
+                push(v, cands);
             }
         };
         push_words(input, &mut cands);
         // "Kaam" at a sentence start is capitalised, not ITRANS uppercase.
         let lower = input.to_ascii_lowercase();
         let title = is_title_case(input);
+        let key = if title { &lower } else { input };
         if title {
             push_words(&lower, &mut cands);
-            self.rule_candidates(&lower, native_digits, &mut cands);
         }
-        self.rule_candidates(input, native_digits, &mut cands);
+        let mut rules = Vec::new();
+        if title {
+            self.rule_candidates(&lower, native_digits, &mut rules);
+        }
+        self.rule_candidates(input, native_digits, &mut rules);
+        let (sure, unsure) = self.lexicon_candidates(key);
+        push(&sure, &mut cands);
+        push(&rules[..rules.len().min(1)], &mut cands);
+        push(&unsure, &mut cands);
+        push(&rules, &mut cands);
         Output {
             candidates: cands,
-            exact: self.strict(if title { &lower } else { input }, native_digits),
+            exact: self.strict(key, native_digits),
+        }
+    }
+
+    /// Lexicon words reachable from the typed word, best first, split into
+    /// those that outrank the rule reading and those that follow it.
+    fn lexicon_candidates(&self, key: &str) -> (Vec<String>, Vec<String>) {
+        let lex = match self.lexicon() {
+            Some(l) if key.bytes().all(|b| b.is_ascii_lowercase()) => l,
+            _ => return Default::default(),
+        };
+        let score = |h: &Hit| (h.cost as u32 * LEX_COST_WEIGHT + h.bucket as u32, h.cost);
+        let mut hits: Vec<Hit> = Vec::new();
+        // A spelling Hindi romanisation never uses (c without h, -tion):
+        // the English reading's words come first, all of them confident.
+        let english = self.respelled(key);
+        if let Some(alt) = &english {
+            self.lexicon_search(lex, alt, &mut hits);
+            hits.sort_by_key(score);
+        }
+        let n_english = hits.len();
+        self.lexicon_search(lex, key, &mut hits);
+        hits[n_english..].sort_by_key(score);
+        let mut seen: Vec<&str> = Vec::new();
+        let (mut sure, mut unsure) = (Vec::new(), Vec::new());
+        for (i, h) in hits.iter().enumerate() {
+            if seen.contains(&h.word.as_str()) || seen.len() >= LEX_MAX_HITS {
+                continue;
+            }
+            seen.push(&h.word);
+            let confident = if english.is_some() {
+                i < n_english
+            } else {
+                h.cost <= LEX_SURE_COST && !h.weak
+            };
+            if confident {
+                sure.push(h.word.clone());
+            } else {
+                unsure.push(h.word.clone());
+            }
+        }
+        (sure, unsure)
+    }
+
+    /// The typed word with its English spellings rewritten (`=` lines), if any applied.
+    fn respelled(&self, key: &str) -> Option<String> {
+        let rs = &self.table().respell;
+        if rs.is_empty() {
+            return None;
+        }
+        let mut out = String::with_capacity(key.len() + 4);
+        let mut changed = false;
+        let mut i = 0;
+        while i < key.len() {
+            let rest = &key[i..];
+            let best = rs
+                .iter()
+                .filter(|r| rest.starts_with(&r.from) && (!r.at_end || rest.len() == r.from.len()))
+                .max_by_key(|r| (r.from.len(), r.at_end));
+            match best {
+                Some(r) => {
+                    changed |= !r.weak && r.to != r.from;
+                    out.push_str(&r.to);
+                    i += r.from.len();
+                }
+                None => {
+                    out.push_str(&rest[..1]);
+                    i += 1;
+                }
+            }
+        }
+        (changed && !out.is_empty()).then_some(out)
+    }
+
+    /// Beam search over the alternative readings of each unit (rule
+    /// alternatives plus `@` phoneme variants), pruned to lexicon prefixes.
+    fn lexicon_search(&self, lex: &Lexicon, key: &str, hits: &mut Vec<Hit>) {
+        let toks = self.lex(key);
+        if toks.iter().any(|t| !matches!(t, Tok::Rules(_))) {
+            return;
+        }
+        let chosen = self.choose(&toks, false);
+        let units = self.units(&toks, &chosen, false);
+        let variants = &self.table().variants;
+        let mut buf = Vec::new();
+        // Gurmukhi addak and Malayalam chillu rewrite earlier output, so a
+        // partial reading is not a prefix of the word there: no pruning.
+        let prune = !matches!(self.script, Script::Guru | Script::Mlym);
+        // (phonemes, cost, used an English-only step)
+        let mut beam: Vec<(Vec<Ph>, u16, bool)> = vec![(Vec::new(), 0, false)];
+        let mut next: Vec<(Vec<Ph>, u16, bool)> = Vec::new();
+        for unit in &units {
+            let alts = with_variants(unit, variants);
+            next.clear();
+            for (seq, cost, weak) in &beam {
+                for (alt, c) in &alts {
+                    let weak = *weak || *c >= LEX_WEAK_STEP;
+                    let c = cost + c;
+                    if c > LEX_MAX_COST {
+                        continue;
+                    }
+                    let mut s = seq.clone();
+                    s.extend_from_slice(alt);
+                    if !prune || {
+                        let text = self.render(&s, false);
+                        lex.encode(&text, &mut buf) && lex.has_prefix(&buf)
+                    } {
+                        next.push((s, c, weak));
+                    }
+                }
+            }
+            if next.is_empty() {
+                return;
+            }
+            next.sort_by_key(|n| n.1);
+            next.truncate(LEX_BEAM);
+            std::mem::swap(&mut beam, &mut next);
+        }
+        for (seq, cost, weak) in beam {
+            let text = self.render(&seq, false);
+            if lex.encode(&text, &mut buf) {
+                if let Some(bucket) = lex.bucket(&buf) {
+                    hits.push(Hit {
+                        word: text,
+                        cost,
+                        bucket,
+                        weak,
+                    });
+                }
+            }
         }
     }
 
@@ -792,6 +1011,52 @@ impl Scheme {
             push_cp(out, virama(self.script));
         }
     }
+}
+
+/// Lexicon search: most partial readings kept per unit.
+const LEX_BEAM: usize = 64;
+/// Lexicon search: readings costlier than this are not tried.
+const LEX_MAX_COST: u16 = 16;
+/// Score = cost * weight + frequency bucket (16 per doubling of rank).
+const LEX_COST_WEIGHT: u32 = 24;
+/// Lexicon words up to this cost go before the rule reading.
+const LEX_SURE_COST: u16 = 12;
+/// A reading with a step this costly (an English vowel) is never confident.
+const LEX_WEAK_STEP: u16 = 7;
+
+struct Hit {
+    word: String,
+    cost: u16,
+    bucket: u8,
+    weak: bool,
+}
+/// Most lexicon words offered for one input.
+const LEX_MAX_HITS: usize = 5;
+
+/// A unit's alternatives plus every single-phoneme variant, cheapest first.
+fn with_variants(
+    unit: &[(Vec<Ph>, u16)],
+    variants: &[(Ph, Vec<(Ph, u16)>)],
+) -> Vec<(Vec<Ph>, u16)> {
+    let mut out: Vec<(Vec<Ph>, u16)> = unit.to_vec();
+    for (seq, cost) in unit {
+        for (j, ph) in seq.iter().enumerate() {
+            let Some((_, to)) = variants.iter().find(|v| v.0 == *ph) else {
+                continue;
+            };
+            for &(p, c) in to {
+                let mut s = seq.clone();
+                s[j] = p;
+                let c = cost + c;
+                match out.iter_mut().find(|o| o.0 == s) {
+                    Some(o) => o.1 = o.1.min(c),
+                    None => out.push((s, c)),
+                }
+            }
+        }
+    }
+    out.sort_by_key(|o| o.1);
+    out
 }
 
 fn push_cp(out: &mut String, cp: u32) {

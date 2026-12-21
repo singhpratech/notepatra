@@ -164,6 +164,300 @@ fn word_tables_are_nfc_and_keys_lowercase() {
     }
 }
 
+#[test]
+fn hindi_lexicon_is_nfc_and_ranked() {
+    let lex = indic::scheme("hi")
+        .unwrap()
+        .lexicon_for_test()
+        .expect("hi lexicon");
+    assert!(lex.len() >= 15_000, "hi lexicon has {} words", lex.len());
+    let mut n = 0;
+    for w in lex.words() {
+        let nfc: String = w.nfc().collect();
+        assert_eq!(w, nfc, "lexicon word {w:?} not NFC");
+        assert!(
+            w.chars().all(|c| ('\u{900}'..='\u{97F}').contains(&c)),
+            "{w:?}"
+        );
+        n += 1;
+    }
+    assert_eq!(n, lex.len());
+    for id in indic::all_ids().filter(|id| *id != "hi") {
+        assert!(
+            indic::scheme(id).unwrap().lexicon_for_test().is_none(),
+            "{id}"
+        );
+    }
+}
+
+/// Lexicon words are offered for ambiguous letters; the rule reading stays.
+#[test]
+fn lexicon_reranks_and_keeps_rule_reading() {
+    for (input, want) in [
+        ("nirikshan", "निरीक्षण"),
+        ("aakarshan", "आकर्षण"),
+        ("kathin", "कठिन"),
+        ("ladkiyon", "लड़कियों"),
+        ("padhaai", "पढ़ाई"),
+    ] {
+        let out = convert("hi", input, 0);
+        assert_eq!(
+            out.candidates.first().map(String::as_str),
+            Some(want),
+            "{input}: {out:?}"
+        );
+        assert!(
+            out.candidates.contains(&out.exact),
+            "{input}: exact missing"
+        );
+    }
+    // A word reached only through an English vowel (Kenya) follows the rule reading.
+    let out = convert("hi", "kanya", 0);
+    assert_eq!(out.candidates[0], "कन्या", "{out:?}");
+    assert!(out.candidates.iter().any(|c| c == "केन्या"), "{out:?}");
+    // An English spelling (c, -tion) puts the English reading first.
+    assert_eq!(convert("hi", "location", 0).candidates[0], "लोकेशन");
+}
+
+/// No 64-character lowercase word, however ambiguous, makes the lexicon
+/// search slow (release; best of 3 per input against a loaded machine).
+#[test]
+fn lexicon_speed_worst_case() {
+    let mut rng = Rng::new(crate::fuzz::base_seed() ^ 0x6c65_7869);
+    let mut inputs: Vec<String> = [
+        "a",
+        "aa",
+        "ka",
+        "kaa",
+        "ra",
+        "ana",
+        "ta",
+        "dha",
+        "shi",
+        "nu",
+        "pra",
+        "sansthaan",
+        "kar",
+        "karne",
+        "uthao",
+        "vidyalay",
+        "aadmiyon",
+    ]
+    .iter()
+    .map(|p| p.repeat(64)[..64].to_string())
+    .collect();
+    const L: &[u8] = b"aaaaeeiioouuknmtdrshlpbgyvcjzfw";
+    for _ in 0..300 {
+        inputs.push((0..64).map(|_| *rng.pick(L) as char).collect());
+    }
+    let mut worst = (std::time::Duration::ZERO, String::new());
+    for input in &inputs {
+        convert("hi", input, 0);
+        let mut best = std::time::Duration::MAX;
+        for _ in 0..3 {
+            let t = Instant::now();
+            let out = convert("hi", input, 0);
+            best = best.min(t.elapsed());
+            assert!(out.candidates.contains(&out.exact));
+        }
+        if best > worst.0 {
+            worst = (best, input.clone());
+        }
+    }
+    eprintln!(
+        "slowest 64-char Hindi conversion: {:?} for {:?}",
+        worst.0, worst.1
+    );
+    let limit = if cfg!(debug_assertions) { 40 } else { 2 };
+    assert!(
+        worst.0.as_millis() < limit,
+        "{:?} for {:?}",
+        worst.0,
+        worst.1
+    );
+}
+
+/// A listed word is in the top three only as the last, `exact` candidate.
+fn assert_guarded(scheme: &str, input: &str, out: &Output) {
+    for (j, c) in out.candidates.iter().enumerate().take(3) {
+        assert!(
+            !is_offensive(scheme, c) || (*c == out.exact && j + 1 == out.candidates.len()),
+            "{scheme} {input:?}: offensive {c:?} at {j}: {out:?}"
+        );
+    }
+}
+
+/// Common Latin spellings of a Devanagari word (long vowels typed long or
+/// short, final schwa typed or not), at most 16.
+fn romanisations(word: &str) -> Vec<String> {
+    let chars: Vec<char> = word.chars().collect();
+    let cons = |c: char| -> Option<&'static str> {
+        Some(match c {
+            'क' => "k",
+            'ख' => "kh",
+            'ग' => "g",
+            'घ' => "gh",
+            'च' => "ch",
+            'छ' => "chh",
+            'ज' => "j",
+            'झ' => "jh",
+            'ट' => "t",
+            'ठ' => "th",
+            'ड' => "d",
+            'ढ' => "dh",
+            'ण' => "n",
+            'त' => "t",
+            'थ' => "th",
+            'द' => "d",
+            'ध' => "dh",
+            'न' => "n",
+            'प' => "p",
+            'फ' => "ph",
+            'ब' => "b",
+            'भ' => "bh",
+            'म' => "m",
+            'य' => "y",
+            'र' => "r",
+            'ल' => "l",
+            'व' => "v",
+            'श' => "sh",
+            'ष' => "sh",
+            'स' => "s",
+            'ह' => "h",
+            _ => return None,
+        })
+    };
+    let vowel = |c: char| -> Option<&'static [&'static str]> {
+        Some(match c {
+            'ा' | 'आ' => &["aa", "a"],
+            'ि' | 'इ' => &["i"],
+            'ी' | 'ई' => &["ee", "i"],
+            'ु' | 'उ' => &["u"],
+            'ू' | 'ऊ' => &["oo", "u"],
+            'े' | 'ए' => &["e"],
+            'ै' | 'ऐ' => &["ai"],
+            'ो' | 'ओ' => &["o"],
+            'ौ' | 'औ' => &["au"],
+            'अ' => &["a"],
+            'ं' | 'ँ' => &["n"],
+            _ => return None,
+        })
+    };
+    let mut opts: Vec<Vec<&str>> = Vec::new();
+    for (i, &c) in chars.iter().enumerate() {
+        if let Some(l) = cons(c) {
+            opts.push(vec![l]);
+            match chars.get(i + 1) {
+                Some(n) if vowel(*n).is_some() && !matches!(n, 'ं' | 'ँ') => {}
+                Some('\u{94D}') => {}
+                Some(_) => opts.push(vec!["a"]),
+                None => opts.push(vec!["", "a"]),
+            }
+        } else if let Some(v) = vowel(c) {
+            opts.push(v.to_vec());
+        }
+    }
+    let mut out = vec![String::new()];
+    for o in opts {
+        out = out
+            .iter()
+            .flat_map(|p| o.iter().map(move |x| format!("{p}{x}")))
+            .take(16)
+            .collect();
+    }
+    out
+}
+
+/// Vulgar words never fill the first three places; the innocent reading leads.
+#[test]
+fn offensive_words_are_never_in_the_top_three() {
+    for (input, want) in [
+        ("chod", "छोड़"),
+        ("chodo", "छोड़ो"),
+        ("chodna", "छोड़ना"),
+        ("chudi", "चूड़ी"),
+        ("kutiya", "कुटिया"),
+    ] {
+        let out = convert("hi", input, 0);
+        assert_eq!(out.candidates[0], want, "{out:?}");
+    }
+    let mut inputs: Vec<String> = [
+        "chod",
+        "chodo",
+        "chodna",
+        "chudi",
+        "chut",
+        "lund",
+        "gaand",
+        "randi",
+        "bhosdi",
+        "chutiya",
+        "madarchod",
+        "kutiya",
+        "tatti",
+        "chodenge",
+        "chudai",
+        "lauda",
+        "laude",
+        "randee",
+        "bhosda",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    // Every listed Hindi pattern, romanised the ways people type it.
+    for p in offensive_list()
+        .iter()
+        .filter(|p| p.scheme == "hi" && !p.exception)
+    {
+        for r in romanisations(&p.text) {
+            inputs.push(r.clone());
+            if p.prefix || p.part {
+                for end in ["a", "i", "e", "on"] {
+                    inputs.push(format!("{r}{end}"));
+                }
+            }
+        }
+    }
+    assert!(inputs.len() > 100, "{}", inputs.len());
+    for input in &inputs {
+        let out = convert("hi", input, 0);
+        assert!(
+            out.candidates.contains(&out.exact),
+            "{input}: exact missing"
+        );
+        assert_guarded("hi", input, &out);
+    }
+    assert_eq!(convert("hi", "prachodayat", 0).candidates[0], "प्रचोदयात्");
+    assert!(!is_offensive("hi", "प्रचोदयात्"));
+    let out = convert("bn", "choddo", 0);
+    assert!(out.candidates[..2].contains(&"চোদ্দ".to_string()), "{out:?}");
+    // Spelling variants match: nukta, candrabindu, nasal + virama.
+    for w in ["लौडा", "भोस्डी", "रन्डी", "गांड़", "गान्ड", "गाँड"]
+    {
+        assert!(is_offensive("hi", w), "{w}");
+    }
+    // The user can still pick the word when it is the strict reading.
+    let out = convert("hi", "chod", 0);
+    assert_eq!(out.candidates.last(), Some(&out.exact));
+    for w in [
+        "पागल",
+        "गधा",
+        "कुत्ता",
+        "मूर्ख",
+        "लिंग",
+        "छक्का",
+        "ब्रांड",
+        "कुटिया",
+        "चौदह",
+        "छोड़",
+    ] {
+        assert!(!is_offensive("hi", w), "{w} must not be listed");
+    }
+    assert!(is_offensive("hi", "मादरचोद") && is_offensive("mr", "चोद"));
+    assert!(!is_offensive("ta", "चोद"));
+}
+
 /// No Devanagari code point leaks into another script's output.
 #[test]
 fn no_devanagari_leak() {
@@ -233,6 +527,7 @@ fn fuzz_translit_nfc_no_panic() {
                 "{id} {input:?}: exact missing"
             );
         }
+        assert_guarded(id, &input, &out);
         if i % 997 == 0 {
             let j = convert_json(id, &input, flags);
             serde_json::from_str::<serde_json::Value>(&j)

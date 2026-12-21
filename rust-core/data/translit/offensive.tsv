@@ -1,0 +1,53 @@
+# Offensive words: never among the first three candidates; shown last
+# (a listed `exact` reading stays, as the contract requires).
+# scheme<TAB>pattern   pattern: word (exact), stem* (prefix), *part* (anywhere);
+# a leading ! marks a clean word that another pattern would catch.
+# Matching ignores nukta, candrabindu vs anusvara and nasal + virama (see fold).
+# Ordinary words that can be rude in context (पागल, गधा, कुत्ता) are not listed.
+hi	*चोद*
+hi	!*प्रचोद*
+hi	*चुद*
+hi	चूत
+hi	चूतों
+hi	*चूतिय*
+hi	*चुतिय*
+hi	लंड
+hi	लंडों
+hi	लौड़ा
+hi	लौड़े
+hi	लौड़ों
+hi	गांड
+hi	गांडों
+hi	गांडू*
+hi	भोसड़*
+hi	रंड*
+hi	रांड
+hi	छिनाल
+hi	भड़वा
+hi	भड़वे
+hi	भड़वों
+hi	झांट*
+hi	हरामज़ाद*
+hi	हरामजाद*
+hi	कुतिया
+hi	कुतियाँ
+hi	कुतियों
+hi	टट्टी
+hi	टट्टियाँ
+hi	टट्टियों
+hi	कटुआ
+hi	कटुए
+hi	कटुओं
+mr	*चोद*
+mr	!*प्रचोद*
+mr	*चुद*
+mr	भोसड़*
+mr	*चुतिय*
+mr	*चूतिय*
+bn	*চোদ*
+bn	!চোদ্দ*
+bn	*চুদ*
+bn	খানকি
+gu	*ચોદ*
+gu	*ચુદ*
+pa	*ਚੋਦ*
