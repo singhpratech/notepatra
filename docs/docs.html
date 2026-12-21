@@ -1942,8 +1942,8 @@ bash scripts/sql-server-local-setup.sh --wipe          # also drop the data volu
     <li>The Database field is multi-mode — point it at:
       <ul>
         <li><code>:memory:</code> — ephemeral DB</li>
-        <li><code>/path/to.duckdb</code> — persistent DuckDB file</li>
-        <li><code>/path/to.csv</code>, <code>/path/to.parquet</code>, <code>/path/to.json</code> — DuckDB reads them directly (no import step)</li>
+        <li><code>/path/to/file.duckdb</code> — persistent DuckDB file</li>
+        <li><code>/path/to/file.csv</code>, <code>/path/to/file.parquet</code>, <code>/path/to/file.json</code> — DuckDB reads them directly (no import step)</li>
         <li><code>s3://bucket/key.parquet</code> — S3 via DuckDB's httpfs extension; fill Options with <code>region;access_key_id;secret;session_token</code></li>
       </ul>
     </li>

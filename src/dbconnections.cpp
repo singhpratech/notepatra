@@ -2882,8 +2882,8 @@ void DbConnectionsDialog::onDriverChanged(const QString &drv) {
         // source: DuckDB file, in-memory, CSV, Parquet, JSON, or S3.
         m_browseDb->setVisible(true);
         m_database->setPlaceholderText(tr(
-            ":memory:    or    /path/to.duckdb    or    /path/to.csv    "
-            "or    /path/to.parquet    or    s3://bucket/key"));
+            ":memory:    or    /path/to/file.duckdb    or    /path/to/file.csv    "
+            "or    /path/to/file.parquet    or    s3://bucket/key"));
         m_options->setPlaceholderText(tr(
             "S3 only: region;access_key_id;secret;session_token  "
             "(leave empty for non-S3)"));

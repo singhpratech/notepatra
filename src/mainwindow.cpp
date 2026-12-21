@@ -4443,10 +4443,13 @@ void MainWindow::buildMenus() {
     lineOps->addAction(tr("Remove Consecutive Duplicate Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeDuplicates(e->text(), 1)); }
     });
-    lineOps->addAction(tr("Remove Empty Lines"), this, [E]() {
+    auto *removeEmptyAct = lineOps->addAction(tr("Remove Empty Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeEmptyLines(e->text(), 0)); }
     });
-    lineOps->addAction(tr("Remove Blank Lines"), this, [E]() {
+    removeEmptyAct->setStatusTip(tr("Delete lines that have no characters at all. "
+                                    "Lines with only spaces or tabs stay."));
+    removeEmptyAct->setToolTip(removeEmptyAct->statusTip());
+    auto *removeBlankAct = lineOps->addAction(tr("Remove Blank Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeEmptyLines(e->text(), 1)); }
     });
     lineOps->addSeparator();
@@ -4459,6 +4462,10 @@ void MainWindow::buildMenus() {
 
     // Comment / Uncomment — v0.1.44 added Toggle Block Comment + Notepad++
     // shortcuts (Ctrl+Q / Ctrl+Shift+Q). Both menu items are always present;
+    removeBlankAct->setStatusTip(tr("Delete empty lines and lines that have only "
+                                    "whitespace (spaces, tabs)."));
+    removeBlankAct->setToolTip(removeBlankAct->statusTip());
+    lineOps->setToolTipsVisible(true);
     // they no-op silently when the active language has no syntax for that
     // kind of comment (right-click context menu greys them out instead).
     auto *commentMenu = edit->addMenu(tr("Comment/Uncomment"));
@@ -4513,15 +4520,15 @@ void MainWindow::buildMenus() {
     // QsciScintilla but not Editor::m_eolName).
     auto *eolMenu = edit->addMenu(tr("EOL Conversion"));
     eolMenu->setObjectName(QStringLiteral("menuEolConversion"));  // status-bar EOL click
-    eolMenu->addAction("Windows (CR LF)", this, [this, E]() {
-        if (auto *e = E()) { e->setEolModeByName("Windows (CR LF)", true); m_statusBar->updateEol("Windows (CR LF)"); }
-    });
-    eolMenu->addAction("Unix (LF)", this, [this, E]() {
-        if (auto *e = E()) { e->setEolModeByName("Unix (LF)", true); m_statusBar->updateEol("Unix (LF)"); }
-    });
-    eolMenu->addAction("Macintosh (CR)", this, [this, E]() {
-        if (auto *e = E()) { e->setEolModeByName("Macintosh (CR)", true); m_statusBar->updateEol("Macintosh (CR)"); }
-    });
+    // The id (English) drives the editor; the text is the status bar's translation.
+    for (const char *eolId : {QT_TRANSLATE_NOOP("NppStatusBar", "Windows (CR LF)"),
+                              QT_TRANSLATE_NOOP("NppStatusBar", "Unix (LF)"),
+                              QT_TRANSLATE_NOOP("NppStatusBar", "Macintosh (CR)")}) {
+        const QString id = QString::fromLatin1(eolId);
+        eolMenu->addAction(QCoreApplication::translate("NppStatusBar", eolId), this, [this, E, id]() {
+            if (auto *e = E()) { e->setEolModeByName(id, true); m_statusBar->updateEol(id); }
+        });
+    }
 
     // ── Insert Date / Time (Notepad++ parity) ──
     // Notepad++ has these under Edit → Insert. Users reach for them often
@@ -4534,7 +4541,9 @@ void MainWindow::buildMenus() {
     insertMenu->addAction(tr("&Date (yyyy-MM-dd)"), this, [E]() {
         if (auto *e = E()) e->insert(QDate::currentDate().toString("yyyy-MM-dd"));
     });
-    insertMenu->addAction(tr("Date (long)  — April 20, 2026"), this, [E]() {
+    // The month name comes from the system locale; the example shows it the same way.
+    //: %1 = an example long date (20 April 2026) as it will be inserted.
+    insertMenu->addAction(tr("Date (long)  — %1").arg(QDate(2026, 4, 20).toString("MMMM d, yyyy")), this, [E]() {
         if (auto *e = E()) e->insert(QDate::currentDate().toString("MMMM d, yyyy"));
     });
     insertMenu->addAction(tr("T&ime (HH:mm:ss)"), this, [E]() {
