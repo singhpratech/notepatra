@@ -20,7 +20,7 @@ static bool hexIsDark() {
 
 HexEditorDialog::HexEditorDialog(const QString &filePath, QWidget *parent)
     : QDialog(parent) {
-    setWindowTitle("Hex Editor — " + QFileInfo(filePath).fileName());
+    setWindowTitle(tr("Hex Editor — %1").arg(QFileInfo(filePath).fileName()));
     resize(850, 600);
 
     auto *layout = new QVBoxLayout(this);
@@ -45,7 +45,7 @@ HexEditorDialog::HexEditorDialog(const QString &filePath, QWidget *parent)
     // Close button
     auto *btnRow = new QHBoxLayout;
     btnRow->addStretch();
-    auto *closeBtn = new QPushButton("Close");
+    auto *closeBtn = new QPushButton(tr("Close"));
     closeBtn->setFixedWidth(100);
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::close);
     btnRow->addWidget(closeBtn);
@@ -54,7 +54,7 @@ HexEditorDialog::HexEditorDialog(const QString &filePath, QWidget *parent)
     // Load file
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        m_infoLabel->setText("Error: Cannot open file");
+        m_infoLabel->setText(tr("Error: Cannot open file"));
         return;
     }
 
@@ -62,7 +62,7 @@ HexEditorDialog::HexEditorDialog(const QString &filePath, QWidget *parent)
     qint64 maxRead = qMin(fileSize, (qint64)(1024 * 1024)); // 1 MB max for hex view
     QByteArray data = file.read(maxRead);
 
-    m_infoLabel->setText(QString("File: %1 | Size: %2 bytes | Showing: %3 bytes")
+    m_infoLabel->setText(tr("File: %1 | Size: %2 bytes | Showing: %3 bytes")
                          .arg(filePath)
                          .arg(fileSize)
                          .arg(data.size()));
@@ -108,7 +108,7 @@ HexEditorDialog::HexEditorDialog(const QString &filePath, QWidget *parent)
     }
 
     if (fileSize > maxRead) {
-        hexDump += QString("<br><span style='color:#DCDCAA;'>[Showing first %1 of %2 bytes]</span>")
+        hexDump += tr("<br><span style='color:#DCDCAA;'>[Showing first %1 of %2 bytes]</span>")
                    .arg(maxRead).arg(fileSize);
     }
 

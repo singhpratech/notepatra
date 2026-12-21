@@ -307,7 +307,7 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    m_header = new QLabel("  Terminal");
+    m_header = new QLabel(QStringLiteral("  ") + tr("Terminal"));
     m_header->setMinimumHeight(28);
     m_header->setStyleSheet("QLabel { font-weight: 600; padding: 4px 6px; }");
     layout->addWidget(m_header);
@@ -331,16 +331,16 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
 
     m_input = new QLineEdit;
     m_input->setFont(mono);
-    m_input->setPlaceholderText("Type a command and press Enter…");
+    m_input->setPlaceholderText(tr("Type a command and press Enter…"));
     inputRow->addWidget(m_input, 1);
     updatePrompt();
-    m_stopBtn = new QPushButton("Stop");
+    m_stopBtn = new QPushButton(tr("Stop"));
     m_stopBtn->setFixedHeight(26);
     m_stopBtn->setFixedWidth(50);
     m_stopBtn->setEnabled(false);
-    m_stopBtn->setToolTip("Terminate the running command");
+    m_stopBtn->setToolTip(tr("Terminate the running command"));
     inputRow->addWidget(m_stopBtn);
-    m_copyBtn = new QPushButton("Copy Output");
+    m_copyBtn = new QPushButton(tr("Copy Output"));
     m_copyBtn->setFixedHeight(26);
     m_copyBtn->setFixedWidth(90);
     inputRow->addWidget(m_copyBtn);
@@ -381,7 +381,7 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
         if (!remaining.isEmpty()) {
             m_output->insertHtml(ansiToHtml(QString::fromUtf8(remaining)));
         }
-        m_output->insertHtml(QString("<br><span style='color:#808080;'>[exit %1]</span><br>").arg(code));
+        m_output->insertHtml(tr("<br><span style='color:#808080;'>[exit %1]</span><br>").arg(code));
         m_output->verticalScrollBar()->setValue(m_output->verticalScrollBar()->maximum());
         // Exit interactive mode if it was in effect — restore the normal
         // working-directory prompt and re-enable the input box.
@@ -401,12 +401,13 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     // SHELL=fish it says "fish", on Windows with PowerShell available
     // it says "pwsh". No more guessing.
     const ShellInfo si = detectShell();
-    m_header->setText(QString("  Terminal — %1").arg(si.display));
-    m_output->append("<span style='color:#4EC9B0;'>Notepatra Terminal</span>");
-    m_output->append(QString("<span style='color:#808080;'>Shell: <b>%1</b> &nbsp; · &nbsp; %2</span>")
+    m_header->setText(QStringLiteral("  ") + tr("Terminal — %1").arg(si.display));
+    m_output->append(tr("<span style='color:#4EC9B0;'>Notepatra Terminal</span>"));
+    m_output->append(tr("<span style='color:#808080;'>Shell: <b>%1</b> &nbsp; · &nbsp; %2</span>")
                          .arg(si.display.toHtmlEscaped(), si.path.toHtmlEscaped()));
-    m_output->append("<span style='color:#808080;'>Type commands below. cd, clear, and any " +
-                     si.display.toHtmlEscaped() + " syntax work.</span>\n");
+    //: %1 = shell name (bash, zsh, pwsh...); "cd" and "clear" are commands, keep them
+    m_output->append(tr("<span style='color:#808080;'>Type commands below. cd, clear, and any "
+                        "%1 syntax work.</span>\n").arg(si.display.toHtmlEscaped()));
     m_input->setFocus();
 }
 
@@ -522,7 +523,7 @@ void TerminalWidget::runCommand(const QString &cmd) {
             updatePrompt();
             appendLine(QString("<span style='color:#808080;'>%1</span>").arg(m_cwd.toHtmlEscaped()));
         } else {
-            appendLine(QString("<span style='color:#F44747;'>cd: %1: No such directory</span>").arg(dir.toHtmlEscaped()));
+            appendLine(tr("<span style='color:#F44747;'>cd: %1: No such directory</span>").arg(dir.toHtmlEscaped()));
         }
         return;
     }
@@ -535,18 +536,18 @@ void TerminalWidget::runCommand(const QString &cmd) {
     if (isLineInteractive(cmd)) {
 #ifdef Q_OS_WIN
         // No script(1) PTY wrapper on Windows — hand off to a real console.
-        appendLine(QString(
+        appendLine(tr(
             "<span style='color:#F2C14E;'>⚠ <b>%1</b> is interactive — "
             "opening in a system console window.</span>")
             .arg(cmd.section(' ', 0, 0).toHtmlEscaped()));
         if (!launchExternalTerminal(cmd, m_cwd)) {
-            appendLine("<span style='color:#F44747;'>Could not start cmd.exe.</span>");
+            appendLine(tr("<span style='color:#F44747;'>Could not start cmd.exe.</span>"));
         }
         return;
 #else
         const QString scriptBin = QStandardPaths::findExecutable("script");
         if (scriptBin.isEmpty()) {
-            appendLine(QString("<span style='color:#F44747;'>`script` not found — "
+            appendLine(tr("<span style='color:#F44747;'>`script` not found — "
                                "install util-linux to run interactive CLIs inline.</span>"));
             return;
         }
@@ -575,7 +576,7 @@ void TerminalWidget::runCommand(const QString &cmd) {
         if (m_promptLabel) {
             m_promptLabel->setText(QString("%1 ▷ ").arg(m_interactiveCmdName));
         }
-        appendLine(QString("<span style='color:#4EC9B0;'>▶ %1 running — "
+        appendLine(tr("<span style='color:#4EC9B0;'>▶ %1 running — "
                           "type below to send input, press Stop to end it</span>")
                        .arg(cmd.toHtmlEscaped()));
         return;
@@ -586,12 +587,12 @@ void TerminalWidget::runCommand(const QString &cmd) {
     // + cursor-positioning; our line-based output can't host them. Keep the
     // external-terminal handoff for these.
     if (isFullscreenTty(cmd)) {
-        appendLine(QString(
+        appendLine(tr(
             "<span style='color:#F2C14E;'>⚠ <b>%1</b> is a fullscreen TTY app — "
             "opening in your system terminal.</span>")
             .arg(cmd.section(' ', 0, 0).toHtmlEscaped()));
         if (!launchExternalTerminal(cmd, m_cwd)) {
-            appendLine("<span style='color:#F44747;'>No terminal emulator found on PATH.</span>");
+            appendLine(tr("<span style='color:#F44747;'>No terminal emulator found on PATH.</span>"));
         }
         return;
     }
