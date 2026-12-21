@@ -95,7 +95,8 @@ pub fn load_file(path: &str) -> FileLoadResult {
     // Detect encoding FIRST so the binary check can respect text-file BOMs
     // and UTF-16/32 column-of-nulls patterns. Pre-v0.1.78 the null-byte
     // heuristic ran first and mis-flagged every UTF-16 text file as binary.
-    let detected = detect_encoding(sample);
+    let following = &data[sample.len()..data.len().min(sample.len() + 3)];
+    let detected = detect_encoding(sample, following);
 
     // Binary detection — skipped for UTF-16 / UTF-32 because their text legitimately
     // contains 0x00 in every-other / three-of-four bytes for ASCII content.
@@ -262,7 +263,32 @@ pub fn save_file(path: &str, text: &[u8], enc_name: &str) -> c_int {
     }
 }
 
-fn detect_encoding(sample: &[u8]) -> DetectedEnc {
+/// True when `sample` is UTF-8. `following` holds the (up to 3) bytes of the
+/// file right after the sample. The 4096-byte cut can land inside a multi-byte
+/// character; an incomplete sequence at the very end (`error_len() == None`)
+/// still counts as UTF-8 when the following bytes complete it. Before this, a
+/// BOM-less Hindi/CJK file over 4 KB was labelled windows-1252 whenever the
+/// cut split a character. A cp1252 file whose sample happens to end on a
+/// lead-looking byte (é = 0xE9) stays non-UTF-8: the next byte does not
+/// continue the sequence.
+fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
+    match std::str::from_utf8(sample) {
+        Ok(_) => true,
+        Err(e) if e.error_len().is_none() && !following.is_empty() => {
+            let mut tail = sample[e.valid_up_to()..].to_vec();
+            tail.extend_from_slice(following);
+            match std::str::from_utf8(&tail) {
+                Ok(_) => true,
+                // The straddling char decoded; anything after it belongs to
+                // the rest of the file, which load_file validates in full.
+                Err(e2) => e2.valid_up_to() > 0,
+            }
+        }
+        Err(_) => false,
+    }
+}
+
+fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
     // UTF-32 BOMs are 4 bytes — must be checked FIRST because UTF-32 LE BOM
     // (FF FE 00 00) shares its first 2 bytes with UTF-16 LE BOM (FF FE).
     if sample.starts_with(&[0xFF, 0xFE, 0x00, 0x00]) {
@@ -318,7 +344,7 @@ fn detect_encoding(sample: &[u8]) -> DetectedEnc {
 
     // Pure UTF-8 (no BOM). Runs AFTER the UTF-16 sniff so that UTF-16 LE
     // ASCII bytes (which happen to satisfy from_utf8) don't get mis-claimed.
-    if std::str::from_utf8(sample).is_ok() {
+    if sample_is_utf8(sample, following) {
         return DetectedEnc::Utf8;
     }
 
@@ -593,5 +619,88 @@ mod tests {
             "got {}",
             label
         );
+    }
+
+    /// A BOM-less UTF-8 file larger than the 4096-byte sniff window, built so
+    /// that a `width`-byte character straddles byte 4096 at every offset.
+    fn straddling_file(ch: &str, pad: usize) -> Vec<u8> {
+        let mut bytes = vec![b'a'; pad];
+        while bytes.len() < 4096 + 64 {
+            bytes.extend_from_slice(ch.as_bytes());
+        }
+        bytes.extend_from_slice(b"\nend\n");
+        bytes
+    }
+
+    #[test]
+    fn utf8_sample_cut_inside_multibyte_char_is_still_utf8() {
+        // 3-byte chars (Devanagari, CJK) and a 2-byte char (é): every padding
+        // offset puts the cut at a different position inside a character.
+        for ch in ["\u{0915}", "\u{6587}", "\u{00E9}"] {
+            for pad in 0..4 {
+                let bytes = straddling_file(ch, pad);
+                assert!(std::str::from_utf8(&bytes).is_ok());
+                assert_eq!(
+                    label_of(&bytes),
+                    "UTF-8",
+                    "char U+{:04X}, pad {}",
+                    ch.chars().next().unwrap() as u32,
+                    pad
+                );
+                assert_eq!(text_of(&bytes).as_bytes(), &bytes[..]);
+            }
+        }
+    }
+
+    #[test]
+    fn mixed_hindi_text_over_4k_is_utf8() {
+        let line = "पृष्ठ १२ — हिन्दी कर्म, 文件, café\n";
+        let mut s = String::new();
+        while s.len() < 10_000 {
+            s.push_str(line);
+        }
+        for pad in 0..4 {
+            let mut bytes = vec![b' '; pad];
+            bytes.extend_from_slice(s.as_bytes());
+            assert_eq!(label_of(&bytes), "UTF-8", "pad {}", pad);
+        }
+    }
+
+    #[test]
+    fn windows_1252_over_4k_still_detected() {
+        // Real cp1252: lone 0xE9 bytes are invalid UTF-8 in the middle of the
+        // sample, so the incomplete-tail allowance must not apply.
+        let mut bytes = Vec::new();
+        while bytes.len() < 9000 {
+            bytes.extend_from_slice(b"caf\xE9 cr\xE8me br\xFBl\xE9e\n");
+        }
+        let label = label_of(&bytes);
+        assert!(label.eq_ignore_ascii_case("windows-1252"), "got {}", label);
+        // A cp1252 file whose 4096-byte cut lands right after a lead-looking byte.
+        let mut tail = vec![b'a'; 4095];
+        tail.push(0xE9);
+        tail.extend_from_slice(b" x \xE9 y\n");
+        let label = label_of(&tail);
+        assert!(label.eq_ignore_ascii_case("windows-1252"), "got {}", label);
+    }
+
+    #[test]
+    fn incomplete_tail_needs_following_continuation_bytes() {
+        // The whole file is in the sample: a dangling lead byte is not a cut.
+        assert!(!sample_is_utf8(b"abc\xE0\xA4", b""));
+        assert!(sample_is_utf8(b"abc\xE0\xA4", b"\x95xy"));
+        assert!(!sample_is_utf8(b"abc\xE0\xA4", b" xy"));
+        assert!(!sample_is_utf8(b"abc\xE9 x", b"\x80"));
+    }
+
+    #[test]
+    fn utf16_sniff_still_wins_over_utf8_over_4k() {
+        let mut bytes = Vec::new();
+        while bytes.len() < 9000 {
+            for u in "SELECT 1;\r\n".encode_utf16() {
+                bytes.extend_from_slice(&u.to_le_bytes());
+            }
+        }
+        assert_eq!(label_of(&bytes), "UTF-16 LE");
     }
 }
