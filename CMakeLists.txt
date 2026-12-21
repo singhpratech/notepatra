@@ -541,7 +541,7 @@ endif()
 # files are generated, so the .qrc dependencies are spelled out here).
 # src/ui_language.cpp lists :/i18n/notepatra_*.qm, so adding a language is
 # adding its .ts file; nothing else changes. Lite size cost (v0.1.139,
-# Linux x64): +0.39 MB, almost all of it Qt's compressed qtbase files.
+# Linux x64): +0.45 MB, almost all of it Qt's compressed qtbase files.
 find_package(Qt5LinguistTools QUIET HINTS "${Qt5_DIR}/.." "${Qt5Core_DIR}/..")
 if(NOT Qt5LinguistTools_FOUND OR NOT TARGET Qt5::lrelease OR NOT TARGET Qt5::lupdate)
     message(FATAL_ERROR
