@@ -17,10 +17,12 @@
 //       selected, defaults to Devanagari, and saves "native"/"latin".
 //   N5  negative: the document, the line-number margin and an MCP get_status
 //       reply stay ASCII under hi+native.
+//   N6  View > Summary: line and length counts in Devanagari, the file path
+//       keeps its digits (not on Windows: a message box offscreen crashes).
 //
 // Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
-// Windows), no network, no model. Windows offscreen: no message box is
-// triggered here.
+// Windows), no network, no model. Windows offscreen: the one message box
+// (N6) is skipped there.
 
 #include "config.h"
 #include "editor.h"
@@ -50,7 +52,10 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTimer>
 #include <QTreeWidget>
+#include <QMessageBox>
+#include <QAction>
 
 #include <Qsci/qsciscintilla.h>
 
@@ -400,6 +405,47 @@ void testStaysAscii(MainWindow *mw, const QString &dir) {
     applyLanguage(QStringLiteral("en"), npNumeralsNative());
 }
 
+void testSummary(MainWindow *mw, const QString &dir) {
+    std::printf("N6: View > Summary\n");
+#ifdef Q_OS_WIN
+    Q_UNUSED(mw);
+    Q_UNUSED(dir);
+    std::printf("     skipped on Windows (offscreen message box)\n");
+#else
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    const QString path = dir + "/summary42.txt";
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write("a\nbb\nccc\n");
+    }
+    mw->openFile(path);
+    pump(100);
+    QAction *summary = nullptr;
+    for (QAction *a : mw->findChildren<QAction *>())
+        if (a->text() == QCoreApplication::translate("MainWindow", "Summary...")) summary = a;
+    EXPECT("Summary action found (setup)", summary != nullptr);
+    if (!summary) return;
+    QString text;
+    QTimer closer;
+    QObject::connect(&closer, &QTimer::timeout, [&text]() {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            text = box->text();
+            box->accept();
+        }
+    });
+    closer.start(50);
+    summary->trigger();
+    closer.stop();
+    std::printf("     %s\n", qPrintable(QString(text).replace('\n', QLatin1String(" | "))));
+    EXPECT("Summary shown (vacuity guard)", !text.isEmpty());
+    EXPECT("Summary: 4 lines shown as ४", text.contains(QString::fromUtf8("४")));
+    EXPECT("Summary: length 9 shown as ९", text.contains(QString::fromUtf8("९")));
+    EXPECT("Summary: the path keeps its ASCII digits", text.contains(QLatin1String("summary42.txt")));
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+#endif
+}
+
 }  // namespace
 
 int main(int argc, char *argv[]) {
@@ -438,6 +484,7 @@ int main(int argc, char *argv[]) {
     testFindCount(mw, work.path());
     testPreferences();
     testStaysAscii(mw, work.path());
+    testSummary(mw, work.path());
 
     std::printf("\n=== %d passed · %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
