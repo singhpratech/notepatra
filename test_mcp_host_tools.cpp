@@ -84,6 +84,18 @@ QFrame *liveCard(int timeoutMs = 5000) {
 
 QString lastCardText;
 
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so English wording is checked only while the card heading is
+// English. Names, paths, hosts, SQL and file lists the card quotes, and every
+// reply on the wire, are checked in any language.
+bool cardSays(const QString &card, const char *wording) {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    static const bool english =
+        QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+    return !english || card.contains(QLatin1String(wording));
+}
+
 // Write verb: wait for the card, click Approve or Deny, return the response.
 QJsonObject callCard(const QString &verb, const QJsonObject &args, bool approve) {
     send(verb, args);
@@ -168,7 +180,7 @@ int main(int argc, char *argv[]) {
     QJsonObject r = callCard("transform_lines", {{"tab_id", lt}, {"op", "sort_asc"}}, false);
     EXPECT("transform_lines Deny leaves the buffer", le->text() == "b\na\nc\n" && !le->isModified());
     EXPECT("card names tool, tab, op and scope",
-           lastCardText.contains("transform_lines in 'lines.txt': sort_asc on the whole document"));
+           cardSays(lastCardText, "transform_lines in 'lines.txt': sort_asc on the whole document"));
     r = callCard("transform_lines", {{"tab_id", lt}, {"op", "sort_asc"}}, true);
     // RustCore::sortLines drops the final newline; the menu does the same.
     EXPECT("transform_lines Approve sorts", ok(r) && le->text() == "a\nb\nc");
@@ -183,7 +195,8 @@ int main(int argc, char *argv[]) {
     {
         QAction *menuSortAsc = nullptr;
         for (QAction *a : g_mw->findChildren<QAction *>())
-            if (a->text() == QStringLiteral("Sort Lexicographically &Ascending")) menuSortAsc = a;
+            if (a->text() == QCoreApplication::translate("MainWindow", "Sort Lexicographically &Ascending"))
+                menuSortAsc = a;
         g_mw->findChild<TabManager *>()->setCurrentWidget(le);
         pump(20);
         if (menuSortAsc) menuSortAsc->trigger();
@@ -216,7 +229,7 @@ int main(int argc, char *argv[]) {
     // all_open: one card, every tab and its count.
     r = callCard("apply_edit", {{"find", "and"}, {"replace", "&"}, {"all", true},
                                 {"scope", "all_open"}, {"match_case", false}}, false);
-    EXPECT("all_open card lists the scope", lastCardText.contains("open tab(s)"));
+    EXPECT("all_open card lists the scope", cardSays(lastCardText, "open tab(s)"));
     EXPECT("all_open Deny changed nothing", pe->text() == "price $1.50 and $1\n");
 
     // ── comment_lines / line_edit / set_eol on a Python file ──
@@ -357,7 +370,7 @@ int main(int argc, char *argv[]) {
         me->setSelection(0, 0, 0, 4);
         QAction *bold = nullptr;
         for (QAction *a : g_mw->findChildren<QAction *>())
-            if (a->text() == QString::fromUtf8("Selection → Bold")) bold = a;
+            if (a->text() == QCoreApplication::translate("MainWindow", "Selection → Bold")) bold = a;
         if (bold) bold->trigger();
         EXPECT("Tools > Markdown Converter > Bold still works", me->text() == "**word**\n");
         r = call("markdown_convert", {{"text", "word"}, {"op", "bold"}});

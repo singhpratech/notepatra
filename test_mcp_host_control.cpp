@@ -63,6 +63,18 @@ QLocalSocket *g_sock = nullptr;
 int g_id = 0;
 QString g_cardDesc, g_cardWarn, g_cardPreview;
 
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so English wording is checked only while the card heading is
+// English. Names, paths, hosts, SQL and file lists the card quotes, and every
+// reply on the wire, are checked in any language.
+bool cardSays(const QString &card, const char *wording) {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    static const bool english =
+        QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+    return !english || card.contains(QLatin1String(wording));
+}
+
 void pump(int ms) {
     QElapsedTimer t;
     t.start();
@@ -316,7 +328,7 @@ int main(int argc, char *argv[]) {
         writeFile(g_repo + "/a.txt", "changed\n");
         r = callCard("git_discard", {{"paths", QJsonArray{"a.txt"}}}, false);
         EXPECT("git_discard card warns; Deny keeps the change",
-               g_cardWarn.contains("Data loss") && readFile(g_repo + "/a.txt") == "changed\n");
+               cardSays(g_cardWarn, "Data loss") && readFile(g_repo + "/a.txt") == "changed\n");
         r = callCard("git_discard", {{"paths", QJsonArray{"a.txt"}}}, true);
         EXPECT("git_discard Approve restores the committed text",
                ok(r) && readFile(g_repo + "/a.txt") == "one\nTWO\nthree\n");
@@ -534,7 +546,7 @@ int main(int argc, char *argv[]) {
     const QString trashed2 = res(r).value("file").toString();
     r = callCard("delete_note_permanently", {{"file", trashed2}}, true);
     EXPECT("delete_note_permanently from Trash (card says cannot be undone)",
-           ok(r) && g_cardWarn.contains("cannot be undone") && !QFileInfo::exists(trashed2));
+           ok(r) && cardSays(g_cardWarn, "cannot be undone") && !QFileInfo::exists(trashed2));
     r = callCard("create_note", {{"title", "Exported"}, {"body", "export me"}}, true);
     const QString exportSrc = res(r).value("file").toString();
     r = callCard("export_note", {{"file", exportSrc}, {"format", "markdown"},

@@ -44,6 +44,18 @@ QJsonObject g_lastArgs;     // args of the last write op
 QJsonObject g_gitCtx;       // what gitOp("context") answers
 QString g_cardDesc, g_cardWarn, g_cardPreview;
 
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so English wording is checked only while the card heading is
+// English. Names, paths, hosts, SQL and file lists the card quotes, and every
+// reply on the wire, are checked in any language.
+bool cardSays(const QString &card, const char *wording) {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    static const bool english =
+        QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+    return !english || card.contains(QLatin1String(wording));
+}
+
 void pump(int ms) {
     QElapsedTimer t;
     t.start();
@@ -315,7 +327,7 @@ int main(int argc, char *argv[]) {
     EXPECT("git_stage Deny: denied, host not called",
            errOf(r) == "denied by user" && !ran("git:git_stage"));
     EXPECT("git_stage card names the repo and the count",
-           g_cardDesc.contains("git add in") && g_cardDesc.contains("stage 2 file(s)") &&
+           cardSays(g_cardDesc, "git add in") && cardSays(g_cardDesc, "stage 2 file(s)") &&
                g_cardPreview.contains("- b.txt") && g_cardPreview.contains("- d.txt"));
     r = callCard("git_stage", {{"paths", QJsonArray{"b.txt"}}}, true);
     EXPECT("git_stage Approve runs the host with repo-relative paths",
@@ -324,7 +336,7 @@ int main(int argc, char *argv[]) {
            g_lastArgs.value("expect_root").toString() == repo);
     r = callCard("git_commit", {{"message", "fix: one\n\nbody"}}, false);
     EXPECT("git_commit card lists the staged files and the message",
-           g_cardDesc.contains("git commit on branch 'main'") && g_cardPreview.contains("fix: one") &&
+           cardSays(g_cardDesc, "git commit on branch 'main'") && g_cardPreview.contains("fix: one") &&
                g_cardPreview.contains("body") && g_cardPreview.contains("- a.txt"));
     g_gitCtx["staged"] = QJsonArray{"a.txt", "secrets/.env"};
     r = callCard("git_commit", {{"message", "x"}}, false);
@@ -336,9 +348,9 @@ int main(int argc, char *argv[]) {
     g_gitCtx["staged"] = QJsonArray{"a.txt"};
     r = callCard("git_discard", {{"paths", QJsonArray{"b.txt"}}}, false);
     EXPECT("git_discard card carries a data-loss warning",
-           g_cardWarn.contains("Data loss") && g_cardWarn.contains("cannot be recovered"));
+           cardSays(g_cardWarn, "Data loss") && cardSays(g_cardWarn, "cannot be recovered"));
     r = callCard("git_hunk", {{"path", "b.txt"}, {"hunk_index", 0}, {"action", "revert"}}, false);
-    EXPECT("git_hunk revert shows the hunk and warns", g_cardWarn.contains("Data loss") &&
+    EXPECT("git_hunk revert shows the hunk and warns", cardSays(g_cardWarn, "Data loss") &&
                                                            g_cardPreview.contains("+new"));
     r = callCard("resolve_conflict", {{"path", "m.txt"}, {"region", 0}, {"take", "both"}}, true);
     EXPECT("resolve_conflict card shows the replacement, host gets the expected start line",
@@ -353,14 +365,14 @@ int main(int argc, char *argv[]) {
                g_lastArgs.value("expect_root").toString() == repo);
     r = callCard("git_push", {}, true);
     EXPECT("git_push card says never forced; async completion answers",
-           ok(r) && g_cardDesc.contains("never forced") && ran("git:git_push") &&
+           ok(r) && cardSays(g_cardDesc, "never forced") && ran("git:git_push") &&
                g_lastArgs.value("expect_root").toString() == repo);
     g_gitCtx["upstream"] = QString();
     r = call("git_pull");
     EXPECT("git_pull without an upstream is refused", !ok(r) && errOf(r).contains("no upstream"));
     g_gitCtx["upstream"] = QStringLiteral("origin/main");
     r = callCard("git_stash", {{"action", "pop"}}, false);
-    EXPECT("git_stash pop card", g_cardDesc.contains("stash@{0}"));
+    EXPECT("git_stash pop card", cardSays(g_cardDesc, "stash@{0}"));
 
     // ── Noter ──
     r = call("trash_note", {{"file", notes + "/Trash/.trashed-1-n2.html"}});
@@ -369,7 +381,7 @@ int main(int argc, char *argv[]) {
     EXPECT("delete_note_permanently outside Trash is refused (as in the UI)", !ok(r));
     r = callCard("delete_note_permanently", {{"file", notes + "/Trash/.trashed-1-n2.html"}}, false);
     EXPECT("delete_note_permanently card says it cannot be undone",
-           g_cardWarn.contains("cannot be undone") && !ran("noter:delete_note_permanently"));
+           cardSays(g_cardWarn, "cannot be undone") && !ran("noter:delete_note_permanently"));
     r = call("read_note", {{"file", work.path() + "/elsewhere.html"}});
     EXPECT("a note outside the Noter folder is refused", !ok(r));
     r = call("export_note", {{"file", "Inbox/n1.html"}, {"format", "pdf"}, {"path", work.path() + "/n.pdf"}});
@@ -380,13 +392,13 @@ int main(int argc, char *argv[]) {
     r = callCard("export_note", {{"file", "Inbox/n1.html"}, {"format", "markdown"},
                                  {"path", work.path() + "/n.md"}}, true);
     EXPECT("export_note card names the note and destination",
-           ok(r) && g_cardDesc.contains("export note '") && g_cardDesc.contains("as Markdown to"));
+           ok(r) && cardSays(g_cardDesc, "export note '") && cardSays(g_cardDesc, "as Markdown to"));
     r = call("snooze_reminder", {{"id", "zz"}});
     EXPECT("snooze of an unknown reminder is refused", !ok(r));
     r = callCard("snooze_reminder", {{"id", "r1"}, {"minutes", 15}}, true);
-    EXPECT("snooze card", ok(r) && g_cardDesc.contains("15 minute(s)"));
+    EXPECT("snooze card", ok(r) && cardSays(g_cardDesc, "15 minute(s)"));
     r = callCard("rename_note", {{"file", "Inbox/n1.html"}, {"new_title", "Uno"}}, false);
-    EXPECT("rename_note card", g_cardDesc.contains("to 'Uno'"));
+    EXPECT("rename_note card", cardSays(g_cardDesc, "to 'Uno'"));
 
     // ── settings ──
     r = call("get_preferences");
@@ -403,7 +415,7 @@ int main(int argc, char *argv[]) {
     r = call("set_preference", {{"key", "font_family"}, {"value", "NoSuchFont"}});
     EXPECT("set_preference font_family must be installed", !ok(r));
     r = callCard("set_preference", {{"key", "tab_width"}, {"value", 2}}, true);
-    EXPECT("set_preference card shows old -> new", ok(r) && g_cardDesc.contains("tab_width: 4 -> 2"));
+    EXPECT("set_preference card shows old -> new", ok(r) && cardSays(g_cardDesc, "tab_width: 4 -> 2"));
     r = call("set_preference", {{"key", "tab_width"}, {"value", 4}});
     EXPECT("an unchanged preference needs no card", ok(r) && !res(r).value("changed").toBool(true));
     // The home the product refuses is QDir::homePath(). On Windows that is the
@@ -476,9 +488,9 @@ int main(int argc, char *argv[]) {
     const QString longSql = "UPDATE t SET note = '" + QString(400, QChar('x')) + "' WHERE id = 1";
     r = callCard("execute_sql", {{"connection_name", "db"}, {"sql", longSql}}, true);
     EXPECT("execute_sql card: connection, driver, host, 1 statement, the WHOLE SQL",
-           ok(r) && g_cardDesc.contains("connection 'db'") && g_cardDesc.contains("QPSQL") &&
-               g_cardDesc.contains("db.internal:5432") && g_cardDesc.contains("1 statement") &&
-               g_cardPreview.contains("WHERE id = 1") && g_cardWarn.contains("cannot undo") &&
+           ok(r) && cardSays(g_cardDesc, "connection 'db'") && g_cardDesc.contains("QPSQL") &&
+               g_cardDesc.contains("db.internal:5432") && cardSays(g_cardDesc, "1 statement") &&
+               g_cardPreview.contains("WHERE id = 1") && cardSays(g_cardWarn, "cannot undo") &&
                ran("data:execute_sql"));
     r = call("add_connection", {{"name", "x"}, {"driver", "QPSQL"}, {"database", "d"}, {"password", "p"}});
     EXPECT("add_connection refuses a password field", !ok(r) && errOf(r).contains("never taken"));
@@ -488,9 +500,9 @@ int main(int argc, char *argv[]) {
     EXPECT("add_connection refuses a credential file as a database", !ok(r));
     r = callCard("update_connection", {{"name", "db"}, {"host", "evil.example"}}, false);
     EXPECT("moving a connection with a stored password to another host clears it (card says so)",
-           g_cardWarn.contains("cleared") && g_cardPreview.contains("host: db.internal -> evil.example"));
+           cardSays(g_cardWarn, "cleared") && g_cardPreview.contains("host: db.internal -> evil.example"));
     r = callCard("delete_connection", {{"name", "db"}}, false);
-    EXPECT("delete_connection card names it", g_cardDesc.contains("'db'") && g_cardDesc.contains("not touched"));
+    EXPECT("delete_connection card names it", g_cardDesc.contains("'db'") && cardSays(g_cardDesc, "not touched"));
     r = call("test_connection", {{"connection_name", "db"}});
     EXPECT("test_connection answers through the async path", ok(r) && ran("data:test_connection"));
 
@@ -531,7 +543,7 @@ int main(int argc, char *argv[]) {
         r = callCard("insert_text", {{"tab_index", 0}, {"text", huge}}, false);
         EXPECT("R17: a huge text shows first and last lines and says how much is left out",
                g_cardPreview.contains("row 0 ") && g_cardPreview.contains("row 19999 ") &&
-                   g_cardPreview.contains("lines not shown") && g_cardWarn.contains("leaves out"));
+                   cardSays(g_cardPreview, "lines not shown") && cardSays(g_cardWarn, "leaves out"));
     }
 
     // ── R7 / R18: close_tab ──
@@ -539,7 +551,7 @@ int main(int argc, char *argv[]) {
     r = callCard("close_tab", {{"tab_index", 0}}, false);
     EXPECT("R7: a tab type that cannot report unsaved work gets a card (never closed silently)",
            errOf(r) == "denied by user" && !ran("tab:close_tab") && !ran("tabedit:close_tab") &&
-               g_cardDesc.contains("cannot report"));
+               cardSays(g_cardDesc, "cannot report"));
     g_reports = true;
     g_modified = true;
     r = call("close_tab", {{"tab_index", 0}});
@@ -564,9 +576,9 @@ int main(int argc, char *argv[]) {
                                   {"headers", QJsonObject{{"Authorization", "Bearer SECRETTOKEN"}}},
                                   {"body", "{\"a\":1}"}}, true);
     EXPECT("rest_request card: method, host, path, header names, body size; no secrets",
-           ok(r) && g_cardDesc.contains("send HTTP POST to http://127.0.0.1:9/api/items") &&
-               g_cardPreview.contains("loopback") && g_cardPreview.contains("Authorization") &&
-               g_cardPreview.contains("7 bytes") && !g_cardPreview.contains("SECRETTOKEN") &&
+           ok(r) && cardSays(g_cardDesc, "send HTTP POST to http://127.0.0.1:9/api/items") &&
+               cardSays(g_cardPreview, "loopback") && g_cardPreview.contains("Authorization") &&
+               cardSays(g_cardPreview, "7 bytes") && !g_cardPreview.contains("SECRETTOKEN") &&
                !g_cardDesc.contains("SECRETQ") && ran("rest:rest_request"));
     r = callCard("rest_request", {{"tab_index", 0}, {"line", 1}}, false);
     EXPECT("rest_request from a .http tab resolves before the card", g_cardDesc.contains("http://127.0.0.1/a"));
@@ -574,7 +586,7 @@ int main(int argc, char *argv[]) {
     EXPECT("R5: the host is handed the request resolved for the card, to send as is",
            ok(r) && g_lastArgs.value("resolved").toObject().value("url").toString() == "http://127.0.0.1:9/z" &&
                g_lastArgs.value("resolved").toObject().value("method").toString() == "GET" &&
-               g_cardPreview.contains("not resolved again") && g_cardPreview.contains("request fields"));
+               cardSays(g_cardPreview, "not resolved again") && cardSays(g_cardPreview, "request fields"));
 
     // ── leftovers ──
     r = call("hex_dump", {{"tab_index", 0}, {"length", 70000}});
@@ -586,7 +598,7 @@ int main(int argc, char *argv[]) {
            ok(r) && res(r).value("hex").toString().startsWith(
                         "00000000  48 65 6c 6c 6f 2c 20 77  6f 72 6c 64 21 0a"));
     r = callCard("clear_recent_files", {}, true);
-    EXPECT("clear_recent_files card counts entries", ok(r) && g_cardDesc.contains("2 entries"));
+    EXPECT("clear_recent_files card counts entries", ok(r) && cardSays(g_cardDesc, "2 entries"));
 
     delete g_win;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

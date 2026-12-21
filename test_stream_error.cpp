@@ -44,6 +44,23 @@
 #include "ollama.h"
 
 static int g_pass = 0, g_fail = 0;
+
+// The friendly error is UI text (the AI panel's error bubble, the status
+// lines; never sent to a model or over MCP), so it is matched against the
+// client's own messages in whatever UI language is installed.
+static bool friendlyOllamaDown(const QString &e) {
+    return e == QCoreApplication::translate("OllamaClient", "Ollama not running. Start it with: ollama serve") ||
+           e == QCoreApplication::translate("OllamaClient", "Ollama not running. Start it: ollama serve");
+}
+static bool friendlyLlamaDown(const QString &e, const QString &baseUrl) {
+    return e == QCoreApplication::translate("OllamaClient",
+                                            "llama-server not running. Start it: "
+                                            "llama-server -m <model.gguf> --port 8080") ||
+           e == QCoreApplication::translate("OllamaClient",
+                                            "llama-server not running on %1"
+                                            ". Start it: llama-server -m <model.gguf> --port 8080")
+                    .arg(baseUrl);
+}
 #define EXPECT(label, cond) \
     do { if (cond) { ++g_pass; std::printf("  [PASS] %s\n", label); } \
          else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } } while (0)
@@ -118,8 +135,7 @@ static void runOfflineErrorPathSections() {
         EXPECT("no phantom finished()", r.finishes == 0);
         EXPECT("error message non-empty", !r.lastError.isEmpty());
         EXPECT("prompt (< 8s), not a hang", r.ms < 8000);
-        EXPECT("friendly wording: 'Ollama not running'",
-               r.lastError.contains("Ollama not running"));
+        EXPECT("friendly wording: 'Ollama not running'", friendlyOllamaDown(r.lastError));
         std::printf("    error after %lld ms: %s\n", (long long)r.ms,
                     qPrintable(r.lastError));
 
@@ -141,8 +157,7 @@ static void runOfflineErrorPathSections() {
         const CaseResult r3 = runGenerate(client, "hello", prior);
         EXPECT("chat endpoint: exactly one error()", r3.errors == 1);
         EXPECT("chat endpoint: no phantom finished()", r3.finishes == 0);
-        EXPECT("chat endpoint: friendly wording",
-               r3.lastError.contains("Ollama not running"));
+        EXPECT("chat endpoint: friendly wording", friendlyOllamaDown(r3.lastError));
     }
 
     // Section 4 — OpenAI-compat path (llama.cpp backend): the transport
@@ -157,7 +172,7 @@ static void runOfflineErrorPathSections() {
         EXPECT("openai-compat: exactly one error()", r.errors == 1);
         EXPECT("openai-compat: no phantom finished()", r.finishes == 0);
         EXPECT("openai-compat: friendly wording: 'llama-server not running'",
-               r.lastError.contains("llama-server not running"));
+               friendlyLlamaDown(r.lastError, base));
         std::printf("    error after %lld ms: %s\n", (long long)r.ms,
                     qPrintable(r.lastError));
     }

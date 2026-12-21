@@ -205,7 +205,21 @@ static void testNoModelKeepsHistory(AIPanel *p, const QString &ws) {
     TA::send(p, QStringLiteral("explain"));
     pump(50);
 
-    EXPECT("no-model notice shown", countRole(p, AIPanel::ChatMessage::Error, "No Ollama model") == 1);
+    // The notice is UI text: matched against AIPanel's own message, in
+    // whatever UI language is installed.
+    const QString noModel = QCoreApplication::translate("AIPanel",
+            "No Ollama model selected.\n\n"
+            "1. Install Ollama: https://ollama.com\n"
+            "2. Start it: ollama serve\n"
+            "3. Pull a model. On CPU-only / 16 GB RAM laptops, small\n"
+            "   models run fast and don't swap. Pick one:\n\n"
+            "     ollama pull qwen2.5-coder:3b   (~2 GB, best for code)\n"
+            "     ollama pull qwen2.5:3b         (~2 GB, general)\n"
+            "     ollama pull gemma2:2b          (~1.6 GB, smallest)\n"
+            "     ollama pull gemma3:4b          (~3 GB, newer)\n"
+            "     ollama pull llama3.2:3b        (~2 GB, Meta)\n\n"
+            "4. Click the refresh button above");
+    EXPECT("no-model notice shown", countRole(p, AIPanel::ChatMessage::Error, noModel) == 1);
     EXPECT("earlier user turn kept in transcript", countRole(p, AIPanel::ChatMessage::User, "EARLIER_QUESTION") == 1);
     EXPECT("earlier reply kept in transcript", countRole(p, AIPanel::ChatMessage::Assistant, "EARLIER_ANSWER") == 1);
     TA::saveNow(p);
@@ -245,9 +259,11 @@ static void testSendWhileStreamingKeepsPartial(AIPanel *p, FakeOllama &srv) {
 
 static void testCloudSettingsGate(AIPanel *p) {
     std::printf("S3: cloud Settings button vs cloud-free build\n");
+    // Found by the gear button's own text, in whatever UI language is installed.
+    const QString gear = QCoreApplication::translate("AIPanel", "⚙ Settings");
     int settingsButtons = 0;
     for (QPushButton *b : p->findChildren<QPushButton *>())
-        if (b->text().contains(QLatin1String("Settings"))) ++settingsButtons;
+        if (b->text() == gear) ++settingsButtons;
 
     bool dialogSeen = false;
     auto closeModal = [&dialogSeen]() {
@@ -349,10 +365,18 @@ static void testDataModeCsv(AIPanel *p, FakeOllama &srv, const QString &ws) {
     for (const auto &m : TA::active(p))
         if (m.role == AIPanel::ChatMessage::Error) notice = m.text;
     EXPECT("no source: refused without a request", srv.chatBodies.size() == before);
-    EXPECT("no source: notice shown (vacuity guard)", notice.contains(QLatin1String("Data Mode")));
+    // UI text: matched against AIPanel's own message in the installed UI
+    // language; its English wording names CSV and not DuckDB.
+    static const char kNoSource[] =
+        "Data Mode needs something to analyse. Open or attach a CSV / "
+        "TSV file (paperclip button next to the input), or click Manage "
+        "Connections… in the Data row above to add a database "
+        "connection, then ask again.";
+    EXPECT("no source: notice shown (vacuity guard)",
+           notice == QCoreApplication::translate("AIPanel", kNoSource));
     EXPECT("no source: notice does not tell users to add DuckDB",
-           !notice.contains(QLatin1String("DuckDB")));
-    EXPECT("no source: notice mentions CSV", notice.contains(QLatin1String("CSV")));
+           !notice.contains(QLatin1String("DuckDB")) && !QString::fromUtf8(kNoSource).contains(QLatin1String("DuckDB")));
+    EXPECT("no source: notice mentions CSV", QString::fromUtf8(kNoSource).contains(QLatin1String("CSV")));
     TA::input(p)->clear();
 
     // Attached CSV, no connection: request goes out with the CSV preview.

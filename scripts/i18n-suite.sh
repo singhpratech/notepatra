@@ -83,12 +83,14 @@ if never:
 if failed:
     print("  failed: " + ", ".join(sorted(failed)))
 bad = 0
-# Checks in the leak set that drive the UI and look a widget up by its
-# English text, so they fail under any language by design (tests run in
-# English). (test name, case substring; "" = the whole test.)
+# Lines in the leak set that are UI text by design: a check that looks a
+# widget up by its English text, or a test printing UI text it received.
+# (test name, line substring; "" = the whole test.)
 UI_LOOKUPS = [
-    ("test_mcp_bridge", "v0133_card_shows_a_live_countdown"),  # approval card "Auto-deny in" label
     ("test_edit_plan_same_file", ""),  # clicks the "Apply All" button by its text
+    # prints the AI panel's error-bubble text (UI only; never sent to a model or over MCP)
+    ("test_stream_error", "error after "),
+    ("test_stream_error", "error fired after "),
 ]
 def excused_line(test, line):
     return any(t == test and (c == "" or c in line) for t, c in UI_LOOKUPS)
