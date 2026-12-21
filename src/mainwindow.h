@@ -28,6 +28,7 @@
 #include "searchresults.h"
 #include "welcome.h"
 #include "projectsearch.h"
+#include <QElapsedTimer>
 #include "themes.h"
 #include "config.h"
 // QVector<TodoRow> member (m_noterUndelivered) needs the complete type.
@@ -164,6 +165,9 @@ protected:
     void closeEvent(QCloseEvent *event) override;
     void showEvent(QShowEvent *event) override;
     void changeEvent(QEvent *event) override;
+    void followSystemTheme(bool force);
+    bool m_applyingTheme = false;
+    QElapsedTimer m_systemThemeChecked;
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 

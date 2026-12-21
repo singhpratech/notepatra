@@ -5454,6 +5454,7 @@ void MainWindow::buildMenus() {
     };
 
     addTheme("System (follow OS)", "System", [this]() {
+        refreshSystemTheme();
         applyThemeToAll(resolveTheme("System"));
     });
     themeMenu->addSeparator();
@@ -7647,8 +7648,35 @@ void MainWindow::rememberPreviewPaneState() {
         cfg.previewPaneSizes = sizes;
 }
 
+// With the "System" theme, probe the OS again and re-apply when its
+// light/dark preference changed. Runs on events that can follow an OS switch
+// (Qt's theme/palette change, the window becoming active), at most once
+// every 3 s, never while our own theme is being applied.
+void MainWindow::followSystemTheme(bool force) {
+    if (m_applyingTheme) return;
+    if (Config::instance().theme.compare("System", Qt::CaseInsensitive) != 0) return;
+    if (!force && m_systemThemeChecked.isValid() && m_systemThemeChecked.elapsed() < 3000) return;
+    m_systemThemeChecked.start();
+    const QString before = systemThemeCache().valid ? systemThemeCache().value : QString();
+    const QString now = refreshSystemTheme();
+    if (now != before) applyThemeToAll(resolveTheme("System"));
+}
+
 void MainWindow::changeEvent(QEvent *event) {
     QMainWindow::changeEvent(event);
+    switch (event->type()) {
+    case QEvent::ThemeChange:
+        followSystemTheme(true);
+        return;
+    case QEvent::PaletteChange:  // also follows our own applyThemeToAll: throttled
+        followSystemTheme(false);
+        return;
+    case QEvent::ActivationChange:
+        if (isActiveWindow()) followSystemTheme(false);
+        return;
+    default:
+        break;
+    }
     if (event->type() != QEvent::WindowStateChange) return;
     if (isMinimized()) return;
     drainDeferredFileChanges();
@@ -7919,6 +7947,14 @@ void MainWindow::updateRecentMenu() {
 // ═══════════════════════════════════════
 
 void MainWindow::applyThemeToAll(const Theme &t) {
+    // Our own palette changes must not look like an OS switch.
+    const bool wasApplying = m_applyingTheme;
+    m_applyingTheme = true;
+    struct Restore {
+        bool &flag;
+        bool old;
+        ~Restore() { flag = old; }
+    } restore{m_applyingTheme, wasApplying};
     // Editor tabs
     if (m_tabs) for (int i = 0; i < m_tabs->count(); i++) {
         auto *ed = m_tabs->editorAt(i);

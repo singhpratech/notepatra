@@ -16,6 +16,8 @@
 #include "compare.h"
 #include "fonts.h"
 #include "save_report.h"
+#include "theme_detect.h"
+#include "config.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -1627,6 +1629,70 @@ static void testWholeWordMatchesScintilla(MainWindow &mw, Editor *ed) {
            mismatches == 0 && compared > 200);
 }
 
+// With the "System" theme, every Find/Replace status line asks npPalette(),
+// which used to probe the OS each time: a gsettings process (~40 ms) per
+// Find Next on Linux, `defaults` (up to 800 ms) on macOS. The preference is
+// now probed once and again only on events that can follow an OS switch.
+static int g_themeProbes = 0;
+static QString g_fakeSystemTheme = "Light";
+static QString fakeThemeProbe() {
+    ++g_themeProbes;
+    return g_fakeSystemTheme;
+}
+
+static void testSystemThemeNotProbedPerClick(MainWindow &mw, Editor *ed) {
+    std::printf("-- System theme: no OS probe per Find Next\n");
+    SystemThemeCache &cache = systemThemeCache();
+    QString (*const realProbe)() = cache.probe;
+    cache.probe = fakeThemeProbe;
+    const QString savedTheme = Config::instance().theme;
+    Config::instance().theme = "System";
+    refreshSystemTheme();
+    EXPECT("choosing System probes the OS once", g_themeProbes == 1);
+
+    ed->setText("needle a needle b needle c\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showFind();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.findTab, "Normal")->setChecked(true);
+    ui.findInput->setCurrentText("needle");
+    QPushButton *next = buttonNamed(ui.findTab, "Find Next");
+    const int before = g_themeProbes;
+    QElapsedTimer t;
+    t.start();
+    for (int i = 0; i < 100; ++i) next->click();
+    const double ms = double(t.nsecsElapsed()) / 1e6 / 100;
+    EXPECT(QString("100 Find Next clicks probe the OS %1 times (want 0; %2 ms a click)")
+               .arg(g_themeProbes - before).arg(ms, 0, 'f', 2).toUtf8().constData(),
+           g_themeProbes == before && dialogStatus(&dlg).startsWith("Found"));
+
+    // An OS switch Qt reports is still followed: probed again, re-applied.
+    g_fakeSystemTheme = "Dark";
+    QEvent themeChange(QEvent::ThemeChange);
+    QApplication::sendEvent(&mw, &themeChange);
+    QApplication::processEvents();
+    // The editor's default style background (a BGR COLORREF), dark or not.
+    auto paperIsDark = [&] {
+        const long bgr = ed->SendScintilla(QsciScintilla::SCI_STYLEGETBACK, 32UL);
+        const int r = bgr & 0xFF, g = (bgr >> 8) & 0xFF, b = (bgr >> 16) & 0xFF;
+        return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    };
+    EXPECT(QString("a theme change event probes again (%1) and follows the switch to Dark "
+                   "(dark %2, editor dark %3)")
+               .arg(g_themeProbes - before).arg(npIsDarkTheme()).arg(paperIsDark())
+               .toUtf8().constData(),
+           g_themeProbes == before + 1 && npIsDarkTheme() && paperIsDark());
+    g_fakeSystemTheme = "Light";
+    QApplication::sendEvent(&mw, &themeChange);
+    QApplication::processEvents();
+    EXPECT("and back to Light", !npIsDarkTheme() && !paperIsDark());
+
+    Config::instance().theme = savedTheme;
+    cache.probe = realProbe;
+    ed->setText(QString());
+}
+
 // ── Review B10b: regex replacement takes \1 as well as $1 ───────────────────
 static void testRegexReplacementSyntax(MainWindow &mw, Editor *ed) {
     std::printf("-- regex replacement: \\1 and $1\n");
@@ -1915,10 +1981,6 @@ int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
 
     qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
-    // A pinned theme: with "System", every dialog status line asks gsettings
-    // (a process per Find Next or Count click, ~40 ms), which made one
-    // section of this test take over 100 s.
-    qputenv("NOTEPATRA_THEME", "Light");
     QApplication app(argc, argv);
     EXPECT(QString("the test runs in its own home (%1)").arg(QDir::homePath()).toUtf8().constData(),
            QDir(QDir::homePath()).canonicalPath() == QDir(cfg.path()).canonicalPath());
@@ -1953,6 +2015,7 @@ int main(int argc, char *argv[]) {
     testStrayNulRoundTrip(wd.path());
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
+    testSystemThemeNotProbedPerClick(mw, ed);
     testRegexReplacementSyntax(mw, ed);
     testEmptyRegexMatches(mw, ed);
     testEditMenuMnemonics(mw);
