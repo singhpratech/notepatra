@@ -3946,7 +3946,7 @@ void MainWindow::saveFile() {
         // on stale data ("looked saved, wasn't").
         if (!saveEditorOrReport(e, QString(),
                                 tr("The file may be read-only, locked by another "
-                                               "application, or you may lack write permission.")))
+                                   "application, or you may lack write permission.")))
             return;
         updateTabTitle(m_tabs->currentIndex());
         e->updateGitGutter();
@@ -4026,7 +4026,7 @@ void MainWindow::saveFileAs() {
     // errors and the user was previously left believing the file had saved.
     if (!saveEditorOrReport(e, path,
                             tr("The path may be invalid, the target drive read-only, "
-                                           "or you may lack write permission.")))
+                               "or you may lack write permission.")))
         return;
     Config::instance().noteLastDir(path);
     m_tabs->setTabText(m_tabs->currentIndex(), QFileInfo(path).fileName());
@@ -4443,11 +4443,12 @@ void MainWindow::buildMenus() {
         if (!e) return;
         const bool sel = e->hasSelectedText();
         const bool changed = e->normalizeToNfc();
-        statusBar()->showMessage(changed ? (sel ? tr("Unicode in the selection normalized to NFC")
-                                                : tr("Unicode in the document normalized to NFC"))
-                                         : (sel ? tr("The selection is already in NFC")
-                                                : tr("The document is already in NFC")),
-                                 4000);
+        statusBar()->showMessage(
+            changed ? (sel ? tr("Unicode in the selection normalized to NFC")
+                           : tr("Unicode in the document normalized to NFC"))
+                    : (sel ? tr("The selection is already in NFC")
+                           : tr("The document is already in NFC")),
+            4000);
     });
 
     // Line operations

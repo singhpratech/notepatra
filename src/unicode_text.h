@@ -11,6 +11,7 @@
 
 #include <QByteArray>
 #include <QChar>
+#include <QRegularExpression>
 #include <QString>
 #include <QTextBoundaryFinder>
 #include <QTextCodec>
@@ -175,9 +176,6 @@ inline QString decodeTextFile(const QByteArray &bytes) {
 
 }  // namespace NpText
 
-#endif
-
-//
 // What counts as part of a word, for every script.
 //
 // QChar::isLetterOrNumber() is false for combining marks, so a Devanagari
@@ -185,13 +183,6 @@ inline QString decodeTextFile(const QByteArray &bytes) {
 // Joiners (ZWNJ U+200C, ZWJ U+200D) also sit inside Indic words. PCRE's \w,
 // even with UseUnicodePropertiesOption, leaves marks out before PCRE2 10.43,
 // so Qt regex patterns that capture or bound words use identClass() below.
-#ifndef NOTEPATRA_UNICODE_TEXT_H
-#define NOTEPATRA_UNICODE_TEXT_H
-
-#include <QChar>
-#include <QRegularExpression>
-#include <QString>
-
 namespace UnicodeText {
 
 inline bool isJoiner(QChar c) { return c.unicode() == 0x200C || c.unicode() == 0x200D; }
