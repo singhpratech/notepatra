@@ -417,7 +417,7 @@ void SearchResultsPanel::beginSession(const QString &searchTerm) {
     const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
     setTwinText(m_currentSession, twinOf([&](bool native) {
         //: Search results session row: %1 = search term, %2 = time of day.
-        return tmplFor(tr("🔎  Search \"%1\" — searching… · %2"), native)
+        return tmplFor(tr("Search \"%1\" — searching… · %2"), native)
             .arg(searchTerm, digitsFor(stamp, native));
     }));
     QFont sf = m_tree->font();
@@ -462,7 +462,7 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
                        .arg(tmplFor(tr("%n hit(s)", nullptr, int(totalHits)), native),
                             tmplFor(tr("%n file(s)", nullptr, int(fileCount)), native));
         //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
-        return tmplFor(tr("🔎  Search \"%1\" — %2 · %3"), native)
+        return tmplFor(tr("Search \"%1\" — %2 · %3"), native)
             .arg(searchTerm, hits, digitsFor(stamp, native));
     }));
     scheduleSave();

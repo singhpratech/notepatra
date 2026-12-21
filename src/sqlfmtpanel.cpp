@@ -101,7 +101,7 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     connect(m_ollama, &OllamaClient::finished,      this, &SqlFmtPanel::onAiFinished);
     connect(m_ollama, &OllamaClient::error,         this, &SqlFmtPanel::onAiError);
 
-    m_statusLabel = new QLabel(tr("💡 Paste SQL into the panel below, choose dialect, click Format"));
+    m_statusLabel = new QLabel(tr("Paste SQL into the panel below, choose dialect, click Format"));
     m_statusLabel->setFixedHeight(36);
     layout->addWidget(m_statusLabel);
 

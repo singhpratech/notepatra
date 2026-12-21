@@ -783,7 +783,7 @@ ProjectSearch::ProjectSearch(QWidget *parent) : QWidget(parent) {
     }, Qt::QueuedConnection);
     connect(m_worker, &ProjectSearchWorker::errorOccurred,
             this, [this](const QString &msg) {
-        npSetDigitText(m_statusLabel, "❌ " + msg);
+        npSetDigitText(m_statusLabel, tr("Error: %1").arg(msg));
     }, Qt::QueuedConnection);
 }
 
@@ -835,7 +835,7 @@ void ProjectSearch::buildUi() {
     titleRow->setContentsMargins(0, 0, 0, 0);
     titleRow->setSpacing(8);
 
-    m_title = new QLabel(tr("🔍 Project Search"));
+    m_title = new QLabel(tr("Project Search"));
     QFont tf = notepatraUiFont();
     tf.setPointSize(18);
     tf.setWeight(QFont::DemiBold);
@@ -1402,7 +1402,7 @@ void ProjectSearch::startSearch() {
     // Insert at the TOP of the tree so the most recent session is
     // visible without scrolling.
     m_results->insertTopLevelItem(0, m_currentSession);
-    m_currentSession->setText(0, tr("🔎  \"%1\"  %2 — searching… · %3 · %4")
+    m_currentSession->setText(0, tr("\"%1\"  %2 — searching… · %3 · %4")
                                      .arg(queryText, flagsLabel, folderText, stamp));
     QFont sf = m_results->font();
     sf.setBold(true);
@@ -1970,7 +1970,7 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
                        npDisplayTemplate(tr("%n file(s)", nullptr, int(filesWithMatches))));
         m_currentSession->setText(0,
             //: Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder
-            tr("🔎  \"%1\"  %2 — %3 · %4 · %5")
+            tr("\"%1\"  %2 — %3 · %4 · %5")
                 .arg(queryText, flagsLabel, hitsText,
                      npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss")),
                      folderText));
