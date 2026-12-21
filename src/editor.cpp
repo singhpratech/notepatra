@@ -1056,6 +1056,8 @@ QString Editor::toggleUnicodeAtCaret() {
         return tr("%1 is a noncharacter and cannot be inserted.").arg(label(r.codePoint));
     case Error::Null:
         return tr("U+0000 (NUL) cannot be inserted.");
+    case Error::Control:
+        return tr("%1 is a control character and is not inserted this way.").arg(label(r.codePoint));
     case Error::OutOfRange:
         return tr("Unicode ends at U+10FFFF.");
     }

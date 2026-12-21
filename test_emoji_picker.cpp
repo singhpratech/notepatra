@@ -387,6 +387,7 @@ void testAltX(MainWindow *mw, Editor *e) {
     struct Bad { const char *hex; const char *word; };
     const Bad bad[] = {{"D800", "surrogate"}, {"U+DFFF", "surrogate"}, {"FFFE", "noncharacter"},
                        {"1FFFF", "noncharacter"}, {"FDD0", "noncharacter"}, {"U+0000", "NUL"},
+                       {"and", "control"}, {"U+009F", "control"},
                        {"U+1234567", "10FFFF"}};
     for (const Bad &b : bad) {
         reset(e, QString::fromLatin1(b.hex));
@@ -398,6 +399,9 @@ void testAltX(MainWindow *mw, Editor *e) {
                                       msg.contains(QLatin1String(b.word)) &&
                                       !e->isUndoAvailable());
     }
+    reset(e, "a U+0009");
+    act->trigger();
+    EXPECT("a tab is allowed (U+0009)", e->text() == "a \t");
     reset(e, "");
     mw->statusBar()->clearMessage();
     act->trigger();

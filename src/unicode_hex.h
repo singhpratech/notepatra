@@ -12,12 +12,14 @@
 
 namespace NpUnicodeHex {
 
-enum class Error { None, Nothing, Surrogate, NonCharacter, OutOfRange, Null };
+enum class Error { None, Nothing, Surrogate, NonCharacter, OutOfRange, Null, Control };
 
 // Text a code point may be inserted as.
 inline Error checkCodePoint(uint cp) {
     if (cp > 0x10FFFF) return Error::OutOfRange;
     if (cp == 0) return Error::Null;
+    // "and" + Alt+X must not turn the d into a carriage return; tab stays allowed.
+    if ((cp < 0x20 && cp != 0x09) || (cp >= 0x7F && cp <= 0x9F)) return Error::Control;
     if (cp >= 0xD800 && cp <= 0xDFFF) return Error::Surrogate;
     if ((cp >= 0xFDD0 && cp <= 0xFDEF) || (cp & 0xFFFE) == 0xFFFE) return Error::NonCharacter;
     return Error::None;
