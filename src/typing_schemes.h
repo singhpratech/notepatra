@@ -55,6 +55,26 @@ inline TypingScheme npTypingScheme(const QString &id) {
     return npTypingSchemes().isEmpty() ? TypingScheme() : npTypingSchemes().first();
 }
 
+// The typing language an interface language starts with: its own scheme when
+// the engine has one, else Hindi.
+inline QString npDefaultTypingSchemeId(const QString &uiLanguage) {
+    static const char *const kOwn[][2] = {{"hi", "hi"}, {"fr", "fr"},      {"es", "es"},
+                                          {"de", "de"}, {"pt", "pt"},      {"ja", "ja-kana"},
+                                          {"ko", "ko-rr"}, {"zh", "zh-pinyin"}};
+    const QString lang = uiLanguage.section(QLatin1Char('_'), 0, 0).section(QLatin1Char('-'), 0, 0);
+    for (const auto &own : kOwn) {
+        if (lang != QLatin1String(own[0])) continue;
+        for (const TypingScheme &s : npTypingSchemes())
+            if (s.id == QLatin1String(own[1])) return s.id;
+    }
+    return QStringLiteral("hi");
+}
+
+// The scheme in use: the stored choice, else the interface language's.
+inline TypingScheme npTypingSchemeFor(const QString &stored, const QString &uiLanguage) {
+    return npTypingScheme(stored.isEmpty() ? npDefaultTypingSchemeId(uiLanguage) : stored);
+}
+
 // "हिन्दी (Hindi)"; just the name when both are the same.
 inline QString npTypingSchemeLabel(const TypingScheme &s) {
     if (s.native.isEmpty() || s.native == s.name) return s.name;

@@ -8,6 +8,7 @@
 #include "typing_schemes.h"
 #include "ui_language.h"
 
+#include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
@@ -19,12 +20,36 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
+#include <QProxyStyle>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSpinBox>
+#include <QStyleOptionGroupBox>
 #include <QTabWidget>
 #include <QUrl>
 #include <QVBoxLayout>
+
+namespace {
+// Fusion sizes a group box title from its ink bounds and clips the text it
+// draws there: in some fonts a long title lost its last letter.
+class WholeTitleStyle : public QProxyStyle {
+public:
+    WholeTitleStyle() : QProxyStyle(QApplication::style()->objectName()) {}
+    QRect subControlRect(ComplexControl cc, const QStyleOptionComplex *opt, SubControl sc,
+                         const QWidget *w) const override {
+        QRect r = QProxyStyle::subControlRect(cc, opt, sc, w);
+        const auto *box = qstyleoption_cast<const QStyleOptionGroupBox *>(opt);
+        if (cc != CC_GroupBox || sc != SC_GroupBoxLabel || !box || box->text.isEmpty()) return r;
+        QString shown = box->text;
+        shown.replace(QStringLiteral("&&"), QStringLiteral("\x01"));
+        shown.remove(QLatin1Char('&'));
+        shown.replace(QLatin1Char('\x01'), QLatin1Char('&'));
+        const int need = opt->fontMetrics.horizontalAdvance(shown) + 2;
+        if (r.width() < need) r.setWidth(qMin(need, opt->rect.right() - r.left() + 1));
+        return r;
+    }
+};
+}  // namespace
 
 // v0.1.42 rewrite — every control on every tab is wired to Config.
 // Init reads from Config, OK/Apply writes back. Settings-applied signal
@@ -103,9 +128,11 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     typingCombo->setObjectName(QStringLiteral("typingLanguageCombo"));
     for (const TypingScheme &sc : npTypingSchemes()) typingCombo->addItem(npTypingSchemeLabel(sc), sc.id);
     {
-        const int idx = typingCombo->findData(npTypingScheme(cfg.typingScheme).id);
+        const int idx =
+            typingCombo->findData(npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect()).id);
         typingCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
+    const int typingComboStart = typingCombo->currentIndex();
     typingLabel->setBuddy(typingCombo);
     typingLay->addWidget(typingLabel);
     typingLay->addWidget(typingCombo, 1);
@@ -518,7 +545,9 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             cfg2.uiLanguage        = langCombo->currentData().toString();
         cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
                                                                   : npNumeralsNative();
-        if (typingCombo->count() > 0)
+        // Stored only once chosen: until then it follows the interface language.
+        if (typingCombo->count() > 0 &&
+            (!cfg2.typingScheme.isEmpty() || typingCombo->currentIndex() != typingComboStart))
             cfg2.typingScheme      = typingCombo->currentData().toString();
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
@@ -580,6 +609,9 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     // dialog's minimum itself (QLayout::SetDefaultConstraint), so a page wider
     // than 640 px (a long or translated radio button) was cut off. Raise the
     // minimum to what the content needs.
+    auto *titleStyle = new WholeTitleStyle;
+    titleStyle->setParent(this);
+    for (QGroupBox *box : findChildren<QGroupBox *>()) box->setStyle(titleStyle);
     ensurePolished();
     setMinimumSize(minimumSize().expandedTo(layout->totalMinimumSize()));
 }

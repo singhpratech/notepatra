@@ -105,8 +105,9 @@ public:
     // startup, see numerals.h. Ignored for languages without native digits.
     QString uiNumerals = "native";
     // v0.1.139 — phonetic typing: the language (an engine scheme id, shared
-    // by every window) and whether typing was on when the app last quit.
-    QString typingScheme = "hi";
+    // by every window; empty until the user picks one, see npTypingSchemeFor)
+    // and whether typing was on when the app last quit.
+    QString typingScheme;
     bool typingOn = false;
 
     // AI backend selection. One of "Ollama" (default), "llama.cpp",

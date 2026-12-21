@@ -611,6 +611,29 @@ static void aiAddErrorCard(QVBoxLayout *target, const QString &text,
 // it. Same unnamed namespace of this TU → same entity, no linkage surprise.
 namespace { bool isMutatingTool(const QString &name); }
 
+// Model-box entries that are a state, not a model. The role says which, so no
+// check reads the shown (translated) text.
+namespace {
+enum ModelPlaceholder { NotPlaceholder, Detecting, LoadingCatalog, NoModels, Offline };
+constexpr int kPlaceholderRole = Qt::UserRole + 3;
+void addModelPlaceholder(QComboBox *box, const QString &text, ModelPlaceholder kind) {
+    // Marked before it is added: adding it can make it current, which re-checks the box.
+    auto *item = new QStandardItem(text);
+    item->setData(int(kind), kPlaceholderRole);
+    if (auto *model = qobject_cast<QStandardItemModel *>(box->model())) {
+        model->appendRow(item);
+    } else {
+        delete item;
+        box->addItem(text);
+        box->setItemData(box->count() - 1, int(kind), kPlaceholderRole);
+    }
+}
+ModelPlaceholder currentPlaceholder(const QComboBox *box) {
+    const int idx = box ? box->currentIndex() : -1;
+    return idx < 0 ? NotPlaceholder : ModelPlaceholder(box->itemData(idx, kPlaceholderRole).toInt());
+}
+}  // namespace
+
 AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // Quitting: approved changes that have not started do not run, and the
     // conversation records what happened to each.
@@ -964,7 +987,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
 
     m_modelCombo = new QComboBox;
     m_modelCombo->setEditable(true);
-    m_modelCombo->addItem("(detecting…)");
+    //: AI panel model box while the model list is being fetched.
+    addModelPlaceholder(m_modelCombo, tr("(detecting…)"), Detecting);
     m_modelCombo->setEnabled(false);
     // v0.1.61 — watch dropdown enable/disable transitions so the chat input
     // auto-enables the instant a probe completes (no Reset required).
@@ -1439,7 +1463,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 ? m_modelCombo->itemData(idx, Qt::UserRole).toString()
                 : QString();
             const QString name = id.isEmpty() ? m_modelCombo->currentText().trimmed() : id;
-            if (name.isEmpty() || name.startsWith('(')) return;
+            if (name.isEmpty() || name.startsWith('(') || currentPlaceholder(m_modelCombo)) return;
             if (m_ollamaModelCaps.contains(m_ollama->capsKey(name))) return;  // cached
             m_ollama->showModel(name);
         });
@@ -1480,7 +1504,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             if (!turnActive() || !m_ollama) return;
             const QString id = idx >= 0 ? m_modelCombo->itemData(idx, Qt::UserRole).toString() : QString();
             const QString picked = id.isEmpty() ? m_modelCombo->currentText().trimmed() : id;
-            if (!picked.isEmpty() && picked != m_ollama->model())
+            if (!picked.isEmpty() && !currentPlaceholder(m_modelCombo) && picked != m_ollama->model())
                 endTurnNow(QStringLiteral("model-switched"));
         });
     }
@@ -2483,9 +2507,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // populates the dropdown from a previous successful fetch.
         if (isOpenRouter || isOpenAI) {
             if (models.isEmpty()) {
-                m_modelCombo->addItem(isOpenRouter
-                    ? "(loading OpenRouter catalog…)"
-                    : "(loading OpenAI catalog…)");
+                addModelPlaceholder(m_modelCombo, isOpenRouter
+                    //: AI panel model box while the OpenRouter model list loads.
+                    ? tr("(loading OpenRouter catalog…)")
+                    //: AI panel model box while the OpenAI model list loads.
+                    : tr("(loading OpenAI catalog…)"), LoadingCatalog);
                 m_modelCombo->setEnabled(false);
             } else {
                 m_modelCombo->addItems(models);
@@ -2499,7 +2525,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         }
 
         if (models.isEmpty()) {
-            m_modelCombo->addItem("(no models installed)");
+            //: AI panel model box: Ollama runs but has no models.
+            addModelPlaceholder(m_modelCombo, tr("(no models installed)"), NoModels);
             m_modelCombo->setEnabled(false);
             setStatus(tr("Ollama running but no models. Pull a small one: "
                       "ollama pull qwen2.5-coder:3b"), true);
@@ -2638,7 +2665,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // Default = Ollama offline. (LM Studio / Jan paths were removed in
         // v0.1.54 since those backends are no longer in the dropdown.)
         m_modelCombo->clear();
-        m_modelCombo->addItem(QStringLiteral("(Ollama offline)"));
+        //: AI panel model box: the Ollama server does not answer.
+        addModelPlaceholder(m_modelCombo, tr("(Ollama offline)"), Offline);
         m_modelCombo->setEnabled(false);
         setStatus(tr("Run `ollama serve` (or start the Ollama app); then "
                      "click ↻ to refresh"), true);
@@ -3753,7 +3781,7 @@ void AIPanel::sendPrompt(const QString &action) {
         else
             model = typed;
     }
-    if (model.startsWith("(") || !m_modelCombo->isEnabled()) {
+    if (model.startsWith("(") || currentPlaceholder(m_modelCombo) || !m_modelCombo->isEnabled()) {
         setStatus(tr("No Ollama model selected"), true);
         appendErrorBubble(tr(
             "No Ollama model selected.\n\n"
@@ -9807,10 +9835,9 @@ void AIPanel::undoLastApply() {
 
 // v0.1.59 — Gate the chat input + Send button on whether a real model is
 // currently selected. Behavior:
-//   • Dropdown disabled OR text empty OR text wrapped in parens like
-//     "(detecting…)" / "(Ollama offline)" / "(no models installed)" /
-//     "(API key required)" → input + Send disabled, placeholder explains
-//     why.
+//   • Dropdown disabled OR text empty OR a state entry ("(detecting…)",
+//     "(Ollama offline)", "(no models installed)") → input + Send
+//     disabled, placeholder explains why.
 //   • Real model name selected → input + Send enabled, mode-appropriate
 //     placeholder restored.
 // Called from m_modelCombo currentTextChanged AND from any code path that
@@ -9823,14 +9850,11 @@ void AIPanel::updateInputAvailability() {
     bool ready = false;
     if (m_modelCombo) {
         const QString text = m_modelCombo->currentText().trimmed();
-        // Real model = dropdown is interactive AND the visible label
-        // isn't a placeholder/error string. We use the parenthesis
-        // convention because every error/placeholder entry in this file
-        // wraps its text in `(...)` — see "(detecting…)", "(Ollama
-        // offline)", "(no models installed)", "(API key required)",
-        // "(no model)", etc.
+        // Real model = dropdown is interactive AND the entry is not a state
+        // entry (marked by role) or a typed "(...)".
         ready = m_modelCombo->isEnabled()
              && !text.isEmpty()
+             && !currentPlaceholder(m_modelCombo)
              && !(text.startsWith('(') && text.endsWith(')'));
     }
 
@@ -9853,26 +9877,20 @@ void AIPanel::updateInputAvailability() {
                 "Pick one from the dropdown above — Ollama runs locally on your machine.");
 #endif
             if (m_modelCombo) {
-                const QString text = m_modelCombo->currentText().trimmed();
-                if (text.contains("offline", Qt::CaseInsensitive))
+                const ModelPlaceholder state = currentPlaceholder(m_modelCombo);
+                if (state == Offline)
                     why = tr(
                         "Ollama is offline. Open a terminal and run `ollama serve`, "
                         "then click ↻ Refresh above. Alternatively, switch the backend "
                         "dropdown to llama.cpp / OpenRouter / OpenAI / Azure to use a "
                         "different runner.");
-                else if (text.contains("no models", Qt::CaseInsensitive))
+                else if (state == NoModels)
                     why = tr(
                         "Ollama is running but has no models installed yet. Run "
                         "`ollama pull qwen2.5-coder:7b` for code work (~5 GB), or "
                         "`ollama pull llama3.2:3b` for a lightweight chat model "
                         "(~2 GB). Then click ↻ Refresh above.");
-                else if (text.contains("api key", Qt::CaseInsensitive)
-                      || text.contains("key required", Qt::CaseInsensitive))
-                    why = tr(
-                        "This backend needs an API key. Click ⚙ Settings (top of the AI dock) "
-                        "to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, "
-                        "save, and pick a model from the dropdown.");
-                else if (text.contains("detecting", Qt::CaseInsensitive))
+                else if (state == Detecting)
                     why = tr(
                         "Detecting available models… "
                         "If this hangs, click ↻ Refresh or switch the backend dropdown.");
