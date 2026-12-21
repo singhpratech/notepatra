@@ -57,13 +57,15 @@ static int g_failed = 0;
 #define EXPECT_FALSE(label, cond) EXPECT_TRUE(label, !(cond))
 
 // Find the AI dock's expand button (m_aiExpandBtn) inside a given AIPanel.
-// It has no objectName, so we filter by tooltip — the production code
-// at aipanel.cpp:582 sets tooltip starting with "Expand the AI panel".
+// It has no objectName, so we filter by its tooltip, translated the same
+// way AIPanel's tr() does it (works in every UI language).
 static QPushButton *findExpandButton(AIPanel *panel) {
     if (!panel) return nullptr;
     const auto buttons = panel->findChildren<QPushButton *>();
     for (QPushButton *b : buttons) {
-        if (b->toolTip().startsWith(QStringLiteral("Expand the AI panel"))) {
+        if (b->toolTip() == QCoreApplication::translate(
+                                "AIPanel", "Expand the AI panel to take the full window. "
+                                           "Click again to restore. (F11)")) {
             return b;
         }
     }
@@ -249,9 +251,12 @@ int main(int argc, char *argv[]) {
     // switch, so stored mode-button pointers become stale after the first
     // toggle. Re-find them on demand via this helper. Returns nullptr
     // for any role missing (caller checks).
+    // `text` is the English source of AIPanel's tr(text, "AI mode").
     auto findModeBtn = [dockPanel](const QString &text) -> QAbstractButton * {
+        const QString shown = QCoreApplication::translate(
+            "AIPanel", text.toUtf8().constData(), "AI mode");
         for (QAbstractButton *b : dockPanel->findChildren<QAbstractButton *>()) {
-            if (b->text() == text) return b;
+            if (b->text() == shown) return b;
         }
         return nullptr;
     };
@@ -286,7 +291,7 @@ int main(int argc, char *argv[]) {
                         tabs->isVisible());
             EXPECT_TRUE("S5: Project Search tab is current",
                         tabs->tabText(tabs->currentIndex()).contains(
-                            QStringLiteral("Project Search")));
+                            QCoreApplication::translate("MainWindow", "Project Search")));
         }
     }
 
@@ -314,7 +319,7 @@ int main(int argc, char *argv[]) {
                         tabs->isVisible());
             EXPECT_TRUE("S6: Terminal tab is current",
                         tabs->tabText(tabs->currentIndex()).contains(
-                            QStringLiteral("Terminal")));
+                            QCoreApplication::translate("MainWindow", "Terminal")));
         }
     }
 
@@ -575,7 +580,9 @@ int main(int argc, char *argv[]) {
     QPushButton *closeBtn = nullptr;
     if (panel) {
         for (auto *btn : panel->findChildren<QPushButton *>()) {
-            if (btn->toolTip().contains(QStringLiteral("Close the AI dock"))) {
+            if (btn->toolTip() == QCoreApplication::translate(
+                    "AIPanel",
+                    "Close the AI dock (session stays — press Reset to clear chat)")) {
                 closeBtn = btn;
                 break;
             }

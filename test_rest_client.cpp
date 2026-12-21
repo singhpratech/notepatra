@@ -34,6 +34,7 @@
 #include <QHash>
 #include <QHostAddress>
 #include <QLabel>
+#include <QLocale>
 #include <QMenu>
 #include <QPainter>
 #include <QPlainTextEdit>
@@ -82,6 +83,15 @@ public:
     static QString historyPath(RestClient *r) { return r->historyPath(); }
 };
 using TA = RestClientTestAccess;
+
+// Panel text is UI text: compare it with the same source string translated
+// into the UI language (English when no language is installed).
+static QString ui(const char *src, int n = -1) {
+    return QCoreApplication::translate("RestClient", src, nullptr, n);
+}
+// The empty Body pane's before-any-response hint, %1 = the Send Request keys.
+static const char kHint[] = "Set a method and URL, or press Send Request (%1) in a .http file. "
+                            "The response body shows here; JSON is pretty-printed.";
 
 // ── Fake HTTP server ───────────────────────────────────────────────────
 class FakeHttp : public QObject {
@@ -313,11 +323,14 @@ int main(int argc, char *argv[]) {
            TA::openTabBtn(rest)->icon().isNull());
     std::printf("-- S1: undefined variable blocks the send --\n");
     EXPECT("S1: before any response the Body pane shows the how-to hint",
-           TA::respBody(rest).isEmpty() && TA::respBodyHint(rest).startsWith("Set a method and URL"));
+           TA::respBody(rest).isEmpty() &&
+               TA::respBodyHint(rest).startsWith(ui(kHint).section(QStringLiteral("%1"), 0, 0)));
     rest->sendHttpRequest(QString::fromUtf8(httpText), 2, httpPath);
     QTest::qWait(300);
-    EXPECT("S1: badge names the undefined variable", TA::badge(rest).contains("{{base}}") &&
-                                                        TA::badge(rest).contains("Not sent"));
+    EXPECT("S1: badge names the undefined variable",
+           TA::badge(rest).contains("{{base}}") &&
+               TA::badge(rest).startsWith(ui("Not sent: undefined variable(s) %1", 2)
+                                              .section(QStringLiteral("%1"), 0, 0)));
     EXPECT("S1: {{token}} reported too", TA::badge(rest).contains("{{token}}"));
     EXPECT("S1: no connection reached the server", server.connections == 0);
     // A valid URL with only a header variable undefined: a broken refusal
@@ -329,7 +342,7 @@ int main(int argc, char *argv[]) {
     EXPECT("S1: ...and no connection reached the server", server.connections == 0 && !rest->isBusy());
     EXPECT("S1: nothing recorded in history", RestHistory::load(TA::historyPath(rest)).isEmpty());
     EXPECT("S1: environment combo lists the env file entries",
-           TA::env(rest)->count() == 3 && TA::env(rest)->itemText(0) == "No environment" &&
+           TA::env(rest)->count() == 3 && TA::env(rest)->itemText(0) == ui("No environment") &&
                TA::env(rest)->findData("local") > 0 && TA::env(rest)->findData("other") > 0);
 
     // ── S2 ──
@@ -419,13 +432,13 @@ int main(int argc, char *argv[]) {
     EXPECT("S5: still running mid-response", rest->isBusy() && TA::cancelBtn(rest)->isEnabled());
     TA::cancelBtn(rest)->click();
     EXPECT("S5: cancel finishes the request", waitFinished(finished, before, 5000));
-    EXPECT("S5: badge says Cancelled", TA::badge(rest).startsWith("Cancelled"));
+    EXPECT("S5: badge says Cancelled", TA::badge(rest).startsWith(ui("Cancelled")));
     EXPECT("S5: Send enabled after cancel", TA::sendBtn(rest)->isEnabled() && !TA::cancelBtn(rest)->isEnabled());
     TA::setTimeout(rest, 400);
     before = finished.count();
     rest->send();
     EXPECT("S5: timeout finishes the request", waitFinished(finished, before, 5000));
-    EXPECT("S5: badge says Timed out", TA::badge(rest).startsWith("Timed out"));
+    EXPECT("S5: badge says Timed out", TA::badge(rest).startsWith(ui("Timed out after %1 s").arg(0.4)));
     TA::setTimeout(rest, 30000);
 
     // ── S6 ──
@@ -434,12 +447,15 @@ int main(int argc, char *argv[]) {
     before = finished.count();
     rest->send();
     EXPECT("S6: binary finished", waitFinished(finished, before));
-    EXPECT("S6: binary note instead of bytes", TA::note(rest).contains("Binary response, ") && TA::note(rest).contains(" bytes (image/png)") &&
-                                                   TA::respBody(rest).isEmpty());
+    EXPECT("S6: binary note instead of bytes",
+           TA::note(rest).contains(ui("Binary response, %1 bytes%2. Use Save… to keep it.")
+                                       .arg(QLocale().toString(1016), QStringLiteral(" (image/png)"))) &&
+               TA::respBody(rest).isEmpty());
     std::printf("     body pane hint after binary: %s\n", TA::respBodyHint(rest).toUtf8().constData());
     EXPECT("S6: empty Body pane no longer shows the before-any-response hint",
-           !TA::respBodyHint(rest).contains("Set a method"));
-    EXPECT("S6: ...it says the response is binary", TA::respBodyHint(rest).contains("Binary response"));
+           !TA::respBodyHint(rest).startsWith(ui(kHint).section(QStringLiteral("%1"), 0, 0)));
+    EXPECT("S6: ...it says the response is binary",
+           TA::respBodyHint(rest) == ui("Binary response: not shown as text. Use Save… to keep it."));
     EXPECT("S6: Save enabled, Open in tab disabled", TA::saveBtn(rest)->isEnabled() && !TA::openTabBtn(rest)->isEnabled());
     const QString saved = work.filePath("out.png");
     EXPECT("S6: Save writes the raw bytes", TA::saveTo(rest, saved) && readFile(saved).size() == 1016 &&
@@ -450,12 +466,14 @@ int main(int argc, char *argv[]) {
     rest->send();
     EXPECT("S6: empty 204 finished", waitFinished(finished, before) && TA::badge(rest).startsWith("204"));
     EXPECT("S6: an empty body says so, not the before-any-response hint",
-           TA::respBody(rest).isEmpty() && TA::respBodyHint(rest) == "The response has no body.");
+           TA::respBody(rest).isEmpty() && TA::respBodyHint(rest) == ui("The response has no body."));
     TA::url(rest)->setText(server.base() + "/big");
     before = finished.count();
     rest->send();
     EXPECT("S6: large finished", waitFinished(finished, before));
-    EXPECT("S6: render capped with a note", TA::note(rest).contains("Showing the first 2.00 MB of 3.00 MB") &&
+    EXPECT("S6: render capped with a note", TA::note(rest).contains(ui("Showing the first %1 of %2. Open in tab or Save… "
+                                                           "gets the whole response.")
+                                                            .arg("2.00 MB", "3.00 MB")) &&
                                                 TA::respBody(rest).size() <= RestClient::kRenderCap);
     QSignalSpy openSpy(rest, &RestClient::openInTabRequested);
     TA::openTabBtn(rest)->click();
@@ -472,7 +490,9 @@ int main(int argc, char *argv[]) {
     EXPECT("S7: finished", waitFinished(finished, before));
     QTest::qWait(300);
     EXPECT("S7: 302 shown", TA::badge(rest).startsWith("302"));
-    EXPECT("S7: note shows the Location", TA::note(rest).contains("Redirect not followed. Location: http://localhost:"));
+    EXPECT("S7: note shows the Location",
+           TA::note(rest).contains(ui("Redirect not followed. Location: %1")
+                                       .section(QStringLiteral("%1"), 0, 0) + "http://localhost:"));
     std::printf("     (other host: %d connection(s), saw the Authorization value: %s)\n", other.connections,
                 other.anyHeadContains("REDIRSECRET3") ? "yes" : "no");
     EXPECT("S7: the other host got no connection (Authorization not forwarded)",
@@ -484,7 +504,9 @@ int main(int argc, char *argv[]) {
            rest->importCurl("curl -X PUT 'https://x.test/a' -H 'Authorization: Bearer {{token}}' -d 'v=1' -k") &&
                TA::method(rest)->currentText() == "PUT" && TA::url(rest)->text() == "https://x.test/a" &&
                TA::body(rest)->toPlainText() == "v=1");
-    EXPECT("S8: -k note shown", TA::note(rest).contains("TLS certificate checks stay on"));
+    EXPECT("S8: -k note shown",
+           TA::note(rest).contains(QCoreApplication::translate(
+               "CurlConvert", "-k ignored: TLS certificate checks stay on.")));
     TA::url(rest)->setText(server.base() + "/json");
     TA::headers(rest)->clear();
     TA::body(rest)->clear();
@@ -495,7 +517,7 @@ int main(int argc, char *argv[]) {
            waitFinished(finished, before) && RestHistory::load(histPath).value(0).name.isEmpty());
     rest->importCurl("curl -X PUT 'https://x.test/a' -H 'Authorization: Bearer {{token}}' -d 'v=1'");
     EXPECT("S8: Copy as cURL keeps {{token}}", rest->currentAsCurl().contains("Bearer {{token}}"));
-    EXPECT("S8: bad command reported", !rest->importCurl("wget x") && TA::badge(rest).contains("Import failed"));
+    EXPECT("S8: bad command reported", !rest->importCurl("wget x") && TA::badge(rest) == ui("Import failed"));
 
     // ── S10 (R5) ──
     std::printf("-- S10: MCP rest_request sends exactly what its card resolved --\n");
@@ -559,7 +581,8 @@ int main(int argc, char *argv[]) {
         QApplication::processEvents();
         QAction *sendAct = mw.findChild<QAction *>("actSendHttpRequest");
         EXPECT("S9: Send Request action exists with Ctrl+Alt+R",
-               sendAct && sendAct->text() == "Send Request" && sendAct->shortcut() == QKeySequence("Ctrl+Alt+R"));
+               sendAct && sendAct->text() == QCoreApplication::translate("MainWindow", "Send Request") &&
+                   sendAct->shortcut() == QKeySequence("Ctrl+Alt+R"));
         // The panel's hint names the keys the action really has, in the
         // platform's notation (Cmd+Option+R symbols on macOS).
         {
@@ -568,9 +591,12 @@ int main(int argc, char *argv[]) {
             const QString hint = TA::respBodyHint(&hintPanel);
             std::printf("     empty-state hint: %s\n", hint.toUtf8().constData());
             EXPECT("S9: empty-state hint shows the Send Request keys in native text",
-                   !keys.isEmpty() && hint.contains(QStringLiteral("Send Request (%1)").arg(keys)));
+                   !keys.isEmpty() && hint == ui(kHint).arg(keys));
 #ifndef Q_OS_MACOS
-            EXPECT("S9: ...which read Ctrl+Alt+R off macOS", hint.contains("(Ctrl+Alt+R)"));
+            // Qt translates the key names (German: Strg+Alt+R).
+            EXPECT("S9: ...which read Ctrl+Alt+R off macOS",
+                   hint == ui(kHint).arg(QKeySequence(QStringLiteral("Ctrl+Alt+R"))
+                                             .toString(QKeySequence::NativeText)));
 #endif
         }
         const QString txtPath = work.filePath("notes.txt");
@@ -595,7 +621,8 @@ int main(int argc, char *argv[]) {
         emit ed->contextMenuAboutToShow(&menu, QPoint(5, 5));
         QAction *ctx = menu.findChild<QAction *>("ctxSendHttpRequest");
         EXPECT("S9: context menu gets Send Request first",
-               ctx && menu.actions().value(0) == ctx && ctx->text() == "Send Request");
+               ctx && menu.actions().value(0) == ctx &&
+                   ctx->text() == QCoreApplication::translate("HttpEditorSupport", "Send Request"));
         ed->setCursorPosition(8, 0);  // inside "### Create"
         RestHistory::setEnvironmentFor(histPath, QFileInfo(httpPath).absolutePath(), "local");
         sendAct->trigger();

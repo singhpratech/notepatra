@@ -502,7 +502,17 @@ int main(int argc, char *argv[]) {
     EXPECT("moving a connection with a stored password to another host clears it (card says so)",
            cardSays(g_cardWarn, "cleared") && g_cardPreview.contains("host: db.internal -> evil.example"));
     r = callCard("delete_connection", {{"name", "db"}}, false);
-    EXPECT("delete_connection card names it", g_cardDesc.contains("'db'") && cardSays(g_cardDesc, "not touched"));
+    {
+        // The card text is translated (quote marks included), so check it against
+        // the same source string, split around the connection details (%2).
+        const QString tmpl = QCoreApplication::translate(
+            "McpBridge", "delete the saved database connection '%1' (%2). "
+                         "The database itself is not touched.");
+        EXPECT("delete_connection card names it",
+               tmpl.contains(QLatin1String("%2")) &&
+                   g_cardDesc.contains(tmpl.section(QStringLiteral("%2"), 0, 0).arg("db")) &&
+                   g_cardDesc.contains(tmpl.section(QStringLiteral("%2"), 1)));
+    }
     r = call("test_connection", {{"connection_name", "db"}});
     EXPECT("test_connection answers through the async path", ok(r) && ran("data:test_connection"));
 

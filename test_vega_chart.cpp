@@ -135,7 +135,8 @@ int main(int argc, char **argv) {
         // We only fail if the error mentions a programming bug
         // (e.g. "Web view not initialised").
         if (sawError) {
-            EXPECT(!errMsg.contains("Web view not initialised"));
+            EXPECT(!errMsg.contains(QCoreApplication::translate("VegaChartRenderer",
+                                                                "Web view not initialised")));
         }
         EXPECT(!r.isLiteStub());
 #else
@@ -178,12 +179,16 @@ int main(int argc, char **argv) {
         EXPECT(buttons.size() == 2);
 
         for (QPushButton *b : buttons) {
-            if (b->text().contains(QStringLiteral("Install"))) b->click();
+            if (b->text() == QCoreApplication::translate("VegaChartRenderer",
+                                                         "Install charts pack"))
+                b->click();
         }
         EXPECT(installFired);
 
         for (QPushButton *b : buttons) {
-            if (b->text().contains(QStringLiteral("View JSON"))) b->click();
+            if (b->text() == QCoreApplication::translate("VegaChartRenderer",
+                                                         "View JSON instead"))
+                b->click();
         }
         EXPECT(viewJsonFired);
         // The signal carries the stashed spec — confirm it round-tripped.

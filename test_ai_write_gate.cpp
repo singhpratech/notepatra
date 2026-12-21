@@ -174,8 +174,10 @@ static QString lastTruncationText(AIPanel &panel) {
     if (frames.isEmpty()) return QString();
     QFrame *card = frames.last();
     const QList<QLabel *> labels = card->findChildren<QLabel *>();
+    const QString prefix = QCoreApplication::translate("AIPanel", "Response cut off — %1")
+                               .section(QStringLiteral("%1"), 0, 0);
     for (QLabel *l : labels)
-        if (l->text().contains(QLatin1String("Response cut off")))
+        if (l->text().startsWith(prefix))
             return l->text();
     return labels.isEmpty() ? QString() : labels.first()->text();
 }
@@ -583,7 +585,7 @@ static void testTruncationReasonMap() {
     {
         const QString t = lastTruncationText(panel);
         check("network-drop maps to 'Connection lost mid-response'",
-              t.contains(QLatin1String("Connection lost mid-response")));
+              t.contains(QCoreApplication::translate("AIPanel", "Connection lost mid-response")));
         check("network-drop appends the ':' detail",
               t.contains(QLatin1String("socket closed")));
     }
@@ -592,22 +594,25 @@ static void testTruncationReasonMap() {
     {
         const QString t = lastTruncationText(panel);
         check("bare network-drop maps to the base string",
-              t.contains(QLatin1String("Connection lost mid-response")));
+              t.contains(QCoreApplication::translate("AIPanel", "Connection lost mid-response")));
         check("bare network-drop appends NO detail parens",
               !t.contains(QLatin1Char('(')));
     }
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("backend-abort"));
     check("backend-abort maps to 'The model stopped unexpectedly'",
-          lastTruncationText(panel).contains(QLatin1String("The model stopped unexpectedly")));
+          lastTruncationText(panel).contains(
+              QCoreApplication::translate("AIPanel", "The model stopped unexpectedly")));
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("context-limit"));
     check("context-limit maps to the output/context-limit string",
-          lastTruncationText(panel).contains(QLatin1String("output/context limit")));
+          lastTruncationText(panel).contains(
+              QCoreApplication::translate("AIPanel", "Hit the model's output/context limit")));
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("content-filter"));
     check("content-filter maps to the provider content-filter string",
-          lastTruncationText(panel).contains(QLatin1String("Blocked by the provider's content filter")));
+          lastTruncationText(panel).contains(
+              QCoreApplication::translate("AIPanel", "Blocked by the provider's content filter")));
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("some-future-token"));
     check("unknown token is shown verbatim (never an empty notice)",

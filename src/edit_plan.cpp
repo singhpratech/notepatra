@@ -373,6 +373,7 @@ void EditPlanList::buildActionBar() {
     layout->setSpacing(6);
 
     m_applyAllBtn = new QPushButton(tr("Apply All"));
+    m_applyAllBtn->setObjectName(QStringLiteral("editPlanApplyAll"));
     m_applyAllBtn->setToolTip(tr("Write every file in the plan to disk"));
     connect(m_applyAllBtn, &QPushButton::clicked, this, &EditPlanList::onApplyAll);
     layout->addWidget(m_applyAllBtn);

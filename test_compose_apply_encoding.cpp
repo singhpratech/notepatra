@@ -168,9 +168,7 @@ int main(int argc, char *argv[]) {
                   !AiTools::isHardDenied(link) && !PathDenylist::isWriteDangerous(link)
                       && PathDenylist::isWriteDangerous(QFileInfo(link).canonicalFilePath()));
 #endif
-            QPushButton *applyAll = nullptr;
-            for (QPushButton *b : plan->findChildren<QPushButton *>())
-                if (b->text() == QStringLiteral("Apply All")) applyAll = b;
+            auto *applyAll = plan->findChild<QPushButton *>(QStringLiteral("editPlanApplyAll"));
             check("vacuity: Apply All is present and enabled", applyAll && applyAll->isEnabled());
             if (applyAll) applyAll->click();
 
@@ -179,17 +177,20 @@ int main(int argc, char *argv[]) {
             check("the ordinary file in the same batch was written",
                   get("ordinary.txt") == QByteArray("ordinary\n"));
             const QString text = AIPanelTestAccess::allMessageText(&panel);
+            // The error bubble is UI text: compare in the UI language.
+            const QString refused =
+                QCoreApplication::translate("AIPanel", "%1 (refused: protected path)");
             check("the failure names the hook as a protected path",
-                  text.contains(hook + " (refused: protected path)"));
+                  text.contains(refused.arg(hook)));
             check("the failure names .git/config as a protected path",
-                  text.contains(gitConfig + " (refused: protected path)"));
+                  text.contains(refused.arg(gitConfig)));
 #ifndef Q_OS_WIN
             QFile b(bashrc);
             b.open(QIODevice::ReadOnly);
             check("the symlink target (.bashrc) is unchanged", b.readAll() == "BASHRC_ORIGINAL\n");
             check("the symlink is still a symlink", QFileInfo(link).isSymLink());
             check("the failure names the symlink as a protected path",
-                  text.contains(link + " (refused: protected path)"));
+                  text.contains(refused.arg(link)));
 #endif
         }
     }
