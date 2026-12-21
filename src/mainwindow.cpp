@@ -17,6 +17,8 @@
 #include "mcp_bridge.h"
 #include "atomic_write.h"
 #include "functionlist.h"
+#include "numerals.h"
+#include "numerals_render.h"
 #include "passwordgen_core.h"
 #include "diagram/mermaid_import.h"
 #include <QSaveFile>
@@ -4817,11 +4819,13 @@ void MainWindow::buildMenus() {
     view->addSeparator();
     view->addAction(tr("Summary..."), this, [E, this]() {
         auto *e = E(); if (!e) return;
-        QMessageBox::information(this, tr("Summary"),
+        // Native digits at full size: rich text only when there are any.
+        QMessageBox::information(this, tr("Summary"), npRichDigits(
             tr("Path: %1\nLines: %2\nLength: %3\nLanguage: %4\nEncoding: %5\nEOL: %6")
             .arg(e->filePath().isEmpty() ? tr("(unsaved)") : e->filePath())
-            .arg(e->lines()).arg(e->text().length())
-            .arg(e->language()).arg(e->encoding()).arg(e->eolModeName()));
+            .arg(npDisplayNumber(e->lines())).arg(npDisplayNumber(e->text().length()))
+            .arg(e->language()).arg(e->encoding()).arg(e->eolModeName()),
+            QApplication::font("QMessageBox")));
     });
     view->addSeparator();
 
@@ -6490,7 +6494,7 @@ void MainWindow::buildMenus() {
         macroEnsureObject();
         for (int i = 0; i < times; i++)
             m_macro->play();
-        statusBar()->showMessage(tr("Macro played %1 time(s).").arg(times), 3000);
+        npShowStatusMessage(statusBar(), tr("Macro played %1 time(s).").arg(npDisplayNumber(times)), 3000);
     });
 
     macro->addSeparator();

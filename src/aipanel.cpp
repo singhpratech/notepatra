@@ -443,7 +443,9 @@ QString messageTranscriptHtml(const QVector<AIPanel::ChatMessage> &messages,
                 "</td></tr>"
                 "</table>"
                 "</td></tr></table>")
-                .arg(plainTextHtml(message.text), pal.userBg, pal.userFg,
+                .arg(plainTextHtml(message.displayText.isEmpty() ? message.text
+                                                                  : message.displayText),
+                     pal.userBg, pal.userFg,
                      QString::number(i), pal.linkFg);
             continue;
         }
@@ -3645,32 +3647,50 @@ void AIPanel::sendPrompt(const QString &action) {
     const QString safeContext = scrubAndCount(contextForActions);
 
     QString prompt;
+    // The user turn as the model gets it and the history keeps it (sent
+    // again as an earlier turn, saved, logged): a quick action's fixed
+    // English instruction plus the code. userBubbleDisplay is the same turn
+    // in the UI language, for the chat bubble only; empty = show
+    // userBubbleText (typed text is shown as typed).
     QString userBubbleText;
+    QString userBubbleDisplay;
     QString customUserText;
+    const auto quickActionTurn = [&](const QString &english, const QString &shown) {
+        userBubbleText = english + "\n\n" + safeContext;
+        userBubbleDisplay = shown + "\n\n" + safeContext;
+    };
     if (action == "explain") {
         prompt = "Explain this code clearly and concisely:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Explain this code:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Explain quick action; the code follows.
+        quickActionTurn(QStringLiteral("Explain this code:"), tr("Explain this code:"));
     } else if (action == "bugs") {
         prompt = "Find bugs and potential issues in this code. List each bug with a fix:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Find bugs in:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Find Bugs quick action; the code follows.
+        quickActionTurn(QStringLiteral("Find bugs in:"), tr("Find bugs in:"));
     } else if (action == "refactor") {
         prompt = "Refactor this code to be cleaner and more readable. Output only the refactored code:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Refactor:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Refactor quick action; the code follows.
+        quickActionTurn(QStringLiteral("Refactor:"), tr("Refactor:"));
     } else if (action == "tests") {
         prompt = "Write unit tests for this code:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Write unit tests for:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Write Tests quick action; the code follows.
+        quickActionTurn(QStringLiteral("Write unit tests for:"), tr("Write unit tests for:"));
     } else if (action == "comment") {
         prompt = "Add clear comments to this code. Output the code with comments:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Add comments to:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Add Comments quick action; the code follows.
+        quickActionTurn(QStringLiteral("Add comments to:"), tr("Add comments to:"));
     } else if (action == "docs") {
         prompt = "Generate documentation (docstrings/JSDoc/etc) for this code. Output the code with docs:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Generate docs for:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Generate Docs quick action; the code follows.
+        quickActionTurn(QStringLiteral("Generate docs for:"), tr("Generate docs for:"));
     } else if (action == "optimize") {
         prompt = "Optimize this code for performance. Explain what you changed and output the optimized code:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Optimize:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Optimize quick action; the code follows.
+        quickActionTurn(QStringLiteral("Optimize:"), tr("Optimize:"));
     } else if (action == "translate") {
         prompt = "Translate this code to Python (if not already Python) or to JavaScript (if already Python). Output only the translated code:\n\n```\n" + safeContext + "\n```";
-        userBubbleText = "Translate Python ↔ JavaScript:\n\n" + safeContext;
+        //: AI chat: the user's bubble for the Translate quick action; the code follows.
+        quickActionTurn(QStringLiteral("Translate Python ↔ JavaScript:"), tr("Translate Python ↔ JavaScript:"));
     } else if (action == "fix-json" || action == "fix-html" || action == "fix-sql") {
         // v0.1.40 strict format fix. The system prompt is overridden a
         // few lines below to AiIntent::strictFixSystemPrompt so the
@@ -3682,7 +3702,8 @@ void AIPanel::sendPrompt(const QString &action) {
                  "key/element order, and formatting. Do NOT reorder, do NOT "
                  "reformat, do NOT add new content. Return ONLY the corrected "
                  + format + ".\n\nBROKEN " + format + ":\n" + safeContext;
-        userBubbleText = "Fix " + format + " (minimal change):\n\n" + safeContext;
+        //: AI chat: the user's bubble for Fix JSON / HTML / SQL; %1 = JSON, HTML or SQL; the code follows.
+        quickActionTurn("Fix " + format + " (minimal change):", tr("Fix %1 (minimal change):").arg(format));
     } else if (action == "custom") {
         // Scrub the user-typed text too, in case they pasted a key directly
         // into the chat input.
@@ -3733,6 +3754,8 @@ void AIPanel::sendPrompt(const QString &action) {
             imagesBase64 << imageB64;
             QFileInfo fi(m_pendingFilePath);
             userBubbleText = QString("[image: %1]\n%2").arg(fi.fileName()).arg(userBubbleText);
+            if (!userBubbleDisplay.isEmpty())
+                userBubbleDisplay = QString("[image: %1]\n%2").arg(fi.fileName()).arg(userBubbleDisplay);
         } else if (!fileText.isEmpty()) {
             // Text-extracted attachment — embed in the prompt as context.
             // Scrub credentials before forwarding (a user could attach a
@@ -3744,6 +3767,8 @@ void AIPanel::sendPrompt(const QString &action) {
             const QString tag = (dataMode && CsvAnalyst::looksLikeCsv(m_pendingFilePath))
                                   ? QStringLiteral("csv") : QStringLiteral("file");
             userBubbleText = QString("[%1: %2]\n%3").arg(tag, fi.fileName(), userBubbleText);
+            if (!userBubbleDisplay.isEmpty())
+                userBubbleDisplay = QString("[%1: %2]\n%3").arg(tag, fi.fileName(), userBubbleDisplay);
         } else if (!reason.isEmpty()) {
             setStatus(tr("✗ attachment error: %1").arg(reason), true);
         }
@@ -3817,7 +3842,7 @@ void AIPanel::sendPrompt(const QString &action) {
     if (!m_openApprovals.isEmpty())
         cancelPendingWriteApprovals(QStringLiteral("new-turn-started"));
 
-    appendUserBubble(userBubbleText);
+    appendUserBubble(userBubbleText, userBubbleDisplay);
 
     // v0.1.70 — state-injection for the no-file-open case. When the user
     // is in Coding mode with Auto-attach ON but no editor file is open,
@@ -4431,7 +4456,7 @@ void AIPanel::renderTranscript() {
     for (int i = 0; i < msgs.size(); ++i) {
         const ChatMessage &m = msgs.at(i);
         if (m.role == ChatMessage::User) {
-            aiAddUserBubble(m_chatLayout, m.text, pal);
+            aiAddUserBubble(m_chatLayout, m.displayText.isEmpty() ? m.text : m.displayText, pal);
         } else if (m.role == ChatMessage::Error) {
             aiAddErrorCard(m_chatLayout, m.text, pal);
         } else {
@@ -5275,7 +5300,9 @@ void AIPanel::handleChatLink(const QUrl &url) {
         const int index = path.section('/', -1).toInt(&ok);
         const QVector<ChatMessage> &msgs = activeMessages();
         if (ok && index >= 0 && index < msgs.size()) {
-            QApplication::clipboard()->setText(msgs.at(index).text);
+            // A user turn copies what its bubble shows.
+            const ChatMessage &m = msgs.at(index);
+            QApplication::clipboard()->setText(m.displayText.isEmpty() ? m.text : m.displayText);
             setStatus(tr("Assistant reply copied"), false);
         }
         return;
@@ -5308,10 +5335,11 @@ void AIPanel::handleChatLink(const QUrl &url) {
     QDesktopServices::openUrl(url);
 }
 
-void AIPanel::appendUserBubble(const QString &text) {
+void AIPanel::appendUserBubble(const QString &text, const QString &displayText) {
     ChatMessage message;
     message.role = ChatMessage::User;
     message.text = text;
+    if (displayText != text) message.displayText = displayText;
     activeMessages().push_back(message);
     // v0.1.67 — user submit is a key transition; force-save right away so a
     // crash mid-stream doesn't lose the prompt. The 2-second debounce stays
@@ -7109,6 +7137,7 @@ QJsonArray chatVectorToJson(const QVector<AIPanel::ChatMessage> &vec) {
         else if (m.role == AIPanel::ChatMessage::Error) roleStr = "error";
         o["role"] = QString::fromLatin1(roleStr);
         o["text"] = m.text;
+        if (!m.displayText.isEmpty()) o["displayText"] = m.displayText;
         if (!m.model.isEmpty())   o["model"]        = m.model;
         if (m.promptTokens >= 0)  o["promptTokens"] = m.promptTokens;
         if (m.evalTokens >= 0)    o["evalTokens"]   = m.evalTokens;
@@ -7130,6 +7159,7 @@ void chatVectorFromJson(const QJsonArray &arr,
         else if (role == "error")     m.role = AIPanel::ChatMessage::Error;
         else                          m.role = AIPanel::ChatMessage::User;
         m.text         = o.value("text").toString();
+        m.displayText  = o.value("displayText").toString();
         m.model        = o.value("model").toString();
         m.promptTokens = o.value("promptTokens").toInt(-1);
         m.evalTokens   = o.value("evalTokens").toInt(-1);

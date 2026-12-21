@@ -98,7 +98,14 @@ public:
         };
 
         Role role = User;
+        // What the model gets and the history keeps (sent again as an
+        // earlier turn, saved, logged). For a quick action it is the fixed
+        // English instruction.
         QString text;
+        // User turns only: what the chat bubble shows when it differs from
+        // `text` (a quick action's instruction in the UI language). Empty =
+        // show `text`. Never sent to the model.
+        QString displayText;
         QString model;
         // Per-response stats (Assistant role only). -1 means "not reported".
         // Rendered in the bubble header as "1234 tokens · 2.3s".
@@ -291,7 +298,7 @@ private:
 
     // Chat helpers — render the QTextEdit as a chat conversation with
     // bubble-style messages instead of a flat text dump.
-    void appendUserBubble(const QString &text);
+    void appendUserBubble(const QString &text, const QString &displayText = QString());
     void beginAssistantBubble();
     void streamIntoAssistantBubble(const QString &token);
     void endAssistantBubble();
