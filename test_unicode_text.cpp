@@ -1687,6 +1687,9 @@ static void testDoubleBomRoundTrip(const QString &dir) {
 
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
+    // HOME too: macOS keeps settings, recent files and sessions under
+    // ~/Library, which the XDG variables do not move.
+    qputenv("HOME", cfg.path().toUtf8());
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
     qputenv("XDG_DATA_HOME", cfg.path().toUtf8());
     qputenv("XDG_CACHE_HOME", cfg.path().toUtf8());
@@ -1698,7 +1701,10 @@ int main(int argc, char *argv[]) {
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
     setvbuf(stdout, nullptr, _IONBF, 0);
 
+    qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
     QApplication app(argc, argv);
+    EXPECT(QString("the test runs in its own home (%1)").arg(QDir::homePath()).toUtf8().constData(),
+           QDir(QDir::homePath()).canonicalPath() == QDir(cfg.path()).canonicalPath());
 
     QTemporaryDir wd;
     const QString path = wd.path() + "/sample.txt";
