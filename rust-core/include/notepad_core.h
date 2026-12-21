@@ -78,10 +78,18 @@ SearchResult npc_find_all(const char *text, size_t len, const char *pattern,
 /* Matches starting in [from, to) (byte offsets; a match may run past `to`;
    an empty match at the very end counts when to == len),
    at most `limit`, searched with the whole text as context (regex ^ and \b
-   see the text before `from`). *invalid = 1 when text is not UTF-8. */
+   see the text before `from`). An empty match where the previous match
+   ended is skipped, as in Count / Replace All. The text is not validated:
+   bytes that are not UTF-8 match nothing. */
 SearchResult npc_find_from(const char *text, size_t len, const char *pattern,
                            int is_regex, int case_sensitive, size_t from, size_t to,
-                           size_t limit, int *invalid);
+                           size_t limit);
+/* `text` with the regex matches at starts[i]/lengths[i] (byte ranges, in
+   order) replaced by `replacement` expanded per match ($1, ${name}), one
+   compiled regex. The text unchanged when the pattern does not compile. */
+TextResult npc_replace_spans(const char *text, size_t len, const char *pattern,
+                             int case_sensitive, const char *replacement,
+                             const size_t *starts, const size_t *lengths, size_t count);
 size_t npc_count_matches(const char *text, size_t len, const char *pattern,
                          int is_regex, int case_sensitive);
 TextResult npc_replace_all(const char *text, size_t len, const char *pattern,

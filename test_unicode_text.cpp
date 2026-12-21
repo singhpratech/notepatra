@@ -1685,6 +1685,113 @@ static void testDoubleBomRoundTrip(const QString &dir) {
     }
 }
 
+// ── Re-review F1: a regex that can match empty counts once per match ────────
+// An empty match right after a match is not one of its own (Rust find_iter,
+// and so main's Count and Replace All). The span search reported it, so `.*`
+// counted twice per line, Replace All doubled the replacement, and the
+// mismatch sent Replace All down a per-match path that compiled the regex
+// once per match: 3.7 s instead of 0.13 s on 11 MB.
+static void testEmptyRegexMatches(MainWindow &mw, Editor *ed) {
+    std::printf("-- regexes that can match empty\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showReplace();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.replTab, "Regex")->setChecked(true);
+    checkNamed(ui.replTab, "Match whole word only")->setChecked(false);
+    QPushButton *replaceAll = buttonNamed(ui.replTab, "Replace All");
+    struct Case { const char *find, *repl, *doc, *want; };
+    const Case cases[] = {
+        {".*", "X", "ab\ncd\n", "X\nX\nX"},
+        {"[ \t]*$", "", "a  \nb\t\nc\n", "a\nb\nc\n"},
+        {"o*", "0", "foo bar\n", "0f0 0b0a0r0\n0"},
+        {"x?", "-", "axb", "-a-b-"},
+    };
+    for (const Case &c : cases) {
+        ed->setText(QString::fromUtf8(c.doc));
+        ui.replFind->setCurrentText(c.find);
+        ui.replWith->setCurrentText(c.repl);
+        const QString want = RustCore::replaceAll(QString::fromUtf8(c.doc),
+                                                  QString("(?mR)") + c.find, c.repl, true, false);
+        replaceAll->click();
+        EXPECT(QString("Replace All %1 -> \"%2\" gives %3 (got %4, engine %5)")
+                   .arg(c.find, c.repl, QString(c.want).replace('\n', "\\n"),
+                        ed->text().replace('\n', "\\n"), QString(want).replace('\n', "\\n"))
+                   .toUtf8().constData(),
+               ed->text() == QString::fromUtf8(c.want) && ed->text() == want);
+    }
+    // Count agrees with the engine.
+    dlg.showFind();
+    QApplication::processEvents();
+    radioNamed(ui.findTab, "Regular")->setChecked(true);
+    checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
+    ed->setText("ab\ncd\n");
+    ui.findInput->setCurrentText(".*");
+    buttonNamed(ui.findTab, "Count")->click();
+    EXPECT(QString(".* counts 3 on ab\\ncd\\n (%1)").arg(dialogStatus(&dlg)).toUtf8().constData(),
+           dialogStatus(&dlg).startsWith("Count: 3 "));
+
+    // Cost on a large file, against what Replace All did before (count the
+    // matches, replace in the text, set it) plus the dialog's own cost and
+    // the spans Count finds (findAll, which drops matches that split an
+    // emoji: work the old Replace All did not do). Trailing-whitespace
+    // cleanup takes the one-pass path; `.` over a text with flags drops the
+    // matches that split a flag, so it takes the span-by-span path (once
+    // 80 s for `o*` on 11 MB: a regex compiled per span).
+    dlg.showReplace();
+    QApplication::processEvents();
+    QByteArray big;
+    for (int i = 0; i < 60000; ++i)
+        big += "line " + QByteArray::number(i) + " with trailing space   \n";
+    QByteArray flags;
+    for (int i = 0; i < 20000; ++i) flags += u("ab 🇮🇳 cd\n").toUtf8();
+    struct Big { const char *name; QByteArray doc; QString find, repl; };
+    const Big bigs[] = {{"trailing whitespace", big, "[ \\t]*$", ""},
+                        {"dot over flags", flags, ".", "x"}};
+    for (const Big &b : bigs) {
+        const QString text = QString::fromUtf8(b.doc);
+        ui.replFind->setCurrentText(b.find);
+        ui.replWith->setCurrentText(b.repl);
+        qint64 base = std::numeric_limits<qint64>::max(), ours = base, dialog = base;
+        qint64 spans = base;
+        TextSearch::Query q;
+        q.pattern = b.find;
+        q.regex = true;
+        QElapsedTimer t;
+        for (int i = 0; i < 3; ++i) {
+            t.start();
+            TextSearch::findAll(b.doc.constData(), b.doc.size(), q);
+            spans = std::min(spans, t.nsecsElapsed());
+            ed->setText("x\n");
+            t.start();
+            replaceAll->click();
+            dialog = std::min(dialog, t.nsecsElapsed());
+            ed->setText(text);
+            t.start();
+            const QString pat = "(?mR)" + b.find;
+            if (RustCore::countMatches(ed->text(), pat, true, false) > 0) {
+                const QString r = RustCore::replaceAll(ed->text(), pat, b.repl, true, false);
+                ed->selectAll();
+                ed->replaceSelectedText(r);
+            }
+            base = std::min(base, t.nsecsElapsed());
+            ed->setText(text);
+            t.start();
+            replaceAll->click();
+            ours = std::min(ours, t.nsecsElapsed());
+        }
+        base += dialog;
+        EXPECT(QString("Replace All, %1: %2 ms vs %3 ms as before + %4 ms for the spans "
+                       "(ratio %5)")
+                   .arg(b.name).arg(ours / 1e6, 0, 'f', 1).arg(base / 1e6, 0, 'f', 1)
+                   .arg(spans / 1e6, 0, 'f', 1)
+                   .arg(double(ours) / double(base + spans), 0, 'f', 2).toUtf8().constData(),
+               ours <= (base + spans) * 2);
+    }
+    ed->setText(QString());
+    radioNamed(ui.replTab, "Normal")->setChecked(true);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     // HOME too: macOS keeps settings, recent files and sessions under
@@ -1737,6 +1844,7 @@ int main(int argc, char *argv[]) {
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
     testRegexReplacementSyntax(mw, ed);
+    testEmptyRegexMatches(mw, ed);
     testEditMenuMnemonics(mw);
     testSaveRefusalReporting(wd.path());
     testDoubleBomRoundTrip(wd.path());
