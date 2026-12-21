@@ -14,6 +14,7 @@
 #include "preferences.h"
 #include "typing_composer.h"
 #include "typing_schemes.h"
+#include "ui_language.h"
 #include "lexerutils.h"
 #include "mcp_bridge.h"
 #include "tabmanager.h"
@@ -335,6 +336,17 @@ static void testDigits(MainWindow &mw) {
     EXPECT("and is stored", Config::instance().typingScheme == "fr");
     useScheme(mw, "hi");
     EXPECT("native digits again", tc->nativeDigits());
+    // Never picked: Preferences shows the interface language's own, and OK stores nothing.
+    Config::instance().typingScheme.clear();
+    const QString uiDefault = npTypingSchemeFor(QString(), UiLanguage::inEffect()).id;
+    viaPreferences(mw, [&uiDefault](QDialog *dlg) {
+        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("typingLanguageCombo"));
+        EXPECT(shown("unpicked: Preferences shows the interface language's",
+                     combo ? combo->currentData().toString() : QString()),
+               combo && combo->currentData().toString() == uiDefault);
+    });
+    EXPECT("OK without a pick stores no typing language", Config::instance().typingScheme.isEmpty());
+    useScheme(mw, "hi");
     ed->setModified(false);
 }
 
@@ -1232,6 +1244,8 @@ int main(int argc, char *argv[]) {
 
     // Never a real model: the AI panel's server is a closed local port.
     Config::instance().aiBaseUrl = QStringLiteral("http://127.0.0.1:9");
+    // Hindi in every UI language (unset, French and others would start with their own).
+    Config::instance().typingScheme = QStringLiteral("hi");
     QTemporaryDir wd;
     {
         MainWindow mw;

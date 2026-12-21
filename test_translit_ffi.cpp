@@ -6,6 +6,7 @@
  */
 
 #include "src/rustbridge.h"
+#include "src/typing_schemes.h"
 
 #include <QCoreApplication>
 #include <QString>
@@ -51,6 +52,28 @@ int main(int argc, char **argv) {
         bool found = false;
         for (const auto &s : schemes) found |= s.id == QLatin1String(id);
         check(id, found);
+    }
+
+    // The typing language a user who never picked one gets: the interface language's own.
+    {
+        QVector<TypingScheme> list;
+        for (const auto &e : schemes)
+            list.push_back({e.id, e.name, e.native, e.script, e.kind, e.nativeDigits, e.wordChars});
+        npSetTypingSchemes(list);
+        const char *const want[][2] = {{"en", "hi"},    {"ru", "hi"},    {"", "hi"},
+                                       {"hi", "hi"},    {"fr", "fr"},    {"es", "es"},
+                                       {"de", "de"},    {"pt_BR", "pt"}, {"ja", "ja-kana"},
+                                       {"ko", "ko-rr"}, {"zh_CN", "zh-pinyin"}};
+        for (const auto &w : want) {
+            const QString got = npTypingSchemeFor(QString(), QLatin1String(w[0])).id;
+            check((QByteArray("default typing language for UI '") + w[0] + "' is " + w[1]).constData(),
+                  got == QLatin1String(w[1]), got);
+        }
+        check("a stored choice wins over the UI language",
+              npTypingSchemeFor(QStringLiteral("de"), QStringLiteral("ja")).id == QLatin1String("de"));
+        npSetTypingSchemes({list.first()});
+        check("a UI language whose scheme is missing falls back to Hindi",
+              npTypingSchemeFor(QString(), QStringLiteral("ja")).id == QLatin1String("hi"));
     }
 
     // Hindi round trip.

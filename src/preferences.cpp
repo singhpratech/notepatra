@@ -103,9 +103,11 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     typingCombo->setObjectName(QStringLiteral("typingLanguageCombo"));
     for (const TypingScheme &sc : npTypingSchemes()) typingCombo->addItem(npTypingSchemeLabel(sc), sc.id);
     {
-        const int idx = typingCombo->findData(npTypingScheme(cfg.typingScheme).id);
+        const int idx =
+            typingCombo->findData(npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect()).id);
         typingCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
+    const int typingComboStart = typingCombo->currentIndex();
     typingLabel->setBuddy(typingCombo);
     typingLay->addWidget(typingLabel);
     typingLay->addWidget(typingCombo, 1);
@@ -518,7 +520,9 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             cfg2.uiLanguage        = langCombo->currentData().toString();
         cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
                                                                   : npNumeralsNative();
-        if (typingCombo->count() > 0)
+        // Stored only once chosen: until then it follows the interface language.
+        if (typingCombo->count() > 0 &&
+            (!cfg2.typingScheme.isEmpty() || typingCombo->currentIndex() != typingComboStart))
             cfg2.typingScheme      = typingCombo->currentData().toString();
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();

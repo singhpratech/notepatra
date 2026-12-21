@@ -332,6 +332,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "typing_composer.h"
 #include "typing_flush.h"
 #include "typing_schemes.h"
+#include "ui_language.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
 // is File | Edit | Search | View | Tools | Format | Settings | Window | Help:
@@ -9087,7 +9088,7 @@ void MainWindow::setTypingEnabled(bool on) {
 
 void MainWindow::applyTypingSettings() {
     const Config &cfg = Config::instance();
-    const TypingScheme sc = npTypingScheme(cfg.typingScheme);
+    const TypingScheme sc = npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect());
     if (m_typingLangGroup)
         for (QAction *a : m_typingLangGroup->actions()) a->setChecked(a->data().toString() == sc.id);
     if (m_typing) {
@@ -9104,7 +9105,7 @@ void MainWindow::updateTypingIndicator() {
         m_statusBar->updateTyping(QString());
         return;
     }
-    const TypingScheme sc = npTypingScheme(Config::instance().typingScheme);
+    const TypingScheme sc = npTypingSchemeFor(Config::instance().typingScheme, UiLanguage::inEffect());
     //: Status bar while phonetic typing is on; %1 = the language in its own script.
     m_statusBar->updateTyping(tr("Typing: %1").arg(sc.native.isEmpty() ? sc.name : sc.native));
 }
