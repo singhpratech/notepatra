@@ -114,6 +114,11 @@
 // v0.1.133 — tab selector everywhere: tab_id | tab_index (title for reads).
 // Results that name a tab carry tab_index AND tab_id. find_in_tab and
 // search_project take match_case?/whole_word? and report a 1-based column;
+// EVERY column on this wire (find_in_tab / search_project column,
+// get_status cursor_col and selection cols, select_range and insert_text
+// cols) is 1-based and counts UTF-16 code units, the LSP default: an emoji
+// is 2 columns, a Hindi letter or vowel sign 1. The host converts to and
+// from QScintilla's code-point index (NpText::utf16ToCodePointIndex).
 // apply_edit takes regex?/match_case?/whole_word?/scope("tab"|"all_open").
 //   READ  check_brackets/fix_brackets/hash_text{algo}/encode_text{op}/
 //         repair_json/markdown_convert{op}/mermaid_to_npd/list_symbols
@@ -141,6 +146,8 @@
 // read_tab and find_in_tab, and skipped by both legs of search_project.
 // ═══════════════════════════════════════════════════════════════════════
 #include "mcp_bridge.h"
+#include "git_branch_name.h"
+#include "unicode_text.h"
 #include "build_flavor.h"
 #include "config.h"
 #include "diagram/npd_parser.h"
@@ -337,7 +344,7 @@ struct LineMatcher {
     bool matchCase = false;
     bool wholeWord = false;
     QRegularExpression re;
-    // 0-based column of the first match in `line`, -1 when none.
+    // 0-based column (UTF-16 units) of the first match in `line`, -1 when none.
     int find(const QString &line) const {
         if (regex) {
             const QRegularExpressionMatch m = re.match(line);
@@ -345,8 +352,9 @@ struct LineMatcher {
         }
         const Qt::CaseSensitivity cs =
             matchCase ? Qt::CaseSensitive : Qt::CaseInsensitive;
+        // A vowel sign or other mark continues the word before it.
         const auto isWord = [](QChar c) {
-            return c.isLetterOrNumber() || c == QLatin1Char('_');
+            return NpText::isNameChar(c) || NpText::isJoiner(c) || c == QLatin1Char('_');
         };
         for (int at = line.indexOf(query, 0, cs); at >= 0;
              at = line.indexOf(query, at + 1, cs)) {
@@ -621,18 +629,9 @@ QStringList jsonStrings(const QJsonValue &v) {
     return out;
 }
 
-// Git ref-name rules (git check-ref-format --branch), checked before a card.
-bool validBranchName(const QString &n) {
-    static const QRegularExpression ok(QStringLiteral("^[A-Za-z0-9._/+-]+$"));
-    if (n.isEmpty() || n.size() > 200 || !ok.match(n).hasMatch()) return false;
-    if (n.startsWith(QLatin1Char('-')) || n.startsWith(QLatin1Char('/')) ||
-        n.endsWith(QLatin1Char('/')) || n.endsWith(QLatin1Char('.')) ||
-        n.endsWith(QLatin1String(".lock")) || n.contains(QLatin1String("..")) ||
-        n.contains(QLatin1String("//")) || n.contains(QLatin1String("/.")) ||
-        n.startsWith(QLatin1Char('.')) || n == QLatin1String("HEAD"))
-        return false;
-    return true;
-}
+// Branch-name rules live in git_branch_name.h (shared with the tests).
+bool validBranchName(const QString &n) { return GitBranchName::isValid(n); }
+QString branchNameCodePoints(const QString &n) { return GitBranchName::codePointList(n); }
 
 struct SearchHit {
     QString path;
@@ -1349,9 +1348,12 @@ void McpBridge::verbReadTab(QLocalSocket *client, int id,
         }
         cap = qMin(want, kReadTabCapChars);
     }
+    // max_bytes counts characters (UTF-16 units, as the tool description
+    // says). The cut moves back to a cluster boundary so it never splits a
+    // surrogate pair, a letter from its vowel sign, or a conjunct.
     const int fullSize = text.size();
     const bool truncated = fullSize > cap;
-    if (truncated) text.truncate(cap);
+    if (truncated) text.truncate(NpText::graphemeCut(text, cap));
     result[QStringLiteral("truncated")] = truncated;
     result[QStringLiteral("total_chars")] = fullSize;
     result[QStringLiteral("text")] = text;
@@ -4934,7 +4936,8 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
                 (sw ? tr("create branch '%1' at the current commit of '%2' in %3 and switch "
                          "to it")
                     : tr("create branch '%1' at the current commit of '%2' in %3"))
-                    .arg(name, sanitizeForCard(branch), shownRepo);
+                    .arg(name, sanitizeForCard(branch), shownRepo) +
+                    branchNameCodePoints(name);
             enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
                               run(QJsonObject{{QStringLiteral("name"), name},
                                               {QStringLiteral("switch"), sw}}));
@@ -4951,7 +4954,8 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         const QString desc =
             tr("switch branch in %1: '%2' -> '%3' (git refuses if it would "
                "overwrite local changes; open files reload from disk)")
-                .arg(shownRepo, sanitizeForCard(branch), name);
+                    .arg(shownRepo, sanitizeForCard(branch), name) +
+                branchNameCodePoints(name);
         enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
                           run(QJsonObject{{QStringLiteral("name"), name}}));
         return;

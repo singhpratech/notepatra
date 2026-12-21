@@ -1031,7 +1031,12 @@ QString RestClient::languageForContentType(const QString &contentType) {
 
 QString RestClient::suggestedFileName(const QString &url, const QString &contentType) {
     QString name = QUrl(url).fileName();
-    name.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9._-]")), QStringLiteral("_"));
+    // Keep letters, vowel signs and digits of every script (a Hindi name
+    // used to become "_______"); anything else, including every character a
+    // file name cannot hold on Windows, becomes '_'.
+    static const QRegularExpression unsafe(
+        QStringLiteral("[^\\p{L}\\p{M}\\p{N}\\x{200C}\\x{200D}._-]"));
+    name.replace(unsafe, QStringLiteral("_"));
     if (name.isEmpty() || name.startsWith(QLatin1Char('.'))) name = QStringLiteral("response");
     const QString t = mainType(contentType);
     if (!name.contains(QLatin1Char('.')) && !t.isEmpty()) {

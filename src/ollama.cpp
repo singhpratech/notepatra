@@ -528,6 +528,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     cancel();
     m_fullResponse.clear();
     m_sseBuffer.clear();
+    m_ndjsonBuffer.clear();
+    m_sawFrame = false;
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -845,6 +847,8 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     cancel();
     m_fullResponse.clear();
     m_sseBuffer.clear();
+    m_ndjsonBuffer.clear();
+    m_sawFrame = false;
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -985,6 +989,7 @@ void OllamaClient::cancel() {
         m_reply = nullptr;
     }
     m_sseBuffer.clear();
+    m_ndjsonBuffer.clear();
 }
 
 // ─── onReadyRead dispatcher — kept for source-compat ───────────────────
@@ -1005,96 +1010,145 @@ void OllamaClient::onReadyRead() {
 //     Ollama (unlike OpenAI streaming).
 void OllamaClient::onReadyReadOllama() {
     if (!m_reply) return;
-    QByteArray data = m_reply->readAll();
-    for (const QByteArray &line : data.split('\n')) {
-        if (line.trimmed().isEmpty()) continue;
-        QJsonParseError perr{};  // hardening: capture parse errors
-        QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
-        if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) continue;  // hardening: skip malformed/non-object frames
-        QJsonObject obj = doc.object();
-        if (obj.contains("error")) {
-            // Single-outcome guard: mark the request terminal BEFORE emitting
-            // so onFinishedOllama's error short-circuit (and its finished()/
-            // stats emission) can't fire a second signal for this request.
+    // A network read can end in the middle of a line, even in the middle of
+    // a UTF-8 character inside a token. Keep the unfinished tail for the
+    // next read; parse only complete lines.
+    if (m_ndjsonOwner != m_reply) m_ndjsonBuffer.clear();
+    m_ndjsonOwner = m_reply;
+    const int scanFrom = m_ndjsonBuffer.size();
+    m_ndjsonBuffer += m_reply->readAll();  // amortised append, no re-copy
+    if (m_ndjsonBuffer.indexOf('\n', scanFrom) < 0) {
+        // No line ended in this read. Look only at the new bytes, so a long
+        // line costs O(n), and refuse a "line" no real frame comes near.
+        if (m_ndjsonBuffer.size() > kMaxNdjsonLineBytes) {
+            // Never abort() a reply inside its own readyRead (MAINTAINING.md
+            // socket rule): detach it now, abort it from the event loop.
+            QNetworkReply *r = m_reply;
+            disconnect(r, nullptr, this, nullptr);
+            m_reply = nullptr;
+            m_ndjsonBuffer.clear();
             m_done = true;
-            emit error(obj["error"].toString());
-            return;
+            QMetaObject::invokeMethod(r, [r] { r->abort(); r->deleteLater(); },
+                                      Qt::QueuedConnection);
+            emit error(QStringLiteral("The server sent more than %1 MB without a line "
+                                      "break; that is not an Ollama stream.")
+                           .arg(kMaxNdjsonLineBytes / (1024 * 1024)));
         }
+        return;
+    }
+    // The buffer is taken out before parsing: a handler below may start the
+    // next request, and that request must start from an empty buffer.
+    QByteArray buf;
+    buf.swap(m_ndjsonBuffer);
+    const QNetworkReply *reply = m_reply;
+    int from = 0;
+    int nl;
+    while ((nl = buf.indexOf('\n', from)) >= 0) {
+        const QByteArray line = buf.mid(from, nl - from);
+        from = nl + 1;
+        // Stop if this request ended, or a signal handler cancelled it or
+        // started another one: the rest of the buffer is not theirs.
+        if (!handleOllamaLine(line) || m_reply != reply) return;
+    }
+    if (m_reply == reply) m_ndjsonBuffer = buf.mid(from);
+}
 
-        // /api/generate path — `response` field
-        QString token = obj["response"].toString();
-        // /api/chat path — `message.content` + `message.tool_calls`
-        if (obj.contains("message")) {
-            const QJsonValue mv = obj.value("message");
-            if (!mv.isObject()) continue;  // hardening: tolerate non-object message field
-            QJsonObject msg = mv.toObject();
-            QString content = msg.value("content").toString();
-            if (!content.isEmpty()) {
-                token = content;
-            }
-            if (msg.contains("tool_calls")) {
-                const QJsonValue tcv = msg.value("tool_calls");
-                if (!tcv.isArray()) {  // hardening: tolerate non-array tool_calls
-                    // skip — fall through to token emit below
-                } else {
-                QJsonArray calls = tcv.toArray();
-                for (const QJsonValue &cv : calls) {
-                    if (!cv.isObject()) continue;  // hardening: skip non-object call entries
-                    QJsonObject c = cv.toObject();
-                    const QJsonValue fnv = c.value("function");
-                    QJsonObject fn = fnv.isObject() ? fnv.toObject() : QJsonObject();  // hardening: type-check function
-                    QString name = fn.value("name").toString();
-                    // Ollama's `arguments` is already a parsed JSON object
-                    // (NOT a stringified JSON like OpenAI canonical). Be
-                    // defensive: accept both shapes.
-                    // v0.1.40: surface JSON parse failures via the
-                    // `_notepatra_parse_error` marker so AIPanel can return
-                    // a structured tool result to the model instead of
-                    // silently passing empty args.
-                    QJsonObject args;
-                    QJsonValue av = fn.value("arguments");
-                    if (av.isObject()) {
-                        args = av.toObject();
-                    } else if (av.isString()) {
-                        const QByteArray rawArgs = av.toString().toUtf8();
-                        QJsonParseError perr;
-                        QJsonDocument d = QJsonDocument::fromJson(rawArgs, &perr);
-                        if (perr.error != QJsonParseError::NoError && !rawArgs.trimmed().isEmpty()) {
-                            args["_notepatra_parse_error"] = perr.errorString();
-                            args["_notepatra_raw_args"] = QString::fromUtf8(rawArgs);
-                        } else {
-                            args = d.object();
-                        }
+bool OllamaClient::handleOllamaLine(const QByteArray &line) {
+    if (line.trimmed().isEmpty()) return true;
+    QJsonParseError perr{};  // hardening: capture parse errors
+    QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
+    if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) return true;  // hardening: skip malformed/non-object frames
+    QJsonObject obj = doc.object();
+    // Only an Ollama frame counts: valid JSON of another API (an OpenAI
+    // {"choices":[]} body) must still end in the "not an Ollama stream"
+    // error, not in silence.
+    if (!obj.contains("response") && !obj.contains("message") && !obj.contains("done") &&
+        !obj.contains("error"))
+        return true;
+    m_sawFrame = true;
+    if (obj.contains("error")) {
+        // Single-outcome guard: mark the request terminal BEFORE emitting
+        // so onFinishedOllama's error short-circuit (and its finished()/
+        // stats emission) can't fire a second signal for this request.
+        m_done = true;
+        emit error(obj["error"].toString());
+        return false;
+    }
+
+    // /api/generate path — `response` field
+    QString token = obj["response"].toString();
+    // /api/chat path — `message.content` + `message.tool_calls`
+    if (obj.contains("message")) {
+        const QJsonValue mv = obj.value("message");
+        if (!mv.isObject()) return true;  // hardening: tolerate non-object message field
+        QJsonObject msg = mv.toObject();
+        QString content = msg.value("content").toString();
+        if (!content.isEmpty()) {
+            token = content;
+        }
+        if (msg.contains("tool_calls")) {
+            const QJsonValue tcv = msg.value("tool_calls");
+            if (!tcv.isArray()) {  // hardening: tolerate non-array tool_calls
+                // skip — fall through to token emit below
+            } else {
+            QJsonArray calls = tcv.toArray();
+            for (const QJsonValue &cv : calls) {
+                if (!cv.isObject()) continue;  // hardening: skip non-object call entries
+                QJsonObject c = cv.toObject();
+                const QJsonValue fnv = c.value("function");
+                QJsonObject fn = fnv.isObject() ? fnv.toObject() : QJsonObject();  // hardening: type-check function
+                QString name = fn.value("name").toString();
+                // Ollama's `arguments` is already a parsed JSON object
+                // (NOT a stringified JSON like OpenAI canonical). Be
+                // defensive: accept both shapes.
+                // v0.1.40: surface JSON parse failures via the
+                // `_notepatra_parse_error` marker so AIPanel can return
+                // a structured tool result to the model instead of
+                // silently passing empty args.
+                QJsonObject args;
+                QJsonValue av = fn.value("arguments");
+                if (av.isObject()) {
+                    args = av.toObject();
+                } else if (av.isString()) {
+                    const QByteArray rawArgs = av.toString().toUtf8();
+                    QJsonParseError perr;
+                    QJsonDocument d = QJsonDocument::fromJson(rawArgs, &perr);
+                    if (perr.error != QJsonParseError::NoError && !rawArgs.trimmed().isEmpty()) {
+                        args["_notepatra_parse_error"] = perr.errorString();
+                        args["_notepatra_raw_args"] = QString::fromUtf8(rawArgs);
+                    } else {
+                        args = d.object();
                     }
-                    // Synthesize a client-side ID since Ollama doesn't
-                    // supply one. AIPanel will round-trip it back on
-                    // continueWithToolResults().
-                    QString id = QString("call_n%1").arg(++m_toolCallSeq);
-                    emit toolCallReceived(id, name, args);
                 }
-                }  // hardening: close else (isArray) branch
+                // Synthesize a client-side ID since Ollama doesn't
+                // supply one. AIPanel will round-trip it back on
+                // continueWithToolResults().
+                QString id = QString("call_n%1").arg(++m_toolCallSeq);
+                emit toolCallReceived(id, name, args);
             }
-        }
-        if (!token.isEmpty()) {
-            m_fullResponse += token;
-            emit tokenReceived(token);
-        }
-        if (obj["done"].toBool() && !m_done) {
-            m_done = true;
-            // Ollama's done frame includes optional stats fields. Capture
-            // them so the UI can render "1234 tokens · 2.3s" per response.
-            if (obj.contains("eval_count"))
-                m_evalTokens = obj["eval_count"].toInt();
-            if (obj.contains("prompt_eval_count"))
-                m_promptTokens = obj["prompt_eval_count"].toInt();
-            const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
-            emit finished(m_fullResponse);
-            emit responseStats(m_promptTokens, m_evalTokens, elapsed);
-            AiInteractionLog::recordAssistant(
-                QStringLiteral("ollama"), m_model, m_mode, m_fullResponse,
-                m_promptTokens, m_evalTokens, int(elapsed));
+            }  // hardening: close else (isArray) branch
         }
     }
+    if (!token.isEmpty()) {
+        m_fullResponse += token;
+        emit tokenReceived(token);
+    }
+    if (obj["done"].toBool() && !m_done) {
+        m_done = true;
+        // Ollama's done frame includes optional stats fields. Capture
+        // them so the UI can render "1234 tokens · 2.3s" per response.
+        if (obj.contains("eval_count"))
+            m_evalTokens = obj["eval_count"].toInt();
+        if (obj.contains("prompt_eval_count"))
+            m_promptTokens = obj["prompt_eval_count"].toInt();
+        const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - m_startMs;
+        emit finished(m_fullResponse);
+        emit responseStats(m_promptTokens, m_evalTokens, elapsed);
+        AiInteractionLog::recordAssistant(
+            QStringLiteral("ollama"), m_model, m_mode, m_fullResponse,
+            m_promptTokens, m_evalTokens, int(elapsed));
+    }
+    return true;
 }
 
 // ─── OpenAI-compat wire format: SSE ("data: {json}\n\n") ──────────────
@@ -1322,7 +1376,12 @@ void OllamaClient::onFinished() {
 
 void OllamaClient::onFinishedOllama() {
     if (!m_reply) return;
-    QByteArray remaining = m_reply->readAll();
+    // Lines still waiting for their newline, plus the last bytes. A final
+    // line without a newline is parsed too when it is complete JSON.
+    QByteArray remaining =
+        (m_ndjsonOwner == m_reply ? m_ndjsonBuffer : QByteArray()) + m_reply->readAll();
+    m_ndjsonBuffer.clear();
+    m_ndjsonOwner.clear();
     const int httpStatus =
         m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
@@ -1356,16 +1415,27 @@ void OllamaClient::onFinishedOllama() {
         return;
     }
 
+    // Same frame handling as onReadyReadOllama (tokens, chat content, tool
+    // calls, the done frame), so a reply whose last frames only arrive here
+    // is not reported as truncated.
+    //
+    // A handler (finished(), toolCallReceived()) may start the NEXT request
+    // synchronously: generate() cancels this reply and posts a new one. From
+    // then on m_reply is the new request's and must not be touched here.
+    QNetworkReply *const reply = m_reply;
     for (const QByteArray &line : remaining.split('\n')) {
-        if (line.trimmed().isEmpty()) continue;
-        QJsonParseError perr{};  // hardening: capture parse error
-        QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
-        if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) continue;  // hardening: skip malformed/non-object lines
-        QString token = doc.object().value("response").toString();
-        if (!token.isEmpty()) {
-            m_fullResponse += token;
-            emit tokenReceived(token);
-        }
+        if (!handleOllamaLine(line) || m_reply != reply) break;
+    }
+    if (m_reply != reply) return;  // replaced or cancelled: not ours any more
+    if (!m_done && !m_sawFrame) {
+        // HTTP 200 but not one Ollama frame (an HTML page, a proxy's reply,
+        // an empty body): say so instead of leaving the caller waiting.
+        m_done = true;
+        m_reply = nullptr;
+        reply->deleteLater();
+        emit error(QStringLiteral("The server's reply was not an Ollama stream (HTTP %1).")
+                       .arg(httpStatus));
+        return;
     }
     if (!m_done && !m_fullResponse.isEmpty()) {
         m_done = true;
@@ -1390,7 +1460,9 @@ void OllamaClient::onFinishedOllama() {
             m_mode, m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
         emit finishedTruncated(m_fullResponse, reason);
     }
-    if (m_reply) {  // hardening: re-check pointer (cancel may have nulled it)
+    // Only the reply this call is about: a finished() slot above may have
+    // cancelled it (m_reply null) or started the next request (m_reply new).
+    if (m_reply == reply) {
         m_reply->deleteLater();
         m_reply = nullptr;
     }

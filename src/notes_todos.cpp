@@ -1112,6 +1112,7 @@ QString NotesTodos::addQuickTodo(const QString &text, const QString &owner,
     if (!f.exists()) {
         if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) return QString();
         QTextStream ts(&f);
+        ts.setCodec("UTF-8");  // the file says charset=utf-8; never the ANSI code page
         ts << "<!doctype html>\n"
               "<html><head><meta charset=\"utf-8\">"
               "<title>Inbox</title></head><body>\n"
@@ -1135,6 +1136,7 @@ QString NotesTodos::addQuickTodo(const QString &text, const QString &owner,
             existing += block;
         }
         QTextStream ts(&f);
+        ts.setCodec("UTF-8");  // the file says charset=utf-8; never the ANSI code page
         ts << existing;
         f.close();
     }

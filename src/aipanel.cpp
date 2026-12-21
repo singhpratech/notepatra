@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aipanel.h"
+#include "ai_mention.h"
+#include "unicode_text.h"
 
 #include "atomic_write.h"
 #include "ai_context.h"
@@ -1851,28 +1853,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         auto mentionTokenAtCursor = [this]() -> QString {
             QTextCursor cur = m_customInput->textCursor();
             if (cur.hasSelection()) return QString();
-            const QString block = cur.block().text();
-            const int pos = cur.positionInBlock();
-            // Walk backwards from the caret to find the most recent `@`,
-            // bailing if we hit whitespace or a path-illegal char first.
-            int i = pos - 1;
-            while (i >= 0) {
-                const QChar c = block.at(i);
-                if (c == QLatin1Char('@')) {
-                    // Word-boundary check: char before `@` must be SOL or
-                    // a non-alnum / non-`_` char. Otherwise this is
-                    // something like "user@host" — not a mention.
-                    if (i == 0) return block.mid(i + 1, pos - i - 1);
-                    const QChar prev = block.at(i - 1);
-                    if (!prev.isLetterOrNumber() && prev != QLatin1Char('_')) {
-                        return block.mid(i + 1, pos - i - 1);
-                    }
-                    return QString();
-                }
-                if (c.isSpace()) return QString();
-                --i;
-            }
-            return QString();
+            return aiMentionTokenAt(cur.block().text(), cur.positionInBlock());
         };
 
         // Open / refresh the completer popup when a mention token is
@@ -2802,13 +2783,15 @@ static QString extractFileContent(const QString &path, const QString &kind,
     }
 
     if (kind == "text") {
-        QByteArray data = f.readAll();
-        // Cap at 100 KB to avoid blowing the context window
-        if (data.size() > 100 * 1024) {
+        const QByteArray data = f.readAll();
+        // Decoded by its BOM (a UTF-16 file was read as UTF-8 and became
+        // mojibake), then capped at 100 KB of UTF-8 on a character /
+        // cluster boundary to avoid blowing the context window.
+        bool cut = false;
+        const QString text = NpText::decodeCapped(data, 100 * 1024, &cut);
+        if (cut)
             reasonOut = QCoreApplication::translate("AIPanel", "file is %1 KB — truncated to 100 KB").arg(data.size() / 1024);
-            data = data.left(100 * 1024);
-        }
-        return QString::fromUtf8(data);
+        return text;
     }
 
     if (kind == "pdf") {
@@ -2826,8 +2809,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
             reasonOut = QCoreApplication::translate("AIPanel", "PDF text extraction returned empty (scanned PDF?)");
             return QString();
         }
-        if (text.size() > 100 * 1024) text = text.left(100 * 1024);
-        return QString::fromUtf8(text);
+        return QString::fromUtf8(NpText::utf8PrefixAtGrapheme(text, 100 * 1024));
     }
 
     if (kind == "docx" || kind == "pptx" || kind == "xlsx") {
@@ -2854,8 +2836,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
         text.replace(QRegularExpression("<[^>]+>"), " ");
         text.replace(QRegularExpression("\\s+"), " ");
         text = text.trimmed();
-        if (text.size() > 100 * 1024) text = text.left(100 * 1024);
-        return text;
+        return NpText::truncateAtGrapheme(text, 100 * 1024);
     }
 
     reasonOut = QCoreApplication::translate("AIPanel", "unsupported file kind: %1").arg(kind);
@@ -5149,7 +5130,8 @@ void AIPanel::renderCodingWelcomeCard() {
 
         if (isRepo) {
             QProcess pStatus;
-            pStatus.start("git", { "-C", m_workspaceRoot, "status",
+            pStatus.start("git", { "-c", "core.quotePath=false",
+                                   "-C", m_workspaceRoot, "status",
                                    "--porcelain=v2", "-b" });
             if (pStatus.waitForStarted(500) && pStatus.waitForFinished(1000)
                 && pStatus.exitCode() == 0) {

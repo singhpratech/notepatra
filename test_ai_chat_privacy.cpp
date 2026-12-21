@@ -14,6 +14,9 @@
 //       the rest of the file; Coding + Auto-attach on still sends the file.
 //   S5  Data mode works from an attached or open CSV with no DB connection,
 //       and the no-source notice does not tell anyone to install DuckDB.
+//   S6  Text attachments: a UTF-16 file is decoded by its BOM (it was read
+//       as UTF-8 and turned to mojibake), and the 100 KB cap cuts between
+//       characters (it cut bytes and left a U+FFFD).
 
 #include "aipanel.h"
 #include "config.h"
@@ -25,6 +28,9 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QHostAddress>
 #include <QPlainTextEdit>
 #include <QComboBox>
@@ -404,6 +410,72 @@ static void testDataModeCsv(AIPanel *p, FakeOllama &srv, const QString &ws) {
     TA::setMode(p, 0);
 }
 
+// The attached text as the model receives it: between the header and the
+// end marker inside the request's JSON.
+static QString attachedText(const QByteArray &body) {
+    const QJsonDocument doc = QJsonDocument::fromJson(body);
+    QString prompt;
+    const QJsonObject o = doc.object();
+    if (o.contains("prompt")) prompt = o.value("prompt").toString();
+    for (const QJsonValue &m : o.value("messages").toArray()) prompt += m.toObject().value("content").toString();
+    const int h = prompt.lastIndexOf(QStringLiteral("--- Attached file: "));
+    if (h < 0) return QString();
+    const int start = prompt.indexOf(QLatin1Char('\n'), h) + 1;
+    const int end = prompt.indexOf(QStringLiteral("\n--- end file ---"), start);
+    return end < 0 ? QString() : prompt.mid(start, end - start);
+}
+
+static void testAttachmentEncodingAndCap(AIPanel *p, FakeOllama &srv, const QString &ws) {
+    std::printf("S6: text attachments: UTF-16 decoded, 100 KB cap between characters\n");
+    TA::setMode(p, 0);
+    p->setWorkspaceContext(QString(), QString(), QString(), QString(), {}, ws, {});
+    const QString hindi = QString::fromUtf8("नमस्ते दुनिया, क्षत्रिय श्रम\n");
+    const QString u16 = ws + "/utf16.txt";
+    {
+        QByteArray b("\xFF\xFE");
+        for (const QChar c : hindi) { b.append(char(c.unicode() & 0xFF)); b.append(char(c.unicode() >> 8)); }
+        QFile f(u16);
+        f.open(QIODevice::WriteOnly);
+        f.write(b);
+    }
+    int before = srv.chatBodies.size();
+    TA::attach(p, u16);
+    TA::input(p)->setPlainText(QStringLiteral("UTF16_ATTACH_Q"));
+    TA::send(p, QStringLiteral("custom"));
+    pumpUntil([&] { return srv.chatBodies.size() > before; }, 5000);
+    settle(p);
+    const QString got16 = srv.chatBodies.size() > before ? attachedText(srv.chatBodies.last()) : QString();
+    EXPECT("UTF-16 attachment: request sent with the file", srv.chatBodies.size() > before && !got16.isEmpty());
+    EXPECT("UTF-16 attachment: Hindi text arrives intact", got16 == hindi.trimmed() || got16 == hindi);
+
+    // 2 + 25*k bytes: the 102400-byte cap lands inside a 3-byte letter.
+    const QString big = ws + "/big-hindi.txt";
+    QByteArray body("xx");
+    const QByteArray unit = QString::fromUtf8("क्षत्रिय ").toUtf8();
+    while (body.size() < 140 * 1024) body += unit;
+    {
+        QFile f(big);
+        f.open(QIODevice::WriteOnly);
+        f.write(body);
+    }
+    before = srv.chatBodies.size();
+    TA::attach(p, big);
+    TA::input(p)->setPlainText(QStringLiteral("BIG_ATTACH_Q"));
+    TA::send(p, QStringLiteral("custom"));
+    pumpUntil([&] { return srv.chatBodies.size() > before; }, 5000);
+    settle(p);
+    const QString gotBig = srv.chatBodies.size() > before ? attachedText(srv.chatBodies.last()) : QString();
+    const QString whole = QString::fromUtf8(body);
+    EXPECT("big attachment: request sent with the file", !gotBig.isEmpty());
+    EXPECT("big attachment: capped at 100 KB", gotBig.toUtf8().size() <= 100 * 1024 && gotBig.size() > 1000);
+    EXPECT("big attachment: no U+FFFD at the cut", !gotBig.contains(QChar(QChar::ReplacementCharacter)));
+    EXPECT("big attachment: a clean prefix of the file (no split letter or conjunct)",
+           whole.startsWith(gotBig) && !gotBig.isEmpty() &&
+               gotBig.at(gotBig.size() - 1).combiningClass() != 9 &&
+               !whole.at(gotBig.size()).isMark());
+    TA::input(p)->clear();
+}
+
 int main(int argc, char *argv[]) {
     // Isolate every config/history write from the real user profile.
     QTemporaryDir home;
@@ -449,6 +521,8 @@ int main(int argc, char *argv[]) {
         testSendWhileStreamingKeepsPartial(&panel, srv);
         testQuickActionPrivacy(&panel, srv, wsPath);
         testDataModeCsv(&panel, srv, wsPath);
+        settle(&panel);
+        testAttachmentEncodingAndCap(&panel, srv, wsPath);
         settle(&panel);
     }
 

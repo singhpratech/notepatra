@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gitpanel.h"
+#include "unicode_text.h"
 #include "theme_detect.h"
 
 #include <QAction>
@@ -399,6 +400,12 @@ void GitPanel::refresh(const QString &filePath) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Async / sync process runners
 // ─────────────────────────────────────────────────────────────────────────────
+// Every panel git call: non-ASCII file names come out as UTF-8 instead of
+// git's default "\340\244\260..." octal quoting (diff headers, status).
+static QStringList gitArgs(const QStringList &args) {
+    return QStringList{"-c", "core.quotePath=false"} + args;
+}
+
 QProcess *GitPanel::runGitAsync(const QStringList &args,
                                 std::function<void(const QByteArray &, const QByteArray &, bool)> onDone,
                                 const QString &cwd) {
@@ -421,7 +428,7 @@ QProcess *GitPanel::runGitAsync(const QStringList &args,
         proc->deleteLater();
     });
 
-    proc->start("git", args);
+    proc->start("git", gitArgs(args));
     return proc;
 }
 
@@ -430,7 +437,7 @@ bool GitPanel::runGitSync(const QStringList &args, QString *stdoutText, QString 
     QProcess proc;
     const QString runDir = cwd.isEmpty() ? m_repoRoot : cwd;
     if (!runDir.isEmpty()) proc.setWorkingDirectory(runDir);
-    proc.start("git", args);
+    proc.start("git", gitArgs(args));
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished();
@@ -1008,7 +1015,7 @@ void GitPanel::loadHistory(int limit, bool append) {
             if (f.size() < 5) continue;
             auto *item = new QTreeWidgetItem(m_historyTree);
             item->setText(0, QString("%1  %2  ·  %3")
-                          .arg(f[1], f[2].left(60), f[4]));
+                          .arg(f[1], NpText::elide(f[2], 60), f[4]));
             item->setToolTip(0, QString("%1\n%2  (%3, %4)").arg(f[2], f[0], f[3], f[4]));
             item->setData(0, PathRole, f[1]);  // short hash
         }
@@ -1085,8 +1092,8 @@ void GitPanel::openDiffForPath(const QString &path) {
 
     QString rightText;
     QFile f(abs);
-    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        rightText = QTextStream(&f).readAll();
+    if (f.open(QIODevice::ReadOnly)) {
+        rightText = NpText::decodeTextFile(f.readAll());
     }
 
     const QString title = tr("Diff · %1").arg(QFileInfo(path).fileName());
@@ -1123,8 +1130,8 @@ void GitPanel::showInlineDiffForPath(const QString &path, bool staged) {
             // SOMETHING useful instead of an empty pane.
             const QString abs = QDir(m_repoRoot).filePath(path);
             QFile f(abs);
-            if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-                const QString body = QTextStream(&f).readAll();
+            if (f.open(QIODevice::ReadOnly)) {
+                const QString body = NpText::decodeTextFile(f.readAll());
                 QString synth;
                 synth += QString("--- /dev/null\n+++ b/%1\n").arg(path);
                 for (const QString &ln : body.split('\n', Qt::KeepEmptyParts)) {

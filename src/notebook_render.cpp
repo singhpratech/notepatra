@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "notebook_render.h"
+#include "unicode_text.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -373,7 +374,8 @@ QVector<SqlStatementSpan> splitSqlStatements(const QString &sql) {
         start = -1;
         hasCode = false;
     };
-    auto isIdent = [](QChar c) { return c.isLetterOrNumber() || c == QLatin1Char('_'); };
+    // A mark (vowel sign) continues a name: "की$x" is a name, not a $x$ quote.
+    auto isIdent = [](QChar c) { return NpText::isNameChar(c) || c == QLatin1Char('_'); };
     int i = 0;
     while (i < n) {
         const QChar c = sql.at(i);

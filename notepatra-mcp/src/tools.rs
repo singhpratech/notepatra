@@ -271,7 +271,7 @@ fn base_definitions() -> Value {
         },
         {
             "name": "search_project",
-            "description": "Search ALL open tabs plus files under the workspace folder for a literal substring (case-insensitive unless match_case) or a regex; returns matching lines with file path, 1-based line and 1-based column, plus workspace_searched and scope so you can tell a project-wide search from an open-tabs-only one. Zero matches is a successful search with an empty results list, not an error. The editor caps results at 200 per search; larger max_results values are clamped to 200. Use to locate text when you don't know which tab or file it is in; use find_in_tab for a single tab.",
+            "description": "Search ALL open tabs plus files under the workspace folder for a literal substring (case-insensitive unless match_case) or a regex; returns matching lines with file path, 1-based line and 1-based column (columns count UTF-16 code units: an emoji is 2), plus workspace_searched and scope so you can tell a project-wide search from an open-tabs-only one. Zero matches is a successful search with an empty results list, not an error. The editor caps results at 200 per search; larger max_results values are clamped to 200. Use to locate text when you don't know which tab or file it is in; use find_in_tab for a single tab.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -292,7 +292,7 @@ fn base_definitions() -> Value {
         },
         {
             "name": "get_status",
-            "description": "Get the editor's current state: active tab, file path, language, encoding, and cursor position. Use first when you need context about what the user is working on right now.",
+            "description": "Get the editor's current state: active tab, file path, language, encoding, and cursor position (1-based line and column; columns count UTF-16 code units, as find_in_tab reports them). Use first when you need context about what the user is working on right now.",
             "inputSchema": no_args_schema()
         },
         {
@@ -307,7 +307,7 @@ fn base_definitions() -> Value {
         },
         {
             "name": "find_in_tab",
-            "description": "Find a literal substring (case-insensitive unless match_case) or a regex inside ONE open tab (defaults to the active tab); returns matching lines with 1-based line and column, and a truncation flag. Use search_project instead to search across all tabs.",
+            "description": "Find a literal substring (case-insensitive unless match_case) or a regex inside ONE open tab (defaults to the active tab); returns matching lines with 1-based line and column (columns count UTF-16 code units: an emoji is 2), and a truncation flag. Use search_project instead to search across all tabs.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -353,7 +353,7 @@ fn base_definitions() -> Value {
         },
         {
             "name": "select_range",
-            "description": "Set the editor's text selection to a 1-based line/column range in a tab (default: the active tab). Columns are clamped to each line's length. Use to highlight a span for the user, e.g. before replace_selection.",
+            "description": "Set the editor's text selection to a 1-based line/column range in a tab (default: the active tab). Columns count UTF-16 code units (an emoji is 2), the same unit find_in_tab reports, and are clamped to each line's length. Use to highlight a span for the user, e.g. before replace_selection.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -432,7 +432,8 @@ fn base_definitions() -> Value {
             "name": "insert_text",
             "description": format!(
                 "Insert text into an open tab (default: the active tab) at the cursor, \
-                 or at an explicit 1-based line/column. {APPROVAL_NOTE}"
+                 or at an explicit 1-based line/column (columns count UTF-16 code units, \
+                 the same unit find_in_tab reports). {APPROVAL_NOTE}"
             ),
             "inputSchema": {
                 "type": "object",
@@ -441,7 +442,7 @@ fn base_definitions() -> Value {
                     "tab_id": { "type": "integer", "description": "Stable tab id from list_open_tabs. PREFER THIS over tab_index: an index is positional and silently re-points at a different document when another tab closes." },
                     "tab_index": { "type": "integer", "minimum": 0, "description": "Zero-based tab index (default: active tab)" },
                     "line": { "type": "integer", "minimum": 1, "description": "1-based line to insert at (default: current cursor position)" },
-                    "col": { "type": "integer", "minimum": 1, "description": "1-based column to insert at (default: start of the line)" }
+                    "col": { "type": "integer", "minimum": 1, "description": "1-based column to insert at, in UTF-16 code units (default: start of the line)" }
                 },
                 "required": ["text"],
                 "additionalProperties": false

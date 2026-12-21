@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mainwindow.h"
+#include "unicode_text.h"
 #include "editor.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
@@ -2010,6 +2011,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
             if (ed->hasSelectedText()) {
                 int l1 = 0, c1 = 0, l2 = 0, c2 = 0;
                 ed->getSelection(&l1, &c1, &l2, &c2);
+                c1 = NpText::codePointIndexToUtf16(ed->text(l1), c1); // UTF-16 units
+                c2 = NpText::codePointIndexToUtf16(ed->text(l2), c2);
                 QJsonObject sel;
                 sel[QStringLiteral("start_line")] = l1 + 1;
                 sel[QStringLiteral("start_col")] = c1 + 1;
@@ -2025,6 +2028,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
             int l = 0, c = 0;
             if (auto *ed = currentEditor()) {
                 ed->getCursorPosition(&l, &c);
+                // MCP columns are UTF-16 code units, 1-based (see mcp_bridge.cpp)
+                c = NpText::codePointIndexToUtf16(ed->text(l), c);
                 ++l; ++c; // status-bar convention: 1-based
             }
             if (line) *line = l;
@@ -2070,7 +2075,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
                        (t.at(len - 1) == QLatin1Char('\n') ||
                         t.at(len - 1) == QLatin1Char('\r')))
                     --len;
-                return qBound(0, col1based - 1, len);
+                // col counts UTF-16 units; QScintilla indexes code points.
+                return NpText::utf16ToCodePointIndex(t.left(len), col1based - 1);
             };
             m_tabs->setCurrentIndex(tabIndex);
             ed->setSelection(lineFrom, clampCol(lineFrom, startCol), lineTo,
@@ -2195,7 +2201,9 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 while (len > 0 && (lineText.at(len - 1) == QLatin1Char('\n') ||
                                    lineText.at(len - 1) == QLatin1Char('\r')))
                     --len;
-                ed->insertAt(text, line - 1, qBound(0, col - 1, len));
+                // col counts UTF-16 units; QScintilla indexes code points.
+                ed->insertAt(text, line - 1,
+                             NpText::utf16ToCodePointIndex(lineText.left(len), col - 1));
             } else {
                 ed->insert(text); // at cursor
             }
@@ -2917,12 +2925,12 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 // of picked (the bridge has already deny-checked it).
                 const QString path = a.value(QLatin1String("path")).toString();
                 QFile file(path);
-                if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+                if (!file.open(QIODevice::ReadOnly)) {
                     *err = QStringLiteral("could not read %1")
                                .arg(QDir::toNativeSeparators(path));
                     return r;
                 }
-                QString rightText = QTextStream(&file).readAll();
+                QString rightText = NpText::decodeTextFile(file.readAll());
                 QString leftName = ed->filePath().isEmpty()
                                        ? QStringLiteral("Current")
                                        : QFileInfo(ed->filePath()).fileName();
@@ -3075,7 +3083,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 while (last.endsWith(QLatin1Char('\n')) || last.endsWith(QLatin1Char('\r')))
                     last.chop(1);
                 const QString before = ed->text();
-                ed->setSelection(from, 0, to, last.size());
+                // The end index counts code points (QScintilla), not UTF-16
+                // units: with emoji on the last line, last.size() reached
+                // into the next line and commented it too.
+                ed->setSelection(from, 0, to,
+                                 NpText::utf16ToCodePointIndex(last, last.size()));
                 const QString action = a.value(QLatin1String("action")).toString();
                 if (action == QLatin1String("comment")) block ? ed->commentBlock() : ed->commentLine();
                 else if (action == QLatin1String("uncomment")) block ? ed->uncommentBlock() : ed->uncommentLine();
@@ -4934,8 +4946,11 @@ void MainWindow::buildMenus() {
                 [this](const QString &path, int line, int col) {
             openFile(path);
             if (auto *ed = currentEditor()) {
-                // setCursorPosition is 0-based; gotoLine is 1-based
-                ed->setCursorPosition(line - 1, col - 1);
+                // setCursorPosition is 0-based; gotoLine is 1-based. The
+                // search column counts UTF-16 units; QScintilla's index
+                // counts code points.
+                ed->setCursorPosition(line - 1, NpText::utf16ToCodePointIndex(
+                                                    ed->text(line - 1), col - 1));
                 ed->ensureLineVisible(line - 1);
             }
         });
@@ -5528,8 +5543,8 @@ void MainWindow::buildMenus() {
         QString path = QFileDialog::getOpenFileName(this, tr("Select file to compare"), QDir::homePath());
         if (path.isEmpty()) return;
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        QString rightText = QTextStream(&file).readAll();
+        if (!file.open(QIODevice::ReadOnly)) return;
+        QString rightText = NpText::decodeTextFile(file.readAll());
         QString leftName = e->filePath().isEmpty() ? tr("Current", "compare pane: the current tab") : QFileInfo(e->filePath()).fileName();
         auto *dlg = new CompareDialog(e->text(), leftName, rightText, QFileInfo(path).fileName(), this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
@@ -6491,6 +6506,7 @@ void MainWindow::buildMenus() {
         QFile f(path);
         if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
             QTextStream out(&f);
+            out.setCodec("UTF-8");  // not the system code page (ANSI on Windows)
             out << data;
             f.close();
             statusBar()->showMessage(tr("Macro saved to %1").arg(path), 3000);
@@ -6505,12 +6521,11 @@ void MainWindow::buildMenus() {
         QString path = QFileDialog::getOpenFileName(this, tr("Load Macro"), QDir::homePath(), tr("Macro Files (*.macro);;All Files (*)", "file dialog filters: translate the words only; keep the (*.macro) and (*) patterns, the ;; separator, and add no other ASCII parentheses"));
         if (path.isEmpty()) return;
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        if (!f.open(QIODevice::ReadOnly)) {
             QMessageBox::warning(this, tr("Load Macro"), tr("Could not read %1").arg(path));
             return;
         }
-        QTextStream in(&f);
-        QString data = in.readAll();
+        const QString data = NpText::decodeTextFile(f.readAll());
         f.close();
         delete m_macro;
         m_macro = new QsciMacro(ed);
@@ -8096,8 +8111,8 @@ void MainWindow::openComparePicker(const QString &tabLabel) {
         QString path = QFileDialog::getOpenFileName(this, tr("Select LEFT file"), QDir::homePath());
         if (path.isEmpty()) return;
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        leftText = QTextStream(&f).readAll();
+        if (!f.open(QIODevice::ReadOnly)) return;
+        leftText = NpText::decodeTextFile(f.readAll());
         leftName = QFileInfo(path).fileName();
     }
 
@@ -8112,8 +8127,8 @@ void MainWindow::openComparePicker(const QString &tabLabel) {
         QString path = QFileDialog::getOpenFileName(this, tr("Select RIGHT file"), QDir::homePath());
         if (path.isEmpty()) return;
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        rightText = QTextStream(&f).readAll();
+        if (!f.open(QIODevice::ReadOnly)) return;
+        rightText = NpText::decodeTextFile(f.readAll());
         rightName = QFileInfo(path).fileName();
     }
 

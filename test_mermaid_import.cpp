@@ -309,6 +309,105 @@ int main(int argc, char **argv) {
         }
     }
 
+    // ── non-ASCII ids: vowel signs, virama, nukta, joiners (marks) ──
+    // A node id was read with isLetterOrNumber() only, so it ended at the
+    // first mark: "राम[राम जी] --> श्याम" became "र -> श" with the label lost.
+    std::printf("\n— Hindi and combining-mark node ids ─────────────────\n");
+    auto U = [](const char *s) { return QString::fromUtf8(s); };
+    auto hasEdge = [](const Diagram &d, const QString &a, const QString &b) {
+        for (const Edge &e : d.edges) if (e.from == a && e.to == b) return true;
+        return false;
+    };
+    {
+        Diagram d = parse(imp(U("राम[राम जी] --> श्याम")));
+        check("Hindi: parses clean", d.ok(), d.errors.join("; "));
+        check("Hindi: two whole-word nodes", d.nodes.size() == 2 &&
+              !nodeById(d, U("राम")).id.isEmpty() && !nodeById(d, U("श्याम")).id.isEmpty(),
+              d.nodes.isEmpty() ? QString() : d.nodes.first().id);
+        check("Hindi: label kept", nodeById(d, U("राम")).label == U("राम जी"));
+        check("Hindi: edge राम -> श्याम", d.edges.size() == 1 && hasEdge(d, U("राम"), U("श्याम")));
+    }
+    {   // virama conjuncts, nukta (decomposed), anusvara, chandrabindu, visarga
+        Diagram d = parse(imp(U("flowchart LR\n"
+                                "क्षत्रिय([क्षत्रिय]) --> ज़मीन{ज़मीन?}\n"
+                                "ज़मीन -->|हाँ| हिंदी[(हिंदी डेटा)]\n"
+                                "ज़मीन -. नहीं .-> माँ\n"
+                                "दुःख <--> माँ\n")));
+        check("marks: parses clean", d.ok(), d.errors.join("; "));
+        check("marks: 5 nodes", d.nodes.size() == 5, QString::number(d.nodes.size()));
+        check("marks: conjunct id is whole", nodeById(d, U("क्षत्रिय")).shape == Shape::Pill);
+        check("marks: nukta id is whole", nodeById(d, U("ज़मीन")).shape == Shape::Decision);
+        check("marks: anusvara id + database shape", nodeById(d, U("हिंदी")).shape == Shape::Database);
+        check("marks: pipe label with chandrabindu",
+              [&] { for (const Edge &e : d.edges)
+                        if (e.from == U("ज़मीन") && e.to == U("हिंदी")) return e.label == U("हाँ");
+                    return false; }());
+        check("marks: dashed dash-label edge", [&] {
+            for (const Edge &e : d.edges)
+                if (e.from == U("ज़मीन") && e.to == U("माँ")) return e.dashed && e.label == U("नहीं");
+            return false; }());
+        check("marks: visarga id, bidirectional", [&] {
+            for (const Edge &e : d.edges)
+                if (e.from == U("दुःख") && e.to == U("माँ")) return e.bidirectional;
+            return false; }());
+    }
+    {   // ZWJ / ZWNJ inside an id stay in it
+        const QString zwj = U("क्\u200Dष"), zwnj = U("क्\u200Cष");
+        Diagram d = parse(imp(zwj + "[a] --> " + zwnj + "[b]"));
+        check("joiners: parses clean", d.ok(), d.errors.join("; "));
+        check("joiners: ZWJ id whole", nodeById(d, zwj).label == "a");
+        check("joiners: ZWNJ id whole", nodeById(d, zwnj).label == "b");
+        check("joiners: edge", hasEdge(d, zwj, zwnj));
+    }
+    {   // a mark is part of a Latin id too (decomposed é, ï)
+        const QString cafe = U("cafe\u0301"), naive = U("nai\u0308ve");
+        Diagram d = parse(imp(cafe + "[Café] --> " + naive));
+        check("Latin combining marks: ids whole", hasEdge(d, cafe, naive) && d.nodes.size() == 2);
+    }
+    {   // no spaces around the arrow, mark right before syntax characters
+        Diagram d = parse(imp(U("रा[लेबल]-->शि{प्रश्न}")));
+        check("tight: parses clean", d.ok(), d.errors.join("; "));
+        check("tight: ids end at the bracket", nodeById(d, U("रा")).label == U("लेबल") &&
+                                               nodeById(d, U("शि")).shape == Shape::Decision);
+        check("tight: edge", hasEdge(d, U("रा"), U("शि")));
+    }
+    {   // subgraph with Hindi members and title
+        Diagram d = parse(imp(U("graph TD\nsubgraph समूह [पहला समूह]\nराम --> सीता\nend\nसीता --> लव\n")));
+        check("subgraph: parses clean", d.ok(), d.errors.join("; "));
+        check("subgraph: Hindi members whole", d.groups.size() == 1 &&
+              d.groups.at(0).members == (QStringList{U("राम"), U("सीता")}) &&
+              d.groups.at(0).label == U("पहला समूह"));
+    }
+    {   // a Hindi first word is content or nothing, never a diagram type
+        QString err;
+        check("bare Hindi word: no import, flowchart hint",
+              imp(U("आरेख"), &err).isEmpty() && err.contains("flowchart"), err);
+        Diagram d = parse(imp(U("%% टिप्पणी\nराम --> श्याम\n")));
+        check("headerless Hindi edge after a comment", hasEdge(d, U("राम"), U("श्याम")));
+    }
+    {   // ASCII is unchanged: same ids, same cut points
+        Diagram d = parse(imp("flowchart TD\nA1_b-c[Lbl] --> D\nD-->E\nF[x]-.->G\nH --- I\n"));
+        check("ASCII: parses clean", d.ok(), d.errors.join("; "));
+        check("ASCII: underscore/dash id", nodeById(d, "A1_b-c").label == "Lbl");
+        check("ASCII: tight arrow", hasEdge(d, "D", "E"));
+        check("ASCII: dotted tight arrow", hasEdge(d, "F", "G"));
+        check("ASCII: open link", hasEdge(d, "H", "I"));
+        check("ASCII: 7 nodes", d.nodes.size() == 7, QString::number(d.nodes.size()));
+        check("ASCII: punctuation still ends an id", mermaidToNpd("A.b[x] --> C").contains("A -> C"));
+    }
+    {   // injection-like: marks next to .npd syntax cannot smuggle statements
+        const QString npd = imp(U("title\u093E --> x\nnode\u093E[y] --> z\n\u093E --> \u0915\n"));
+        Diagram d = parse(npd);
+        check("injection: parses clean", d.ok(), d.errors.join("; ") + " | " + npd);
+        check("injection: keyword+mark is a plain id", hasEdge(d, U("title\u093E"), "x") &&
+                                                       nodeById(d, U("node\u093E")).label == "y");
+        check("injection: no title was set", d.title.isEmpty(), d.title);
+        check("injection: a lone mark is an id", hasEdge(d, U("\u093E"), U("\u0915")));
+        const QString q = imp(U("राम[\"उद्धृत\"] --> \"श्याम\""));
+        check("injection: a quoted end is handled as in ASCII",
+              q.isEmpty() == mermaidToNpd("A[\"x\"] --> \"B\"").isEmpty(), q);
+    }
+
     // ── the header's promise, over every import above ──
     std::printf("\n— every import validates (%d) ─────────────────\n", int(g_imports.size()));
     {

@@ -10,6 +10,7 @@
 #include "notes_reminder.h"
 
 #include <QCoreApplication>
+#include <QTextCodec>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -548,6 +549,32 @@ static void test_rebuild_from_html(const QString &workDir) {
     EXPECT_EQ("id-x re-picked", n.find("id-x").id, QStringLiteral("id-x"));
 }
 
+// ─── 9b) addQuickTodo with Hindi text under an ANSI code page ────────
+// The Inbox file says charset=utf-8 and is read back as UTF-8, but it was
+// written through a bare QTextStream, i.e. the system code page: on Windows
+// every Hindi todo turned into question marks. Forced here with
+// setCodecForLocale(windows-1252).
+static void test_add_quick_todo_hindi(const QString &workDir) {
+    std::printf("\n[add_quick_todo_hindi]\n");
+    QTextCodec *const oldLocale = QTextCodec::codecForLocale();
+    QTextCodec::setCodecForLocale(QTextCodec::codecForName("windows-1252"));
+    const QString notesRoot = workDir + "/inbox_hindi";
+    QDir().mkpath(notesRoot);
+    NotesTodos n(notesRoot + "/todos.db");
+    EXPECT("open()", n.open(nullptr));
+    const QString first = QString::fromUtf8("दूध और सब्ज़ी लाना");
+    const QString second = QString::fromUtf8("दाँत के डॉक्टर को फ़ोन");
+    n.addQuickTodo(first, QString(), QDateTime());   // creates the file
+    n.addQuickTodo(second, QString(), QDateTime());  // appends to it
+    QFile f(notesRoot + "/Inbox/quick-todos.html");
+    f.open(QIODevice::ReadOnly);
+    const QString body = QString::fromUtf8(f.readAll());
+    EXPECT("new file holds the Hindi todo as UTF-8", body.contains(first));
+    EXPECT("appended Hindi todo is UTF-8 too", body.contains(second));
+    EXPECT("no '?' replacements", !body.contains(QStringLiteral("??")));
+    QTextCodec::setCodecForLocale(oldLocale);
+}
+
 // ─── 9) addQuickTodo ─────────────────────────────────────────────────
 
 static void test_add_quick_todo(const QString &workDir) {
@@ -757,6 +784,7 @@ int main(int argc, char *argv[]) {
     test_catchup_no_meta_first_upgrade(root);
     test_rebuild_from_html(root);
     test_add_quick_todo(root);
+    test_add_quick_todo_hindi(root);
     test_set_text(root);
     test_parse_meeting_title(root);
 

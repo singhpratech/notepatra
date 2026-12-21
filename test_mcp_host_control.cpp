@@ -44,9 +44,14 @@
 #include "duckdb_client.h"
 #endif
 #include "sql_ident.h"
+#include "projectsearch.h"
+#include <QAction>
 #include "rest_history.h"
 
 #include <QTextEdit>
+#include <QTextCodec>
+#include <QHash>
+#include <Qsci/qsciscintilla.h>
 
 #include <cstdio>
 #include <functional>
@@ -424,6 +429,12 @@ int main(int argc, char *argv[]) {
         EXPECT("git_checkout refuses to overwrite local changes (git's own message)",
                !ok(r) && errOf(r).contains("overwritten") && readFile(g_repo + "/a.txt") == "local edit\n");
         git({"checkout", "--", "a.txt"});
+        {   // A Hindi branch name passes the bridge and git's own check.
+            const QString hi = QString::fromUtf8("फ़ीचर/नया-काम");
+            r = callCard("git_branch_create", {{"name", hi}}, true);
+            EXPECT("git_branch_create with a Hindi name",
+                   ok(r) && git({"branch", "--list", hi}).contains(hi));
+        }
 #ifndef Q_OS_WIN
         {
             // An open tab with UNSAVED edits whose file changes on checkout:
@@ -921,6 +932,116 @@ int main(int argc, char *argv[]) {
     EXPECT("hex_dump outside the workspace refused", !ok(r));
     r = callCard("clear_recent_files", {}, true);
     EXPECT("clear_recent_files empties the list", ok(r) && Config::instance().recentFiles.isEmpty());
+
+    {   // MCP columns are UTF-16 code units everywhere. find_in_tab always
+        // reported them; cursor_col / selection cols were QScintilla code
+        // points and insert_text / select_range took code points, so on
+        // "😀😀x" find_in_tab said column 5 and insert_text at column 5 went
+        // past the end of the line. ASCII results are unchanged.
+        writeFile(g_repo + "/cols.txt",
+                  QString::fromUtf8("😀😀x\nनमस्ते x\nabc x\n😀a😀x\n").toUtf8());
+        const qint64 tid = openFile(g_repo + "/cols.txt");
+        Editor *ed = editorById(tid);
+        EXPECT("cols: file opened", tid >= 0 && ed);
+        r = call("find_in_tab", {{"tab_id", tid}, {"query", "x"}, {"match_case", true}});
+        QHash<int, int> colOf;
+        for (const QJsonValue &m : res(r).value("matches").toArray())
+            colOf[m.toObject().value("line").toInt()] = m.toObject().value("column").toInt();
+        EXPECT("cols: find_in_tab reports UTF-16 columns (5, 8, 5, 6)",
+               colOf.value(1) == 5 && colOf.value(2) == 8 && colOf.value(3) == 5 && colOf.value(4) == 6);
+        const QStringList want = {QString::fromUtf8("😀😀Yx"), QString::fromUtf8("नमस्ते Yx"),
+                                  QStringLiteral("abc Yx"), QString::fromUtf8("😀a😀Yx")};
+        for (int line = 1; line <= 4 && ed; ++line) {
+            const int col = colOf.value(line);
+            // select_range on the hit selects exactly the hit, and the
+            // cursor / selection come back in the same unit.
+            r = call("select_range", {{"tab_id", tid}, {"start_line", line}, {"start_col", col},
+                                      {"end_line", line}, {"end_col", col + 1}});
+            const QByteArray tag = QByteArray::number(line);
+            EXPECT(("cols: select_range at the find column selects the hit, line " + tag).constData(),
+                   ok(r) && ed->selectedText() == "x");
+            const QJsonObject st = res(call("get_status"));
+            EXPECT(("cols: get_status cursor_col uses the same unit, line " + tag).constData(),
+                   st.value("cursor_line").toInt() == line && st.value("cursor_col").toInt() == col + 1);
+            const QJsonObject sel = st.value("selection").toObject();
+            EXPECT(("cols: get_status selection cols use the same unit, line " + tag).constData(),
+                   !st.contains("selection") ||
+                       (sel.value("start_col").toInt() == col && sel.value("end_col").toInt() == col + 1));
+            r = callCard("insert_text", {{"tab_id", tid}, {"line", line}, {"col", col}, {"text", "Y"}}, true);
+            QString got = ed->text(line - 1);
+            while (got.endsWith('\n') || got.endsWith('\r')) got.chop(1);
+            EXPECT(("cols: insert_text at the find column lands before the hit, line " + tag).constData(),
+                   ok(r) && got == want.at(line - 1));
+        }
+        // Project Search hands over a UTF-16 column; the cursor must land on
+        // the match, not past it (QScintilla's index counts code points).
+        writeFile(g_repo + "/ps-cols.txt", QString::fromUtf8("a😀😀needle\n").toUtf8());
+        ProjectSearch *ps = nullptr;
+        for (QAction *act : g_mw->findChildren<QAction *>())
+            if (act->text().startsWith("Project Search")) { act->trigger(); break; }
+        pump(100);
+        ps = g_mw->findChild<ProjectSearch *>();
+        EXPECT("cols: Project Search opened (vacuity guard)", ps != nullptr);
+        if (ps) {
+            emit ps->openFileAtLineCol(g_repo + "/ps-cols.txt", 1, 6);  // 'n' is UTF-16 column 6
+            pump(100);
+            auto *tm = g_mw->findChild<TabManager *>();
+            Editor *pe = tm ? tm->editorAt(tm->currentIndex()) : nullptr;
+            int l = -1, idx = -1;
+            if (pe) pe->getCursorPosition(&l, &idx);
+            EXPECT("cols: a Project Search hit after emoji puts the cursor on the match",
+                   pe && l == 0 && idx == 3);
+        }
+        // A column inside a surrogate pair never splits the emoji.
+        if (ed) {
+            r = callCard("insert_text", {{"tab_id", tid}, {"line", 1}, {"col", 2}, {"text", "Z"}}, true);
+            QString got = ed->text(0);
+            while (got.endsWith('\n')) got.chop(1);
+            EXPECT("cols: a column inside an emoji inserts before it, never between its halves",
+                   ok(r) && got == QString::fromUtf8("Z😀😀Yx"));
+            ed->setModified(false);
+        }
+    }
+
+    {   // compare_with_file reads the file as UTF-8, not the system code page
+        // (ANSI on Windows turned Hindi into '?'): forced to windows-1252 here.
+        QTextCodec *const oldLocale = QTextCodec::codecForLocale();
+        QTextCodec::setCodecForLocale(QTextCodec::codecForName("windows-1252"));
+        const QString body = QString::fromUtf8("तुलना: नमस्ते दुनिया\nक्षत्रिय\n");
+        // ASCII file name: on Linux a forced locale codec also re-encodes
+        // file names, which is not what is under test.
+        writeFile(g_repo + "/compare-hi.txt", body.toUtf8());
+        r = call("compare_with_file", {{"path", g_repo + "/compare-hi.txt"}});
+        pump(100);
+        bool shown = false;
+        for (QWidget *w : QApplication::topLevelWidgets()) {
+            if (!w->isVisible() || w == g_mw) continue;
+            for (QsciScintilla *sc : w->findChildren<QsciScintilla *>())
+                if (sc->text().contains(QString::fromUtf8("तुलना: नमस्ते दुनिया"))) shown = true;
+            if (shown) { w->close(); break; }
+        }
+        EXPECT("compare_with_file shows a Hindi file intact", ok(r) && shown);
+        // UTF-16LE with a BOM and CRLF: the Text-mode read dropped every 0x0D
+        // byte before decoding (U+090D is 0D 09), shredding the text.
+        {
+            const QString t = QString::fromUtf8("a\r\nऍb č അ\r\n");
+            QByteArray b("\xFF\xFE");
+            for (const QChar c : t) { b.append(char(c.unicode() & 0xFF)); b.append(char(c.unicode() >> 8)); }
+            writeFile(g_repo + "/compare-u16.txt", b);
+            r = call("compare_with_file", {{"path", g_repo + "/compare-u16.txt"}});
+            pump(100);
+            bool intact = false;
+            for (QWidget *w : QApplication::topLevelWidgets()) {
+                if (!w->isVisible() || w == g_mw) continue;
+                for (QsciScintilla *sc : w->findChildren<QsciScintilla *>())
+                    if (sc->text().contains(QString::fromUtf8("ऍb č അ")) && sc->text().startsWith("a\n"))
+                        intact = true;
+                if (intact) { w->close(); break; }
+            }
+            EXPECT("compare_with_file reads a UTF-16LE CRLF file intact", ok(r) && intact);
+        }
+        QTextCodec::setCodecForLocale(oldLocale);
+    }
 
     delete g_mw;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

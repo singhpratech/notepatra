@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "http_file.h"
+#include "unicode_text.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -158,8 +159,10 @@ bool validName(const QString &n) {
     if (n.isEmpty()) return false;
     if (n.startsWith(QLatin1Char('$'))) return n.size() > 1;
     for (const QChar c : n) {
-        if (c.isLetterOrNumber() || c == QLatin1Char('_') || c == QLatin1Char('-') ||
-            c == QLatin1Char('.'))
+        // Marks and joiners too: "@नाम = …" declares any non-space name, so
+        // {{नाम}} (a vowel sign after न) must be a valid reference.
+        if (NpText::isNameChar(c) || NpText::isJoiner(c) || c == QLatin1Char('_') ||
+            c == QLatin1Char('-') || c == QLatin1Char('.'))
             continue;
         return false;
     }

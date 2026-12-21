@@ -1181,6 +1181,40 @@ private slots:
                      .value(QLatin1String("ok")).toBool(), false);
     }
 
+    // max_bytes counts characters (UTF-16 units, per the tool description);
+    // the cut must not split an emoji's surrogate pair, a letter from its
+    // vowel sign, or a conjunct. ASCII keeps the exact cut (test above).
+    void read_tab_max_bytes_cuts_between_characters() {
+        const QString unit = QString::fromUtf8("क्षत्रिय 😀 नमस्ते ");
+        QString text;
+        while (text.size() < 400) text += unit;
+        m_fakeTabs[1].text = text;
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        for (int cap = 1; cap <= unit.size() + 1; ++cap) {
+            QJsonObject args;
+            args[QStringLiteral("index")] = 1;
+            args[QStringLiteral("max_bytes")] = cap;
+            const QJsonObject r = call(s, 300 + cap, QStringLiteral("read_tab"), args)
+                                      .value(QLatin1String("result")).toObject();
+            const QString got = r.value(QLatin1String("text")).toString();
+            QVERIFY2(got.size() <= cap, qPrintable(QString::number(cap)));
+            QVERIFY(text.startsWith(got));
+            QVERIFY(r.value(QLatin1String("truncated")).toBool());
+            QCOMPARE(r.value(QLatin1String("total_chars")).toInt(), text.size());
+            if (!got.isEmpty()) {
+                const QChar last = got.at(got.size() - 1);
+                QVERIFY2(!last.isHighSurrogate(), qPrintable(QString("cap %1 splits an emoji").arg(cap)));
+                QVERIFY2(last.combiningClass() != 9,
+                         qPrintable(QString("cap %1 ends on a bare virama").arg(cap)));
+            }
+            QVERIFY2(!text.at(got.size()).isMark() && !text.at(got.size()).isLowSurrogate(),
+                     qPrintable(QString("cap %1 leaves a vowel sign behind").arg(cap)));
+        }
+        m_fakeTabs[1].text = QString(10000, QLatin1Char('y'));
+    }
+
     // ── v0.1.126 · NP-11 ──────────────────────────────────────────────
     //
     // read_tab accepted `title`; find_in_tab answered the same argument with
@@ -5130,6 +5164,48 @@ private slots:
                                    .value(QLatin1String("results")).toArray();
         QVERIFY(!res.isEmpty());
         QCOMPARE(res.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
+    }
+
+    // whole_word with Hindi: a vowel sign (a combining mark) is part of the
+    // word it follows, so "कम" is not a whole word inside "कमा" or "माकम".
+    void unicode_whole_word_marks() {
+        m_fakeTabs[0].text = QString::fromUtf8("कमा माकम कम\n");
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        const QJsonArray m = call(s, 1, QStringLiteral("find_in_tab"),
+                                  {{"index", 0}, {"query", QString::fromUtf8("कम")},
+                                   {"whole_word", true}})
+                                 .value(QLatin1String("result")).toObject()
+                                 .value(QLatin1String("matches")).toArray();
+        QCOMPARE(m.size(), 1);
+        QCOMPARE(m.at(0).toObject().value(QLatin1String("column")).toInt(), 10);
+        // Without whole_word the first hit is inside "कमा".
+        const QJsonArray any = call(s, 2, QStringLiteral("find_in_tab"),
+                                    {{"index", 0}, {"query", QString::fromUtf8("कम")}})
+                                   .value(QLatin1String("result")).toObject()
+                                   .value(QLatin1String("matches")).toArray();
+        QCOMPARE(any.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
+    }
+
+    // The one column unit on this wire: 1-based UTF-16 code units (an emoji
+    // is 2). find_in_tab defines it; the host converts for select_range,
+    // insert_text and get_status (test_mcp_host_control "cols:").
+    void find_in_tab_columns_are_utf16_units() {
+        const QString saved = m_fakeTabs[0].text;
+        m_fakeTabs[0].text = QString::fromUtf8("😀😀x\nनमस्ते x\nabc x\n");
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        const QJsonArray m = call(s, 1, QStringLiteral("find_in_tab"),
+                                  {{"index", 0}, {"query", "x"}, {"match_case", true}})
+                                 .value(QLatin1String("result")).toObject()
+                                 .value(QLatin1String("matches")).toArray();
+        QCOMPARE(m.size(), 3);
+        QCOMPARE(m.at(0).toObject().value(QLatin1String("column")).toInt(), 5);
+        QCOMPARE(m.at(1).toObject().value(QLatin1String("column")).toInt(), 8);
+        QCOMPARE(m.at(2).toObject().value(QLatin1String("column")).toInt(), 5);
+        m_fakeTabs[0].text = saved;
     }
 
     // apply_edit options: literal default unchanged; options go to the host

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "ai_context.h"
+#include "unicode_text.h"
 
 #include <QStringList>
 
@@ -63,7 +64,7 @@ QString buildWorkspaceContextBlock(const QString &currentFilePath,
     auto truncate = [](const QString &s, int cap) -> QString {
         if (s.size() <= cap) return s;
         int cut = s.lastIndexOf('\n', cap);
-        if (cut < cap - 400) cut = cap;
+        if (cut < cap - 400) cut = NpText::graphemeCut(s, cap);  // never a bare virama
         return s.left(cut) + QStringLiteral("\n… [truncated — file continues]");
     };
 

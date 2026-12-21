@@ -461,6 +461,21 @@ int main(int argc, char *argv[]) {
     EXPECT("S6: Save writes the raw bytes", TA::saveTo(rest, saved) && readFile(saved).size() == 1016 &&
                                                 readFile(saved).startsWith("\x89PNG"));
     EXPECT("S6: suggested name from URL + type", RestClient::suggestedFileName(server.base() + "/binary", "image/png") == "binary.png");
+    // A Hindi (or any non-Latin) name is kept; only characters unsafe in a
+    // file name become '_'. It used to come out as "_______.json".
+    EXPECT("S6: Hindi name kept",
+           RestClient::suggestedFileName(QString::fromUtf8("https://x.test/api/रिपोर्ट"), "application/json") ==
+               QString::fromUtf8("रिपोर्ट.json"));
+    EXPECT("S6: percent-encoded Hindi name kept",
+           RestClient::suggestedFileName("https://x.test/%E0%A4%A8%E0%A4%BE%E0%A4%AE.csv", "text/csv") ==
+               QString::fromUtf8("नाम.csv"));
+    EXPECT("S6: CJK + accented name kept",
+           RestClient::suggestedFileName(QString::fromUtf8("https://x.test/報告-café"), "application/json") ==
+               QString::fromUtf8("報告-café.json"));
+    EXPECT("S6: unsafe characters still replaced",
+           RestClient::suggestedFileName("https://x.test/a%3Ab%2A%3F%22%3C%3E%7C c", "") == "a_b_______c");
+    EXPECT("S6: ASCII unchanged",
+           RestClient::suggestedFileName("https://x.test/data_v1-2.json", "") == "data_v1-2.json");
     TA::url(rest)->setText(server.base() + "/empty");
     before = finished.count();
     rest->send();

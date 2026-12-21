@@ -698,6 +698,24 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_ansi.cpp"
     message(STATUS "Regression test enabled — target: test_terminal_ansi")
 endif()
 
+# Name scanners vs Hindi vowel signs (combining marks), @-mention token.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_names.cpp")
+    add_executable(test_unicode_names test_unicode_names.cpp)
+    target_include_directories(test_unicode_names PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_unicode_names PRIVATE Qt5::Core)
+    notepatra_add_qt_test(test_unicode_names)
+    set_tests_properties(test_unicode_names PROPERTIES LABELS "unit;unicode" TIMEOUT 60)
+endif()
+
+# Terminal output split across reads (UTF-8 + ANSI escapes) and cd paths.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_unicode.cpp")
+    add_executable(test_terminal_unicode test_terminal_unicode.cpp src/terminal.cpp src/terminal.h)
+    target_include_directories(test_terminal_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_terminal_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_terminal_unicode)
+    set_tests_properties(test_terminal_unicode PROPERTIES LABELS "unit;terminal;unicode" TIMEOUT 60)
+endif()
+
 # ── Non-printing character display (Notepad++ "Show Symbol" parity) ─────────
 # Links only editor_symbols.cpp, not the app: the assertions measure real
 # laid-out pixel widths in a live QsciScintilla, and pulling in the Rust core
@@ -1428,6 +1446,23 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_e2e.cpp"
     add_test(NAME test_git_tools_e2e COMMAND $<TARGET_FILE:test_git_tools_e2e>)
     set_tests_properties(test_git_tools_e2e PROPERTIES LABELS "integration;ai;tools;git")
     message(STATUS "Regression test enabled — target: test_git_tools_e2e")
+endif()
+
+# AI / MCP git tools with Hindi file names (quotePath, redaction, caps).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_unicode.cpp")
+    add_executable(test_git_tools_unicode
+        test_git_tools_unicode.cpp
+        src/ai_tools.cpp
+        src/path_denylist.cpp
+        src/atomic_write.cpp
+        src/git_tools.cpp
+        src/csvanalyst.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_git_tools_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_tools_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql)
+    notepatra_add_qt_test(test_git_tools_unicode)
+    set_tests_properties(test_git_tools_unicode PROPERTIES LABELS "unit;ai;tools;git;unicode" TIMEOUT 120)
 endif()
 
 # v0.1.43 — Data Analyst Mode regression suite. Pure-logic tests for the
@@ -3439,6 +3474,22 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama.cpp")
     message(STATUS "Regression test enabled — target: test_ollama")
 endif()
 
+# Ollama NDJSON frames split across reads (mid-line, mid-UTF-8). Local fake
+# server only: no model, no network.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama_stream.cpp")
+    add_executable(test_ollama_stream
+        test_ollama_stream.cpp
+        src/ollama.cpp
+        src/ai_interaction_log.cpp
+        src/credscrub.cpp
+        src/network_policy.cpp
+    )
+    target_include_directories(test_ollama_stream PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql)
+    notepatra_add_qt_test(test_ollama_stream)
+    set_tests_properties(test_ollama_stream PROPERTIES LABELS "unit;ollama;unicode" TIMEOUT 120)
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_llamacpp.cpp")
     add_executable(test_llamacpp
         test_llamacpp.cpp
@@ -3595,6 +3646,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_chart_types.cpp")
     message(STATUS "Chart-types test enabled — target: test_chart_types")
 endif()
 
+# Chart values written the Indian way (lakh grouping, ₹, Devanagari digits).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_chart_unicode.cpp")
+    add_executable(test_chart_unicode
+        test_chart_unicode.cpp
+        src/chartrender.cpp
+        src/chart_modal.cpp
+        src/chart_spec_to_vega.cpp
+    )
+    target_include_directories(test_chart_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_chart_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Charts)
+    notepatra_add_qt_test(test_chart_unicode)
+    set_tests_properties(test_chart_unicode PROPERTIES LABELS "unit;charts;unicode" TIMEOUT 60)
+endif()
+
 # v0.1.75 — font-pack manifest + scan-and-load regression test. Builds
 # only fontpack.cpp + its deps; no UI tree linkage.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_fontpack.cpp")
@@ -3629,6 +3694,15 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel.cpp")
     notepatra_add_qt_test(test_gitpanel)
     set_tests_properties(test_gitpanel PROPERTIES LABELS "unit;git;panel")
     message(STATUS "Regression test enabled — target: test_gitpanel")
+endif()
+
+# Git panel with Hindi file names and content against a real temp repo.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_unicode.cpp")
+    add_executable(test_gitpanel_unicode test_gitpanel_unicode.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_unicode PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_unicode)
+    set_tests_properties(test_gitpanel_unicode PROPERTIES LABELS "unit;git;panel;unicode" TIMEOUT 120)
 endif()
 
 # ── MCP bridge protocol test (v0.1.118) ──

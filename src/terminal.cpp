@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "terminal.h"
+#include "terminal_cd.h"
 #include "fonts.h"
 #include "theme_detect.h"
 #include <QVBoxLayout>
@@ -198,10 +199,17 @@ static QString ansiToHtml(const QString &raw) {
     while (i < n) {
         QChar c = raw[i];
         if (c == QChar(0x1B) && i + 1 < n && raw[i+1] == '[') {
-            // Read up to the final byte (a letter)
+            // ECMA-48 CSI: parameter bytes 0x30-0x3F and intermediates
+            // 0x20-0x2F, then ONE final byte 0x40-0x7E ('~' ends ESC[2~,
+            // '@' ends ESC[1@). Reading on to the next letter ate the text
+            // after such a sequence ("123\nabc" lost everything up to 'a').
             int j = i + 2;
-            while (j < n && !(raw[j].isLetter())) ++j;
+            while (j < n && raw[j].unicode() >= 0x20 && raw[j].unicode() <= 0x3F) ++j;
             if (j >= n) break;
+            if (raw[j].unicode() < 0x40 || raw[j].unicode() > 0x7E) {
+                i = j;  // not a CSI after all: drop ESC [ params, keep the rest
+                continue;
+            }
             const QChar finalByte = raw[j];
             const QString params = raw.mid(i + 2, j - i - 2);
             i = j + 1;
@@ -374,12 +382,12 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
         // Drain any bytes still buffered after finished() fires. Use
         // insertHtml + explicit <br> so we don't get the extra blank line
         // append() bakes in between writes.
-        QByteArray remaining = m_process->readAll();
+        const QString remaining = m_stream.feed(m_process->readAll()) + m_stream.finish();
         auto cur = m_output->textCursor();
         cur.movePosition(QTextCursor::End);
         m_output->setTextCursor(cur);
         if (!remaining.isEmpty()) {
-            m_output->insertHtml(ansiToHtml(QString::fromUtf8(remaining)));
+            m_output->insertHtml(ansiToHtml(remaining));
         }
         m_output->insertHtml(tr("<br><span style='color:#808080;'>[exit %1]</span><br>").arg(code));
         m_output->verticalScrollBar()->setValue(m_output->verticalScrollBar()->maximum());
@@ -513,10 +521,18 @@ void TerminalWidget::runCommand(const QString &cmd) {
     }
 
     if (cmd.trimmed().startsWith("cd ") || cmd.trimmed() == "cd") {
-        QString dir = cmd.trimmed().mid(2).trimmed();
-        if (dir.isEmpty() || dir == "~") dir = QDir::homePath();
-        else if (dir.startsWith("~/")) dir = QDir::homePath() + dir.mid(1);
-        else if (!dir.startsWith("/")) dir = m_cwd + "/" + dir;
+        const QString raw = cmd.trimmed().mid(2).trimmed();
+#ifdef Q_OS_WIN
+        QString dir = terminalCdTarget(raw, /*posix=*/false);
+#else
+        QString dir = terminalCdTarget(raw, /*posix=*/true);
+#endif
+        // A quoted "~" is a folder named ~, as in sh.
+        const bool tilde = raw == QLatin1String("~") || raw.startsWith(QLatin1String("~/"));
+        if (dir.isEmpty()) dir = QDir::homePath();
+        else if (tilde && dir == "~") dir = QDir::homePath();
+        else if (tilde && dir.startsWith("~/")) dir = QDir::homePath() + dir.mid(1);
+        else if (QDir::isRelativePath(dir)) dir = m_cwd + "/" + dir;
         QDir d(dir);
         if (d.exists()) {
             m_cwd = d.canonicalPath();
@@ -559,6 +575,7 @@ void TerminalWidget::runCommand(const QString &cmd) {
         env.insert("TERM",          "xterm-256color");
         m_process->setProcessEnvironment(env);
         m_process->setProcessChannelMode(QProcess::MergedChannels);
+        m_stream.reset();
 #ifdef Q_OS_MAC
         // BSD script(1) has no -c: usage is `script [-q] [file [command...]]`.
         m_process->start(scriptBin, {"-q", "/dev/null", "/bin/sh", "-c", cmd});
@@ -613,6 +630,7 @@ void TerminalWidget::runCommand(const QString &cmd) {
     env.insert("TERM",          "xterm-256color");
     m_process->setProcessEnvironment(env);
 
+    m_stream.reset();
     m_process->start(si.path, {si.flag, cmd});
 }
 
@@ -632,11 +650,13 @@ void TerminalWidget::updatePrompt() {
 }
 
 void TerminalWidget::onReadyRead() {
-    QByteArray data = m_process->readAll();
+    const QByteArray data = m_process->readAll();
     if (data.isEmpty()) return;
+    const QString text = m_stream.feed(data);
+    if (text.isEmpty()) return;
     // Parse ANSI escape sequences so ls / grep / git / cargo output
     // renders in colour rather than showing "\033[32m" gibberish.
-    const QString html = ansiToHtml(QString::fromUtf8(data));
+    const QString html = ansiToHtml(text);
     // Use insertHtml + preserve existing cursor so rapid writes don't
     // each start on a new line (append() forces a newline between calls).
     auto cur = m_output->textCursor();

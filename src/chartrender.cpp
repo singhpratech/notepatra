@@ -45,6 +45,7 @@
 #include <QToolTip>
 #include <QCursor>
 #include <QLocale>
+#include <QRegularExpression>
 #include <algorithm>
 #include <cmath>
 
@@ -72,6 +73,134 @@ bool looksLikeChartSpec(const QJsonObject &spec) {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
+
+// ── Grouped numbers, decided once per column ─────────────────────────
+// QString::toDouble() reads "1,23,456", "123,456", "₹500" and "१२३" as text,
+// so those rows used to drop out of the chart. A column is converted to
+// numbers only when EVERY non-empty cell reads under ONE grouping style —
+// western (1,234,567), Indian lakh/crore (12,34,567) or none — with an
+// optional sign (- or U+2212), ₹ sign and Devanagari digits, AND the column
+// shows which style it is: a cell with two or more group separators, a
+// decimal point next to a comma, a ₹ sign or Devanagari digits. "1,250" on
+// its own could be a European 1.25, so a column of such cells stays text,
+// exactly as before. Any column that does not qualify is left untouched.
+
+enum NumStyle { kPlain = 1, kWestern = 2, kIndian = 4 };
+
+// Styles `cell` can be read under (0 = not a number), its value, and
+// whether it says by itself which style it is in.
+static int groupedNumberStyles(const QString &in, double *out, bool *evidence) {
+    QString t = in.trimmed();
+    if (t.isEmpty()) return 0;
+    bool ev = false;
+    for (QChar &c : t)
+        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F) {
+            c = QChar(ushort('0' + (c.unicode() - 0x0966)));
+            ev = true;
+        }
+    bool neg = false;
+    auto takeSign = [&]() {
+        if (!t.isEmpty() && (t.at(0) == QLatin1Char('-') || t.at(0).unicode() == 0x2212)) {
+            neg = !neg;
+            t = t.mid(1).trimmed();
+        }
+    };
+    takeSign();
+    if (!t.isEmpty() && t.at(0).unicode() == 0x20B9) {  // ₹
+        t = t.mid(1).trimmed();
+        ev = true;
+        if (!neg) takeSign();
+    }
+    static const QRegularExpression plain(QStringLiteral("^[0-9]+(?:\\.[0-9]+)?$"));
+    static const QRegularExpression western(
+        QStringLiteral("^[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]+)?$"));
+    static const QRegularExpression indian(
+        QStringLiteral("^[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3}(?:\\.[0-9]+)?$"));
+    int styles = 0;
+    if (plain.match(t).hasMatch()) styles |= kPlain | kWestern | kIndian;
+    if (western.match(t).hasMatch()) styles |= kWestern;
+    if (indian.match(t).hasMatch()) styles |= kIndian;
+    if (!styles) return 0;
+    if (t.count(QLatin1Char(',')) >= 2 || (t.contains(QLatin1Char(',')) && t.contains(QLatin1Char('.'))))
+        ev = true;
+    bool ok = false;
+    const double d = QString(t).remove(QLatin1Char(',')).toDouble(&ok);
+    if (!ok) return 0;
+    *out = neg ? -d : d;
+    *evidence = ev;
+    return styles;
+}
+
+// The measure columns of a spec: the fields whose values are plotted as
+// numbers. Label / category columns (x, label, series) are never listed, so
+// "1,000,000" as a bar label keeps its digits. A histogram's x IS its measure.
+static QStringList measureColumns(const QJsonObject &spec) {
+    const QString type = spec.value("type").toString().toLower();
+    QStringList cols;
+    auto addField = [&](const char *key) {
+        const QJsonValue v = spec.value(QLatin1String(key));
+        if (v.isString() && !v.toString().isEmpty()) cols << v.toString();
+        else if (v.isArray())
+            for (const QJsonValue &e : v.toArray())
+                if (e.isString() && !e.toString().isEmpty()) cols << e.toString();
+    };
+    if (type == "histogram") {
+        addField("x");
+    } else if (type == "pie" || type == "donut") {
+        addField("value");
+        if (cols.isEmpty()) addField("y");
+    } else {
+        addField("y");
+        addField("value");
+    }
+    addField("size");
+    QStringList labels;
+    if (type != "histogram") labels << spec.value("x").toString();
+    labels << spec.value("label").toString() << spec.value("color").toString()
+           << spec.value("series").toString();
+    QStringList out;
+    for (const QString &c : cols)
+        if (!labels.contains(c) && !out.contains(c)) out << c;
+    return out;
+}
+
+// `data` with every qualifying measure column's string cells replaced by
+// numbers. Columns not in `keys` are left exactly as they were.
+static QJsonArray normalizeGroupedNumberColumns(const QJsonArray &data, const QStringList &keys) {
+    QJsonArray out = data;
+    for (const QString &k : keys) {
+        int common = kPlain | kWestern | kIndian;
+        bool evidence = false, needed = false, numeric = true;
+        QVector<int> rowsToSet;
+        QVector<double> values;
+        for (int i = 0; i < data.size() && numeric; ++i) {
+            const QJsonValue v = data.at(i).toObject().value(k);
+            if (v.isUndefined() || v.isNull() || v.isDouble() || v.isBool()) continue;
+            if (!v.isString()) { numeric = false; break; }
+            const QString str = v.toString();
+            if (str.trimmed().isEmpty()) continue;
+            bool plainOk = false;
+            str.toDouble(&plainOk);
+            if (plainOk) continue;  // already a number to toDouble()
+            double d = 0;
+            bool ev = false;
+            const int st = groupedNumberStyles(str, &d, &ev);
+            common &= st;
+            if (!common) { numeric = false; break; }
+            evidence = evidence || ev;
+            needed = true;
+            rowsToSet << i;
+            values << d;
+        }
+        if (!numeric || !needed || !evidence) continue;
+        for (int n = 0; n < rowsToSet.size(); ++n) {
+            QJsonObject o = out.at(rowsToSet[n]).toObject();
+            o[k] = values[n];
+            out[rowsToSet[n]] = o;
+        }
+    }
+    return out;
+}
 
 static bool toDouble(const QJsonValue &v, double *out) {
     if (v.isDouble()) { *out = v.toDouble(); return true; }
@@ -333,6 +462,13 @@ static QChart *renderBar(const QJsonObject &spec, QString *outError) {
             series->attachAxis(xAxis);
             series->attachAxis(yAxis);
         }
+        // With one series per bar the axis took its range from the first
+        // series only, clipping every taller bar. Set it from all values.
+        double lo = 0.0, hi = 0.0;
+        for (double v : values) { lo = qMin(lo, v); hi = qMax(hi, v); }
+        if (hi <= lo) hi = lo + 1.0;
+        yAxis->setRange(lo, hi);
+        yAxis->applyNiceNumbers();
         chart->legend()->setVisible(false);
     } else {
         auto *set = new QBarSet(yCol);
@@ -1050,10 +1186,14 @@ static QWidget *buildVegaWrap(const QJsonObject &vegaSpec,
 }
 #endif  // NOTEPATRA_WITH_WEBENGINE
 
-QWidget *renderFromObject(const QJsonObject &spec,
+QWidget *renderFromObject(const QJsonObject &specIn,
                           QWidget *parent,
                           QString *outError,
                           bool withExpandButton) {
+    QJsonObject spec = specIn;
+    if (spec.value("data").isArray())
+        spec["data"] = normalizeGroupedNumberColumns(spec.value("data").toArray(),
+                                                     measureColumns(spec));
     const QString type = spec.value("type").toString().toLower();
 
 #ifdef NOTEPATRA_WITH_WEBENGINE
