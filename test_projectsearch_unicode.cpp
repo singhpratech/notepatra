@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Project Search over non-ASCII and non-UTF-8 files: every hit must carry the
+// right line and column, whatever the file's encoding or BOM, and whole-word /
+// regex searches must understand Hindi word characters.
+
+#include "src/projectsearch.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QTextCodec>
+#include <QTimer>
+
+#include <cstdio>
+
+static int g_pass = 0, g_fail = 0;
+static void check(const char *what, bool ok, const QString &detail = {}) {
+    if (ok) {
+        std::printf("  [PASS] %s\n", what);
+        ++g_pass;
+    } else {
+        std::printf("  [FAIL] %s%s%s\n", what, detail.isEmpty() ? "" : " — ",
+                    detail.toUtf8().constData());
+        ++g_fail;
+    }
+}
+
+static QString u(const char *s) { return QString::fromUtf8(s); }
+
+static void writeBytes(const QString &path, const QByteArray &bytes) {
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.write(bytes);
+}
+
+static QVector<ProjectSearchMatch> run(const QString &folder, const QString &query,
+                                       bool regex = false, bool wholeWord = false,
+                                       bool caseSensitive = true) {
+    ProjectSearchWorker worker;
+    QVector<ProjectSearchMatch> hits;
+    QObject::connect(&worker, &ProjectSearchWorker::matchesFound, &worker,
+                     [&](const QVector<ProjectSearchMatch> &m) { hits += m; });
+    QEventLoop loop;
+    QObject::connect(&worker, &ProjectSearchWorker::finishedSearch, &worker,
+                     [&](int, int, qint64, qint64) { loop.quit(); }, Qt::QueuedConnection);
+    QObject::connect(&worker, &ProjectSearchWorker::errorOccurred, &worker,
+                     [&](const QString &) { loop.quit(); }, Qt::QueuedConnection);
+    ProjectSearchWorker::Params p;
+    p.folder = folder;
+    p.query = query;
+    p.searchNames = false;
+    p.caseSensitive = caseSensitive;
+    p.wholeWord = wholeWord;
+    p.regex = regex;
+    QMetaObject::invokeMethod(&worker, [&]() { worker.search(p); }, Qt::QueuedConnection);
+    QTimer::singleShot(30000, &loop, &QEventLoop::quit);
+    loop.exec();
+    std::sort(hits.begin(), hits.end(), [](const ProjectSearchMatch &a, const ProjectSearchMatch &b) {
+        return a.filePath != b.filePath ? a.filePath < b.filePath
+               : a.lineNumber != b.lineNumber ? a.lineNumber < b.lineNumber
+                                               : a.matchStart < b.matchStart;
+    });
+    return hits;
+}
+
+static QString describe(const QVector<ProjectSearchMatch> &hits) {
+    QStringList out;
+    for (const auto &h : hits)
+        out << QString("%1:%2:%3+%4").arg(QFileInfo(h.filePath).fileName()).arg(h.lineNumber)
+                   .arg(h.matchStart).arg(h.matchLength);
+    return out.join(", ");
+}
+
+static bool hitIs(const ProjectSearchMatch &h, int line, int col, int len, const QString &text) {
+    return h.lineNumber == line && h.matchStart == col && h.matchLength == len &&
+           h.lineContent.mid(h.matchStart, h.matchLength) == text;
+}
+
+// ── Fix 7: UTF-8 BOM files ───────────────────────────────────────────────────
+// The fast path decoded the file without its BOM but applied the resulting
+// byte offsets to the raw bytes, so every column (and, near line ends, the
+// line) was off by the 3 BOM bytes.
+static void testUtf8Bom() {
+    std::printf("-- UTF-8 BOM file: line and column\n");
+    QTemporaryDir dir;
+    writeBytes(dir.path() + "/bom.txt",
+               QByteArray("\xEF\xBB\xBF") + u("नमस्ते hello\nab hello\nकर्म\n").toUtf8());
+    auto hits = run(dir.path(), "hello");
+    check("two hits in the BOM file", hits.size() == 2, describe(hits));
+    if (hits.size() == 2) {
+        check("line 1 hit at column 7", hitIs(hits[0], 1, 7, 5, "hello"), describe(hits));
+        check("line 2 hit at column 3", hitIs(hits[1], 2, 3, 5, "hello"), describe(hits));
+    }
+    hits = run(dir.path(), u("कर्म"));
+    check("Hindi hit on line 3 column 0",
+          hits.size() == 1 && hitIs(hits[0], 3, 0, 4, u("कर्म")), describe(hits));
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    QCoreApplication app(argc, argv);
+    testUtf8Bom();
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

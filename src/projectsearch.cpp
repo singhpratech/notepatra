@@ -396,8 +396,12 @@ void ProjectSearchWorker::search(const Params &p) {
         //    source. Large files fall through to the streaming path below.
         constexpr qint64 kRustFastCap = 8 * 1024 * 1024;  // 8 MB
         if (!useRegex && fi.size() <= kRustFastCap) {
-            const QByteArray raw = f.readAll();
+            QByteArray raw = f.readAll();
             f.close();
+            // Search the text WITHOUT its BOM. QString::fromUtf8 below drops
+            // a UTF-8 BOM, so Rust's byte offsets count from after it; using
+            // them on the raw bytes shifted every column by 3.
+            if (raw.startsWith("\xEF\xBB\xBF")) raw.remove(0, 3);
 
             // Pre-build line-start table over the raw UTF-8 bytes. Done
             // UNCONDITIONALLY so files with zero matches still contribute

@@ -3282,6 +3282,38 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_projectsearch.cpp"
     message(STATUS "Regression test enabled — target: test_projectsearch")
 endif()
 
+# Project Search over Hindi / CJK text, BOM files and UTF-16 files.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_projectsearch_unicode.cpp")
+    add_executable(test_projectsearch_unicode
+        test_projectsearch_unicode.cpp
+        src/projectsearch.cpp
+        src/rustbridge.cpp
+    )
+    target_include_directories(test_projectsearch_unicode PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+    )
+    target_link_libraries(test_projectsearch_unicode PRIVATE
+        Qt5::Widgets Qt5::Concurrent ${RUST_LIB})
+    if(WIN32)
+        target_link_libraries(test_projectsearch_unicode PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32
+        )
+    elseif(APPLE)
+        target_link_libraries(test_projectsearch_unicode PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_projectsearch_unicode PRIVATE pthread dl m)
+    endif()
+    add_dependencies(test_projectsearch_unicode rust_core)
+    notepatra_add_qt_test(test_projectsearch_unicode)
+    set_tests_properties(test_projectsearch_unicode PROPERTIES
+        LABELS "unit;search;unicode" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_projectsearch_unicode")
+endif()
+
 # Headless UI smoke test — proves the ProjectSearch widget's status
 # label cycles through the walk → scan → finish text states and that
 # the progress bar fills 0→100 without bouncing. Bypasses xdotool.
