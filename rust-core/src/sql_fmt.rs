@@ -107,6 +107,12 @@ fn protect_bracket_identifiers(input: &str, only_plain: bool) -> (String, Vec<St
     let mut in_double = false;
     let mut in_line_comment = false;
     let mut in_block_comment = false;
+    // The scan from a `[`: where it started, the `]` that closes it, and
+    // the last place before that `]` that is not plain text. Every later
+    // `[` up to that `]` closes there too (it reaches the same `]]` pairs
+    // from the left), so a run of `[` costs one scan, not one per `[`
+    // (1 MB of them took 4 minutes).
+    let mut scanned: Option<(usize, Option<usize>, Option<usize>)> = None;
 
     while i < bytes.len() {
         let c = bytes[i];
@@ -183,26 +189,42 @@ fn protect_bracket_identifiers(input: &str, only_plain: bool) -> (String, Vec<St
         // T-SQL escapes a literal `]` inside the identifier as `]]`.
         if c == b'[' {
             let start = i;
-            let mut j = i + 1;
-            let mut found_end = false;
-            while j < bytes.len() {
-                if bytes[j] == b']' {
-                    if j + 1 < bytes.len() && bytes[j + 1] == b']' {
-                        j += 2; // escaped ]] — keep scanning
-                        continue;
-                    }
-                    found_end = true;
-                    break;
+            let (close, last_bad) = match scanned {
+                Some((from, close, last_bad))
+                    if from <= start && close.is_none_or(|e| start < e) =>
+                {
+                    (close, last_bad)
                 }
-                j += 1;
-            }
-            let plain = |inner: &[u8]| {
-                !inner
-                    .iter()
-                    .any(|&b| matches!(b, b'\n' | b'\r' | b'\'' | b'"' | b'`' | b'#'))
-                    && !inner.windows(2).any(|w| w == b"--" || w == b"/*")
+                _ => {
+                    let (mut close, mut last_bad) = (None, None);
+                    let mut j = i + 1;
+                    while j < bytes.len() {
+                        if bytes[j] == b']' {
+                            if j + 1 < bytes.len() && bytes[j + 1] == b']' {
+                                j += 2; // escaped ]] — keep scanning
+                                continue;
+                            }
+                            close = Some(j);
+                            break;
+                        }
+                        // Not plain: a line break, a quote, `#`, or a
+                        // comment opener (whole, as `]` ends neither).
+                        let opener = matches!(
+                            (bytes[j], bytes.get(j + 1)),
+                            (b'-', Some(b'-')) | (b'/', Some(b'*'))
+                        );
+                        if opener || matches!(bytes[j], b'\n' | b'\r' | b'\'' | b'"' | b'`' | b'#')
+                        {
+                            last_bad = Some(j);
+                        }
+                        j += 1;
+                    }
+                    scanned = Some((start, close, last_bad));
+                    (close, last_bad)
+                }
             };
-            if found_end && (!only_plain || plain(&bytes[start + 1..j])) {
+            let plain = last_bad.is_none_or(|b| b <= start);
+            if let Some(j) = close.filter(|_| !only_plain || plain) {
                 let original = std::str::from_utf8(&bytes[start..=j])
                     .unwrap_or("")
                     .to_string();
@@ -4235,6 +4257,38 @@ mod unicode_tests {
                 ours < 2.0 * base + 0.5,
                 "{ours:.2} s vs {base:.2} s without comments"
             );
+        }
+    }
+
+    // A `[` with no `]` after it was scanned to the end of the text, once per
+    // `[`: 1 MB of `[[[[ x;` lines took 4 minutes (on main as well).
+    #[test]
+    fn bracket_runs_scan_once() {
+        let mut runs = String::new();
+        let mut plain = String::new();
+        let mut i = 0;
+        while runs.len() < 300_000 {
+            runs.push_str(&format!("{} x{i};\n", "[".repeat(40)));
+            plain.push_str(&format!("{} x{i};\n", "a ".repeat(20)));
+            i += 1;
+        }
+        // One `]` at the very end: every `[` before it reaches it.
+        runs.push(']');
+        plain.push('a');
+        for d in ["postgres", "mssql", "mysql"] {
+            let time = |text: &str| {
+                let t = std::time::Instant::now();
+                let out = format_sql_compact(text, 4, true, d);
+                (t.elapsed().as_secs_f64(), out)
+            };
+            let (base, _) = time(&plain);
+            let (ours, out) = time(&runs);
+            eprintln!(
+                "[{d}] {} bytes of `[` runs: {ours:.2} s; of words: {base:.2} s",
+                runs.len()
+            );
+            assert_eq!(out.matches('[').count(), 40 * i, "[{d}]");
+            assert!(ours < 2.0 * base + 0.5, "[{d}] {ours:.2} s vs {base:.2} s");
         }
     }
 
