@@ -229,9 +229,10 @@ list(APPEND SOURCES ${CHART_SOURCES})
 file(GLOB DIAGRAM_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/diagram/*.cpp")
 
 # About box counts, derived from src/lexerutils.cpp the way stale-text-check.sh does.
+# Set on mainwindow.cpp only, so a new extension rebuilds one file per target.
 include("${CMAKE_SOURCE_DIR}/scripts/about-counts.cmake")
-add_compile_definitions(NOTEPATRA_LEXER_COUNT=${NOTEPATRA_LEXER_COUNT}
-                        NOTEPATRA_FILE_EXT_COUNT=${NOTEPATRA_FILE_EXT_COUNT})
+set_source_files_properties("${CMAKE_SOURCE_DIR}/src/mainwindow.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "NOTEPATRA_LEXER_COUNT=${NOTEPATRA_LEXER_COUNT};NOTEPATRA_FILE_EXT_COUNT=${NOTEPATRA_FILE_EXT_COUNT}")
 list(APPEND SOURCES ${DIAGRAM_SOURCES})
 
 # v0.1.70 — bundle 14 monochrome SVG icons used by AIPanel welcome cards,
