@@ -4614,7 +4614,8 @@ if(NOTEPATRA_BUILD_TESTS)
     add_executable(test_i18n_plurals test_i18n_plurals.cpp src/ui_language.cpp)
     target_include_directories(test_i18n_plurals PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_compile_definitions(test_i18n_plurals PRIVATE
-        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+        NOTEPATRA_LRELEASE="$<TARGET_FILE:Qt5::lrelease>")
     target_link_libraries(test_i18n_plurals PRIVATE notepatra_i18n Qt5::Core Qt5::Test)
     notepatra_add_qt_test(test_i18n_plurals)
     set_tests_properties(test_i18n_plurals PROPERTIES LABELS "unit;i18n" TIMEOUT 60)

@@ -8,7 +8,8 @@
 //  - install() for every bundled code loads that catalogue (the seeded
 //    Preferences strings come back translated) and a qtbase catalogue for
 //    Qt's own texts (standard buttons): Qt's, or for Hindi, which Qt 5.15
-//    does not translate, Notepatra's translations/qt/qtbase_hi.ts;
+//    does not translate, Notepatra's translations/qt/qtbase_hi.ts; a message
+//    the catalogue does not hold stays English;
 //  - under Hindi, real QDialogButtonBox / QMessageBox buttons, the line-edit
 //    context menu and the Qt file dialog are in Hindi, with shortcut names
 //    (Ctrl+Z) left in English; under English they are English again;
@@ -59,9 +60,9 @@ const QHash<QString, Seeded> &seeded() {
                                 "Notepatra를 다음에 시작할 때 적용됩니다.", "취소"}},
         // Qt 5.15 ships no Hindi qtbase catalogue; Notepatra's own
         // translations/qt/qtbase_hi.ts covers Qt's buttons.
-        {QStringLiteral("hi"), {"प्रेफ़रेंसेज़", "भाषा", "इंटरफ़ेस की भाषा:",
+        {QStringLiteral("hi"), {"प्रेफ़रेंसेज़", "भाषा", "इंटरफ़ेस भाषा:",
                                 "Notepatra के अगली बार शुरू होने पर लागू होगा।", "रद्द करें"}},
-        {QStringLiteral("fr"), {"Préférences", "Langue", "Langue de l’interface :",
+        {QStringLiteral("fr"), {"Préférences", "Langue", "Langue de l'interface\u00a0:",
                                 "Prend effet au prochain démarrage de Notepatra.", "Annuler"}},
         {QStringLiteral("es"), {"Preferencias", "Idioma", "Idioma de la interfaz:",
                                 "Se aplicará la próxima vez que se inicie Notepatra.", "Cancelar"}},
@@ -137,8 +138,13 @@ private slots:
                 QCOMPARE(tr8("PreferencesDialog", "Takes effect the next time Notepatra starts."),
                          QString::fromUtf8(s.note));
             }
-            // Unfinished entries are not shipped (lrelease -nounfinished).
-            QCOMPARE(tr8("PreferencesDialog", "Toolbar"), QStringLiteral("Toolbar"));
+            // Whatever the catalogue does not hold stays English: a message it
+            // has no entry for, and a translated message asked for in a context
+            // it does not have. (Which entries are translated changes with
+            // every catalogue update; this fallback does not.)
+            const QString unknown = QStringLiteral("test_i18n: a message no catalogue holds");
+            QCOMPARE(tr8("PreferencesDialog", "test_i18n: a message no catalogue holds"), unknown);
+            QCOMPARE(tr8("TestI18nNoSuchContext", "Language"), QStringLiteral("Language"));
         }
     }
 

@@ -18,7 +18,9 @@
 #include "ui_language.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -321,11 +323,54 @@ private slots:
     }
 
     // Under another language the English plural catalogue is the fallback
-    // for a %n message that language has not translated yet.
+    // for a %n message that language has not translated. The real catalogues
+    // may translate every message, so the language here is made up: a
+    // catalogue "zz" compiled now with lrelease, holding one plain message and
+    // one %n message, and loaded by UiLanguage::install through
+    // NOTEPATRA_I18N_DIR like any catalogue that is not compiled in.
     void englishFormsAreTheFallback() {
-        QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("ru")), QStringLiteral("ru"));
-        QCOMPARE(t("FindReplaceDialog", "Replace All: %n occurrence(s) replaced", 1),
-                 QStringLiteral("Replace All: 1 occurrence replaced"));
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString ts = dir.filePath(QStringLiteral("notepatra_zz.ts"));
+        const QString qm = dir.filePath(QStringLiteral("notepatra_zz.qm"));
+        {
+            QFile f(ts);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(R"(<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en" sourcelanguage="en">
+<context>
+    <name>FindReplaceDialog</name>
+    <message>
+        <source>Find</source>
+        <translation>ZZ-find</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hit(s)</source>
+        <translation><numerusform>ZZ %n hit</numerusform><numerusform>ZZ %n hits</numerusform></translation>
+    </message>
+</context>
+</TS>
+)");
+        }
+        QProcess lrelease;
+        lrelease.start(QStringLiteral(NOTEPATRA_LRELEASE), {QStringLiteral("-silent"), ts, QStringLiteral("-qm"), qm});
+        QVERIFY2(lrelease.waitForFinished(30000), NOTEPATRA_LRELEASE);
+        QVERIFY2(lrelease.exitCode() == 0 && QFile::exists(qm), lrelease.readAllStandardError().constData());
+        QVERIFY(!QFile::exists(QStringLiteral(":/i18n/notepatra_zz.qm")));
+
+        const QByteArray oldDir = qgetenv("NOTEPATRA_I18N_DIR");
+        qputenv("NOTEPATRA_I18N_DIR", QDir::toNativeSeparators(dir.path()).toUtf8());
+        const QString got = UiLanguage::install(*qApp, QStringLiteral("zz"));
+        qputenv("NOTEPATRA_I18N_DIR", oldDir);
+        QCOMPARE(got, QStringLiteral("zz"));
+        // The made-up catalogue is in effect, ahead of the English forms...
+        QCOMPARE(t("FindReplaceDialog", "Find"), QStringLiteral("ZZ-find"));
+        QCOMPARE(t("FindReplaceDialog", "%n hit(s)", 5), QStringLiteral("ZZ 5 hits"));
+        // ...and a %n message it does not hold gets the English forms, not "(s)".
+        for (int n : kCounts)
+            QCOMPARE(t("FindReplaceDialog", "Replace All: %n occurrence(s) replaced", n),
+                     pick(n, "Replace All: %1 occurrence replaced", "Replace All: %1 occurrences replaced").arg(n));
         QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("en")), QStringLiteral("en"));
     }
 };
