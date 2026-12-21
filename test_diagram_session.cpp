@@ -458,8 +458,9 @@ int main(int argc, char *argv[]) {
             return out;
         };
         const QMap<QString, qint64> before = ids();
+        // MCP names the Welcome tab in English; the tab bar shows T("Welcome").
         const QString welcomeTitle = T("Welcome");
-        const qint64 welcomeId = before.value(welcomeTitle, -1);
+        const qint64 welcomeId = before.value(QStringLiteral("Welcome"), -1);
         EXPECT("E: the Welcome tab is listed with an id", welcomeId > 0);
         QPointer<QWidget> welcomeWidget;
         for (int i = 0; i < tm->count(); ++i)
@@ -476,7 +477,7 @@ int main(int argc, char *argv[]) {
 
         const QMap<QString, qint64> after = ids();
         EXPECT("E: the Welcome tab keeps its tab_id across set_theme",
-               after.value(welcomeTitle, -2) == welcomeId);
+               after.value(QStringLiteral("Welcome"), -2) == welcomeId);
         EXPECT("E: every other tab keeps its tab_id too", [&]() {
             for (auto it = before.cbegin(); it != before.cend(); ++it)
                 if (after.value(it.key(), -2) != it.value()) return false;

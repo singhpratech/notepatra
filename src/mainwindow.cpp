@@ -5750,7 +5750,7 @@ void MainWindow::buildMenus() {
                            "(https://github.com/pnedev/comparePlus)."));
 
     // Git Integration (inbuilt) — opens Git panel in a new tab
-    pluginsMenu->addAction(tr("Git Integration (inbuilt)"), this, [this, E]() {
+    QAction *gitAct = pluginsMenu->addAction(tr("Git Integration (inbuilt)"), this, [this, E]() {
         auto *panel = new GitPanel;
         // Theme propagation — SCM chrome + changes tree rows restyle on flip.
         connect(this, &MainWindow::themeChanged, panel, &GitPanel::onThemeChanged);
@@ -5837,6 +5837,7 @@ void MainWindow::buildMenus() {
         int idx = m_tabs->addTab(panel, "Git");
         m_tabs->setCurrentIndex(idx);
     });
+    gitAct->setObjectName(QStringLiteral("actGitIntegration"));
 
     // JSON Tools (inbuilt) — opens as tab
     pluginsMenu->addAction(tr("JSON Tools (inbuilt)"), this, [this, E]() {
@@ -6633,6 +6634,10 @@ void MainWindow::buildMenus() {
             m_macro->play();
         npShowStatusMessage(statusBar(), npDisplayTemplate(tr("Macro played %n time(s).", nullptr, times)), 3000);
     });
+    m_macroRunMultiAct->setObjectName(QStringLiteral("actMacroRunMulti"));
+    m_macroPlayAct->setObjectName(QStringLiteral("actMacroPlay"));
+    m_macroStopAct->setObjectName(QStringLiteral("actMacroStop"));
+    m_macroStartAct->setObjectName(QStringLiteral("actMacroStart"));
 
     macro->addSeparator();
 

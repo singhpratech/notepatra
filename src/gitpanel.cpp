@@ -276,6 +276,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
 
     // ── 6. History (collapsible, collapsed by default) ──────────────────────
     m_historyToggle = new QPushButton(tr("▸  HISTORY"));
+    m_historyToggle->setObjectName(QStringLiteral("gitHistoryToggle"));
     m_historyToggle->setFixedHeight(26);
     m_historyToggle->setCursor(Qt::PointingHandCursor);
     root->addWidget(m_historyToggle);

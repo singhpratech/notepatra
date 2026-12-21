@@ -232,7 +232,7 @@ int main(int argc, char *argv[]) {
                     emit tree->customContextMenuRequested(pos);
                 }, &shown);
                 check("the results menu opened on the match row",
-                      shown && texts.join(QLatin1Char('|')).contains(QStringLiteral("Copy &Path")),
+                      shown && texts.contains(QCoreApplication::translate("SearchResultsPanel", "Copy &Path")),
                       texts.join(QStringLiteral(" | ")));
                 const QStringList c = clashes(texts);
                 check("results menu: one item per Alt letter", c.isEmpty(), c.join(QStringLiteral("; ")));

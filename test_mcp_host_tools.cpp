@@ -480,13 +480,8 @@ int main(int argc, char *argv[]) {
                 if (b->text() == QCoreApplication::translate("FormatterPanel", "Show Diff"))
                     b->click();
         }
-        for (QAction *a : g_mw->findChildren<QAction *>())
-            // The menu was built before the pseudo translator went in.
-            if (a->text() == QLatin1String("Git Integration (inbuilt)") ||
-                a->text() == QCoreApplication::translate("MainWindow", "Git Integration (inbuilt)")) {
-                a->trigger();
-                break;
-            }
+        if (auto *git = g_mw->findChild<QAction *>(QStringLiteral("actGitIntegration")))
+            git->trigger();
         pump(50);
         if (auto *gp = qobject_cast<GitPanel *>(tm->currentWidget()))
             emit gp->openDiffInTabWithGit(

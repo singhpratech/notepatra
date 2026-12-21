@@ -35,14 +35,36 @@ static void check(const char *what, bool ok, const QString &detail = {}) {
 }
 
 // Regex for ProjectSearch's own status template in the active UI language:
-// %1..%9 become named groups a1..a9, so the checks hold in every language
-// (translations may reorder the placeholders).
+// %1..%9 become named groups a1..a9 and %n the group n, so the checks hold in
+// every language (translations may reorder the placeholders; a %n template
+// has one form per plural, so each form is an alternative).
 static QRegularExpression statusRegex(const char *source, bool wholeLine = true) {
-    QString pat = QRegularExpression::escape(
-        QCoreApplication::translate("ProjectSearch", source));
-    for (int i = 1; i <= 9; ++i)
-        pat.replace(QStringLiteral("\\%%1").arg(i), QStringLiteral("(?<a%1>.+?)").arg(i));
-    return QRegularExpression("^" + pat + (wholeLine ? "$" : ""));
+    const bool plural = QByteArray(source).contains("%n");
+    QStringList forms;
+    for (int n : plural ? QList<int>{1, 2, 5, 7777777} : QList<int>{-1}) {
+        QString t = QCoreApplication::translate("ProjectSearch", source, nullptr, n);
+        // Placeholders to digit-free markers, so only %n's number is left.
+        for (int i = 1; i <= 9; ++i)
+            t.replace(QStringLiteral("%%1").arg(i), QStringLiteral("QQph%1QQ").arg(QChar('A' + i)));
+        if (plural) t.replace(QString::number(n), QStringLiteral("QQnumQQ"));
+        QString pat = QRegularExpression::escape(t);
+        for (int i = 1; i <= 9; ++i)
+            pat.replace(QStringLiteral("QQph%1QQ").arg(QChar('A' + i)),
+                        QStringLiteral("(?<a%1_%2>.+?)").arg(i).arg(forms.size()));
+        pat.replace(QStringLiteral("QQnumQQ"), QStringLiteral("(?<n%1>.+?)").arg(forms.size()));
+        if (!forms.contains(pat)) forms << pat;
+    }
+    return QRegularExpression("^(?:" + forms.join(QLatin1Char('|')) + ")" +
+                              (wholeLine ? "$" : ""));
+}
+
+// Placeholder %i of whichever plural form matched.
+static QString cap(const QRegularExpressionMatch &m, int i) {
+    for (int form = 0; form < 4; ++form) {
+        const QString v = m.captured(QStringLiteral("a%1_%2").arg(i).arg(form));
+        if (!v.isNull()) return v;
+    }
+    return QString();
 }
 
 // Build a fixture big enough that a scan takes >50 ms — so the 10 Hz
@@ -110,7 +132,7 @@ int main(int argc, char **argv) {
     // queued invoke to the worker, returns immediately, and the UI
     // updates via the worker's queued signals as usual.
     const QRegularExpression doneRe = statusRegex(
-        "✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.");
+        "✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.");
     const QRegularExpression noneRe = statusRegex(
         "No matches — scanned %1 files, %2 lines in %3.");
     auto isFinal = [&](const QString &s) {
@@ -185,10 +207,10 @@ int main(int argc, char **argv) {
         QString files, lines, elapsed;
         const QRegularExpressionMatch dm = doneRe.match(finalSample);
         if (dm.hasMatch()) {
-            files = dm.captured("a3"); lines = dm.captured("a4"); elapsed = dm.captured("a5");
+            files = cap(dm, 2); lines = cap(dm, 3); elapsed = cap(dm, 4);
         } else {
             const QRegularExpressionMatch nm = noneRe.match(finalSample);
-            files = nm.captured("a1"); lines = nm.captured("a2"); elapsed = nm.captured("a3");
+            files = cap(nm, 1); lines = cap(nm, 2); elapsed = cap(nm, 3);
         }
         check("final line has 'scanned N files'",
               QRegularExpression("^\\d+$").match(files).hasMatch(), finalSample);

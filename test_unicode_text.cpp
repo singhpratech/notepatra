@@ -8,6 +8,7 @@
 // Rust engine alone already handled most of these inputs correctly.
 
 #include "findreplace.h"
+#include "numerals.h"
 #include "mainwindow.h"
 #include "editor.h"
 #include "rustbridge.h"
@@ -71,22 +72,69 @@ static int g_pass = 0, g_fail = 0;
 
 static QString u(const char *s) { return QString::fromUtf8(s); }
 
+// FindReplaceDialog's status lines in the running UI language.
+static QString FR(const char *source, int n = -1, const char *comment = nullptr) {
+    return QCoreApplication::translate("FindReplaceDialog", source, comment, n);
+}
+static QString countText(int n, const QString &needle) {
+    return npDisplayTemplate(FR("Count: %n match(es) for \"%1\"", n)).arg(needle);
+}
+static QString replacedText(int n) {
+    return npDisplayTemplate(FR("Replace All: %n occurrence(s) replaced", n));
+}
+static QString fifText(int hits, int files) {
+    return FR("Find in Files: %1 in %2", -1, "%1 = N hit(s), %2 = M file(s)")
+        .arg(npDisplayTemplate(FR("%n hit(s)", hits)), npDisplayTemplate(FR("%n file(s)", files)));
+}
+static bool reachedEnd(const QString &status, const QString &needle) {
+    return status == FR("Reached end of document — \"%1\" not found further").arg(needle) ||
+           status == FR("Reached start of document — \"%1\" not found further").arg(needle) ||
+           status == FR("Reached end of document — press Find Next again to wrap to top") ||
+           status == FR("Reached start of document — press Find Previous again to wrap to bottom");
+}
+
+// FindReplaceDialog's sources (with their '&') for the labels the checks name.
+static const char *const kDialogSources[] = {
+    "Match &whole word only", "Whole word", "Coun&t", "Replace &All", "Find All", "Find &Next",
+    "Find Pre&vious", "Regular &expression", "Regex", "&Replace", "Normal", "No&rmal", "Mark All",
+    "Match &case", "Match case"};
+
+// `text` (English, no '&') and the same label in the running UI language.
+static QStringList shownAs(const QString &text) {
+    QStringList out{text};
+    for (const char *src : kDialogSources)
+        if (QString::fromUtf8(src).remove(QLatin1Char('&')) == text)
+            out << QCoreApplication::translate("FindReplaceDialog", src).remove(QLatin1Char('&'));
+    return out;
+}
+
+// A missing widget is a failed check and a stand-in, never a crash.
+template <typename W> static W *found(W *w, const QString &what) {
+    if (w) return w;
+    EXPECT(qPrintable(QStringLiteral("the dialog has \"%1\"").arg(what)), false);
+    return new W;
+}
+
 static QPushButton *buttonNamed(QWidget *root, const QString &text) {
+    const QStringList names = shownAs(text);
     for (QPushButton *b : root->findChildren<QPushButton *>())
-        if (b->text().remove(QLatin1Char('&')) == text) return b;
-    return nullptr;
+        if (names.contains(b->text().remove(QLatin1Char('&')))) return b;
+    return found<QPushButton>(nullptr, text);
 }
 
 static QCheckBox *checkNamed(QWidget *root, const QString &text) {
+    const QStringList names = shownAs(text);
     for (QCheckBox *b : root->findChildren<QCheckBox *>())
-        if (b->text().remove(QLatin1Char('&')) == text) return b;
-    return nullptr;
+        if (names.contains(b->text().remove(QLatin1Char('&')))) return b;
+    return found<QCheckBox>(nullptr, text);
 }
 
 static QRadioButton *radioNamed(QWidget *root, const QString &prefix) {
+    const QStringList names = shownAs(prefix);
     for (QRadioButton *b : root->findChildren<QRadioButton *>())
-        if (b->text().remove(QLatin1Char('&')).startsWith(prefix)) return b;
-    return nullptr;
+        for (const QString &n : names)
+            if (b->text().remove(QLatin1Char('&')).startsWith(n)) return b;
+    return found<QRadioButton>(nullptr, prefix);
 }
 
 // The dialog's bottom status line: the word-wrapped label inside the sunken frame.
@@ -148,7 +196,7 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     for (Case c : {Case{"कर्म", 2}, Case{"文件", 2}, Case{"café", 2}}) {
         ui.findInput->setCurrentText(u(c.needle));
         count->click();
-        const QString want = QString("Count: %1 match(es)").arg(c.expected);
+        const QString want = countText(c.expected, u(c.needle));
         const QString label = QString("whole-word Count of %1 = %2 (got: %3)")
                                   .arg(u(c.needle)).arg(c.expected).arg(dialogStatus(&dlg));
         EXPECT(label.toUtf8().constData(), dialogStatus(&dlg).startsWith(want));
@@ -158,12 +206,12 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     ui.findInput->setCurrentText("cat");
     count->click();
     EXPECT("whole-word Count of ASCII 'cat' = 2",
-           dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+           dialogStatus(&dlg).startsWith(countText(2, ui.findInput->currentText())));
     // A literal with regex metacharacters is still literal.
     ed->setText("a+b a+bc a+b\n");
     ui.findInput->setCurrentText("a+b");
     count->click();
-    EXPECT("whole-word Count of 'a+b' = 2", dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+    EXPECT("whole-word Count of 'a+b' = 2", dialogStatus(&dlg).startsWith(countText(2, ui.findInput->currentText())));
     checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
 
     // Replace All, whole word.
@@ -174,7 +222,7 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     ui.replWith->setCurrentText(u("धर्म"));
     buttonNamed(ui.replTab, "Replace All")->click();
     EXPECT("whole-word Replace All on Hindi reports 2",
-           dialogStatus(&dlg).startsWith("Replace All: 2 occurrence"));
+           dialogStatus(&dlg).startsWith(replacedText(2)));
     EXPECT("whole-word Replace All on Hindi rewrote only whole words",
            ed->text().startsWith(u("धर्म करो। कर्मचारी धर्म\n")));
     ui.replFind->setCurrentText(u("café"));
@@ -192,11 +240,11 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     checkNamed(ui.fifTab, "Whole word")->setChecked(true);
     buttonNamed(ui.fifTab, "Find All")->click();
     EXPECT("whole-word Find in Files on CJK finds 2 hits",
-           dialogStatus(&dlg).startsWith("Find in Files: 2 hit(s) in 1 file(s)"));
+           dialogStatus(&dlg).startsWith(fifText(2, 1)));
     ui.fifFind->setCurrentText(u("कर्म"));
     buttonNamed(ui.fifTab, "Find All")->click();
     EXPECT("whole-word Find in Files on Hindi finds 2 hits",
-           dialogStatus(&dlg).startsWith("Find in Files: 2 hit(s) in 1 file(s)"));
+           dialogStatus(&dlg).startsWith(fifText(2, 1)));
     checkNamed(ui.fifTab, "Whole word")->setChecked(false);
 
     // The escape helper itself: metacharacters escaped, text untouched.
@@ -230,7 +278,7 @@ static void testRegexFindNextAgreesWithCount(MainWindow &mw, Editor *ed) {
     ed->setCursorPosition(0, 0);
     ui.findInput->setCurrentText(u("[०-९]+"));
     buttonNamed(ui.findTab, "Count")->click();
-    EXPECT("Count of [०-९]+ = 2", dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+    EXPECT("Count of [०-९]+ = 2", dialogStatus(&dlg).startsWith(countText(2, ui.findInput->currentText())));
     const auto spans = RustCore::findAll(doc, u("[०-९]+"), true, false, false);
     EXPECT("engine reports 2 spans", spans.size() == 2);
     if (spans.size() == 2) {
@@ -264,14 +312,14 @@ static void testRegexFindNextAgreesWithCount(MainWindow &mw, Editor *ed) {
     next->click();
     EXPECT("^ anchors at a line start in Find Next", ed->selectedText() == "Page");
     buttonNamed(ui.findTab, "Count")->click();
-    EXPECT("Count agrees: ^Page = 1", dialogStatus(&dlg).startsWith("Count: 1 match(es)"));
+    EXPECT("Count agrees: ^Page = 1", dialogStatus(&dlg).startsWith(countText(1, ui.findInput->currentText())));
     ui.findInput->setCurrentText("[0-9]+$");
     buttonNamed(ui.findTab, "Count")->click();
     EXPECT("Count: [0-9]+$ matches at each line end",
-           dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+           dialogStatus(&dlg).startsWith(countText(2, ui.findInput->currentText())));
     ed->setText("a 1\r\nb 22\r\n");
     buttonNamed(ui.findTab, "Count")->click();
-    EXPECT("Count: $ matches before CRLF", dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+    EXPECT("Count: $ matches before CRLF", dialogStatus(&dlg).startsWith(countText(2, ui.findInput->currentText())));
 
     // Replace (single) with regex on Hindi.
     dlg.showReplace();
@@ -888,15 +936,15 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
         const QString got = countOf(needle);
         EXPECT(QString("Count finds both spellings of फ़ाइल (needle %1 cps; got %2)")
                    .arg(needle.size()).arg(got).toUtf8().constData(),
-               got.startsWith("Count: 2 match(es)"));
+               got.startsWith(countText(2, needle)));
     }
     EXPECT("Count: é composed finds e + U+0301 too",
-           countOf(u("café")).startsWith("Count: 2 match(es)"));
+           countOf(u("café")).startsWith(countText(2, u("café"))));
     EXPECT("Count: marks in either order match",
-           countOf(u("q\u0307\u0323")).startsWith("Count: 2 match(es)"));
+           countOf(u("q\u0307\u0323")).startsWith(countText(2, u("q\u0307\u0323"))));
     EXPECT("Count: a bare base letter does not match inside a composed char",
-           countOf(u("\u092B")).startsWith("Count: 1 match(es)"));
-    EXPECT("Count: case-insensitive still works", countOf(u("CAFÉ")).startsWith("Count: 2"));
+           countOf(u("\u092B")).startsWith(countText(1, u("\u092B"))));
+    EXPECT("Count: case-insensitive still works", countOf(u("CAFÉ")).startsWith(countText(2, u("CAFÉ"))));
 
     // Find Next selects the original bytes of each spelling.
     ui.findInput->setCurrentText(composed);
@@ -931,7 +979,7 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     buttonNamed(ui.replTab, "Replace All")->click();
     EXPECT("Replace All rewrites both spellings",
            ed->text() == u("FILE FILE café cafe\u0301 q\u0323\u0307 q\u0307\u0323\n"));
-    EXPECT("Replace All reports 2", dialogStatus(&dlg).startsWith("Replace All: 2 occurrence"));
+    EXPECT("Replace All reports 2", dialogStatus(&dlg).startsWith(replacedText(2)));
     ui.replFind->setCurrentText("$x");
     ui.replWith->setCurrentText("$1");
     ed->setText("a $x b\n");
@@ -941,18 +989,18 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     // Emoji clusters are never split.
     ed->setText(u("🇮🇳🇮🇳 👨‍👩‍👧 a 😀 b 😀x\n"));
     dlg.showFind();
-    EXPECT("🇳🇮 is not found inside 🇮🇳🇮🇳", countOf(u("🇳🇮")).startsWith("Count: 0 match(es)"));
-    EXPECT("🇮🇳 is found twice", countOf(u("🇮🇳")).startsWith("Count: 2 match(es)"));
-    EXPECT("👩 is not found inside a ZWJ family", countOf(u("👩")).startsWith("Count: 0 match(es)"));
-    EXPECT("😀 found twice", countOf(u("😀")).startsWith("Count: 2 match(es)"));
+    EXPECT("🇳🇮 is not found inside 🇮🇳🇮🇳", countOf(u("🇳🇮")).startsWith(countText(0, u("🇳🇮"))));
+    EXPECT("🇮🇳 is found twice", countOf(u("🇮🇳")).startsWith(countText(2, u("🇮🇳"))));
+    EXPECT("👩 is not found inside a ZWJ family", countOf(u("👩")).startsWith(countText(0, u("👩"))));
+    EXPECT("😀 found twice", countOf(u("😀")).startsWith(countText(2, u("😀"))));
     checkNamed(ui.findTab, "Match whole word only")->setChecked(true);
     // Scintilla's rule: an emoji is punctuation, so 😀 ends a run before
     // the letter x and both count as whole words (as in Notepad++).
     EXPECT("whole-word 😀 follows Scintilla's word ends",
-           countOf(u("😀")).startsWith("Count: 2 match(es)"));
+           countOf(u("😀")).startsWith(countText(2, u("😀"))));
     ed->setText(u("a😀😀 😀\n"));
     EXPECT("whole-word 😀 is not found inside a run of emoji",
-           countOf(u("😀")).startsWith("Count: 1 match(es)"));
+           countOf(u("😀")).startsWith(countText(1, u("😀"))));
     ed->setText(u("🇮🇳🇮🇳 👨‍👩‍👧 a 😀 b 😀x\n"));
     checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
     dlg.showReplace();
@@ -970,7 +1018,7 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     ui.fifFilter->setCurrentText("nukta.txt");
     buttonNamed(ui.fifTab, "Find All")->click();
     EXPECT("Find in Files finds both spellings",
-           dialogStatus(&dlg).startsWith("Find in Files: 2 hit(s) in 1 file(s)"));
+           dialogStatus(&dlg).startsWith(fifText(2, 1)));
 
     // Edit > Normalize Unicode (NFC), one undo step.
     ed->setText(u("cafe\u0301 q\u0307\u0323\n"));
@@ -1478,7 +1526,7 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
     };
     ed->setText(text);
     auto mode = [&](bool regex, bool ww, const QString &needle) {
-        radioNamed(ui.findTab, regex ? "Regular" : "Normal")->setChecked(true);
+        radioNamed(ui.findTab, regex ? "Regular expression" : "Normal")->setChecked(true);
         checkNamed(ui.findTab, "Match whole word only")->setChecked(ww);
         ui.findInput->setCurrentText(needle);
     };
@@ -1502,7 +1550,7 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
         });
         const double ours = best(none, [&] { count->click(); });
         EXPECT(QString("%1 counts 20000 (%2)").arg(c.name, dialogStatus(&dlg)).toUtf8().constData(),
-               dialogStatus(&dlg).startsWith("Count: 20000 "));
+               dialogStatus(&dlg).startsWith(countText(20000, ui.findInput->currentText())));
         check(c.name, ours, base);
     }
     // Find Next to the last line, against QScintilla's findFirst from the top.
@@ -1600,14 +1648,14 @@ static void testWholeWordMatchesScintilla(MainWindow &mw, Editor *ed) {
                 ed->SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
                 for (int i = 0; i < 20; ++i) {
                     next->click();
-                    if (dialogStatus(&dlg).startsWith("Reached")) break;
+                    if (reachedEnd(dialogStatus(&dlg), needle)) break;
                     got << QString("%1-%2")
                         .arg(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART))
                         .arg(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND));
                 }
                 count->click();
                 const bool countOk =
-                    dialogStatus(&dlg).startsWith(QString("Count: %1 ").arg(want.size()));
+                    dialogStatus(&dlg).startsWith(countText(int(want.size()), needle));
                 ++compared;
                 if (want != got || !countOk) {
                     ++mismatches;
@@ -1665,7 +1713,8 @@ static void testSystemThemeNotProbedPerClick(MainWindow &mw, Editor *ed) {
     const double ms = double(t.nsecsElapsed()) / 1e6 / 100;
     EXPECT(QString("100 Find Next clicks probe the OS %1 times (want 0; %2 ms a click)")
                .arg(g_themeProbes - before).arg(ms, 0, 'f', 2).toUtf8().constData(),
-           g_themeProbes == before && dialogStatus(&dlg).startsWith("Found"));
+           g_themeProbes == before &&
+               dialogStatus(&dlg) == FR("Found: \"%1\"").arg(ui.findInput->currentText()));
 
     // An OS switch Qt reports is still followed: probed again, re-applied.
     g_fakeSystemTheme = "Dark";
@@ -1777,12 +1826,13 @@ static void testEditMenuMnemonics(MainWindow &mw) {
     std::printf("-- Edit menu: one entry per Alt letter\n");
     QMenu *edit = nullptr;
     for (QAction *a : mw.menuBar()->actions())
-        if (a->text().remove('&') == "Edit") edit = a->menu();
+        if (a->text() == QCoreApplication::translate("MainWindow", "&Edit")) edit = a->menu();
     EXPECT("the Edit menu exists", edit != nullptr);
     if (!edit) return;
     QAction *normalize = nullptr;
     for (QAction *a : edit->actions())
-        if (a->text().remove('&') == "Normalize Unicode (NFC)") normalize = a;
+        if (a->text() == QCoreApplication::translate("MainWindow", "Normali&ze Unicode (NFC)"))
+            normalize = a;
     EXPECT("Normalize Unicode (NFC) is in the Edit menu", normalize != nullptr);
     EXPECT("Normalize Unicode has an Alt letter",
            normalize && !mnemonicOf(normalize->text()).isNull());
@@ -1826,8 +1876,9 @@ static void testSaveRefusalReporting(const QString &dir) {
            SaveReport::afterUtf8Offer(true, false) == Next::ReportWriteError);
     EXPECT("write failure text names the path and the consequence",
            SaveReport::writeFailedText(path, "Close cancelled.") ==
-               QString("Could not write to:\n\n%1\n\nClose cancelled.")
-                   .arg(QDir::toNativeSeparators(path)));
+               QCoreApplication::translate("MainWindow", "Could not write to:\n\n%1")
+                       .arg(QDir::toNativeSeparators(path)) +
+                   "\n\nClose cancelled.");
     ed.setModified(false);
 }
 
@@ -1895,13 +1946,13 @@ static void testEmptyRegexMatches(MainWindow &mw, Editor *ed) {
     // Count agrees with the engine.
     dlg.showFind();
     QApplication::processEvents();
-    radioNamed(ui.findTab, "Regular")->setChecked(true);
+    radioNamed(ui.findTab, "Regular expression")->setChecked(true);
     checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
     ed->setText("ab\ncd\n");
     ui.findInput->setCurrentText(".*");
     buttonNamed(ui.findTab, "Count")->click();
     EXPECT(QString(".* counts 3 on ab\\ncd\\n (%1)").arg(dialogStatus(&dlg)).toUtf8().constData(),
-           dialogStatus(&dlg).startsWith("Count: 3 "));
+           dialogStatus(&dlg).startsWith(countText(3, ui.findInput->currentText())));
 
     // Cost on a large file, against what Replace All did before (count the
     // matches, replace in the text, set it) plus the dialog's own cost and

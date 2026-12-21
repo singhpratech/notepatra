@@ -978,7 +978,10 @@ int main(int argc, char *argv[]) {
         writeFile(g_repo + "/ps-cols.txt", QString::fromUtf8("a😀😀needle\n").toUtf8());
         ProjectSearch *ps = nullptr;
         for (QAction *act : g_mw->findChildren<QAction *>())
-            if (act->text().startsWith("Project Search")) { act->trigger(); break; }
+            if (act->property("npFeatureAction").toString() == QLatin1String("ProjectSearch")) {
+                act->trigger();
+                break;
+            }
         pump(100);
         ps = g_mw->findChild<ProjectSearch *>();
         EXPECT("cols: Project Search opened (vacuity guard)", ps != nullptr);

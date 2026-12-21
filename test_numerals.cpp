@@ -844,13 +844,11 @@ void testMacroMessage(MainWindow *mw, const QString &dir) {
     pump(100);
     auto *tm = mw->findChild<TabManager *>();
     Editor *e = tm ? tm->currentEditor() : nullptr;
-    QAction *start = nullptr, *stop = nullptr, *multi = nullptr, *play = nullptr;
-    for (QAction *a : mw->findChildren<QAction *>()) {
-        if (a->text() == QCoreApplication::translate("MainWindow", "Start &Recording")) start = a;
-        if (a->text() == QCoreApplication::translate("MainWindow", "S&top Recording")) stop = a;
-        if (a->text() == QCoreApplication::translate("MainWindow", "Run &Multiple Times...")) multi = a;
-        if (a->text() == QCoreApplication::translate("MainWindow", "&Playback")) play = a;
-    }
+    // By name: the menus keep the language they were built in.
+    auto *start = mw->findChild<QAction *>(QStringLiteral("actMacroStart"));
+    auto *stop = mw->findChild<QAction *>(QStringLiteral("actMacroStop"));
+    auto *multi = mw->findChild<QAction *>(QStringLiteral("actMacroRunMulti"));
+    auto *play = mw->findChild<QAction *>(QStringLiteral("actMacroPlay"));
     EXPECT("macro actions and editor (setup)", e && start && stop && multi && play);
     if (!e || !start || !stop || !multi || !play) return;
     start->trigger();
