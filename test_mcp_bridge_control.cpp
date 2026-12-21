@@ -340,6 +340,40 @@ int main(int argc, char *argv[]) {
     }
     r = call("git_checkout", {{"name", QString::fromUtf8("नया काम")}});
     EXPECT("git_checkout applies the same check", !ok(r) && errOf(r).contains("invalid branch"));
+    // Look-alike names: invisible (Default_Ignorable) code points, a component
+    // that starts with a mark or punctuation, a stray joiner, and Latin mixed
+    // with Cyrillic or Greek letters in one component.
+    for (const QString &bad :
+         {QString::fromUtf8("नया\u034Fकाम"), QString::fromUtf8("a\u115Fb"), QString::fromUtf8("a\u1160b"),
+          QString::fromUtf8("a\u17B4b"), QString::fromUtf8("a\u180Bb"), QString::fromUtf8("a\u180Eb"),
+          QString::fromUtf8("a\u3164b"), QString::fromUtf8("a\uFE0Fb"), QString::fromUtf8("a\uFFA0b"),
+          QString::fromUtf8("a\U000E0101b"), QString::fromUtf8("a\u2060b"), QString::fromUtf8("a\u00ADb"),
+          QString::fromUtf8("a\u061Cb"), QString::fromUtf8("\u0301abc"), QString::fromUtf8("x/\u094Dक"),
+          QString::fromUtf8("feature/-x"), QString::fromUtf8("feature/_x"), QString::fromUtf8("feature/+x"),
+          QString::fromUtf8("_x"), QString::fromUtf8("क\u200D"), QString::fromUtf8("a\u200D-b"),
+          QString::fromUtf8("क\u200D\u200Dष"), QString::fromUtf8("x/\u200Cक"), QString::fromUtf8("1\u200Dक"),
+          QString::fromUtf8("p\u0430ypal"), QString::fromUtf8("\u03B1lpha"), QString::fromUtf8("fix/\u0440\u0430y"),
+          QString::fromUtf8("\u0430\u03B2")}) {
+        r = call("git_branch_create", {{"name", bad}});
+        EXPECT(qPrintable("look-alike refused: " + QString(bad).toUtf8().toPercentEncoding()),
+               !ok(r) && errOf(r).contains("invalid branch"));
+    }
+    for (const QString &good : {QString::fromUtf8("fix/\u043F\u0440\u0438\u043C\u0435\u0440"),
+                                QString::fromUtf8("\u03B4\u03BF\u03BA\u03B9\u03BC\u03AE-2"),
+                                QString::fromUtf8("fix-नया"), QString::fromUtf8("日本語のブランチ"),
+                                QString::fromUtf8("२०२६/काम"), QString::fromUtf8("v2/क्\u200Cष")}) {
+        r = callCard("git_branch_create", {{"name", good}}, false);
+        EXPECT(qPrintable("still accepted: " + good), errOf(r) == "denied by user");
+    }
+    // The card spells out every code point of a non-ASCII name.
+    r = callCard("git_branch_create", {{"name", QString::fromUtf8("नया")}}, false);
+    EXPECT("the card lists a non-ASCII name's code points",
+           g_cardDesc.contains("U+0928 U+092F U+093E"));
+    r = callCard("git_branch_create", {{"name", "feature-x"}}, false);
+    EXPECT("an ASCII name's card is unchanged (no code point list)",
+           errOf(r) == "denied by user" && g_cardDesc.contains("feature-x") &&
+               !g_cardDesc.contains("U+"));
+
     r = call("git_hunk", {{"path", "b.txt"}, {"hunk_index", 3}, {"action", "stage"}});
     EXPECT("an out-of-range hunk is refused", !ok(r) && errOf(r).contains("does not exist"));
     r = call("resolve_conflict", {{"path", "m.txt"}, {"region", 2}, {"take", "ours"}});
