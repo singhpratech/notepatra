@@ -8,6 +8,7 @@
 //    between the two halves so the split happens in the running app.
 
 #include "terminal.h"
+#include "terminal_cd.h"
 #include "terminal_stream.h"
 
 #include <QApplication>
@@ -114,6 +115,54 @@ static void testWidgetSplitReads() {
 }
 #endif
 
+// The terminal runs `cd` itself, so it must strip the quoting a shell would.
+static void testCdTargetUnquoting() {
+    const QString hi = QString::fromUtf8("नया फ़ोल्डर");
+    CHECK(terminalCdTarget(QString::fromUtf8("\"नया फ़ोल्डर\""), true) == hi, "cd \"...\" (sh)");
+    CHECK(terminalCdTarget(QString::fromUtf8("'नया फ़ोल्डर'"), true) == hi, "cd '...' (sh)");
+    CHECK(terminalCdTarget(QString::fromUtf8("नया\\ फ़ोल्डर"), true) == hi, "cd a\\ b (sh)");
+    CHECK(terminalCdTarget(QString::fromUtf8("\"a\\\"b\""), true) == "a\"b", "escaped quote inside \"...\"");
+    CHECK(terminalCdTarget("'a\\b'", true) == "a\\b", "backslash literal inside '...'");
+    CHECK(terminalCdTarget("plain/dir", true) == "plain/dir", "ASCII path unchanged");
+    CHECK(terminalCdTarget(QString::fromUtf8("दस्तावेज़/रिपोर्ट"), true) ==
+              QString::fromUtf8("दस्तावेज़/रिपोर्ट"), "unquoted Hindi path unchanged");
+    CHECK(terminalCdTarget("\"C:\\Users\\a b\"", false) == "C:\\Users\\a b",
+          "Windows: quotes removed, backslashes kept");
+    CHECK(terminalCdTarget("C:\\x\\y", false) == "C:\\x\\y", "Windows: plain path unchanged");
+}
+
+static void testWidgetCdIntoQuotedFolder() {
+    QTemporaryDir tmp;
+    const QString hi = QString::fromUtf8("नया फ़ोल्डर");
+    QDir(tmp.path()).mkpath(hi + "/" + QString::fromUtf8("भीतर"));
+    QDir(tmp.path()).mkpath("plain dir");
+    TerminalWidget term;
+    auto *out = term.findChild<QTextEdit *>();
+    if (!out) return;
+    const QString hiPath = QDir(tmp.path() + "/" + hi).canonicalPath();
+    auto cdLands = [&](const QString &cmd, const QString &want) {
+        term.setWorkingDirectory(tmp.path());
+        out->clear();
+        term.runCommand(cmd);
+        const QString text = out->toPlainText();
+        return !text.contains("No such directory") && text.split('\n').contains(want);
+    };
+    CHECK(cdLands(QString::fromUtf8("cd \"नया फ़ोल्डर\""), hiPath), "cd \"<Hindi folder>\" enters it");
+#ifndef Q_OS_WIN
+    CHECK(cdLands(QString::fromUtf8("cd 'नया फ़ोल्डर'"), hiPath), "cd '<Hindi folder>' enters it");
+    CHECK(cdLands(QString::fromUtf8("cd नया\\ फ़ोल्डर"), hiPath), "cd <Hindi>\\ <folder> enters it");
+    CHECK(cdLands(QString::fromUtf8("cd \"नया फ़ोल्डर\"/भीतर"),
+                  QDir(hiPath + QString::fromUtf8("/भीतर")).canonicalPath()),
+          "cd \"<Hindi>\"/<sub> enters the subfolder");
+#endif
+    CHECK(cdLands("cd \"plain dir\"", QDir(tmp.path() + "/plain dir").canonicalPath()),
+          "cd \"plain dir\" (ASCII) enters it");
+    term.setWorkingDirectory(tmp.path());
+    out->clear();
+    term.runCommand(QString::fromUtf8("cd \"नहीं है\""));
+    CHECK(out->toPlainText().contains("No such directory"), "a missing folder is still an error");
+}
+
 int main(int argc, char **argv) {
     // The terminal runs $SHELL; pin it so the test does not depend on the
     // developer's login shell.
@@ -122,6 +171,8 @@ int main(int argc, char **argv) {
 
     testDecoderSplitsEveryByte();
     testDecoderHoldsOnlyWhatItMust();
+    testCdTargetUnquoting();
+    testWidgetCdIntoQuotedFolder();
 #ifndef Q_OS_WIN
     testWidgetSplitReads();
 #endif

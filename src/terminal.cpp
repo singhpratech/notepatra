@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "terminal.h"
+#include "terminal_cd.h"
 #include "fonts.h"
 #include "theme_detect.h"
 #include <QVBoxLayout>
@@ -512,10 +513,18 @@ void TerminalWidget::runCommand(const QString &cmd) {
     }
 
     if (cmd.trimmed().startsWith("cd ") || cmd.trimmed() == "cd") {
-        QString dir = cmd.trimmed().mid(2).trimmed();
-        if (dir.isEmpty() || dir == "~") dir = QDir::homePath();
-        else if (dir.startsWith("~/")) dir = QDir::homePath() + dir.mid(1);
-        else if (!dir.startsWith("/")) dir = m_cwd + "/" + dir;
+        const QString raw = cmd.trimmed().mid(2).trimmed();
+#ifdef Q_OS_WIN
+        QString dir = terminalCdTarget(raw, /*posix=*/false);
+#else
+        QString dir = terminalCdTarget(raw, /*posix=*/true);
+#endif
+        // A quoted "~" is a folder named ~, as in sh.
+        const bool tilde = raw == QLatin1String("~") || raw.startsWith(QLatin1String("~/"));
+        if (dir.isEmpty()) dir = QDir::homePath();
+        else if (tilde && dir == "~") dir = QDir::homePath();
+        else if (tilde && dir.startsWith("~/")) dir = QDir::homePath() + dir.mid(1);
+        else if (QDir::isRelativePath(dir)) dir = m_cwd + "/" + dir;
         QDir d(dir);
         if (d.exists()) {
             m_cwd = d.canonicalPath();
