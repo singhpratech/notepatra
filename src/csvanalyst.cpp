@@ -497,11 +497,34 @@ static bool fitsColumn(const QString &raw, const ColumnInfo &ci) {
 // simple names. Combining marks and joiners are part of a name: with
 // isLetterOrNumber alone नाम (न + ा + म) became न_म.
 //
-// Emoji and other symbols become their code point ("u1F600"), so 😀 and 🙂
-// stay distinct, readable names instead of both collapsing to "__" (each
-// UTF-16 surrogate used to turn into its own underscore). Variation
+// Emoji become their code point ("u1F600"), so 😀 and 🙂 stay distinct,
+// readable names instead of both collapsing to "__" (each UTF-16 surrogate
+// used to turn into its own underscore). Every other symbol and punctuation
+// mark is '_' as it always was ("Price (€)" is Price____, "Temp °C" is
+// Temp__C), so existing queries keep their column names. Variation
 // selectors are dropped; a joiner is kept only inside a word (क्‌ष), and
 // between emoji it separates them like a space.
+//
+// Emoji: Extended_Pictographic (Unicode emoji-data; the Misc Symbols,
+// Dingbats and supplementary emoji blocks whole), regional indicators,
+// skin tones and the keycap mark.
+static bool isEmojiForIdent(uint cp) {
+    if (cp >= 0x1F000 && cp <= 0x1FAFF) return true;  // incl. flags and skin tones
+    if (cp >= 0x2600 && cp <= 0x27BF) return true;
+    static const uint ranges[][2] = {
+        {0x00A9, 0x00A9}, {0x00AE, 0x00AE}, {0x203C, 0x203C}, {0x2049, 0x2049},
+        {0x20E3, 0x20E3}, {0x2122, 0x2122}, {0x2139, 0x2139}, {0x2194, 0x2199},
+        {0x21A9, 0x21AA}, {0x231A, 0x231B}, {0x2328, 0x2328}, {0x2388, 0x2388},
+        {0x23CF, 0x23CF}, {0x23E9, 0x23F3}, {0x23F8, 0x23FA}, {0x24C2, 0x24C2},
+        {0x25AA, 0x25AB}, {0x25B6, 0x25B6}, {0x25C0, 0x25C0}, {0x25FB, 0x25FE},
+        {0x2934, 0x2935}, {0x2B05, 0x2B07}, {0x2B1B, 0x2B1C}, {0x2B50, 0x2B50},
+        {0x2B55, 0x2B55}, {0x3030, 0x3030}, {0x303D, 0x303D}, {0x3297, 0x3297},
+        {0x3299, 0x3299}};
+    for (const auto &r : ranges)
+        if (cp >= r[0] && cp <= r[1]) return true;
+    return false;
+}
+
 static QString sanitizeIdent(const QString &raw) {
     QString out;
     bool lastWasLetter = false;  // last code point kept was a letter or mark
@@ -517,8 +540,9 @@ static QString sanitizeIdent(const QString &raw) {
         // Variation selectors (FE00-FE0F) are marks, but only choose how a
         // symbol is drawn: dropped.
         const bool selector = cp >= 0xFE00 && cp <= 0xFE0F;
-        const bool letter =
-            !selector && (QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == '_');
+        const bool emoji = isEmojiForIdent(cp);
+        const bool letter = !selector && !emoji &&
+                            (QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == '_');
         const bool joiner = cp == 0x200C || cp == 0x200D;
         if (letter || (joiner && lastWasLetter)) {
             if (afterCode) out += QLatin1Char('_');
@@ -526,13 +550,13 @@ static QString sanitizeIdent(const QString &raw) {
             lastWasLetter = letter;
             afterCode = false;
         } else if (selector) {
-        } else if (cp >= 0x80 && !joiner && !QChar::isSpace(cp)) {
+        } else if (emoji) {
             if (!out.isEmpty() && !out.endsWith(QLatin1Char('_'))) out += QLatin1Char('_');
             out += QLatin1Char('u') + QString::number(cp, 16).toUpper();
             lastWasLetter = false;
             afterCode = true;
         } else {
-            out += QLatin1Char('_');
+            out += QString(units, QLatin1Char('_'));  // one per UTF-16 unit, as before
             lastWasLetter = false;
             afterCode = false;
         }

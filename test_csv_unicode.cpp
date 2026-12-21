@@ -14,6 +14,7 @@
 #include <QSqlQuery>
 #include <QSqlRecord>
 #include <QStringList>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QVariant>
 
@@ -141,6 +142,53 @@ static void testEmojiColumnNames(const QTemporaryDir &dir) {
     check("😀 and 🙂 are separate, queryable columns", r.value(1) == "3", r.value(1));
 }
 
+// ── Review L7: only emoji get a code point; other symbols stay '_' ──────────
+// The rule the app used before emoji names, kept here to compare against.
+static QString oldSanitize(const QString &raw) {
+    QString out;
+    for (QChar c : raw) out += (c.isLetterOrNumber() || c == '_') ? c : QChar('_');
+    if (out.isEmpty()) return QStringLiteral("col");
+    if (out[0].isDigit()) out = QStringLiteral("col_") + out;
+    return out;
+}
+
+static void testSymbolColumnNames(const QTemporaryDir &dir) {
+    std::printf("== symbol column names as before ==\n");
+    const QStringList names = {u("Price (€)"), u("Customer’s name"), u("Temp °C"), u("Amount £"),
+                               u("Notes—x"), u("Rate ‰"), u("Size ≤ 5"), u("¿Qué?"),
+                               u("Total → net"), u("α·β"), u("x²"), u("“quoted”"),
+                               u("Item • list"), u("Price ¥ ₹ $")};
+    QString header, row;
+    for (const QString &n : names) {
+        header += (header.isEmpty() ? "" : ",") + QString("\"%1\"").arg(n);
+        row += row.isEmpty() ? "1" : ",1";
+    }
+    const QString p = writeFile(dir, "symbols.csv", (header + "\n" + row + "\n").toUtf8());
+    const QStringList got =
+        one(p, "SELECT group_concat(name, '|') FROM pragma_table_info('csv')").split('|');
+    QStringList want;
+    QSet<QString> used;
+    for (const QString &n : names) {
+        QString w = oldSanitize(n), base = w;
+        for (int k = 2; used.contains(w.toLower()); ++k) w = QString("%1_%2").arg(base).arg(k);
+        used.insert(w.toLower());
+        want << w;
+    }
+    for (int i = 0; i < names.size(); ++i)
+        check(QString("%1 is named %2 as before").arg(names[i], want[i]).toUtf8().constData(),
+              got.value(i) == want[i], got.value(i));
+    // Hindi letters and marks kept, emoji readable, no two names alike.
+    const QString p2 = writeFile(dir, "mixed.csv", u(
+        "नाम (₹),😀 €,€ 😀,🇮🇳 total,#️⃣,© note,Ⓜ x\n1,2,3,4,5,6,7\n").toUtf8());
+    const QString cols = one(p2, "SELECT group_concat(name, '|') FROM pragma_table_info('csv')");
+    check("Hindi kept, emoji as code points, symbols as _",
+          cols == u("नाम____|u1F600__|__u1F600|u1F1EE_u1F1F3_total|_u20E3|uA9_note|u24C2_x"),
+          cols);
+    QSet<QString> distinct;
+    for (const QString &c : cols.split('|')) distinct.insert(c.toLower());
+    check("no two column names collide", distinct.size() == cols.split('|').size(), cols);
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -149,6 +197,7 @@ int main(int argc, char **argv) {
     testAsciiUnchanged(dir);
     testIndianGrouping(dir);
     testEmojiColumnNames(dir);
+    testSymbolColumnNames(dir);
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }
