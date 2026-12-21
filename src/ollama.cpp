@@ -1054,8 +1054,14 @@ bool OllamaClient::handleOllamaLine(const QByteArray &line) {
     QJsonParseError perr{};  // hardening: capture parse errors
     QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
     if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) return true;  // hardening: skip malformed/non-object frames
-    m_sawFrame = true;
     QJsonObject obj = doc.object();
+    // Only an Ollama frame counts: valid JSON of another API (an OpenAI
+    // {"choices":[]} body) must still end in the "not an Ollama stream"
+    // error, not in silence.
+    if (!obj.contains("response") && !obj.contains("message") && !obj.contains("done") &&
+        !obj.contains("error"))
+        return true;
+    m_sawFrame = true;
     if (obj.contains("error")) {
         // Single-outcome guard: mark the request terminal BEFORE emitting
         // so onFinishedOllama's error short-circuit (and its finished()/

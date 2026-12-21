@@ -330,6 +330,17 @@ static void testNotAStream() {
     CHECK(e.size() == 1 && fin == 0, "an HTML 200 reply is one error");
     e = runOneBody(QByteArray(), &fin, nullptr);
     CHECK(e.size() == 1 && fin == 0, "an empty 200 reply is one error");
+    // Valid JSON, but another API's shape: still not an Ollama stream.
+    e = runOneBody("{\"choices\":[]}\n", &fin, nullptr);
+    CHECK(e.size() == 1 && fin == 0 && e.first().contains("not an Ollama stream"),
+          "a JSON body of another API is one error, not a silent wait");
+    e = runOneBody("{\"object\":\"list\",\"data\":[]}", &fin, nullptr);
+    CHECK(e.size() == 1 && fin == 0, "a JSON body without a newline is one error");
+    e = runOneBody("[1,2,3]\n\"x\"\n", &fin, nullptr);
+    CHECK(e.size() == 1 && fin == 0, "JSON that is not an object is one error");
+    // A real stream still finishes normally.
+    e = runOneBody("{\"response\":\"hi\",\"done\":false}\n{\"response\":\"\",\"done\":true}\n", &fin, nullptr);
+    CHECK(e.isEmpty() && fin == 1, "a real Ollama stream finishes once with no error");
     qint64 ms = 0;
     e = runOneBody(QByteArray(17 * 1024 * 1024, 'a'), &fin, &ms);
     CHECK(e.size() == 1 && fin == 0, "17 MB with no line break is one error");
