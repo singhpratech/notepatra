@@ -222,7 +222,7 @@ EditPlanRow::EditPlanRow(const QString &absPath, const QString &displayPath,
     // Hidden until setApplied() — a green ✓ badge that makes "this edit was
     // written to disk" unmissable, so the user never wonders whether Apply
     // did anything (the v0.1.110 trust fix).
-    m_appliedTag = new QLabel(QStringLiteral("✓ applied"));
+    m_appliedTag = new QLabel(tr("✓ applied"));
     m_appliedTag->setStyleSheet("color:#16a34a; font-weight:600;");
     m_appliedTag->setVisible(false);
     header->addWidget(m_appliedTag);
@@ -389,7 +389,7 @@ void EditPlanList::buildActionBar() {
 
     // v0.1.111 — "Undo apply". Hidden until an Apply lands a revertible batch.
     // U+21B6 (↶) is a plain dingbat, not a colour-emoji (no Linux tofu).
-    m_undoBtn = new QPushButton(QStringLiteral("↶ Undo apply"));
+    m_undoBtn = new QPushButton(tr("↶ Undo apply"));
     m_undoBtn->setToolTip(tr("Restore the files from the last Apply to their previous content"));
     connect(m_undoBtn, &QPushButton::clicked, this, &EditPlanList::undoApplyRequested);
     m_undoBtn->setVisible(false);
