@@ -27,6 +27,7 @@ use sqlparser::dialect::{
     SQLiteDialect,
 };
 use sqlparser::parser::Parser;
+use sqlparser::tokenizer::{Token, Tokenizer, Whitespace};
 
 // v0.1.48 — hard cap to prevent OOM on pathological inputs. Real-world
 // queries tend to be < 100 KB; even huge dynamically-generated DDL stays
@@ -625,7 +626,23 @@ fn format_one_batch(
     // The AST printer has nowhere to put comments: every `-- note` and
     // `/* note */` vanished from the output, in every dialect. Input that
     // carries a comment goes through sqlformat, which keeps them.
-    let has_comment = contains_sql_comment(parse_target, rules);
+    // A comment by the dialect's rules, or by the parser's own tokenizer
+    // (it reads `$$…$$` in every dialect): either way the AST printer would
+    // drop it.
+    let has_comment = contains_sql_comment(parse_target, rules)
+        || Tokenizer::new(&*dialect, parse_target)
+            .tokenize()
+            .map(|toks| {
+                toks.iter().any(|t| {
+                    matches!(
+                        t,
+                        Token::Whitespace(
+                            Whitespace::SingleLineComment { .. } | Whitespace::MultiLineComment(_)
+                        )
+                    )
+                })
+            })
+            .unwrap_or(false);
     let raw = match Parser::parse_sql(&*dialect, parse_target) {
         Ok(stmts) if !stmts.is_empty() && !has_comment => {
             let mut out = String::new();
@@ -710,6 +727,8 @@ struct LexRules {
     bracket_quote: bool,
     /// PostgreSQL: `E'…'` strings take backslash escapes.
     e_strings: bool,
+    /// PostgreSQL: `$$…$$` and `$tag$…$tag$` quote a body verbatim.
+    dollar_quote: bool,
 }
 
 fn lex_rules(dialect_name: &str) -> LexRules {
@@ -719,24 +738,28 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             backslash_escape: true,
             bracket_quote: false,
             e_strings: false,
+            dollar_quote: false,
         },
         "mssql" | "tsql" | "sqlserver" | "t-sql" | "sqlite" => LexRules {
             hash_comment: false,
             backslash_escape: false,
             bracket_quote: true,
             e_strings: false,
+            dollar_quote: false,
         },
-        "postgres" | "postgresql" => LexRules {
+        "postgres" | "postgresql" | "generic" => LexRules {
             hash_comment: false,
             backslash_escape: false,
             bracket_quote: false,
             e_strings: true,
+            dollar_quote: true,
         },
         _ => LexRules {
             hash_comment: false,
             backslash_escape: false,
             bracket_quote: false,
             e_strings: false,
+            dollar_quote: false,
         },
     }
 }
@@ -744,7 +767,7 @@ fn lex_rules(dialect_name: &str) -> LexRules {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Seg {
     Code,
-    /// `'…'`, `"…"`, `` `…` ``, `[…]`: copied verbatim.
+    /// `'…'`, `"…"`, `` `…` ``, `[…]`, `$tag$…$tag$`: copied verbatim.
     Quoted,
     /// `-- …` or `# …` up to, not including, the line break.
     LineComment,
@@ -812,6 +835,20 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
                 i = (i + 1).min(b.len());
                 push(Seg::Quoted, start..i);
             }
+            b'$' if rules.dollar_quote && dollar_tag_len(b, i).is_some() => {
+                let tag_len = dollar_tag_len(b, i).unwrap_or(2);
+                let tag = &b[i..i + tag_len];
+                let mut j = i + tag_len;
+                while j + tag_len <= b.len() && &b[j..j + tag_len] != tag {
+                    j += 1;
+                }
+                i = if j + tag_len <= b.len() {
+                    j + tag_len
+                } else {
+                    b.len()
+                };
+                push(Seg::Quoted, start..i);
+            }
             b'-' if b.get(i + 1) == Some(&b'-') => {
                 while i < b.len() && b[i] != b'\n' && b[i] != b'\r' {
                     i += 1;
@@ -839,6 +876,28 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
         }
     }
     out
+}
+
+/// Length of the `$tag$` opener at `i` (`$$` is 2), or None. A tag is an
+/// identifier that does not start with a digit, so `$1` is a parameter; and
+/// the `$` must not continue an identifier (`a$b$`).
+fn dollar_tag_len(b: &[u8], i: usize) -> Option<usize> {
+    if i > 0
+        && (b[i - 1].is_ascii_alphanumeric()
+            || b[i - 1] == b'_'
+            || b[i - 1] == b'$'
+            || b[i - 1] >= 0x80)
+    {
+        return None;
+    }
+    let mut j = i + 1;
+    if b.get(j).is_some_and(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    while j < b.len() && (b[j].is_ascii_alphanumeric() || b[j] == b'_') {
+        j += 1;
+    }
+    (b.get(j) == Some(&b'$')).then_some(j + 1 - i)
 }
 
 /// True when `sql` holds a comment outside quoted text, by `rules`.
@@ -897,6 +956,42 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
         let text = &sql[r];
         let n = keys.len();
         let key = match kind {
+            Seg::Code if text.contains('$') => {
+                // A word holding `$` (`$1`, MySQL `b$$`): sqlformat splits it
+                // at the `$`, so it is passed through whole.
+                let mut word_start: Option<usize> = None;
+                let is_word = |c: char| c.is_alphanumeric() || c == '_' || c == '$';
+                for (at, c) in text
+                    .char_indices()
+                    .chain(std::iter::once((text.len(), ' ')))
+                {
+                    match (word_start, is_word(c)) {
+                        (None, true) => word_start = Some(at),
+                        (Some(ws), false) => {
+                            let word = &text[ws..at];
+                            if word.contains('$') {
+                                let key = format!("__NP_Q_{}__", keys.len());
+                                out.push_str(&key);
+                                keys.push(key);
+                                originals.push(word.to_string());
+                            } else {
+                                out.push_str(word);
+                            }
+                            word_start = None;
+                            if at < text.len() {
+                                out.push(c);
+                            }
+                        }
+                        (None, false) => {
+                            if at < text.len() {
+                                out.push(c);
+                            }
+                        }
+                        (Some(_), true) => {}
+                    }
+                }
+                continue;
+            }
             Seg::Code => {
                 out.push_str(text);
                 continue;
@@ -3053,14 +3148,10 @@ mod unicode_tests {
                 }
                 _ => {
                     // A string's E/N prefix is lexed as a word; glue it back.
-                    if let Some(last) = toks.last() {
-                        if (last == "E" || last == "N") && sql_prefix_touches(sql, text) {
-                            let p = toks.pop().unwrap();
-                            toks.push(format!("{p}{text}"));
-                            continue;
-                        }
-                    }
-                    toks.push(text.to_string());
+                    let prefix = toks.pop_if(|last| {
+                        (last == "E" || last == "N") && sql_prefix_touches(sql, text)
+                    });
+                    toks.push(format!("{}{text}", prefix.unwrap_or_default()));
                 }
             }
         }
@@ -3094,6 +3185,11 @@ mod unicode_tests {
             "SELECT 'has # hash', 'has /* open', \"id -- x\", `bt # y`, [br -- z] FROM t # mysql comment\nWHERE a = 1 -- note\nAND b = 2;\n",
             "SELECT a FROM t WHERE very_long_column_name_number_one = 'value FROM the string WHERE it stays' AND another_long_column = 2 -- c\nORDER BY a;\n",
             "SELECT 'x    y', 'line\nbreak' FROM t /* multi\nline */ WHERE a = 'WHERE a' -- tail\n;\n",
+            "SELECT $$a    b -- c$$ AS s, 'x    y' AS t; -- note\n",
+            "SELECT $$a    b$$ AS s, 'x    y' AS t;\n",
+            // LANGUAGE first: the printer's own clause order.
+            "CREATE FUNCTION f(x int) RETURNS int LANGUAGE plpgsql AS $$\nBEGIN\n  -- inside body\n  RETURN x + 1;\nEND;\n$$;\n",
+            "CREATE FUNCTION g() RETURNS text LANGUAGE plpgsql AS $fn$\nBEGIN\n    RETURN $$it's -- fine$$;   /* keep */\nEND;\n$fn$; -- after\nSELECT g(), $1 FROM t WHERE a = $2;\n",
         ]
     }
 
@@ -3109,7 +3205,15 @@ mod unicode_tests {
                 let want = meaning_tokens(sql, d);
                 // T-SQL GO lines are batch separators, re-emitted as GO.
                 for (mode, out) in both(sql, d).into_iter().enumerate() {
-                    let got = meaning_tokens(&out, d);
+                    let mut got = meaning_tokens(&out, d);
+                    let mut want = want.clone();
+                    // An unterminated quote runs to the end of the input,
+                    // whose trailing whitespace the formatter trims.
+                    for t in [&mut got, &mut want] {
+                        if let Some(last) = t.last_mut() {
+                            *last = last.trim_end().to_string();
+                        }
+                    }
                     if got != want {
                         failures.push(format!(
                             "[{d} {}] {sql:?}\n  out: {out:?}\n want: {want:?}\n  got: {got:?}",
@@ -3125,6 +3229,39 @@ mod unicode_tests {
             failures.len(),
             failures.join("\n")
         );
+    }
+
+    // PostgreSQL dollar-quoted bodies are copied byte for byte: a `--` in
+    // one is not a comment, and plpgsql indentation is kept.
+    #[test]
+    fn dollar_quoted_bodies_are_verbatim() {
+        let body = "$$\nBEGIN\n  -- inside body\n  RETURN x + 1;\nEND;\n$$";
+        let sql = format!("CREATE FUNCTION f(x int) RETURNS int AS {body} LANGUAGE plpgsql;\n");
+        for out in both(&sql, "postgres") {
+            assert!(out.contains(body), "{out:?}");
+            assert!(!out.contains("parser fallback"), "{out:?}");
+        }
+        for out in both(
+            "SELECT $$a    b -- c$$ AS s, 'x    y' AS t; -- note\n",
+            "postgres",
+        ) {
+            assert!(out.contains("$$a    b -- c$$"), "{out:?}");
+            assert!(out.contains("'x    y'"), "{out:?}");
+        }
+        let tagged = "$fn$\nBEGIN\n    RETURN $$it's -- fine$$;   /* keep */\nEND;\n$fn$";
+        let sql =
+            format!("CREATE FUNCTION g() RETURNS text AS {tagged} LANGUAGE plpgsql; -- after\n");
+        for out in both(&sql, "postgres") {
+            assert!(out.contains(tagged), "{out:?}");
+        }
+        assert!(!contains_sql_comment(
+            "SELECT $$ -- x $$",
+            lex_rules("postgres")
+        ));
+        assert!(contains_sql_comment(
+            "SELECT $1 -- x",
+            lex_rules("postgres")
+        ));
     }
 
     #[test]
