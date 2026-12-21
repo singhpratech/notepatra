@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gitgutter.h"
+#include "git_write.h"
 #include <QFileInfo>
 #include <QDir>
 #include <QTemporaryFile>
@@ -137,7 +138,7 @@ QVector<DiffHunk> GitGutter::hunksForFile(const QString &absPath) {
     proc.start("git", {"-c", "core.autocrlf=false",
                        "-c", "color.ui=never",
                        "-c", "core.quotePath=false",
-                       "diff", "--no-color", "--", relPath});
+                       "diff", "--no-color", "--", GitWrite::literalPathspec(relPath)});
     proc.waitForFinished(5000);
     if (proc.exitCode() != 0 && proc.exitCode() != 1) {
         // git diff returns 1 if there are differences, 0 if not.

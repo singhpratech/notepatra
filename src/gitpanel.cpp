@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gitpanel.h"
+#include "git_write.h"
 #include "unicode_text.h"
 #include "fonts.h"
 #include "theme_detect.h"
@@ -1042,7 +1043,7 @@ void GitPanel::loadHistory(int limit, bool append) {
 // ─────────────────────────────────────────────────────────────────────────────
 void GitPanel::stagePath(const QString &path) {
     if (path.isEmpty()) return;
-    runGitAsync({"add", "--", path},
+    runGitAsync({"add", "--", GitWrite::literalPathspec(path)},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) showGitError(tr("Stage"),
                               QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
@@ -1052,7 +1053,7 @@ void GitPanel::stagePath(const QString &path) {
 
 void GitPanel::unstagePath(const QString &path) {
     if (path.isEmpty()) return;
-    runGitAsync({"reset", "HEAD", "--", path},
+    runGitAsync({"reset", "HEAD", "--", GitWrite::literalPathspec(path)},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) showGitError(tr("Unstage"),
                               QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
@@ -1060,29 +1061,57 @@ void GitPanel::unstagePath(const QString &path) {
     });
 }
 
+// A file name as the user should read it: a newline or CR in the name
+// shows as a visible mark instead of breaking the list.
+static QString visibleName(QString name) {
+    name.replace(QLatin1Char('\n'), QChar(0x21B5));
+    name.replace(QLatin1Char('\r'), QChar(0x240D));
+    return name;
+}
+
 void GitPanel::discardPath(const QString &path) {
     if (path.isEmpty()) return;
     // Untracked files need `clean -f`, which deletes them; everything else
-    // uses `checkout --`. -uall lists each file inside an untracked folder.
-    QString statusOut;
-    // No -z: runGitSync decodes with QString::fromUtf8, which stops at a NUL.
-    runGitSync({"status", "--porcelain", "-uall", "--", path}, &statusOut, nullptr, 5000);
+    // uses `checkout --`. -uall lists each file inside an untracked folder;
+    // -z gives the names as they are, never git's quoted form.
+    const QString spec = GitWrite::literalPathspec(path);
+    QProcess st;
+    if (!m_repoRoot.isEmpty()) st.setWorkingDirectory(m_repoRoot);
+    st.start(QStringLiteral("git"), gitArgs({"status", "--porcelain", "-z", "-uall", "--", spec}));
+    if (!st.waitForFinished(5000)) st.kill();
+    const QList<QByteArray> records = st.readAllStandardOutput().split('\0');
     QStringList untrackedFiles;
-    for (const QString &e : statusOut.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
-        if (e.startsWith(QLatin1String("?? "))) untrackedFiles << e.mid(3);
-    const bool untracked = statusOut.startsWith(QLatin1String("??"));
-    QString question = tr("Discard local changes for:\n%1").arg(path);
+    int nestedRepos = 0;
+    bool untracked = false;
+    for (int i = 0; i < records.size(); ++i) {
+        const QByteArray &r = records[i];
+        if (r.size() < 4) continue;
+        if (i == 0) untracked = r.startsWith("?? ");
+        if (r[0] == 'R' || r[0] == 'C') ++i;  // the next record is the old name
+        if (!r.startsWith("?? ")) continue;
+        const QString name = QString::fromUtf8(r.mid(3));
+        // A nested repository shows as its folder; git clean -f skips it.
+        if (name.endsWith(QLatin1Char('/'))) ++nestedRepos;
+        else untrackedFiles << name;
+    }
+    QString question = tr("Discard local changes for:\n%1").arg(visibleName(path));
     if (untracked) {
         constexpr int kListed = 20;
-        QStringList shown = untrackedFiles.mid(0, kListed);
+        QStringList shown;
+        for (const QString &n : untrackedFiles.mid(0, kListed)) shown << visibleName(n);
         if (untrackedFiles.size() > kListed)
             shown << tr("… and %n more", nullptr, int(untrackedFiles.size() - kListed));
-        //: %1 = the list of files, one per line.
-        question += QStringLiteral("\n\n") +
-                    tr("This is not tracked by Git, so discarding it permanently deletes "
-                       "%n file(s) from disk (git clean -f). They cannot be recovered:\n%1",
-                       nullptr, int(untrackedFiles.size()))
-                        .arg(shown.join(QLatin1Char('\n')));
+        if (!untrackedFiles.isEmpty())
+            //: %1 = the list of files, one per line.
+            question += QStringLiteral("\n\n") +
+                        tr("This is not tracked by Git, so discarding it permanently deletes "
+                           "%n file(s) from disk (git clean -f). They cannot be recovered:\n%1",
+                           nullptr, int(untrackedFiles.size()))
+                            .arg(shown.join(QLatin1Char('\n')));
+        if (nestedRepos > 0)
+            question += QStringLiteral("\n\n") +
+                        tr("%n nested repository folder(s) are left in place.", nullptr,
+                           nestedRepos);
     }
     const auto reply = QMessageBox::warning(
         this, untracked ? tr("Delete untracked files") : tr("Discard changes"), question,
@@ -1090,8 +1119,8 @@ void GitPanel::discardPath(const QString &path) {
     if (reply != QMessageBox::Yes) return;
 
     const QStringList args = untracked
-        ? QStringList{"clean", "-f", "--", path}
-        : QStringList{"checkout", "--", path};
+        ? QStringList{"clean", "-f", "--", spec}
+        : QStringList{"checkout", "--", spec};
 
     runGitAsync(args, [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) showGitError(tr("Discard"),
@@ -1147,7 +1176,7 @@ void GitPanel::showInlineDiffForPath(const QString &path, bool staged) {
 
     QStringList args = {"diff", "--no-color"};
     if (staged) args << "--cached";
-    args << "--" << path;
+    args << "--" << GitWrite::literalPathspec(path);
 
     runGitAsync(args, [this, path, staged](const QByteArray &out, const QByteArray &err, bool ok) {
         if (m_diffPath != path || m_diffStaged != staged) return; // race: user moved on

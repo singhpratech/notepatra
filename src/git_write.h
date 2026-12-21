@@ -30,6 +30,12 @@ struct Result {
     QString message(const QString &what) const;
 };
 
+// A user path as a pathspec that matches only that path: "*.log" or "a[1]"
+// never pulls in other files.
+inline QString literalPathspec(const QString &path) {
+    return QStringLiteral(":(literal)") + path;
+}
+
 // literalPaths: GIT_LITERAL_PATHSPECS=1, for every command whose arguments
 // after "--" are client-supplied paths (no glob, no :(magic)).
 Result run(const QString &dir, const QStringList &args, int timeoutMs = 15000,

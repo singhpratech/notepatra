@@ -72,6 +72,16 @@ static bool waitFor(const std::function<bool()> &cond, int ms = 10000) {
     return cond();
 }
 
+// The panel's text in the running UI language.
+static QString T(const char *source, int n = -1) {
+    return QCoreApplication::translate("GitPanel", source, nullptr, n);
+}
+static QString deletesText(int n, const QString &list) {
+    return T("This is not tracked by Git, so discarding it permanently deletes "
+             "%n file(s) from disk (git clean -f). They cannot be recovered:\n%1", n)
+        .arg(list);
+}
+
 // Same roles as gitpanel.cpp's anonymous enum.
 static const int kKindRole = Qt::UserRole + 1;
 static const int kPathRole = Qt::UserRole + 2;
@@ -105,7 +115,7 @@ static QString discardVia(GitPanel *panel, const QString &path, bool yes) {
         if (!menu) return;
         QAction *discard = nullptr;
         for (QAction *a : menu->actions())
-            if (a->text().remove(QLatin1Char('&')) == QLatin1String("Discard")) discard = a;
+            if (a->text() == T("Discard")) discard = a;
         menu->close();
         if (!discard) return;
         QTimer::singleShot(0, [&]() {
@@ -152,12 +162,35 @@ int main(int argc, char *argv[]) {
     git({"config", "user.name", "Notepatra Test"});
     git({"config", "commit.gpgsign", "false"});
     put("tracked.txt", "v1\n");
+    put("t*.txt", "star v1\n");
+    put("glob2/base.txt", "base\n");
     git({"add", "-A"});
     if (!git({"commit", "-q", "-m", "c1"})) return 1;
     put("tracked.txt", "v2\n");
     put("junk.txt", "scratch\n");
     put("out/a.o", "a");
     put("out/b.o", "b");
+    // Names git would read as patterns: each must reach only itself.
+    put("glob2/*.log", "star");
+    put("glob2/keep1.log", "keep");
+    put("glob2/q?.txt", "q");
+    put("glob2/qa.txt", "keep");
+    put("glob2/br[ab].txt", "br");
+    put("glob2/bra.txt", "keep");
+    put("glob2/-n.txt", "dash");
+    put("glob2/:(glob)x", "magic");
+    put("glob2/nl\nname.txt", "newline");
+    put("glob2/say \"hi\" now.txt", "quotes");
+    put("t*.txt", "star v2\n");
+    // An untracked folder holding a file and a nested repository.
+    put("box/f.txt", "f");
+    put("box/inner/g.txt", "g");
+    {
+        QProcess p;
+        p.setWorkingDirectory(g_repo + "/box/inner");
+        p.start("git", {"init", "-q"});
+        p.waitForFinished(15000);
+    }
 
     GitPanel *panel = new GitPanel;
     panel->resize(500, 700);
@@ -167,9 +200,8 @@ int main(int argc, char *argv[]) {
     std::printf("=== untracked file ===\n");
     QString text = discardVia(panel, "junk.txt", false);
     check("a confirmation showed", !text.isEmpty());
-    check("it says the file is permanently deleted",
-          text.contains("permanently deletes 1 file(s) from disk") && text.contains("git clean -f"), text);
-    check("it lists the file under the warning", text.contains("recovered:\njunk.txt"), text);
+    check("it says the file is permanently deleted and lists it",
+          text.contains(deletesText(1, "junk.txt")), text);
     check("No keeps the file", QFileInfo::exists(g_repo + "/junk.txt"));
     text = discardVia(panel, "junk.txt", true);
     check("Yes deletes it", waitFor([] { return !QFileInfo::exists(g_repo + "/junk.txt"); }), text);
@@ -177,17 +209,56 @@ int main(int argc, char *argv[]) {
     std::printf("=== untracked folder ===\n");
     text = discardVia(panel, "out/", false);
     check("the folder's files are listed",
-          text.contains("permanently deletes 2 file(s)") && text.contains("out/a.o") &&
-              text.contains("out/b.o"),
-          text);
+          text.contains(deletesText(2, "out/a.o\nout/b.o")), text);
     check("No keeps them", QFileInfo::exists(g_repo + "/out/a.o"));
 
     std::printf("=== tracked file ===\n");
     text = discardVia(panel, "tracked.txt", false);
     check("a tracked file gets the plain question",
-          text.contains("Discard local changes for:\ntracked.txt") && !text.contains("permanently"), text);
+          text.startsWith(T("Discard changes") + "\n" +
+                          T("Discard local changes for:\n%1").arg("tracked.txt")) &&
+              !text.contains(deletesText(1, "tracked.txt")),
+          text);
     discardVia(panel, "tracked.txt", true);
     check("Yes restores the committed text", waitFor([] { return get("tracked.txt") == "v1\n"; }));
+
+    std::printf("=== names that look like patterns ===\n");
+    struct Case { const char *name; const char *other; };
+    const Case cases[] = {{"glob2/*.log", "glob2/keep1.log"},
+                          {"glob2/q?.txt", "glob2/qa.txt"},
+                          {"glob2/br[ab].txt", "glob2/bra.txt"},
+                          {"glob2/-n.txt", nullptr},
+                          {"glob2/:(glob)x", nullptr}};
+    for (const Case &c : cases) {
+        const QString name = QString::fromUtf8(c.name);
+        text = discardVia(panel, name, true);
+        check(QStringLiteral("%1: the warning lists only itself").arg(name),
+              text.contains(deletesText(1, name)), text);
+        check(QStringLiteral("%1 is deleted").arg(name),
+              waitFor([&] { return !QFileInfo::exists(g_repo + "/" + name); }));
+        if (c.other)
+            check(QStringLiteral("%1 is kept").arg(QString::fromUtf8(c.other)),
+                  QFileInfo::exists(g_repo + "/" + QString::fromUtf8(c.other)));
+    }
+    put("tracked.txt", "v3\n");
+    text = discardVia(panel, "t*.txt", true);
+    check("restoring the tracked t*.txt leaves tracked.txt's edit alone",
+          waitFor([] { return get("t*.txt") == "star v1\n"; }) && get("tracked.txt") == "v3\n");
+
+    std::printf("=== names shown as they are ===\n");
+    text = discardVia(panel, QString::fromUtf8("glob2/nl\nname.txt"), false);
+    check("a newline in a name shows as a mark",
+          text.contains(deletesText(1, QString::fromUtf8("glob2/nl\u21B5name.txt"))), text);
+    text = discardVia(panel, QString::fromUtf8("glob2/say \"hi\" now.txt"), false);
+    check("quotes and spaces show literally, not in git's quoted form",
+          text.contains(deletesText(1, QString::fromUtf8("glob2/say \"hi\" now.txt"))), text);
+
+    std::printf("=== nested repository ===\n");
+    text = discardVia(panel, "box/", false);
+    check("only the file is counted; the nested repository is named as kept",
+          text.contains(deletesText(1, "box/f.txt")) &&
+              text.contains(T("%n nested repository folder(s) are left in place.", 1)),
+          text);
 
     // Let the panel's git runs finish: deleting it mid-run calls their
     // finished handlers on a half-destroyed panel.
