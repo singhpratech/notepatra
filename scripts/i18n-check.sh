@@ -10,7 +10,8 @@
 # any language:
 #   - is empty, or identical to a source longer than 3 characters (allowed
 #     when the source has nothing to translate: brands, placeholders, symbols,
-#     and in the English plural catalogue)
+#     and in the English plural catalogue, or when a reviewer marked the
+#     message with the translator comment "same-as-source")
 #   - has a different set of placeholders (%1..%99, %L1, %n)
 #   - has different HTML tags
 #   - has a different number of & mnemonics (0 or exactly 1, CJK style
@@ -366,8 +367,13 @@ try:
                     problems.append(f"{cname}: {src[:60]!r}: notepatra_en.ts holds only %n (plural) messages")
                 forms = tr_el.findall("numerusform") if msg.get("numerus") == "yes" else []
                 texts = [f.text or "" for f in forms] if forms else [tr_el.text or ""]
+                # A reviewed word that is the same in this language (fr "Terminal",
+                # pt "Zoom") carries the translator comment "same-as-source".
+                same_ok = "same-as-source" in (msg.findtext("translatorcomment") or "")
                 for t in texts:
                     for e in check(src, t, lang):
+                        if same_ok and e == "identical to the source":
+                            continue
                         problems.append(f"{cname}: {src[:60]!r}: {e}")
         print("%-24s %7d %9d %11d %9d" % (name, total, finished, unfinished, obsolete))
         for p in problems:
