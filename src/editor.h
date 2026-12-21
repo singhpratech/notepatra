@@ -22,6 +22,9 @@ public:
 
     bool loadFile(const QString &path, QString *errorOut = nullptr);
     bool saveFile(const QString &path = QString());
+    // Both let a pending phonetic word land first (typing_flush.h).
+    void setText(const QString &text) override;
+    void setReadOnly(bool ro) override;
     // Point the buffer at a file already moved on disk; never writes.
     void retargetPath(const QString &newPath);
     void setLanguage(const QString &lang);

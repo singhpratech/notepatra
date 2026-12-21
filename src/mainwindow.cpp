@@ -324,6 +324,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include <Qsci/qsciscintilla.h>
 #include "shortcut_hints.h"
 #include "typing_composer.h"
+#include "typing_flush.h"
 #include "typing_schemes.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
@@ -3489,6 +3490,26 @@ MainWindow::MainWindow(bool standaloneNoSession)
             return r;
         };
         installMcpControlHost(host); // v0.1.133 Phase 3 verbs
+        // Verbs that change, save or move in a buffer land a pending phonetic word first.
+        const auto commitFirst = [](auto &fn) {
+            if (!fn) return;
+            fn = [inner = fn](auto &&...args) {
+                NpTypingFlush::before(nullptr);
+                return inner(std::forward<decltype(args)>(args)...);
+            };
+        };
+        commitFirst(host.insertText);
+        commitFirst(host.replaceSelection);
+        commitFirst(host.applyEdit);
+        commitFirst(host.saveTab);
+        commitFirst(host.saveTabAs);
+        commitFirst(host.setDiagramSource);
+        commitFirst(host.gotoLine);
+        commitFirst(host.selectRange);
+        commitFirst(host.setLanguage);
+        commitFirst(host.tabAction);
+        commitFirst(host.editTab);
+        commitFirst(host.appAction);
         new McpBridge(std::move(host), this);
     }
 }
@@ -4033,6 +4054,7 @@ void MainWindow::saveFileAs() {
 void MainWindow::closeTab(int index) {
     QWidget *widget = m_tabs->widget(index);
     if (!widget) return;
+    NpTypingFlush::before(widget);  // a pending word makes the tab modified, so it asks
 
     // If it's an editor, check for unsaved changes
     auto *editor = qobject_cast<Editor *>(widget);
@@ -4338,6 +4360,7 @@ void MainWindow::buildMenus() {
         }
     });
     file->addAction(tr("Save All"), this, [this]() {
+        NpTypingFlush::before(nullptr);  // before the modified check below
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
             if (ed && ed->isModified() && !ed->filePath().isEmpty() &&

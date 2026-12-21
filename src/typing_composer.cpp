@@ -2,6 +2,7 @@
 
 #include "typing_composer.h"
 #include "text_commit.h"
+#include "typing_flush.h"
 
 #include <QAbstractScrollArea>
 #include <QApplication>
@@ -262,10 +263,24 @@ private:
     QColor m_fg = Qt::black;
 };
 
-TypingComposer::TypingComposer(Converter convert, QObject *parent)
-    : QObject(parent), m_convert(std::move(convert)) {}
+static QList<TypingComposer *> &allComposers() {
+    static QList<TypingComposer *> list;
+    return list;
+}
 
-TypingComposer::~TypingComposer() { delete m_popup; }
+TypingComposer::TypingComposer(Converter convert, QObject *parent)
+    : QObject(parent), m_convert(std::move(convert)) {
+    allComposers().append(this);
+    NpTypingFlush::hook() = [](QObject *w) {
+        for (TypingComposer *c : allComposers())
+            if (!w || c->m_target == w) c->commitPending();
+    };
+}
+
+TypingComposer::~TypingComposer() {
+    allComposers().removeAll(this);
+    delete m_popup;
+}
 
 QWidget *TypingComposer::popup() const { return m_popup; }
 
@@ -561,14 +576,22 @@ void TypingComposer::commit(QString word, QKeyEvent *trailing) {
     cancel();
     if (!w) return;
     m_reentry = true;
+    // The word was typed while the widget was writable: it lands even if it was locked since.
     auto *ed = qobject_cast<QsciScintilla *>(w.data());
+    auto *le = qobject_cast<QLineEdit *>(w.data());
     if (ed) {
         ed->beginUndoAction();
+        const bool locked = ed->isReadOnly();
+        if (locked) ed->SendScintilla(QsciScintillaBase::SCI_SETREADONLY, 0L);
         NpTextCommit::commit(ed, word);
+        if (locked) ed->SendScintilla(QsciScintillaBase::SCI_SETREADONLY, 1L);
     } else if (!word.isEmpty()) {
+        const bool locked = le && le->isReadOnly();
+        if (locked) le->setReadOnly(false);
         QInputMethodEvent ime;
         ime.setCommitString(word);
         QCoreApplication::sendEvent(w, &ime);
+        if (locked) le->setReadOnly(true);
     }
     if (trailing && w) {
         QKeyEvent again(trailing->type(), trailing->key(), trailing->modifiers(), trailing->text(),
