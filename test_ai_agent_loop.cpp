@@ -239,6 +239,7 @@ public:
     static int changesOfThisTurn(AIPanel *p) { return p->mutationsOfThisTurn(); }
     static bool turnActive(AIPanel *p) { return p->turnActive(); }
     static void clearChat(AIPanel *p) { p->clearChat(); }
+    static void startTranscription(AIPanel *p, const QString &audio) { p->startTranscription(audio); }
     static void toggleVoice(AIPanel *p) { p->toggleSpeechToText(); }
     static QString statusText(AIPanel *p) { return p->m_statusLabel ? p->m_statusLabel->text() : QString(); }
     // The engine of every running change can be interrupted (as DuckDB's
@@ -6038,7 +6039,139 @@ static void testChangeBoundToConnection(const QString &ws) {
                            Qt::CaseInsensitive));
     setupSlowDb(ws);  // "slow" names its own file again
     delete panel;
+
+    // N13b — approved for a name no connection had: a connection added under
+    // that name before the statement starts is not used.
+    {
+        setupSlowDb(ws);
+        resetSlowV();
+        AIPanel *p2 = makePanel(mock, ws);
+        AIPanelTestAccess::setData(p2);
+        QMutexLocker lk0(&mx);
+        entered = false;
+        released = false;
+        lk0.unlock();
+        AIPanelTestAccess::setChangeWorkerHook([&]() {
+            QMutexLocker lk(&mx);
+            entered = true;
+            while (!released) release.wait(&mx, 100);
+        });
+        QJsonObject late = plusOneCall();
+        late[QStringLiteral("connection_name")] = QStringLiteral("late");
+        const auto pb = AIPanelTestAccess::startChange(p2, late);
+        check("N13b vacuity: the worker holds the change before its statement",
+              waitUntil([&]() { QMutexLocker lk(&mx); return entered; }, 15000));
+        // Now "late" exists, on the same file.
+        QVector<DbConnections::Record> all2 = DbConnections::loadAll();
+        DbConnections::Record lateRec;
+        lateRec.name = QStringLiteral("late");
+        lateRec.driver = QStringLiteral("QSQLITE");
+        lateRec.database = g_slowDb;
+        all2.append(lateRec);
+        DbConnections::saveAll(all2);
+        {
+            QMutexLocker lk(&mx);
+            released = true;
+            release.wakeAll();
+        }
+        waitUntil([&]() { return AIPanelTestAccess::runningChanges(p2) == 0; }, 30000);
+        AIPanelTestAccess::setChangeWorkerHook({});
+        const QString ob = AIPanelTestAccess::cardOutcome(pb);
+        check(QStringLiteral("N13b it did not run (v = %1)").arg(slowV()), slowV() == 1.25);
+        check(QStringLiteral("N13b the card says why (\"%1\")").arg(ob.left(90)),
+              ob.contains(AIPanel::tr("not run: no connection had this name when you approved it; "
+                                      "nothing was changed"),
+                          Qt::CaseInsensitive));
+        QVector<DbConnections::Record> all3 = DbConnections::loadAll();
+        for (int i = all3.size() - 1; i >= 0; --i)
+            if (all3[i].name == QLatin1String("late")) all3.remove(i);
+        DbConnections::saveAll(all3);
+        delete p2;
+    }
+    // N13c — the statement runs on the record it is handed, not on a second
+    // lookup of the name: a record of "slow" naming another file runs there.
+    {
+        setupSlowDb(ws);
+        resetSlowV();
+        const QString other = ws + QStringLiteral("/other2.db");
+        QFile::remove(other);
+        QFile::copy(g_slowDb, other);
+        DbConnections::Record boundRec;
+        check("N13c vacuity: \"slow\" is saved", DbConnections::findByName(QStringLiteral("slow"), &boundRec));
+        boundRec.database = other;
+        AiTools::ToolCall c;
+        c.id = QStringLiteral("b1");
+        c.name = QStringLiteral("query_sql");
+        c.args = plusOneCall();
+        c.args[QStringLiteral("_notepatra_host_approved")] = true;
+        const AiTools::ToolResult r = AiTools::execute(c, ws, nullptr, &boundRec);
+        const QString saved = g_slowDb;
+        g_slowDb = other;
+        const double vOther = slowV();
+        g_slowDb = saved;
+        check(QStringLiteral("N13c it ran on the record handed in (v = %1 there, %2 in the saved one; %3)")
+                  .arg(vOther).arg(slowV()).arg(r.content.left(80)),
+              !r.isError && vOther == 2.25 && slowV() == 1.25);
+    }
 }
+
+#ifdef Q_OS_LINUX
+// N14 — speech to text: what whisper starts (ffmpeg) stops with it when the
+// chat is cleared or the panel goes, instead of running on, re-parented.
+static bool pidAlive(qint64 pid) {
+    QFile f(QStringLiteral("/proc/%1/stat").arg(pid));
+    if (pid <= 0 || !f.open(QIODevice::ReadOnly)) return false;
+    const QByteArray st = f.readAll();
+    const int rp = st.lastIndexOf(')');
+    return rp > 0 && st.size() > rp + 2 && st.at(rp + 2) != 'Z';  // a zombie has ended
+}
+static void testSpeechChildrenStopped(const QString &ws) {
+    std::printf("\n=== N14: whisper's own child processes stop with it ===\n");
+    const QString bin = ws + QStringLiteral("/fakebin");
+    QDir().mkpath(bin);
+    const QString pidFile = ws + QStringLiteral("/whisper-child.pid");
+    {
+        QFile f(bin + QStringLiteral("/whisper"));
+        f.open(QIODevice::WriteOnly);
+        // A stand-in for whisper: it starts a long child, as whisper starts ffmpeg.
+        f.write("#!/bin/sh\nsleep 300 &\necho $! > \"$NP_TEST_CHILD_PIDFILE\"\nwait\n");
+        f.close();
+        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    }
+    const QByteArray oldPath = qgetenv("PATH");
+    qputenv("PATH", bin.toUtf8() + ':' + oldPath);
+    qputenv("NP_TEST_CHILD_PIDFILE", pidFile.toUtf8());
+    MockOllama mock;
+    mock.start();
+    for (const bool clear : {true, false}) {
+        const QString tag = clear ? QStringLiteral("N14 Clear:") : QStringLiteral("N14 panel closed:");
+        QFile::remove(pidFile);
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::startTranscription(panel, ws + QStringLiteral("/speech.wav"));
+        qint64 child = 0;
+        waitUntil([&]() {
+            QFile f(pidFile);
+            if (f.open(QIODevice::ReadOnly)) child = f.readAll().trimmed().toLongLong();
+            return child > 0;
+        }, 10000);
+        check(tag + QStringLiteral(" vacuity: the stand-in started its child (%1)").arg(child),
+              child > 0 && pidAlive(child));
+        if (clear) {
+            AIPanelTestAccess::clearChat(panel);
+            settle(50);
+        } else {
+            delete panel;
+            panel = nullptr;
+        }
+        const bool gone = waitUntil([&]() { return !pidAlive(child); }, 3000);
+        check(tag + QStringLiteral(" the child stopped too (%1)").arg(child), gone);
+        if (!gone && child > 0) QProcess::execute(QStringLiteral("kill"), {QStringLiteral("-9"), QString::number(child)});
+        delete panel;
+    }
+    qputenv("PATH", oldPath);
+    qunsetenv("NP_TEST_CHILD_PIDFILE");
+}
+#endif
 
 // ═══════════════════════════════════════════════════════════════════════
 // R — Clear and Stop around held sends, attachments and late outcomes.
@@ -6587,6 +6720,9 @@ int main(int argc, char *argv[]) {
     run("testCapsFollowServer", testCapsFollowServer);
     run("testGenerateEndpointFits", testGenerateEndpointFits);
     run("testChangeBoundToConnection", testChangeBoundToConnection);
+#ifdef Q_OS_LINUX
+    run("testSpeechChildrenStopped", testSpeechChildrenStopped);
+#endif
     run("testClearKeepsTyping", testClearKeepsTyping);
     run("testClearDropsAttachment", testClearDropsAttachment);
     run("testStopDuringCardContinuation", testStopDuringCardContinuation);

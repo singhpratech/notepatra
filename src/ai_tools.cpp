@@ -1979,7 +1979,8 @@ static const char *kAddFileAsConnectionHint =
     "Database = the file path) and query its table 'data'.";
 
 ToolResult executeQuerySql(const ToolCall &call,
-                           DbConnections::QueryInterruptToken *token) {
+                           DbConnections::QueryInterruptToken *token,
+                           const DbConnections::Record *bound) {
     const QString connectionName = call.args.value("connection_name").toString();
     const QString sql = call.args.value("sql").toString();
     int maxRows = call.args.value("max_rows").toInt(100);
@@ -2002,7 +2003,11 @@ ToolResult executeQuerySql(const ToolCall &call,
     }
 
     DbConnections::Record rec;
-    if (!aiSqlRecord(connectionName, allowMutation, &rec)) {
+    if (bound) {
+        // The caller's record (approved for it), not a second lookup by name.
+        rec = *bound;
+        rec.sandboxFilesystem = true;  // as aiSqlRecord: approval never lifts it
+    } else if (!aiSqlRecord(connectionName, allowMutation, &rec)) {
         return makeError(call, "no_connection",
                          QString("No connection named '%1'. Use the Manage "
                                  "Connections... dialog in the AI panel to add one.")
@@ -2353,7 +2358,8 @@ static QString missingRequiredArgument(const ToolCall &call) {
 }
 
 ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
-                   DbConnections::QueryInterruptToken *dbInterrupt) {
+                   DbConnections::QueryInterruptToken *dbInterrupt,
+                   const DbConnections::Record *boundConnection) {
     // hardening: empty tool name produced an "Unknown tool: ''" before — guard early.
     if (call.name.isEmpty()) {
         return makeError(call, "io_error", "Empty tool name.");
@@ -2385,7 +2391,7 @@ ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
     if (call.name == "write_file")      return executeWriteFile(call, workspaceRoot);
     if (call.name == "search")          return executeSearch(call, workspaceRoot);
     if (call.name == "apply_diff")      return executeApplyDiff(call, workspaceRoot);
-    if (call.name == "query_sql")       return executeQuerySql(call, dbInterrupt);
+    if (call.name == "query_sql")       return executeQuerySql(call, dbInterrupt, boundConnection);
     if (call.name == "csv_query")       return executeCsvQuery(call, workspaceRoot);
     if (call.name == "generate_chart")  return executeGenerateChart(call);
     // Read-only git inspection tools — branch / status / diff / log /

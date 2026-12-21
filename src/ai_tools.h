@@ -139,8 +139,13 @@ QStringList suggestedModelsForDataAnalysis();
 // controller thread can abort a slow/hung query mid-flight (Stop / timeout)
 // via dbInterrupt->requestInterrupt(). nullptr keeps the fully-synchronous
 // behaviour. It does not change the result JSON in any way.
+//
+// `boundConnection` (optional, query_sql): the saved connection to run on,
+// as the caller holds it (an approved change runs on the connection the user
+// approved it for). The name in call.args is then not looked up again.
 ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
-                   DbConnections::QueryInterruptToken *dbInterrupt = nullptr);
+                   DbConnections::QueryInterruptToken *dbInterrupt = nullptr,
+                   const DbConnections::Record *boundConnection = nullptr);
 
 // Shared query_sql result-body builder — the SINGLE source of truth for the
 // {connection_name, driver, columns, rows, rows_returned, truncated[, warning]}

@@ -85,7 +85,42 @@
 
 #include <memory>
 
+#ifdef Q_OS_LINUX
+#include <QDir>
+#include <signal.h>
+#include <sys/types.h>
+#endif
+
 namespace {
+
+// Stops a speech-to-text child process and, on Linux, everything it started
+// (whisper runs ffmpeg): those would otherwise outlive it, re-parented to init.
+// The descendants are found before the parent goes, from /proc.
+void stopProcessTree(QProcess *proc, bool gently) {
+#ifdef Q_OS_LINUX
+    QVector<qint64> tree{proc->processId()};
+    if (tree.first() > 0) {
+        QHash<qint64, qint64> parentOf;
+        for (const QString &d : QDir(QStringLiteral("/proc")).entryList(QDir::Dirs)) {
+            bool num = false;
+            const qint64 pid = d.toLongLong(&num);
+            if (!num) continue;
+            QFile f(QStringLiteral("/proc/%1/stat").arg(pid));
+            if (!f.open(QIODevice::ReadOnly)) continue;
+            const QByteArray st = f.readAll();
+            const int rp = st.lastIndexOf(')');  // the name may hold spaces
+            const QList<QByteArray> rest = st.mid(rp + 2).split(' ');
+            if (rp > 0 && rest.size() > 1) parentOf.insert(pid, rest.at(1).toLongLong());
+        }
+        for (int i = 0; i < tree.size(); ++i)
+            for (auto it = parentOf.cbegin(); it != parentOf.cend(); ++it)
+                if (it.value() == tree.at(i)) tree.append(it.key());
+    }
+    for (int i = 1; i < tree.size(); ++i) ::kill(pid_t(tree.at(i)), gently ? SIGTERM : SIGKILL);
+#endif
+    if (gently) proc->terminate();
+    else proc->kill();
+}
 
 // ═══════════════════════════════════════════════════════════════════════
 // Theme-aware palette for the AI Assistant panel — reads Config::theme
@@ -4387,9 +4422,9 @@ void AIPanel::clearChat() {
         QProcess *recordProcess = m_recordProcess;
         m_recordProcess = nullptr;
         disconnect(recordProcess, nullptr, this, nullptr);
-        recordProcess->terminate();
+        stopProcessTree(recordProcess, /*gently=*/true);
         if (!recordProcess->waitForFinished(300))
-            recordProcess->kill();
+            stopProcessTree(recordProcess, /*gently=*/false);
         recordProcess->deleteLater();
     }
 
@@ -4397,9 +4432,9 @@ void AIPanel::clearChat() {
         QProcess *transcribeProcess = m_transcribeProcess;
         m_transcribeProcess = nullptr;
         disconnect(transcribeProcess, nullptr, this, nullptr);
-        transcribeProcess->terminate();
+        stopProcessTree(transcribeProcess, /*gently=*/true);
         if (!transcribeProcess->waitForFinished(300))
-            transcribeProcess->kill();
+            stopProcessTree(transcribeProcess, /*gently=*/false);
         transcribeProcess->deleteLater();
     }
 
@@ -7434,7 +7469,7 @@ AIPanel::~AIPanel() {
     for (QProcess *proc : findChildren<QProcess *>(QString(), Qt::FindDirectChildrenOnly)) {
         QObject::disconnect(proc, nullptr, this, nullptr);
         if (proc->state() != QProcess::NotRunning) {
-            proc->kill();
+            stopProcessTree(proc, /*gently=*/false);
             proc->waitForFinished(2000);
         }
     }
@@ -7650,7 +7685,23 @@ void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run
         // that is slow to answer is, before its statement starts.
         if (s_changeWorkerTestHook) s_changeWorkerTestHook();
         // The connection the user approved it for, not one edited since
-        // under the same name.
+        // under the same name, nor one added under a name that named none
+        // when it was approved.
+        if (!bound && c.name == QLatin1String("query_sql")) {
+            AiTools::ToolResult r;
+            r.id = c.id;
+            r.name = c.name;
+            r.isError = true;
+            r.errorKind = QStringLiteral("connection_unknown");
+            r.content = QString::fromUtf8(QJsonDocument(QJsonObject{
+                {"ok", false}, {"error_kind", r.errorKind},
+                {"message", QStringLiteral("Not run: no connection had the name %1 when the user approved "
+                                           "this statement; nothing was changed. Ask the user before "
+                                           "proposing it again.")
+                                .arg(c.args.value(QStringLiteral("connection_name")).toString())}})
+                                              .toJson(QJsonDocument::Compact));
+            return r;
+        }
         if (bound) {
             DbConnections::Record now;
             const bool same = DbConnections::findByName(bound->name, &now) && now.driver == bound->driver
@@ -7672,7 +7723,9 @@ void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run
                 return r;
             }
         }
-        return AiTools::execute(c, ws, token.get());
+        // Runs on the approved record itself: no lookup by name after the
+        // check above.
+        return AiTools::execute(c, ws, token.get(), bound.get());
     });
     watcher->setFuture(run->future);
     // While it waits for its database file or for DuckDB, its card says who
@@ -7753,6 +7806,11 @@ static QString mutationOutcome(const AiTools::ToolResult &real, const QString &s
             return forModel ? QStringLiteral("not run: its connection was changed after it was approved; "
                                              "nothing was changed")
                             : AIPanel::tr("not run: its connection was changed after you approved it; "
+                                          "nothing was changed");
+        if (real.errorKind == QLatin1String("connection_unknown"))
+            return forModel ? QStringLiteral("not run: no connection had this name when it was approved; "
+                                             "nothing was changed")
+                            : AIPanel::tr("not run: no connection had this name when you approved it; "
                                           "nothing was changed");
         if (real.errorKind == QLatin1String("unknown_at_quit"))
             return forModel ? QStringLiteral("still running when Notepatra closed; its outcome is not known")
