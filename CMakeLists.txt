@@ -3858,6 +3858,15 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.c
     set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
 endif()
 
+# Deleting the Git panel while a git command runs: no hang, no error box.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_teardown.cpp")
+    add_executable(test_gitpanel_teardown test_gitpanel_teardown.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_teardown PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_teardown PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_teardown)
+    set_tests_properties(test_gitpanel_teardown PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+endif()
+
 # ── MCP bridge protocol test (v0.1.118) ──
 # Offscreen-safe: fake editor host + real QLocalServer round-trip. Links
 # Widgets because the write tier's human-approval card is a real QFrame the

@@ -407,6 +407,18 @@ static QStringList gitArgs(const QStringList &args) {
     return QStringList{"-c", "core.quotePath=false"} + args;
 }
 
+// A git run still going at teardown would call its finished handler (error
+// box, tree rebuild) on a half-destroyed panel: cut it loose and stop it first.
+GitPanel::~GitPanel() {
+    for (QProcess *proc : findChildren<QProcess *>(QString(), Qt::FindDirectChildrenOnly)) {
+        QObject::disconnect(proc, nullptr, this, nullptr);
+        if (proc->state() != QProcess::NotRunning) {
+            proc->kill();
+            proc->waitForFinished(2000);
+        }
+    }
+}
+
 QProcess *GitPanel::runGitAsync(const QStringList &args,
                                 std::function<void(const QByteArray &, const QByteArray &, bool)> onDone,
                                 const QString &cwd) {
