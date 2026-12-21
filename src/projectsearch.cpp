@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "projectsearch.h"
+#include "theme_detect.h"
 #include "config.h"
 #include "fonts.h"
 #include "numerals.h"
@@ -685,11 +686,7 @@ void ProjectSearchWorker::search(const Params &p) {
 
 namespace {
 
-static bool psearchIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool psearchIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct PSearchPalette {
     QString bg, cardBg, inputBg, inputBorder, accent, textPrimary, textSecondary, textMuted, highlight;

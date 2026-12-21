@@ -139,6 +139,7 @@
 #include <QToolTip>
 #include <QVector>
 #include "gitgutter.h"
+#include "theme_detect.h"
 #include "git_hunk_apply.h"
 #include "gutter_hunk_popup.h"
 
@@ -1796,7 +1797,7 @@ void Editor::setCrosshairVisible(bool visible) {
 }
 
 void Editor::updateMeasurementTheme() {
-    const QString themeName = m_themeName.isEmpty() ? Config::instance().theme : m_themeName;
+    const QString themeName = m_themeName.isEmpty() ? npResolvedThemeName() : m_themeName;
     const MeasurementTheme theme = measurementThemeFor(themeName);
 
     if (m_horizontalRuler) m_horizontalRuler->setThemeName(themeName);

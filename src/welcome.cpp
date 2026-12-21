@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "welcome.h"
+#include "theme_detect.h"
 #include "config.h"
 #include "fonts.h"
 #include "tool_colors.h"
@@ -53,11 +54,7 @@ private:
 
 namespace {
 
-static bool welcomeIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool welcomeIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct WelcomePalette {
     QString bg;

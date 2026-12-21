@@ -12,6 +12,7 @@
 // Colours are read back from Scintilla (BGR COLORREFs) and compared with
 // what the palette paints for the resolved theme.
 
+#include "aipanel.h"
 #include "compare.h"
 #include "config.h"
 #include "editor.h"
@@ -19,13 +20,19 @@
 #include "mainwindow.h"
 #include "npp_palette.h"
 #include "fonts.h"
+#include "hexeditor.h"
+#include "projectsearch.h"
+#include "searchresults.h"
 #include "themes.h"
+#include "welcome.h"
 
 #include <QAction>
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QImage>
 #include <QKeySequence>
+#include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <Qsci/qsciscintilla.h>
@@ -48,6 +55,17 @@ static QColor styleBack(QsciScintilla *s, int style) {
     return fromBgr(s->SendScintilla(QsciScintilla::SCI_STYLEGETBACK, style));
 }
 static bool darkColour(const QColor &c) { return c.lightnessF() < 0.4; }
+
+// Mean lightness of what the widget paints (0 black .. 1 white).
+static double meanLightness(QWidget *w) {
+    if (w->width() < 200 || w->height() < 150) w->resize(640, 420);
+    const QImage img = w->grab().toImage();
+    double sum = 0;
+    int n = 0;
+    for (int y = 0; y < img.height(); y += 7)
+        for (int x = 0; x < img.width(); x += 7, ++n) sum += QColor(img.pixel(x, y)).lightnessF();
+    return n ? sum / n : -1;
+}
 
 int main(int argc, char *argv[]) {
     QTemporaryDir home;
@@ -142,6 +160,30 @@ int main(int argc, char *argv[]) {
         }
         check(QStringLiteral("%1: Compare panes follow the theme (%2)").arg(label, seen.join(", ")),
               panes >= 2 && themed);
+
+        // Panels with their own palettes: dark theme, mostly dark pixels.
+        WelcomeWidget welcome;
+        ProjectSearch search;
+        HexEditorDialog hex(txt);
+        // The AI panel is measured by its message box, which it styles itself.
+        QWidget *aiInput = nullptr;
+        if (auto *ai = mw.findChild<AIPanel *>())
+            for (QPlainTextEdit *e : ai->findChildren<QPlainTextEdit *>())
+                if (!aiInput && !e->placeholderText().isEmpty()) aiInput = e;
+        struct Panel { const char *name; QWidget *w; } panels[] = {
+            {"AI panel", aiInput},
+            {"Welcome", &welcome},
+            {"Search Results", mw.searchResults()},
+            {"Project Search", &search},
+            {"Hex Editor", &hex},
+        };
+        for (const Panel &p : panels) {
+            const double l = p.w ? meanLightness(p.w) : -1;
+            check(QStringLiteral("%1: %2 is %3 (mean lightness %4)")
+                      .arg(label, QLatin1String(p.name), wantDark ? "dark" : "light")
+                      .arg(l, 0, 'f', 2),
+                  l >= 0 && (wantDark ? l < 0.4 : l > 0.6));
+        }
     }
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

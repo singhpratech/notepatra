@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "searchresults.h"
+#include "theme_detect.h"
 #include "fonts.h"
 #include "config.h"
 #include "numerals.h"
@@ -28,11 +29,7 @@ struct SRPalette {
     QString treeBg, treeFg, selBg, selFg;
     QString fileTone, lineTone, sessionTone;
 };
-static bool srIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool srIsDark() { return npIsDarkTheme(); }  // "System" resolved
 static SRPalette srPalette() {
     if (srIsDark()) {
         return {"#252526", "#D4D4D4", "#1E1E1E",

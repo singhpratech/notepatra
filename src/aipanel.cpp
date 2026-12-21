@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aipanel.h"
+#include "theme_detect.h"
 #include "ai_mention.h"
 #include "unicode_text.h"
 
@@ -110,12 +111,7 @@ struct AiPalette {
     QString accent, muted, linkFg;
 };
 
-static bool aiIsDark() {
-    const QString &t = Config::instance().theme;
-    if (t.compare("System", Qt::CaseInsensitive) == 0) return false; // treat System-unknown as Light
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool aiIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 static AiPalette aiPalette() {
     AiPalette p;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "hexeditor.h"
+#include "theme_detect.h"
 #include "fonts.h"
 #include "config.h"
 #include <QVBoxLayout>
@@ -11,11 +12,7 @@
 #include <QFont>
 
 namespace {
-static bool hexIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool hexIsDark() { return npIsDarkTheme(); }  // "System" resolved
 }
 
 HexEditorDialog::HexEditorDialog(const QString &filePath, QWidget *parent)
