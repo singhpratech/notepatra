@@ -1438,11 +1438,17 @@ static void testStrayNulRoundTrip(const QString &dir) {
 }
 
 // ── Review M4: search cost stays at the old engines' cost ────────────────────
-// Each timing is the best of several runs and is compared with a baseline
-// measured in the same run: Count and Replace All against the Rust whole-
-// document calls the dialog used before, Find Next against QScintilla's own
-// findFirst. A 45 MB file once took 176 ms (whole word) and 592 ms (one é in
-// the file) per Find Next, against 13-16 ms for QScintilla.
+// Each timing is compared with a baseline measured in the same run: Count
+// and Replace All against the Rust whole-document calls the dialog used
+// before, Find Next against QScintilla's own findFirst. A 45 MB file once
+// took 176 ms (whole word) and 592 ms (one é in the file) per Find Next,
+// against 13-16 ms for QScintilla.
+// Load-proof: the two are run in turns, the order swapped every round, and
+// the best (least disturbed) run of each is compared. A busy machine slows
+// both about alike; the regressions this guards against cost 3-40 times the
+// baseline (measured by reintroducing them), far past the 1.6 allowed.
+static constexpr double kSearchRatio = 1.6;
+static constexpr int kSearchRounds = 7;
 static void testSearchPerf(MainWindow &mw, Editor *ed) {
     std::printf("-- search cost against the old engines\n");
     QByteArray doc;
@@ -1471,8 +1477,25 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
         }
         return double(b) / 1e6;
     };
+    // Best of `rounds` runs of `base` and of `ours`, in turns (order swapped
+    // each round), `prep` before every run. Returns {base ms, ours ms}.
+    auto bestOfBoth = [&](const std::function<void()> &prep, const std::function<void()> &baseFn,
+                          const std::function<void()> &oursFn) {
+        qint64 b = std::numeric_limits<qint64>::max(), o = b;
+        for (int i = 0; i < kSearchRounds; ++i) {
+            for (int k = 0; k < 2; ++k) {
+                const bool isBase = (k == 0) == (i % 2 == 0);
+                prep();
+                t.start();
+                (isBase ? baseFn : oursFn)();
+                qint64 &slot = isBase ? b : o;
+                slot = std::min(slot, t.nsecsElapsed());
+            }
+        }
+        return std::make_pair(double(b) / 1e6, double(o) / 1e6);
+    };
     auto check = [&](const char *what, double ours, double base) {
-        const bool ok = ours <= base * 1.25;
+        const bool ok = ours <= base * kSearchRatio;
         EXPECT(QString("%1: %2 ms vs %3 ms before (ratio %4)")
                    .arg(what).arg(ours, 0, 'f', 1).arg(base, 0, 'f', 1)
                    .arg(ours / base, 0, 'f', 2).toUtf8().constData(),
@@ -1499,10 +1522,10 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
         ed->setText("needle5 dog\n");
         const double dialogCost = best(none, [&] { count->click(); });
         ed->setText(text);
-        const double base = dialogCost + best(none, [&] {
-            RustCore::countMatches(ed->text(), c.basePattern, c.baseRegex, false);
-        });
-        const double ours = best(none, [&] { count->click(); });
+        const auto [engine, ours] = bestOfBoth(
+            none, [&] { RustCore::countMatches(ed->text(), c.basePattern, c.baseRegex, false); },
+            [&] { count->click(); });
+        const double base = dialogCost + engine;
         EXPECT(QString("%1 counts 20000 (%2)").arg(c.name, dialogStatus(&dlg)).toUtf8().constData(),
                dialogStatus(&dlg).startsWith("Count: 20000 "));
         check(c.name, ours, base);
@@ -1522,10 +1545,10 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
         ed->setText("x\n");
         const double dialogCost = best(none, [&] { next->click(); });
         ed->setText(text);
-        const double base = dialogCost + best(toTop, [&] {
-            ed->findFirst(baseNeedle, c.regex, false, c.ww, false, true);
-        });
-        const double ours = best(toTop, [&] { next->click(); });
+        const auto [engine, ours] = bestOfBoth(
+            toTop, [&] { ed->findFirst(baseNeedle, c.regex, false, c.ww, false, true); },
+            [&] { next->click(); });
+        const double base = dialogCost + engine;
         if (!c.needle.contains(QChar(0xE9)))
             EXPECT(QString("%1 selects the last line").arg(c.name).toUtf8().constData(),
                    ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART) == last);
@@ -1539,13 +1562,16 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
     ui.replFind->setCurrentText("needle5");
     ui.replWith->setCurrentText("NEEDLE");
     const auto reset = [&] { ed->setText(text); };
-    const double base = best(reset, [&] {
-        RustCore::countMatches(ed->text(), "needle5", false, false);
-        const QString r = RustCore::replaceAll(ed->text(), "needle5", "NEEDLE", false, false);
-        ed->selectAll();
-        ed->replaceSelectedText(r);
-    });
-    const double ours = best(reset, [&] { buttonNamed(ui.replTab, "Replace All")->click(); });
+    QPushButton *replaceAll = buttonNamed(ui.replTab, "Replace All");
+    const auto [base, ours] = bestOfBoth(
+        reset,
+        [&] {
+            RustCore::countMatches(ed->text(), "needle5", false, false);
+            const QString r = RustCore::replaceAll(ed->text(), "needle5", "NEEDLE", false, false);
+            ed->selectAll();
+            ed->replaceSelectedText(r);
+        },
+        [&] { replaceAll->click(); });
     EXPECT("Replace All replaced every match", !ed->text().contains("needle5"));
     check("Replace All", ours, base);
     ed->setText(QString());
@@ -1746,9 +1772,11 @@ static void testSystemThemeProbeOffGuiThread(MainWindow &mw, Editor *ed) {
     t.start();
     QApplication::sendEvent(&mw, &activation);
     const double ms = double(t.nsecsElapsed()) / 1e6;
-    EXPECT(QString("activation returns in %1 ms with a 500 ms probe (want < 20)")
+    // Typically 0.1 ms; a probe run here costs its 500 ms (once 621 ms). The
+    // bound leaves room for a busy machine delaying this thread.
+    EXPECT(QString("activation returns in %1 ms with a 500 ms probe (want < 100)")
                .arg(ms, 0, 'f', 1).toUtf8().constData(),
-           ms < 20 && !paperIsDark());
+           ms < 100 && !paperIsDark());
     pump(3000, [&] { return paperIsDark(); });
     EXPECT(QString("the probe ran once on a worker (%1) and its Dark was applied (dark %2, "
                    "editor dark %3)")
@@ -2018,14 +2046,9 @@ static void testEmptyRegexMatches(MainWindow &mw, Editor *ed) {
         q.pattern = b.find;
         q.regex = true;
         QElapsedTimer t;
-        for (int i = 0; i < 3; ++i) {
-            t.start();
-            TextSearch::findAll(b.doc.constData(), b.doc.size(), q);
-            spans = std::min(spans, t.nsecsElapsed());
-            ed->setText("x\n");
-            t.start();
-            replaceAll->click();
-            dialog = std::min(dialog, t.nsecsElapsed());
+        // Best of 5 rounds, the old and new Replace All in turns (order
+        // swapped each round), so load from other processes hits both.
+        const auto oldWay = [&] {
             ed->setText(text);
             t.start();
             const QString pat = "(?mR)" + b.find;
@@ -2035,10 +2058,28 @@ static void testEmptyRegexMatches(MainWindow &mw, Editor *ed) {
                 ed->replaceSelectedText(r);
             }
             base = std::min(base, t.nsecsElapsed());
+        };
+        const auto newWay = [&] {
             ed->setText(text);
             t.start();
             replaceAll->click();
             ours = std::min(ours, t.nsecsElapsed());
+        };
+        for (int i = 0; i < 5; ++i) {
+            t.start();
+            TextSearch::findAll(b.doc.constData(), b.doc.size(), q);
+            spans = std::min(spans, t.nsecsElapsed());
+            ed->setText("x\n");
+            t.start();
+            replaceAll->click();
+            dialog = std::min(dialog, t.nsecsElapsed());
+            if (i % 2 == 0) {
+                oldWay();
+                newWay();
+            } else {
+                newWay();
+                oldWay();
+            }
         }
         base += dialog;
         EXPECT(QString("Replace All, %1: %2 ms vs %3 ms as before + %4 ms for the spans "
@@ -2046,7 +2087,8 @@ static void testEmptyRegexMatches(MainWindow &mw, Editor *ed) {
                    .arg(b.name).arg(ours / 1e6, 0, 'f', 1).arg(base / 1e6, 0, 'f', 1)
                    .arg(spans / 1e6, 0, 'f', 1)
                    .arg(double(ours) / double(base + spans), 0, 'f', 2).toUtf8().constData(),
-               ours <= (base + spans) * 2);
+               // Under load up to 1.5; a regex compiled per span was 65.
+               ours <= (base + spans) * 3);
     }
     ed->setText(QString());
     radioNamed(ui.replTab, "Normal")->setChecked(true);
