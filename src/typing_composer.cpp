@@ -420,10 +420,8 @@ QString TypingComposer::best(const QString &input) const {
 }
 
 bool TypingComposer::joinsBuffer(const QString &text) const {
-    // A sign the scheme reads inside words joins it, and so does one the
-    // conversion changes (e' -> é, a digit in Hindi). Passed through
-    // unchanged, it ends the word instead.
-    if (m_wordChars.contains(text)) return true;
+    // The scheme's word characters join the word; without a list, a sign the conversion changes does.
+    if (!m_wordChars.isEmpty()) return m_wordChars.contains(text);
     return best(m_buffer + text) != best(m_buffer) + text;
 }
 

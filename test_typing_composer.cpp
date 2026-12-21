@@ -729,6 +729,33 @@ int main(int argc, char *argv[]) {
         EXPECT(shown("kaam + Space types काम", ed->text()), ed->text() == u("काम "));
         type(ed, "kya 2 ");
         EXPECT(shown("kya and a Hindi digit", ed->text()), ed->text() == u("काम क्या २ "));
+        const struct { const char *scheme, *keys, *want; } words[] = {
+            {"hi", "raam| ", "राम। "},     {"hi", "raam|| ", "राम॥ "},
+            {"hi", "kaam, jal ", "काम, जल "},
+            {"fr", "e'te' ", "été "},      {"ko-2set", "gksrnrdj ", "한국어 "},
+            {"ko-rr", "hangugeo ", "한국어 "}, {"ja-kana", "arigatou ", "ありがとう "},
+            {"zh-pinyin", "zhong1guo2 ", "zhōngguó "},
+        };
+        for (const auto &w : words) {
+            QAction *pick = nullptr;
+            if (auto *menu = mw4.findChild<QMenu *>(QStringLiteral("menuPhoneticTyping")))
+                for (QAction *a : menu->actions())
+                    if (a->data().toString() == QLatin1String(w.scheme)) pick = a;
+            EXPECT(QByteArray("the menu lists ") + w.scheme, pick);
+            if (!pick) continue;
+            pick->trigger();
+            settle();
+            Editor *e = freshTab(mw4);
+            type(e, w.keys);
+            EXPECT(shown((QByteArray(w.scheme) + ": " + w.keys).constData(), e->text()), e->text() == u(w.want));
+            e->setModified(false);
+        }
+        // Longer than the engine takes: no candidates, so the Latin goes in as typed.
+        Editor *e = freshTab(mw4);
+        const QByteArray longWord = QByteArray(300, 'k');
+        type(e, (longWord + " ").constData());
+        EXPECT("a 300-letter word stays Latin", e->text() == QString::fromLatin1(longWord + " "));
+        e->setModified(false);
         ed->setModified(false);
         mw4.setTypingEnabled(false);
         mw4.close();
