@@ -234,7 +234,7 @@ void FontPackDialog::onInstallSelected() {
     m_progress->setValue(0);
     m_btnInstall->setEnabled(false);
     m_btnRemove->setEnabled(false);
-    m_status->setText(tr("Downloading %1 font(s)…").arg(m_totalToInstall));
+    m_status->setText(tr("Downloading %n font(s)…", nullptr, m_totalToInstall));
     m_installer->install(toFetch);
 }
 
@@ -253,7 +253,7 @@ void FontPackDialog::onRemoveSelected() {
         }
     }
     rebuildTree();
-    m_status->setText(tr("Removed %1 font(s). Currently-rendered text keeps the previous family until you restart Notepatra.").arg(removed));
+    m_status->setText(tr("Removed %n font(s). Currently-rendered text keeps the previous family until you restart Notepatra.", nullptr, removed));
 }
 
 void FontPackDialog::onFontProgress(const Entry &e,
@@ -286,7 +286,7 @@ void FontPackDialog::onAllFinished() {
     m_btnInstall->setEnabled(true);
     m_btnRemove->setEnabled(true);
     rebuildTree();
-    m_status->setText(tr("Done — installed %1 font(s).").arg(m_doneSoFar));
+    m_status->setText(tr("Done — installed %n font(s).", nullptr, m_doneSoFar));
     m_doneSoFar = 0;
     m_totalToInstall = 0;
 }

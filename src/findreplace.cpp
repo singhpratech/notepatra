@@ -805,7 +805,7 @@ void FindReplaceDialog::doCount() {
     const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
     const int count = dialogSpans(e, spec).size();
-    setDialogStatus(tr("Count: %1 match(es) for \"%2\"").arg(npDisplayNumber(qint64(count)), needle));
+    setDialogStatus(npDisplayTemplate(tr("Count: %n match(es) for \"%1\"", nullptr, count)).arg(needle));
 }
 
 void FindReplaceDialog::doFindAllCurrent() {
@@ -1262,10 +1262,11 @@ void FindReplaceDialog::doMarkAll() {
 
     if (largeFile && positions.size() > cap) {
         setDialogStatus(
-            tr("Marked first %1 of %2 occurrence(s) — capped for performance on large files")
-                .arg(npDisplayNumber(qint64(drawCount)), npDisplayNumber(qint64(positions.size()))));
+            npDisplayTemplate(tr("Marked first %1 of %n occurrence(s) — capped for performance on large files",
+                                 nullptr, int(positions.size())))
+                .arg(npDisplayNumber(qint64(drawCount))));
     } else {
-        setDialogStatus(tr("Marked %1 occurrence(s)").arg(npDisplayNumber(qint64(positions.size()))));
+        setDialogStatus(npDisplayTemplate(tr("Marked %n occurrence(s)", nullptr, int(positions.size()))));
     }
 }
 

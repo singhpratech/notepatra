@@ -1535,15 +1535,15 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
     box.setIcon(QMessageBox::Warning);
     box.setWindowTitle(tr("Project Search — large result set"));
     box.setText(npRichDigits(
-        tr("<b>Found %1 matches across %2 file(s).</b>")
-            .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches)),
+        npDisplayTemplate(tr("<b>Found %1 matches across %n file(s).</b>", nullptr,
+                             int(filesWithMatches)))
+            .arg(npDisplayNumber(totalMatches)),
         box.font(), /*html=*/true));
     box.setInformativeText(npRichDigits(
-        tr("Scanned %1 of %2 files (%3%). %4 file(s) still to go.<br><br>"
-                "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
-                "What do you want to do?")
-            .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct),
-                 npDisplayNumber(remaining)),
+        npDisplayTemplate(tr("Scanned %1 of %2 files (%3%). %n file(s) still to go.<br><br>"
+                             "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
+                             "What do you want to do?", nullptr, int(remaining)))
+            .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct)),
         box.font(), /*html=*/true));
 
     // QMessageBox button labels — text only; the role decides which is
@@ -1873,14 +1873,15 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         // Different status text so they know they're looking at a partial
         // (but their own choice).
         npSetDigitText(m_statusLabel, 
-            tr("⏸ Stopped at user request — showing %1 matches across "
-                    "%2 file(s) · %3 lines scanned · %4. Search again to "
-                    "see more results.")
-                .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), lines, elapsed));
+            npDisplayTemplate(tr("⏸ Stopped at user request — showing %1 matches across "
+                                 "%n file(s) · %2 lines scanned · %3. Search again to "
+                                 "see more results.", nullptr, int(filesWithMatches)))
+                .arg(npDisplayNumber(totalMatches), lines, elapsed));
     } else {
         npSetDigitText(m_statusLabel, 
-            tr("✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.")
-                .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), npDisplayNumber(totalFiles), lines, elapsed));
+            npDisplayTemplate(tr("✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.",
+                                 nullptr, int(filesWithMatches)))
+                .arg(npDisplayNumber(totalMatches), npDisplayNumber(totalFiles), lines, elapsed));
     }
 
     // v0.1.93 — desktop notification when a long search completes while

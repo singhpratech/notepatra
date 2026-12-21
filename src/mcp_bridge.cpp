@@ -3759,10 +3759,11 @@ void McpBridge::verbSaveAll(QLocalSocket *client, int id,
         shown << sanitizeForCard(QDir::toNativeSeparators(t.path));
     const QString desc =
         untitled.isEmpty()
-            ? tr("save_all: save %1 modified file(s) to disk").arg(targets.size())
-            : tr("save_all: save %1 modified file(s) to disk (%2 untitled tab(s) skipped)")
-                  .arg(targets.size())
-                  .arg(untitled.size());
+            ? tr("save_all: save %n modified file(s) to disk", nullptr, int(targets.size()))
+            //: %1 = "N modified file(s)", %2 = "N untitled tab(s)".
+            : tr("save_all: save %1 to disk (%2 skipped)")
+                  .arg(tr("%n modified file(s)", nullptr, int(targets.size())),
+                       tr("%n untitled tab(s)", nullptr, int(untitled.size())));
     enqueueApproval(client, id, desc,
                     elideForCard(shown.join(QLatin1Char('\n')), 1200),
                     [this, targets, base](QString *) {
@@ -3809,8 +3810,8 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
         int steps = 1;
         if (!(e = optInt(args, "steps", 1, 100, 1, false, &steps)).isEmpty()) return e;
         //: %1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.
-        *what = tr("%1 in '%2': %1 the last %3 edit(s)")
-                    .arg(verb, label).arg(steps);
+        *what = tr("%1 in '%2': %1 the last %n edit(s)", nullptr, steps)
+                    .arg(verb, label);
     } else if (verb == QLatin1String("transform_lines")) {
         QString op, scope;
         if (!(e = optEnum(args, "op", kLineOps(), QString(), &op)).isEmpty()) return e;
@@ -4275,13 +4276,14 @@ void McpBridge::applyEditEx(QLocalSocket *client, int id,
     QString desc;
     QStringList lines;
     if (allOpen) {
-        desc = tr("apply_edit in %1 open tab(s): %2 (%3 match(es) "
-                  "in total)")
-                   .arg(targets.size()).arg(what).arg(total);
+        //: %1 = number of open tabs, %2 = the edit; %n = matches in total.
+        desc = tr("apply_edit in %1 open tab(s): %2 (%n match(es) "
+                  "in total)", nullptr, int(total))
+                   .arg(targets.size()).arg(what);
         for (const Target &t : targets)
             lines << QStringLiteral("%1: %2").arg(sanitizeForCard(t.title)).arg(t.count);
     } else {
-        desc = tr("apply_edit in '%1': %2 (%3 match(es))")
+        desc = tr("apply_edit in '%1': %2 (%n match(es))", nullptr, int(targets.first().count))
                    .arg(elideForCard(targets.first().title, kApprovalDescChars),
                         what)
                    .arg(targets.first().count);
@@ -4854,13 +4856,13 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         o.fullPreview = true;
         QString desc;
         if (verb == QLatin1String("git_stage"))
-            desc = tr("git add in %1: stage %2 file(s)").arg(shownRepo).arg(rels.size());
+            desc = tr("git add in %1: stage %n file(s)", nullptr, int(rels.size())).arg(shownRepo);
         else if (verb == QLatin1String("git_unstage"))
-            desc = tr("git reset in %1: unstage %2 file(s) (the working copy is "
-                      "kept)").arg(shownRepo).arg(rels.size());
+            desc = tr("git reset in %1: unstage %n file(s) (the working copy is "
+                      "kept)", nullptr, int(rels.size())).arg(shownRepo);
         else {
             desc = tr("git checkout -- in %1: discard the uncommitted changes in "
-                      "%2 file(s)").arg(shownRepo).arg(rels.size());
+                      "%n file(s)", nullptr, int(rels.size())).arg(shownRepo);
             o.warning = tr(
                 "Data loss: the working-tree changes in these files are thrown away and "
                 "cannot be recovered. Each file goes back to its staged (or last committed) "
@@ -4896,8 +4898,9 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
             o.warning = tr("Staged files on the credential deny-list: %1")
                             .arg(secret.join(QStringLiteral(", ")));
         const QString desc =
-            tr("git commit on branch '%1' in %2: %3 staged file(s); hooks run")
-                .arg(sanitizeForCard(branch), shownRepo).arg(staged.size());
+            tr("git commit on branch '%1' in %2: %n staged file(s); hooks run", nullptr,
+               int(staged.size()))
+                .arg(sanitizeForCard(branch), shownRepo);
         const QString preview = tr("Message:\n%1\n\nStaged files:\n%2")
                                     .arg(fullTextPreview(msg), bulletList(staged));
         const QJsonObject a{{QStringLiteral("message"), msg},
@@ -4988,16 +4991,13 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
                 return;
             }
             desc = msg.isEmpty()
-                       ? tr("git stash push -u in %1: set aside the changes in %2 "
-                            "file(s), untracked ones included")
+                       ? tr("git stash push -u in %1: set aside the changes in %n "
+                            "file(s), untracked ones included", nullptr, n)
                              .arg(shownRepo)
-                             .arg(n)
-                       //: %3 is the stash message the client supplied.
-                       : tr("git stash push -u in %1: set aside the changes in %2 "
-                            "file(s), untracked ones included ('%3')")
-                             .arg(shownRepo)
-                             .arg(n)
-                             .arg(elideForCard(sanitizeForCard(msg), kApprovalDescChars));
+                       //: %2 is the stash message the client supplied.
+                       : tr("git stash push -u in %1: set aside the changes in %n "
+                            "file(s), untracked ones included ('%2')", nullptr, n)
+                             .arg(shownRepo, elideForCard(sanitizeForCard(msg), kApprovalDescChars));
         } else {
             if (stashes == 0) {
                 sendError(client, id, QStringLiteral("there is no stash to %1").arg(action));
@@ -5259,9 +5259,8 @@ void McpBridge::verbNoter(QLocalSocket *client, int id, const QJsonObject &args,
                       "fire again").arg(title, dueText);
         } else {
             const QDateTime until = QDateTime::currentDateTime().addSecs(qint64(minutes) * 60);
-            desc = tr("snooze the reminder on note '%1' for %2 minute(s), until %3")
-                       .arg(title).arg(minutes)
-                       .arg(until.toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+            desc = tr("snooze the reminder on note '%1' for %n minute(s), until %2", nullptr, minutes)
+                       .arg(title, until.toString(QStringLiteral("yyyy-MM-dd HH:mm")));
             a[QStringLiteral("minutes")] = minutes;
         }
         enqueueApprovalEx(client, id, desc, QString(), CardOptions(), run(a));
