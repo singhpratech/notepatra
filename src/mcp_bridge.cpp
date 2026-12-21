@@ -114,6 +114,11 @@
 // v0.1.133 — tab selector everywhere: tab_id | tab_index (title for reads).
 // Results that name a tab carry tab_index AND tab_id. find_in_tab and
 // search_project take match_case?/whole_word? and report a 1-based column;
+// EVERY column on this wire (find_in_tab / search_project column,
+// get_status cursor_col and selection cols, select_range and insert_text
+// cols) is 1-based and counts UTF-16 code units, the LSP default: an emoji
+// is 2 columns, a Hindi letter or vowel sign 1. The host converts to and
+// from QScintilla's code-point index (NpText::utf16ToCodePointIndex).
 // apply_edit takes regex?/match_case?/whole_word?/scope("tab"|"all_open").
 //   READ  check_brackets/fix_brackets/hash_text{algo}/encode_text{op}/
 //         repair_json/markdown_convert{op}/mermaid_to_npd/list_symbols
@@ -338,7 +343,7 @@ struct LineMatcher {
     bool matchCase = false;
     bool wholeWord = false;
     QRegularExpression re;
-    // 0-based column of the first match in `line`, -1 when none.
+    // 0-based column (UTF-16 units) of the first match in `line`, -1 when none.
     int find(const QString &line) const {
         if (regex) {
             const QRegularExpressionMatch m = re.match(line);

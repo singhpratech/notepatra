@@ -128,6 +128,36 @@ inline QString decodeCapped(const QByteArray &bytes, int capBytes, bool *truncat
     return QString::fromUtf8(utf8PrefixAtGrapheme(u8, capBytes));
 }
 
+// ── Columns ─────────────────────────────────────────────────────────────
+// MCP columns count UTF-16 code units (the LSP default, and what find_in_tab
+// always reported); QScintilla's line "index" counts code points. On a line
+// with an emoji the two differ, and mixing them put inserts in the wrong
+// place. These convert within one line's text.
+
+// QScintilla index (code points) -> 0-based UTF-16 column.
+inline int codePointIndexToUtf16(const QString &line, int index) {
+    int u = 0;
+    for (int cp = 0; cp < index && u < line.size(); ++cp)
+        u += (line.at(u).isHighSurrogate() && u + 1 < line.size() &&
+              line.at(u + 1).isLowSurrogate()) ? 2 : 1;
+    return u;
+}
+
+// 0-based UTF-16 column -> QScintilla index (code points). Clamped to the
+// line; a column between the two halves of a surrogate pair moves back to
+// the start of that character.
+inline int utf16ToCodePointIndex(const QString &line, int col) {
+    col = qBound(0, col, line.size());
+    int cp = 0;
+    for (int u = 0; u < col; ++cp) {
+        const int w = (line.at(u).isHighSurrogate() && u + 1 < line.size() &&
+                       line.at(u + 1).isLowSurrogate()) ? 2 : 1;
+        if (u + w > col) break;
+        u += w;
+    }
+    return cp;
+}
+
 }  // namespace NpText
 
 #endif

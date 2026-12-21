@@ -135,6 +135,26 @@ int main(int argc, char **argv) {
     // न म स्ते: 8 bytes end inside स, and स्ते is one conjunct cluster.
     check("decodeCapped: cut on a cluster, flagged", cut && capped == QString::fromUtf8("नम"));
 
+    // ── column units: UTF-16 <-> QScintilla code-point index ──
+    const QString em = QString::fromUtf8("😀😀x");
+    check("cp->utf16: after two emoji is 4", NpText::codePointIndexToUtf16(em, 2) == 4);
+    check("utf16->cp: column 4 is index 2", NpText::utf16ToCodePointIndex(em, 4) == 2);
+    check("utf16->cp: inside an emoji goes to its start", NpText::utf16ToCodePointIndex(em, 1) == 0 &&
+                                                              NpText::utf16ToCodePointIndex(em, 3) == 1);
+    check("utf16->cp: clamped to the line", NpText::utf16ToCodePointIndex(em, 99) == 3 &&
+                                                NpText::utf16ToCodePointIndex(em, -3) == 0);
+    const QString hiLine = QString::fromUtf8("नमस्ते x");
+    bool same = true;
+    for (int i = 0; i <= hiLine.size(); ++i)
+        same = same && NpText::utf16ToCodePointIndex(hiLine, i) == i &&
+               NpText::codePointIndexToUtf16(hiLine, i) == i;
+    check("Hindi (BMP) and ASCII: both units are equal", same);
+    bool round = true;
+    const QString mixed = QString::fromUtf8("a😀बि👍🏽c");
+    for (int cp = 0; cp <= mixed.toUcs4().size(); ++cp)
+        round = round && NpText::utf16ToCodePointIndex(mixed, NpText::codePointIndexToUtf16(mixed, cp)) == cp;
+    check("cp -> utf16 -> cp round-trips", round);
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

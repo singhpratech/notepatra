@@ -1996,6 +1996,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
             if (ed->hasSelectedText()) {
                 int l1 = 0, c1 = 0, l2 = 0, c2 = 0;
                 ed->getSelection(&l1, &c1, &l2, &c2);
+                c1 = NpText::codePointIndexToUtf16(ed->text(l1), c1); // UTF-16 units
+                c2 = NpText::codePointIndexToUtf16(ed->text(l2), c2);
                 QJsonObject sel;
                 sel[QStringLiteral("start_line")] = l1 + 1;
                 sel[QStringLiteral("start_col")] = c1 + 1;
@@ -2011,6 +2013,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
             int l = 0, c = 0;
             if (auto *ed = currentEditor()) {
                 ed->getCursorPosition(&l, &c);
+                // MCP columns are UTF-16 code units, 1-based (see mcp_bridge.cpp)
+                c = NpText::codePointIndexToUtf16(ed->text(l), c);
                 ++l; ++c; // status-bar convention: 1-based
             }
             if (line) *line = l;
@@ -2056,7 +2060,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
                        (t.at(len - 1) == QLatin1Char('\n') ||
                         t.at(len - 1) == QLatin1Char('\r')))
                     --len;
-                return qBound(0, col1based - 1, len);
+                // col counts UTF-16 units; QScintilla indexes code points.
+                return NpText::utf16ToCodePointIndex(t.left(len), col1based - 1);
             };
             m_tabs->setCurrentIndex(tabIndex);
             ed->setSelection(lineFrom, clampCol(lineFrom, startCol), lineTo,
@@ -2181,7 +2186,9 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 while (len > 0 && (lineText.at(len - 1) == QLatin1Char('\n') ||
                                    lineText.at(len - 1) == QLatin1Char('\r')))
                     --len;
-                ed->insertAt(text, line - 1, qBound(0, col - 1, len));
+                // col counts UTF-16 units; QScintilla indexes code points.
+                ed->insertAt(text, line - 1,
+                             NpText::utf16ToCodePointIndex(lineText.left(len), col - 1));
             } else {
                 ed->insert(text); // at cursor
             }

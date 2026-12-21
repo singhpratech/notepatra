@@ -5166,6 +5166,26 @@ private slots:
         QCOMPARE(any.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
     }
 
+    // The one column unit on this wire: 1-based UTF-16 code units (an emoji
+    // is 2). find_in_tab defines it; the host converts for select_range,
+    // insert_text and get_status (test_mcp_host_control "cols:").
+    void find_in_tab_columns_are_utf16_units() {
+        const QString saved = m_fakeTabs[0].text;
+        m_fakeTabs[0].text = QString::fromUtf8("😀😀x\nनमस्ते x\nabc x\n");
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        const QJsonArray m = call(s, 1, QStringLiteral("find_in_tab"),
+                                  {{"index", 0}, {"query", "x"}, {"match_case", true}})
+                                 .value(QLatin1String("result")).toObject()
+                                 .value(QLatin1String("matches")).toArray();
+        QCOMPARE(m.size(), 3);
+        QCOMPARE(m.at(0).toObject().value(QLatin1String("column")).toInt(), 5);
+        QCOMPARE(m.at(1).toObject().value(QLatin1String("column")).toInt(), 8);
+        QCOMPARE(m.at(2).toObject().value(QLatin1String("column")).toInt(), 5);
+        m_fakeTabs[0].text = saved;
+    }
+
     // apply_edit options: literal default unchanged; options go to the host
     // engine; all_open shows one card with every tab and its count.
     void v0133_apply_edit_options_and_all_open() {

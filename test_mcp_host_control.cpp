@@ -48,6 +48,7 @@
 
 #include <QTextEdit>
 #include <QTextCodec>
+#include <QHash>
 #include <Qsci/qsciscintilla.h>
 
 #include <cstdio>
@@ -917,6 +918,57 @@ int main(int argc, char *argv[]) {
     EXPECT("hex_dump outside the workspace refused", !ok(r));
     r = callCard("clear_recent_files", {}, true);
     EXPECT("clear_recent_files empties the list", ok(r) && Config::instance().recentFiles.isEmpty());
+
+    {   // MCP columns are UTF-16 code units everywhere. find_in_tab always
+        // reported them; cursor_col / selection cols were QScintilla code
+        // points and insert_text / select_range took code points, so on
+        // "😀😀x" find_in_tab said column 5 and insert_text at column 5 went
+        // past the end of the line. ASCII results are unchanged.
+        writeFile(g_repo + "/cols.txt",
+                  QString::fromUtf8("😀😀x\nनमस्ते x\nabc x\n😀a😀x\n").toUtf8());
+        const qint64 tid = openFile(g_repo + "/cols.txt");
+        Editor *ed = editorById(tid);
+        EXPECT("cols: file opened", tid >= 0 && ed);
+        r = call("find_in_tab", {{"tab_id", tid}, {"query", "x"}, {"match_case", true}});
+        QHash<int, int> colOf;
+        for (const QJsonValue &m : res(r).value("matches").toArray())
+            colOf[m.toObject().value("line").toInt()] = m.toObject().value("column").toInt();
+        EXPECT("cols: find_in_tab reports UTF-16 columns (5, 8, 5, 6)",
+               colOf.value(1) == 5 && colOf.value(2) == 8 && colOf.value(3) == 5 && colOf.value(4) == 6);
+        const QStringList want = {QString::fromUtf8("😀😀Yx"), QString::fromUtf8("नमस्ते Yx"),
+                                  QStringLiteral("abc Yx"), QString::fromUtf8("😀a😀Yx")};
+        for (int line = 1; line <= 4 && ed; ++line) {
+            const int col = colOf.value(line);
+            // select_range on the hit selects exactly the hit, and the
+            // cursor / selection come back in the same unit.
+            r = call("select_range", {{"tab_id", tid}, {"start_line", line}, {"start_col", col},
+                                      {"end_line", line}, {"end_col", col + 1}});
+            const QByteArray tag = QByteArray::number(line);
+            EXPECT(("cols: select_range at the find column selects the hit, line " + tag).constData(),
+                   ok(r) && ed->selectedText() == "x");
+            const QJsonObject st = res(call("get_status"));
+            EXPECT(("cols: get_status cursor_col uses the same unit, line " + tag).constData(),
+                   st.value("cursor_line").toInt() == line && st.value("cursor_col").toInt() == col + 1);
+            const QJsonObject sel = st.value("selection").toObject();
+            EXPECT(("cols: get_status selection cols use the same unit, line " + tag).constData(),
+                   !st.contains("selection") ||
+                       (sel.value("start_col").toInt() == col && sel.value("end_col").toInt() == col + 1));
+            r = callCard("insert_text", {{"tab_id", tid}, {"line", line}, {"col", col}, {"text", "Y"}}, true);
+            QString got = ed->text(line - 1);
+            while (got.endsWith('\n') || got.endsWith('\r')) got.chop(1);
+            EXPECT(("cols: insert_text at the find column lands before the hit, line " + tag).constData(),
+                   ok(r) && got == want.at(line - 1));
+        }
+        // A column inside a surrogate pair never splits the emoji.
+        if (ed) {
+            r = callCard("insert_text", {{"tab_id", tid}, {"line", 1}, {"col", 2}, {"text", "Z"}}, true);
+            QString got = ed->text(0);
+            while (got.endsWith('\n')) got.chop(1);
+            EXPECT("cols: a column inside an emoji inserts before it, never between its halves",
+                   ok(r) && got == QString::fromUtf8("Z😀😀Yx"));
+            ed->setModified(false);
+        }
+    }
 
     {   // compare_with_file reads the file as UTF-8, not the system code page
         // (ANSI on Windows turned Hindi into '?'): forced to windows-1252 here.
