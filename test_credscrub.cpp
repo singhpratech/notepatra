@@ -314,6 +314,56 @@ int main() {
                 std::exit(1);
             }
         }
+        // Digest and SigV4 only in their header / query context.
+        const QString hex32 = QString(32, 'f');
+        gone(QString("Proxy-Authorization: Digest username=\"u\", response=\"") + hex32 + "\"", hex32,
+             "[REDACTED-DIGEST-RESPONSE]");
+        gone(QString("{\"Authorization\": \"Digest username=\\\"u\\\", response=\\\"") + hex32 + "\\\"\"}", hex32,
+             "[REDACTED-DIGEST-RESPONSE]");
+        gone(QString("X-Amz-Signature=") + sig, sig, "[REDACTED-AWS-SIGNATURE]");
+        gone(QString("?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20250101T000000Z&Signature=") + sig, sig,
+             "[REDACTED-AWS-SIGNATURE]");
+        gone(QString("https://b.s3.amazonaws.com/k?X-Amz-Credential=") + keyId +
+                 "%2F20250101&X-Amz-Signature=" + sig + "&X-Amz-Security-Token=" + tok,
+             tok, "[REDACTED-AWS-SESSION-TOKEN]");
+        for (const QString &clean :
+             {QString("sha256 signature=") + sig + " for release.tar.gz",
+              QString("signature=") + sig,
+              QString("Signature: ") + sig,
+              QString("digest = md5(body); response = \"") + hex32 + "\"",
+              QString("Read the Digest; the response = ") + hex32,
+              QString("Authorization: Digest is described in RFC 7616\nresponse = \"") + hex32 + "\"",
+              QString("AWS4-HMAC-SHA256 is the algorithm.\nsignature=") + sig}) {
+            int m = -1;
+            const QString o = CredScrub::redact(clean, &m);
+            if (m != 0 || o != clean) {
+                std::fprintf(stderr, "FAIL: %s line %d: false positive (count %d):\n  %s\n  -> %s\n",
+                             __FILE__, __LINE__, m, clean.toUtf8().constData(), o.toUtf8().constData());
+                std::exit(1);
+            }
+        }
+        // 2 MB worst cases: many candidates on one huge line stay linear.
+        {
+            const QStringList big = {
+                (QString("response=") + hex32 + " ").repeated(48000),
+                (QString("Authorization: Digest ") + QString(30, 'x') + " response=" + hex32 + " ").repeated(22000),
+                (QString("signature=") + sig + " ").repeated(27000),
+                (QString("AWS4-HMAC-SHA256 Signature=") + sig + " ").repeated(22000),
+                QString("Digest ").repeated(300000), QString("Authorization: Digest ").repeated(95000),
+                QString("AWS4-HMAC-SHA256 ").repeated(120000)};
+            for (const QString &b : big) {
+                QElapsedTimer t;
+                t.start();
+                CredScrub::redact(b);
+                const qint64 ms = t.elapsed();
+                if (ms > 3000) {
+                    std::fprintf(stderr, "FAIL: %s line %d: %lld ms on a %d-char input starting '%s'\n",
+                                 __FILE__, __LINE__, static_cast<long long>(ms), int(b.size()),
+                                 b.left(24).toUtf8().constData());
+                    std::exit(1);
+                }
+            }
+        }
         // ReDoS: 300k-character adversarial inputs finish quickly.
         const QStringList bombs = {
             QString("Digest ").repeated(43000), QString("Digest a").repeated(37500) + "response=",
