@@ -62,38 +62,38 @@ QString cleanNpd(QString s) {
 }  // namespace
 
 DiagramAiDialog::DiagramAiDialog(QWidget *parent) : QDialog(parent) {
-    setWindowTitle("Generate diagram with AI");
+    setWindowTitle(tr("Generate diagram with AI"));
     resize(640, 560);
 
     auto *root = new QVBoxLayout(this);
 
     auto *row = new QHBoxLayout;
-    row->addWidget(new QLabel("Model:", this));
+    row->addWidget(new QLabel(tr("Model:"), this));
     m_model = new QComboBox(this);
     m_model->setEditable(true);
     m_model->setMinimumWidth(220);
     row->addWidget(m_model, 1);
     root->addLayout(row);
 
-    root->addWidget(new QLabel("Describe the diagram you want:", this));
+    root->addWidget(new QLabel(tr("Describe the diagram you want:"), this));
     m_prompt = new QPlainTextEdit(this);
-    m_prompt->setPlaceholderText("e.g. A user-login flow: enter credentials, validate, "
-                                 "go to the dashboard on success or show an error and retry. "
-                                 "Users are stored in a database.");
+    m_prompt->setPlaceholderText(tr("e.g. A user-login flow: enter credentials, validate, "
+                                    "go to the dashboard on success or show an error and retry. "
+                                    "Users are stored in a database."));
     m_prompt->setMaximumHeight(96);
     root->addWidget(m_prompt);
 
-    m_genBtn = new QPushButton("Generate", this);
+    m_genBtn = new QPushButton(tr("Generate"), this);
     m_genBtn->setDefault(true);
     auto *genRow = new QHBoxLayout;
     genRow->addStretch(1);
     genRow->addWidget(m_genBtn);
     root->addLayout(genRow);
 
-    root->addWidget(new QLabel("Review — edit freely before inserting:", this));
+    root->addWidget(new QLabel(tr("Review — edit freely before inserting:"), this));
     m_review = new QPlainTextEdit(this);
     m_review->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    m_review->setPlaceholderText("Generated .npd appears here for review.");
+    m_review->setPlaceholderText(tr("Generated .npd appears here for review."));
     root->addWidget(m_review, 1);
 
     m_status = new QLabel(QString(), this);
@@ -101,7 +101,7 @@ DiagramAiDialog::DiagramAiDialog(QWidget *parent) : QDialog(parent) {
     root->addWidget(m_status);
 
     auto *bb = new QDialogButtonBox(this);
-    m_insertBtn = bb->addButton("Insert", QDialogButtonBox::AcceptRole);
+    m_insertBtn = bb->addButton(tr("Insert"), QDialogButtonBox::AcceptRole);
     bb->addButton(QDialogButtonBox::Cancel);
     m_insertBtn->setEnabled(false);
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
@@ -130,19 +130,21 @@ DiagramAiDialog::DiagramAiDialog(QWidget *parent) : QDialog(parent) {
 void DiagramAiDialog::setBusy(bool busy) {
     m_genBtn->setEnabled(!busy);
     m_prompt->setReadOnly(busy);
-    m_genBtn->setText(busy ? "Generating…" : "Generate");
+    m_genBtn->setText(busy ? tr("Generating…") : tr("Generate"));
 }
 
 void DiagramAiDialog::onGenerate() {
     const QString ask = m_prompt->toPlainText().trimmed();
     if (ask.isEmpty()) {
-        m_status->setText("Type a description first.");
+        m_status->setText(tr("Type a description first."));
         return;
     }
     const QString model = m_model->currentText().trimmed();
     if (!model.isEmpty()) m_client->setModel(model);
     setBusy(true);
-    m_status->setText("Generating with " + (model.isEmpty() ? QStringLiteral("the local model") : model) + "…");
+    m_status->setText(model.isEmpty() ? tr("Generating with the local model…")
+                                      //: %1 is the AI model name.
+                                      : tr("Generating with %1…").arg(model));
     // thinking off → clean, parseable .npd (same rationale as Data mode).
     m_client->generate(ask, QString::fromUtf8(kNpdSystemPrompt), /*enableThinking=*/false);
 }
@@ -151,13 +153,13 @@ void DiagramAiDialog::onStreamFinished(const QString &full) {
     setBusy(false);
     const QString npd = cleanNpd(full);
     m_review->setPlainText(npd);
-    m_status->setText("Review the .npd above, then Insert (or Generate again).");
+    m_status->setText(tr("Review the .npd above, then Insert (or Generate again)."));
     m_insertBtn->setEnabled(!npd.trimmed().isEmpty());
 }
 
 void DiagramAiDialog::onError(const QString &msg) {
     setBusy(false);
-    m_status->setText("Generation failed: " + msg);
+    m_status->setText(tr("Generation failed: %1").arg(msg));
     m_status->setStyleSheet("color:#b35900;");
 }
 

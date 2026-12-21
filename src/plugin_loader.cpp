@@ -2,6 +2,7 @@
 
 #include "plugin_loader.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QStandardPaths>
 
@@ -40,7 +41,9 @@ bool isInstalled(const QString &name) {
 
 QString packDescription(const QString &name) {
     if (name == QLatin1String(kChartsPack)) {
-        return QStringLiteral(
+        // Shown on the charts card in the AI panel.
+        return QCoreApplication::translate(
+            "NotepatraPlugins",
             "Renders Vega-Lite charts (bar / line / scatter / area / "
             "composite) inline in the chat transcript. Powered by "
             "QtWebEngine + vega-embed — Linux & Windows Full builds only "

@@ -80,7 +80,7 @@ void DiagramView::paintEvent(QPaintEvent *) {
     p.fillRect(rect(), m_have ? m_pal.bg : QColor("#1e1e1e"));
     if (!m_have) {
         p.setPen(QColor("#9aa4b2"));
-        p.drawText(rect(), Qt::AlignCenter, QStringLiteral("Diagram preview — type .npd on the left"));
+        p.drawText(rect(), Qt::AlignCenter, tr("Diagram preview — type .npd on the left"));
         return;
     }
     p.translate(m_pan);
