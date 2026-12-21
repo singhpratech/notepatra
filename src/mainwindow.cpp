@@ -4151,7 +4151,7 @@ void MainWindow::updateStatusBar() {
 }
 
 MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newName,
-                                                   QString *errorOut) {
+                                                   QString *errorOut, bool checkOnly) {
     auto *ed = m_tabs->editorAt(idx);
     if (!ed || ed->filePath().isEmpty()) return RenameResult::NoFile;
     const QString oldPath = ed->filePath();
@@ -4169,6 +4169,7 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
                           .entryList(QDir::AllEntries | QDir::Hidden | QDir::System)
                           .contains(newName)))
         return RenameResult::TargetExists;
+    if (checkOnly) return RenameResult::Renamed;
     // Save the buffer to the old path first, so a failed rename loses nothing.
     if (ed->isModified() && !ed->saveFile()) {
         if (errorOut)
@@ -4178,6 +4179,7 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
                       .arg(ed->lastSaveError());
         return RenameResult::SaveFailed;
     }
+    if (m_fileWatcher) m_fileTimestamps[oldPath] = QFileInfo(oldPath).lastModified();
     QFile f(oldPath);
     if (!f.rename(newPath)) {
         if (errorOut) *errorOut = f.errorString();
@@ -4203,13 +4205,18 @@ void MainWindow::promptRenameTab(int idx) {
     const QString name = QInputDialog::getText(this, QStringLiteral("Rename"),
         QStringLiteral("New filename:"), QLineEdit::Normal, oldName, &ok);
     if (!ok || name.isEmpty()) return;
-    // Unsaved changes are saved first, reported like any other save (a
+    // The name is checked first: an invalid or taken name saves nothing.
+    // Then unsaved changes are saved, reported like any other save (a
     // document its encoding cannot hold is offered as UTF-8).
-    if (ed->isModified() &&
-        !saveEditorOrReport(ed, QString(), QStringLiteral("Nothing was renamed.")))
-        return;
     QString err;
-    switch (renameTabFile(idx, name, &err)) {
+    RenameResult result = renameTabFile(idx, name, &err, /*checkOnly=*/true);
+    if (result == RenameResult::Renamed) {
+        if (ed->isModified() &&
+            !saveEditorOrReport(ed, QString(), QStringLiteral("Nothing was renamed.")))
+            return;
+        result = renameTabFile(idx, name, &err);
+    }
+    switch (result) {
     case RenameResult::InvalidName:
         QMessageBox::warning(this, QStringLiteral("Rename"),
             QStringLiteral("\"%1\" is not a valid file name. A name cannot contain "
