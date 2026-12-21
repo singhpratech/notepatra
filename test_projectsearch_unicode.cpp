@@ -197,9 +197,17 @@ static void testCanonicalAndEmoji() {
     check("decomposed needle finds both spellings", hits.size() == 2, describe(hits));
     hits = run(dir.path(), u("🇳🇮"));
     check("🇳🇮 not found inside 🇮🇳🇮🇳", hits.isEmpty(), describe(hits));
+    // Whole word is Scintilla's rule, as in the Find dialog: an emoji is
+    // punctuation, so it ends its run before the letter x.
     hits = run(dir.path(), u("😀"), false, true);
-    check("whole-word emoji matches only between spaces",
-          hits.size() == 1 && hitIs(hits[0], 2, 11, 2, u("😀")), describe(hits));
+    check("whole-word emoji follows Scintilla's word ends",
+          hits.size() == 2 && hitIs(hits[0], 2, 11, 2, u("😀")) &&
+              hitIs(hits[1], 2, 16, 2, u("😀")),
+          describe(hits));
+    writeBytes(dir.path() + "/n.txt", u("a😀😀 😀\n").toUtf8());
+    hits = run(dir.path(), u("😀"), false, true);
+    check("whole-word emoji is not found inside a run of emoji",
+          hits.size() == 1 && hitIs(hits[0], 1, 6, 2, u("😀")), describe(hits));
 }
 
 int main(int argc, char **argv) {
