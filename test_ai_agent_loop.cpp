@@ -29,6 +29,7 @@
 #endif
 #include "ollama.h"
 
+#include <QTranslator>
 #include <QAbstractButton>
 #include <QApplication>
 #include <QComboBox>
@@ -240,6 +241,14 @@ public:
     static bool turnActive(AIPanel *p) { return p->turnActive(); }
     static void clearChat(AIPanel *p) { p->clearChat(); }
     static void startTranscription(AIPanel *p, const QString &audio) { p->startTranscription(audio); }
+    // The active conversation as one letter per message: U user, A assistant, E error.
+    static QString roles(AIPanel *p) {
+        QString r;
+        for (const auto &m : p->activeMessages())
+            r += m.role == AIPanel::ChatMessage::User ? QLatin1Char('U')
+               : m.role == AIPanel::ChatMessage::Error ? QLatin1Char('E') : QLatin1Char('A');
+        return r;
+    }
     static void toggleVoice(AIPanel *p) { p->toggleSpeechToText(); }
     static QString statusText(AIPanel *p) { return p->m_statusLabel ? p->m_statusLabel->text() : QString(); }
     // The engine of every running change can be interrupted (as DuckDB's
@@ -965,9 +974,11 @@ static void testOpenAiFinalRound(const QString &ws) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// D1 — Ollama num_ctx: min(trained length, the Context limit or 8192; a
-// larger Modelfile num_ctx counts when no limit is set; the last num_ctx line
-// wins). The settings box steps monotonically and saves on commit only.
+// D1 — Ollama num_ctx on /api/chat (Agent, Coding, Data, a Chat's later
+// messages): min(trained length, the Context limit or 8192; a larger
+// Modelfile num_ctx counts when no limit is set; the last num_ctx line wins).
+// A plain Chat's first message goes to /api/generate, whose default is 4096
+// (section J). The settings box steps monotonically and saves on commit only.
 // ═══════════════════════════════════════════════════════════════════════
 static int firstNumCtx(const QString &ws, const QJsonObject &show, int userCap) {
     MockOllama mock;
@@ -1061,7 +1072,7 @@ static void testWindowFromBackend(const QString &ws) {
 
 // ═══════════════════════════════════════════════════════════════════════
 // D1b — /api/show race and failure with a Context limit set: the unknown
-// window is min(limit, 8192), the probe is retried after an error, and what
+// window on /api/chat is min(limit, 8192), the probe is retried after an error, and what
 // one server reported is not used for another.
 // ═══════════════════════════════════════════════════════════════════════
 static void testShowRace(const QString &ws) {
@@ -1357,7 +1368,7 @@ static void testDoneReasonNotices(const QString &ws) {
         delete panel;
     }
     for (const bool trainedKnown : {true, false}) {
-        // The window is the default (8192); the model was trained on more,
+        // The window is the /api/chat default (8192); the model was trained on more,
         // or its trained length is unknown.
         MockOllama mock;
         mock.start();
@@ -6127,9 +6138,190 @@ static void testChangeBoundToConnection(const QString &ws) {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// N15 — a request refused before anything was sent (too large for the
+// window) gives its question and file back, once, and its Retry sends it
+// after the Context limit is raised: plain Chat's first message
+// (/api/generate, 4096 by default) and Agent (/api/chat, 8192 by default),
+// with and without an attachment; a held question refused on release; and
+// another question sent instead replaces the unsent one.
+// ═══════════════════════════════════════════════════════════════════════
+static QPushButton *visibleRetry(AIPanel *p) {
+    // A widget added to the shown chat is shown from the event loop; one a
+    // re-render removed goes at the next deferred delete.
+    QApplication::processEvents();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    for (QPushButton *b : p->findChildren<QPushButton *>(QStringLiteral("refusedRetry")))
+        if (b->isVisible()) return b;
+    return nullptr;
+}
+static void testRefusedRequestGivenBack(const QString &ws) {
+    std::printf("\n=== N15: a refused request gives its question and file back; Retry sends it ===\n");
+    QString bigText;
+    for (int i = 0; i < 1200; ++i)
+        bigText += QStringLiteral("Line %1 of a long pasted report about the quarterly numbers.\n").arg(i);
+    const QString file = ws + QStringLiteral("/n15-report.txt");
+    {
+        QFile f(file);
+        f.open(QIODevice::WriteOnly);
+        f.write(bigText.toUtf8());
+    }
+    const QByteArray lastLine("Line 1199 of a long pasted report");
+    for (int variant = 0; variant < 5; ++variant) {
+        const bool agent = variant == 2 || variant == 3;
+        const bool attached = variant == 1 || variant == 3;
+        const bool held = variant == 4;  // plain Chat, a question that waited for /api/show
+        const QString tag = held ? QStringLiteral("N15 Chat, held:")
+                                 : QStringLiteral("N15 %1, %2:").arg(agent ? "Agent" : "Chat",
+                                                                     attached ? "with a file" : "no file");
+        MockOllama mock;
+        mock.start();
+        mock.showReply = showWithWindow(131072);
+        mock.generateText = QStringLiteral("N15 ANSWER");
+        mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("N15 ANSWER"), QJsonArray()); };
+        Config::instance().aiContextCap = 0;
+        AIPanel *panel = makePanel(mock, ws);
+        panel->show();
+        if (agent) AIPanelTestAccess::setAgent(panel);
+        else AIPanelTestAccess::setPlainChat(panel);
+        const QString question = attached ? QStringLiteral("Summarise the attached report.") : bigText;
+        if (attached) AIPanelTestAccess::attach(panel, file);
+        QString refusal;
+        QObject ctx;
+        QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
+                         [&](const QString &m) { refusal = m; });
+        const int sentBefore = modelRequestsOf(mock).size();
+        QString typed;
+        if (held) {
+            mock.showDelayMs = 300;
+            AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("n15-held-model"));
+            AIPanelTestAccess::send(panel, question);
+            check(tag + QStringLiteral(" vacuity: the question waits for /api/show"),
+                  AIPanelTestAccess::sendHeld(panel) && AIPanelTestAccess::inputText(panel).isEmpty());
+            typed = QStringLiteral("typed meanwhile");
+            AIPanelTestAccess::typeOnly(panel, typed);
+            waitUntil([&]() { return !refusal.isEmpty(); }, 10000);
+        } else {
+            AIPanelTestAccess::send(panel, question);
+        }
+        // A blank line between the question given back and what was typed
+        // (the question already ends with one newline).
+        const QString expectInput = typed.isEmpty() ? question : question + QStringLiteral("\n") + typed;
+        check(tag + QStringLiteral(" vacuity: refused, nothing sent (\"%1\")").arg(refusal.left(60)),
+              !refusal.isEmpty() && modelRequestsOf(mock).size() == sentBefore);
+        check(tag + QStringLiteral(" the question is back in the input, once (%1 of %2 chars)")
+                        .arg(AIPanelTestAccess::inputText(panel).size()).arg(expectInput.size()),
+              AIPanelTestAccess::inputText(panel) == expectInput);
+        check(tag + QStringLiteral(" the attachment is back (\"%1\")").arg(AIPanelTestAccess::pendingFile(panel)),
+              attached ? AIPanelTestAccess::pendingFile(panel) == file && AIPanelTestAccess::chipShown(panel)
+                       : AIPanelTestAccess::pendingFile(panel).isEmpty());
+        check(tag + QStringLiteral(" the refusal says so and offers Retry"),
+              labelContains(panel, AIPanel::tr("Your question is back in the input."))
+                  && visibleRetry(panel) && visibleRetry(panel)->isEnabled());
+        Config::instance().aiContextCap = 131072;
+        if (QPushButton *b = visibleRetry(panel)) b->click();
+        waitForTurnEnd(panel, mock, 30000, false,
+                       [&]() { return modelRequestsOf(mock).size() > sentBefore; });
+        const auto reqs = modelRequestsOf(mock);
+        const QByteArray sent = reqs.size() > sentBefore ? reqs.last().raw : QByteArray();
+        check(tag + QStringLiteral(" Retry sends it once, with the question%1 (%2 requests)")
+                        .arg(attached ? " and the file" : "").arg(reqs.size() - sentBefore),
+              reqs.size() == sentBefore + 1 && sent.contains(attached ? "Summarise the attached" : "Line 0 of")
+                  && sent.contains(lastLine)
+                  && (!attached || sent.contains("--- Attached file: n15-report.txt")));
+        check(tag + QStringLiteral(" the answer is shown"),
+              AIPanelTestAccess::lastAssistantText(panel).contains(QStringLiteral("N15 ANSWER")));
+        check(tag + QStringLiteral(" the input keeps only what was typed (\"%1\")").arg(AIPanelTestAccess::inputText(panel).left(40)),
+              AIPanelTestAccess::inputText(panel) == typed);
+        check(tag + QStringLiteral(" the file left the attachment slot with it"),
+              AIPanelTestAccess::pendingFile(panel).isEmpty() && !AIPanelTestAccess::chipShown(panel));
+        check(tag + QStringLiteral(" one question, one answer, no refusal left (%1)").arg(AIPanelTestAccess::roles(panel)),
+              AIPanelTestAccess::roles(panel) == QStringLiteral("UA") && !visibleRetry(panel));
+        Config::instance().aiContextCap = 0;
+        delete panel;
+    }
+    // Another question instead of Retry: the unsent one leaves the
+    // conversation with its refusal; the new one carries none of it.
+    MockOllama mock;
+    mock.start();
+    mock.showReply = showWithWindow(131072);
+    mock.generateText = QStringLiteral("N15 ANSWER");
+    mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("N15 ANSWER"), QJsonArray()); };
+    Config::instance().aiContextCap = 0;
+    AIPanel *panel = makePanel(mock, ws);
+    panel->show();
+    AIPanelTestAccess::setPlainChat(panel);
+    AIPanelTestAccess::send(panel, bigText);
+    check(QStringLiteral("N15b vacuity: refused (%1)").arg(AIPanelTestAccess::roles(panel)),
+          AIPanelTestAccess::roles(panel) == QStringLiteral("UE") && modelRequestsOf(mock).isEmpty());
+    AIPanelTestAccess::send(panel, QStringLiteral("A short question instead."));
+    waitForTurnEnd(panel, mock, 30000, false, [&]() { return !modelRequestsOf(mock).isEmpty(); });
+    const auto reqs = modelRequestsOf(mock);
+    check(QStringLiteral("N15b the new question is sent without the unsent one (%1 requests)").arg(reqs.size()),
+          reqs.size() == 1 && reqs.first().raw.contains("A short question instead")
+              && !reqs.first().raw.contains(lastLine));
+    check(QStringLiteral("N15b the conversation is the new question and its answer (%1)").arg(AIPanelTestAccess::roles(panel)),
+          AIPanelTestAccess::roles(panel) == QStringLiteral("UA") && !visibleRetry(panel));
+    delete panel;
+}
+
+// N16 — the outcome line of an approved change is one translatable sentence:
+// a language's own full stop replaces the Latin one (zh_CN "已应用。").
+class FullStopTranslator : public QTranslator {
+public:
+    QString translate(const char *context, const char *sourceText, const char *, int) const override {
+        if (qstrcmp(context, "AIPanel") == 0 && qstrcmp(sourceText, "%1 %2.") == 0)
+            return QString::fromUtf8("%1 %2\u3002");
+        return QString();
+    }
+};
+static void testOutcomeSentenceTranslated(const QString &ws) {
+    std::printf("\n=== N16: the outcome line of an approved change is one translatable sentence ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    MockOllama mock;
+    mock.start();
+    mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("ok"), QJsonArray()); };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setData(panel);
+    FullStopTranslator tr;
+    QCoreApplication::installTranslator(&tr);
+    // Held before its statement, so its card is drawn (a re-render draws the
+    // cards of running changes) before the outcome lands on it.
+    QMutex mx;
+    QWaitCondition release;
+    bool entered = false, released = false;
+    AIPanelTestAccess::setChangeWorkerHook([&]() {
+        QMutexLocker lk(&mx);
+        entered = true;
+        while (!released) release.wait(&mx, 100);
+    });
+    const auto pa = AIPanelTestAccess::startChange(panel, plusOneCall());
+    waitUntil([&]() { QMutexLocker lk(&mx); return entered; }, 15000);
+    AIPanelTestAccess::rerender(panel);
+    {
+        QMutexLocker lk(&mx);
+        released = true;
+        release.wakeAll();
+    }
+    waitUntil([&]() { return !AIPanelTestAccess::cardOutcome(pa).isEmpty(); }, 30000);
+    AIPanelTestAccess::setChangeWorkerHook({});
+    const QString shown = AIPanelTestAccess::cardText(pa);
+    QCoreApplication::removeTranslator(&tr);
+    check(QStringLiteral("N16 vacuity: the change ended (\"%1\")").arg(AIPanelTestAccess::cardOutcome(pa)),
+          !AIPanelTestAccess::cardOutcome(pa).isEmpty());
+    check(QStringLiteral("N16 the line ends with the translation's full stop (\"%1\")").arg(shown.right(40)),
+          shown.contains(QString::fromUtf8("\u3002</span>")) && !shown.contains(QStringLiteral(".</span>")));
+    delete panel;
+}
+
 #ifdef Q_OS_LINUX
 // N14 — speech to text: what whisper starts (ffmpeg) stops with it when the
-// chat is cleared or the panel goes, instead of running on, re-parented.
+// chat is cleared or the panel goes, instead of running on, re-parented; also
+// a child that ignores SIGTERM after whisper itself has ended at once.
 static bool pidAlive(qint64 pid) {
     QFile f(QStringLiteral("/proc/%1/stat").arg(pid));
     if (pid <= 0 || !f.open(QIODevice::ReadOnly)) return false;
@@ -6146,7 +6338,10 @@ static void testSpeechChildrenStopped(const QString &ws) {
         QFile f(bin + QStringLiteral("/whisper"));
         f.open(QIODevice::WriteOnly);
         // A stand-in for whisper: it starts a long child, as whisper starts ffmpeg.
-        f.write("#!/bin/sh\nsleep 300 &\necho $! > \"$NP_TEST_CHILD_PIDFILE\"\nwait\n");
+        f.write("#!/bin/sh\n"
+                "if [ -n \"$NP_TEST_CHILD_IGNORES_TERM\" ]; then (trap '' TERM; exec sleep 300) &\n"
+                "else sleep 300 &\nfi\n"
+                "echo $! > \"$NP_TEST_CHILD_PIDFILE\"\nwait\n");
         f.close();
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
     }
@@ -6155,8 +6350,13 @@ static void testSpeechChildrenStopped(const QString &ws) {
     qputenv("NP_TEST_CHILD_PIDFILE", pidFile.toUtf8());
     MockOllama mock;
     mock.start();
-    for (const bool clear : {true, false}) {
-        const QString tag = clear ? QStringLiteral("N14 Clear:") : QStringLiteral("N14 panel closed:");
+    for (const int variant : {0, 1, 2}) {
+        const bool clear = variant != 1;
+        const QString tag = variant == 0 ? QStringLiteral("N14 Clear:")
+                          : variant == 1 ? QStringLiteral("N14 panel closed:")
+                                         : QStringLiteral("N14 Clear, child ignores SIGTERM:");
+        if (variant == 2) qputenv("NP_TEST_CHILD_IGNORES_TERM", "1");
+        else qunsetenv("NP_TEST_CHILD_IGNORES_TERM");
         QFile::remove(pidFile);
         AIPanel *panel = makePanel(mock, ws);
         AIPanelTestAccess::startTranscription(panel, ws + QStringLiteral("/speech.wav"));
@@ -6182,6 +6382,7 @@ static void testSpeechChildrenStopped(const QString &ws) {
     }
     qputenv("PATH", oldPath);
     qunsetenv("NP_TEST_CHILD_PIDFILE");
+    qunsetenv("NP_TEST_CHILD_IGNORES_TERM");
 }
 #endif
 
@@ -6732,6 +6933,8 @@ int main(int argc, char *argv[]) {
     run("testCapsFollowServer", testCapsFollowServer);
     run("testGenerateEndpointFits", testGenerateEndpointFits);
     run("testChangeBoundToConnection", testChangeBoundToConnection);
+    run("testRefusedRequestGivenBack", testRefusedRequestGivenBack);
+    run("testOutcomeSentenceTranslated", testOutcomeSentenceTranslated);
 #ifdef Q_OS_LINUX
     run("testSpeechChildrenStopped", testSpeechChildrenStopped);
 #endif

@@ -500,8 +500,8 @@ static void testAttachmentEncodingAndCap(AIPanel *p, FakeOllama &srv, const QStr
         f.write(body);
     }
     before = srv.chatBodies.size();
-    // 100 KB of Hindi needs more than the default 8192-token window for local
-    // models (the request would be refused, not sent): raise the Context limit.
+    // 100 KB of Hindi needs more than the default window for local models (4096 for a
+    // plain Chat's first message) (the request would be refused, not sent): raise the Context limit.
     Config::instance().aiContextCap = 65536;
     TA::attach(p, big);
     TA::input(p)->setPlainText(QStringLiteral("BIG_ATTACH_Q"));
