@@ -6479,7 +6479,7 @@ void MainWindow::buildMenus() {
         macroEnsureObject();
         for (int i = 0; i < times; i++)
             m_macro->play();
-        statusBar()->showMessage(tr("Macro played %1 time(s).").arg(npDisplayNumber(times)), 3000);
+        npShowStatusMessage(statusBar(), tr("Macro played %1 time(s).").arg(npDisplayNumber(times)), 3000);
     });
 
     macro->addSeparator();

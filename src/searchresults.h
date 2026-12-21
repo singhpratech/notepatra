@@ -23,6 +23,15 @@ class SearchResultsPanel : public QWidget {
 public:
     explicit SearchResultsPanel(QWidget *parent = nullptr);
 
+    // Rows show the app's own digits in the UI's digit system (numerals.h);
+    // the ASCII spelling of a row, which Copy and the history file use, is
+    // kept in AsciiTextRole, and the positions of those digits in it in
+    // DigitPositionsRole. Navigation reads UserRole (line) and UserRole + 1
+    // (path), never the text.
+    static constexpr int AsciiTextRole = Qt::UserRole + 10;
+    static constexpr int DigitPositionsRole = Qt::UserRole + 11;
+    static QString asciiText(const QTreeWidgetItem *item);
+
     // v0.1.45 — wipes ALL stacked sessions (kept for legacy callers
     // that wanted a hard reset; new callers should prefer beginSession).
     void clear();

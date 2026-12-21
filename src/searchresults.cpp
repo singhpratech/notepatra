@@ -43,7 +43,44 @@ static SRPalette srPalette() {
             "#FFFFFF", "#141413", "#CC785C", "#FFFFFF",
             "#CC785C", "#54524E", "#A65D43"};
 }
+
+// Row text with the app's digits shown native (see NpDigitTwin): the ASCII
+// spelling stays in AsciiTextRole for Copy and the history file.
+QString tmplFor(const QString &translated, bool native) {
+    return native ? npToNativeTemplate(translated) : translated;
+}
+QString digitsFor(const QString &number, bool native) {
+    return native ? npToNativeDigits(number) : number;
+}
+template <typename Build>
+NpDigitTwin twinOf(Build build) {
+    return npDigitTwin(build(false), build(true));
+}
+void setTwinText(QTreeWidgetItem *item, const NpDigitTwin &t) {
+    item->setText(0, t.shown());
+    item->setData(0, SearchResultsPanel::AsciiTextRole, t.ascii);
+    QVariantList pos;
+    for (int i : t.positions) pos << i;
+    item->setData(0, SearchResultsPanel::DigitPositionsRole, pos);
+}
+QJsonArray digitPositionsJson(const QTreeWidgetItem *item) {
+    QJsonArray out;
+    for (const QVariant &v : item->data(0, SearchResultsPanel::DigitPositionsRole).toList())
+        out.append(v.toInt());
+    return out;
+}
+NpDigitTwin twinFromJson(const QJsonObject &o) {
+    NpDigitTwin t{o.value("label").toString(), {}};
+    for (const QJsonValue &v : o.value("digits").toArray()) t.positions.append(v.toInt());
+    return t;
+}
 } // namespace
+
+QString SearchResultsPanel::asciiText(const QTreeWidgetItem *item) {
+    if (!item) return QString();
+    const QVariant v = item->data(0, AsciiTextRole);
+    return v.isValid() ? v.toString() : item->text(0);
+}
 
 SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
     auto *layout = new QVBoxLayout(this);
@@ -188,7 +225,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
                 });
             }
             menu.addAction(tr("&Copy"), this, [item]() {
-                QApplication::clipboard()->setText(item->text(0));
+                QApplication::clipboard()->setText(SearchResultsPanel::asciiText(item));
             });
             menu.addAction(tr("Copy &Path"), this, [file]() {
                 if (!file.isEmpty())
@@ -242,19 +279,22 @@ void SearchResultsPanel::persistHistory() {
     for (QTreeWidgetItem *session : m_sessions) {
         if (!session) continue;
         QJsonObject sessionObj;
-        sessionObj["label"] = session->text(0);
+        sessionObj["label"] = asciiText(session);
+        sessionObj["digits"] = digitPositionsJson(session);
         QJsonArray filesArr;
         for (int i = 0; i < session->childCount(); i++) {
             QTreeWidgetItem *fileItem = session->child(i);
             if (!fileItem) continue;
             QJsonObject fileObj;
-            fileObj["label"] = fileItem->text(0);
+            fileObj["label"] = asciiText(fileItem);
+            fileObj["digits"] = digitPositionsJson(fileItem);
             QJsonArray matchesArr;
             for (int j = 0; j < fileItem->childCount(); j++) {
                 QTreeWidgetItem *matchItem = fileItem->child(j);
                 if (!matchItem) continue;
                 QJsonObject m;
-                m["label"] = matchItem->text(0);
+                m["label"] = asciiText(matchItem);
+                m["digits"] = digitPositionsJson(matchItem);
                 m["line"] = matchItem->data(0, Qt::UserRole).toInt();
                 m["file"] = matchItem->data(0, Qt::UserRole + 1).toString();
                 matchesArr.append(m);
@@ -308,7 +348,7 @@ void SearchResultsPanel::loadPersistedHistory() {
         const QJsonObject sObj = sessionsArr[i].toObject();
         auto *session = new QTreeWidgetItem;
         m_tree->addTopLevelItem(session);
-        session->setText(0, sObj.value("label").toString());
+        setTwinText(session, twinFromJson(sObj));
         QFont sf = m_tree->font();
         sf.setBold(true);
         session->setFont(0, sf);
@@ -319,7 +359,7 @@ void SearchResultsPanel::loadPersistedHistory() {
         for (const QJsonValue &fv : filesArr) {
             const QJsonObject fObj = fv.toObject();
             auto *fileItem = new QTreeWidgetItem(session);
-            fileItem->setText(0, fObj.value("label").toString());
+            setTwinText(fileItem, twinFromJson(fObj));
             QFont bold = fileItem->font(0);
             bold.setBold(true);
             fileItem->setFont(0, bold);
@@ -330,7 +370,7 @@ void SearchResultsPanel::loadPersistedHistory() {
             for (const QJsonValue &mv : matchesArr) {
                 const QJsonObject mObj = mv.toObject();
                 auto *matchItem = new QTreeWidgetItem(fileItem);
-                matchItem->setText(0, mObj.value("label").toString());
+                setTwinText(matchItem, twinFromJson(mObj));
                 matchItem->setData(0, Qt::UserRole, mObj.value("line").toInt());
                 matchItem->setData(0, Qt::UserRole + 1, mObj.value("file").toString());
                 matchItem->setForeground(0, QColor(p.lineTone));
@@ -374,10 +414,12 @@ void SearchResultsPanel::beginSession(const QString &searchTerm) {
 
     m_currentSession = new QTreeWidgetItem;
     m_tree->insertTopLevelItem(0, m_currentSession);
-    const QString stamp = npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss"));
-    //: Search results session row: %1 = search term, %2 = time of day.
-    m_currentSession->setText(0, tr("🔎  Search \"%1\" — searching… · %2")
-                                     .arg(searchTerm, stamp));
+    const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+    setTwinText(m_currentSession, twinOf([&](bool native) {
+        //: Search results session row: %1 = search term, %2 = time of day.
+        return tmplFor(tr("🔎  Search \"%1\" — searching… · %2"), native)
+            .arg(searchTerm, digitsFor(stamp, native));
+    }));
     QFont sf = m_tree->font();
     sf.setBold(true);
     m_currentSession->setFont(0, sf);
@@ -408,19 +450,21 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
     if (!m_currentSession) {
         beginSession(searchTerm);
     }
-    const QString stamp = npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss"));
-    // Each count is its own %n message: English "1 hit in 1 file" /
-    // "3 hits in 2 files".
-    QString hits;
-    if (totalHits == 0)
-        hits = tr("no hits");
-    else
-        hits = tr("%1 in %2", "search hit summary: %1 = N hit(s), %2 = M file(s)")
-                   .arg(npDisplayTemplate(tr("%n hit(s)", nullptr, int(totalHits))),
-                        npDisplayTemplate(tr("%n file(s)", nullptr, int(fileCount))));
-    //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
-    m_currentSession->setText(0, tr("🔎  Search \"%1\" — %2 · %3")
-                                     .arg(searchTerm, hits, stamp));
+    const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+    setTwinText(m_currentSession, twinOf([&](bool native) {
+        // Each count is its own %n message: English "1 hit in 1 file" /
+        // "3 hits in 2 files".
+        QString hits;
+        if (totalHits == 0)
+            hits = tmplFor(tr("no hits"), native);
+        else
+            hits = tmplFor(tr("%1 in %2", "search hit summary: %1 = N hit(s), %2 = M file(s)"), native)
+                       .arg(tmplFor(tr("%n hit(s)", nullptr, int(totalHits)), native),
+                            tmplFor(tr("%n file(s)", nullptr, int(fileCount)), native));
+        //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
+        return tmplFor(tr("🔎  Search \"%1\" — %2 · %3"), native)
+            .arg(searchTerm, hits, digitsFor(stamp, native));
+    }));
     scheduleSave();
 }
 
@@ -438,8 +482,10 @@ void SearchResultsPanel::addFileSection(const QString &filePath, int hitCount,
     m_currentFile = filePath;
     const QString shown = displayName.isEmpty() ? filePath : displayName;
     m_currentFileItem = new QTreeWidgetItem(m_currentSession);
-    //: Search results file row: %1 = file name, %n = number of hits.
-    m_currentFileItem->setText(0, npDisplayTemplate(tr("  %1 (%n hit(s))", nullptr, int(hitCount))).arg(shown));
+    setTwinText(m_currentFileItem, twinOf([&](bool native) {
+        //: Search results file row: %1 = file name, %n = number of hits.
+        return tmplFor(tr("  %1 (%n hit(s))", nullptr, int(hitCount)), native).arg(shown);
+    }));
     m_currentFileItem->setExpanded(true);
 
     QFont bold = m_currentFileItem->font(0);
@@ -454,9 +500,12 @@ void SearchResultsPanel::addResultLine(int lineNumber, const QString &lineConten
                             : (m_currentSession ? m_currentSession : nullptr);
     auto *item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(m_tree);
 
-    //: Search results match row: %1 = line number, %2 = the line's text.
-    QString display = tr("  Line %1:\t%2").arg(lineNumber, 5).arg(lineContent.trimmed().left(200));
-    item->setText(0, display);
+    const QString number = QStringLiteral("%1").arg(lineNumber, 5);
+    const QString content = lineContent.trimmed().left(200);
+    setTwinText(item, twinOf([&](bool native) {
+        //: Search results match row: %1 = line number, %2 = the line's text.
+        return tmplFor(tr("  Line %1:\t%2"), native).arg(digitsFor(number, native), content);
+    }));
     item->setData(0, Qt::UserRole, lineNumber);
     item->setData(0, Qt::UserRole + 1, m_currentFile);
     item->setForeground(0, QColor(srPalette().lineTone));

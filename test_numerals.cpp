@@ -25,6 +25,14 @@
 //       the rendered ink); the status bar keeps its height and no label is
 //       clipped; tree rows get the run-painting delegate; plain text when
 //       native digits are off.
+//   N8  result rows: Search Results match rows (line number) and Project
+//       Search rows (line:col, match=N%) show Devanagari, the line's own
+//       text keeps its digits; Copy, the search history file, the tooltip
+//       and the navigation roles stay ASCII; history restored under
+//       hi+native shows Devanagari again, under hi+latin ASCII.
+//   N9  the macro play count (a temporary status message) is drawn with big
+//       digits in a rich-text label, not QStatusBar's plain text; a later
+//       message clears it; plain showMessage when native digits are off.
 //
 // Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
 // Windows), no network, no model. Windows offscreen: the one message box
@@ -38,6 +46,7 @@
 #include "numerals.h"
 #include "numerals_render.h"
 #include "preferences.h"
+#include "projectsearch.h"
 #include "searchresults.h"
 #include "statusbar.h"
 #include "tabmanager.h"
@@ -67,10 +76,16 @@
 #include <QTreeWidget>
 #include <QMessageBox>
 #include <QAction>
+#include <QClipboard>
+#include <QInputDialog>
+#include <QKeyEvent>
+#include <QMenu>
+#include <QStatusBar>
 
 #include <Qsci/qsciscintilla.h>
 
 #include <cstdio>
+#include <functional>
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond) \
@@ -613,6 +628,264 @@ void testBigDigits(MainWindow *mw) {
     applyLanguage(QStringLiteral("en"), npNumeralsNative());
 }
 
+// Devanagari digits back to ASCII: what the row would read with Numbers =
+// English.
+QString toAscii(QString s) {
+    for (QChar &c : s)
+        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F) c = QChar(ushort('0' + (c.unicode() - 0x0966)));
+    return s;
+}
+
+// Right-click a tree row and pick the action whose text is actionText, the
+// way a user does (the panel's own context menu). Returns the clipboard.
+QString copyViaMenu(QTreeWidget *tree, QTreeWidgetItem *item, const QString &actionText) {
+    QApplication::clipboard()->setText(QStringLiteral("(nothing copied)"));
+    tree->scrollToItem(item);
+    pump(30);
+    const QPoint pos = tree->visualItemRect(item).center();
+    QTimer picker;
+    QObject::connect(&picker, &QTimer::timeout, [&]() {
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        if (!menu) return;
+        for (QAction *a : menu->actions()) {
+            if (a->text() != actionText) continue;
+            menu->setActiveAction(a);
+            QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QCoreApplication::sendEvent(menu, &enter);
+            return;
+        }
+        menu->close();
+    });
+    picker.start(30);
+    emit tree->customContextMenuRequested(pos);
+    picker.stop();
+    pump(20);
+    return QApplication::clipboard()->text();
+}
+
+QTreeWidgetItem *findRow(QTreeWidget *tree, const std::function<bool(QTreeWidgetItem *)> &want) {
+    std::function<QTreeWidgetItem *(QTreeWidgetItem *)> walk = [&](QTreeWidgetItem *it) -> QTreeWidgetItem * {
+        if (want(it)) return it;
+        for (int i = 0; i < it->childCount(); ++i)
+            if (QTreeWidgetItem *hit = walk(it->child(i))) return hit;
+        return nullptr;
+    };
+    for (int i = 0; i < tree->topLevelItemCount(); ++i)
+        if (QTreeWidgetItem *hit = walk(tree->topLevelItem(i))) return hit;
+    return nullptr;
+}
+
+void testResultRows(MainWindow *mw, const QString &dir) {
+    std::printf("N8: result rows\n");
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    const QString path = dir + "/rows5.txt";
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write("x12 = 34\nplain\nagain x12\n");
+    }
+    mw->openFile(path);
+    pump(100);
+    {
+        FindReplaceDialog dlg(mw);
+        dlg.showFind();
+        pump(50);
+        QPushButton *findAllBtn = nullptr;
+        if (auto *tabs = dlg.findChild<QTabWidget *>())
+            for (QPushButton *b : tabs->widget(0)->findChildren<QPushButton *>())
+                if (b->text() == QCoreApplication::translate("FindReplaceDialog", "Find All in Current")) findAllBtn = b;
+        EXPECT("Find All in Current button (setup)", findAllBtn != nullptr);
+        if (!findAllBtn) return;
+        dlg.findInput()->setCurrentText(QStringLiteral("x12"));
+        findAllBtn->click();
+        pump(100);
+        dlg.close();
+    }
+    SearchResultsPanel *panel = mw->searchResults();
+    QTreeWidget *tree = panel ? panel->findChild<QTreeWidget *>() : nullptr;
+    const auto isRow = [](int line) {
+        return [line](QTreeWidgetItem *it) {
+            return it->data(0, Qt::UserRole).toInt() == line &&
+                   it->data(0, Qt::UserRole + 1).toString().endsWith(QLatin1String("rows5.txt"));
+        };
+    };
+    QTreeWidgetItem *row = tree ? findRow(tree, isRow(1)) : nullptr;
+    EXPECT("Search Results: match row for line 1 (setup)", row != nullptr);
+    if (row) {
+        const QString text = row->text(0), ascii = SearchResultsPanel::asciiText(row);
+        std::printf("     row:   %s\n     ascii: %s\n", qPrintable(text), qPrintable(ascii));
+        EXPECT("Search Results row: line number 1 shown as १", text.contains(QString::fromUtf8("१:")));
+        EXPECT("Search Results row: the line's own digits stay ASCII", text.contains(QLatin1String("x12 = 34")));
+        EXPECT("Search Results row: ASCII spelling kept for Copy and history",
+               !hasDevanagariDigit(ascii) && ascii == toAscii(text) && ascii.contains(QLatin1String("1:")));
+        EXPECT("Search Results row: navigation roles stay plain",
+               row->data(0, Qt::UserRole).toInt() == 1 && !hasDevanagariDigit(row->data(0, Qt::UserRole + 1).toString()));
+        QTreeWidgetItem *session = row->parent() ? row->parent()->parent() : nullptr;
+        EXPECT("Search Results header: Devanagari on screen, ASCII spelling kept",
+               session && hasDevanagariDigit(session->text(0)) && !hasDevanagariDigit(SearchResultsPanel::asciiText(session)) &&
+                   SearchResultsPanel::asciiText(session).contains(QLatin1String("x12")));
+        EXPECT("Search Results file row: Devanagari on screen, ASCII spelling kept",
+               row->parent() && hasDevanagariDigit(row->parent()->text(0)) &&
+                   !hasDevanagariDigit(SearchResultsPanel::asciiText(row->parent())) &&
+                   SearchResultsPanel::asciiText(row->parent()).contains(QLatin1String("rows5")));
+        const QString copied = copyViaMenu(tree, row, QCoreApplication::translate("SearchResultsPanel", "&Copy"));
+        std::printf("     copied: %s\n", qPrintable(copied));
+        EXPECT("Search Results Copy: the ASCII row text", copied == ascii);
+    }
+
+    // The history file (saved one second after the search) holds ASCII.
+    pump(1400);
+    const QString historyPath =
+        QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + "/search-history.json";
+    QFile hf(historyPath);
+    const bool opened = hf.open(QIODevice::ReadOnly);
+    const QString history = QString::fromUtf8(hf.readAll());
+    hf.close();
+    EXPECT("search history saved (setup)", opened && history.contains(QLatin1String("x12 = 34")));
+    EXPECT("search history: no Devanagari digit saved", !hasDevanagariDigit(history));
+    EXPECT("search history: digit positions saved", history.contains(QLatin1String("\"digits\"")));
+
+    // Restored from that file: the screen follows the setting again.
+    {
+        SearchResultsPanel restored;
+        QTreeWidget *rt = restored.findChild<QTreeWidget *>();
+        QTreeWidgetItem *r = rt ? findRow(rt, isRow(1)) : nullptr;
+        if (r) std::printf("     restored hi+native: %s\n", qPrintable(r->text(0)));
+        EXPECT("restored (hi+native): line number shown as १, the line's digits ASCII",
+               r && r->text(0).contains(QString::fromUtf8("१:")) && r->text(0).contains(QLatin1String("x12 = 34")) &&
+                   !hasDevanagariDigit(SearchResultsPanel::asciiText(r)));
+        QTreeWidgetItem *rs = r && r->parent() ? r->parent()->parent() : nullptr;
+        EXPECT("restored (hi+native): header digits Devanagari", rs && hasDevanagariDigit(rs->text(0)));
+    }
+    npSetNativeDigits(false);
+    {
+        SearchResultsPanel restored;
+        QTreeWidget *rt = restored.findChild<QTreeWidget *>();
+        QTreeWidgetItem *r = rt ? findRow(rt, isRow(1)) : nullptr;
+        EXPECT("restored (Numbers = English): ASCII row",
+               r && !hasDevanagariDigit(r->text(0)) && r->text(0) == SearchResultsPanel::asciiText(r));
+    }
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+
+    // Project Search.
+    QTemporaryDir folder;
+    {
+        QFile f(folder.path() + "/p.txt");
+        f.open(QIODevice::WriteOnly);
+        f.write("alpha\nbeta x12 = 34\n");
+    }
+    ProjectSearch ps;
+    ps.resize(900, 600);
+    ps.show();
+    ps.setFolder(folder.path());
+    ps.setQuery(QStringLiteral("x12"));
+    ps.triggerSearchForTesting();
+    QTreeWidget *pt = nullptr;
+    for (QTreeWidget *t : ps.findChildren<QTreeWidget *>()) pt = t;
+    EXPECT("Project Search tree paints digit runs (delegate)",
+           pt && dynamic_cast<NpDigitRunDelegate *>(pt->itemDelegate()));
+    QTreeWidgetItem *prow = nullptr;
+    QElapsedTimer waited;
+    waited.start();
+    while (pt && !prow && waited.elapsed() < 15000) {
+        pump(50);
+        prow = findRow(pt, [](QTreeWidgetItem *it) { return it->data(0, Qt::UserRole + 2).toInt() > 0; });
+    }
+    pump(300);  // let the search finish
+    EXPECT("Project Search: match row (setup)", prow != nullptr);
+    if (prow) {
+        const QString text = prow->text(0);
+        const QString ascii = prow->data(0, ProjectSearch::AsciiTextRole).toString();
+        std::printf("     row:   %s\n     ascii: %s\n", qPrintable(text), qPrintable(ascii));
+        EXPECT("Project Search row: line:col 2:6 shown as २:६", text.contains(QString::fromUtf8("२:६")));
+        EXPECT("Project Search row: match=100% shown as १००", text.contains(QString::fromUtf8("१००")));
+        EXPECT("Project Search row: the line's own digits stay ASCII", text.contains(QLatin1String("x12 = 34")));
+        EXPECT("Project Search row: ASCII spelling kept",
+               !ascii.isEmpty() && !hasDevanagariDigit(ascii) && ascii == toAscii(text) &&
+                   ascii.contains(QLatin1String("2:6")) && ascii.contains(QLatin1String("100")));
+        EXPECT("Project Search row: tooltip stays ASCII",
+               !hasDevanagariDigit(prow->toolTip(0)) && prow->toolTip(0).contains(QLatin1String(":2:6")));
+        EXPECT("Project Search row: navigation roles stay plain",
+               prow->data(0, Qt::UserRole + 1).toInt() == 2 && prow->data(0, Qt::UserRole + 2).toInt() == 6 &&
+                   prow->data(0, Qt::UserRole + 5).toInt() == 100);
+        const QString line = copyViaMenu(pt, prow, QCoreApplication::translate("ProjectSearch", "Copy match line text"));
+        std::printf("     copied: %s\n", qPrintable(line));
+        EXPECT("Project Search Copy match line text: ASCII", line == ascii.trimmed());
+        const QString loc = copyViaMenu(pt, prow, QCoreApplication::translate("ProjectSearch", "Copy location (path:line:col)"));
+        EXPECT("Project Search Copy location: ASCII path:2:6", loc.endsWith(QLatin1String("p.txt:2:6")));
+    }
+    ps.close();
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+}
+
+void testMacroMessage(MainWindow *mw, const QString &dir) {
+    std::printf("N9: macro play count message\n");
+    const QString path = dir + "/macro.txt";
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write("m\n");
+    }
+    mw->openFile(path);
+    pump(100);
+    auto *tm = mw->findChild<TabManager *>();
+    Editor *e = tm ? tm->currentEditor() : nullptr;
+    QAction *start = nullptr, *stop = nullptr, *multi = nullptr, *play = nullptr;
+    for (QAction *a : mw->findChildren<QAction *>()) {
+        if (a->text() == QCoreApplication::translate("MainWindow", "Start &Recording")) start = a;
+        if (a->text() == QCoreApplication::translate("MainWindow", "S&top Recording")) stop = a;
+        if (a->text() == QCoreApplication::translate("MainWindow", "Run &Multiple Times...")) multi = a;
+        if (a->text() == QCoreApplication::translate("MainWindow", "&Playback")) play = a;
+    }
+    EXPECT("macro actions and editor (setup)", e && start && stop && multi && play);
+    if (!e || !start || !stop || !multi || !play) return;
+    start->trigger();
+    e->replaceSelectedText(QStringLiteral("z"));
+    stop->trigger();
+
+    const auto runThreeTimes = [&]() {
+        bool answered = false;
+        QTimer answer;
+        QObject::connect(&answer, &QTimer::timeout, [&]() {
+            if (auto *d = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                d->setIntValue(3);
+                d->accept();
+                answered = true;
+            }
+        });
+        answer.start(30);
+        multi->trigger();
+        answer.stop();
+        pump(30);
+        return answered;
+    };
+
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    EXPECT("Run Multiple Times answered (setup)", runThreeTimes());
+    QStatusBar *bar = mw->statusBar();
+    auto *label = bar->findChild<QLabel *>(QStringLiteral("npDigitStatusMessage"));
+    const QString text = label ? shown(label->text()) : QString();
+    std::printf("     hi+native: label '%s', plain message '%s'\n", qPrintable(text), qPrintable(bar->currentMessage()));
+    EXPECT("hi + native: count drawn in the rich-text label, not as a plain message",
+           label && !label->isHidden() && bar->currentMessage().isEmpty());
+    EXPECT("hi + native: count shown as ३, no ASCII digit",
+           text.contains(QString::fromUtf8("३")) && !hasAsciiDigit(text));
+    EXPECT("hi + native: digit run carries the big digit font",
+           label && label->text().contains(QStringLiteral("font-family:'%1'").arg(npDigitFont(label->font()).family())));
+    play->trigger();
+    pump(20);
+    EXPECT("a later plain message clears the label",
+           label && label->text().isEmpty() && label->isHidden() && !bar->currentMessage().isEmpty());
+
+    applyLanguage(QStringLiteral("hi"), npNumeralsLatin());
+    EXPECT("Run Multiple Times answered, Numbers = English (setup)", runThreeTimes());
+    std::printf("     hi+latin: plain message '%s'\n", qPrintable(bar->currentMessage()));
+    EXPECT("Numbers = English: plain status message with ASCII 3",
+           bar->currentMessage().contains(QLatin1Char('3')) && !hasDevanagariDigit(bar->currentMessage()) &&
+               (!label || label->isHidden()));
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+}
+
 }  // namespace
 
 int main(int argc, char *argv[]) {
@@ -653,6 +926,8 @@ int main(int argc, char *argv[]) {
     testStaysAscii(mw, work.path());
     testSummary(mw, work.path());
     testBigDigits(mw);
+    testResultRows(mw, work.path());
+    testMacroMessage(mw, work.path());
 
     std::printf("\n=== %d passed · %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

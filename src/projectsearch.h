@@ -127,6 +127,12 @@ public:
     explicit ProjectSearch(QWidget *parent = nullptr);
     ~ProjectSearch();
 
+    // A match row shows line:col and match=N% in the UI's digit system
+    // (numerals.h); its ASCII text, which Copy uses, is kept in this role.
+    // Navigation reads UserRole (path), UserRole + 1 (line), UserRole + 2
+    // (column), never the text.
+    static constexpr int AsciiTextRole = Qt::UserRole + 10;
+
     // Prefill the folder input — used when the menu opens the panel with
     // "search in the folder of the current file".
     void setFolder(const QString &folder);

@@ -1151,7 +1151,8 @@ void ProjectSearch::buildUi() {
         } else if (picked == actPath) {
             cb->setText(QDir::toNativeSeparators(path));
         } else if (picked == actLine) {
-            cb->setText(item->text(0).trimmed());
+            const QVariant ascii = item->data(0, ProjectSearch::AsciiTextRole);
+            cb->setText((ascii.isValid() ? ascii.toString() : item->text(0)).trimmed());
         }
     });
 
@@ -1611,6 +1612,9 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
         if (line.length() > 240) line = line.left(240) + "…";
         const int col1 = m.matchStart + 1;
         const QString coord = QString("%1:%2").arg(m.lineNumber, 5).arg(col1, -3);
+        const auto digitsFor = [](const QString &number, bool native) {
+            return native ? npToNativeDigits(number) : number;
+        };
 
         int pct = 100;
         if (showRelevance) {
@@ -1627,13 +1631,24 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
         // having the badge always present is more consistent than hiding
         // it for some modes). Right-aligned in a fixed 3-char numeric
         // field so columns line up visually regardless of 1/2/3-digit %.
-        //: Relevance badge on a search result row; %1 = percentage, right-aligned
-        const QString prefix = tr("match=%1%").arg(pct, 3, 10, QChar(' '))
-                               + QStringLiteral("  ");
-        const QString rendered = QString("      %1%2  │  %3")
-                                     .arg(prefix, coord, line);
+        //
+        // The row shows line:col and match=N% in the UI's digit system; the
+        // ASCII spelling is kept in AsciiTextRole for "Copy match line text"
+        // (see NpDigitTwin in numerals.h). The document's own text is never
+        // mapped.
+        const QString pctField = QString("%1").arg(pct, 3, 10, QChar(' '));
+        const auto build = [&](bool native) {
+            //: Relevance badge on a search result row; %1 = percentage, right-aligned
+            const QString badge = tr("match=%1%");
+            const QString prefix = (native ? npToNativeTemplate(badge) : badge)
+                                       .arg(digitsFor(pctField, native))
+                                   + QStringLiteral("  ");
+            return QString("      %1%2  │  %3").arg(prefix, digitsFor(coord, native), line);
+        };
+        const NpDigitTwin rendered = npDigitTwin(build(false), build(true));
         auto *child = new QTreeWidgetItem(parent);
-        child->setText(0, rendered);
+        child->setText(0, rendered.shown());
+        child->setData(0, ProjectSearch::AsciiTextRole, rendered.ascii);
         // Hover tooltip = native path + line:col + raw line content. The
         // match=N% label on the row is now self-describing, so we don't
         // append a separate relevance explainer here (user feedback:

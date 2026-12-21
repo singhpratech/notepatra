@@ -13,9 +13,11 @@
 #include <QHash>
 #include <QLabel>
 #include <QPainter>
+#include <QStatusBar>
 #include <QStringList>
 #include <QStyle>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QtMath>
 
 // Showing the native digits of numerals.h big and clear (owner request).
@@ -125,8 +127,48 @@ inline void npSetDigitText(QLabel *label, const QString &text) {
     label->setText(npRichDigits(text, label->font()));
 }
 
-// Tree rows (Search Results, Project Search history): the row keeps its
-// plain text (copied, saved, matched); a row with native digits is painted
+// QStatusBar::showMessage paints plain text, so native digits would come out
+// at the plain fallback's small size. A temporary message with native digits
+// is shown instead in a rich-text label added to the bar, for the same time;
+// any later showMessage (or a message without native digits) clears it.
+inline void npShowStatusMessage(QStatusBar *bar, const QString &text, int timeoutMs = 0) {
+    if (!bar) return;
+    auto *label = bar->findChild<QLabel *>(QStringLiteral("npDigitStatusMessage"));
+    if (!npNativeDigitsActive() || !npHasNativeDigit(text)) {
+        if (label) {
+            label->clear();
+            label->hide();
+        }
+        bar->showMessage(text, timeoutMs);
+        return;
+    }
+    if (!label) {
+        label = new QLabel(bar);
+        label->setObjectName(QStringLiteral("npDigitStatusMessage"));
+        bar->addWidget(label, 1);
+        QObject::connect(bar, &QStatusBar::messageChanged, label, [label](const QString &message) {
+            if (message.isEmpty()) return;
+            label->clear();
+            label->hide();
+        });
+    }
+    bar->clearMessage();
+    npSetDigitText(label, text);
+    label->show();
+    const int serial = label->property("npSerial").toInt() + 1;
+    label->setProperty("npSerial", serial);
+    if (timeoutMs > 0) {
+        QTimer::singleShot(timeoutMs, label, [label, serial]() {
+            if (label->property("npSerial").toInt() != serial) return;
+            label->clear();
+            label->hide();
+        });
+    }
+}
+
+// Tree rows (Search Results, Project Search): the row's text is for display;
+// what is copied or saved is its ASCII spelling, kept in a role by the panel
+// (NpDigitTwin, numerals.h). A row with native digits is painted
 // in runs, digit runs in npDigitFont(row font), all on one baseline. Rows
 // without native digits are painted by QStyledItemDelegate as before.
 class NpDigitRunDelegate : public QStyledItemDelegate {
