@@ -245,6 +245,7 @@ set(HEADERS
     src/editor.h
     src/emoji_picker.h
     src/emoji_data.h
+    src/text_field.h
     src/lexerutils.h
     src/lexer_go.h
     src/lexer_kotlin.h

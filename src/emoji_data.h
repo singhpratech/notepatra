@@ -42,8 +42,10 @@ public:
 
     // Entry for `text`, with or without a skin tone; -1 if none.
     int find(const QString &text) const;
-    // Matches for a query: every word must start a word of the name or a
-    // keyword (English or pack). Best matches first.
+    // An emoji code point newer than Qt's Unicode tables (NpUnicodeHex::Known).
+    static bool knows(uint cp);
+    // Matches for a query: every word must be (the stem of) or start a word
+    // of the name or a keyword (English or pack). Best matches first.
     QVector<int> search(const QString &query, int limit = 300) const;
 
     // `e.text` with skin tone 1..5 (0 = none, or the entry takes none).
@@ -60,8 +62,12 @@ private:
     QHash<QString, QVector<int>> m_bySection;
     QHash<QString, int> m_byText;
     QHash<QString, int> m_byKey;  // text without tones and FE0F
-    // Lower-case search words per entry: name, keywords, pack name, pack keywords.
-    struct Words { QStringList name, keywords, localName, localKeywords; };
+    // Lower-case search words per entry (name, keywords, pack name, pack
+    // keywords) and their stems.
+    struct Words {
+        QStringList name, keywords, localName, localKeywords;
+        QStringList nameStems, keywordStems, localNameStems, localKeywordStems;
+    };
     QVector<Words> m_words;
 };
 

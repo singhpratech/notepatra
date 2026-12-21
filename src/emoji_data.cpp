@@ -24,12 +24,31 @@ QStringList wordsOf(const QString &s) {
     return s.toLower().split(sep, Qt::SkipEmptyParts);
 }
 
-// 0 exact word, 1 word prefix, -1 no match.
-int matchWords(const QStringList &words, const QString &token) {
+// "smiling" and "smile" both give "smil"; "hearts" gives "heart".
+QString stemOf(const QString &w) {
+    const int n = w.size();
+    if (n >= 5 && w.endsWith(QLatin1String("ing"))) return w.left(n - 3);
+    if (n >= 4 && (w.endsWith(QLatin1String("ed")) || w.endsWith(QLatin1String("es"))))
+        return w.left(n - 2);
+    if (n >= 4 && w.endsWith(QLatin1Char('s')) && !w.endsWith(QLatin1String("ss")))
+        return w.left(n - 1);
+    if (n >= 4 && w.endsWith(QLatin1Char('e'))) return w.left(n - 1);
+    return w;
+}
+
+QStringList stemsOf(const QStringList &words) {
+    QStringList out;
+    for (const QString &w : words) out << stemOf(w);
+    return out;
+}
+
+// 0 the word (or its stem), 1 a word prefix, -1 no match.
+int matchWords(const QStringList &words, const QStringList &stems, const QString &token,
+               const QString &tokenStem) {
     int best = -1;
-    for (const QString &w : words) {
-        if (w == token) return 0;
-        if (w.startsWith(token)) best = 1;
+    for (int i = 0; i < words.size(); ++i) {
+        if (words.at(i) == token || stems.at(i) == tokenStem) return 0;
+        if (words.at(i).startsWith(token)) best = 1;
     }
     return best;
 }
@@ -82,6 +101,8 @@ bool EmojiCatalog::load(const QByteArray &utf8) {
         Words w;
         w.name = wordsOf(e.name);
         for (const QString &k : e.keywords) w.keywords << wordsOf(k);
+        w.nameStems = stemsOf(w.name);
+        w.keywordStems = stemsOf(w.keywords);
         m_words << w;
         m_entries << e;
     }
@@ -91,6 +112,10 @@ bool EmojiCatalog::load(const QByteArray &utf8) {
 int EmojiCatalog::find(const QString &text) const {
     const int exact = m_byText.value(text, -1);
     return exact >= 0 ? exact : m_byKey.value(keyOf(text), -1);
+}
+
+bool EmojiCatalog::knows(uint cp) {
+    return instance().find(QString::fromUcs4(&cp, 1)) >= 0;
 }
 
 QString EmojiCatalog::withTone(const EmojiEntry &e, int tone) {
@@ -116,40 +141,54 @@ QString EmojiCatalog::withTone(const EmojiEntry &e, int tone) {
 QVector<int> EmojiCatalog::search(const QString &query, int limit) const {
     const QStringList tokens = wordsOf(query);
     if (tokens.isEmpty()) return {};
-    struct Hit { int score; int index; };
+    const QStringList tokenStems = stemsOf(tokens);
+    // Order: exact name, then how well the words matched (name word, keyword,
+    // name prefix, keyword prefix, substring), fewer name words, shorter name,
+    // table order.
+    struct Hit { int tier, words, length, index; };
     QVector<Hit> hits;
     const QString whole = query.trimmed().toLower();
     for (int i = 0; i < m_entries.size(); ++i) {
         const EmojiEntry &e = m_entries.at(i);
         const Words &w = m_words.at(i);
-        const QStringList &nameWords = w.name, &kwWords = w.keywords;
-        const QStringList &localWords = w.localName, &localKw = w.localKeywords;
-        int score = 0;
-        bool all = true;
-        for (const QString &t : tokens) {
-            int s = matchWords(nameWords, t);
-            if (s < 0) s = matchWords(localWords, t);
-            if (s < 0) {
-                s = matchWords(kwWords, t);
-                if (s < 0) s = matchWords(localKw, t);
-                if (s >= 0) s += 2;
-            }
+        int tier = 0;
+        bool local = false;
+        for (int k = 0; k < tokens.size(); ++k) {
+            const QString &t = tokens.at(k), &ts = tokenStems.at(k);
+            const int name = matchWords(w.name, w.nameStems, t, ts);
+            const int localName = matchWords(w.localName, w.localNameStems, t, ts);
+            const int kw = matchWords(w.keywords, w.keywordStems, t, ts);
+            const int localKw = matchWords(w.localKeywords, w.localKeywordStems, t, ts);
+            int s = -1;
+            if (name == 0 || localName == 0) s = 0;
+            else if (kw == 0 || localKw == 0) s = 1;
+            else if (name == 1 || localName == 1) s = 2;
+            else if (kw == 1 || localKw == 1) s = 3;
             // Scripts written without spaces (Japanese, Chinese): any substring.
-            if (s < 0 && t.at(0).unicode() >= 0x2E80 &&
-                (e.localName.contains(t) || e.localKeywords.join(QLatin1Char(' ')).contains(t)))
+            else if (t.at(0).unicode() >= 0x2E80 &&
+                     (e.localName.contains(t) || e.localKeywords.join(QLatin1Char(' ')).contains(t)))
                 s = 4;
             if (s < 0) {
-                all = false;
+                tier = -1;
                 break;
             }
-            score += s;
+            const int english[] = {name, kw, name, kw};
+            local = local || s == 4 || english[s] != (s < 2 ? 0 : 1);
+            tier = qMax(tier, s);
         }
-        if (!all) continue;
-        if (e.name.toLower() == whole || e.localName.toLower() == whole) score -= 10;
-        hits.append({score, i});
+        if (tier < 0) continue;
+        if (e.name.toLower() == whole || (!e.localName.isEmpty() && e.localName.toLower() == whole))
+            tier = -1;
+        const bool useLocal = local && !e.localName.isEmpty();
+        hits.append({tier, int((useLocal ? w.localName : w.name).size()),
+                     int((useLocal ? e.localName : e.name).size()), i});
     }
-    std::stable_sort(hits.begin(), hits.end(),
-                     [](const Hit &a, const Hit &b) { return a.score < b.score; });
+    std::sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) {
+        if (a.tier != b.tier) return a.tier < b.tier;
+        if (a.words != b.words) return a.words < b.words;
+        if (a.length != b.length) return a.length < b.length;
+        return a.index < b.index;
+    });
     QVector<int> out;
     for (const Hit &h : hits) {
         if (out.size() >= limit) break;
@@ -170,9 +209,12 @@ int EmojiCatalog::loadLocalizedPack(const QByteArray &utf8) {
         e.localName = f.at(1);
         e.localKeywords = f.size() > 2 && !f.at(2).isEmpty() ? f.at(2).split(QLatin1Char('|'))
                                                              : QStringList();
-        m_words[idx].localName = wordsOf(e.localName);
-        m_words[idx].localKeywords.clear();
-        for (const QString &k : e.localKeywords) m_words[idx].localKeywords << wordsOf(k);
+        Words &w = m_words[idx];
+        w.localName = wordsOf(e.localName);
+        w.localKeywords.clear();
+        for (const QString &k : e.localKeywords) w.localKeywords << wordsOf(k);
+        w.localNameStems = stemsOf(w.localName);
+        w.localKeywordStems = stemsOf(w.localKeywords);
         ++matched;
     }
     return matched;

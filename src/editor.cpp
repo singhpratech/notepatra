@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "editor.h"
+#include <algorithm>
+#include <QPointer>
 #include <cstring>
 #include "unicode_text.h"
 #include "grapheme.h"
@@ -361,7 +363,8 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this, [this](int, int type) {
         if (type & (0x01 | 0x02)) {  // insert / delete
             m_unicodeWordsDirty = true;
-            ++m_editStamp;
+            // Undo and redo keep Alt+X's memory; its text check still applies.
+            if (!(type & (0x20 | 0x40))) ++m_editStamp;
         }
     });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
@@ -1017,62 +1020,123 @@ bool Editor::normalizeToNfc() {
 
 static QByteArray rangeBytes(const Editor *e, int start, int end);
 
-QString Editor::toggleUnicodeAtCaret() {
-    using namespace NpUnicodeHex;
-    if (isReadOnly()) return tr("The document is read-only.");
-    const bool sel = hasSelectedText();
-    const long caret = SendScintilla(SCI_GETCURRENTPOS);
-    Result r;
-    long from = 0, to = 0;
-    if (sel) {
-        from = SendScintilla(SCI_GETSELECTIONSTART);
-        to = SendScintilla(SCI_GETSELECTIONEND);
-        r = convertSelection(selectedText());
-    } else {
-        const long lineStart = SendScintilla(SCI_POSITIONFROMLINE,
-                                             SendScintilla(SCI_LINEFROMPOSITION, caret));
-        // Enough for "U+10FFFF" or one character, without reading a giant line.
-        long start = qMax(lineStart, caret - 32);
-        while (start > lineStart &&
-               (uchar(SendScintilla(SCI_GETCHARAT, start)) & 0xC0) == 0x80)
-            --start;
-        const QString before = QString::fromUtf8(rangeBytes(this, int(start), int(caret)));
-        const bool again = m_altXStamp == m_editStamp && m_altXPos == caret;
-        r = toggle(before, again);
-        if (r.error == Error::None) {
-            to = caret;
-            from = caret - before.right(r.remove).toUtf8().size();
-        }
-    }
+QString Editor::unicodeToggleMessage(const NpUnicodeHex::Result &r, bool selection) {
+    using NpUnicodeHex::Error;
     switch (r.error) {
     case Error::None:
-        break;
+        return QString();
     case Error::Nothing:
-        return sel ? tr("Select a hex code such as 1F525, or one character.")
-                   : tr("Type a hex code such as 1F525 before the caret first.");
+        return selection ? tr("Select a hex code such as 1F525, or one character.")
+                         : tr("Type a hex code such as 1F525 before the caret first.");
     case Error::Surrogate:
-        return tr("%1 is a surrogate code point, not a character.").arg(label(r.codePoint));
+        return tr("%1 is a surrogate code point, not a character.").arg(NpUnicodeHex::label(r.codePoint));
     case Error::NonCharacter:
-        return tr("%1 is a noncharacter and cannot be inserted.").arg(label(r.codePoint));
+        return tr("%1 is a noncharacter and cannot be inserted.").arg(NpUnicodeHex::label(r.codePoint));
     case Error::Null:
         return tr("U+0000 (NUL) cannot be inserted.");
     case Error::Control:
-        return tr("%1 is a control character and is not inserted this way.").arg(label(r.codePoint));
+        return tr("%1 is a control character and is not inserted this way.")
+            .arg(NpUnicodeHex::label(r.codePoint));
     case Error::OutOfRange:
         return tr("Unicode ends at U+10FFFF.");
+    case Error::Unassigned:
+        return tr("%1 is not an assigned character.").arg(NpUnicodeHex::label(r.codePoint));
     }
-    const QByteArray bytes = r.insert.toUtf8();
-    beginUndoAction();
-    SendScintilla(SCI_SETTARGETRANGE, from, to);
-    SendScintilla(SCI_REPLACETARGET, bytes.size(), bytes.constData());
-    endUndoAction();
-    const long end = from + bytes.size();
-    SendScintilla(SCI_SETSEL, sel ? from : end, end);
-    // A character just made from hex turns back into its code on the next press.
-    const bool madeChar = r.insert.toUcs4().size() == 1 && !r.insert.startsWith(QLatin1String("U+"));
-    m_altXStamp = madeChar && !sel ? m_editStamp : -1;
-    m_altXPos = end;
     return QString();
+}
+
+QString Editor::toggleUnicodeAtCaret(NpUnicodeHex::Known known) {
+    using namespace NpUnicodeHex;
+    if (isReadOnly()) return tr("The document is read-only.");
+    // Every selection and caret on its own, left to right, one undo step.
+    struct Piece {
+        int index;
+        long start, end, from = 0, to = 0;
+        Result r;
+    };
+    const int n = int(SendScintilla(SCI_GETSELECTIONS));
+    const int mainSel = int(SendScintilla(SCI_GETMAINSELECTION));
+    QVector<Piece> pieces;
+    for (int i = 0; i < n; ++i)
+        pieces.append({i, long(SendScintilla(SCI_GETSELECTIONNSTART, i)),
+                       long(SendScintilla(SCI_GETSELECTIONNEND, i))});
+    std::sort(pieces.begin(), pieces.end(),
+              [](const Piece &a, const Piece &b) { return a.start < b.start; });
+    const bool remembered = n == 1 && m_altXStamp == m_editStamp && !m_altXChar.isEmpty();
+    long prevEnd = 0;
+    for (Piece &p : pieces) {
+        if (p.start != p.end) {
+            const QString text = QString::fromUtf8(rangeBytes(this, int(p.start), int(p.end)));
+            // The character the last Alt+X made, still selected: back to its code.
+            const bool back = remembered && m_altXSelStart == p.start && m_altXPos == p.end &&
+                              text == m_altXChar;
+            p.r = back ? charToHex(text) : convertSelection(text, known);
+            p.from = p.start;
+            p.to = p.end;
+        } else {
+            const long caret = p.start;
+            const long lineStart = SendScintilla(SCI_POSITIONFROMLINE,
+                                                 SendScintilla(SCI_LINEFROMPOSITION, caret));
+            // Enough for "U+10FFFF" or one character, without reading a giant
+            // line, and never into the previous selection.
+            long start = qMax(qMax(lineStart, caret - 32), prevEnd);
+            while (start < caret && (uchar(SendScintilla(SCI_GETCHARAT, start)) & 0xC0) == 0x80)
+                ++start;
+            const QString before = QString::fromUtf8(rangeBytes(this, int(start), int(caret)));
+            const bool again = remembered && m_altXSelStart < 0 && m_altXPos == caret &&
+                               before.endsWith(m_altXChar);
+            p.r = toggle(before, again, known);
+            p.to = caret;
+            p.from = caret - before.right(p.r.remove).toUtf8().size();
+        }
+        prevEnd = p.end;
+    }
+    const Piece *failed = nullptr;
+    int done = 0;
+    for (const Piece &p : pieces) {
+        if (p.r.error == Error::None) ++done;
+        else if (!failed || p.index == mainSel) failed = &p;
+    }
+    if (done == 0) return unicodeToggleMessage(failed->r, failed->start != failed->end);
+    beginUndoAction();
+    for (int k = pieces.size() - 1; k >= 0; --k) {
+        const Piece &p = pieces.at(k);
+        if (p.r.error != Error::None) continue;
+        const QByteArray bytes = p.r.insert.toUtf8();
+        SendScintilla(SCI_SETTARGETRANGE, p.from, p.to);
+        SendScintilla(SCI_REPLACETARGET, bytes.size(), bytes.constData());
+    }
+    endUndoAction();
+    long delta = 0;
+    int newMain = 0;
+    for (int k = 0; k < pieces.size(); ++k) {
+        const Piece &p = pieces.at(k);
+        long anchor = p.start + delta, caret = p.end + delta;
+        if (p.r.error == Error::None) {
+            const long size = p.r.insert.toUtf8().size();
+            const long from = p.from + delta;
+            caret = from + size;
+            anchor = p.start != p.end ? from : caret;
+            delta += size - (p.to - p.from);
+        }
+        if (k == 0) SendScintilla(SCI_SETSELECTION, caret, anchor);
+        else SendScintilla(SCI_ADDSELECTION, caret, anchor);
+        if (p.index == mainSel) newMain = k;
+    }
+    SendScintilla(SCI_SETMAINSELECTION, newMain);
+    // A character just made from hex turns back into its code on the next press.
+    m_altXChar.clear();
+    if (n == 1 && done == 1) {
+        const Piece &p = pieces.first();
+        const QString made = p.r.insert;
+        if (made.toUcs4().size() == 1 && !made.startsWith(QLatin1String("U+"))) {
+            m_altXChar = made;
+            m_altXStamp = m_editStamp;
+            m_altXPos = p.from + made.toUtf8().size();
+            m_altXSelStart = p.start != p.end ? p.from : -1;
+        }
+    }
+    return failed ? unicodeToggleMessage(failed->r, failed->start != failed->end) : QString();
 }
 
 // Split text into single code points (surrogate pairs stay together).
@@ -2486,7 +2550,12 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
 
     // The window owns the picker; a bare Editor (tests, tools) has none.
     if (QAction *picker = window()->findChild<QAction *>(QStringLiteral("actionEmojiPicker"))) {
-        auto *emojiAct = menu.addAction(tr("&Emoji && Symbols..."), picker, &QAction::trigger);
+        // The picker types where focus is: make that this editor.
+        QPointer<QAction> act = picker;
+        auto *emojiAct = menu.addAction(tr("&Emoji && Symbols..."), this, [this, act]() {
+            setFocus();
+            if (act) act->trigger();
+        });
         emojiAct->setObjectName(QStringLiteral("ctxEmojiPicker"));
         emojiAct->setShortcut(picker->shortcut());
         emojiAct->setEnabled(!isReadOnly());

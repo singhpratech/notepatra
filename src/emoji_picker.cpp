@@ -6,6 +6,7 @@
 #include "emoji_data.h"
 #include "fonts.h"
 #include "text_commit.h"
+#include "text_field.h"
 #include "theme_detect.h"
 #include "unicode_hex.h"
 
@@ -15,7 +16,9 @@
 #include <QComboBox>
 #include <QFontMetrics>
 #include <QGuiApplication>
+#include <QHash>
 #include <QHBoxLayout>
+#include <QImage>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -53,20 +56,6 @@ QString invisibleLabel(const QString &text) {
     case 0x00AD: return QStringLiteral("SHY");
     default: return QString();
     }
-}
-
-QFont glyphFont(const QFont &base, bool emoji) {
-    QFont f = base;
-    QStringList families;
-    const QString colour = notepatraInstalledColorEmojiFamily();
-    if (emoji && !colour.isEmpty()) families << colour;
-    families << notepatraDefaultUiFamily() << notepatraDevanagariFamilies()
-             << QStringLiteral("DejaVu Sans") << QStringLiteral("Segoe UI Symbol")
-             << QStringLiteral("Noto Sans Symbols2") << QStringLiteral("Noto Sans Math");
-    if (!emoji && !colour.isEmpty()) families << colour;
-    f.setFamilies(families);
-    f.setPixelSize(emoji ? 26 : 22);
-    return f;
 }
 
 class GlyphDelegate : public QStyledItemDelegate {
@@ -134,6 +123,50 @@ QIcon toneIcon(const QColor &c) {
 }
 
 }  // namespace
+
+QFont EmojiPicker::glyphFont(bool emoji) const {
+    static QHash<QString, QFont> cache;  // per base font and kind
+    const QString key = font().toString() + (emoji ? QLatin1String("|emoji") : QLatin1String("|text"));
+    const auto hit = cache.constFind(key);
+    if (hit != cache.constEnd()) return *hit;
+    QFont f = font();
+    QStringList families;
+    const QString colour = notepatraInstalledColorEmojiFamily();
+    if (emoji && !colour.isEmpty()) families << colour;
+    families << notepatraDefaultUiFamily() << notepatraDevanagariFamilies()
+             << QStringLiteral("DejaVu Sans") << QStringLiteral("Segoe UI Symbol")
+             << QStringLiteral("Noto Sans Symbols2") << QStringLiteral("Noto Sans Math");
+    if (!emoji && !colour.isEmpty()) families << colour;
+    f.setFamilies(families);
+    f.setPixelSize(emoji ? 26 : 22);
+    cache.insert(key, f);
+    return f;
+}
+
+bool EmojiPicker::drawsColourEmoji(const QFont &font) {
+    static QHash<QString, bool> cache;
+    const QString key = font.toString() + QString::number(font.styleStrategy());
+    const auto hit = cache.constFind(key);
+    if (hit != cache.constEnd()) return *hit;
+    QImage img(48, 48, QImage::Format_ARGB32_Premultiplied);
+    img.fill(Qt::transparent);
+    {
+        QPainter p(&img);
+        p.setFont(font);
+        p.setPen(Qt::black);
+        p.drawText(img.rect(), Qt::AlignCenter, QString::fromUcs4(U"\U0001F600", 1));
+    }
+    // A box, a blank or a black outline has no saturated pixels; a colour face has many.
+    int coloured = 0;
+    for (int y = 0; y < img.height(); ++y)
+        for (int x = 0; x < img.width(); ++x) {
+            const QColor c = QColor::fromRgba(img.pixel(x, y));
+            if (c.alpha() > 128 && c.hsvSaturation() > 80) ++coloured;
+        }
+    const bool colour = coloured >= 20;
+    cache.insert(key, colour);
+    return colour;
+}
 
 EmojiPicker::EmojiPicker(QWidget *parent) : QFrame(parent, Qt::Popup) {
     setObjectName(QStringLiteral("emojiPicker"));
@@ -213,6 +246,11 @@ EmojiPicker::EmojiPicker(QWidget *parent) : QFrame(parent, Qt::Popup) {
     m_info->setTextFormat(Qt::PlainText);
     m_info->setMinimumHeight(m_info->fontMetrics().height() + 4);
     root->addWidget(m_info);
+    m_fontNote = new QLabel(this);
+    m_fontNote->setObjectName(QStringLiteral("emojiFontNote"));
+    m_fontNote->setWordWrap(true);
+    m_fontNote->hide();
+    root->addWidget(m_fontNote);
     m_hint = new QLabel(this);
     m_hint->setObjectName(QStringLiteral("emojiHint"));
     m_hint->setWordWrap(true);
@@ -305,7 +343,18 @@ void EmojiPicker::retranslate() {
     }
     m_hint->setText(tr("Enter or click: insert. Shift+Enter or Shift+click: insert and stay "
                        "open. Ctrl+PgDn / Ctrl+PgUp: next or previous category."));
+    m_fontNote->setText(tr("Install a colour emoji font to see these in colour."));
     updateInfo(m_grid->currentItem());
+    fitCategoryWidth();
+}
+
+void EmojiPicker::fitCategoryWidth() {
+    const QFontMetrics fm(m_categories->font());
+    int widest = 0;
+    for (int i = 0; i < m_categories->count(); ++i)
+        widest = qMax(widest, fm.horizontalAdvance(m_categories->item(i)->text()));
+    // Item padding (6 px a side in the style sheet), the frame, and some air.
+    m_categories->setFixedWidth(qMax(150, widest + 12 + 2 * m_categories->frameWidth() + 16));
 }
 
 void EmojiPicker::applyTheme() {
@@ -322,7 +371,7 @@ void EmojiPicker::applyTheme() {
         "QListWidget#emojiGrid { background: %11; border: 1px solid %2; border-radius: 4px;"
         "  outline: 0; }"
         "QLabel { color: %12; background: transparent; }"
-        "QLabel#emojiInfo { color: %4; }"
+        "QLabel#emojiInfo, QLabel#emojiFontNote { color: %4; }"
         "QToolButton { border: 1px solid transparent; border-radius: 4px; padding: 2px; }"
         "QToolButton:hover { background: %10; }"
         "QToolButton:checked { border-color: %8; background: %10; }"
@@ -405,7 +454,7 @@ void EmojiPicker::addItem(const QString &text, int entry) {
     const bool emoji = entry >= 0
                            ? !cat.entries().at(entry).section.startsWith(QLatin1String("chars"))
                            : text.toUcs4().value(0) >= 0x1F000;
-    it->setData(Qt::FontRole, glyphFont(font(), emoji));
+    it->setData(Qt::FontRole, glyphFont(emoji));
     QString name = entry >= 0 ? cat.entries().at(entry).name : QString();
     if (entry >= 0 && !cat.entries().at(entry).localName.isEmpty())
         name = cat.entries().at(entry).localName;
@@ -459,7 +508,7 @@ void EmojiPicker::refill() {
         const auto m = hex.match(q);
         if (m.hasMatch()) {
             const uint cp = m.captured(1).toUInt(nullptr, 16);
-            if (NpUnicodeHex::checkCodePoint(cp) == NpUnicodeHex::Error::None)
+            if (NpUnicodeHex::checkCodePoint(cp, &EmojiCatalog::knows) == NpUnicodeHex::Error::None)
                 extra = QString::fromUcs4(&cp, 1);
         } else if (cat.find(q) >= 0) {
             extra = q;
@@ -504,40 +553,67 @@ bool EmojiPicker::activateRow(int row, bool keepOpen) {
         m_info->setText(tr("The editor this was opened for is closed."));
         return false;
     }
-    if (m_target->isReadOnly()) {
-        m_info->setText(tr("The document is read-only."));
+    if (auto *sci = qobject_cast<QsciScintilla *>(m_target.data())) {
+        if (sci->isReadOnly()) {
+            m_info->setText(tr("The document is read-only."));
+            return false;
+        }
+        NpTextCommit::commit(sci, text);
+    } else if (NpTextField::isPlainField(m_target)) {
+        NpTextField::insert(m_target, text);
+    } else {
+        m_info->setText(tr("This field cannot be typed into."));
         return false;
     }
-    NpTextCommit::commit(m_target, text);
     addRecent(text);
     emit inserted(text);
     if (keepOpen) {
         m_grid->setCurrentRow(row);
         return true;
     }
-    QPointer<QsciScintilla> target = m_target;
+    QPointer<QWidget> target = m_target;
     close();
     if (target) target->setFocus();
     return true;
 }
 
+static bool isRecentEntry(const QString &s) {
+    if (s.isEmpty() || s.size() > 64) return false;
+    for (int i = 0; i < s.size(); ++i) {
+        const QChar c = s.at(i);
+        if (c.isHighSurrogate() && i + 1 < s.size() && s.at(i + 1).isLowSurrogate()) {
+            ++i;
+            continue;
+        }
+        if (c.isSurrogate() || c.category() == QChar::Other_Control) return false;
+    }
+    return true;
+}
+
 QStringList EmojiPicker::recent() {
-    QStringList r = Config::instance().recentSymbols;
-    while (r.size() > kMaxRecent) r.removeLast();
+    QStringList r;
+    for (const QString &s : Config::instance().recentSymbols) {
+        if (r.size() >= kMaxRecent) break;
+        if (isRecentEntry(s) && !r.contains(s)) r << s;
+    }
     return r;
 }
 
 void EmojiPicker::addRecent(const QString &text) {
+    if (!isRecentEntry(text)) return;
     QStringList &r = Config::instance().recentSymbols;
+    r = recent();
     r.removeAll(text);
     r.prepend(text);
     while (r.size() > kMaxRecent) r.removeLast();
     Config::instance().save();
 }
 
-void EmojiPicker::popupFor(QsciScintilla *target) {
+void EmojiPicker::popupFor(QWidget *target) {
     m_target = target;
     applyTheme();
+    fitCategoryWidth();
+    m_fontNote->setVisible(!drawsColourEmoji(glyphFont(true)));
     if (!m_search->text().isEmpty()) {
         const QSignalBlocker block(m_search);
         m_search->clear();
@@ -554,16 +630,22 @@ void EmojiPicker::popupFor(QsciScintilla *target) {
     adjustSize();
     QPoint below, above;
     QScreen *screen = nullptr;
-    if (target) {
-        const long pos = target->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
-        const int x = int(target->SendScintilla(QsciScintillaBase::SCI_POINTXFROMPOSITION, 0UL, pos));
-        const int y = int(target->SendScintilla(QsciScintillaBase::SCI_POINTYFROMPOSITION, 0UL, pos));
-        const long line = target->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, pos);
-        const int h = int(target->SendScintilla(QsciScintillaBase::SCI_TEXTHEIGHT, line));
-        const QRect vr = target->viewport()->rect();
+    if (auto *sci = qobject_cast<QsciScintilla *>(target)) {
+        const long pos = sci->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+        const int x = int(sci->SendScintilla(QsciScintillaBase::SCI_POINTXFROMPOSITION, 0UL, pos));
+        const int y = int(sci->SendScintilla(QsciScintillaBase::SCI_POINTYFROMPOSITION, 0UL, pos));
+        const long line = sci->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, pos);
+        const int h = int(sci->SendScintilla(QsciScintillaBase::SCI_TEXTHEIGHT, line));
+        const QRect vr = sci->viewport()->rect();
         const QPoint caret(qBound(vr.left(), x, vr.right()), qBound(vr.top(), y, vr.bottom()));
-        below = target->viewport()->mapToGlobal(caret + QPoint(0, h + 2));
-        above = target->viewport()->mapToGlobal(caret - QPoint(0, 2));
+        below = sci->viewport()->mapToGlobal(caret + QPoint(0, h + 2));
+        above = sci->viewport()->mapToGlobal(caret - QPoint(0, 2));
+        screen = QGuiApplication::screenAt(below);
+        if (!screen) screen = sci->screen();
+    } else if (target) {
+        const QRect r = target->inputMethodQuery(Qt::ImCursorRectangle).toRect();
+        below = target->mapToGlobal(r.bottomLeft() + QPoint(0, 2));
+        above = target->mapToGlobal(r.topLeft() - QPoint(0, 2));
         screen = QGuiApplication::screenAt(below);
         if (!screen) screen = target->screen();
     } else if (parentWidget()) {

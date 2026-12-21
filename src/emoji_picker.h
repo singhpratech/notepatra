@@ -5,7 +5,7 @@
 
 // Edit > Insert > Emoji & Symbols: a popup near the caret with a search box,
 // categories, a glyph grid and a skin-tone choice. Inserts at every caret of
-// the editor it was opened for, as one undo step.
+// the editor it was opened for, as one undo step, or into a plain text field.
 
 #include <QFrame>
 #include <QPointer>
@@ -17,7 +17,6 @@ class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
 class QToolButton;
-class QsciScintilla;
 
 class EmojiPicker : public QFrame {
     Q_OBJECT
@@ -27,9 +26,9 @@ public:
 
     explicit EmojiPicker(QWidget *parent = nullptr);
 
-    // Show near `target`'s caret; inserts go to `target`.
-    void popupFor(QsciScintilla *target);
-    QsciScintilla *target() const { return m_target; }
+    // Show near `target`'s caret (an editor or a plain text field); inserts go there.
+    void popupFor(QWidget *target);
+    QWidget *target() const { return m_target; }
 
     // Insert the grid item at `row`. keepOpen = Shift (picker stays up).
     bool activateRow(int row, bool keepOpen);
@@ -45,8 +44,16 @@ public:
     QComboBox *subsetBox() const { return m_subset; }
     QLabel *infoLabel() const { return m_info; }
     QToolButton *toneButton(int tone) const { return m_toneButtons.value(tone); }
+    // The "install a colour emoji font" note, shown when emoji draw without colour.
+    QLabel *fontNote() const { return m_fontNote; }
+    // Whether `font` draws a sample emoji in colour (not a box, blank or monochrome).
+    static bool drawsColourEmoji(const QFont &font);
+    // The font the grid draws emoji (or other characters) with.
+    QFont glyphFont(bool emoji) const;
 
     // Recent inserts, newest first (Config::recentSymbols).
+    // Saved entries that are too long, hold control characters or lone
+    // surrogates are dropped.
     static QStringList recent();
     static void addRecent(const QString &text);
 
@@ -68,16 +75,18 @@ private:
     void addItem(const QString &text, int entry);
     void updateInfo(QListWidgetItem *item);
     void stepCategory(int delta);
+    void fitCategoryWidth();
     QString categoryName(const QString &id) const;
     QString subsetName(const QString &id) const;
 
-    QPointer<QsciScintilla> m_target;
+    QPointer<QWidget> m_target;
     QLineEdit *m_search = nullptr;
     QListWidget *m_categories = nullptr;
     QComboBox *m_subset = nullptr;
     QListWidget *m_grid = nullptr;
     QLabel *m_info = nullptr;
     QLabel *m_hint = nullptr;
+    QLabel *m_fontNote = nullptr;
     QList<QToolButton *> m_toneButtons;
     QString m_category;
     int m_tone = 0;

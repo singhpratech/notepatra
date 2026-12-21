@@ -6,22 +6,28 @@
 // Alt+X as in Word: hex digits before the caret ("1F525", "U+1F525") become
 // that character; a character before the caret becomes its "U+XXXX" form.
 
+#include <QChar>
 #include <QString>
 #include <QStringList>
 #include <QVector>
 
 namespace NpUnicodeHex {
 
-enum class Error { None, Nothing, Surrogate, NonCharacter, OutOfRange, Null, Control };
+enum class Error { None, Nothing, Surrogate, NonCharacter, OutOfRange, Null, Control, Unassigned };
+
+// Says a code point is assigned when Qt's Unicode tables (13.0 in Qt 5.15) are older.
+using Known = bool (*)(uint cp);
 
 // Text a code point may be inserted as.
-inline Error checkCodePoint(uint cp) {
+inline Error checkCodePoint(uint cp, Known known = nullptr) {
     if (cp > 0x10FFFF) return Error::OutOfRange;
     if (cp == 0) return Error::Null;
     // "and" + Alt+X must not turn the d into a carriage return; tab stays allowed.
     if ((cp < 0x20 && cp != 0x09) || (cp >= 0x7F && cp <= 0x9F)) return Error::Control;
     if (cp >= 0xD800 && cp <= 0xDFFF) return Error::Surrogate;
     if ((cp >= 0xFDD0 && cp <= 0xFDEF) || (cp & 0xFFFE) == 0xFFFE) return Error::NonCharacter;
+    if (QChar::category(cp) == QChar::Other_NotAssigned && !(known && known(cp)))
+        return Error::Unassigned;
     return Error::None;
 }
 
@@ -65,28 +71,32 @@ inline Result charToHex(const QString &before) {
 
 // One Alt+X on the text before the caret. `toHex` forces the character to
 // code direction (the previous Alt+X just made that character).
-inline Result toggle(const QString &before, bool toHex = false) {
+inline Result toggle(const QString &before, bool toHex = false, Known known = nullptr) {
     if (toHex) return charToHex(before);
     int i = before.size();
     while (i > 0 && isHexDigit(before.at(i - 1))) --i;
     int digits = before.size() - i;
+    // "U+" counts only at the start of a word: "menu+41" is "menu+" and 41.
     const bool prefixed = digits > 0 && i >= 2 && before.at(i - 1) == QLatin1Char('+') &&
                           (before.at(i - 2) == QLatin1Char('U') ||
-                           before.at(i - 2) == QLatin1Char('u'));
+                           before.at(i - 2) == QLatin1Char('u')) &&
+                          (i < 3 || !(before.at(i - 3).isLetterOrNumber() ||
+                                      before.at(i - 3) == QLatin1Char('_')));
     if (digits == 0) return charToHex(before);
     Result r;
     if (prefixed && digits > 6) {
         r.error = Error::OutOfRange;
         return r;
     }
-    if (digits > 6) digits = 6;
+    const bool longer = digits > 6;
+    if (longer) digits = 6;
     uint cp = before.right(digits).toUInt(nullptr, 16);
-    if (!prefixed && cp > 0x10FFFF) {  // a longer run: its last five digits
+    if (longer && cp > 0x10FFFF) {  // a longer run: its last five digits
         digits = 5;
         cp = before.right(digits).toUInt(nullptr, 16);
     }
     r.codePoint = cp;
-    r.error = checkCodePoint(cp);
+    r.error = checkCodePoint(cp, known);
     if (r.error != Error::None) return r;
     r.remove = digits + (prefixed ? 2 : 0);
     r.insert = QString::fromUcs4(&cp, 1);
@@ -95,7 +105,7 @@ inline Result toggle(const QString &before, bool toHex = false) {
 
 // A whole selection: hex (with or without U+) to its character, or a
 // single code point to its label.
-inline Result convertSelection(const QString &sel) {
+inline Result convertSelection(const QString &sel, Known known = nullptr) {
     Result r;
     QString hex = sel.trimmed();
     if (hex.startsWith(QLatin1String("U+"), Qt::CaseInsensitive)) hex = hex.mid(2);
@@ -104,7 +114,7 @@ inline Result convertSelection(const QString &sel) {
     if (allHex) {
         const uint cp = hex.toUInt(nullptr, 16);
         r.codePoint = cp;
-        r.error = checkCodePoint(cp);
+        r.error = checkCodePoint(cp, known);
         if (r.error == Error::None) {
             r.remove = sel.size();
             r.insert = QString::fromUcs4(&cp, 1);

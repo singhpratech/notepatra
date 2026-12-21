@@ -27,10 +27,12 @@
 // Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
 // Windows), no network, no model.
 
+#include "aipanel.h"
 #include "config.h"
 #include "editor.h"
 #include "emoji_data.h"
 #include "emoji_picker.h"
+#include "findreplace.h"
 #include "fonts.h"
 #include "grapheme.h"
 #include "mainwindow.h"
@@ -51,16 +53,20 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPlainTextEdit>
 #include <QMenu>
 #include <QPainter>
 #include <QRegularExpression>
 #include <QScreen>
 #include <QSet>
+#include <QTabBar>
+#include <QTextCursor>
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
+#include <QTranslator>
 #include <QTimer>
 #include <QToolButton>
 
@@ -273,6 +279,48 @@ void testSearch() {
     EXPECT("reloading the table drops the pack names",
            res.open(QIODevice::ReadOnly) && cat.load(res.readAll()) &&
                es.at(cat.find(kFire)).localName.isEmpty());
+
+    // Ranking: the everyday emoji for a word comes first.
+    auto bare = [](const QString &t) { return QString(t).remove(QChar(0xFE0F)); };
+    auto top = [&](const char *q, int n) {
+        QStringList out;
+        for (int i : cat.search(QString::fromLatin1(q), n)) out << bare(es.at(i).text);
+        return out;
+    };
+    struct Rank { const char *query; QVector<std::initializer_list<uint>> first; };
+    const QVector<Rank> ranks = {
+        {"heart", {{0x2764}}},
+        {"smile", {{0x263A}, {0x1F642}, {0x1F604}, {0x1F600}, {0x1F60A}}},
+        {"fire", {{0x1F525}}},
+        {"india", {{0x1F1EE, 0x1F1F3}}},
+        {"rupee", {{0x20B9}}},
+        {"check", {{0x2714}, {0x2705}, {0x2713}}},
+        {"thumbs", {{0x1F44D}}},
+        {"ok", {{0x1F44C}}},
+        {"star", {{0x2B50}}},
+        {"tick", {{0x2714}, {0x2705}, {0x2611}}},
+        {"sad", {{0x1F622}, {0x1F61E}, {0x2639}, {0x1F614}, {0x1F641}, {0x1F625}, {0x1F62D}}},
+        {"laugh", {{0x1F602}, {0x1F923}, {0x1F606}, {0x1F604}}},
+        {"cry", {{0x1F622}, {0x1F62D}, {0x1F63F}}},
+    };
+    for (const Rank &rk : ranks) {
+        const QStringList got = top(rk.query, 5);
+        QStringList want;
+        for (const auto &list : rk.first) want << cps(list);
+        std::printf("     %-7s %s\n", rk.query, qPrintable(got.join(QLatin1Char(' '))));
+        const QString label = QStringLiteral("\"%1\" ranks %2 first").arg(rk.query, want.join(QLatin1Char('/')));
+        EXPECT(qPrintable(label), !got.isEmpty() && want.contains(got.first()));
+    }
+    EXPECT("\"smile\": the wry cat is not first", top("smile", 1) != QStringList{cps({0x1F63C})});
+    const QStringList tick = top("tick", 3);
+    EXPECT("\"tick\": tickets are not in the top three",
+           !tick.contains(cps({0x1F39F})) && !tick.contains(cps({0x1F3AB})));
+    const QStringList cry = top("cry", 3);
+    EXPECT("\"cry\": crying and loudly crying faces in the top three",
+           cry.contains(cps({0x1F622})) && cry.contains(cps({0x1F62D})));
+    EXPECT("\"smiling\" and \"smile\" find the same faces (stems)",
+           top("smiling", 300).toSet().contains(cps({0x1F642})) &&
+               top("smile", 300).toSet().contains(cps({0x1F642})));
 }
 
 // ── E3 ────────────────────────────────────────────────────────────────
@@ -326,6 +374,18 @@ void testRendering(EmojiPicker *picker) {
     EXPECT("every visible cell draws ink", cells > 2000 && empty == 0);
     if (colour)
         EXPECT("colour font: under 5% of emoji are missing-glyph boxes", tofu * 20 < emojiCells);
+    QFont mono(QStringLiteral("DejaVu Sans"));
+    mono.setStyleStrategy(QFont::NoFontMerging);
+    mono.setPixelSize(26);
+    EXPECT("a font without colour emoji is not taken for one", !EmojiPicker::drawsColourEmoji(mono));
+    if (colour)
+        EXPECT("the colour emoji font draws in colour",
+               EmojiPicker::drawsColourEmoji(picker->glyphFont(true)));
+    EXPECT("the colour font note shows exactly when emoji draw without colour",
+           picker->fontNote()->isHidden() == EmojiPicker::drawsColourEmoji(picker->glyphFont(true)));
+    EXPECT("glyph fonts are cached per kind",
+           picker->glyphFont(true) == picker->glyphFont(true) &&
+               picker->glyphFont(true).families() != picker->glyphFont(false).families());
 }
 
 // ── E4 ────────────────────────────────────────────────────────────────
@@ -374,10 +434,10 @@ void testAltX(MainWindow *mw, Editor *e) {
     EXPECT("astral plane 16 character", e->text() == cps({0x10FFFD}) && e->text().size() == 2);
     act->trigger();
     EXPECT("astral back to U+10FFFD", e->text() == "U+10FFFD");
-    reset(e, "12345678");
+    reset(e, "ABC1F600");
     act->trigger();
-    EXPECT("longer run: its last six digits (U+345678 is too big, so five)",
-           e->text() == "123" + cps({0x45678}));
+    EXPECT("longer run: its last six digits (U+C1F600 is too big, so five)",
+           e->text() == "ABC" + kGrin);
     reset(e, "a" + kWave);
     act->trigger();
     EXPECT("a non-hex character before the caret becomes its code",
@@ -394,7 +454,8 @@ void testAltX(MainWindow *mw, Editor *e) {
     const Bad bad[] = {{"D800", "surrogate"}, {"U+DFFF", "surrogate"}, {"FFFE", "noncharacter"},
                        {"1FFFF", "noncharacter"}, {"FDD0", "noncharacter"}, {"U+0000", "NUL"},
                        {"and", "control"}, {"U+009F", "control"},
-                       {"U+1234567", "10FFFF"}};
+                       {"U+1234567", "10FFFF"}, {"110000", "10FFFF"}, {"0378", "assigned"},
+                       {"U+50000", "assigned"}};
     for (const Bad &b : bad) {
         reset(e, QString::fromLatin1(b.hex));
         mw->statusBar()->clearMessage();
@@ -413,6 +474,65 @@ void testAltX(MainWindow *mw, Editor *e) {
     act->trigger();
     EXPECT("nothing before the caret: a hint, no change",
            e->text().isEmpty() && !mw->statusBar()->currentMessage().isEmpty());
+
+    reset(e, "1FAE8");  // shaking face, Unicode 15: newer than Qt 5's tables
+    act->trigger();
+    EXPECT("an emoji newer than Qt's Unicode tables is allowed", e->text() == cps({0x1FAE8}));
+    reset(e, "menu+41");
+    act->trigger();
+    EXPECT("U+ only starts a word: menu+41 keeps its u+", e->text() == "menu+A");
+    reset(e, "(U+41");
+    act->trigger();
+    EXPECT("U+ after punctuation is a prefix", e->text() == "(A");
+
+    // Every selection and caret on its own, in one undo step.
+    using SB = QsciScintillaBase;
+    auto selections = [e]() { return long(e->SendScintilla(SB::SCI_GETSELECTIONS)); };
+    reset(e, "26 41");
+    e->SendScintilla(SB::SCI_SETSELECTION, 2UL, 0L);
+    e->SendScintilla(SB::SCI_ADDSELECTION, 5UL, 3L);
+    act->trigger();
+    EXPECT("two selections: each becomes its character", e->text() == "& A" && selections() == 2);
+    e->undo();
+    EXPECT("two selections: one undo step", e->text() == "26 41");
+    reset(e, "26 03");
+    e->SendScintilla(SB::SCI_SETSELECTION, 2UL, 0L);
+    e->SendScintilla(SB::SCI_ADDSELECTION, 5UL, 3L);
+    mw->statusBar()->clearMessage();
+    act->trigger();
+    EXPECT("two selections, one refused: the other converts, the message says why",
+           e->text() == "& 03" && mw->statusBar()->currentMessage().contains("control"));
+    reset(e, "1F525\n2603");
+    e->SendScintilla(SB::SCI_SETSELECTION, 5UL, 5L);
+    e->SendScintilla(SB::SCI_ADDSELECTION, 10UL, 10L);
+    act->trigger();
+    EXPECT("two carets: both convert, both carets stay",
+           e->text() == kFire + "\n" + cps({0x2603}) && selections() == 2);
+    e->undo();
+    EXPECT("two carets: one undo step", e->text() == "1F525\n2603");
+    reset(e, "4142");
+    e->SendScintilla(SB::SCI_SETSELECTION, 2UL, 2L);
+    e->SendScintilla(SB::SCI_ADDSELECTION, 4UL, 4L);
+    act->trigger();
+    EXPECT("carets side by side: each takes only its own digits", e->text() == "AB");
+    reset(e, "41\n42");
+    e->SendScintilla(SB::SCI_SETRECTANGULARSELECTIONANCHOR, 0);
+    e->SendScintilla(SB::SCI_SETRECTANGULARSELECTIONCARET, 5);
+    act->trigger();
+    EXPECT("rectangular selection: every line", e->text() == "A\nB");
+
+    // Memory: a selected result, and after undo + redo.
+    reset(e, "U+0041");
+    e->SendScintilla(SB::SCI_SETSEL, 0, 6);
+    act->trigger();
+    act->trigger();
+    EXPECT("selected A made by Alt+X goes back to U+0041", e->text() == "U+0041");
+    reset(e, "x 0041");
+    act->trigger();
+    e->undo();
+    e->redo();
+    act->trigger();
+    EXPECT("after undo and redo, A made by Alt+X goes back to U+0041", e->text() == "x U+0041");
 
     // The real key through the window's shortcut.
     reset(e, "2603");
@@ -614,6 +734,17 @@ void testPicker(MainWindow *mw, Editor *e) {
     EXPECT("re-using one moves it to the front without a duplicate",
            Config::instance().recentSymbols.first() == cps({0x2190 + 20}) &&
                Config::instance().recentSymbols.count(cps({0x2190 + 20})) == 1);
+    Config::instance().recentSymbols = QStringList{QString(QChar(0xD800)), "a\nb", QString(3000, 'x'),
+                                                   QString(QChar(0)), "ok", kFire, "ok",
+                                                   QString(QChar(0xDC00)) + "z"};
+    EXPECT("saved Recent entries too long, with control characters or lone surrogates are dropped",
+           EmojiPicker::recent() == (QStringList{"ok", kFire}));
+    EmojiPicker::addRecent(QString(100, 'y'));
+    EXPECT("an over-long insert is not remembered",
+           !Config::instance().recentSymbols.contains(QString(100, 'y')));
+    EmojiPicker::addRecent(kRupee);
+    EXPECT("adding one keeps only clean entries",
+           Config::instance().recentSymbols == (QStringList{kRupee, "ok", kFire}));
     p->close();
 
     // Hex search.
@@ -695,6 +826,31 @@ void testPicker(MainWindow *mw, Editor *e) {
         p->close();
     }
     Config::instance().theme = "Light";
+
+    // Category names in a longer language still fit.
+    struct LongNames : QTranslator {
+        bool isEmpty() const override { return false; }
+        QString translate(const char *ctx, const char *src, const char *, int) const override {
+            if (qstrcmp(ctx, "EmojiPicker") == 0 && qstrcmp(src, "Animals & Nature") == 0)
+                return QString::fromUtf8("Животные и природа (длинное имя)");
+            return QString();
+        }
+    } longNames;
+    auto fits = [p]() {
+        QListWidget *list = p->categoryList();
+        const QFontMetrics fm(list->font());
+        for (int i = 0; i < list->count(); ++i)
+            if (fm.horizontalAdvance(list->item(i)->text()) + 12 > list->width() - 2 * list->frameWidth())
+                return false;
+        return true;
+    };
+    QApplication::installTranslator(&longNames);
+    pump(20);
+    EXPECT("a long translated category name fits its list",
+           p->categoryList()->item(3)->text().startsWith(QString::fromUtf8("Животные")) && fits());
+    QApplication::removeTranslator(&longNames);
+    pump(20);
+    EXPECT("back in English the list is narrow again", fits() && p->categoryList()->width() <= 200);
 }
 
 
@@ -762,6 +918,155 @@ void testContextMenu(MainWindow *mw, Editor *e) {
     e->setReadOnly(false);
 }
 
+// ── E7 ────────────────────────────────────────────────────────────────
+QAction *actionWithKey(MainWindow *mw, const char *key) {
+    for (QAction *a : mw->findChildren<QAction *>())
+        if (a->shortcuts().contains(QKeySequence(QString::fromLatin1(key)))) return a;
+    return nullptr;
+}
+
+void testFocus(MainWindow *mw, Editor *e) {
+    std::printf("\nE7 Alt+X and the picker act where the user types\n");
+    QAction *alt = actionNamed(mw, "actionUnicodeToggle");
+    auto altX = [](QWidget *w) {
+        QTest::keyClick(w, Qt::Key_X, Qt::AltModifier);
+        pump(20);
+    };
+    auto picker = [](QWidget *w) {
+        QTest::keyClick(w, Qt::Key_Semicolon, Qt::ControlModifier | Qt::ShiftModifier);
+        pump(50);
+    };
+
+    // A plain line edit in the main window.
+    reset(e, "cafe");
+    auto *field = new QLineEdit(mw->statusBar());
+    mw->statusBar()->addPermanentWidget(field);  // a status message hides plain ones
+    field->show();
+    QApplication::setActiveWindow(mw);
+    field->setFocus();
+    pump(30);
+    field->setText("say 1F525");
+    altX(field);
+    EXPECT("Alt+X in a line edit converts the line edit", field->text() == "say " + kFire);
+    EXPECT("and leaves the document alone", e->text() == "cafe");
+    altX(field);
+    EXPECT("line edit: again, back to its code", field->text() == "say U+1F525");
+    field->undo();
+    EXPECT("line edit: one undo step", field->text() == "say " + kFire);
+    field->setText("x 0041");
+    altX(field);
+    altX(field);
+    EXPECT("line edit: A made by Alt+X goes back to U+0041", field->text() == "x U+0041");
+    field->setText("word 263A");
+    field->setSelection(5, 4);
+    altX(field);
+    EXPECT("line edit: a selection converts and stays selected",
+           field->text() == "word " + cps({0x263A}) && field->selectedText() == cps({0x263A}));
+    altX(field);
+    EXPECT("line edit: and back", field->text() == "word U+263A");
+    field->setText("D800");
+    mw->statusBar()->clearMessage();
+    altX(field);
+    EXPECT("line edit: a refusal says why", field->text() == "D800" &&
+                                                mw->statusBar()->currentMessage().contains("surrogate"));
+    field->setEchoMode(QLineEdit::Password);
+    field->setText("1F525");
+    altX(field);
+    EXPECT("password field: nothing converts", field->text() == "1F525" && e->text() == "cafe");
+    field->setEchoMode(QLineEdit::Normal);
+    field->setReadOnly(true);
+    altX(field);
+    EXPECT("read-only field: nothing converts", field->text() == "1F525" && e->text() == "cafe");
+    field->setReadOnly(false);
+    field->setText("go ");
+    field->setFocus();
+    picker(field);
+    EmojiPicker *p = visiblePicker(mw);
+    EXPECT("the picker opens for the line edit", p && p->target() == field);
+    if (p) {
+        p->searchBox()->setText("fire");
+        QTest::keyClick(p->searchBox(), Qt::Key_Return);
+        pump(30);
+        EXPECT("the picker inserts into the line edit", field->text() == "go " + kFire &&
+                                                            e->text() == "cafe" && !p->isVisible());
+    }
+    delete field;
+
+    // The AI prompt (a QPlainTextEdit in the AI dock).
+    QAction *ai = actionWithKey(mw, "Ctrl+Shift+A");
+    if (ai) ai->trigger();
+    pump(200);
+    QPlainTextEdit *prompt = nullptr;  // offline its placeholder says so: find it by panel
+    for (AIPanel *panel : mw->findChildren<AIPanel *>())
+        for (QPlainTextEdit *pe : panel->findChildren<QPlainTextEdit *>())
+            if (pe->isVisible() && !pe->isReadOnly()) prompt = pe;
+    EXPECT("AI prompt found (setup)", prompt != nullptr);
+    if (prompt) {
+        prompt->setEnabled(true);  // offline the panel disables it until a model answers
+        QApplication::setActiveWindow(mw);
+        prompt->setFocus();
+        pump(30);
+        prompt->setPlainText("line one\nhello 2603");
+        prompt->moveCursor(QTextCursor::End);
+        altX(prompt);
+        EXPECT("Alt+X in the AI prompt converts the prompt",
+               prompt->toPlainText() == "line one\nhello " + cps({0x2603}) && e->text() == "cafe");
+        picker(prompt);
+        p = visiblePicker(mw);
+        EXPECT("the picker opens for the AI prompt", p && p->target() == prompt);
+        if (p) {
+            p->searchBox()->setText("fire");
+            QTest::keyClick(p->searchBox(), Qt::Key_Return);
+            pump(30);
+            EXPECT("the picker inserts into the AI prompt",
+                   prompt->toPlainText().endsWith(cps({0x2603}) + kFire) && e->text() == "cafe");
+        }
+        prompt->clear();
+    }
+    if (ai) ai->trigger();
+    pump(50);
+
+    // Find and Go To are their own window: Alt+X there never reaches the document.
+    reset(e, "cafe");
+    QAction *find = actionWithKey(mw, "Ctrl+F");
+    if (find) find->trigger();
+    pump(50);
+    auto *dlg = mw->findChild<FindReplaceDialog *>();
+    EXPECT("Find dialog open (setup)", dlg && dlg->isVisible());
+    if (dlg) {
+        QApplication::setActiveWindow(dlg);
+        QLineEdit *findField = dlg->findInput()->lineEdit();
+        findField->setFocus();
+        dlg->findInput()->setEditText("1F525");
+        pump(30);
+        altX(findField);
+        EXPECT("Alt+X in the Find field leaves the document alone", e->text() == "cafe");
+        findField->setFocus();
+        pump(20);
+        alt->trigger();
+        EXPECT("the menu item with focus in the Find dialog changes neither",
+               e->text() == "cafe" && dlg->findInput()->currentText() == "1F525");
+        QAction *go = actionWithKey(mw, "Ctrl+G");
+        if (go) go->trigger();
+        pump(50);
+        QApplication::setActiveWindow(dlg);
+        QWidget *goField = QApplication::focusWidget();
+        EXPECT("Go To field has focus (setup)", qobject_cast<QLineEdit *>(goField) != nullptr);
+        if (goField) altX(goField);
+        EXPECT("Alt+X in Go To leaves the document alone", e->text() == "cafe");
+        dlg->hide();
+    }
+
+    // Focus in no text input (the tab bar): the menu item still means the editor.
+    QApplication::setActiveWindow(mw);
+    reset(e, "2603");
+    if (auto *bar = mw->findChild<QTabBar *>()) bar->setFocus();
+    pump(20);
+    alt->trigger();
+    EXPECT("focus on the tab bar: Alt+X converts the document", e->text() == cps({0x2603}));
+    e->setFocus();
+}
+
 }  // namespace
 
 int main(int argc, char *argv[]) {
@@ -812,6 +1117,7 @@ int main(int argc, char *argv[]) {
         testAltX(mw, e);
         testPicker(mw, e);
         testContextMenu(mw, e);
+        testFocus(mw, e);
         e->setModified(false);
     }
 

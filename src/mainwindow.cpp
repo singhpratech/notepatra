@@ -4,7 +4,9 @@
 #include "unicode_text.h"
 #include "save_report.h"
 #include "editor.h"
+#include "emoji_data.h"
 #include "emoji_picker.h"
+#include "text_field.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
 #include "inlineedit.h"
@@ -4546,17 +4548,27 @@ void MainWindow::buildMenus() {
         if (auto *e = E()) e->insert(QDateTime::currentDateTime().toString(Qt::ISODate));
     });
     insertMenu->addSeparator();
-    auto *emojiAct = insertMenu->addAction(tr("&Emoji && Symbols..."), this, [this, E]() {
-        auto *e = E();
-        if (!e) return;
+    // Both act where the user is typing: the editor or a plain text field.
+    // Focus in another window (a dialog): nothing; no text input here: the editor.
+    auto textTarget = [this, E]() -> QWidget * {
+        QWidget *fw = QApplication::focusWidget();
+        if (fw && !fw->isVisible()) fw = nullptr;
+        if (fw && fw->window() != this) return nullptr;
+        return NpTextField::target(fw, E());
+    };
+    auto *emojiAct = insertMenu->addAction(tr("&Emoji && Symbols..."), this, [this, textTarget]() {
+        QWidget *target = textTarget();
+        if (!target) return;
         if (!m_emojiPicker) m_emojiPicker = new EmojiPicker(this);
-        m_emojiPicker->popupFor(e);
+        m_emojiPicker->popupFor(target);
     }, Shortcuts::emojiPicker());
     emojiAct->setObjectName(QStringLiteral("actionEmojiPicker"));
-    auto *unicodeAct = insertMenu->addAction(tr("Toggle &Unicode Code / Character"), this, [this, E]() {
-        auto *e = E();
-        if (!e) return;
-        const QString problem = e->toggleUnicodeAtCaret();
+    auto *unicodeAct = insertMenu->addAction(tr("Toggle &Unicode Code / Character"), this, [this, E, textTarget]() {
+        Editor *e = E();
+        QWidget *target = textTarget();
+        if (!target) return;
+        const QString problem = target == e ? e->toggleUnicodeAtCaret(&EmojiCatalog::knows)
+                                            : NpTextField::toggleUnicode(target, &EmojiCatalog::knows);
         if (!problem.isEmpty()) statusBar()->showMessage(problem, 5000);
     }, Shortcuts::unicodeToggle());
     unicodeAct->setObjectName(QStringLiteral("actionUnicodeToggle"));
