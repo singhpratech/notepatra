@@ -179,6 +179,29 @@ static void testUtf16Files() {
     check("binary file still skipped", hits.size() == 4, describe(hits));
 }
 
+// Canonically equivalent spellings and emoji clusters (Project Search uses
+// the same TextSearch rules as the Find dialog).
+static void testCanonicalAndEmoji() {
+    std::printf("-- canonical equivalence and emoji clusters\n");
+    QTemporaryDir dir;
+    writeBytes(dir.path() + "/n.txt",
+               u("\u095Eाइल x \u092B\u093Cाइल\n🇮🇳🇮🇳 a 😀 b 😀x\n").toUtf8());
+    auto hits = run(dir.path(), u("\u095Eाइल"));
+    check("composed फ़ाइल finds both spellings", hits.size() == 2, describe(hits));
+    if (hits.size() == 2) {
+        check("first hit column/length", hitIs(hits[0], 1, 0, 4, u("\u095Eाइल")), describe(hits));
+        check("second hit column/length", hitIs(hits[1], 1, 7, 5, u("\u092B\u093Cाइल")),
+              describe(hits));
+    }
+    hits = run(dir.path(), u("\u092B\u093Cाइल"));
+    check("decomposed needle finds both spellings", hits.size() == 2, describe(hits));
+    hits = run(dir.path(), u("🇳🇮"));
+    check("🇳🇮 not found inside 🇮🇳🇮🇳", hits.isEmpty(), describe(hits));
+    hits = run(dir.path(), u("😀"), false, true);
+    check("whole-word emoji matches only between spaces",
+          hits.size() == 1 && hitIs(hits[0], 2, 11, 2, u("😀")), describe(hits));
+}
+
 int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -187,6 +210,7 @@ int main(int argc, char **argv) {
     testUnicodeRegex();
     testWidenWordEscapes();
     testUtf16Files();
+    testCanonicalAndEmoji();
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

@@ -61,6 +61,10 @@ public:
     // Why the last saveFile() returned false, when it refused on purpose
     // (unencodable characters). Empty after a successful save or a plain
     // write error.
+    // Edit > Normalize Unicode (NFC): the selection, or the whole document
+    // when nothing is selected, in Unicode NFC, as one undo step. Returns
+    // false when the text was already NFC (nothing changes).
+    bool normalizeToNfc();
     QString lastSaveError() const { return m_lastSaveError; }
 
     // v0.1.42 — EOL mode by name. Updates QsciScintilla's eol mode AND

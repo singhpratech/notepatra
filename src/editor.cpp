@@ -874,6 +874,26 @@ void Editor::autoCompleteFromAll() {
     if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromAll();
 }
 
+bool Editor::normalizeToNfc() {
+    const bool sel = hasSelectedText();
+    const QString before = sel ? selectedText() : text();
+    const QString after = before.normalized(QString::NormalizationForm_C);
+    if (after == before || isReadOnly()) return false;
+    beginUndoAction();
+    if (!sel) {
+        // Keep the caret on the same line instead of jumping to the end.
+        int line = 0, index = 0;
+        getCursorPosition(&line, &index);
+        selectAll();
+        replaceSelectedText(after);
+        setCursorPosition(qMin(line, lines() - 1), 0);
+    } else {
+        replaceSelectedText(after);
+    }
+    endUndoAction();
+    return true;
+}
+
 // Split text into single code points (surrogate pairs stay together).
 static QStringList codePoints(const QString &text) {
     QStringList out;

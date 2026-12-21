@@ -28,6 +28,8 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTreeWidget>
+#include "src/text_search.h"
+#include <QElapsedTimer>
 #include <QKeyEvent>
 #include <QInputMethodEvent>
 #include <QFontDatabase>
@@ -625,6 +627,138 @@ static void testUnicodeCompletion() {
     }
 }
 
+// ── B: canonically equivalent text finds itself ──────────────────────────────
+// फ़ typed as U+095E and as फ + nukta (U+092B U+093C) look the same; so do é
+// and e + U+0301, and two marks in either order. Find treated them as
+// different text. E4: no match may start or end inside an emoji cluster.
+static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) {
+    std::printf("-- canonically equivalent search, emoji clusters\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showFind();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    QPushButton *count = buttonNamed(ui.findTab, "Count");
+    auto countOf = [&](const QString &needle) {
+        ui.findInput->setCurrentText(needle);
+        count->click();
+        return dialogStatus(&dlg);
+    };
+
+    const QString composed = u("\u095Eाइल");             // फ़ाइल, one code point फ़
+    const QString decomposed = u("\u092B\u093Cाइल");     // फ + nukta
+    const QString doc = composed + " " + decomposed + u(" café cafe\u0301 q\u0323\u0307 q\u0307\u0323\n");
+    ed->setText(doc);
+    for (const QString &needle : {composed, decomposed}) {
+        const QString got = countOf(needle);
+        EXPECT(QString("Count finds both spellings of फ़ाइल (needle %1 cps; got %2)")
+                   .arg(needle.size()).arg(got).toUtf8().constData(),
+               got.startsWith("Count: 2 match(es)"));
+    }
+    EXPECT("Count: é composed finds e + U+0301 too",
+           countOf(u("café")).startsWith("Count: 2 match(es)"));
+    EXPECT("Count: marks in either order match",
+           countOf(u("q\u0307\u0323")).startsWith("Count: 2 match(es)"));
+    EXPECT("Count: a bare base letter does not match inside a composed char",
+           countOf(u("\u092B")).startsWith("Count: 1 match(es)"));
+    EXPECT("Count: case-insensitive still works", countOf(u("CAFÉ")).startsWith("Count: 2"));
+
+    // Find Next selects the original bytes of each spelling.
+    ui.findInput->setCurrentText(composed);
+    ed->setCursorPosition(0, 0);
+    buttonNamed(ui.findTab, "Find Next")->click();
+    EXPECT("Find Next selects the composed spelling", ed->selectedText() == composed);
+    buttonNamed(ui.findTab, "Find Next")->click();
+    EXPECT("Find Next selects the decomposed spelling", ed->selectedText() == decomposed);
+
+    // Mark paints both.
+    dlg.showMark();
+    QApplication::processEvents();
+    auto *markTab = dlg.findChild<QTabWidget *>()->currentWidget();
+    markTab->findChildren<QComboBox *>().value(0)->setCurrentText(composed);
+    buttonNamed(markTab, "Mark All")->click();
+    const long second = doc.left(doc.indexOf(decomposed)).toUtf8().size();
+    EXPECT("Mark paints the decomposed spelling",
+           ed->SendScintilla(QsciScintilla::SCI_INDICATORVALUEAT, 8, second) != 0);
+
+    // Single Replace, then Replace All.
+    dlg.showReplace();
+    ui.replFind->setCurrentText(decomposed);
+    ui.replWith->setCurrentText("FILE");
+    ed->setText(doc);
+    ed->setCursorPosition(0, 0);
+    QPushButton *repl = buttonNamed(ui.replTab, "Replace");
+    repl->click();  // selects the first match
+    repl->click();  // replaces it
+    EXPECT("single Replace rewrites the composed spelling",
+           ed->text().startsWith(QString("FILE ") + decomposed));
+    ed->setText(doc);
+    buttonNamed(ui.replTab, "Replace All")->click();
+    EXPECT("Replace All rewrites both spellings",
+           ed->text() == u("FILE FILE café cafe\u0301 q\u0323\u0307 q\u0307\u0323\n"));
+    EXPECT("Replace All reports 2", dialogStatus(&dlg).startsWith("Replace All: 2 occurrences"));
+    ui.replFind->setCurrentText("$x");
+    ui.replWith->setCurrentText("$1");
+    ed->setText("a $x b\n");
+    buttonNamed(ui.replTab, "Replace All")->click();
+    EXPECT("literal Replace All keeps a dollar replacement literal", ed->text() == "a $1 b\n");
+
+    // Emoji clusters are never split.
+    ed->setText(u("🇮🇳🇮🇳 👨‍👩‍👧 a 😀 b 😀x\n"));
+    dlg.showFind();
+    EXPECT("🇳🇮 is not found inside 🇮🇳🇮🇳", countOf(u("🇳🇮")).startsWith("Count: 0 match(es)"));
+    EXPECT("🇮🇳 is found twice", countOf(u("🇮🇳")).startsWith("Count: 2 match(es)"));
+    EXPECT("👩 is not found inside a ZWJ family", countOf(u("👩")).startsWith("Count: 0 match(es)"));
+    EXPECT("😀 found twice", countOf(u("😀")).startsWith("Count: 2 match(es)"));
+    checkNamed(ui.findTab, "Match whole word only")->setChecked(true);
+    EXPECT("whole-word 😀 matches only the one between spaces",
+           countOf(u("😀")).startsWith("Count: 1 match(es)"));
+    checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
+    dlg.showReplace();
+    ui.replFind->setCurrentText(u("🇮"));
+    ui.replWith->setCurrentText("X");
+    buttonNamed(ui.replTab, "Replace All")->click();
+    EXPECT("Replace All of 🇮 alone does not split flags",
+           ed->text() == u("🇮🇳🇮🇳 👨‍👩‍👧 a 😀 b 😀x\n"));
+
+    // Find in Files.
+    writeFile(dir + "/nukta.txt", doc.toUtf8());
+    dlg.showFindInFiles();
+    ui.fifFind->setCurrentText(composed);
+    ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
+    ui.fifFilter->setCurrentText("nukta.txt");
+    buttonNamed(ui.fifTab, "Find All")->click();
+    EXPECT("Find in Files finds both spellings",
+           dialogStatus(&dlg).startsWith("Find in Files: 2 hit(s) in 1 file(s)"));
+
+    // Edit > Normalize Unicode (NFC), one undo step.
+    ed->setText(u("cafe\u0301 q\u0307\u0323\n"));
+    EXPECT("normalizeToNfc changes decomposed text", ed->normalizeToNfc());
+    EXPECT("text is NFC", ed->text() == u("café q\u0323\u0307\n"));
+    EXPECT("already-NFC text reports no change", !ed->normalizeToNfc());
+    ed->undo();
+    EXPECT("one undo restores the original", ed->text() == u("cafe\u0301 q\u0307\u0323\n"));
+
+    // Pure-ASCII and plain Hindi text take the fast path: pin the cost.
+    QString big;
+    big.reserve(8 * 1024 * 1024);
+    while (big.size() < 8 * 1024 * 1024) big += "the quick brown fox jumps over the lazy dog\n";
+    QElapsedTimer t;
+    t.start();
+    const int n = TextSearch::findLiteral(big, "lazy", false, false).size();
+    const qint64 asciiMs = t.elapsed();
+    EXPECT(QString("8 MB ASCII literal search is fast (%1 ms)").arg(asciiMs).toUtf8().constData(),
+           n > 0 && asciiMs < 3000);
+    QString hindi;
+    hindi.reserve(4 * 1024 * 1024);
+    while (hindi.size() < 4 * 1024 * 1024) hindi += u("नमस्ते दुनिया फ़ाइल क्षत्रिय\n");
+    t.restart();
+    const int h = TextSearch::findLiteral(hindi, u("\u092B\u093Cाइल"), false, false).size();
+    const qint64 hindiMs = t.elapsed();
+    EXPECT(QString("4M-char Hindi canonical search is bounded (%1 ms)").arg(hindiMs)
+               .toUtf8().constData(),
+           h > 0 && hindiMs < 6000);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -661,6 +795,7 @@ int main(int argc, char *argv[]) {
     testCodeFontDevanagariFallback();
     testMultiCodePointInput();
     testUnicodeCompletion();
+    testCanonicalSearch(mw, ed, wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

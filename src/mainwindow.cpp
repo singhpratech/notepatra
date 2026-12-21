@@ -4348,6 +4348,17 @@ void MainWindow::buildMenus() {
     caseMenu->addAction("&iNVERT cASE", this, [E]() {
         if (auto *e = E(); e && e->hasSelectedText()) e->replaceSelectedText(RustCore::convertCase(e->selectedText(), 4));
     });
+    // Text that looks the same can be stored two ways (फ़ as U+095E or as
+    // फ + nukta, é composed or as e + accent). NFC gives one spelling.
+    edit->addAction("Normalize Unicode (NF&C)", this, [this, E]() {
+        auto *e = E();
+        if (!e) return;
+        const QString scope = e->hasSelectedText() ? "selection" : "document";
+        statusBar()->showMessage(e->normalizeToNfc()
+                                     ? QString("Unicode in the %1 normalized to NFC").arg(scope)
+                                     : QString("The %1 is already in NFC").arg(scope),
+                                 4000);
+    });
 
     // Line operations
     auto *lineOps = edit->addMenu("Line Opera&tions");
