@@ -37,6 +37,7 @@ LISTS = [
     ("extra.tsv", 0.5),
 ]
 MAX_WORDS = 25000
+CLASSES = {"n", "m1", "m2", "m3", "f1", "f2", "f3", "a1", "v"}
 
 
 def nfc(s):
@@ -240,11 +241,14 @@ def build():
     for name, offset in LISTS:
         rows = []
         with open(os.path.join(HERE, name), encoding="utf-8") as f:
-            for line in f:
-                line = line.rstrip("\n")
+            for no, line in enumerate(f, 1):
+                line = line.rstrip("\r\n")
                 if not line.strip() or line.startswith("#"):
                     continue
-                w, c, t = line.split("\t")
+                cols = line.split("\t")
+                if len(cols) != 3 or cols[1] not in CLASSES or not cols[2].isdigit() or not cols[0]:
+                    sys.exit(f"{name}:{no}: want word<TAB>class<TAB>tier, got {line!r}")
+                w, c, t = cols
                 rows.append((nfc(w), c, int(t)))
         per_tier = {}
         for r in rows:
@@ -275,7 +279,8 @@ def build():
             if len(cols) > 1 and cols[1].strip():
                 n += 1
                 add(cols[1].strip(), math.log2(3 * n + 2))
-    words = sorted(score, key=lambda w: (score[w], w))[:MAX_WORDS]
+    # Rounded so last-bit libm differences cannot reorder ties.
+    words = sorted(score, key=lambda w: (round(score[w], 9), w))[:MAX_WORDS]
     return HEADER + "".join(w + "\n" for w in words)
 
 
@@ -291,7 +296,7 @@ def main():
     text = build()
     if "--check" in sys.argv[1:]:
         with open(OUT, encoding="utf-8", newline="") as f:
-            if f.read() != text:
+            if f.read().replace("\r\n", "\n") != text:
                 print("lexicon_hi.txt is stale: re-run scripts/translit/hi_lexicon/gen.py",
                       file=sys.stderr)
                 return 1

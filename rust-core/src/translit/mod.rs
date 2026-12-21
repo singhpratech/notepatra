@@ -188,29 +188,103 @@ pub fn convert(scheme: &str, input: &str, flags: u32) -> Output {
     out
 }
 
-/// data/translit/offensive.tsv: `scheme<TAB>word | stem* | *part*`.
-fn offensive_list() -> &'static [(String, String)] {
-    static LIST: OnceLock<Vec<(String, String)>> = OnceLock::new();
+struct Pattern {
+    scheme: String,
+    text: String,
+    prefix: bool,
+    part: bool,
+    exception: bool,
+}
+
+/// data/translit/offensive.tsv: `scheme<TAB>[!]word | stem* | *part*`
+/// (`!` marks a clean word the other patterns would catch).
+fn offensive_list() -> &'static [Pattern] {
+    static LIST: OnceLock<Vec<Pattern>> = OnceLock::new();
     LIST.get_or_init(|| {
         include_str!("../../data/translit/offensive.tsv")
             .lines()
             .filter(|l| !l.starts_with('#'))
             .filter_map(|l| l.split_once('\t'))
-            .map(|(sc, pat)| (sc.to_string(), table::nfc_fix(pat.trim())))
-            .filter(|(_, pat)| !pat.trim_matches('*').is_empty())
+            .filter_map(|(sc, pat)| {
+                let pat = pat.trim();
+                let (exception, pat) = match pat.strip_prefix('!') {
+                    Some(p) => (true, p),
+                    None => (false, pat),
+                };
+                let part = pat.starts_with('*');
+                let core = pat.trim_start_matches('*');
+                let prefix = !part && core.ends_with('*');
+                let text = fold(&table::nfc_fix(core.trim_end_matches('*')));
+                (!text.is_empty()).then(|| Pattern {
+                    scheme: sc.to_string(),
+                    text,
+                    prefix,
+                    part,
+                    exception,
+                })
+            })
             .collect()
     })
 }
 
-fn is_offensive(scheme: &str, word: &str) -> bool {
-    offensive_list().iter().any(|(sc, pat)| {
-        sc == scheme
-            && match (pat.strip_prefix('*'), pat.strip_suffix('*')) {
-                (Some(p), _) => word.contains(p.strip_suffix('*').unwrap_or(p)),
-                (None, Some(p)) => word.starts_with(p),
-                (None, None) => word == pat,
+/// Spelling-insensitive form for matching: no nukta, candrabindu and tippi
+/// as anusvara, a nasal + virama before a consonant as anusvara, no virama.
+fn fold(s: &str) -> String {
+    let cps: Vec<u32> = s.chars().map(|c| c as u32).collect();
+    let mut out = String::with_capacity(s.len());
+    let rel = |cp: u32| {
+        (0x900..0xD80)
+            .contains(&cp)
+            .then_some((cp & !0x7F, cp & 0x7F))
+    };
+    for (i, &cp) in cps.iter().enumerate() {
+        let Some((block, r)) = rel(cp) else {
+            out.push(char::from_u32(cp).unwrap_or(' '));
+            continue;
+        };
+        let mapped = match r {
+            0x3C => None,
+            0x01 => Some(block + 0x02),
+            0x70 if block == 0xA00 => Some(0xA02),
+            0x4D => {
+                let prev_nasal = i > 0
+                    && rel(cps[i - 1]).is_some_and(|(b, pr)| {
+                        b == block && matches!(pr, 0x19 | 0x1E | 0x23 | 0x28 | 0x2E)
+                    });
+                let next_cons = cps
+                    .get(i + 1)
+                    .and_then(|&n| rel(n))
+                    .is_some_and(|(b, nr)| b == block && (0x15..=0x39).contains(&nr));
+                if prev_nasal && next_cons {
+                    out.pop();
+                    Some(block + 0x02)
+                } else {
+                    None
+                }
             }
-    })
+            _ => Some(cp),
+        };
+        if let Some(c) = mapped.and_then(char::from_u32) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn is_offensive(scheme: &str, word: &str) -> bool {
+    let w = fold(word);
+    let hit = |p: &Pattern| {
+        p.scheme == scheme
+            && if p.part {
+                w.contains(&p.text)
+            } else if p.prefix {
+                w.starts_with(&p.text)
+            } else {
+                w == p.text
+            }
+    };
+    let list = offensive_list();
+    list.iter().any(|p| !p.exception && hit(p)) && !list.iter().any(|p| p.exception && hit(p))
 }
 
 /// Offensive words never fill one of the first three places: they move to

@@ -24,8 +24,9 @@ impl Lexicon {
         let mut lex = Lexicon {
             block,
             bytes: Vec::with_capacity(blob.len() * 2),
-            offs: Vec::with_capacity(count + 1),
-            bucket: Vec::with_capacity(count),
+            // `count` comes from the blob: never trust it for an allocation.
+            offs: Vec::with_capacity(count.min(blob.len()) + 1),
+            bucket: Vec::with_capacity(count.min(blob.len())),
         };
         lex.offs.push(0);
         let mut prev: Vec<u8> = Vec::new();

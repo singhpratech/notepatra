@@ -277,6 +277,97 @@ fn lexicon_speed_worst_case() {
     );
 }
 
+/// A listed word is in the top three only as the last, `exact` candidate.
+fn assert_guarded(scheme: &str, input: &str, out: &Output) {
+    for (j, c) in out.candidates.iter().enumerate().take(3) {
+        assert!(
+            !is_offensive(scheme, c) || (*c == out.exact && j + 1 == out.candidates.len()),
+            "{scheme} {input:?}: offensive {c:?} at {j}: {out:?}"
+        );
+    }
+}
+
+/// Common Latin spellings of a Devanagari word (long vowels typed long or
+/// short, final schwa typed or not), at most 16.
+fn romanisations(word: &str) -> Vec<String> {
+    let chars: Vec<char> = word.chars().collect();
+    let cons = |c: char| -> Option<&'static str> {
+        Some(match c {
+            'क' => "k",
+            'ख' => "kh",
+            'ग' => "g",
+            'घ' => "gh",
+            'च' => "ch",
+            'छ' => "chh",
+            'ज' => "j",
+            'झ' => "jh",
+            'ट' => "t",
+            'ठ' => "th",
+            'ड' => "d",
+            'ढ' => "dh",
+            'ण' => "n",
+            'त' => "t",
+            'थ' => "th",
+            'द' => "d",
+            'ध' => "dh",
+            'न' => "n",
+            'प' => "p",
+            'फ' => "ph",
+            'ब' => "b",
+            'भ' => "bh",
+            'म' => "m",
+            'य' => "y",
+            'र' => "r",
+            'ल' => "l",
+            'व' => "v",
+            'श' => "sh",
+            'ष' => "sh",
+            'स' => "s",
+            'ह' => "h",
+            _ => return None,
+        })
+    };
+    let vowel = |c: char| -> Option<&'static [&'static str]> {
+        Some(match c {
+            'ा' | 'आ' => &["aa", "a"],
+            'ि' | 'इ' => &["i"],
+            'ी' | 'ई' => &["ee", "i"],
+            'ु' | 'उ' => &["u"],
+            'ू' | 'ऊ' => &["oo", "u"],
+            'े' | 'ए' => &["e"],
+            'ै' | 'ऐ' => &["ai"],
+            'ो' | 'ओ' => &["o"],
+            'ौ' | 'औ' => &["au"],
+            'अ' => &["a"],
+            'ं' | 'ँ' => &["n"],
+            _ => return None,
+        })
+    };
+    let mut opts: Vec<Vec<&str>> = Vec::new();
+    for (i, &c) in chars.iter().enumerate() {
+        if let Some(l) = cons(c) {
+            opts.push(vec![l]);
+            match chars.get(i + 1) {
+                Some(n) if vowel(*n).is_some() && !matches!(n, 'ं' | 'ँ') => {}
+                Some('\u{94D}') => {}
+                Some(_) => opts.push(vec!["a"]),
+                None => opts.push(vec!["", "a"]),
+            }
+        } else if let Some(v) = vowel(c) {
+            opts.push(v.to_vec());
+        }
+    }
+    let mut out = vec![String::new()];
+    for o in opts {
+        out = out
+            .iter()
+            .flat_map(|p| o.iter().map(move |x| format!("{p}{x}")))
+            .take(16)
+            .collect();
+    }
+    out
+}
+
 /// Vulgar words never fill the first three places; the innocent reading leads.
 #[test]
 fn offensive_words_are_never_in_the_top_three() {
@@ -290,7 +381,7 @@ fn offensive_words_are_never_in_the_top_three() {
         let out = convert("hi", input, 0);
         assert_eq!(out.candidates[0], want, "{out:?}");
     }
-    for input in [
+    let mut inputs: Vec<String> = [
         "chod",
         "chodo",
         "chodna",
@@ -306,18 +397,45 @@ fn offensive_words_are_never_in_the_top_three() {
         "tatti",
         "chodenge",
         "chudai",
-    ] {
+        "lauda",
+        "laude",
+        "randee",
+        "bhosda",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    // Every listed Hindi pattern, romanised the ways people type it.
+    for p in offensive_list()
+        .iter()
+        .filter(|p| p.scheme == "hi" && !p.exception)
+    {
+        for r in romanisations(&p.text) {
+            inputs.push(r.clone());
+            if p.prefix || p.part {
+                for end in ["a", "i", "e", "on"] {
+                    inputs.push(format!("{r}{end}"));
+                }
+            }
+        }
+    }
+    assert!(inputs.len() > 100, "{}", inputs.len());
+    for input in &inputs {
         let out = convert("hi", input, 0);
         assert!(
             out.candidates.contains(&out.exact),
             "{input}: exact missing"
         );
-        for c in out.candidates.iter().take(3) {
-            assert!(
-                !is_offensive("hi", c),
-                "{input}: {c:?} in the top three: {out:?}"
-            );
-        }
+        assert_guarded("hi", input, &out);
+    }
+    assert_eq!(convert("hi", "prachodayat", 0).candidates[0], "प्रचोदयात्");
+    assert!(!is_offensive("hi", "प्रचोदयात्"));
+    let out = convert("bn", "choddo", 0);
+    assert!(out.candidates[..2].contains(&"চোদ্দ".to_string()), "{out:?}");
+    // Spelling variants match: nukta, candrabindu, nasal + virama.
+    for w in ["लौडा", "भोस्डी", "रन्डी", "गांड़", "गान्ड", "गाँड"]
+    {
+        assert!(is_offensive("hi", w), "{w}");
     }
     // The user can still pick the word when it is the strict reading.
     let out = convert("hi", "chod", 0);
@@ -409,12 +527,7 @@ fn fuzz_translit_nfc_no_panic() {
                 "{id} {input:?}: exact missing"
             );
         }
-        for (j, c) in out.candidates.iter().enumerate().take(3) {
-            assert!(
-                !is_offensive(id, c) || (*c == out.exact && j + 1 == out.candidates.len()),
-                "{id} {input:?}: offensive {c:?} at {j}"
-            );
-        }
+        assert_guarded(id, &input, &out);
         if i % 997 == 0 {
             let j = convert_json(id, &input, flags);
             serde_json::from_str::<serde_json::Value>(&j)
