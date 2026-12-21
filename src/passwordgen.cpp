@@ -673,7 +673,7 @@ Options PasswordGenPanel::collectOptions() const {
 
 void PasswordGenPanel::refreshReadout() {
     const Options o = collectOptions();
-    const QString problem = validate(o);
+    const QString problem = validateLocalized(o);
 
     if (!problem.isEmpty()) {
         updateActions();

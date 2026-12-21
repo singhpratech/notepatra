@@ -3,6 +3,7 @@
 #include "passwordgen_core.h"
 #include "passwordgen_wordlist.h"
 
+#include <QCoreApplication>
 #include <QRandomGenerator>
 
 #include <notepad_core.h>
@@ -190,11 +191,15 @@ double entropyBits(const Options &o) {
 }
 
 Strength strength(double bits) {
-    if (bits < 40)  return { QStringLiteral("Very weak"), 0 };
-    if (bits < 60)  return { QStringLiteral("Weak"),      1 };
-    if (bits < 80)  return { QStringLiteral("Fair"),      2 };
-    if (bits < 112) return { QStringLiteral("Strong"),    3 };
-    return { QStringLiteral("Excellent"), 4 };
+    // UI-only labels (the password panel's meter); nothing sends them to a model.
+    auto label = [](const char *text) {
+        return QCoreApplication::translate("PasswordGen", text);
+    };
+    if (bits < 40)  return { label(QT_TRANSLATE_NOOP("PasswordGen", "Very weak")), 0 };
+    if (bits < 60)  return { label(QT_TRANSLATE_NOOP("PasswordGen", "Weak")),      1 };
+    if (bits < 80)  return { label(QT_TRANSLATE_NOOP("PasswordGen", "Fair")),      2 };
+    if (bits < 112) return { label(QT_TRANSLATE_NOOP("PasswordGen", "Strong")),    3 };
+    return { label(QT_TRANSLATE_NOOP("PasswordGen", "Excellent")), 4 };
 }
 
 // Below this, rejection sampling would need more than ~1000 tries on
@@ -202,44 +207,58 @@ Strength strength(double bits) {
 // slow generate().
 static constexpr double kMinAcceptance = 1e-3;
 
-QString validate(const Options &o) {
+// One body for both validate() (English: it is also returned to the AI
+// and MCP password tools) and validateLocalized() (the panel's own text).
+static QString validateImpl(const Options &o, bool localized) {
+    auto msg = [localized](const char *text) {
+        return localized ? QCoreApplication::translate("PasswordGen", text)
+                         : QString::fromUtf8(text);
+    };
     if (o.mode == Mode::Passphrase) {
         if (o.words < kMinWords)
-            return QStringLiteral("Use at least %1 words.").arg(kMinWords);
+            return msg(QT_TRANSLATE_NOOP("PasswordGen", "Use at least %1 words.")).arg(kMinWords);
         if (o.words > kMaxWords)
-            return QStringLiteral("Use at most %1 words.").arg(kMaxWords);
+            return msg(QT_TRANSLATE_NOOP("PasswordGen", "Use at most %1 words.")).arg(kMaxWords);
         if (wordlistSize() < 2)
-            return QStringLiteral("The built-in wordlist is unavailable.");
+            return msg(QT_TRANSLATE_NOOP("PasswordGen", "The built-in wordlist is unavailable."));
         return QString();
     }
 
     if (o.length < kMinLength)
-        return QStringLiteral("Length must be at least %1.").arg(kMinLength);
+        return msg(QT_TRANSLATE_NOOP("PasswordGen", "Length must be at least %1.")).arg(kMinLength);
     if (o.length > kMaxLength)
-        return QStringLiteral("Length must be at most %1.").arg(kMaxLength);
+        return msg(QT_TRANSLATE_NOOP("PasswordGen", "Length must be at most %1.")).arg(kMaxLength);
 
     const QStringList parts = disjointClasses(o);
     if (parts.isEmpty())
-        return QStringLiteral("Pick at least one character set.");
+        return msg(QT_TRANSLATE_NOOP("PasswordGen", "Pick at least one character set."));
     if (alphabet(o).size() < 2)
-        return QStringLiteral("The selected character set has only one character.");
+        return msg(QT_TRANSLATE_NOOP("PasswordGen",
+                                     "The selected character set has only one character."));
 
     if (o.requireEachClass && parts.size() > 1) {
         if (o.length < parts.size()) {
-            return QStringLiteral("Length must be at least %1 — one character for "
-                                  "each of the %1 sets in use (your custom "
-                                  "characters count as one).")
+            return msg(QT_TRANSLATE_NOOP("PasswordGen",
+                                         "Length must be at least %1 — one character for "
+                                         "each of the %1 sets in use (your custom "
+                                         "characters count as one)."))
                        .arg(parts.size());
         }
         if (acceptanceProbability(o) < kMinAcceptance) {
-            return QStringLiteral("Length %1 is too short to reliably include one "
-                                  "character from each of the %2 selected sets — "
-                                  "raise the length or untick \"At least one from each set\".")
+            return msg(QT_TRANSLATE_NOOP("PasswordGen",
+                                         "Length %1 is too short to reliably include one "
+                                         "character from each of the %2 selected sets — "
+                                         "raise the length or untick \"At least one from each "
+                                         "set\"."))
                        .arg(o.length).arg(parts.size());
         }
     }
     return QString();
 }
+
+QString validate(const Options &o) { return validateImpl(o, false); }
+
+QString validateLocalized(const Options &o) { return validateImpl(o, true); }
 
 QString generate(const Options &o) {
     if (!validate(o).isEmpty()) return QString();

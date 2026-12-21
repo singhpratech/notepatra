@@ -226,8 +226,8 @@ void Installer::startNext() {
     // users drop .ttf/.otf files into fontsDir() manually instead.
     if (!NotepatraNetworkPolicy::isPrivateNetworkHost(QUrl(m_currentEntry.url))) {
         emit finishedOne(m_currentEntry, false,
-            QStringLiteral("blocked by cloud-free policy — copy the font file "
-                           "into %1 manually").arg(fontsDir()));
+            tr("blocked by cloud-free policy — copy the font file "
+               "into %1 manually").arg(fontsDir()));
         startNext();
         return;
     }
@@ -268,7 +268,7 @@ void Installer::onFinished() {
     QString err;
 
     if (m_cancelled) {
-        err = QStringLiteral("cancelled");
+        err = tr("cancelled");
     } else if (r->error() != QNetworkReply::NoError) {
         err = r->errorString();
     } else {
@@ -279,7 +279,7 @@ void Installer::onFinished() {
             // A 4xx/5xx HTML error page is much smaller than a real
             // TTF/OTF; flag short payloads explicitly rather than
             // writing garbage to disk.
-            err = QStringLiteral("payload too small (%1 bytes) — upstream may have returned an error page")
+            err = tr("payload too small (%1 bytes) — upstream may have returned an error page")
                   .arg(m_buffer.size());
         } else if (!done.expectedSha256.isEmpty()) {
             // SHA-256 verification — when the manifest pins a hash, refuse to
@@ -290,14 +290,14 @@ void Installer::onFinished() {
             h.addData(m_buffer);
             const QString actual = QString::fromUtf8(h.result().toHex());
             if (actual.compare(done.expectedSha256, Qt::CaseInsensitive) != 0) {
-                err = QStringLiteral("SHA-256 mismatch — expected %1, got %2")
+                err = tr("SHA-256 mismatch — expected %1, got %2")
                       .arg(done.expectedSha256.left(16) + "…", actual.left(16) + "…");
             }
         }
         if (err.isEmpty() && m_buffer.size() >= 1024) {
             QFile f(localPath(done));
             if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-                err = QStringLiteral("could not write %1: %2")
+                err = tr("could not write %1: %2")
                       .arg(f.fileName(), f.errorString());
             } else {
                 f.write(m_buffer);
@@ -306,7 +306,7 @@ void Installer::onFinished() {
                 // available in the running process — no restart.
                 const int id = QFontDatabase::addApplicationFont(f.fileName());
                 if (id < 0) {
-                    err = QStringLiteral("Qt rejected the font file (corrupt or unsupported format)");
+                    err = tr("Qt rejected the font file (corrupt or unsupported format)");
                 } else {
                     ok = true;
                 }
