@@ -944,19 +944,21 @@ static void testMcpCommitsFirst(MainWindow &mw, const QString &dir) {
         sock.flush();
     };
     readObj();  // greeting
-    auto approveCard = [&mw]() {
+    auto visibleCard = [&mw]() -> QFrame * {
         QElapsedTimer w;
         w.start();
         while (w.elapsed() < 5000) {
             for (QFrame *c : mw.findChildren<QFrame *>(QStringLiteral("mcpApprovalCard")))
-                if (c->isVisible()) {
-                    c->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
-                    return true;
-                }
+                if (c->isVisible()) return c;
             QTest::qWait(10);
         }
-        return false;
+        return nullptr;
     };
+    auto approve = [](QFrame *card) {
+        if (card) card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+        return card != nullptr;
+    };
+    auto approveCard = [&]() { return approve(visibleCard()); };
 
     const QString path = dir + "/mcp.txt";
     Editor *ed = openWith(mw, path, "seed ");
@@ -990,6 +992,23 @@ static void testMcpCommitsFirst(MainWindow &mw, const QString &dir) {
     EXPECT("save_tab shows its card", approveCard());
     readObj();
     EXPECT(shown("save_tab: the file has the word", readFile(path)), readFile(path) == u("Xseed KAAM है KAAM किया"));
+
+    // A word typed while the card is up lands before the approved write runs.
+    send("insert_text", {{"text", "Y"}, {"tab_index", index}, {"line", 1}, {"col", 1}});
+    QFrame *card = visibleCard();
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, " kaam");
+    EXPECT("insert_text approved with a word typed under its card", approve(card));
+    readObj();
+    EXPECT(shown("insert_text: the word typed under the card is in", ed->text()),
+           ed->text() == u("YXseed KAAM है KAAM किया काम") && !tc->isComposing());
+    send("save_tab", {{"tab_index", index}});
+    card = visibleCard();
+    type(ed, " hai");
+    EXPECT("save_tab approved with a word typed under its card", approve(card));
+    readObj();
+    EXPECT(shown("save_tab: the word typed under the card is saved", readFile(path)),
+           readFile(path) == u("YXseed KAAM है KAAM किया काम है"));
     QApplication::setActiveWindow(&mw);
     ed->setModified(false);
 }
@@ -1031,6 +1050,34 @@ static void testQuotes(MainWindow &mw, const QString &dir) {
     mw.typingComposer()->commitPending();
     EXPECT(shown("fr: a Python string s = \"le cafe'\"", py->text()), py->text() == u("s = \"le café\""));
     py->setModified(false);
+}
+
+// The quote and TeX checks read at most 4000 bytes before the caret, never the whole line.
+static void testTextBeforeCaret() {
+    std::printf("-- the text before the caret: short lines whole, long lines capped\n");
+    QsciScintilla sci;
+    sci.setUtf8(true);
+    sci.setText(QStringLiteral("ab\ncd ef"));
+    sci.SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    EXPECT("a short line comes back whole", TypingComposer::editorTextBeforeCaret(&sci) == QStringLiteral("cd ef"));
+    QString line(3999, QLatin1Char('a'));
+    for (int i = 0; i < 10; ++i) line += u("क");
+    sci.setText(line);
+    sci.SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    const QString capped = TypingComposer::editorTextBeforeCaret(&sci);
+    EXPECT(shown("a long line is cut on a whole character", capped.right(3)),
+           !capped.contains(QChar::ReplacementCharacter) && capped.endsWith(u("ककक")) &&
+               capped.toUtf8().size() <= 4000);
+    sci.setText(QString(20 * 1024 * 1024, QLatin1Char('a')) + QStringLiteral(" \"x"));
+    sci.SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    TypingComposer::editorTextBeforeCaret(&sci);
+    QElapsedTimer t;
+    t.start();
+    QString last;
+    for (int i = 0; i < 20; ++i) last = TypingComposer::editorTextBeforeCaret(&sci);
+    const qint64 ms = t.elapsed();
+    EXPECT(QByteArray("20 reads on a 20 MB line take under 20 ms (") + QByteArray::number(ms) + " ms)",
+           ms < 20 && last.endsWith(QStringLiteral(" \"x")));
 }
 
 // The language-change note sits right under the interface language only.
@@ -1090,6 +1137,7 @@ int main(int argc, char *argv[]) {
         QApplication::setActiveWindow(&mw);
         settle();
 
+        testTextBeforeCaret();
         testOffByDefault(mw);
         testToggle(mw);
         if (!mw.typingComposer()) return 1;

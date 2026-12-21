@@ -67,6 +67,8 @@ public:
     static bool composeAllowedAt(QsciScintilla *ed);
     // Whether `style` of `lexer` is a comment, a string or prose text.
     static bool composesInStyle(QsciLexer *lexer, int style);
+    // The caret's line before the caret, at most its last 4000 bytes.
+    static QString editorTextBeforeCaret(QsciScintilla *ed);
 
 signals:
     void enabledChanged(bool on);

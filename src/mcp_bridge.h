@@ -25,7 +25,7 @@ class QWidget;
 // Host interface the bridge queries. Plain std::function fields so tests can
 // supply a fake host without linking any widget code.
 struct McpEditorHost {
-    // Runs at the start of every request, before the verb reads anything (may be empty).
+    // Runs before a verb that is not read-only reads anything, and again before its approved write.
     std::function<void(const QString &verb)> beforeVerb;
     std::function<int()> tabCount;
     std::function<QString(int)> tabTitle;
@@ -286,6 +286,8 @@ public:
                                            const QString &platform);
     // chartsUnavailableReason for THIS binary's compile-time flavor.
     static QString chartsUnavailableReasonForThisBuild();
+    // Verbs that only read: no beforeVerb for them.
+    static const QStringList &readOnlyVerbs();
 
 protected:
     // Repositions the approval card when its host widget resizes.
@@ -410,6 +412,7 @@ private:
     struct PendingWrite {
         QPointer<QLocalSocket> client;
         int id = -1;
+        QString verb;
         QString description;
         QString preview;
         CardOptions options;
@@ -523,6 +526,7 @@ private:
     // m_approvalActive is true.
     QList<PendingWrite> m_approvalQueue;
     bool m_approvalActive = false;
+    QString m_verb;  // the request being handled
     QPointer<QFrame> m_card;
     QPointer<QWidget> m_cardParent;
     QTimer *m_approvalTimer = nullptr;

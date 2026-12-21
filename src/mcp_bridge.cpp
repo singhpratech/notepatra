@@ -1050,6 +1050,19 @@ void McpBridge::onReadyRead(QLocalSocket *client) {
     }
 }
 
+const QStringList &McpBridge::readOnlyVerbs() {
+    static const QStringList reads = {
+        QStringLiteral("list_open_tabs"), QStringLiteral("read_tab"), QStringLiteral("get_selection"),
+        QStringLiteral("search_project"), QStringLiteral("get_status"), QStringLiteral("app_info"),
+        QStringLiteral("list_recent_files"), QStringLiteral("find_in_tab"), QStringLiteral("list_notes"),
+        QStringLiteral("read_note"), QStringLiteral("list_reminders"), QStringLiteral("git_status"),
+        QStringLiteral("git_diff"), QStringLiteral("git_log"), QStringLiteral("git_show"),
+        QStringLiteral("git_branch"), QStringLiteral("validate_npd"), QStringLiteral("list_languages"),
+        QStringLiteral("get_capabilities"), QStringLiteral("get_diagram_source"),
+        QStringLiteral("list_connections"), QStringLiteral("run_query"), QStringLiteral("list_tables")};
+    return reads;
+}
+
 void McpBridge::handleLine(QLocalSocket *client, const QByteArray &line) {
     if (line.isEmpty()) return;
     QJsonParseError perr{};
@@ -1062,7 +1075,8 @@ void McpBridge::handleLine(QLocalSocket *client, const QByteArray &line) {
     const int id = req.value(QLatin1String("id")).toInt(-1);
     const QString verb = req.value(QLatin1String("verb")).toString();
     const QJsonObject args = req.value(QLatin1String("args")).toObject();
-    if (m_host.beforeVerb) m_host.beforeVerb(verb);
+    m_verb = verb;
+    if (m_host.beforeVerb && !readOnlyVerbs().contains(verb)) m_host.beforeVerb(verb);
 
     if (verb == QLatin1String("open_file"))
         verbOpenFile(client, id, args);
@@ -4424,6 +4438,7 @@ void McpBridge::enqueueApprovalEx(QLocalSocket *client, int id,
     PendingWrite pw;
     pw.client = client;
     pw.id = id;
+    pw.verb = m_verb;
     pw.description = description;
     pw.preview = preview;
     pw.options = options;
@@ -4617,6 +4632,8 @@ void McpBridge::resolveActiveApproval(bool approved,
     m_approvalActive = false;
     dismissActiveCard();
     if (pw.client && pw.client->state() == QLocalSocket::ConnectedState) {
+        // Text typed while the card was up lands before the write.
+        if (approved && m_host.beforeVerb) m_host.beforeVerb(pw.verb);
         if (approved && pw.executeAsync) {
             // Answer when the work finishes; the next card need not wait.
             QPointer<QLocalSocket> c = pw.client;
