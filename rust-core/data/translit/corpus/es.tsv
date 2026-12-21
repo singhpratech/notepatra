@@ -60,3 +60,7 @@ e^	e^
 a"	a"
 o~	o~
 ss	ss
+# review 2026-12: a closing quote is a quote
+'hola'	'hola'
+"pingu"	"pingu"
+pingu"	pingü

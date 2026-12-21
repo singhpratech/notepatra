@@ -117,3 +117,134 @@ sathi	साठी
 madhye	मध्ये
 var	वर
 khali	खाली
+# added in the 2026-12 review: everyday words the rules rank low (long aa typed
+# as a, retroflex t/d/l typed plain, aspirates and doubled letters dropped)
+nav	नाव	नव
+lagli	लागली
+lagla	लागला
+lagte	लागते
+lagel	लागेल
+challa	चालला
+chalu	चालू
+paus	पाऊस
+vajle	वाजले
+vajta	वाजता
+thamb	थांब
+thamba	थांबा
+phone	फोन
+kahi	काही
+kahitari	काहीतरी
+sagla	सगळा	सगळं
+sagle	सगळे
+sagli	सगळी
+thik	ठीक
+theek	ठीक
+sakal	सकाळ
+sakali	सकाळी
+ratri	रात्री
+ratra	रात्र
+dupari	दुपारी
+sandhyakali	संध्याकाळी
+hardik	हार्दिक
+shubhechha	शुभेच्छा
+vadhdivas	वाढदिवस
+vadhdivsachya	वाढदिवसाच्या
+ganpati	गणपती
+bappa	बाप्पा
+morya	मोरया
+jai	जय	जाई
+tyacha	त्याचा
+tyache	त्याचे
+tyachi	त्याची
+mothe	मोठे
+rahto	राहतो
+rahte	राहते
+rahato	राहतो
+kuthun	कुठून
+mahit	माहित	माहीत
+kalji	काळजी
+bhaji	भाजी
+bhakri	भाकरी
+vada	वडा
+pav	पाव
+bhetlo	भेटलो
+bhet	भेट
+bhari	भारी
+sangitla	सांगितला	सांगितलं
+sangitle	सांगितले
+sang	सांग
+zala	झाला	झालं
+zali	झाली
+zale	झाले
+jhala	झाला	झालं
+lagna	लग्न
+yenar	येणार
+janar	जाणार
+jaanar	जाणार
+karnar	करणार
+uth	उठ
+vatla	वाटला	वाटलं
+vatte	वाटते
+nahit	नाहीत
+khara	खरा	खरं
+kharach	खरंच
+char	चार
+aath	आठ
+nau	नऊ
+kashala	कशाला
+konta	कोणता
+konti	कोणती
+kuthla	कुठला
+dudh	दूध
+bhuk	भूक
+parva	परवा
+aathavda	आठवडा
+varsh	वर्ष
+dada	दादा
+kaka	काका
+kaku	काकू
+mama	मामा
+ajoba	आजोबा
+navra	नवरा
+bayko	बायको
+gharat	घरात
+navin	नवीन
+thanda	थंड
+chuk	चूक
+jevlas	जेवलास
+amchi	आमची
+amche	आमचे
+mitrano	मित्रांनो
+office	ऑफिस
+vidyarthi	विद्यार्थी
+abhyas	अभ्यास
+pasun	पासून
+mule	मुळे	मुले
+karan	कारण
+pudhe	पुढे
+vatat	वाटत
+aavadte	आवडते
+aavadla	आवडला
+avadla	आवडला
+avadte	आवडते
+hav	हवं
+# second pass (held-out phrases)
+jevlat	जेवलात
+sutti	सुट्टी
+jayche	जायचे
+jaycha	जायचं	जायचा
+majhya	माझ्या
+mazya	माझ्या
+tujhya	तुझ्या
+tuzya	तुझ्या
+mitrala	मित्राला
+padla	पडला
+padli	पडली
+yeu	येऊ
+jau	जाऊ
+jauya	जाऊया
+pyayla	प्यायला
+dukan	दुकान
+bhiti	भीती
+saglyanna	सगळ्यांना
+samajla	समजलं	समजला

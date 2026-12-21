@@ -32,3 +32,17 @@ ph	फ
 d	द	ड:3
 dh	ध	ढ:3
 <Vn$	न
+# l and ll may be the retroflex lateral (ள ళ ಳ ള) as an alternative.
+l	ल	ळ:3
+ll	लल	ळळ:3
+# Between vowels ch is usually the geminate (vachindi, kazhichu, aachu);
+# chch / cch spell it explicitly.
+<Vch	चच	च:1	छ:3
+chch	चच
+# m before a sibilant or stop is the anusvara (samsaram, ashamsa, hamsa).
+m>S	ं	म:2
+# sh before t is the retroflex ष (ishtam, kashtam).
+sht	षट	शत:2
+# Casual Telugu/Kannada spelling writes th for the plain dental (entha, thumba);
+# the aspirate is rare. Tamil and Malayalam set their own th.
+th	त	थ:2	ठ:3

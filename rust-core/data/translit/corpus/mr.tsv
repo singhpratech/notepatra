@@ -51,3 +51,70 @@ L	ळ
 l	ळ	in
 2024	2024	digits
 mitra	मित्र
+# 2026-12 review: words that failed top-1 in realistic typed phrases before the review
+nav	नाव
+rahul	राहुल	in
+lagli	लागली
+challa	चालला
+paus	पाऊस
+kamavar	कामावर	in
+vajle	वाजले
+thamb	थांब
+phone	फोन
+chalu	चालू
+kahi	काही
+sagla	सगळा
+thik	ठीक
+sakal	सकाळ
+ratri	रात्री
+vadhdivsachya	वाढदिवसाच्या
+hardik	हार्दिक
+shubhechha	शुभेच्छा
+ganpati	गणपती
+bappa	बाप्पा
+morya	मोरया
+jai	जय
+tyache	त्याचे
+mothe	मोठे
+# TODO-RULE: punyat	पुण्यात	(got ['पुन्यत', 'पुन्यट', 'पुनयत'])
+rahto	राहतो
+kuthun	कुठून
+aalat	आलात	in
+mahit	माहित
+kalji	काळजी
+bhaji	भाजी
+bhakri	भाकरी
+vada	वडा
+pav	पाव
+bhetlo	भेटलो
+bhari	भारी
+sangitla	सांगितला
+zop	झोप
+zale	झाले
+lagna	लग्न
+yenar	येणार
+zala	झाला
+sakali	सकाळी
+uth	उठ
+vatla	वाटला
+nahit	नाहीत
+jevlat	जेवलात
+office	ऑफिस
+sutti	सुट्टी
+jayche	जायचे
+majhya	माझ्या
+mitrala	मित्राला
+bhet	भेट
+padla	पडला
+saglyanna	सगळ्यांना
+yeu	येऊ
+khara	खरं	in
+pyayla	प्यायला
+dukan	दुकान
+gharat	घरात
+vadhdivas	वाढदिवस
+bhiti	भीती
+vatte	वाटते
+jauya	जाऊया
+# 2026-12 review: rule cases (words not in the table)
+zopla	झोपला

@@ -277,6 +277,14 @@ fn parse_phonemes(s: &str) -> Vec<Ph> {
                 Ph::C(B[(u - 0x958) as usize], true)
             }
             0x0904..=0x0914 | 0x0960 | 0x0961 => Ph::V(u as u16),
+            // A vowel sign in a rule is the vowel: never leak a Devanagari
+            // matra into another script.
+            0x093E..=0x094C | 0x0962 | 0x0963 => {
+                match (0x0904..=0x0961).find(|&v| deva_matra(v) == Some(u as u16)) {
+                    Some(v) => Ph::V(v),
+                    None => Ph::Lit(c),
+                }
+            }
             0x0901 => Ph::Candra,
             0x0902 => Ph::Anu,
             0x0903 => Ph::Visarga,
@@ -1032,5 +1040,22 @@ fn emit_nasal(sc: Script, candra: bool, last_v: u16, out: &mut String) {
         }
         Script::Taml => out.push_str("ம்"),
         _ => push_cp(out, block(sc) + 0x02),
+    }
+}
+
+#[cfg(test)]
+mod t {
+    use super::*;
+
+    #[test]
+    fn matra_in_rule_is_a_vowel() {
+        assert_eq!(
+            parse_phonemes("इया"),
+            vec![Ph::V(0x907), Ph::C(0x92F, false), Ph::V(0x906)]
+        );
+        assert_eq!(
+            parse_phonemes("कि"),
+            vec![Ph::C(0x915, false), Ph::V(0x907)]
+        );
     }
 }

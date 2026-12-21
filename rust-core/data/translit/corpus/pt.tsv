@@ -61,3 +61,8 @@ i^	i^
 ss	ss
 fac,	fac,
 fac,	faç	in
+# review 2026-12: a closing quote is a quote
+'cafe'	'cafe'
+"vovo"	"vovo"
+'avo'	'avo'
+avo'	avó
