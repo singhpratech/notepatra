@@ -345,6 +345,8 @@
   <h2 id="tools" class="anchor-target">The tool surface — 119 tools, three tiers</h2>
   <p><code>notepatra-mcp</code> exposes 119 tools, grouped in three tiers by what they can touch. Read tools observe; the ones that use a saved database connection query that database. Act tools drive visible, non-destructive editor actions (view and theme changes are saved as preferences, as the View menu does). Write tools change documents, files, settings, your repository, a database or a remote server — and every one of those is gated behind a human approval card.</p>
 
+  <p><strong>Positions.</strong> Every line and column on this interface is 1-based, and columns count UTF-16 code units (the LSP default): an emoji takes 2 columns, a Hindi letter or vowel sign takes 1. That holds for the columns <code>find_in_tab</code> and <code>search_project</code> report, the cursor and selection in <code>get_status</code>, and the positions <code>select_range</code> and <code>insert_text</code> take.</p>
+
   <h3>Tier 1 — Read (46 tools, no approval needed)</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
