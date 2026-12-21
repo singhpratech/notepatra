@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copiar código&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Modo Programação · ex.: Refatore esta função / Adicione tipos / Traduza para TypeScript</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Modo Dados · ex.: resuma este CSV / mostre os 10 maiores clientes / gráfico da receita por mês</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Digite uma mensagem e pressione Enter para enviar…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam a colagem do botão [Apply]. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>Gerenciar conexões…</translation>
     </message>
@@ -381,12 +381,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>A requisição à IA falhou.</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Carregado: %1</translation>
@@ -771,7 +771,7 @@ URL do GGUF: %5</translation>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>Painel da IA não está pronto — tente de novo em instantes</translation>
     </message>
@@ -881,12 +881,12 @@ URL do GGUF: %5</translation>
         <translation>Corrigir %1 (alteração mínima):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ erro no anexo: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ %n credencial ocultada do prompt enviado — troque qualquer segredo real</numerusform>
@@ -894,7 +894,7 @@ URL do GGUF: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>Sessão do Assistente de IA redefinida (somente o modo ativo)</translation>
     </message>
@@ -921,18 +921,18 @@ URL do GGUF: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 tokens · %2 tokens/s · %3 s</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 tokens · %2 s</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>⏱ %1 s</translation>
@@ -953,15 +953,15 @@ URL do GGUF: %5</translation>
         <translation>✓ Resposta copiada para a área de transferência</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — será incluído como contexto. Clique no chip para remover.</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>Configurações de IA: o limite de contexto e as chaves do OpenRouter e da OpenAI</translation>
     </message>
@@ -971,13 +971,13 @@ URL do GGUF: %5</translation>
         <translation>Configurações de IA: o limite de contexto</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>Não enviada: você a interrompeu enquanto ela aguardava o servidor; sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
         <translation>Consultando o servidor sobre este modelo…</translation>
@@ -1004,22 +1004,22 @@ URL do GGUF: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>Não enviada: o segmento mudou enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>O modelo mudou enquanto sua pergunta aguardava; nada foi enviado. Sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
         <translation>Sessão do Assistente de IA redefinida (somente o modo ativo).</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ Anexado (arrastado): %1 (%2)</translation>
@@ -1349,8 +1349,15 @@ Contexto: %3 tokens · Preço: %4</translation>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>Tentar novamente</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>Sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -1363,7 +1370,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Tentar novamente envia a mesma requisição para %1 no servidor para onde ela foi; o back-end ou o servidor mudou desde então. Em vez disso, envie a pergunta novamente.</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Pergunte ao Notepatra</translation>
     </message>
@@ -1563,7 +1570,13 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>aplicado</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
         <translation>Uma instrução aprovada não foi executada: o Notepatra estava fechando antes que ela começasse (%1). Nada foi alterado.</translation>
     </message>
@@ -1846,7 +1859,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Configurações de IA</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
         <translation>Limite de contexto (tokens):</translation>
     </message>
@@ -1987,27 +2000,27 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Esta consulta altera dados. Revise o SQL antes de executá-lo.</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam Inserir no cursor / Substituir seleção. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>Nada é adicionado — a opção Anexar arquivo aberto automaticamente está desligada, ou esta mensagem não aciona o contexto do espaço de trabalho.</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;Dicas: &lt;b&gt;Ctrl+I&lt;/b&gt; no editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compor&lt;/b&gt; (modo Programação) para edições em vários arquivos&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>O agente quer gravar este arquivo. Revise antes que ele vá para o disco.</translation>
     </message>
@@ -2032,7 +2045,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Rejeitar</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>Aplicação do Compor: %1 gravados, %2 falharam:</translation>
     </message>
@@ -4009,8 +4022,8 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
         <translation>uma consulta de um cliente MCP</translation>
     </message>
@@ -9929,7 +9942,7 @@ Arquivos no stage:
         <translation>executar SQL na conexão &apos;%1&apos; (%2): 1 instrução</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>excluir a conexão de banco de dados salva &apos;%1&apos; (%2). O banco de dados em si não é tocado.</translation>
     </message>
@@ -10418,29 +10431,29 @@ Arquivos no stage:
         <translation>Esta requisição não foi enviada: o prompt do sistema e sua mensagem precisam de cerca de %1 tokens, mais do que a janela deixa depois de reservar espaço para a resposta.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
         <translation>Para corrigir, faça uma das seguintes ações:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>Gerenciador de rede indisponível</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>URL de back-end inválida: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>A compilação sem nuvem recusou %1 — escolha um back-end local (Ollama / llama.cpp).</translation>
     </message>
@@ -10461,17 +10474,17 @@ Arquivos no stage:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>Nenhum servidor de IA local acessível em %1</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>O back-end retornou JSON malformado: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>Falha ao iniciar a requisição de chat</translation>
     </message>
@@ -10486,7 +10499,7 @@ Arquivos no stage:
         <translation>Falha ao iniciar a requisição compatível com OpenAI</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>Falha ao iniciar a continuação com o resultado da ferramenta</translation>
     </message>

@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ コードをコピー&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>接続の管理…</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>AI リクエストに失敗しました。</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 読み込み済み: %1</translation>
@@ -765,7 +765,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AIパネルの準備ができていません — しばらくしてからもう一度お試しください</translation>
     </message>
@@ -875,19 +875,19 @@ GGUF のダウンロード URL: %5</translation>
         <translation>次の %1 を修正してください (変更は最小限に):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ 添付ファイルのエラー: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ 送信するプロンプトから %n 件の認証情報を伏せ字化しました — 本物のシークレットはローテーションしてください</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)</translation>
     </message>
@@ -914,18 +914,18 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 トークン · %2 トークン/秒 · %3 秒</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 トークン · %2 秒</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 秒</translation>
     </message>
@@ -945,15 +945,15 @@ GGUF のダウンロード URL: %5</translation>
         <translation>✓ 回答をクリップボードにコピーしました</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — コンテキストとして含まれます。チップをクリックすると削除します。</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>AI 設定: コンテキスト上限、OpenRouter と OpenAI のキー</translation>
     </message>
@@ -963,13 +963,13 @@ GGUF のダウンロード URL: %5</translation>
         <translation>AI 設定: コンテキスト上限</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>送信されませんでした: サーバーを待っている間に停止しました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
         <translation>このモデルについてサーバーに問い合わせています…</translation>
@@ -996,22 +996,22 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>送信されませんでした: 質問の待機中に [質問] / [コンポーズ] / [エージェント] の選択が変わりました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>質問の待機中にモデルが変わったため、何も送信されませんでした。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
         <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)。</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ 添付しました (ドロップ): %1 (%2)</translation>
@@ -1340,8 +1340,15 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>再試行</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>質問は入力欄に戻っています。</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -1354,7 +1361,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>[再試行] は、同じリクエストを送信先だったサーバーの %1 に送ります。その後バックエンドまたはサーバーが変わっています。代わりに質問をもう一度送信してください。</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Notepatra に質問</translation>
     </message>
@@ -1553,7 +1560,13 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>適用済み</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2。</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
         <translation>承認済みのステートメントは実行されませんでした: 開始前に Notepatra が終了処理中でした (%1)。何も変更されていません。</translation>
     </message>
@@ -1836,7 +1849,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI 設定</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
         <translation>コンテキスト上限 (トークン):</translation>
     </message>
@@ -1977,27 +1990,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [カーソル位置に挿入] / [選択範囲を置換] の妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>何も追加されません — [開いているファイルを自動添付] がオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;コンポーズ&lt;/b&gt; (コーディングモード)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>エージェントがこのファイルへの書き込みを求めています。ディスクに書き込まれる前に確認してください。</translation>
     </message>
@@ -2022,7 +2035,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>却下</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>コンポーズの適用: %1 件書き込み、%2 件失敗:</translation>
     </message>
@@ -3984,8 +3997,8 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
         <translation>MCP クライアントからのクエリ</translation>
     </message>
@@ -9847,7 +9860,7 @@ Staged files:
         <translation>接続 &apos;%1&apos; (%2) で SQL を実行: 1 ステートメント</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>保存済みのデータベース接続 &apos;%1&apos; (%2) を削除。データベース自体には触れません。</translation>
     </message>
@@ -10332,29 +10345,29 @@ Staged files:
         <translation>このリクエストは送信されませんでした: システムプロンプトとメッセージに約 %1 トークン必要で、応答用の領域を確保した後のウィンドウの残りを超えています。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
         <translation>解決するには、次のいずれかを行ってください:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>ネットワークマネージャーを使用できません</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>無効なバックエンド URL: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>クラウド不使用ビルドのため %1 を拒否しました — ローカルのバックエンド (Ollama / llama.cpp) を選んでください。</translation>
     </message>
@@ -10375,17 +10388,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>%1 で到達可能なローカル AI サーバーがありません</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>バックエンドが不正な形式の JSON を返しました: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>チャットリクエストを開始できませんでした</translation>
     </message>
@@ -10400,7 +10413,7 @@ Staged files:
         <translation>OpenAI 互換リクエストを開始できませんでした</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>ツール結果の続行を開始できませんでした</translation>
     </message>

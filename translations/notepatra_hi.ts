@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ कोड कॉपी करें&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>कोडिंग मोड · जैसे इस फ़ंक्शन को रीफ़ैक्टर करें / टाइप जोड़ें / TypeScript में अनुवाद करें</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>डेटा मोड · जैसे इस CSV का सारांश दें / शीर्ष 10 ग्राहक दिखाएँ / महीने के हिसाब से राजस्व का चार्ट</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>संदेश टाइप करें और भेजने के लिए Enter दबाएँ…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक [लागू करें] बटन से पेस्ट करने में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>कनेक्शन प्रबंधित करें…</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>AI अनुरोध विफल रहा।</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● लोड किया गया: %1</translation>
@@ -770,7 +770,7 @@ GGUF का URL: %5</translation>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AI पैनल तैयार नहीं है — थोड़ी देर में फिर से प्रयास करें</translation>
     </message>
@@ -880,12 +880,12 @@ GGUF का URL: %5</translation>
         <translation>%1 ठीक करें (न्यूनतम बदलाव):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ अटैचमेंट त्रुटि: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ भेजे जा रहे प्रॉम्प्ट से %n क्रेडेंशियल छिपाया गया — कोई भी असली सीक्रेट बदल दें</numerusform>
@@ -893,7 +893,7 @@ GGUF का URL: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)</translation>
     </message>
@@ -920,18 +920,18 @@ GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 टोकन · %2 टोकन/सेकंड · %3 सेकंड</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 टोकन · %2 सेकंड</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 सेकंड</translation>
     </message>
@@ -951,15 +951,15 @@ GGUF का URL: %5</translation>
         <translation>✓ जवाब क्लिपबोर्ड पर कॉपी किया गया</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — संदर्भ के रूप में शामिल किया जाएगा। हटाने के लिए चिप पर क्लिक करें।</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>AI सेटिंग्स: संदर्भ सीमा और OpenRouter व OpenAI कुंजियाँ</translation>
     </message>
@@ -969,13 +969,13 @@ GGUF का URL: %5</translation>
         <translation>AI सेटिंग्स: संदर्भ सीमा</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>नहीं भेजा गया: सर्वर की प्रतीक्षा के दौरान आपने इसे रोक दिया; आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
         <translation>सर्वर से इस मॉडल के बारे में पूछा जा रहा है…</translation>
@@ -1002,22 +1002,22 @@ GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी पूछें/कंपोज़/एजेंट का चयन बदल गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>आपका प्रश्न प्रतीक्षा में था, तभी मॉडल बदल गया; कुछ भी नहीं भेजा गया। आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
         <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)।</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ संलग्न किया गया (ड्रॉप): %1 (%2)</translation>
@@ -1347,8 +1347,15 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>फिर से प्रयास करें</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -1361,7 +1368,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>“फिर से प्रयास करें” वही अनुरोध उसी सर्वर पर %1 को भेजता है जहाँ वह पहले गया था; तब से बैकएंड या सर्वर बदल चुका है। इसके बजाय प्रश्न दोबारा भेजें।</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Notepatra से पूछें</translation>
     </message>
@@ -1561,7 +1568,13 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>लागू किया गया</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2।</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
         <translation>एक स्वीकृत स्टेटमेंट नहीं चला: उसके शुरू होने से पहले Notepatra बंद हो रहा था (%1)। कुछ नहीं बदला गया।</translation>
     </message>
@@ -1844,7 +1857,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI सेटिंग्स</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
         <translation>संदर्भ सीमा (टोकन):</translation>
     </message>
@@ -1985,27 +1998,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>यह क्वेरी डेटा बदलती है। चलने से पहले SQL की समीक्षा करें।</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक &quot;कर्सर पर डालें&quot; / &quot;चयन बदलें&quot; में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>कुछ भी पहले नहीं जोड़ा जाता — &quot;खुली फ़ाइल अपने-आप संलग्न करें&quot; बंद है, या यह संदेश वर्कस्पेस संदर्भ को ट्रिगर नहीं करता।</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;सुझाव: एडिटर में &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · कई फ़ाइलों के बदलावों के लिए &lt;b&gt;कंपोज़&lt;/b&gt; (कोडिंग मोड)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>एजेंट यह फ़ाइल लिखना चाहता है। डिस्क पर लिखे जाने से पहले समीक्षा करें।</translation>
     </message>
@@ -2030,7 +2043,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>अस्वीकार करें</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>कंपोज़ लागू: %1 लिखी गईं, %2 विफल:</translation>
     </message>
@@ -4000,8 +4013,8 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
         <translation>किसी MCP क्लाइंट की क्वेरी</translation>
     </message>
@@ -9904,7 +9917,7 @@ Staged files:
         <translation>कनेक्शन &apos;%1&apos; (%2) पर SQL चलाएँ: 1 स्टेटमेंट</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>संचित डेटाबेस कनेक्शन &apos;%1&apos; (%2) हटाएँ। डेटाबेस को खुद छुआ नहीं जाता।</translation>
     </message>
@@ -10394,29 +10407,29 @@ Staged files:
         <translation>यह अनुरोध नहीं भेजा गया: सिस्टम प्रॉम्प्ट और आपके संदेश को लगभग %1 टोकन चाहिए, जो जवाब के लिए जगह छोड़ने के बाद विंडो में बची जगह से ज़्यादा है।</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
         <translation>ठीक करने के लिए, इनमें से कोई एक करें:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>नेटवर्क मैनेजर उपलब्ध नहीं</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>अमान्य बैकएंड URL: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>क्लाउड-मुक्त बिल्ड ने %1 को अस्वीकार किया — कोई लोकल बैकएंड (Ollama / llama.cpp) चुनें।</translation>
     </message>
@@ -10437,17 +10450,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>%1 पर कोई लोकल-AI सर्वर उपलब्ध नहीं</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>बैकएंड ने गलत JSON लौटाया: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>चैट अनुरोध शुरू नहीं हो सका</translation>
     </message>
@@ -10462,7 +10475,7 @@ Staged files:
         <translation>OpenAI-संगत अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>टूल-परिणाम के बाद का अनुरोध शुरू नहीं हो सका</translation>
     </message>
