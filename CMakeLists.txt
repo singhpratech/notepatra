@@ -533,6 +533,115 @@ if(NOTEPATRA_USE_DUCKDB)
     endif()
 endif()
 
+# ── UI translations (v0.1.139) ──
+# translations/notepatra_<code>.ts → lrelease → <build>/i18n/notepatra_<code>.qm,
+# plus Qt's own translations vendored in translations/qt/qtbase_<code>.qm
+# (standard buttons, file dialogs; see translations/qt/LICENSE), all compiled
+# into the binary under :/i18n/ by an explicit rcc step (no AUTORCC: the .qm
+# files are generated, so the .qrc dependencies are spelled out here).
+# src/ui_language.cpp lists :/i18n/notepatra_*.qm, so adding a language is
+# adding its .ts file; nothing else changes. Lite size cost (v0.1.139,
+# Linux x64): +0.39 MB, almost all of it Qt's compressed qtbase files.
+find_package(Qt5LinguistTools QUIET HINTS "${Qt5_DIR}/.." "${Qt5Core_DIR}/..")
+if(NOT Qt5LinguistTools_FOUND OR NOT TARGET Qt5::lrelease OR NOT TARGET Qt5::lupdate)
+    message(FATAL_ERROR
+        "Qt 5 Linguist tools (lrelease, lupdate and their CMake package "
+        "Qt5LinguistTools) not found. Notepatra compiles its UI translations at "
+        "build time and needs them. Install them:\n"
+        "  Debian/Ubuntu: sudo apt install qttools5-dev qttools5-dev-tools\n"
+        "  Fedora:        sudo dnf install qt5-linguist qt5-qttools-devel\n"
+        "  Arch:          sudo pacman -S qt5-tools\n"
+        "  macOS:         brew install qt@5 (includes them)\n"
+        "  Windows / aqt: the Qt 5.15.2 desktop package includes them (bin/lrelease.exe)\n"
+        "If they are installed in an unusual place, pass -DQt5LinguistTools_DIR=<dir "
+        "containing Qt5LinguistToolsConfig.cmake>.")
+endif()
+get_target_property(_np_lrelease_path Qt5::lrelease IMPORTED_LOCATION)
+message(STATUS "UI translations: lrelease ${_np_lrelease_path}")
+
+file(GLOB NOTEPATRA_TS_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/notepatra_*.ts")
+file(GLOB NOTEPATRA_QT_QM_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/qt/qtbase_*.qm")
+set(_np_i18n_dir "${CMAKE_BINARY_DIR}/i18n")
+file(MAKE_DIRECTORY "${_np_i18n_dir}")
+set(NOTEPATRA_QM_FILES "")
+foreach(_np_ts IN LISTS NOTEPATRA_TS_FILES)
+    get_filename_component(_np_name "${_np_ts}" NAME_WE)
+    set(_np_qm "${_np_i18n_dir}/${_np_name}.qm")
+    # -nounfinished: an entry ships only once a translator marked it finished
+    # (scripts/i18n-check.sh checks exactly those); the rest shows English.
+    add_custom_command(OUTPUT "${_np_qm}"
+        COMMAND Qt5::lrelease -silent -nounfinished "${_np_ts}" -qm "${_np_qm}"
+        DEPENDS "${_np_ts}"
+        COMMENT "lrelease ${_np_name}.ts"
+        VERBATIM)
+    list(APPEND NOTEPATRA_QM_FILES "${_np_qm}")
+endforeach()
+set(_np_qrc_text "<!DOCTYPE RCC><RCC version=\"1.0\">\n<qresource prefix=\"/i18n\">\n")
+foreach(_np_qm IN LISTS NOTEPATRA_QM_FILES NOTEPATRA_QT_QM_FILES)
+    get_filename_component(_np_name "${_np_qm}" NAME)
+    string(APPEND _np_qrc_text "    <file alias=\"${_np_name}\">${_np_qm}</file>\n")
+endforeach()
+string(APPEND _np_qrc_text "</qresource>\n</RCC>\n")
+# Write through configure_file so an unchanged list keeps the old timestamp.
+file(WRITE "${_np_i18n_dir}/notepatra_i18n.qrc.tmp" "${_np_qrc_text}")
+configure_file("${_np_i18n_dir}/notepatra_i18n.qrc.tmp" "${_np_i18n_dir}/notepatra_i18n.qrc" COPYONLY)
+# -threshold 0: always zlib the catalogues. rcc's default (compress only when
+# it saves 70%) stores them raw; compressed they cost the binary ~65% less.
+qt5_add_resources(NOTEPATRA_I18N_RCC_SOURCES "${_np_i18n_dir}/notepatra_i18n.qrc"
+    OPTIONS -compress 9 -threshold 0)
+# An OBJECT library, so the app and test_i18n share one rcc/lrelease run
+# (two targets owning the same custom-command outputs race under make -j).
+add_library(notepatra_i18n OBJECT ${NOTEPATRA_I18N_RCC_SOURCES})
+target_link_libraries(notepatra_i18n PRIVATE Qt5::Core)
+target_link_libraries(${EXE_NAME} PRIVATE notepatra_i18n)
+
+# The same catalogues as loose files in <build>/i18n (Qt's copied there too),
+# for NOTEPATRA_I18N_DIR: test binaries that do not embed the resource load
+# them from there under scripts/i18n-suite.sh.
+foreach(_np_qm IN LISTS NOTEPATRA_QT_QM_FILES)
+    get_filename_component(_np_name "${_np_qm}" NAME)
+    configure_file("${_np_qm}" "${_np_i18n_dir}/${_np_name}" COPYONLY)
+endforeach()
+
+# Pseudo-locale en_XA (never shipped, not in the resource): every message
+# accented, ~40% longer and wrapped in ⟦ ⟧, with placeholders, mnemonics,
+# tags, file patterns and shortcuts kept (scripts/i18n-pseudo.py). Built into
+# <build>/i18n/notepatra_en_XA.qm by the notepatra_pseudo target; used by
+# test_i18n_ui_audit (clipping) and `scripts/i18n-suite.sh en_XA` (leaks).
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND AND NOTEPATRA_TS_FILES)
+    list(GET NOTEPATRA_TS_FILES 0 _np_pseudo_from)
+    add_custom_command(OUTPUT "${_np_i18n_dir}/notepatra_en_XA.qm"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/i18n-pseudo.py"
+                "${_np_pseudo_from}" "${_np_i18n_dir}/notepatra_en_XA.ts"
+        COMMAND Qt5::lrelease -silent "${_np_i18n_dir}/notepatra_en_XA.ts"
+                -qm "${_np_i18n_dir}/notepatra_en_XA.qm"
+        DEPENDS "${_np_pseudo_from}" "${CMAKE_SOURCE_DIR}/scripts/i18n-pseudo.py"
+        COMMENT "pseudo-locale en_XA"
+        VERBATIM)
+    add_custom_target(notepatra_pseudo DEPENDS "${_np_i18n_dir}/notepatra_en_XA.qm")
+endif()
+
+# `cmake --build <dir> --target notepatra_lupdate` refreshes every
+# translations/notepatra_*.ts from the UI sources. Noter (src/notes*) is out
+# of scope and excluded. Obsolete entries are kept (marked vanished/obsolete),
+# locations are written relative to the .ts file.
+file(GLOB _np_lupdate_sources CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/*.cpp" "${CMAKE_SOURCE_DIR}/src/*.h"
+    "${CMAKE_SOURCE_DIR}/src/charts/*.cpp" "${CMAKE_SOURCE_DIR}/src/charts/*.h"
+    "${CMAKE_SOURCE_DIR}/src/diagram/*.cpp" "${CMAKE_SOURCE_DIR}/src/diagram/*.h")
+list(FILTER _np_lupdate_sources EXCLUDE REGEX "/src/notes[^/]*$")
+list(SORT _np_lupdate_sources)
+string(REPLACE ";" "\n" _np_lupdate_list "${_np_lupdate_sources}")
+file(WRITE "${_np_i18n_dir}/lupdate_sources.lst.tmp" "${_np_lupdate_list}\n")
+configure_file("${_np_i18n_dir}/lupdate_sources.lst.tmp" "${_np_i18n_dir}/lupdate_sources.lst" COPYONLY)
+add_custom_target(notepatra_lupdate
+    COMMAND Qt5::lupdate -locations relative -source-language en
+            "@${_np_i18n_dir}/lupdate_sources.lst" -ts ${NOTEPATRA_TS_FILES}
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "lupdate: refreshing translations/notepatra_*.ts from src/ (Noter excluded)"
+    VERBATIM)
+
 # ── Regression tests (opt in via -DBUILD_TESTING=ON) ──
 # BUILD_LEXER_TEST remains as a compatibility alias for old scripts/docs.
 #
@@ -3853,6 +3962,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
     add_executable(test_options_actually_work
         test_options_actually_work.cpp
         src/preferences.cpp
+        src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
         src/gitgutter.cpp
@@ -4447,6 +4557,75 @@ if(NOTEPATRA_BUILD_TESTS)
     notepatra_add_qt_test(test_rest_client)
     set_tests_properties(test_rest_client PROPERTIES LABELS "integration;rest" TIMEOUT 180)
     message(STATUS "Regression tests enabled — targets: test_http_file, test_curl_convert, test_rest_client")
+endif()
+
+# v0.1.139 — UI translations. test_i18n: the language list derived from the
+# :/i18n/ resource, install() for every bundled language (seeded Preferences
+# strings + Qt's standard buttons), English fallback, and the Preferences
+# Language combo (userData codes, save). test_i18n_render: Devanagari shaping
+# and CJK glyph coverage with whatever system font supports the script; skips
+# with the missing font's name when there is none.
+if(NOTEPATRA_BUILD_TESTS)
+    add_executable(test_i18n test_i18n.cpp src/ui_language.cpp src/preferences.cpp
+        src/network_policy.cpp src/preferences.h)
+    target_include_directories(test_i18n PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_compile_definitions(test_i18n PRIVATE
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_link_libraries(test_i18n PRIVATE notepatra_i18n Qt5::Widgets Qt5::Network Qt5::Test)
+    notepatra_add_qt_test(test_i18n)
+    set_tests_properties(test_i18n PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
+
+    add_executable(test_i18n_render test_i18n_render.cpp)
+    target_link_libraries(test_i18n_render PRIVATE Qt5::Widgets Qt5::Test)
+    notepatra_add_qt_test(test_i18n_render)
+    set_tests_properties(test_i18n_render PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
+    message(STATUS "Regression tests enabled — targets: test_i18n, test_i18n_render")
+endif()
+
+# v0.1.139 — every bundled language (and the pseudo-locale) on the real UI:
+# missing glyphs and duplicate top-level mnemonics fail; clipping, menu-bar
+# overflow and in-menu mnemonic clashes are reported (test_i18n_ui_audit.cpp).
+if(NOTEPATRA_BUILD_TESTS)
+    set(I18N_AUDIT_SOURCES ${SOURCES})
+    list(FILTER I18N_AUDIT_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_i18n_ui_audit test_i18n_ui_audit.cpp ${I18N_AUDIT_SOURCES} ${HEADERS})
+    add_dependencies(test_i18n_ui_audit rust_core)
+    if(TARGET notepatra_pseudo)
+        add_dependencies(test_i18n_ui_audit notepatra_pseudo)
+    endif()
+    target_compile_definitions(test_i18n_ui_audit PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_i18n_ui_audit PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_i18n_ui_audit PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_i18n_ui_audit PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_i18n_ui_audit PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_i18n_ui_audit PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_i18n_ui_audit PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_i18n_ui_audit PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_i18n_ui_audit PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_i18n_ui_audit PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_i18n_ui_audit PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_i18n_ui_audit PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_i18n_ui_audit COMMAND $<TARGET_FILE:test_i18n_ui_audit>)
+    set_tests_properties(test_i18n_ui_audit PROPERTIES
+        LABELS "integration;i18n;mainwindow"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NOTEPATRA_I18N_DIR=${_np_i18n_dir};NOTEPATRA_AUDIT_REPORT=${CMAKE_BINARY_DIR}/i18n/ui_audit_report.txt"
+        TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_i18n_ui_audit")
 endif()
 
 # v0.1.57 hit a CI regression because test_edit_plan was registered with

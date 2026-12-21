@@ -856,5 +856,6 @@ Notepatra links against several open-source libraries. None of them ask for mone
 | **Scintilla / Lexilla** (HPND) | HPND | Editing engine bundled with QScintilla |
 | **Rust crates** (mostly MIT/Apache-2.0) | MIT/Apache-2.0 dual | Memory-safe core: file I/O, search, JSON/HTML/SQL fixers, diff |
 | **Ollama** (when used for AI) | MIT | Optional local AI runtime — runs separately, you install it yourself |
+| **Qt 5.15 translations** (`qtbase_<lang>.qm` for zh_CN, ja, ko, fr, es, de, pt_BR, ru) | GPL-3.0 with The Qt Company GPL Exception 1.0 | Qt's standard buttons and dialogs in those languages, compiled in; notice in [`translations/qt/LICENSE`](translations/qt/LICENSE) |
 
 The combination is GPL-3.0 because QScintilla is GPL-3.0 and the GPL is contagious. If you don't like that, the alternative would be to pay Riverbank Computing for a commercial QScintilla license — Notepatra doesn't.

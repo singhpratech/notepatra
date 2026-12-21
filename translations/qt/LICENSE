@@ -1,0 +1,55 @@
+Qt translations bundled with Notepatra
+======================================
+
+Files in this folder:
+
+  qtbase_de.qm     sha256 553c046835db9adef15954fa9a576625366ba8bfd16637038c4bcd28e5ebace1
+  qtbase_es.qm     sha256 4ffda56ba3bb5414ab0482d1dde64a6f226e3488f6b7f3f11a150e01f53fa4c8
+  qtbase_fr.qm     sha256 edb32a933cef376a2636634e14e2977ced6284e4aa9a4ac7e2292f9ca54c384a
+  qtbase_ja.qm     sha256 cba382acc44d3680d400f2c625de93d0c4bd72a90102769edfd1fe91cb9b617b
+  qtbase_ko.qm     sha256 0179ed1b136e1cb3f583351eaa2c545ba3d83a6ee3f82c32505926a1a5f5f183
+  qtbase_pt_BR.qm  sha256 8344f5bc333c45d37cfd425a09124eb11f12439f33737ec0b8683d04a416746e
+  qtbase_ru.qm     sha256 3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b
+  qtbase_zh_CN.qm  sha256 98fd4b97dbec8af5cdd15f85a16c33efc77301b1aeb0469daafc04b9ab2f3570
+
+They are Qt's own translations of the Qt Base module (standard dialog
+buttons, file dialogs, context menus), copied unmodified from the Qt 5.15.13
+translations (Debian/Ubuntu package qttranslations5-l10n 5.15.13-1) and
+compiled into the Notepatra binary under :/i18n/. Qt 5.15 has no Hindi
+qtbase translation, so in Hindi Qt's own buttons and dialogs stay in English.
+
+Copyright: (C) 2017-2020 The Qt Company Ltd.
+License:   GNU General Public License version 3, with The Qt Company GPL
+           Exception 1.0 (below), as recorded for these files in the
+           package's copyright file.
+
+The full text of the GNU General Public License version 3 is in the LICENSE
+file at the root of this repository.
+
+Source: the .ts files these .qm files are compiled from are in the Qt
+qttranslations module, version 5.15.13: Debian source package
+qttranslations-opensource-src 5.15.13-1, whose copyright file names the
+upstream as https://download.qt.io/official_releases/qt/*/submodules/.
+
+
+The Qt Company GPL Exception 1.0
+
+Exception 1:
+
+As a special exception you may create a larger work which contains the
+output of this application and distribute that work under terms of your
+choice, so long as the work is not otherwise derived from or based on
+this application and so long as the work does not in itself generate
+output that contains the output from this application in its original
+or modified form.
+
+Exception 2:
+
+As a special exception, you have permission to combine this application
+with Plugins licensed under the terms of your choice, to produce an
+executable, and to copy and distribute the resulting executable under
+the terms of your choice. However, the executable must be accompanied
+by a prominent notice offering all users of the executable the entire
+source code to this application, excluding the source code of the
+independent modules, but including any changes you have made to this
+application, under the terms of this license.

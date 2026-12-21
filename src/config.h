@@ -95,6 +95,11 @@ public:
     // the tab itself, or via View menu.
     bool showWelcomeOnStartup = true;
 
+    // v0.1.139 — interface language: "en" (source, the default) or the code
+    // of a bundled translation (notepatra_<code>.qm, see ui_language.h). Read
+    // once at startup; an unknown code falls back to English.
+    QString uiLanguage = "en";
+
     // AI backend selection. One of "Ollama" (default), "llama.cpp",
     // "OpenAI-compat" (LM Studio / Jan / vLLM / anything speaking the
     // OpenAI /v1/chat/completions API). See OllamaClient::Backend for
@@ -313,6 +318,7 @@ public:
         showBookmarkMargin = o.value("showBookmarkMargin").toBool(showBookmarkMargin);
         defaultEol = o.value("defaultEol").toString(defaultEol);
         showWelcomeOnStartup = o.value("showWelcomeOnStartup").toBool(showWelcomeOnStartup);
+        uiLanguage = o.value("uiLanguage").toString(uiLanguage);
         aiBackend = o.value("aiBackend").toString(aiBackend);
         aiNoterModel = o.value("aiNoterModel").toString(aiNoterModel);
         aiBaseUrl = o.value("aiBaseUrl").toString(aiBaseUrl);
@@ -410,6 +416,7 @@ public:
         o["showBookmarkMargin"] = showBookmarkMargin;
         o["defaultEol"] = defaultEol;
         o["showWelcomeOnStartup"] = showWelcomeOnStartup;
+        o["uiLanguage"] = uiLanguage;
         o["aiBackend"] = aiBackend;
         o["aiNoterModel"] = aiNoterModel;
         o["aiBaseUrl"] = aiBaseUrl;
