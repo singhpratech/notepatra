@@ -2,6 +2,7 @@
 
 #include "mainwindow.h"
 #include "unicode_text.h"
+#include "save_report.h"
 #include "editor.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
@@ -1708,12 +1709,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &TabManager::tabContextSave, this, [this](int idx) {
         auto *ed = m_tabs->editorAt(idx);
         if (ed && !ed->filePath().isEmpty()) {
-            if (!ed->saveFile()) {
-                QMessageBox::warning(this, tr("Save failed"),
-                    tr("Could not write to:\n\n%1")
-                        .arg(QDir::toNativeSeparators(ed->filePath())));
-                return;
-            }
+            if (!saveEditorOrReport(ed, QString(), QString())) return;
             updateTabTitle(idx);
         } else {
             saveFileAs();
@@ -2244,7 +2240,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
             // Untitled tabs are refused by the bridge before this runs; the
             // re-check keeps a Save As dialog impossible on any path.
             if (!ed || ed->filePath().isEmpty()) return false;
-            if (!ed->saveFile()) return false;
+            if (!ed->saveFile()) return false;  // the bridge reports saveError(i)
             updateTabTitle(i);
             ed->updateGitGutter();
             if (m_fileWatcher) {
@@ -2256,6 +2252,10 @@ MainWindow::MainWindow(bool standaloneNoSession)
         // v0.1.121 (issue #4): "Save As" to an explicit path the bridge has
         // already validated (absolute, parent folder exists). Same headless
         // path as host.saveTab — Editor::saveFile(path) — never a dialog.
+        host.saveError = [this](int i) {
+            auto *ed = m_tabs->editorAt(i);
+            return ed ? ed->lastSaveError() : QString();
+        };
         host.saveTabAs = [this](int i, const QString &path) {
             auto *ed = m_tabs->editorAt(i);
             if (!ed || path.isEmpty()) return false;
@@ -3144,7 +3144,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
                         return r;
                     }
                 } else {
-                    ed->convertEncoding(enc); // Encoding > Convert to
+                    QString problem; // Encoding > Convert to
+                    if (!ed->convertEncoding(enc, &problem)) {
+                        *err = problem;
+                        return r;
+                    }
                 }
                 if (m_tabs->currentIndex() == i) m_statusBar->updateEncoding(enc);
                 r[QStringLiteral("encoding")] = ed->encoding();
@@ -3193,7 +3197,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 bool patRegex = isRegex;
                 if (ww) {
                     pattern = QStringLiteral("\\b(?:%1)\\b")
-                                  .arg(isRegex ? find : QRegularExpression::escape(find));
+                                  .arg(isRegex ? find : RustCore::regexEscape(find));
                     // Literal promoted to regex: keep the caller's dollars literal.
                     if (!isRegex) replAll.replace(QLatin1String("$"), QLatin1String("$$"));
                     patRegex = true;
@@ -3879,6 +3883,35 @@ void configureSaveDialogUx(QFileDialog &dialog) {
 }
 }  // namespace
 
+// A save refused because the encoding cannot hold some characters (Hindi
+// in ANSI, emoji in ISO-8859-1): show which ones and offer to save in UTF-8.
+// True when the file was saved in UTF-8. Other failures return false
+// without a box; the caller reports them.
+bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
+    if (!e || e->lastSaveError().isEmpty()) return false;
+    QMessageBox box(QMessageBox::Warning, tr("Save failed"), e->lastSaveError(),
+                    QMessageBox::Cancel, this);
+    QPushButton *utf8 = box.addButton(tr("Save as UTF-8"), QMessageBox::AcceptRole);
+    box.setDefaultButton(utf8);
+    box.exec();
+    if (box.clickedButton() != utf8) return false;
+    // A write failure here leaves lastSaveError() empty: the caller reports it.
+    return e->saveAsUtf8Instead(path);
+}
+
+// Saves `e` (to `path`, or its own path when empty) and reports a failure:
+// an encoding refusal offers a UTF-8 save, any other failure names the file
+// and `consequence`. True when the file was saved.
+bool MainWindow::saveEditorOrReport(Editor *e, const QString &path, const QString &consequence) {
+    if (!e) return false;
+    if (path.isEmpty() ? e->saveFile() : e->saveFile(path)) return true;
+    if (SaveReport::isEncodingRefusal(e->lastSaveError())) return offerSaveAsUtf8(e, path);
+    QMessageBox::warning(this, tr("Save failed"),
+                         SaveReport::writeFailedText(path.isEmpty() ? e->filePath() : path,
+                                                     consequence));
+    return false;
+}
+
 void MainWindow::saveFile() {
     auto *e = currentEditor();
     if (!e) return;
@@ -3887,14 +3920,10 @@ void MainWindow::saveFile() {
         // so a read-only / AV-locked / perms-denied file silently dropped
         // the user's edits while updateGitGutter + watcher timestamps ran
         // on stale data ("looked saved, wasn't").
-        if (!e->saveFile()) {
-            QMessageBox::warning(this, tr("Save failed"),
-                tr("Could not write to:\n\n%1\n\n"
-                               "The file may be read-only, locked by another "
-                               "application, or you may lack write permission.")
-                    .arg(QDir::toNativeSeparators(e->filePath())));
+        if (!saveEditorOrReport(e, QString(),
+                                tr("The file may be read-only, locked by another "
+                                               "application, or you may lack write permission.")))
             return;
-        }
         updateTabTitle(m_tabs->currentIndex());
         e->updateGitGutter();
         if (m_fileWatcher) {
@@ -3971,14 +4000,10 @@ void MainWindow::saveFileAs() {
 
     // v0.1.94 — surface failures. saveFile returns false on write/permission
     // errors and the user was previously left believing the file had saved.
-    if (!e->saveFile(path)) {
-        QMessageBox::warning(this, tr("Save failed"),
-            tr("Could not write to:\n\n%1\n\n"
-                           "The path may be invalid, the target drive read-only, "
-                           "or you may lack write permission.")
-                .arg(QDir::toNativeSeparators(path)));
+    if (!saveEditorOrReport(e, path,
+                            tr("The path may be invalid, the target drive read-only, "
+                                           "or you may lack write permission.")))
         return;
-    }
     Config::instance().noteLastDir(path);
     m_tabs->setTabText(m_tabs->currentIndex(), QFileInfo(path).fileName());
     m_tabs->setTabToolTip(m_tabs->currentIndex(), QDir::toNativeSeparators(path));
@@ -4010,13 +4035,9 @@ void MainWindow::closeTab(int index) {
 
         if (result == QMessageBox::Save) {
             if (!editor->filePath().isEmpty()) {
-                if (!editor->saveFile()) {
-                    QMessageBox::warning(this, tr("Save failed"),
-                        tr("Could not write to:\n\n%1\n\n"
-                                       "Close cancelled — your edits are still in the tab.")
-                            .arg(QDir::toNativeSeparators(editor->filePath())));
+                if (!saveEditorOrReport(editor, QString(),
+                        tr("Close cancelled — your edits are still in the tab.")))
                     return;
-                }
             }
             else {
                 // v0.1.87 — same filter-list treatment as saveFileAs().
@@ -4037,13 +4058,8 @@ void MainWindow::closeTab(int index) {
                 QString finalPath = chosen.first();
                 if (!defExt.isEmpty() && QFileInfo(finalPath).suffix().isEmpty())
                     finalPath += QLatin1Char('.') + defExt;
-                if (!editor->saveFile(finalPath)) {
-                    QMessageBox::warning(this, tr("Save failed"),
-                        tr("Could not write to:\n\n%1\n\n"
-                                       "Close cancelled.")
-                            .arg(QDir::toNativeSeparators(finalPath)));
+                if (!saveEditorOrReport(editor, finalPath, tr("Close cancelled.")))
                     return;
-                }
                 Config::instance().noteLastDir(finalPath);
             }
         } else if (result != QMessageBox::Discard) {
@@ -4170,7 +4186,11 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
         return RenameResult::TargetExists;
     // Save the buffer to the old path first, so a failed rename loses nothing.
     if (ed->isModified() && !ed->saveFile()) {
-        if (errorOut) *errorOut = QStringLiteral("Could not save the current changes first.");
+        if (errorOut)
+            *errorOut = ed->lastSaveError().isEmpty()
+                ? QStringLiteral("Could not save the current changes first.")
+                : QStringLiteral("Could not save the current changes first: %1")
+                      .arg(ed->lastSaveError());
         return RenameResult::SaveFailed;
     }
     QFile f(oldPath);
@@ -4198,6 +4218,11 @@ void MainWindow::promptRenameTab(int idx) {
     const QString name = QInputDialog::getText(this, tr("Rename"),
         tr("New filename:"), QLineEdit::Normal, oldName, &ok);
     if (!ok || name.isEmpty()) return;
+    // Unsaved changes are saved first, reported like any other save (a
+    // document its encoding cannot hold is offered as UTF-8).
+    if (ed->isModified() &&
+        !saveEditorOrReport(ed, QString(), tr("Nothing was renamed.")))
+        return;
     QString err;
     switch (renameTabFile(idx, name, &err)) {
     case RenameResult::InvalidName:
@@ -4292,7 +4317,9 @@ void MainWindow::buildMenus() {
     file->addAction(tr("Save All"), this, [this]() {
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
-            if (ed && ed->isModified() && !ed->filePath().isEmpty()) { ed->saveFile(); updateTabTitle(i); }
+            if (ed && ed->isModified() && !ed->filePath().isEmpty() &&
+                saveEditorOrReport(ed, QString(), tr("The other files are still saved.")))
+                updateTabTitle(i);
         }
     }, QKeySequence("Ctrl+Alt+S"));
     file->addSeparator();
@@ -4370,18 +4397,29 @@ void MainWindow::buildMenus() {
     caseMenu->addAction(tr("&iNVERT cASE"), this, [E]() {
         if (auto *e = E(); e && e->hasSelectedText()) e->replaceSelectedText(RustCore::convertCase(e->selectedText(), 4));
     });
+    // Text that looks the same can be stored two ways (फ़ as U+095E or as
+    // फ + nukta, é composed or as e + accent). NFC gives one spelling.
+    edit->addAction("Normali&ze Unicode (NFC)", this, [this, E]() {
+        auto *e = E();
+        if (!e) return;
+        const QString scope = e->hasSelectedText() ? "selection" : "document";
+        statusBar()->showMessage(e->normalizeToNfc()
+                                     ? QString("Unicode in the %1 normalized to NFC").arg(scope)
+                                     : QString("The %1 is already in NFC").arg(scope),
+                                 4000);
+    });
 
     // Line operations
-    auto *lineOps = edit->addMenu(tr("Line Opera&tions"));
+    auto *lineOps = edit->addMenu(tr("&Line Operations"));
     lineOps->addAction(tr("&Duplicate Current Line"), this, [E]() { if (auto *e = E()) e->duplicateLine(); }, QKeySequence("Ctrl+D"));
     lineOps->addAction(tr("D&elete Current Line"), this, [E]() { if (auto *e = E()) e->deleteLine(); }, QKeySequence("Ctrl+Shift+K"));
     lineOps->addAction(tr("Move Line &Up"), this, [E]() { if (auto *e = E()) e->moveLineUp(); }, QKeySequence("Ctrl+Shift+Up"));
-    lineOps->addAction(tr("Move Line &Down"), this, [E]() { if (auto *e = E()) e->moveLineDown(); }, QKeySequence("Ctrl+Shift+Down"));
+    lineOps->addAction(tr("Move Line Do&wn"), this, [E]() { if (auto *e = E()) e->moveLineDown(); }, QKeySequence("Ctrl+Shift+Down"));
     lineOps->addSeparator();
     lineOps->addAction(tr("Sort Lexicographically &Ascending"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::sortLines(e->text(), 0)); }
     });
-    lineOps->addAction(tr("Sort Lexicographically &Descending"), this, [E]() {
+    lineOps->addAction(tr("Sort Lexicographically Desce&nding"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::sortLines(e->text(), 1)); }
     });
     lineOps->addAction(tr("Sort as &Integers Ascending"), this, [E]() {
@@ -4413,7 +4451,7 @@ void MainWindow::buildMenus() {
     lineOps->addAction(tr("&Join Lines"), this, [E]() {
         if (auto *e = E(); e && e->hasSelectedText()) e->replaceSelectedText(RustCore::joinLines(e->selectedText(), " "));
     });
-    lineOps->addAction(tr("&Reverse Line Order"), this, [E]() {
+    lineOps->addAction(tr("Re&verse Line Order"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::reverseLines(e->text())); }
     });
 
@@ -4444,7 +4482,7 @@ void MainWindow::buildMenus() {
     uncommentLineAct->setShortcut(QKeySequence("Ctrl+Alt+U"));
     commentMenu->addAction(tr("Co&mment Block"), this,
         [E]() { if (auto *e = E()) e->commentBlock(); });
-    commentMenu->addAction(tr("Un&comment Block"), this,
+    commentMenu->addAction(tr("Uncomment Bl&ock"), this,
         [E]() { if (auto *e = E()) e->uncommentBlock(); });
 
     // Blank operations
@@ -4462,7 +4500,7 @@ void MainWindow::buildMenus() {
     blankMenu->addAction(tr("TAB to &Space"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::convertWhitespace(e->text(), e->tabWidth(), 0)); }
     });
-    blankMenu->addAction(tr("Space to TA&B"), this, [E]() {
+    blankMenu->addAction(tr("Space to T&AB"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::convertWhitespace(e->text(), e->tabWidth(), 1)); }
     });
 
@@ -5315,7 +5353,11 @@ void MainWindow::buildMenus() {
     for (const QString &encName : convertEncs) {
         encConvertMenu->addAction(encName, this, [this, E, encName]() {
             auto *e = E(); if (!e) return;
-            e->convertEncoding(encName);
+            QString problem;
+            if (!e->convertEncoding(encName, &problem)) {
+                QMessageBox::warning(this, QStringLiteral("Cannot convert"), problem);
+                return;
+            }
             m_statusBar->updateEncoding(encName);
         });
     }

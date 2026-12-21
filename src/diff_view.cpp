@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "diff_view.h"
+#include "fonts.h"
 
 #include "rustbridge.h"
 
@@ -97,7 +98,8 @@ DiffView::DiffView(const QString &beforeText, const QString &afterText, QWidget 
     // Build the side-by-side widgets. We use a fixed monospaced font because
     // a diff is fundamentally about column alignment; the editor's main font
     // (which may be proportional) would obscure indentation drift.
-    const QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    mono.setFamily(notepatraMonoFamily());  // with Devanagari + emoji fallbacks
 
     m_left = new QPlainTextEdit;
     m_left->setReadOnly(true);

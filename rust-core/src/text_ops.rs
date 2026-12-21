@@ -138,6 +138,24 @@ fn title_case(text: &str) -> String {
     result
 }
 
+/// Characters that end a sentence: Latin . ! ?, the Devanagari danda । and
+/// double danda ॥, CJK full-width 。！？, Arabic ؟ and Urdu ۔, and a line break.
+fn ends_sentence(c: char) -> bool {
+    matches!(
+        c,
+        '.' | '!'
+            | '?'
+            | '\n'
+            | '\u{0964}'
+            | '\u{0965}'
+            | '\u{3002}'
+            | '\u{FF01}'
+            | '\u{FF1F}'
+            | '\u{061F}'
+            | '\u{06D4}'
+    )
+}
+
 fn sentence_case(text: &str) -> String {
     let mut result = String::with_capacity(text.len());
     let mut capitalize_next = true;
@@ -146,8 +164,9 @@ fn sentence_case(text: &str) -> String {
             result.extend(c.to_uppercase());
             capitalize_next = false;
         } else {
-            result.push(c.to_lowercase().next().unwrap_or(c));
-            if c == '.' || c == '!' || c == '?' || c == '\n' {
+            // Every char of the lowercase form (İ lowercases to i + U+0307).
+            result.extend(c.to_lowercase());
+            if ends_sentence(c) {
                 capitalize_next = true;
             }
         }
@@ -155,6 +174,57 @@ fn sentence_case(text: &str) -> String {
     result
 }
 
+/// Line value for numeric sort. Devanagari digits (U+0966-U+096F) read as
+/// 0-9, so "१२०" sorts as 120; a line that is not a number sorts last.
 fn parse_int(s: &str) -> i64 {
-    s.trim().parse::<i64>().unwrap_or(i64::MAX)
+    let t = s.trim();
+    if t.is_ascii() {
+        return t.parse::<i64>().unwrap_or(i64::MAX);
+    }
+    let mapped: String = t
+        .chars()
+        .map(|c| match c {
+            '\u{0966}'..='\u{096F}' => char::from(b'0' + (c as u32 - 0x0966) as u8),
+            _ => c,
+        })
+        .collect();
+    mapped.parse::<i64>().unwrap_or(i64::MAX)
+}
+
+#[cfg(test)]
+mod unicode_tests {
+    use super::*;
+
+    // Sentence case only ended sentences at . ! ? and a line break, so the
+    // English after a Hindi danda (।) was lowercased like mid-sentence text.
+    #[test]
+    fn sentence_case_ends_at_danda() {
+        assert_eq!(
+            convert_case("नमस्ते। HELLO world। यह ठीक है॥ AND MORE", 3),
+            "नमस्ते। Hello world। यह ठीक है॥ And more"
+        );
+        assert_eq!(
+            convert_case("你好。HELLO！WORLD？OK", 3),
+            "你好。Hello！World？Ok"
+        );
+        // ASCII unchanged.
+        assert_eq!(
+            convert_case("hello WORLD. second ONE! third? fourth\nfifth", 3),
+            "Hello world. Second one! Third? Fourth\nFifth"
+        );
+        // A multi-char lowercase form is kept whole (İ -> i + U+0307).
+        assert_eq!(convert_case("aBC \u{0130}X", 3), "Abc i\u{0307}x");
+    }
+
+    // Numeric sort read only ASCII digits: every Devanagari-numbered line
+    // parsed as "not a number" and sank to the end in input order.
+    #[test]
+    fn numeric_sort_reads_devanagari_digits() {
+        let input = "१२०\n९\n३५\n१००२\n";
+        assert_eq!(sort_lines(input, 2), "९\n३५\n१२०\n१००२");
+        assert_eq!(sort_lines(input, 3), "१००२\n१२०\n३५\n९");
+        // Mixed scripts sort by value; ASCII unchanged.
+        assert_eq!(sort_lines("10\n९\n-३\n2\n", 2), "-३\n2\n९\n10");
+        assert_eq!(sort_lines("10\n9\n100\nx\n", 2), "9\n10\n100\nx");
+    }
 }
