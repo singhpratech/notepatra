@@ -378,7 +378,10 @@ void InlineEditDialog::renderDiff(const QString &oldText, const QString &newText
         return s.toHtmlEscaped().replace(' ', "&nbsp;");
     };
 
-    QString oldHtml = "<pre style='margin:0;padding:0;font-family:monospace;'>";
+    // A real monospace family first: it carries the Devanagari and emoji
+    // fallbacks; the generic name alone does not.
+    QString oldHtml = QStringLiteral("<pre style=\"margin:0;padding:0;font-family:'%1', monospace;\">")
+                          .arg(notepatraMonoFamily());
     QString newHtml = oldHtml;
 
     const QVector<InlineDiff::Row> rows =

@@ -23,6 +23,7 @@
 #include <QFile>
 #include <QFrame>
 #include <QLabel>
+#include <QProcess>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -1065,9 +1066,9 @@ static void testWidgetFontFallbacks(const QString &dir) {
     const QString colorEmoji = notepatraInstalledColorEmojiFamily();
     const bool haveDeva = QFontDatabase().families().contains("Noto Sans Devanagari");
     const QString mono = notepatraMonoFamily();
-    for (const QString &fam : {mono, QStringLiteral("monospace"),
-                               QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
+    for (const QString &fam : {mono, QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
                                notepatraDefaultUiFamily(), notepatraResolvedCodeFamily()}) {
+        if (!notepatraFamilyInstalled(fam)) continue;
         const QStringList subs = QFont::substitutes(fam);
         EXPECT(QString("%1 has Devanagari fallbacks").arg(fam).toUtf8().constData(),
                subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive) &&
@@ -1097,7 +1098,49 @@ static void testWidgetFontFallbacks(const QString &dir) {
     drawsWith("code font", notepatraCodeFont());
     drawsWith("UI font", notepatraUiFont());
     drawsWith("widget mono font", notepatraMonoFont(10));
-    drawsWith("generic monospace", QFont("monospace", 10));
+
+    // Review M6: generic and missing names get no fallbacks. Qt tries a
+    // missing family's substitutes in its place, so "monospace" had become
+    // Noto Sans Devanagari, a proportional font.
+    for (const char *generic : {"monospace", "Monospace", "Sans Serif", "sans-serif",
+                                "serif", "No Such Family 7731"}) {
+        notepatraEnsureScriptFallbacks(generic);
+        const QStringList subs = QFont::substitutes(generic);
+        bool ours = false;
+        for (const QString &f : notepatraDevanagariFamilies() + notepatraColorEmojiFamilies())
+            ours = ours || subs.contains(f, Qt::CaseInsensitive);
+        EXPECT(QString("%1 gets no Devanagari or emoji substitutes (%2)")
+                   .arg(generic, subs.join(",")).toUtf8().constData(),
+               !ours);
+    }
+    {
+        const QFontInfo generic(QFont("monospace", 10));
+        EXPECT(QString("\"monospace\" is still fixed pitch (%1)").arg(generic.family())
+                   .toUtf8().constData(),
+               generic.fixedPitch());
+        // The family fontconfig itself picks, where fc-match is installed.
+        QProcess fc;
+        fc.start("fc-match", {"-f", "%{family}", "monospace"});
+        if (fc.waitForFinished(5000) && fc.exitCode() == 0) {
+            const QString want =
+                QString::fromUtf8(fc.readAllStandardOutput()).section(',', 0, 0).trimmed();
+            EXPECT(QString("\"monospace\" resolves to fontconfig's %1 (got %2)")
+                       .arg(want, generic.family()).toUtf8().constData(),
+                   generic.family().compare(want, Qt::CaseInsensitive) == 0);
+        }
+        const QFontInfo widgetMono(notepatraMonoFont(10));
+        EXPECT(QString("the widget mono font is fixed pitch (%1)").arg(widgetMono.family())
+                   .toUtf8().constData(),
+               widgetMono.fixedPitch());
+        // The style sheet the Noter pop-out timer uses: real family first.
+        QLabel timer("12:34");
+        timer.setStyleSheet(QString("QLabel { font-family: '%1', monospace; }").arg(mono));
+        timer.ensurePolished();
+        EXPECT(QString("a '%1', monospace style sheet is fixed pitch (%2)")
+                   .arg(mono, QFontInfo(timer.font()).family()).toUtf8().constData(),
+               QFontInfo(timer.font()).fixedPitch());
+        drawsWith("'mono', monospace style sheet", timer.font());
+    }
 
     const QString shotDir = qEnvironmentVariable("NOTEPATRA_TEST_SHOT_DIR");
     const QString sample = hindi + "  " + emoji + u("  ❤️ 1️⃣ 🏳️‍🌈  code = 42;");

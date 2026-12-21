@@ -130,15 +130,38 @@ inline QString notepatraInstalledColorEmojiFamily() {
     return family;
 }
 
-// Register script fallbacks for a family: Devanagari families, then the
-// installed colour emoji font. Monospace fonts carry no Devanagari, and Qt's
+// Generic names stand for a family chosen elsewhere (fontconfig, the
+// platform); Qt on Linux even lists some of them as families.
+inline bool notepatraIsGenericFamily(const QString &family) {
+    static const QStringList generic = {"monospace", "mono", "sans serif", "sans-serif", "sans",
+                                        "serif", "system-ui", "cursive", "fantasy", "emoji",
+                                        "math", "fangsong", "ui-monospace", "ui-sans-serif",
+                                        "ui-serif"};
+    return generic.contains(family.trimmed(), Qt::CaseInsensitive);
+}
+
+// A real family installed on this system (not a generic name).
+inline bool notepatraFamilyInstalled(const QString &family) {
+    if (notepatraIsGenericFamily(family)) return false;
+    for (const QString &f : QFontDatabase().families())
+        if (f.compare(family, Qt::CaseInsensitive) == 0) return true;
+    return false;
+}
+
+// Register script fallbacks for an installed family: Devanagari families,
+// then the installed colour emoji font. Monospace fonts carry no Devanagari, and Qt's
 // own fallback on Linux picked FreeMono, which draws every letter
 // separately: no conjuncts, vowel signs in the wrong place. QScintilla hands
 // Qt only a family NAME, so QFont::setFamilies() cannot reach it;
 // substitutions are per family name and are what Qt consults when the
 // family lacks a glyph. Idempotent and cheap after the first call.
+//
+// Never for a family that is not installed, generic names included
+// ("monospace", "Sans Serif"): Qt tries a missing family's substitutes IN
+// ITS PLACE, so "monospace" became Noto Sans Devanagari, a proportional
+// font, everywhere a style sheet asked for monospace text.
 inline void notepatraEnsureScriptFallbacks(const QString &family) {
-    if (family.isEmpty()) return;
+    if (family.isEmpty() || !notepatraFamilyInstalled(family)) return;
     const QStringList have = QFont::substitutes(family);
     QStringList add;
     for (const QString &f : notepatraDevanagariFamilies())
@@ -148,16 +171,15 @@ inline void notepatraEnsureScriptFallbacks(const QString &family) {
     if (!add.isEmpty()) QFont::insertSubstitutions(family, add);
 }
 
-// The same fallbacks for the generic and default family names other widgets
-// ask for ("monospace" in style sheets and HTML, the system fixed and UI
-// fonts), so Hindi and emoji render wherever text is drawn. Once per run.
+// The same fallbacks for the default families other widgets use (the system
+// fixed and UI fonts when they are real families), so Hindi and emoji render
+// wherever text is drawn. Monospace text in style sheets and HTML names
+// notepatraMonoFamily() first, as generic names get no fallbacks. Once per run.
 inline void notepatraInstallFontFallbacks() {
     static bool done = false;
     if (done) return;
     done = true;
-    for (const QString &f : {QStringLiteral("monospace"), QStringLiteral("Monospace"),
-                             QStringLiteral("Sans Serif"), QStringLiteral("sans-serif"),
-                             QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
+    for (const QString &f : {QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
                              QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(),
                              notepatraDefaultUiFamily(), notepatraDefaultCodeFamily()})
         notepatraEnsureScriptFallbacks(f);

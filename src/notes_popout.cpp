@@ -3,6 +3,7 @@
 // NoterPopOut implementation. See notes_popout.h for design notes.
 
 #include "notes_popout.h"
+#include "fonts.h"
 
 #include <QCloseEvent>
 #include <QFile>
@@ -181,10 +182,10 @@ void NoterPopOut::applyNoterPalette(const NoterPalette &pal) {
                 .arg(pal.popoutTitleFg));
     if (m_timerLabel)
         m_timerLabel->setStyleSheet(QStringLiteral(
-            "QLabel { color: %1; font-family: monospace; "
+            "QLabel { color: %1; font-family: '%3', monospace; "
             "font-size: 12px; padding: 0 6px; "
             "background: %2; border-radius: 4px; }")
-                .arg(pal.popoutChipFg, pal.popoutChipBg));
+                .arg(pal.popoutChipFg, pal.popoutChipBg, notepatraMonoFamily()));
     if (m_body)
         m_body->setStyleSheet(QStringLiteral(
             "QTextEdit { background: %1; color: %2; "
