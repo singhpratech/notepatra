@@ -3893,8 +3893,12 @@ Notepatra может его открыть, но для загрузки нуж�
     </message>
     <message>
         <location line="+7"/>
-        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <source>Emoji &amp;&amp; &amp;Symbols...</source>
         <translation>&amp;Эмодзи &amp;&amp; символы...</translation>
+    </message>
+    <message>
+        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <translation type="vanished">&amp;Эмодзи &amp;&amp; символы...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -6490,7 +6494,7 @@ Nothing was renamed.</source>
         <translation>Метка времени ISO 8601</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>П&amp;оиск</translation>
     </message>
@@ -7011,7 +7015,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 Вся обработка ЛОКАЛЬНАЯ. Ничего не покидает ваш компьютер.</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7351,13 +7355,14 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>Это поле доступно только для чтения.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>&amp;Переключить код Unicode / символ</translation>
     </message>
     <message>
@@ -8972,7 +8977,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1854"/>
+        <location line="+1853"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -8980,8 +8985,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
-        <location line="+1854"/>
+        <location line="-1851"/>
+        <location line="+1853"/>
         <source>
 
 Replace with:
@@ -8993,7 +8998,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1853"/>
+        <location line="-1852"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(ничего: совпадение удаляется)</translation>
     </message>
@@ -9031,12 +9036,12 @@ Replace with:
         <location line="+82"/>
         <location line="+369"/>
         <location line="+85"/>
-        <location line="+1880"/>
+        <location line="+1879"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>ПЕРЕЗАПИСЬ существующего файла: %1</translation>
     </message>
     <message>
-        <location line="-2331"/>
+        <location line="-2330"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>экспортировать «%1» как %2 в %3</translation>
     </message>
@@ -9204,7 +9209,7 @@ Replace with:
         <translation type="vanished">apply_edit в «%1»: %2 (совпадений: %3)</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>(nothing: each match is deleted)</source>
         <translation>(ничего: каждое совпадение удаляется)</translation>
     </message>
@@ -9388,7 +9393,7 @@ Staged files:
         <translation type="vanished">отложить напоминание заметки «%1» на %2 мин, до %3</translation>
     </message>
     <message numerus="yes">
-        <location line="-1498"/>
+        <location line="-1497"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: сохранить на диск %n изменённый файл</numerusform>
@@ -9423,7 +9428,7 @@ Staged files:
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
-        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.</extracomment>
         <translation>
             <numerusform>%1 в «%2»: %1 — %n последняя правка</numerusform>
             <numerusform>%1 в «%2»: %1 — %n последние правки</numerusform>
@@ -9431,17 +9436,35 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+467"/>
         <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
         <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
-        <translation>
+        <translation type="vanished">
             <numerusform>apply_edit в открытых вкладках (%1): %2 (всего %n совпадение)</numerusform>
             <numerusform>apply_edit в открытых вкладках (%1): %2 (всего %n совпадения)</numerusform>
             <numerusform>apply_edit в открытых вкладках (%1): %2 (всего %n совпадений)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
+        <location line="+467"/>
+        <source>apply_edit in %1: %2 (%n match(es) in total)</source>
+        <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
+        <translation>
+            <numerusform>apply_edit в %1: %2 (всего %n совпадение)</numerusform>
+            <numerusform>apply_edit в %1: %2 (всего %n совпадения)</numerusform>
+            <numerusform>apply_edit в %1: %2 (всего %n совпадений)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n open tab(s)</source>
+        <translation>
+            <numerusform>%n открытой вкладке</numerusform>
+            <numerusform>%n открытых вкладках</numerusform>
+            <numerusform>%n открытых вкладках</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
         <translation>
             <numerusform>apply_edit в «%1»: %2 (%n совпадение)</numerusform>
@@ -9781,14 +9804,14 @@ Staged files:
         <translation>Диаграммы Mermaid типа &quot;%1&quot; импортировать нельзя. %2</translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+148"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
-        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>В блок-схеме Mermaid нет узлов или связей для импорта</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
+        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>Не найдено узлов или связей блок-схемы Mermaid для импорта. %1</translation>
     </message>
 </context>
@@ -9879,7 +9902,7 @@ Staged files:
         <translation>длина : %1   строк : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>CR LF (Windows)</translation>
@@ -11631,12 +11654,12 @@ PDF) пропускаются для скорости: в них байты, к�
     </message>
     <message>
         <location line="+19"/>
-        <location line="+504"/>
+        <location line="+513"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location line="-492"/>
+        <location line="-501"/>
         <source>Clear history</source>
         <translation>Очистить историю</translation>
     </message>
@@ -11681,16 +11704,83 @@ PDF) пропускаются для скорости: в них байты, к�
         <translation>«%1»  %2 — поиск… · %3 · %4</translation>
     </message>
     <message numerus="yes">
-        <location line="+133"/>
-        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <location line="+142"/>
+        <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
         <translation>
+            <numerusform>&lt;b&gt;Найдено %1 в %n файле.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Найдено %1 в %n файлах.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Найдено %1 в %n файлах.&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+332"/>
+        <source>No matches — scanned %n file(s), %1 lines in %2.</source>
+        <translation>
+            <numerusform>Совпадений нет — просканирован %n файл, строк: %1 за %2.</numerusform>
+            <numerusform>Совпадений нет — просканировано %n файла, строк: %1 за %2.</numerusform>
+            <numerusform>Совпадений нет — просканировано %n файлов, строк: %1 за %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано %1 в %n файле · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
+        <translation>
+            <numerusform>✓ %1 в %n файле · просканировано строк: %3 в %2 за %4.</numerusform>
+            <numerusform>✓ %1 в %n файлах · просканировано строк: %3 в %2 за %4.</numerusform>
+            <numerusform>✓ %1 в %n файлах · просканировано строк: %3 в %2 за %4.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+30"/>
+        <source>No matches · scanned %n file(s) in %1.</source>
+        <translation>
+            <numerusform>Совпадений нет · просканирован %n файл за %1.</numerusform>
+            <numerusform>Совпадений нет · просканировано %n файла за %1.</numerusform>
+            <numerusform>Совпадений нет · просканировано %n файлов за %1.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>Остановлено по вашему запросу · сохранено %1 в %n файле · %2.</numerusform>
+            <numerusform>Остановлено по вашему запросу · сохранено %1 в %n файлах · %2.</numerusform>
+            <numerusform>Остановлено по вашему запросу · сохранено %1 в %n файлах · %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Found %1 across %n file(s) in %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>Найдено %1 в %n файле за %2.</numerusform>
+            <numerusform>Найдено %1 в %n файлах за %2.</numerusform>
+            <numerusform>Найдено %1 в %n файлах за %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <translation type="vanished">
             <numerusform>&lt;b&gt;Найдено совпадений: %1 в %n файле.&lt;/b&gt;</numerusform>
             <numerusform>&lt;b&gt;Найдено совпадений: %1 в %n файлах.&lt;/b&gt;</numerusform>
             <numerusform>&lt;b&gt;Найдено совпадений: %1 в %n файлах.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+5"/>
+        <location line="-385"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
         <translation>
             <numerusform>Просканировано файлов: %1 из %2 (%3%). Остался %n файл.&lt;br&gt;&lt;br&gt;Продолжение может занять 500&amp;nbsp;МБ+ оперативной памяти и больше времени. Что сделать?</numerusform>
@@ -11699,25 +11789,23 @@ PDF) пропускаются для скорости: в них байты, к�
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>⏸ Остановлено по запросу пользователя — показано совпадений: %1 в %n файле · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
             <numerusform>⏸ Остановлено по запросу пользователя — показано совпадений: %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
             <numerusform>⏸ Остановлено по запросу пользователя — показано совпадений: %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>✓ Совпадений: %1 в %n файле · просканировано файлов: %2, строк: %3 за %4.</numerusform>
             <numerusform>✓ Совпадений: %1 в %n файлах · просканировано файлов: %2, строк: %3 за %4.</numerusform>
             <numerusform>✓ Совпадений: %1 в %n файлах · просканировано файлов: %2, строк: %3 за %4.</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+438"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translation>«%1»  %2 — %3 · %4 · %5</translation>
@@ -11727,7 +11815,7 @@ PDF) пропускаются для скорости: в них байты, к�
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — поиск… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-533"/>
+        <location line="-550"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>Обход дерева папок — найдено файлов: 0 (0%)…</translation>
     </message>
@@ -11741,8 +11829,17 @@ PDF) пропускаются для скорости: в них байты, к�
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
         <translation>⚠ Найдено совпадений: %1+ — охват поиска широк. Нажмите «Отмена» в любой момент или уточните запрос.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n совпадение</numerusform>
+            <numerusform>%n совпадения</numerusform>
+            <numerusform>%n совпадений</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+18"/>
+        <location line="+14"/>
         <source>Project Search — large result set</source>
         <translation>Поиск по проекту — много результатов</translation>
     </message>
@@ -11755,7 +11852,7 @@ PDF) пропускаются для скорости: в них байты, к�
         <translation type="vanished">Просканировано файлов: %1 из %2 (%3%). Осталось файлов: %4.&lt;br&gt;&lt;br&gt;Продолжение может занять 500&amp;nbsp;МБ+ оперативной памяти и больше времени. Что сделать?</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Continue (find more)</source>
         <translation>Продолжить (искать дальше)</translation>
     </message>
@@ -11806,9 +11903,8 @@ PDF) пропускаются для скорости: в них байты, к�
         <translation>%1 ч %2 мин %3 с</translation>
     </message>
     <message>
-        <location line="+71"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation>Совпадений нет — просканировано файлов: %1, строк: %2 за %3.</translation>
+        <translation type="vanished">Совпадений нет — просканировано файлов: %1, строк: %2 за %3.</translation>
     </message>
     <message>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
@@ -11819,37 +11915,34 @@ PDF) пропускаются для скорости: в них байты, к�
         <translation type="vanished">✓ Совпадений: %1, файлов: %2 · просканировано файлов: %3, строк: %4 за %5.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+117"/>
         <source>Notepatra — Project Search</source>
         <translation>Notepatra — Поиск по проекту</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation>Совпадений нет · просканировано файлов: %1 за %2.</translation>
+        <translation type="vanished">Совпадений нет · просканировано файлов: %1 за %2.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Notepatra — Project Search (partial)</source>
         <translation>Notepatra — Поиск по проекту (частично)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation>Остановлено по вашему запросу · сохранено совпадений: %1, файлов: %2 · %3.</translation>
+        <translation type="vanished">Остановлено по вашему запросу · сохранено совпадений: %1, файлов: %2 · %3.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Notepatra — Project Search done</source>
         <translation>Notepatra — Поиск по проекту завершён</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation>Найдено совпадений: %1, файлов: %2, время: %3.</translation>
+        <translation type="vanished">Найдено совпадений: %1, файлов: %2, время: %3.</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+48"/>
         <source>no hits</source>
         <translation>нет совпадений</translation>
     </message>
@@ -11869,7 +11962,8 @@ PDF) пропускаются для скорости: в них байты, к�
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1"/>
+        <location line="-453"/>
+        <location line="+454"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n файле</numerusform>
@@ -11903,7 +11997,7 @@ PDF) пропускаются для скорости: в них байты, к�
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1797"/>
+        <location line="-1814"/>
         <source>Invalid regex: %1</source>
         <translation>Недопустимое регулярное выражение: %1</translation>
     </message>

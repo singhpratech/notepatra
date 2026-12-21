@@ -3895,8 +3895,12 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
     </message>
     <message>
         <location line="+7"/>
-        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <source>Emoji &amp;&amp; &amp;Symbols...</source>
         <translation>&amp;Emojis &amp;&amp; símbolos...</translation>
+    </message>
+    <message>
+        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <translation type="vanished">&amp;Emojis &amp;&amp; símbolos...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -6475,7 +6479,7 @@ No se cambió el nombre.</translation>
         <translation>Marca de tiempo ISO 8601</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>Bu&amp;scar</translation>
     </message>
@@ -6998,7 +7002,7 @@ Modelos: qwen3.5:9b (predeterminado), llama3.2:3b, codellama:7b,
 Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7338,13 +7342,14 @@ Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>Este campo es de solo lectura.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>Alternar código &amp;Unicode / carácter</translation>
     </message>
     <message>
@@ -8960,7 +8965,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1854"/>
+        <location line="+1853"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -8968,8 +8973,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
-        <location line="+1854"/>
+        <location line="-1851"/>
+        <location line="+1853"/>
         <source>
 
 Replace with:
@@ -8981,7 +8986,7 @@ Reemplazar con:
 </translation>
     </message>
     <message>
-        <location line="-1853"/>
+        <location line="-1852"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(nada: la coincidencia se elimina)</translation>
     </message>
@@ -9019,12 +9024,12 @@ Reemplazar con:
         <location line="+82"/>
         <location line="+369"/>
         <location line="+85"/>
-        <location line="+1880"/>
+        <location line="+1879"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>SOBRESCRIBIR el archivo existente: %1</translation>
     </message>
     <message>
-        <location line="-2331"/>
+        <location line="-2330"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>exportar &apos;%1&apos; como %2 a %3</translation>
     </message>
@@ -9192,7 +9197,7 @@ Reemplazar con:
         <translation type="vanished">apply_edit en &apos;%1&apos;: %2 (%3 coincidencia(s))</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>(nothing: each match is deleted)</source>
         <translation>(nada: cada coincidencia se elimina)</translation>
     </message>
@@ -9376,7 +9381,7 @@ Archivos preparados:
         <translation type="vanished">posponer el recordatorio de la nota &apos;%1&apos; %2 minuto(s), hasta %3</translation>
     </message>
     <message numerus="yes">
-        <location line="-1498"/>
+        <location line="-1497"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: guardar en el disco %n archivo modificado</numerusform>
@@ -9408,23 +9413,39 @@ Archivos preparados:
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
-        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.</extracomment>
         <translation>
             <numerusform>%1 en &apos;%2&apos;: %1 de %n edición (la más reciente)</numerusform>
             <numerusform>%1 en &apos;%2&apos;: %1 de las %n ediciones más recientes</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+467"/>
         <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
         <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
-        <translation>
+        <translation type="vanished">
             <numerusform>apply_edit en %1 pestaña(s) abierta(s): %2 (%n coincidencia en total)</numerusform>
             <numerusform>apply_edit en %1 pestaña(s) abierta(s): %2 (%n coincidencias en total)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
+        <location line="+467"/>
+        <source>apply_edit in %1: %2 (%n match(es) in total)</source>
+        <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
+        <translation>
+            <numerusform>apply_edit en %1: %2 (%n coincidencia en total)</numerusform>
+            <numerusform>apply_edit en %1: %2 (%n coincidencias en total)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n open tab(s)</source>
+        <translation>
+            <numerusform>%n pestaña abierta</numerusform>
+            <numerusform>%n pestañas abiertas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
         <translation>
             <numerusform>apply_edit en &apos;%1&apos;: %2 (%n coincidencia)</numerusform>
@@ -9756,14 +9777,14 @@ Archivos preparados:
         <translation>Los diagramas &quot;%1&quot; de Mermaid no se pueden importar. %2</translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+148"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
-        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>el diagrama de flujo de Mermaid no tiene nodos ni conexiones para importar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
+        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>no se encontraron nodos ni conexiones de diagrama de flujo de Mermaid para importar. %1</translation>
     </message>
 </context>
@@ -9854,7 +9875,7 @@ Archivos preparados:
         <translation>longitud : %1   líneas : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -11619,12 +11640,12 @@ carpetas grandes de multimedia).</translation>
     </message>
     <message>
         <location line="+19"/>
-        <location line="+504"/>
+        <location line="+513"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-492"/>
+        <location line="-501"/>
         <source>Clear history</source>
         <translation>Borrar el historial</translation>
     </message>
@@ -11669,15 +11690,75 @@ carpetas grandes de multimedia).</translation>
         <translation>&quot;%1&quot;  %2 — buscando… · %3 · %4</translation>
     </message>
     <message numerus="yes">
-        <location line="+133"/>
-        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <location line="+142"/>
+        <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
         <translation>
+            <numerusform>&lt;b&gt;La búsqueda encontró %1 en %n archivo.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;La búsqueda encontró %1 en %n archivos.&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+332"/>
+        <source>No matches — scanned %n file(s), %1 lines in %2.</source>
+        <translation>
+            <numerusform>Sin coincidencias: %n archivo y %1 líneas examinados en %2.</numerusform>
+            <numerusform>Sin coincidencias: %n archivos y %1 líneas examinados en %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>⏸ Detenido a petición del usuario: mostrando %1 en %n archivo · %2 líneas examinadas · %3. Vuelve a buscar para ver más resultados.</numerusform>
+            <numerusform>⏸ Detenido a petición del usuario: mostrando %1 en %n archivos · %2 líneas examinadas · %3. Vuelve a buscar para ver más resultados.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
+        <translation>
+            <numerusform>✓ %1 en %n archivo · %2 y %3 líneas examinados en %4.</numerusform>
+            <numerusform>✓ %1 en %n archivos · %2 y %3 líneas examinados en %4.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+30"/>
+        <source>No matches · scanned %n file(s) in %1.</source>
+        <translation>
+            <numerusform>Sin coincidencias · %n archivo examinado en %1.</numerusform>
+            <numerusform>Sin coincidencias · %n archivos examinados en %1.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>Detenido a petición tuya · resultados conservados: %1 en %n archivo · %2.</numerusform>
+            <numerusform>Detenido a petición tuya · resultados conservados: %1 en %n archivos · %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Found %1 across %n file(s) in %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>La búsqueda encontró %1 en %n archivo en %2.</numerusform>
+            <numerusform>La búsqueda encontró %1 en %n archivos en %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <translation type="vanished">
             <numerusform>&lt;b&gt;Se encontraron %1 coincidencias en %n archivo.&lt;/b&gt;</numerusform>
             <numerusform>&lt;b&gt;Se encontraron %1 coincidencias en %n archivos.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+5"/>
+        <location line="-385"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
         <translation>
             <numerusform>Se examinaron %1 de %2 archivos (%3%). Queda %n archivo.&lt;br&gt;&lt;br&gt;Continuar puede usar más de 500&amp;nbsp;MB de RAM y tardar más. ¿Qué quieres hacer?</numerusform>
@@ -11685,23 +11766,21 @@ carpetas grandes de multimedia).</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>⏸ Detenido a petición del usuario: se muestran %1 coincidencias en %n archivo · %2 líneas examinadas · %3. Vuelve a buscar para ver más resultados.</numerusform>
             <numerusform>⏸ Detenido a petición del usuario: se muestran %1 coincidencias en %n archivos · %2 líneas examinadas · %3. Vuelve a buscar para ver más resultados.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>✓ %1 coincidencias en %n archivo · se examinaron %2 archivos, %3 líneas en %4.</numerusform>
             <numerusform>✓ %1 coincidencias en %n archivos · se examinaron %2 archivos, %3 líneas en %4.</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+438"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translatorcomment>same-as-source</translatorcomment>
@@ -11712,7 +11791,7 @@ carpetas grandes de multimedia).</translation>
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — buscando… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-533"/>
+        <location line="-550"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>Recorriendo el árbol de carpetas: 0 archivos encontrados (0%)…</translation>
     </message>
@@ -11726,8 +11805,16 @@ carpetas grandes de multimedia).</translation>
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
         <translation>⚠ Se encontraron más de %1 coincidencias: la búsqueda es amplia. Pulsa Cancelar cuando quieras o acota la consulta.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n coincidencia</numerusform>
+            <numerusform>%n coincidencias</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+18"/>
+        <location line="+14"/>
         <source>Project Search — large result set</source>
         <translation>Búsqueda en el proyecto: conjunto de resultados grande</translation>
     </message>
@@ -11740,7 +11827,7 @@ carpetas grandes de multimedia).</translation>
         <translation type="vanished">Se examinaron %1 de %2 archivos (%3%). Quedan %4 archivo(s).&lt;br&gt;&lt;br&gt;Continuar puede usar más de 500&amp;nbsp;MB de RAM y tardar más. ¿Qué quieres hacer?</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Continue (find more)</source>
         <translation>Continuar (buscar más)</translation>
     </message>
@@ -11795,9 +11882,8 @@ carpetas grandes de multimedia).</translation>
         <translation>%1 h %2 min %3 s</translation>
     </message>
     <message>
-        <location line="+71"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation>Sin coincidencias: se examinaron %1 archivos, %2 líneas en %3.</translation>
+        <translation type="vanished">Sin coincidencias: se examinaron %1 archivos, %2 líneas en %3.</translation>
     </message>
     <message>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
@@ -11808,37 +11894,34 @@ carpetas grandes de multimedia).</translation>
         <translation type="vanished">✓ %1 coincidencias en %2 archivo(s) · se examinaron %3 archivos, %4 líneas en %5.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+117"/>
         <source>Notepatra — Project Search</source>
         <translation>Notepatra — Búsqueda en el proyecto</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation>Sin coincidencias · se examinaron %1 archivos en %2.</translation>
+        <translation type="vanished">Sin coincidencias · se examinaron %1 archivos en %2.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Notepatra — Project Search (partial)</source>
         <translation>Notepatra — Búsqueda en el proyecto (parcial)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation>Detenido a petición tuya · se conservan %1 coincidencias en %2 archivos · %3.</translation>
+        <translation type="vanished">Detenido a petición tuya · se conservan %1 coincidencias en %2 archivos · %3.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Notepatra — Project Search done</source>
         <translation>Notepatra — Búsqueda en el proyecto terminada</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation>Se encontraron %1 coincidencias en %2 archivos en %3.</translation>
+        <translation type="vanished">Se encontraron %1 coincidencias en %2 archivos en %3.</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+48"/>
         <source>no hits</source>
         <translation>sin resultados</translation>
     </message>
@@ -11857,7 +11940,8 @@ carpetas grandes de multimedia).</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1"/>
+        <location line="-453"/>
+        <location line="+454"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n archivo</numerusform>
@@ -11890,7 +11974,7 @@ carpetas grandes de multimedia).</translation>
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1797"/>
+        <location line="-1814"/>
         <source>Invalid regex: %1</source>
         <translation>Regex no válida: %1</translation>
     </message>

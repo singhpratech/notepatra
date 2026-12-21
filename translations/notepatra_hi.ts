@@ -3879,8 +3879,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
     </message>
     <message>
         <location line="+7"/>
-        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <source>Emoji &amp;&amp; &amp;Symbols...</source>
         <translation>इमोजी &amp;&amp; चिह्न (&amp;S)...</translation>
+    </message>
+    <message>
+        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <translation type="vanished">इमोजी &amp;&amp; चिह्न (&amp;S)...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -6454,7 +6458,7 @@ Nothing was renamed.</source>
         <translation>ISO 8601 टाइमस्टैम्प</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>खोजें (&amp;S)</translation>
     </message>
@@ -6976,7 +6980,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 सारी प्रोसेसिंग लोकल है। कुछ भी आपकी मशीन से बाहर नहीं जाता।</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7316,13 +7320,14 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>यह फ़ील्ड केवल-पठन है।</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>Unicode कोड / वर्ण टॉगल करें (&amp;U)</translation>
     </message>
     <message>
@@ -8935,7 +8940,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1854"/>
+        <location line="+1853"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -8943,8 +8948,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
-        <location line="+1854"/>
+        <location line="-1851"/>
+        <location line="+1853"/>
         <source>
 
 Replace with:
@@ -8956,7 +8961,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1853"/>
+        <location line="-1852"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(कुछ नहीं: मिलान हटा दिया जाता है)</translation>
     </message>
@@ -8994,12 +8999,12 @@ Replace with:
         <location line="+82"/>
         <location line="+369"/>
         <location line="+85"/>
-        <location line="+1880"/>
+        <location line="+1879"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>मौजूदा फ़ाइल ओवरराइट करें: %1</translation>
     </message>
     <message>
-        <location line="-2331"/>
+        <location line="-2330"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>&apos;%1&apos; को %2 के रूप में %3 में निर्यात करें</translation>
     </message>
@@ -9167,7 +9172,7 @@ Replace with:
         <translation type="vanished">&apos;%1&apos; में apply_edit: %2 (%3 मिलान)</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>(nothing: each match is deleted)</source>
         <translation>(कुछ नहीं: हर मिलान हटा दिया जाता है)</translation>
     </message>
@@ -9351,7 +9356,7 @@ Staged files:
         <translation type="vanished">नोट &apos;%1&apos; का रिमाइंडर %2 मिनट के लिए, %3 तक स्नूज़ करें</translation>
     </message>
     <message numerus="yes">
-        <location line="-1498"/>
+        <location line="-1497"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: %n संशोधित फ़ाइल डिस्क पर संचित करें</numerusform>
@@ -9383,23 +9388,39 @@ Staged files:
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
-        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.</extracomment>
         <translation>
             <numerusform>&apos;%2&apos; में %1: आखिरी %n बदलाव %1 करें</numerusform>
             <numerusform>&apos;%2&apos; में %1: आखिरी %n बदलाव %1 करें</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
+        <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
+        <translation type="vanished">
+            <numerusform>%1 खुले टैब में apply_edit: %2 (कुल %n मिलान)</numerusform>
+            <numerusform>%1 खुले टैब में apply_edit: %2 (कुल %n मिलान)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+467"/>
-        <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
-        <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
+        <source>apply_edit in %1: %2 (%n match(es) in total)</source>
+        <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
         <translation>
-            <numerusform>%1 खुले टैब में apply_edit: %2 (कुल %n मिलान)</numerusform>
-            <numerusform>%1 खुले टैब में apply_edit: %2 (कुल %n मिलान)</numerusform>
+            <numerusform>%1 में apply_edit: %2 (कुल %n मिलान)</numerusform>
+            <numerusform>%1 में apply_edit: %2 (कुल %n मिलान)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
+        <location line="+1"/>
+        <source>%n open tab(s)</source>
+        <translation>
+            <numerusform>%n खुले टैब</numerusform>
+            <numerusform>%n खुले टैब</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
         <translation>
             <numerusform>&apos;%1&apos; में apply_edit: %2 (%n मिलान)</numerusform>
@@ -9731,14 +9752,14 @@ Staged files:
         <translation>Mermaid &quot;%1&quot; डायग्राम आयात नहीं किए जा सकते। %2</translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+148"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
-        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>Mermaid फ़्लोचार्ट में आयात करने के लिए कोई नोड या एज नहीं है</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
+        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>आयात करने के लिए Mermaid फ़्लोचार्ट का कोई नोड या एज नहीं मिला। %1</translation>
     </message>
 </context>
@@ -9829,7 +9850,7 @@ Staged files:
         <translation>लंबाई : %1   पंक्तियाँ : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -11593,12 +11614,12 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
     </message>
     <message>
         <location line="+19"/>
-        <location line="+504"/>
+        <location line="+513"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-492"/>
+        <location line="-501"/>
         <source>Clear history</source>
         <translation>इतिहास साफ़ करें</translation>
     </message>
@@ -11643,15 +11664,75 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation>&quot;%1&quot;  %2 — खोज जारी है… · %3 · %4</translation>
     </message>
     <message numerus="yes">
-        <location line="+133"/>
-        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <location line="+142"/>
+        <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
         <translation>
+            <numerusform>&lt;b&gt;खोज परिणाम: %n फ़ाइल में %1।&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;खोज परिणाम: %n फ़ाइलों में %1।&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+332"/>
+        <source>No matches — scanned %n file(s), %1 lines in %2.</source>
+        <translation>
+            <numerusform>कोई मिलान नहीं — %2 में %n फ़ाइल, %1 पंक्तियाँ स्कैन कीं।</numerusform>
+            <numerusform>कोई मिलान नहीं — %2 में %n फ़ाइलें, %1 पंक्तियाँ स्कैन कीं।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — दिखाए जा रहे परिणाम: %n फ़ाइल में %1 · %2 पंक्तियाँ स्कैन हुईं · %3। और परिणाम देखने के लिए फिर से खोजें।</numerusform>
+            <numerusform>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — दिखाए जा रहे परिणाम: %n फ़ाइलों में %1 · %2 पंक्तियाँ स्कैन हुईं · %3। और परिणाम देखने के लिए फिर से खोजें।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
+        <translation>
+            <numerusform>✓ %n फ़ाइल में %1 · %4 में %2 की %3 पंक्तियाँ स्कैन कीं।</numerusform>
+            <numerusform>✓ %n फ़ाइलों में %1 · %4 में %2 की %3 पंक्तियाँ स्कैन कीं।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+30"/>
+        <source>No matches · scanned %n file(s) in %1.</source>
+        <translation>
+            <numerusform>कोई मिलान नहीं · %1 में %n फ़ाइल स्कैन की।</numerusform>
+            <numerusform>कोई मिलान नहीं · %1 में %n फ़ाइलें स्कैन कीं।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>आपके अनुरोध पर रोका गया · रखे गए परिणाम: %n फ़ाइल में %1 · %2।</numerusform>
+            <numerusform>आपके अनुरोध पर रोका गया · रखे गए परिणाम: %n फ़ाइलों में %1 · %2।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Found %1 across %n file(s) in %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation>
+            <numerusform>खोज परिणाम: %n फ़ाइल में %1 (%2 में)।</numerusform>
+            <numerusform>खोज परिणाम: %n फ़ाइलों में %1 (%2 में)।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <translation type="vanished">
             <numerusform>&lt;b&gt;%n फ़ाइल में %1 मिलान मिले।&lt;/b&gt;</numerusform>
             <numerusform>&lt;b&gt;%n फ़ाइलों में %1 मिलान मिले।&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+5"/>
+        <location line="-385"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
         <translation>
             <numerusform>%2 में से %1 फ़ाइलें स्कैन हुईं (%3%)। %n फ़ाइल बाकी है।&lt;br&gt;&lt;br&gt;जारी रखने पर 500&amp;nbsp;MB+ RAM लग सकती है और ज़्यादा समय लग सकता है। आप क्या करना चाहते हैं?</numerusform>
@@ -11659,23 +11740,21 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — %n फ़ाइल में %1 मिलान दिखाए जा रहे हैं · %2 पंक्तियाँ स्कैन हुईं · %3। और परिणाम देखने के लिए फिर से खोजें।</numerusform>
             <numerusform>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — %n फ़ाइलों में %1 मिलान दिखाए जा रहे हैं · %2 पंक्तियाँ स्कैन हुईं · %3। और परिणाम देखने के लिए फिर से खोजें।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>✓ %n फ़ाइल में %1 मिलान · %4 में %2 फ़ाइलें, %3 पंक्तियाँ स्कैन कीं।</numerusform>
             <numerusform>✓ %n फ़ाइलों में %1 मिलान · %4 में %2 फ़ाइलें, %3 पंक्तियाँ स्कैन कीं।</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+438"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translation>&quot;%1&quot;  %2 — %3 · %4 · %5</translation>
@@ -11685,7 +11764,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — खोज जारी है… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-533"/>
+        <location line="-550"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>फ़ोल्डर ट्री देखा जा रहा है — 0 फ़ाइलें मिलीं (0%)…</translation>
     </message>
@@ -11699,8 +11778,16 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
         <translation>⚠ %1+ मिलान मिले — खोज बहुत व्यापक है। कभी भी &quot;रद्द करें&quot; दबाएँ या अपनी क्वेरी सीमित करें।</translation>
     </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n मिलान</numerusform>
+            <numerusform>%n मिलान</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+18"/>
+        <location line="+14"/>
         <source>Project Search — large result set</source>
         <translation>प्रोजेक्ट खोज — बहुत सारे परिणाम</translation>
     </message>
@@ -11713,7 +11800,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation type="vanished">%2 में से %1 फ़ाइलें स्कैन हुईं (%3%)। %4 फ़ाइलें बाकी हैं।&lt;br&gt;&lt;br&gt;जारी रखने पर 500&amp;nbsp;MB+ RAM लग सकती है और ज़्यादा समय लग सकता है। आप क्या करना चाहते हैं?</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Continue (find more)</source>
         <translation>जारी रखें (और खोजें)</translation>
     </message>
@@ -11765,9 +11852,8 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation>%1 घंटे %2 मिनट %3 सेकंड</translation>
     </message>
     <message>
-        <location line="+71"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation>कोई मिलान नहीं — %3 में %1 फ़ाइलें, %2 पंक्तियाँ स्कैन कीं।</translation>
+        <translation type="vanished">कोई मिलान नहीं — %3 में %1 फ़ाइलें, %2 पंक्तियाँ स्कैन कीं।</translation>
     </message>
     <message>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
@@ -11778,37 +11864,34 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation type="vanished">✓ %2 फ़ाइलों में %1 मिलान · %5 में %3 फ़ाइलें, %4 पंक्तियाँ स्कैन कीं।</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+117"/>
         <source>Notepatra — Project Search</source>
         <translation>Notepatra — प्रोजेक्ट खोज</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation>कोई मिलान नहीं · %2 में %1 फ़ाइलें स्कैन कीं।</translation>
+        <translation type="vanished">कोई मिलान नहीं · %2 में %1 फ़ाइलें स्कैन कीं।</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Notepatra — Project Search (partial)</source>
         <translation>Notepatra — प्रोजेक्ट खोज (आंशिक)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation>आपके अनुरोध पर रोका गया · %2 फ़ाइलों में %1 मिलान रखे गए · %3।</translation>
+        <translation type="vanished">आपके अनुरोध पर रोका गया · %2 फ़ाइलों में %1 मिलान रखे गए · %3।</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Notepatra — Project Search done</source>
         <translation>Notepatra — प्रोजेक्ट खोज पूरी हुई</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation>%2 फ़ाइलों में %1 मिलान मिले (%3 में)।</translation>
+        <translation type="vanished">%2 फ़ाइलों में %1 मिलान मिले (%3 में)।</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+48"/>
         <source>no hits</source>
         <translation>कोई मिलान नहीं</translation>
     </message>
@@ -11827,7 +11910,8 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1"/>
+        <location line="-453"/>
+        <location line="+454"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n फ़ाइल</numerusform>
@@ -11860,7 +11944,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1797"/>
+        <location line="-1814"/>
         <source>Invalid regex: %1</source>
         <translation>अमान्य रेगेक्स: %1</translation>
     </message>
