@@ -33,6 +33,12 @@
 //   N9  the macro play count (a temporary status message) is drawn with big
 //       digits in a rich-text label, not QStatusBar's plain text; a later
 //       message clears it; plain showMessage when native digits are off.
+//   N10 Devanagari words in the run-painted places: in a Search Results and a
+//       Project Search row (their own fonts, 4x size), a run of Devanagari
+//       letters reaches 0.9x the height Noto pairs with the Latin x-height of
+//       the same row, on the same baseline, inside the row; the same for a
+//       word run in a rich-text label in each label font the app renders
+//       that way.
 //
 // Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
 // Windows), no network, no model. Windows offscreen: the one message box
@@ -886,6 +892,151 @@ void testMacroMessage(MainWindow *mw, const QString &dir) {
     applyLanguage(QStringLiteral("en"), npNumeralsNative());
 }
 
+// Ink of one row painted by the tree's delegate, split at the widest blank
+// column gap into its left and right text: {top, bottom} of each, in image
+// rows. {-1,-1} when a side has no ink.
+struct SplitInk { int lTop = -1, lBottom = -1, rTop = -1, rBottom = -1, rowTop = 0, rowBottom = 0; };
+SplitInk splitInk(QTreeWidget *tree, QTreeWidgetItem *item) {
+    SplitInk out;
+    QImage img(tree->viewport()->size(), QImage::Format_ARGB32);
+    img.fill(Qt::white);
+    tree->viewport()->render(&img);
+    const QRect row = tree->visualItemRect(item);
+    out.rowTop = row.top();
+    out.rowBottom = row.bottom();
+    QVector<bool> col(img.width(), false);
+    for (int x = 0; x < img.width(); ++x)
+        for (int y = qMax(0, row.top()); y <= qMin(img.height() - 1, row.bottom()); ++y)
+            if (qGray(img.pixel(x, y)) < 128) { col[x] = true; break; }
+    int first = -1, last = -1;
+    for (int x = 0; x < col.size(); ++x)
+        if (col[x]) { if (first < 0) first = x; last = x; }
+    if (first < 0) return out;
+    int gapStart = -1, gapLen = 0;
+    for (int x = first, run = 0; x <= last; ++x) {
+        if (!col[x]) { ++run; if (run > gapLen) { gapLen = run; gapStart = x - run + 1; } }
+        else run = 0;
+    }
+    const int split = gapStart < 0 ? last + 1 : gapStart;
+    for (int y = qMax(0, row.top()); y <= qMin(img.height() - 1, row.bottom()); ++y)
+        for (int x = first; x <= last; ++x)
+            if (qGray(img.pixel(x, y)) < 128) {
+                if (x < split) { if (out.lTop < 0) out.lTop = y; out.lBottom = y; }
+                else { if (out.rTop < 0) out.rTop = y; out.rBottom = y; }
+            }
+    return out;
+}
+
+// One row "xxxx    कमनपल" in a tree with `font` at 4x and the run-painting
+// delegate; checks the Devanagari run against the x-height reference.
+void checkWordRow(const char *what, const QFont &rowFont) {
+    QTreeWidget tree;
+    QFont big(rowFont);
+    big.setPointSizeF(rowFont.pointSizeF() * 4);
+    tree.setFont(big);
+    tree.setItemDelegate(new NpDigitRunDelegate(&tree));
+    tree.setHeaderHidden(true);
+    tree.setUniformRowHeights(true);
+    tree.resize(900, 300);
+    auto *item = new QTreeWidgetItem(&tree, {QStringLiteral("xxxx    ") + npHeadlineSample()});
+    tree.show();
+    pump(30);
+    const SplitInk ink = splitInk(&tree, item);
+    const int xh = ink.lBottom - ink.lTop + 1, dh = ink.rBottom - ink.rTop + 1;
+    const qreal ref = kNpHeadlineToXHeight * xh;
+    std::printf("     %s (%s %.0fpt at 4x): x-height %d px, Devanagari run %d px (ref %.1f), "
+                "bottoms %d/%d, row %d..%d, ink top %d\n",
+                what, qPrintable(QFontInfo(big).family()), big.pointSizeF(), xh, dh, ref,
+                ink.lBottom, ink.rBottom, ink.rowTop, ink.rowBottom, ink.rTop);
+    EXPECT((QByteArray(what) + ": both runs drawn (vacuity guard)").constData(), ink.lTop >= 0 && ink.rTop >= 0);
+    EXPECT((QByteArray(what) + ": Devanagari words >= 0.9x the x-height reference").constData(),
+           ink.rTop >= 0 && dh >= 0.9 * ref);
+    EXPECT((QByteArray(what) + ": same baseline").constData(), qAbs(ink.lBottom - ink.rBottom) <= 3);
+    EXPECT((QByteArray(what) + ": inside the row, not clipped").constData(),
+           ink.rTop > ink.rowTop && ink.rBottom < ink.rowBottom);
+}
+
+void testDevanagariWords(MainWindow *mw) {
+    std::printf("N10: Devanagari words in run-painted rows and labels\n");
+    if (npDigitFamily().isEmpty()) {
+        std::printf("     skipped: no Devanagari font installed\n");
+        return;
+    }
+    QTreeWidget *srTree = mw->searchResults() ? mw->searchResults()->findChild<QTreeWidget *>() : nullptr;
+    EXPECT("Search Results tree (setup)", srTree != nullptr);
+    if (srTree) checkWordRow("Search Results row", srTree->font());
+    {
+        ProjectSearch ps;
+        QTreeWidget *pt = nullptr;
+        for (QTreeWidget *t : ps.findChildren<QTreeWidget *>()) pt = t;
+        EXPECT("Project Search tree (setup)", pt != nullptr);
+        if (pt) checkWordRow("Project Search row", pt->font());
+    }
+    EXPECT("row with Devanagari words but no digits is run-painted (taller row)", [&]() {
+        QTreeWidget tree;
+        tree.setFont(srTree ? srTree->font() : QApplication::font());
+        tree.setItemDelegate(new NpDigitRunDelegate(&tree));
+        new QTreeWidgetItem(&tree, {QStringLiteral("xxxx")});
+        new QTreeWidgetItem(&tree, {QString::fromUtf8("पंक्ति")});
+        QStyleOptionViewItem opt;
+        opt.initFrom(tree.viewport());
+        opt.font = tree.font();
+        const int hp = tree.itemDelegate()->sizeHint(opt, tree.model()->index(0, 0)).height();
+        const int hw = tree.itemDelegate()->sizeHint(opt, tree.model()->index(1, 0)).height();
+        return hw >= QFontMetrics(npDevanagariFont(tree.font())).height() && hw >= hp;
+    }());
+
+    // Rich-text labels: the word runs carry the Devanagari font too.
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    NppStatusBar sb;
+    fillStatus(&sb);
+    QLabel *size = statusLabel(&sb, "statusSize");
+    const QString wordsHtml = npRichDigits(QString::fromUtf8("लंबाई : १२"), size->font());
+    const QFont deva = npDevanagariFont(size->font());
+    EXPECT("rich label: the word run carries the Devanagari font",
+           wordsHtml.contains(QStringLiteral("font-family:'%1'; font-size:%2pt;\">%3</span>")
+                                  .arg(deva.family())
+                                  .arg(deva.pointSizeF(), 0, 'f', 2)
+                                  .arg(QString::fromUtf8("लंबाई"))));
+    // Each label font the app renders as rich text, at 4x, rendered.
+    FindReplaceDialog dlg(mw);
+    QLabel *findStatus = nullptr;
+    for (QLabel *l : dlg.findChildren<QLabel *>())
+        if (l->font().italic()) { findStatus = l; break; }
+    ProjectSearch ps;
+    QLabel *psStatus = nullptr;
+    for (QLabel *l : ps.findChildren<QLabel *>())
+        if (l->wordWrap()) psStatus = l;
+    const QList<QPair<const char *, QFont>> labelFonts = {
+        {"status bar label", size->font()},
+        {"Find dialog status line", findStatus ? findStatus->font() : QFont()},
+        {"Project Search status line", psStatus ? psStatus->font() : QFont()},
+        {"message box", QApplication::font("QMessageBox")}};
+    for (const auto &lf : labelFonts) {
+        QFont big(lf.second);
+        big.setPointSizeF(lf.second.pointSizeF() * 4);
+        QLabel latin, words;
+        latin.setFont(big);
+        words.setFont(big);
+        latin.setText(QStringLiteral("xxxx"));
+        words.setText(npRichDigits(npHeadlineSample() + QString::fromUtf8(" १"), big));
+        latin.resize(900, 200);
+        words.resize(900, 200);
+        // The word run alone: draw the label without its digit.
+        words.setText(words.text().replace(QString::fromUtf8("१"), QString()));
+        const QPair<int, int> li = inkRows(&latin), wi = inkRows(&words);
+        const int xh = li.second - li.first + 1, dh = wi.second - wi.first + 1;
+        const QFont plainFallback = big;
+        const qreal fallback = npAboveBaseline(plainFallback, npHeadlineSample());
+        std::printf("     %s (%s %.0fpt at 4x): x-height %d px, words %d px (plain fallback %.1f px, ref %.1f)\n",
+                    lf.first, qPrintable(QFontInfo(big).family()), big.pointSizeF(), xh, dh, fallback,
+                    kNpHeadlineToXHeight * xh);
+        EXPECT((QByteArray(lf.first) + ": Devanagari words >= 0.9x the x-height reference").constData(),
+               li.first >= 0 && wi.first >= 0 && dh >= 0.9 * kNpHeadlineToXHeight * xh);
+    }
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+}
+
 }  // namespace
 
 int main(int argc, char *argv[]) {
@@ -928,6 +1079,7 @@ int main(int argc, char *argv[]) {
     testBigDigits(mw);
     testResultRows(mw, work.path());
     testMacroMessage(mw, work.path());
+    testDevanagariWords(mw);
 
     std::printf("\n=== %d passed · %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
