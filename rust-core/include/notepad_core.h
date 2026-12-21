@@ -75,6 +75,13 @@ TextResult npc_convert_whitespace(const char *text, size_t len, int tab_width, i
 
 SearchResult npc_find_all(const char *text, size_t len, const char *pattern,
                           int is_regex, int case_sensitive, int whole_word);
+/* Matches starting in [from, to) (byte offsets; a match may run past `to`;
+   an empty match at the very end counts when to == len),
+   at most `limit`, searched with the whole text as context (regex ^ and \b
+   see the text before `from`). *invalid = 1 when text is not UTF-8. */
+SearchResult npc_find_from(const char *text, size_t len, const char *pattern,
+                           int is_regex, int case_sensitive, size_t from, size_t to,
+                           size_t limit, int *invalid);
 size_t npc_count_matches(const char *text, size_t len, const char *pattern,
                          int is_regex, int case_sensitive);
 TextResult npc_replace_all(const char *text, size_t len, const char *pattern,

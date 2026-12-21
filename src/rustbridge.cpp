@@ -119,6 +119,23 @@ QVector<Match> findAll(const QString &text, const QString &pattern,
     return matches;
 }
 
+QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
+                        bool isRegex, bool caseSensitive, qint64 from, qint64 to,
+                        qint64 limit) {
+    int invalid = 0;
+    SearchResult r = npc_find_from(data, size_t(len), pattern.constData(), isRegex ? 1 : 0,
+                                   caseSensitive ? 1 : 0, size_t(from), size_t(to),
+                                   size_t(limit), &invalid);
+    QVector<Match> matches;
+    if (r.positions && r.count > 0) {
+        matches.reserve(int(r.count));
+        for (size_t i = 0; i < r.count; i++)
+            matches.append(Match{ r.positions[i], r.lengths ? r.lengths[i] : 0 });
+        npc_free_matches(r);
+    }
+    return matches;
+}
+
 size_t countMatches(const QString &text, const QString &pattern,
                     bool isRegex, bool caseSensitive) {
     QByteArray t = toUtf8(text);

@@ -51,6 +51,11 @@ struct Match {
 
 QVector<Match> findAll(const QString &text, const QString &pattern,
                        bool isRegex, bool caseSensitive, bool wholeWord);
+// Matches starting in [from, to) of UTF-8 bytes searched in place (no copy;
+// the whole buffer is the context for ^ and \b), at most `limit` of them.
+QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
+                        bool isRegex, bool caseSensitive, qint64 from, qint64 to,
+                        qint64 limit);
 size_t countMatches(const QString &text, const QString &pattern,
                     bool isRegex, bool caseSensitive);
 QString replaceAll(const QString &text, const QString &pattern,

@@ -47,6 +47,8 @@
 #include <QTextLayout>
 
 #include <cstdio>
+#include <functional>
+#include <limits>
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond)                                                                        \
@@ -1199,6 +1201,120 @@ static void testStrayNulRoundTrip(const QString &dir) {
     }
 }
 
+// ── Review M4: search cost stays at the old engines' cost ────────────────────
+// Each timing is the best of several runs and is compared with a baseline
+// measured in the same run: Count and Replace All against the Rust whole-
+// document calls the dialog used before, Find Next against QScintilla's own
+// findFirst. A 45 MB file once took 176 ms (whole word) and 592 ms (one é in
+// the file) per Find Next, against 13-16 ms for QScintilla.
+static void testSearchPerf(MainWindow &mw, Editor *ed) {
+    std::printf("-- search cost against the old engines\n");
+    QByteArray doc;
+    doc.reserve(16 * 1024 * 1024);
+    for (int i = 0; i < 200000; ++i) {
+        doc += "line " + QByteArray::number(i) + " the quick brown fox jumps over needle" +
+               QByteArray::number(i % 10) + " dog\n";
+        if (i == 100000) doc += u("café — and one é in the middle\n").toUtf8();
+    }
+    doc += "zebra 42 at the end\n";
+    const QString text = QString::fromUtf8(doc);
+    FindReplaceDialog dlg(&mw);
+    dlg.showFind();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    QPushButton *count = buttonNamed(ui.findTab, "Count");
+    QPushButton *next = buttonNamed(ui.findTab, "Find Next");
+    QElapsedTimer t;
+    auto best = [&](const std::function<void()> &prep, const std::function<void()> &fn) {
+        qint64 b = std::numeric_limits<qint64>::max();
+        for (int i = 0; i < 5; ++i) {
+            prep();
+            t.start();
+            fn();
+            b = std::min(b, t.nsecsElapsed());
+        }
+        return double(b) / 1e6;
+    };
+    auto check = [&](const char *what, double ours, double base) {
+        const bool ok = ours <= base * 1.25;
+        EXPECT(QString("%1: %2 ms vs %3 ms before (ratio %4)")
+                   .arg(what).arg(ours, 0, 'f', 1).arg(base, 0, 'f', 1)
+                   .arg(ours / base, 0, 'f', 2).toUtf8().constData(),
+               ok);
+    };
+    ed->setText(text);
+    auto mode = [&](bool regex, bool ww, const QString &needle) {
+        radioNamed(ui.findTab, regex ? "Regular" : "Normal")->setChecked(true);
+        checkNamed(ui.findTab, "Match whole word only")->setChecked(ww);
+        ui.findInput->setCurrentText(needle);
+    };
+    const auto none = [] {};
+    // Count, against countMatches over the whole text (whole word was a \b regex).
+    struct CountCase { const char *name; bool regex, ww; QString needle, basePattern; bool baseRegex; };
+    const CountCase counts[] = {
+        {"Count, plain", false, false, "needle5", "needle5", false},
+        {"Count, whole word", false, true, "needle5", "\\bneedle5\\b", true},
+        {"Count, regex", true, false, "needle5\\d*", "needle5\\d*", true},
+    };
+    for (const CountCase &c : counts) {
+        mode(c.regex, c.ww, c.needle);
+        // The dialog's own cost (status line layout) is the same before and
+        // after: measured as a Count on a one-line document.
+        ed->setText("needle5 dog\n");
+        const double dialogCost = best(none, [&] { count->click(); });
+        ed->setText(text);
+        const double base = dialogCost + best(none, [&] {
+            RustCore::countMatches(ed->text(), c.basePattern, c.baseRegex, false);
+        });
+        const double ours = best(none, [&] { count->click(); });
+        EXPECT(QString("%1 counts 20000 (%2)").arg(c.name, dialogStatus(&dlg)).toUtf8().constData(),
+               dialogStatus(&dlg).startsWith("Count: 20000 "));
+        check(c.name, ours, base);
+    }
+    // Find Next to the last line, against QScintilla's findFirst from the top.
+    struct NextCase { const char *name; bool regex, ww; QString needle; };
+    const NextCase nexts[] = {
+        {"Find Next, whole word", false, true, "zebra"},
+        {"Find Next, regex", true, false, "zebra \\d+"},
+        {"Find Next, non-ASCII", false, false, u("zébra")},
+    };
+    const long last = long(doc.lastIndexOf("zebra"));
+    for (const NextCase &c : nexts) {
+        mode(c.regex, c.ww, c.needle);
+        const auto toTop = [&] { ed->SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L); };
+        const QString baseNeedle = c.needle.contains(QChar(0xE9)) ? QString("zebrx") : c.needle;
+        ed->setText("x\n");
+        const double dialogCost = best(none, [&] { next->click(); });
+        ed->setText(text);
+        const double base = dialogCost + best(toTop, [&] {
+            ed->findFirst(baseNeedle, c.regex, false, c.ww, false, true);
+        });
+        const double ours = best(toTop, [&] { next->click(); });
+        if (!c.needle.contains(QChar(0xE9)))
+            EXPECT(QString("%1 selects the last line").arg(c.name).toUtf8().constData(),
+                   ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART) == last);
+        check(c.name, ours, base);
+    }
+    // Replace All, against countMatches + replaceAll + replaceSelectedText.
+    dlg.showReplace();
+    QApplication::processEvents();
+    radioNamed(ui.replTab, "Normal")->setChecked(true);
+    checkNamed(ui.replTab, "Match whole word only")->setChecked(false);
+    ui.replFind->setCurrentText("needle5");
+    ui.replWith->setCurrentText("NEEDLE");
+    const auto reset = [&] { ed->setText(text); };
+    const double base = best(reset, [&] {
+        RustCore::countMatches(ed->text(), "needle5", false, false);
+        const QString r = RustCore::replaceAll(ed->text(), "needle5", "NEEDLE", false, false);
+        ed->selectAll();
+        ed->replaceSelectedText(r);
+    });
+    const double ours = best(reset, [&] { buttonNamed(ui.replTab, "Replace All")->click(); });
+    EXPECT("Replace All replaced every match", !ed->text().contains("needle5"));
+    check("Replace All", ours, base);
+    ed->setText(QString());
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1241,6 +1357,7 @@ int main(int argc, char *argv[]) {
     testInputMethodQuery();
     testUtf16NoBomRoundTrip(wd.path());
     testStrayNulRoundTrip(wd.path());
+    testSearchPerf(mw, ed);
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

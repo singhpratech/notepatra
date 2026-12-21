@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Plain-text search that treats canonically equivalent text as equal.
+// Plain-text and regex search over the editor's own UTF-8 bytes.
 //
-// फ़ can be stored as U+095E or as फ + ़ (U+092B U+093C); é as U+00E9 or as
-// e + U+0301; two combining marks can be stored in either order. A user sees
-// the same text and expects Find to treat it the same. Both sides are taken
-// to NFD (canonical decomposition + mark reordering) before searching, and
-// every match is mapped back to a byte range in the ORIGINAL text, the only
-// coordinates the editor and Scintilla understand. U+0958-U+095F are
-// composition exclusions, so NFD (not NFC) is the form both sides meet in.
+// Every result is a UTF-8 byte range into the ORIGINAL text, the only
+// coordinates the editor and Scintilla understand. The search runs on those
+// bytes directly (Scintilla's buffer, no QString copy of the document), so a
+// 45 MB file costs what the Rust search costs, and Find Next looks only from
+// the caret onwards (or back from it), as Scintilla's own Find Next does.
 //
-// Pure-ASCII text and text with nothing to decompose or reorder skip the
-// normalization entirely (no copy, no mapping): the result is exactly the
-// engine's own.
+// Canonical equivalence: फ़ can be stored as U+095E or as फ + ़ (U+092B
+// U+093C); é as U+00E9 or as e + U+0301; two combining marks can be stored
+// in either order. For a needle with non-ASCII text, both sides are taken to
+// NFD (canonical decomposition + mark reordering) before searching, and every
+// match is mapped back to the original bytes. U+0958-U+095F are composition
+// exclusions, so NFD (not NFC) is the form both sides meet in. Only the
+// stretches that change are rewritten; text with nothing to decompose is
+// searched as it is. An ASCII needle can only ever match ASCII bytes, which
+// NFD never changes, so it is searched in the original text directly.
 //
 // Whole word: a match counts when neither neighbour is a word character
 // (letters, digits, combining marks, joiners, '_'). Unlike \b this works for
@@ -27,9 +31,12 @@
 #include "unicode_text.h"
 #include "grapheme.h"
 
+#include <QByteArray>
 #include <QString>
 #include <QVector>
 #include <algorithm>
+#include <cstring>
+#include <limits>
 
 namespace TextSearch {
 
@@ -37,76 +44,149 @@ using Match = RustCore::Match;
 
 inline int utf8Len(uint cp) { return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4; }
 
-inline uint codePointAt(const QString &s, int i, int *units) {
-    const QChar h = s.at(i);
-    if (h.isHighSurrogate() && i + 1 < s.size() && s.at(i + 1).isLowSurrogate()) {
-        *units = 2;
-        return QChar::surrogateToUcs4(h, s.at(i + 1));
-    }
-    *units = 1;
-    return h.unicode();
-}
-
 inline bool isAscii(const QString &s) {
     for (const QChar c : s)
         if (c.unicode() >= 0x80) return false;
     return true;
 }
 
-// A stretch of the original text whose NFD differs from it.
+// ── UTF-8 ────────────────────────────────────────────────────────────────────
+
+// The code point starting at byte `pos` (a character boundary), its length
+// in `*n`. Malformed bytes read as U+FFFD, one byte long.
+inline uint decodeAt(const char *d, qint64 len, qint64 pos, int *n) {
+    const auto b = [&](qint64 i) { return uchar(d[i]); };
+    const uint c = b(pos);
+    *n = 1;
+    if (c < 0x80) return c;
+    const int need = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : -1;
+    if (need < 0 || pos + need >= len) return 0xFFFD;
+    uint cp = c & (0x3F >> need);
+    for (int k = 1; k <= need; ++k) {
+        const uint t = b(pos + k);
+        if ((t & 0xC0) != 0x80) return 0xFFFD;
+        cp = (cp << 6) | (t & 0x3F);
+    }
+    *n = need + 1;
+    return cp;
+}
+
+// The code point that ends at byte `pos`.
+inline uint decodeBefore(const char *d, qint64 len, qint64 pos, int *n) {
+    qint64 s = pos - 1;
+    for (int k = 0; k < 3 && s > 0 && (uchar(d[s]) & 0xC0) == 0x80; ++k) --s;
+    const uint cp = decodeAt(d, len, s, n);
+    if (s + *n != pos) { *n = 1; return 0xFFFD; }
+    return cp;
+}
+
+inline bool isWordCp(uint cp) {
+    if (cp < 0x80) return (cp >= '0' && cp <= '9') || (cp >= 'a' && cp <= 'z') ||
+                          (cp >= 'A' && cp <= 'Z') || cp == '_';
+    if (cp <= 0xFFFF) return UnicodeText::isWordChar(QChar(ushort(cp)));
+    return QChar::isLetterOrNumber(cp) || QChar::isMark(cp);
+}
+
+inline bool wordCharBefore(const char *d, qint64 len, qint64 pos) {
+    if (pos <= 0) return false;
+    int n = 0;
+    return isWordCp(decodeBefore(d, len, pos, &n));
+}
+inline bool wordCharAt(const char *d, qint64 len, qint64 pos) {
+    if (pos >= len) return false;
+    int n = 0;
+    return isWordCp(decodeAt(d, len, pos, &n));
+}
+
+// True when byte `pos` falls strictly inside an emoji cluster, so a match
+// starting or ending there would split a flag or a ZWJ sequence. Decided on
+// the few hundred bytes around `pos`.
+inline bool splitsEmojiAt(const char *d, qint64 len, qint64 pos) {
+    if (pos <= 0 || pos >= len) return false;
+    if (uchar(d[pos - 1]) < 0x80 && uchar(d[pos]) < 0x80) return false;
+    constexpr qint64 kSpan = 256;
+    qint64 ws = std::max<qint64>(0, pos - kSpan);
+    while (ws > 0 && (uchar(d[ws]) & 0xC0) == 0x80) --ws;
+    qint64 we = std::min(len, pos + kSpan);
+    while (we < len && (uchar(d[we]) & 0xC0) == 0x80) ++we;
+    const QString window = QString::fromUtf8(d + ws, int(we - ws));
+    const int idx = QString::fromUtf8(d + ws, int(pos - ws)).size();
+    if (idx <= 0 || idx >= window.size()) return false;
+    const int start = Grapheme::clusterStartAtOrBefore(window, idx);
+    if (start == idx) return false;
+    return Grapheme::isEmojiCluster(window, start, Grapheme::clusterEnd(window, start));
+}
+
+// ── Canonical equivalence (NFD) on UTF-8 ─────────────────────────────────────
+
+// A stretch of the original text whose NFD differs from it (byte offsets).
 struct Changed {
     qint64 nfdStart, nfdEnd, origStart, origEnd;
 };
 
 struct Canonical {
-    QString nfd;               // text in NFD (== original when `changed` is empty)
+    bool unchanged = true;     // NFD == the original: search the original
+    QByteArray nfd;            // NFD bytes (only when !unchanged)
     QVector<Changed> changed;  // sorted by position
 };
 
-// NFD of `text`, with the stretches that changed recorded for mapping back.
-// A cluster is a code point plus the non-starters (combining class != 0)
-// after it; only clusters that decompose or need their marks reordered are
-// normalized, so the common case appends text unchanged.
-inline Canonical canonicalize(const QString &text) {
+// NFD of `d[0, len)`. A cluster is a code point plus the non-starters
+// (combining class != 0) after it; only clusters that decompose or need
+// their marks reordered are rewritten. Nothing is copied until the first one.
+inline Canonical canonicalize(const char *d, qint64 len) {
     Canonical c;
-    const int n = text.size();
-    c.nfd.reserve(n + 16);
-    qint64 orig = 0, nfdBytes = 0;
-    int i = 0;
-    while (i < n) {
-        int units = 0;
-        const uint first = codePointAt(text, i, &units);
-        int j = i + units;
-        qint64 clusterBytes = utf8Len(first);
-        bool special = QChar::decompositionTag(first) == QChar::Canonical;
-        int marks = 0;
-        int lastCcc = 0;
+    qint64 i = 0, nfdBytes = 0;
+    while (i < len) {
+        // ASCII never decomposes; it is a cluster of its own unless a
+        // combining mark follows. Runs of it are skipped eight bytes at a
+        // time, up to the character before the next non-ASCII byte.
+        if (uchar(d[i]) < 0x80) {
+            qint64 k = i + 1;
+            while (k + 8 <= len) {
+                quint64 w;
+                std::memcpy(&w, d + k, 8);
+                if (w & 0x8080808080808080ULL) break;
+                k += 8;
+            }
+            while (k < len && uchar(d[k]) < 0x80) ++k;
+            const qint64 runEnd = k < len ? k - 1 : k;  // keep a possible starter
+            if (runEnd > i) {
+                if (!c.unchanged) c.nfd.append(d + i, int(runEnd - i));
+                nfdBytes += runEnd - i;
+                i = runEnd;
+                continue;
+            }
+        }
+        int n = 0;
+        const uint first = decodeAt(d, len, i, &n);
+        qint64 j = i + n;
+        bool special = first >= 0x80 && QChar::decompositionTag(first) == QChar::Canonical;
+        int marks = 0, lastCcc = 0;
         bool reorder = false;
-        while (j < n) {
-            const uint cp = codePointAt(text, j, &units);
+        while (j < len && uchar(d[j]) >= 0x80) {
+            const uint cp = decodeAt(d, len, j, &n);
             const int ccc = QChar::combiningClass(cp);
             if (ccc == 0) break;
             if (++marks > 1 && ccc < lastCcc) reorder = true;
             lastCcc = ccc;
             if (QChar::decompositionTag(cp) == QChar::Canonical) special = true;
-            clusterBytes += utf8Len(cp);
-            j += units;
+            j += n;
         }
         if (special || reorder) {
-            const QString piece = text.mid(i, j - i).normalized(QString::NormalizationForm_D);
-            qint64 pieceBytes = 0;
-            for (int k = 0; k < piece.size();) {
-                pieceBytes += utf8Len(codePointAt(piece, k, &units));
-                k += units;
+            if (c.unchanged) {
+                c.unchanged = false;
+                c.nfd.reserve(int(std::min<qint64>(len + len / 8 + 16, 0x7FFFFFF0)));
+                c.nfd.append(d, int(i));
             }
-            c.changed.append({nfdBytes, nfdBytes + pieceBytes, orig, orig + clusterBytes});
+            const QByteArray piece =
+                QString::fromUtf8(d + i, int(j - i)).normalized(QString::NormalizationForm_D).toUtf8();
+            c.changed.append({nfdBytes, nfdBytes + piece.size(), i, j});
             c.nfd += piece;
-            nfdBytes += pieceBytes;
+            nfdBytes += piece.size();
         } else {
-            c.nfd.append(text.constData() + i, j - i);
-            nfdBytes += clusterBytes;
+            if (!c.unchanged) c.nfd.append(d + i, int(j - i));
+            nfdBytes += j - i;
         }
-        orig += clusterBytes;
         i = j;
     }
     return c;
@@ -125,94 +205,204 @@ inline bool mapBack(const QVector<Changed> &changed, qint64 p, qint64 *out) {
     return true;
 }
 
-// True when UTF-16 index `idx` falls strictly inside an emoji cluster, so a
-// match starting or ending there would split a flag or a ZWJ sequence.
-inline bool splitsEmojiCluster(const QString &text, int idx) {
-    if (idx <= 0 || idx >= text.size()) return false;
-    if (text.at(idx - 1).unicode() < 0x80 && text.at(idx).unicode() < 0x80) return false;
-    const int start = Grapheme::clusterStartAtOrBefore(text, idx);
-    if (start == idx) return false;
-    return Grapheme::isEmojiCluster(text, start, Grapheme::clusterEnd(text, start));
+// ── Search ───────────────────────────────────────────────────────────────────
+
+struct Query {
+    QString pattern;  // regex: the pattern to run; literal: the needle
+    bool regex = false;
+    bool caseSensitive = false;
+    bool wholeWord = false;  // literal only (a regex carries its own \b)
+};
+
+// The Rust search over raw bytes (searched in place; bytes that are not
+// UTF-8 match nothing): matches starting in [from, to), at most `limit`.
+inline QVector<Match> rawFind(const char *d, qint64 len, const QByteArray &pattern8, bool regex,
+                              bool cs, qint64 from, qint64 to, qint64 limit) {
+    return RustCore::findFrom(d, len, pattern8, regex, cs, from, to, limit);
 }
 
-// Word characters for whole-word checks: letters, digits, marks, joiners,
-// '_' (UnicodeText::isWordChar), extended to supplementary-plane letters.
-inline bool wordCharBefore(const QString &t, int at) {
-    if (at <= 0) return false;
-    const QChar c = t.at(at - 1);
-    if (c.isLowSurrogate() && at >= 2 && t.at(at - 2).isHighSurrogate()) {
-        const uint cp = QChar::surrogateToUcs4(t.at(at - 2), c);
-        return QChar::isLetterOrNumber(cp) || QChar::isMark(cp);
+// Whether a raw match is one the dialog reports.
+inline bool keep(const char *d, qint64 len, const Match &m, bool wholeWord) {
+    const qint64 s = qint64(m.start), e = qint64(m.start + m.length);
+    if (wholeWord && (wordCharBefore(d, len, s) || wordCharAt(d, len, e))) return false;
+    return !splitsEmojiAt(d, len, s) && !splitsEmojiAt(d, len, e);
+}
+
+inline bool usesCanonical(const Query &q) { return !q.regex && !isAscii(q.pattern); }
+
+// Literal matches of a non-ASCII needle in the region [a, b) of the text
+// (taken out to whole clusters), canonical equivalence applied, unfiltered.
+inline QVector<Match> canonicalSpans(const char *d, qint64 len, const Query &q, qint64 a,
+                                     qint64 b) {
+    // Region edges on starters, so no cluster is cut in two.
+    auto isStarterAt = [&](qint64 p) {
+        if (p <= 0 || p >= len) return true;
+        if ((uchar(d[p]) & 0xC0) == 0x80) return false;
+        if (uchar(d[p]) < 0x80) return true;
+        int n = 0;
+        return QChar::combiningClass(decodeAt(d, len, p, &n)) == 0;
+    };
+    while (a > 0 && !isStarterAt(a)) --a;
+    while (b < len && !isStarterAt(b)) ++b;
+    const QByteArray needle =
+        q.pattern.normalized(QString::NormalizationForm_D).toUtf8();
+    const Canonical c = canonicalize(d + a, b - a);
+    QVector<Match> out;
+    if (c.unchanged) {
+        for (const Match &m : rawFind(d + a, b - a, needle, false, q.caseSensitive, 0, b - a,
+                                      std::numeric_limits<qint64>::max()))
+            out.append({size_t(qint64(m.start) + a), m.length});
+        return out;
     }
-    return UnicodeText::isWordChar(c);
+    for (const Match &m : rawFind(c.nfd.constData(), c.nfd.size(), needle, false,
+                                  q.caseSensitive, 0, c.nfd.size(),
+                                  std::numeric_limits<qint64>::max())) {
+        qint64 s = 0, e = 0;
+        if (!mapBack(c.changed, qint64(m.start), &s)) continue;
+        if (!mapBack(c.changed, qint64(m.start + m.length), &e)) continue;
+        out.append({size_t(s + a), size_t(e - s)});
+    }
+    return out;
 }
-inline bool wordCharAt(const QString &t, int at) {
-    if (at >= t.size()) return false;
-    int units = 0;
-    const uint cp = codePointAt(t, at, &units);
-    return units == 2 ? (QChar::isLetterOrNumber(cp) || QChar::isMark(cp))
-                      : UnicodeText::isWordChar(t.at(at));
+
+// Every match in `d[0, len)`, filtered, in order.
+inline QVector<Match> findAll(const char *d, qint64 len, const Query &q) {
+    QVector<Match> raw;
+    if (q.pattern.isEmpty()) return raw;
+    if (usesCanonical(q)) {
+        raw = canonicalSpans(d, len, q, 0, len);
+    } else {
+        raw = rawFind(d, len, q.pattern.toUtf8(), q.regex, q.caseSensitive, 0, len,
+                      std::numeric_limits<qint64>::max());
+    }
+    QVector<Match> out;
+    out.reserve(raw.size());
+    for (const Match &m : raw)
+        if (keep(d, len, m, q.wholeWord)) out.append(m);
+    return out;
 }
+
+// The next match after the selection [selStart, selEnd) (forward), or the
+// last one before it (backward), searching only as far as needed.
+inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart, qint64 selEnd,
+                     bool forward, Match *hit) {
+    if (q.pattern.isEmpty()) return false;
+    const auto acceptForward = [&](const Match &m) {
+        const qint64 a = qint64(m.start);
+        return a > selEnd || (a == selEnd && m.length > 0);
+    };
+    const auto acceptBackward = [&](const Match &m) {
+        const qint64 a = qint64(m.start), b = a + qint64(m.length);
+        return b <= selStart && !(m.length == 0 && a == selStart);
+    };
+    const bool canonical = usesCanonical(q);
+    const QByteArray pattern8 = q.pattern.toUtf8();
+    // The longest original span a canonical match can have (NFD only grows).
+    const qint64 margin = canonical ? qint64(pattern8.size()) * 3 + 64 : 0;
+    if (forward) {
+        if (!canonical) {
+            qint64 from = selEnd;
+            while (from <= len) {
+                const auto raw =
+                    rawFind(d, len, pattern8, q.regex, q.caseSensitive, from, len, 64);
+                for (const Match &m : raw)
+                    if (acceptForward(m) && keep(d, len, m, q.wholeWord)) { *hit = m; return true; }
+                if (raw.size() < 64) return false;
+                const Match &last = raw.last();
+                from = qint64(last.start + last.length) + (last.length == 0 ? 1 : 0);
+            }
+            return false;
+        }
+        qint64 a = selEnd, window = 64 * 1024;
+        while (a < len) {
+            const qint64 b = std::min(len, a + window);
+            for (const Match &m : canonicalSpans(d, len, q, a, b)) {
+                if (b < len && qint64(m.start) >= b - margin) break;
+                if (acceptForward(m) && keep(d, len, m, q.wholeWord)) { *hit = m; return true; }
+            }
+            if (b >= len) return false;
+            a = std::max(a + 1, b - margin);
+            window *= 2;
+        }
+        return false;
+    }
+    qint64 window = 64 * 1024;
+    while (true) {
+        const qint64 a = std::max<qint64>(0, selStart - window);
+        QVector<Match> raw;
+        if (canonical) {
+            raw = canonicalSpans(d, len, q, a, selStart);
+        } else {
+            raw = rawFind(d, len, pattern8, q.regex, q.caseSensitive, a, selStart,
+                          std::numeric_limits<qint64>::max());
+        }
+        for (auto it = raw.crbegin(); it != raw.crend(); ++it)
+            if (acceptBackward(*it) && keep(d, len, *it, q.wholeWord)) { *hit = *it; return true; }
+        if (a == 0) return false;
+        window *= 2;
+    }
+}
+
+// ── QString conveniences (files on disk, file names, tests) ─────────────────
 
 // A span with its UTF-16 position in the text it came from.
 struct Span16 {
     int start, length;
 };
 
-// Drop spans that would split an emoji cluster, and (whole word) spans with
-// a word character on either side. Spans must be sorted and not overlap,
-// as every search here returns them. `out16`, when given, receives the
-// kept spans' UTF-16 positions.
-inline QVector<Match> filterSpans(const QString &text, const QVector<Match> &spans,
-                                  bool wholeWord, QVector<Span16> *out16 = nullptr) {
-    QVector<Match> out;
-    if (spans.isEmpty()) return out;
-    qint64 byte = 0;
-    int idx = 0, units = 0;
-    auto advanceTo = [&](qint64 target) {
-        while (byte < target && idx < text.size()) {
-            byte += utf8Len(codePointAt(text, idx, &units));
-            idx += units;
-        }
-        return idx;
-    };
-    const bool ascii = isAscii(text);
-    for (const Match &m : spans) {
-        const int s = advanceTo(qint64(m.start));
-        const int e = advanceTo(qint64(m.start + m.length));
-        if (wholeWord && (wordCharBefore(text, s) || wordCharAt(text, e))) continue;
-        if (!ascii && (splitsEmojiCluster(text, s) || splitsEmojiCluster(text, e))) continue;
-        out.append(m);
-        if (out16) out16->append({s, e - s});
-    }
-    return out;
-}
-
-// Literal search: canonical equivalence, optional case folding, optional
-// whole word. Spans are UTF-8 byte ranges into `text`.
+// Literal search in a QString: canonical equivalence, optional case
+// folding, optional whole word. Spans are UTF-8 byte ranges into `text`;
+// `out16`, when given, receives their UTF-16 positions.
 inline QVector<Match> findLiteral(const QString &text, const QString &needle,
                                   bool caseSensitive, bool wholeWord,
                                   QVector<Span16> *out16 = nullptr) {
     if (needle.isEmpty()) return {};
-    QVector<Match> spans;
-    if (isAscii(text) && isAscii(needle)) {
-        spans = RustCore::findAll(text, needle, false, caseSensitive, false);
-    } else {
-        const Canonical c = canonicalize(text);
-        const QString nfdNeedle = needle.normalized(QString::NormalizationForm_D);
-        if (c.changed.isEmpty() && nfdNeedle == needle) {
-            spans = RustCore::findAll(text, needle, false, caseSensitive, false);
-        } else {
-            for (const Match &m : RustCore::findAll(c.nfd, nfdNeedle, false, caseSensitive,
-                                                    false)) {
-                qint64 a = 0, b = 0;
-                if (!mapBack(c.changed, qint64(m.start), &a)) continue;
-                if (!mapBack(c.changed, qint64(m.start + m.length), &b)) continue;
-                spans.append({size_t(a), size_t(b - a)});
+    const QByteArray t = text.toUtf8();
+    Query q;
+    q.pattern = needle;
+    q.caseSensitive = caseSensitive;
+    q.wholeWord = wholeWord;
+    const QVector<Match> spans = findAll(t.constData(), t.size(), q);
+    if (out16) {
+        qint64 byte = 0;
+        int idx = 0;
+        auto advanceTo = [&](qint64 target) {
+            while (byte < target && idx < text.size()) {
+                const QChar c = text.at(idx);
+                if (c.isHighSurrogate() && idx + 1 < text.size() &&
+                    text.at(idx + 1).isLowSurrogate()) {
+                    byte += 4;
+                    idx += 2;
+                } else {
+                    byte += utf8Len(c.unicode());
+                    idx += 1;
+                }
             }
+            return idx;
+        };
+        for (const Match &m : spans) {
+            const int s = advanceTo(qint64(m.start));
+            const int e = advanceTo(qint64(m.start + m.length));
+            out16->append({s, e - s});
         }
     }
-    return filterSpans(text, spans, wholeWord, out16);
+    return spans;
+}
+
+// The bytes `d[0, len)` with every span replaced by `replacement`.
+inline QByteArray spliceAll(const char *d, qint64 len, const QVector<Match> &spans,
+                            const QByteArray &replacement) {
+    QByteArray out;
+    out.reserve(int(std::min<qint64>(len + qint64(spans.size()) * (replacement.size() + 1),
+                                     0x7FFFFFF0)));
+    qint64 at = 0;
+    for (const Match &m : spans) {
+        out.append(d + at, int(qint64(m.start) - at));
+        out.append(replacement);
+        at = qint64(m.start + m.length);
+    }
+    out.append(d + at, int(len - at));
+    return out;
 }
 
 // `text` with every span replaced by `replacement` (taken literally).
@@ -220,17 +410,7 @@ inline QString spliceAll(const QString &text, const QVector<Match> &spans,
                          const QString &replacement) {
     if (spans.isEmpty()) return text;
     const QByteArray src = text.toUtf8();
-    const QByteArray rep = replacement.toUtf8();
-    QByteArray out;
-    out.reserve(src.size() + spans.size() * (rep.size() + 1));
-    qint64 at = 0;
-    for (const Match &m : spans) {
-        out.append(src.constData() + at, int(qint64(m.start) - at));
-        out.append(rep);
-        at = qint64(m.start + m.length);
-    }
-    out.append(src.constData() + at, int(src.size() - at));
-    return QString::fromUtf8(out);
+    return QString::fromUtf8(spliceAll(src.constData(), src.size(), spans, replacement.toUtf8()));
 }
 
 } // namespace TextSearch
