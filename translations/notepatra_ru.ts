@@ -9,7 +9,7 @@
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Копировать код&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+323"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>Развернуть панель ИИ на всё окно. Нажмите ещё раз, чтобы восстановить. (F11)</translation>
     </message>
@@ -61,7 +61,7 @@
         <translation>✓ %1 подключён · ключ %2 · нажмите &lt;b&gt;⚙&lt;/b&gt;, чтобы изменить или удалить его</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+48"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
         <translation>поиск (например, claude · xai · gpt · gemini)</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8209"/>
+        <location line="+8213"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Режим «Код» · например: Отрефакторить эту функцию / Добавить типы / Перевести на TypeScript</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Режим «Данные» · например: кратко описать этот CSV / показать топ-10 клиентов / график выручки по месяцам</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Введите сообщение и нажмите Enter, чтобы отправить…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">Недоступно, пока включён режим «Код» — в нём выводится только код, и блоки рассуждений помешали бы вставке кнопкой [Применить]. Чтобы видеть рассуждения, переключитесь в режим «Чат» или «Данные».</translation>
     </message>
     <message>
-        <location line="-7926"/>
+        <location line="-7930"/>
         <source>Manage Connections…</source>
         <translation>Управление подключениями…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1484"/>
+        <location line="+1488"/>
         <source>none sent</source>
         <translation>не отправлен</translation>
     </message>
     <message>
-        <location line="-1459"/>
+        <location line="-1463"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>Прикрепить изображение, PDF, DOCX, PPTX, код или любой текстовый файл как контекст</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2763"/>
+        <location line="+2767"/>
         <source>AI request failed.</source>
         <translation>Ошибка запроса к ИИ.</translation>
     </message>
     <message>
-        <location line="-2729"/>
+        <location line="-2733"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Загружена: %1</translation>
@@ -488,7 +488,24 @@ URL GGUF: %5</translation>
         <translation>llama.cpp не установлен. Установите его (brew install llama.cpp · или соберите из github.com/ggml-org/llama.cpp), выберите GGUF ниже и выполните `llama-server -m &lt;file&gt;`.</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+28"/>
+        <source>(loading OpenRouter catalog…)</source>
+        <extracomment>AI panel model box while the OpenRouter model list loads.</extracomment>
+        <translation>(загрузка каталога OpenRouter…)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(loading OpenAI catalog…)</source>
+        <translation>(загрузка каталога OpenAI…)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>(no models installed)</source>
+        <extracomment>AI panel model box: Ollama runs but has no models.</extracomment>
+        <translation>(модели не установлены)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
         <translation>Ollama запущена, но моделей нет. Скачайте небольшую: ollama pull qwen2.5-coder:3b</translation>
     </message>
@@ -524,7 +541,13 @@ URL GGUF: %5</translation>
         <translation>llama.cpp не запущен — выберите модель ниже и выполните `llama-server -m &lt;file&gt;`</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>(Ollama offline)</source>
+        <extracomment>AI panel model box: the Ollama server does not answer.</extracomment>
+        <translation>(Ollama не в сети)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
         <translation>Выполните `ollama serve` (или запустите приложение Ollama), затем нажмите ↻, чтобы обновить</translation>
     </message>
@@ -965,7 +988,13 @@ URL GGUF: %5</translation>
         <translation>%1 %2 (%3 КБ) — будет добавлен как контекст. Нажмите на значок, чтобы удалить.</translation>
     </message>
     <message>
-        <location line="-7389"/>
+        <location line="-7446"/>
+        <source>(detecting…)</source>
+        <extracomment>AI panel model box while the model list is being fetched.</extracomment>
+        <translation>(поиск…)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>Настройки ИИ: лимит контекста и ключи OpenRouter и OpenAI</translation>
     </message>
@@ -975,7 +1004,7 @@ URL GGUF: %5</translation>
         <translation>Настройки ИИ: лимит контекста</translation>
     </message>
     <message>
-        <location line="+2438"/>
+        <location line="+2442"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>Не отправлено: вы нажали «Остановить», пока вопрос ждал ответа сервера; ваш вопрос возвращён в поле ввода.</translation>
     </message>
@@ -1930,7 +1959,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Отмена применения: откачено %1, ошибок %2:</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+41"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
         <translation>Выберите модель, чтобы начать чат. Выберите её в списке выше — Ollama работает локально на вашем компьютере; или нажмите ⚙, чтобы добавить API-ключ для OpenRouter / OpenAI / Azure / Ollama Cloud.</translation>
     </message>
@@ -1950,12 +1979,11 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Ollama запущена, но модели ещё не установлены. Выполните `ollama pull qwen2.5-coder:7b` для работы с кодом (~5 ГБ) или `ollama pull llama3.2:3b` для лёгкой чат-модели (~2 ГБ). Затем нажмите ↻ Обновить выше.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation>Этому бэкенду нужен API-ключ. Нажмите ⚙ Настройки (вверху панели ИИ), вставьте ключ для OpenRouter / OpenAI / Azure / Ollama Cloud, сохраните его и выберите модель в списке.</translation>
+        <translation type="vanished">Этому бэкенду нужен API-ключ. Нажмите ⚙ Настройки (вверху панели ИИ), вставьте ключ для OpenRouter / OpenAI / Azure / Ollama Cloud, сохраните его и выберите модель в списке.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
         <translation>Поиск доступных моделей… Если это затянулось, нажмите ↻ Обновить или выберите другой бэкенд в списке.</translation>
     </message>
@@ -2006,17 +2034,17 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location line="-2903"/>
+        <location line="-2893"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Этот запрос изменяет данные. Проверьте SQL перед выполнением.</translation>
     </message>
     <message>
-        <location line="-5937"/>
+        <location line="-5941"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Недоступно, пока включён режим «Код» — в нём выводится только код, и блоки рассуждений помешали бы командам «Вставить в позицию курсора» / «Заменить выделенное». Чтобы видеть рассуждения, переключитесь в режим «Чат» или «Данные».</translation>
     </message>
     <message>
-        <location line="+2195"/>
+        <location line="+2199"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>Ничего не добавляется — «Прикреплять открытый файл» выключено, или это сообщение не требует контекста рабочей области.</translation>
     </message>
@@ -4024,7 +4052,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>файл базы данных, запись в который ожидает %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2450"/>
+        <location filename="../src/mainwindow.cpp" line="+2451"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+903"/>
@@ -11413,7 +11441,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+34"/>
+        <location filename="../src/preferences.cpp" line="+59"/>
         <source>Preferences</source>
         <translation>Параметры</translation>
     </message>
@@ -11456,7 +11484,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>Язык ввода:</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>%1 turns phonetic typing on and off.</source>
         <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
         <translation>%1 включает и выключает фонетический ввод.</translation>
@@ -13652,7 +13680,7 @@ Sending…</source>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+261"/>
+        <location filename="../src/typing_composer.cpp" line="+262"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>Вы вводите:</translation>

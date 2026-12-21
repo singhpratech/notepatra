@@ -9,7 +9,7 @@
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ 코드 복사&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+323"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>AI 패널을 창 전체로 확장합니다. 다시 클릭하면 복원됩니다. (F11)</translation>
     </message>
@@ -61,7 +61,7 @@
         <translation>✓ %1 연결됨 · 키 %2 · 변경하거나 제거하려면 &lt;b&gt;⚙&lt;/b&gt;을 클릭하세요</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+48"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
         <translation>입력하여 검색 (예: claude · xai · gpt · gemini)</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8209"/>
+        <location line="+8213"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>코딩 모드 · 예: 이 함수 리팩터링 / 타입 추가 / TypeScript로 변환</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>데이터 모드 · 예: 이 CSV 요약 / 상위 10개 고객 표시 / 월별 매출 차트</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Type a message and press Enter to send…</source>
         <translation>메시지를 입력하고 Enter 키를 눌러 보내세요…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 [적용] 버튼의 붙여넣기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="-7926"/>
+        <location line="-7930"/>
         <source>Manage Connections…</source>
         <translation>연결 관리…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1484"/>
+        <location line="+1488"/>
         <source>none sent</source>
         <translation>보낸 내용 없음</translation>
     </message>
     <message>
-        <location line="-1459"/>
+        <location line="-1463"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>이미지, PDF, DOCX, PPTX, 코드 또는 모든 텍스트 파일을 컨텍스트로 첨부</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2763"/>
+        <location line="+2767"/>
         <source>AI request failed.</source>
         <translation>AI 요청에 실패했습니다.</translation>
     </message>
     <message>
-        <location line="-2729"/>
+        <location line="-2733"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 불러옴: %1</translation>
@@ -488,7 +488,24 @@ GGUF URL: %5</translation>
         <translation>llama.cpp가 설치되지 않았습니다. 설치한 후(brew install llama.cpp · 또는 github.com/ggml-org/llama.cpp에서 빌드), 아래에서 GGUF를 선택하고 `llama-server -m &lt;file&gt;`을 실행하세요.</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+28"/>
+        <source>(loading OpenRouter catalog…)</source>
+        <extracomment>AI panel model box while the OpenRouter model list loads.</extracomment>
+        <translation>(OpenRouter 카탈로그 불러오는 중…)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(loading OpenAI catalog…)</source>
+        <translation>(OpenAI 카탈로그 불러오는 중…)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>(no models installed)</source>
+        <extracomment>AI panel model box: Ollama runs but has no models.</extracomment>
+        <translation>(설치된 모델 없음)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
         <translation>Ollama가 실행 중이지만 모델이 없습니다. 작은 모델을 받으세요: ollama pull qwen2.5-coder:3b</translation>
     </message>
@@ -522,7 +539,13 @@ GGUF URL: %5</translation>
         <translation>llama.cpp가 실행 중이 아닙니다 — 아래에서 모델을 선택하고 `llama-server -m &lt;file&gt;`을 실행하세요</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>(Ollama offline)</source>
+        <extracomment>AI panel model box: the Ollama server does not answer.</extracomment>
+        <translation>(Ollama 오프라인)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
         <translation>`ollama serve`를 실행(또는 Ollama 앱 시작)한 다음 ↻을 클릭하여 새로 고치세요</translation>
     </message>
@@ -953,7 +976,13 @@ GGUF URL: %5</translation>
         <translation>%1 %2 (%3 KB) — 컨텍스트로 포함됩니다. 제거하려면 칩을 클릭하세요.</translation>
     </message>
     <message>
-        <location line="-7389"/>
+        <location line="-7446"/>
+        <source>(detecting…)</source>
+        <extracomment>AI panel model box while the model list is being fetched.</extracomment>
+        <translation>(감지 중…)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>AI 설정: 컨텍스트 한도와 OpenRouter 및 OpenAI 키</translation>
     </message>
@@ -963,7 +992,7 @@ GGUF URL: %5</translation>
         <translation>AI 설정: 컨텍스트 한도</translation>
     </message>
     <message>
-        <location line="+2438"/>
+        <location line="+2442"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>전송되지 않았습니다: 서버를 기다리는 동안 중지했습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
@@ -1914,7 +1943,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>적용 취소: %1개 되돌림, %2개 실패:</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+41"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
         <translation>채팅을 시작하려면 모델을 선택하세요. 위의 드롭다운에서 하나를 고르세요 — Ollama는 컴퓨터에서 로컬로 실행되며, ⚙을 클릭하여 OpenRouter / OpenAI / Azure / Ollama Cloud의 API 키를 추가할 수도 있습니다.</translation>
     </message>
@@ -1934,12 +1963,11 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Ollama가 실행 중이지만 아직 설치된 모델이 없습니다. 코드 작업에는 `ollama pull qwen2.5-coder:7b`(~5 GB), 가벼운 채팅 모델은 `ollama pull llama3.2:3b`(~2 GB)를 실행하세요. 그런 다음 위의 ↻ 새로 고침을 클릭하세요.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation>이 백엔드에는 API 키가 필요합니다. ⚙ 설정(AI 도크 상단)을 클릭하여 OpenRouter / OpenAI / Azure / Ollama Cloud 키를 붙여넣고 저장한 다음 드롭다운에서 모델을 선택하세요.</translation>
+        <translation type="vanished">이 백엔드에는 API 키가 필요합니다. ⚙ 설정(AI 도크 상단)을 클릭하여 OpenRouter / OpenAI / Azure / Ollama Cloud 키를 붙여넣고 저장한 다음 드롭다운에서 모델을 선택하세요.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
         <translation>사용 가능한 모델을 감지하는 중… 멈춘 것 같으면 ↻ 새로 고침을 클릭하거나 백엔드 드롭다운을 바꾸세요.</translation>
     </message>
@@ -1990,17 +2018,17 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location line="-2903"/>
+        <location line="-2893"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>이 쿼리는 데이터를 변경합니다. 실행하기 전에 SQL을 검토하세요.</translation>
     </message>
     <message>
-        <location line="-5937"/>
+        <location line="-5941"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 커서 위치에 삽입 / 선택 영역 바꾸기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="+2195"/>
+        <location line="+2199"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>추가되는 내용이 없습니다 — 열린 파일 자동 첨부가 꺼져 있거나 이 메시지는 작업 영역 컨텍스트를 사용하지 않습니다.</translation>
     </message>
@@ -3994,7 +4022,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1이(가) 쓰려고 기다리는 데이터베이스 파일</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2450"/>
+        <location filename="../src/mainwindow.cpp" line="+2451"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+903"/>
@@ -11301,7 +11329,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+34"/>
+        <location filename="../src/preferences.cpp" line="+59"/>
         <source>Preferences</source>
         <translation>환경 설정</translation>
     </message>
@@ -11344,7 +11372,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>음역 입력 언어:</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>%1 turns phonetic typing on and off.</source>
         <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
         <translation>%1 키로 음역 입력을 켜고 끕니다.</translation>
@@ -13496,7 +13524,7 @@ Sending…</source>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+261"/>
+        <location filename="../src/typing_composer.cpp" line="+262"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>입력 중:</translation>

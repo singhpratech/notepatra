@@ -9,7 +9,7 @@
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copiar código&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+323"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>Expande el panel de IA para ocupar toda la ventana. Haz clic de nuevo para restaurarlo. (F11)</translation>
     </message>
@@ -61,7 +61,7 @@
         <translation>✓ %1 conectado · clave %2 · haz clic en &lt;b&gt;⚙&lt;/b&gt; para cambiarla o quitarla</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+48"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
         <translation>escribe para buscar (p. ej., claude · xai · gpt · gemini)</translation>
     </message>
@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8209"/>
+        <location line="+8213"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Modo Código · p. ej., Refactoriza esta función / Añade tipos / Traduce a TypeScript</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Modo Datos · p. ej., resume este CSV / muestra los 10 mejores clientes / grafica los ingresos por mes</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Escribe un mensaje y pulsa Intro para enviarlo…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Deshabilitado mientras el modo Código está activo: el modo Código fuerza una salida solo de código, por lo que los bloques de razonamiento interferirían al pegar con el botón [Aplicar]. Cambia a Chat o Datos para usar el modo de razonamiento.</translation>
     </message>
     <message>
-        <location line="-7926"/>
+        <location line="-7930"/>
         <source>Manage Connections…</source>
         <translation>Administrar conexiones…</translation>
     </message>
@@ -312,12 +312,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1484"/>
+        <location line="+1488"/>
         <source>none sent</source>
         <translation>no se envió nada</translation>
     </message>
     <message>
-        <location line="-1459"/>
+        <location line="-1463"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>Adjuntar una imagen, PDF, DOCX, PPTX, código o cualquier archivo de texto como contexto</translation>
     </message>
@@ -381,12 +381,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2763"/>
+        <location line="+2767"/>
         <source>AI request failed.</source>
         <translation>La solicitud a la IA falló.</translation>
     </message>
     <message>
-        <location line="-2729"/>
+        <location line="-2733"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Cargado: %1</translation>
@@ -489,7 +489,24 @@ URL del GGUF: %5</translation>
         <translation>llama.cpp no está instalado. Instálalo (brew install llama.cpp · o compílalo desde github.com/ggml-org/llama.cpp), elige un GGUF abajo y ejecuta `llama-server -m &lt;file&gt;`.</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+28"/>
+        <source>(loading OpenRouter catalog…)</source>
+        <extracomment>AI panel model box while the OpenRouter model list loads.</extracomment>
+        <translation>(cargando el catálogo de OpenRouter…)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(loading OpenAI catalog…)</source>
+        <translation>(cargando el catálogo de OpenAI…)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>(no models installed)</source>
+        <extracomment>AI panel model box: Ollama runs but has no models.</extracomment>
+        <translation>(no hay modelos instalados)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
         <translation>Ollama se está ejecutando pero no tiene modelos. Descarga uno pequeño: ollama pull qwen2.5-coder:3b</translation>
     </message>
@@ -524,7 +541,13 @@ URL del GGUF: %5</translation>
         <translation>llama.cpp no se está ejecutando: elige un modelo abajo y ejecuta `llama-server -m &lt;file&gt;`</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>(Ollama offline)</source>
+        <extracomment>AI panel model box: the Ollama server does not answer.</extracomment>
+        <translation>(Ollama sin conexión)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
         <translation>Ejecuta `ollama serve` (o inicia la aplicación Ollama); luego haz clic en ↻ para actualizar</translation>
     </message>
@@ -964,7 +987,13 @@ URL del GGUF: %5</translation>
         <translation>%1 %2 (%3 KB): se incluirá como contexto. Haz clic en la etiqueta para quitarlo.</translation>
     </message>
     <message>
-        <location line="-7389"/>
+        <location line="-7446"/>
+        <source>(detecting…)</source>
+        <extracomment>AI panel model box while the model list is being fetched.</extracomment>
+        <translation>(detectando…)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>Configuración de IA: el límite de contexto y las claves de OpenRouter y OpenAI</translation>
     </message>
@@ -974,7 +1003,7 @@ URL del GGUF: %5</translation>
         <translation>Configuración de IA: el límite de contexto</translation>
     </message>
     <message>
-        <location line="+2438"/>
+        <location line="+2442"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>No enviada: la detuviste mientras esperaba al servidor; tu pregunta vuelve a estar en el cuadro de entrada.</translation>
     </message>
@@ -1927,7 +1956,7 @@ Contexto: %3 tokens · Precio: %4</translation>
         <translation>Deshacer aplicación: %1 revertidos, %2 con error:</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+41"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
         <translation>Selecciona un modelo para empezar a chatear. Elige uno en la lista desplegable de arriba: Ollama se ejecuta localmente en tu equipo; o haz clic en ⚙ para añadir una clave de API de OpenRouter / OpenAI / Azure / Ollama Cloud.</translation>
     </message>
@@ -1947,12 +1976,11 @@ Contexto: %3 tokens · Precio: %4</translation>
         <translation>Ollama se está ejecutando, pero todavía no tiene modelos instalados. Ejecuta `ollama pull qwen2.5-coder:7b` para trabajar con código (~5 GB) o `ollama pull llama3.2:3b` para un modelo de chat ligero (~2 GB). Luego haz clic en ↻ Actualizar arriba.</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation>Este backend necesita una clave de API. Haz clic en ⚙ Configuración (parte superior del panel de IA) para pegar tu clave de OpenRouter / OpenAI / Azure / Ollama Cloud, guárdala y elige un modelo en la lista desplegable.</translation>
+        <translation type="vanished">Este backend necesita una clave de API. Haz clic en ⚙ Configuración (parte superior del panel de IA) para pegar tu clave de OpenRouter / OpenAI / Azure / Ollama Cloud, guárdala y elige un modelo en la lista desplegable.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
         <translation>Detectando los modelos disponibles… Si se queda bloqueado, haz clic en ↻ Actualizar o cambia la lista desplegable de backends.</translation>
     </message>
@@ -2003,17 +2031,17 @@ Contexto: %3 tokens · Precio: %4</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-2903"/>
+        <location line="-2893"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Esta consulta modifica datos. Revisa el SQL antes de que se ejecute.</translation>
     </message>
     <message>
-        <location line="-5937"/>
+        <location line="-5941"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Deshabilitado mientras el modo Código está activo: el modo Código fuerza una salida solo de código, por lo que los bloques de razonamiento interferirían con Insertar en el cursor / Reemplazar selección. Cambia a Chat o Datos para usar el modo de razonamiento.</translation>
     </message>
     <message>
-        <location line="+2195"/>
+        <location line="+2199"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>No se antepone nada: la opción Adjuntar automáticamente el archivo abierto está desactivada o este mensaje no activa el contexto del espacio de trabajo.</translation>
     </message>
@@ -4024,7 +4052,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>el archivo de base de datos, en el que %1 espera escribir</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2450"/>
+        <location filename="../src/mainwindow.cpp" line="+2451"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+903"/>
@@ -11392,7 +11420,7 @@ Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+34"/>
+        <location filename="../src/preferences.cpp" line="+59"/>
         <source>Preferences</source>
         <translation>Preferencias</translation>
     </message>
@@ -11436,7 +11464,7 @@ Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
         <translation>Idioma de escritura:</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>%1 turns phonetic typing on and off.</source>
         <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
         <translation>%1 activa o desactiva la escritura fonética.</translation>
@@ -13629,7 +13657,7 @@ Enviando…</translation>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+261"/>
+        <location filename="../src/typing_composer.cpp" line="+262"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>Estás escribiendo:</translation>

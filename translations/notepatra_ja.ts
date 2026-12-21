@@ -9,7 +9,7 @@
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ コードをコピー&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+323"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>AIパネルをウィンドウ全体に広げます。もう一度クリックすると元に戻ります。(F11)</translation>
     </message>
@@ -61,7 +61,7 @@
         <translation>✓ %1 に接続済み · キー %2 · 変更または削除するには &lt;b&gt;⚙&lt;/b&gt; をクリック</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+48"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
         <translation>入力して検索 (例: claude · xai · gpt · gemini)</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8209"/>
+        <location line="+8213"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
-        <location line="-8208"/>
-        <location line="+8209"/>
+        <location line="-8212"/>
+        <location line="+8213"/>
         <source>Type a message and press Enter to send…</source>
         <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="-7926"/>
+        <location line="-7930"/>
         <source>Manage Connections…</source>
         <translation>接続の管理…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1484"/>
+        <location line="+1488"/>
         <source>none sent</source>
         <translation>送信なし</translation>
     </message>
     <message>
-        <location line="-1459"/>
+        <location line="-1463"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>画像、PDF、DOCX、PPTX、コード、または任意のテキストファイルをコンテキストとして添付</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2763"/>
+        <location line="+2767"/>
         <source>AI request failed.</source>
         <translation>AI リクエストに失敗しました。</translation>
     </message>
     <message>
-        <location line="-2729"/>
+        <location line="-2733"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 読み込み済み: %1</translation>
@@ -488,7 +488,24 @@ GGUF のダウンロード URL: %5</translation>
         <translation>llama.cpp がインストールされていません。インストールし (brew install llama.cpp · または github.com/ggml-org/llama.cpp からビルド)、下から GGUF を選んで `llama-server -m &lt;file&gt;` を実行してください。</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+28"/>
+        <source>(loading OpenRouter catalog…)</source>
+        <extracomment>AI panel model box while the OpenRouter model list loads.</extracomment>
+        <translation>(OpenRouter カタログを読み込み中…)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(loading OpenAI catalog…)</source>
+        <translation>(OpenAI カタログを読み込み中…)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>(no models installed)</source>
+        <extracomment>AI panel model box: Ollama runs but has no models.</extracomment>
+        <translation>(モデルがインストールされていません)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
         <translation>Ollama は実行中ですがモデルがありません。小さいモデルをダウンロードしてください: ollama pull qwen2.5-coder:3b</translation>
     </message>
@@ -522,7 +539,13 @@ GGUF のダウンロード URL: %5</translation>
         <translation>llama.cpp が実行されていません — 下からモデルを選んで `llama-server -m &lt;file&gt;` を実行してください</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>(Ollama offline)</source>
+        <extracomment>AI panel model box: the Ollama server does not answer.</extracomment>
+        <translation>(Ollama オフライン)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
         <translation>`ollama serve` を実行し (または Ollama アプリを起動し)、↻ をクリックして更新してください</translation>
     </message>
@@ -953,7 +976,13 @@ GGUF のダウンロード URL: %5</translation>
         <translation>%1 %2 (%3 KB) — コンテキストとして含まれます。チップをクリックすると削除します。</translation>
     </message>
     <message>
-        <location line="-7389"/>
+        <location line="-7446"/>
+        <source>(detecting…)</source>
+        <extracomment>AI panel model box while the model list is being fetched.</extracomment>
+        <translation>(検出中…)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
         <translation>AI 設定: コンテキスト上限、OpenRouter と OpenAI のキー</translation>
     </message>
@@ -963,7 +992,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>AI 設定: コンテキスト上限</translation>
     </message>
     <message>
-        <location line="+2438"/>
+        <location line="+2442"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>送信されませんでした: サーバーを待っている間に停止しました。質問は入力欄に戻っています。</translation>
     </message>
@@ -1914,7 +1943,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>適用の取り消し: %1 件を元に戻し、%2 件失敗:</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+41"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
         <translation>チャットを始めるにはモデルを選択してください。上のドロップダウンから選びます — Ollama はお使いのマシン上でローカルに動作します。OpenRouter / OpenAI / Azure / Ollama Cloud の APIキーを追加するには ⚙ をクリックしてください。</translation>
     </message>
@@ -1934,12 +1963,11 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Ollama は実行中ですが、モデルがまだインストールされていません。コード作業には `ollama pull qwen2.5-coder:7b` (約 5 GB)、軽量なチャットモデルには `ollama pull llama3.2:3b` (約 2 GB) を実行してください。その後、上の ↻ 更新 をクリックしてください。</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation>このバックエンドには APIキーが必要です。⚙ 設定 (AIドックの上部) をクリックして OpenRouter / OpenAI / Azure / Ollama Cloud のキーを貼り付けて保存し、ドロップダウンからモデルを選んでください。</translation>
+        <translation type="vanished">このバックエンドには APIキーが必要です。⚙ 設定 (AIドックの上部) をクリックして OpenRouter / OpenAI / Azure / Ollama Cloud のキーを貼り付けて保存し、ドロップダウンからモデルを選んでください。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
         <translation>利用可能なモデルを検出しています… 進まない場合は、↻ 更新 をクリックするか、バックエンドのドロップダウンを切り替えてください。</translation>
     </message>
@@ -1990,17 +2018,17 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-2903"/>
+        <location line="-2893"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
     <message>
-        <location line="-5937"/>
+        <location line="-5941"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [カーソル位置に挿入] / [選択範囲を置換] の妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="+2195"/>
+        <location line="+2199"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>何も追加されません — [開いているファイルを自動添付] がオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
     </message>
@@ -3994,7 +4022,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 が書き込みを待っているデータベースファイル</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2450"/>
+        <location filename="../src/mainwindow.cpp" line="+2451"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+903"/>
@@ -11301,7 +11329,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+34"/>
+        <location filename="../src/preferences.cpp" line="+59"/>
         <source>Preferences</source>
         <translation>環境設定</translation>
     </message>
@@ -11344,7 +11372,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>音訳入力の言語:</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>%1 turns phonetic typing on and off.</source>
         <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
         <translation>%1 で音訳入力のオン/オフを切り替えます。</translation>
@@ -13496,7 +13524,7 @@ Sending…</source>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+261"/>
+        <location filename="../src/typing_composer.cpp" line="+262"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>入力中:</translation>
