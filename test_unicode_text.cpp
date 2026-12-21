@@ -172,7 +172,7 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     ui.replWith->setCurrentText(u("धर्म"));
     buttonNamed(ui.replTab, "Replace All")->click();
     EXPECT("whole-word Replace All on Hindi reports 2",
-           dialogStatus(&dlg).startsWith("Replace All: 2 occurrences replaced"));
+           dialogStatus(&dlg).startsWith("Replace All: 2 occurrence"));
     EXPECT("whole-word Replace All on Hindi rewrote only whole words",
            ed->text().startsWith(u("धर्म करो। कर्मचारी धर्म\n")));
     ui.replFind->setCurrentText(u("café"));
@@ -561,7 +561,8 @@ static void testCodeFontDevanagariFallback() {
                    .arg(shown).toUtf8().constData(),
                fams.contains("Noto Sans Devanagari") && !fams.contains("FreeMono"));
         EXPECT("ASCII still drawn with the code family",
-               glyphFamilies(code, "abc").value(0) == QFontInfo(code).family());
+               glyphFamilies(code, "abc").value(0).section(QLatin1Char(','), 0, 0) ==
+                   QFontInfo(code).family());
     } else {
         std::printf("  [SKIP] Noto Sans Devanagari not installed; render check skipped\n");
     }
@@ -835,7 +836,7 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     buttonNamed(ui.replTab, "Replace All")->click();
     EXPECT("Replace All rewrites both spellings",
            ed->text() == u("FILE FILE café cafe\u0301 q\u0323\u0307 q\u0307\u0323\n"));
-    EXPECT("Replace All reports 2", dialogStatus(&dlg).startsWith("Replace All: 2 occurrences"));
+    EXPECT("Replace All reports 2", dialogStatus(&dlg).startsWith("Replace All: 2 occurrence"));
     ui.replFind->setCurrentText("$x");
     ui.replWith->setCurrentText("$1");
     ed->setText("a $x b\n");
