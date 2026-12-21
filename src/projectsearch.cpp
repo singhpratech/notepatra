@@ -40,6 +40,7 @@ static int s_matchVecId   = qRegisterMetaType<QVector<ProjectSearchMatch>>("QVec
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include "unicode_text.h"
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSystemTrayIcon>
@@ -185,12 +186,17 @@ void ProjectSearchWorker::search(const Params &p) {
     QRegularExpression regex;
     bool useRegex = p.regex || p.wholeWord;
     if (useRegex) {
-        QString pat = p.regex ? p.query
-                              : "\\b" + QRegularExpression::escape(p.query) + "\\b";
+        // Unicode-aware: without UseUnicodePropertiesOption \w and \b are
+        // ASCII-only, so a whole-word search for a Hindi word never matched.
+        // Whole word uses the shared word-character class (letters, digits,
+        // combining marks, joiners) rather than \b.
+        QString pat = p.regex ? UnicodeText::widenWordEscapes(p.query)
+                              : QRegularExpression::escape(p.query);
+        if (p.wholeWord) pat = UnicodeText::wholeWordPattern(pat);
         regex.setPattern(pat);
-        regex.setPatternOptions(p.caseSensitive
-            ? QRegularExpression::NoPatternOption
-            : QRegularExpression::CaseInsensitiveOption);
+        regex.setPatternOptions(QRegularExpression::UseUnicodePropertiesOption |
+            (p.caseSensitive ? QRegularExpression::NoPatternOption
+                             : QRegularExpression::CaseInsensitiveOption));
         if (!regex.isValid()) {
             emit errorOccurred("Invalid regex: " + regex.errorString());
             return;

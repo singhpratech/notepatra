@@ -5,6 +5,7 @@
 // regex searches must understand Hindi word characters.
 
 #include "src/projectsearch.h"
+#include "src/unicode_text.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -99,11 +100,56 @@ static void testUtf8Bom() {
           hits.size() == 1 && hitIs(hits[0], 3, 0, 4, u("कर्म")), describe(hits));
 }
 
+// ── Fix 8: whole word and regex over Hindi text ──────────────────────────────
+static void testUnicodeRegex() {
+    std::printf("-- whole word and \\w over Hindi\n");
+    QTemporaryDir dir;
+    writeBytes(dir.path() + "/hi.txt",
+               u("कर्म करो\nकर्मचारी आए\nकर्मों का फल\nfoo foobar\n").toUtf8());
+    auto hits = run(dir.path(), u("कर्म"), false, /*wholeWord*/ true);
+    check("whole-word कर्म: one hit, line 1",
+          hits.size() == 1 && hitIs(hits[0], 1, 0, 4, u("कर्म")), describe(hits));
+    hits = run(dir.path(), "foo", false, true);
+    check("whole-word ASCII foo: one hit", hits.size() == 1 && hitIs(hits[0], 4, 0, 3, "foo"),
+          describe(hits));
+    hits = run(dir.path(), u("^\\w+"), /*regex*/ true);
+    check("regex ^\\w+ takes whole Hindi words", hits.size() == 4 &&
+          hitIs(hits[0], 1, 0, 4, u("कर्म")) && hitIs(hits[1], 2, 0, 8, u("कर्मचारी")) &&
+          hitIs(hits[2], 3, 0, 6, u("कर्मों")) && hitIs(hits[3], 4, 0, 3, "foo"),
+          describe(hits));
+}
+
+static void testWidenWordEscapes() {
+    std::printf("-- widenWordEscapes keeps user regexes valid\n");
+    struct Case { const char *pat; const char *subject; bool match; const char *cap; };
+    const Case cases[] = {
+        {"\\w+", "नमस्ते", true, "नमस्ते"},
+        {"[\\w-]+", "क्ष-त्र x", true, "क्ष-त्र"},
+        {"\\\\w", "a\\w", true, "\\w"},
+        {"\\Qa\\w\\E", "a\\w", true, "a\\w"},
+        {"[[:alpha:]]+", "abc", true, "abc"},
+        {"\\bकर्म\\b", "कर्मों कर्म", true, "कर्म"},
+        {"\\W+", "क्ष, x", true, ", "},
+        {"x\\B.", "xy", true, "xy"},
+        {"[^\\w]", "कि!", true, "!"},
+    };
+    for (const Case &c : cases) {
+        const QRegularExpression re = UnicodeText::unicodeRegex(u(c.pat));
+        const auto m = re.match(u(c.subject));
+        const QString what = QString("%1 on %2").arg(u(c.pat), u(c.subject));
+        check(what.toUtf8().constData(),
+              re.isValid() && m.hasMatch() == c.match && m.captured(0) == u(c.cap),
+              re.isValid() ? m.captured(0) : re.errorString());
+    }
+}
+
 int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     setvbuf(stdout, nullptr, _IONBF, 0);
     QCoreApplication app(argc, argv);
     testUtf8Bom();
+    testUnicodeRegex();
+    testWidenWordEscapes();
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

@@ -7,6 +7,7 @@
 #include "rustbridge.h"
 #include "searchresults.h"
 #include "theme_detect.h"
+#include "unicode_text.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -1004,18 +1005,21 @@ void FindReplaceDialog::doFindInFiles() {
     QString filterStr = comboText(m_fifFilters);
     if (needle.isEmpty() || dir.isEmpty()) return;
 
-    bool isRegex = m_fifRegex->isChecked();
-    QString pattern = needle;
-    if (m_fifWholeWord->isChecked()) {
-        pattern = wholeWordWrap(pattern, isRegex);
-        isRegex = true;
-    }
+    // Lines are listed by lineRe below whenever a regex or whole word is on.
+    const bool isRegex = m_fifRegex->isChecked() || m_fifWholeWord->isChecked();
     const SearchSpec spec = searchSpec(needle, m_fifRegex->isChecked(),
                                        m_fifWholeWord->isChecked());
-    // Compiled once — the old per-line rebuild was O(lines) compiles.
-    const QRegularExpression lineRe(pattern,
-        m_fifMatchCase->isChecked() ? QRegularExpression::NoPatternOption
-                                    : QRegularExpression::CaseInsensitiveOption);
+    // Compiled once — the old per-line rebuild was O(lines) compiles. Qt's
+    // engine picks which lines to list, so it gets Unicode-aware options and
+    // a word boundary that knows combining marks (\b is ASCII-only here).
+    QString linePattern = m_fifRegex->isChecked() ? UnicodeText::widenWordEscapes(needle)
+                                                  : QRegularExpression::escape(needle);
+    if (m_fifWholeWord->isChecked())
+        linePattern = UnicodeText::wholeWordPattern(linePattern);
+    const QRegularExpression lineRe(linePattern,
+        QRegularExpression::UseUnicodePropertiesOption |
+        (m_fifMatchCase->isChecked() ? QRegularExpression::NoPatternOption
+                                     : QRegularExpression::CaseInsensitiveOption));
 
     // "*.*" is the legacy Windows "any file" pattern and it is what this dialog
     // offers as its FIRST, default filter. Qt matches wildcards literally, so

@@ -12,6 +12,7 @@
 #include "editor.h"
 #include "rustbridge.h"
 #include "searchresults.h"
+#include "functionlist.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -24,6 +25,7 @@
 #include <QRadioButton>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QTreeWidget>
 
 #include <cstdio>
 
@@ -367,6 +369,62 @@ static void testUtf16BomOnce(const QString &dir) {
     }
 }
 
+// ── Fix 8: Qt-side regexes understand Hindi words ────────────────────────────
+// Without UseUnicodePropertiesOption Qt's \w and \b are ASCII-only, and even
+// with it older PCRE2 leaves combining marks out of \w: Python `def नमस्ते`
+// was not listed, and Find in Files listed no line for a whole-word Hindi hit.
+static int listedLines(MainWindow &mw) {
+    auto *tree = mw.searchResults()->findChild<QTreeWidget *>();
+    if (!tree || tree->topLevelItemCount() == 0) return -1;
+    QTreeWidgetItem *session = tree->topLevelItem(0);
+    int n = 0;
+    for (int i = 0; i < session->childCount(); ++i) n += session->child(i)->childCount();
+    return n;
+}
+
+static void testQtRegexUnicode(MainWindow &mw, const QString &dir) {
+    std::printf("-- Qt regexes: Hindi identifiers and whole words\n");
+    auto names = [](const QString &text, const QString &lang) {
+        QStringList out;
+        for (const auto &sym : FunctionList::parseSymbols(text, lang)) out << sym.name;
+        return out;
+    };
+    const QStringList py = names(u("class छात्र:\n    def नमस्ते(self):\n        pass\n"
+                                   "def total_price(x):\n    pass\n"),
+                                 "Python");
+    EXPECT("Python class छात्र listed", py.contains(u("छात्र")));
+    EXPECT("Python def नमस्ते listed whole (virama, vowel sign)", py.contains(u("नमस्ते")));
+    EXPECT("Python ASCII def still listed", py.contains("total_price"));
+    const QStringList js = names(u("function गणना(a) {\n}\nfunction add(a, b) {\n}\n"),
+                                 "JavaScript");
+    EXPECT("JS function गणना listed", js.contains(u("गणना")));
+    EXPECT("JS ASCII function still listed", js.contains("add"));
+    const QStringList cpp = names(u("int जोड़(int a, int b) {\n}\nvoid run() {\n}\n"), "C++");
+    EXPECT("C++ function जोड़ listed with its nukta", cpp.contains(u("जोड़")));
+    EXPECT("C++ ASCII function still listed", cpp.contains("run"));
+
+    // Find in Files lists the matching LINES with Qt's engine.
+    writeFile(dir + "/fif8.txt", u("कर्म करो\nकर्मचारी\nकर्मों का फल\nplain\n").toUtf8());
+    FindReplaceDialog dlg(&mw);
+    dlg.showFindInFiles();
+    FindUi ui = findUi(dlg);
+    ui.fifFind->setCurrentText(u("कर्म"));
+    ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
+    ui.fifFilter->setCurrentText("fif8.txt");
+    checkNamed(ui.fifTab, "Whole word")->setChecked(true);
+    buttonNamed(ui.fifTab, "Find All")->click();
+    EXPECT("whole-word Find in Files lists exactly the 1 matching line",
+           listedLines(mw) == 1);
+    checkNamed(ui.fifTab, "Whole word")->setChecked(false);
+    checkNamed(ui.fifTab, "Regex")->setChecked(true);
+    ui.fifFind->setCurrentText(u("^\\w+$"));
+    buttonNamed(ui.fifTab, "Find All")->click();
+    EXPECT("regex ^\\w+$ lists the one-word Hindi line and the ASCII line",
+           listedLines(mw) == 2);
+    checkNamed(ui.fifTab, "Regex")->setChecked(false);
+    dlg.close();
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -398,6 +456,7 @@ int main(int argc, char *argv[]) {
     testRegexFindNextAgreesWithCount(mw, ed);
     testLegacyEncodingRefusesLoss(wd.path());
     testUtf16BomOnce(wd.path());
+    testQtRegexUnicode(mw, wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
