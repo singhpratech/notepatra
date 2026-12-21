@@ -59,6 +59,7 @@
 #include <QJsonObject>
 #include <QDesktopServices>
 #include <QEventLoop>
+#include <QSet>
 #include <QSettings>
 #include <QTimer>
 #include <QUrl>
@@ -325,6 +326,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include <Qsci/qsciscintilla.h>
 #include "shortcut_hints.h"
 #include "typing_composer.h"
+#include "typing_flush.h"
 #include "typing_schemes.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
@@ -1567,9 +1569,9 @@ MainWindow::MainWindow(bool standaloneNoSession)
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
             if (ed && ed->filePath() == canonical) {
-                // Unsaved edits: never reload over them — hand off to the
-                // watcher's "File Changed" prompt (keep / reload is the user's call).
-                if (ed->isModified()) {
+                // Unsaved edits (a pending phonetic word too): never reload over them — hand
+                // off to the watcher's "File Changed" prompt (keep / reload is the user's call).
+                if (NpTypingFlush::modifiedAfterFlush(ed)) {
                     if (m_fileWatcher) {
                         m_fileTimestamps.remove(canonical);
                         if (!m_fileWatcher->files().contains(canonical))
@@ -3155,7 +3157,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 if (a.value(QLatin1String("mode")).toString() == QLatin1String("reinterpret")) {
                     // Encoding > Reinterpret bytes as (the bridge's card
                     // carried the discard consent the menu asks for).
-                    if (ed->isModified() && !a.value(QLatin1String("discard_unsaved")).toBool()) {
+                    if (NpTypingFlush::modifiedAfterFlush(ed) && !a.value(QLatin1String("discard_unsaved")).toBool()) {
                         *err = QStringLiteral("tab has unsaved changes");
                         return r;
                     }
@@ -3490,6 +3492,19 @@ MainWindow::MainWindow(bool standaloneNoSession)
             return r;
         };
         installMcpControlHost(host); // v0.1.133 Phase 3 verbs
+        // Before a verb reads positions or text, a pending phonetic word lands (reads excepted).
+        host.beforeVerb = [](const QString &verb) {
+            static const QSet<QString> reads = {
+                QStringLiteral("list_open_tabs"), QStringLiteral("read_tab"), QStringLiteral("get_selection"),
+                QStringLiteral("search_project"), QStringLiteral("get_status"), QStringLiteral("app_info"),
+                QStringLiteral("list_recent_files"), QStringLiteral("find_in_tab"), QStringLiteral("list_notes"),
+                QStringLiteral("read_note"), QStringLiteral("list_reminders"), QStringLiteral("git_status"),
+                QStringLiteral("git_diff"), QStringLiteral("git_log"), QStringLiteral("git_show"),
+                QStringLiteral("git_branch"), QStringLiteral("validate_npd"), QStringLiteral("list_languages"),
+                QStringLiteral("get_capabilities"), QStringLiteral("get_diagram_source"),
+                QStringLiteral("list_connections"), QStringLiteral("run_query"), QStringLiteral("list_tables")};
+            if (!reads.contains(verb)) NpTypingFlush::before(nullptr);
+        };
         new McpBridge(std::move(host), this);
     }
 }
@@ -4034,6 +4049,7 @@ void MainWindow::saveFileAs() {
 void MainWindow::closeTab(int index) {
     QWidget *widget = m_tabs->widget(index);
     if (!widget) return;
+    NpTypingFlush::before(widget);  // a pending word makes the tab modified, so it asks
 
     // If it's an editor, check for unsaved changes
     auto *editor = qobject_cast<Editor *>(widget);
@@ -4339,11 +4355,15 @@ void MainWindow::buildMenus() {
         }
     });
     file->addAction(tr("Save All"), this, [this]() {
+        NpTypingFlush::before(nullptr);  // before the modified check below
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
             if (ed && ed->isModified() && !ed->filePath().isEmpty() &&
-                saveEditorOrReport(ed, QString(), QStringLiteral("The other files are still saved.")))
+                saveEditorOrReport(ed, QString(), QStringLiteral("The other files are still saved."))) {
                 updateTabTitle(i);
+                // Our own write: the watcher must not offer to reload it.
+                if (m_fileWatcher) m_fileTimestamps[ed->filePath()] = QFileInfo(ed->filePath()).lastModified();
+            }
         }
     }, QKeySequence("Ctrl+Alt+S"));
     file->addSeparator();
@@ -5387,7 +5407,7 @@ void MainWindow::buildMenus() {
     for (const QString &encName : reinterpretEncs) {
         encReinterpretMenu->addAction(encName, this, [this, E, encName]() {
             auto *e = E(); if (!e) return;
-            if (e->isModified()) {
+            if (NpTypingFlush::modifiedAfterFlush(e)) {
                 auto reply = QMessageBox::question(this, tr("Discard unsaved changes?"),
                     tr("Reinterpreting bytes as %1 will reload the file from disk and "
                             "discard your unsaved edits.\n\nContinue?").arg(encName),
@@ -7956,7 +7976,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
             QWidget *w = m_tabs->widget(i);
             auto *e = m_tabs->editorAt(i);
             auto *de = qobject_cast<DiagramEditor *>(w);
-            if (!(e && e->isModified()) && !(de && de->isModified())) continue;
+            if (!NpTypingFlush::modifiedAfterFlush(e) && !(de && de->isModified())) continue;
             m_tabs->setCurrentIndex(i);
             QPointer<QWidget> alive(w);
             closeTab(i);

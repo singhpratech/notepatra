@@ -1,8 +1,8 @@
 # Hindi everyday words whose common Latin spelling the rules alone get wrong
 # or rank low. latin<TAB>best<TAB>also. Lowercase keys; outputs NFC.
 # pronouns and particles
-main	मैं
-mai	मैं
+main	मैं	में
+mai	मैं	में	मई
 mein	में
 me	में
 hum	हम
@@ -53,7 +53,7 @@ aapke	आपके
 mujhe	मुझे
 mujhko	मुझको
 tujhe	तुझे
-use	उसे
+use	उसे	यूज़
 unhe	उन्हें
 unhen	उन्हें
 inhe	इन्हें
@@ -89,7 +89,7 @@ kitna	कितना
 kitni	कितनी
 kitne	कितने
 jab	जब
-tab	तब
+tab	तब	टैब
 ab	अब
 yahan	यहाँ	यहां
 yahaan	यहाँ	यहां
@@ -171,7 +171,7 @@ bahut	बहुत
 bahot	बहुत
 zyada	ज़्यादा	ज्यादा
 jyada	ज़्यादा	ज्यादा
-kam	कम
+kam	कम	काम
 thoda	थोड़ा
 thodi	थोड़ी
 thode	थोड़े
@@ -200,7 +200,7 @@ nai	नई
 purana	पुराना
 purani	पुरानी
 sundar	सुंदर	सुन्दर
-saath	साथ
+saath	साथ	साठ
 sath	साथ
 pehle	पहले
 pahle	पहले
@@ -226,7 +226,7 @@ jaruri	ज़रूरी	जरूरी
 bilkul	बिल्कुल
 sach	सच
 sahi	सही
-galat	ग़लत	गलत
+galat	गलत	ग़लत
 theek	ठीक
 thik	ठीक
 # greetings
@@ -261,8 +261,8 @@ shaam	शाम
 sham	शाम
 dopahar	दोपहर
 samay	समय
-waqt	वक़्त	वक्त
-vakt	वक़्त	वक्त
+waqt	वक्त	वक़्त
+vakt	वक्त	वक़्त
 saal	साल
 mahina	महीना
 hafta	हफ़्ता	हफ्ता
@@ -287,7 +287,7 @@ dosti	दोस्ती
 pita	पिता
 mata	माता
 maa	माँ	मां
-maan	माँ	मां
+maan	मान	माँ	मां
 papa	पापा
 mummy	मम्मी
 bhai	भाई
@@ -330,10 +330,10 @@ paisa	पैसा
 paise	पैसे
 rupaya	रुपया
 rupaye	रुपये	रुपए
-kagaz	काग़ज़	कागज
-kaagaz	काग़ज़	कागज
+kagaz	कागज़	काग़ज़	कागज
+kaagaz	कागज़	काग़ज़	कागज
 kalam	कलम	क़लम
-khabar	ख़बर	खबर
+khabar	खबर	ख़बर
 sawal	सवाल
 jawab	जवाब
 javab	जवाब
@@ -341,7 +341,7 @@ baat	बात
 baatein	बातें
 cheez	चीज़	चीज
 sapna	सपना
-khushi	ख़ुशी	खुशी
+khushi	खुशी	ख़ुशी
 dukh	दुख	दुःख
 sukh	सुख
 mausam	मौसम
@@ -389,7 +389,7 @@ chini	चीनी
 haath	हाथ
 hath	हाथ
 pair	पैर
-sir	सिर
+sir	सर	सिर
 aankh	आँख	आंख
 ankh	आँख	आंख
 kaan	कान
@@ -420,8 +420,8 @@ dukaan	दुकान
 daftar	दफ़्तर	दफ्तर
 naukri	नौकरी
 sarkar	सरकार
-kanoon	क़ानून	कानून
-kanun	क़ानून	कानून
+kanoon	कानून	क़ानून
+kanun	कानून	क़ानून
 samasya	समस्या
 jankari	जानकारी
 jaankari	जानकारी
@@ -498,7 +498,7 @@ doosra	दूसरा
 dusra	दूसरा
 teesra	तीसरा
 tisra	तीसरा
-aakhri	आख़िरी	आखिरी
+aakhri	आखिरी	आख़िरी
 # verbs
 jana	जाना
 jaana	जाना
@@ -616,8 +616,8 @@ kholna	खोलना
 kholo	खोलो
 band	बंद	बन्द
 shuru	शुरू
-khatam	ख़त्म	खत्म
-khatm	ख़त्म	खत्म
+khatam	खत्म	ख़त्म
+khatm	खत्म	ख़त्म
 madad	मदद
 intezaar	इंतज़ार	इंतजार
 intezar	इंतज़ार	इंतजार
@@ -632,7 +632,7 @@ lamba	लंबा	लम्बा
 lambi	लंबी	लम्बी
 mota	मोटा
 patla	पतला
-khush	ख़ुश	खुश
+khush	खुश	ख़ुश
 dukhi	दुखी
 pyara	प्यारा
 pyari	प्यारी
@@ -645,13 +645,13 @@ jaldi	जल्दी
 dhire	धीरे
 dheere	धीरे
 asli	असली
-nakli	नक़ली	नकली
+nakli	नकली	नक़ली
 alag	अलग
 sare	सारे
 saare	सारे
 sara	सारा
 saara	सारा
-saari	सारी
+saari	सारी	साड़ी
 kai	कई
 har	हर
 hamesha	हमेशा
@@ -700,7 +700,7 @@ chunav	चुनाव
 neta	नेता
 janta	जनता
 samachar	समाचार
-akhbar	अख़बार	अखबार
+akhbar	अखबार	अख़बार
 film	फ़िल्म	फिल्म
 gaana	गाना
 gana	गाना
@@ -722,3 +722,760 @@ bas	बस
 arre	अरे
 waah	वाह
 wah	वाह
+
+# ── added in the 2026-12 native review ──
+# pronoun forms
+maine	मैंने
+mainne	मैंने
+humne	हमने
+usne	उसने
+isne	इसने
+kisne	किसने
+jisne	जिसने
+usse	उससे
+unse	उनसे
+isse	इससे
+inse	इनसे
+humse	हमसे
+humko	हमको
+usko	उसको
+unko	उनको
+isko	इसको
+inko	इनको
+kisko	किसको
+kiska	किसका
+kiski	किसकी
+kiske	किसके
+dono	दोनों
+teeno	तीनों
+tino	तीनों
+kaunsa	कौन-सा	कौनसा
+konsa	कौन-सा	कौनसा
+kaunsi	कौन-सी	कौनसी
+konsi	कौन-सी	कौनसी
+# postpositions and connectives
+liye	लिए	लिये
+wala	वाला
+wali	वाली
+wale	वाले
+vala	वाला
+vali	वाली
+vale	वाले
+samne	सामने
+bich	बीच
+dwara	द्वारा
+dvara	द्वारा
+bare	बारे	बड़े
+karan	कारण	करण
+kaaran	कारण
+ekdum	एकदम
+aksar	अक्सर
+rozana	रोज़ाना	रोजाना
+achanak	अचानक
+kafi	काफ़ी	काफी
+wapas	वापस
+vapas	वापस
+# -ein / -en plurals and subjunctives
+karen	करें
+chalen	चलें
+rahen	रहें
+saken	सकें
+jayein	जाएँ	जाएं
+jaayein	जाएँ	जाएं
+jaayen	जाएँ	जाएं
+jaen	जाएँ	जाएं
+aayein	आएँ	आएं
+aayen	आएँ	आएं
+baaten	बातें
+batein	बातें
+kitabein	किताबें
+kitaben	किताबें
+aankhein	आँखें	आंखें
+ankhein	आँखें	आंखें
+cheezein	चीज़ें	चीजें
+chizein	चीज़ें	चीजें
+shubhkamnayein	शुभकामनाएँ	शुभकामनाएं
+shubhkamnaye	शुभकामनाएँ	शुभकामनाएं
+shubhkamna	शुभकामना
+baayein	बाएँ	बाएं
+bayein	बाएँ	बाएं
+baayen	बाएँ	बाएं
+daayein	दाएँ	दाएं
+dayein	दाएँ	दाएं
+daayen	दाएँ	दाएं
+# -on oblique plurals
+bachon	बच्चों
+aankhon	आँखों	आंखों
+ankhon	आँखों	आंखों
+dosto	दोस्तो	दोस्तों
+bhaiyon	भाइयों
+bhaiyo	भाइयो	भाइयों
+behnon	बहनों
+kitabon	किताबों
+hazaron	हज़ारों	हजारों
+hazaaron	हज़ारों	हजारों
+lakhon	लाखों
+# verbs: future
+jaoonga	जाऊँगा	जाऊंगा
+jayega	जाएगा	जायेगा
+jaega	जाएगा	जायेगा
+jaayega	जाएगा	जायेगा
+jayegi	जाएगी	जायेगी
+jaegi	जाएगी	जायेगी
+jaayegi	जाएगी	जायेगी
+jayenge	जाएँगे	जाएंगे	जायेंगे
+jaenge	जाएँगे	जाएंगे
+jaayenge	जाएँगे	जाएंगे	जायेंगे
+aayega	आएगा	आयेगा
+aaega	आएगा	आयेगा
+aayegi	आएगी	आयेगी
+aaegi	आएगी	आयेगी
+aayenge	आएँगे	आएंगे	आयेंगे
+aaenge	आएँगे	आएंगे
+padega	पड़ेगा
+padegi	पड़ेगी
+padenge	पड़ेंगे
+# verbs: polite imperatives
+kijiye	कीजिए	कीजिये
+kariye	करिए	करिये
+jaiye	जाइए	जाइये
+chaliye	चलिए	चलिये
+suniye	सुनिए	सुनिये
+dekhiye	देखिए	देखिये
+boliye	बोलिए	बोलिये
+bataiye	बताइए	बताइये
+rakhiye	रखिए	रखिये
+rukiye	रुकिए	रुकिये
+padhiye	पढ़िए	पढ़िये
+likhiye	लिखिए	लिखिये
+bhejiye	भेजिए	भेजिये
+samjhiye	समझिए	समझिये
+sochiye	सोचिए	सोचिये
+mudiye	मुड़िए	मुड़िये
+khaiye	खाइए	खाइये
+diye	दिए	दिये
+naye	नए	नये
+# verbs: other common forms
+padh	पढ़
+baith	बैठ
+uth	उठ
+chhod	छोड़
+chhodo	छोड़ो
+chhoda	छोड़ा
+chhodna	छोड़ना
+chhodi	छोड़ी
+pada	पड़ा
+padi	पड़ी
+pade	पड़े
+padta	पड़ता
+padti	पड़ती
+padhao	पढ़ाओ
+padhai	पढ़ाई
+pahunch	पहुँच	पहुंच
+pahuncha	पहुँचा	पहुंचा
+pahunchi	पहुँची	पहुंची
+pahunche	पहुँचे	पहुंचे
+pahunchna	पहुँचना	पहुंचना
+pahunchta	पहुँचता	पहुंचता
+pahuch	पहुँच	पहुंच
+banana	बनाना	बनना
+banaya	बनाया
+banayi	बनाई	बनायी
+bulaya	बुलाया
+bulana	बुलाना
+dikhaya	दिखाया
+dikhana	दिखाना
+samjhana	समझाना
+sikhna	सीखना
+sikho	सीखो
+sikha	सीखा	सिखा
+jaanta	जानता
+jaanti	जानती
+jaante	जानते
+janti	जानती
+jante	जानते
+mana	मना	माना
+hasna	हँसना	हंसना
+hansna	हँसना	हंसना
+nachna	नाचना
+jitna	जितना	जीतना
+kharidna	खरीदना	ख़रीदना
+kharido	खरीदो	ख़रीदो
+kharida	खरीदा	ख़रीदा
+dhoondhna	ढूँढना	ढूंढना
+dhundhna	ढूँढना	ढूंढना
+dhundho	ढूँढो	ढूंढो
+dhoondho	ढूँढो	ढूंढो
+dhundo	ढूँढो	ढूंढो
+lautna	लौटना
+bhula	भूला	भुला
+ghumna	घूमना
+ghumne	घूमने
+rehta	रहता
+rehti	रहती
+rehte	रहते
+keh	कह
+kehti	कहती
+# time, days, months
+roj	रोज़	रोज
+ghanta	घंटा
+ghante	घंटे
+baja	बजा	बाजा
+minute	मिनट
+mint	मिनट
+second	सेकंड
+hafte	हफ़्ते	हफ्ते
+mahine	महीने
+varsh	वर्ष
+pichle	पिछले
+pichla	पिछला
+somvar	सोमवार
+somwar	सोमवार
+mangalvar	मंगलवार
+mangalwar	मंगलवार
+budhvar	बुधवार
+budhwar	बुधवार
+guruvar	गुरुवार
+guruwar	गुरुवार
+brihaspativar	बृहस्पतिवार
+shukravar	शुक्रवार
+shukrawar	शुक्रवार
+shanivar	शनिवार
+shaniwar	शनिवार
+ravivar	रविवार
+raviwar	रविवार
+itvaar	इतवार
+itwar	इतवार
+janvari	जनवरी
+january	जनवरी
+farvari	फ़रवरी	फरवरी
+farwari	फ़रवरी	फरवरी
+february	फ़रवरी	फरवरी
+march	मार्च
+april	अप्रैल
+may	मई
+june	जून
+july	जुलाई
+august	अगस्त
+september	सितंबर	सितम्बर
+october	अक्टूबर	अक्तूबर
+aktubar	अक्टूबर	अक्तूबर
+november	नवंबर	नवम्बर
+december	दिसंबर	दिसम्बर
+# numbers
+gyarah	ग्यारह
+barah	बारह
+atharah	अठारह
+athara	अठारह
+unnis	उन्नीस
+ikkis	इक्कीस
+pachchis	पच्चीस
+pachis	पच्चीस
+chalis	चालीस
+chaalis	चालीस
+pachas	पचास
+dedh	डेढ़
+dhai	ढाई
+dhaai	ढाई
+saadhe	साढ़े
+sadhe	साढ़े
+pehli	पहली
+doosri	दूसरी
+dusri	दूसरी
+shunya	शून्य
+# office and software (loanwords: nukta on ज़/फ़, ऑ for the English "o")
+office	ऑफ़िस	ऑफिस
+offis	ऑफ़िस	ऑफिस
+file	फ़ाइल	फाइल
+files	फ़ाइलें	फाइलें
+folder	फ़ोल्डर	फोल्डर
+save	सेव
+open	ओपन
+close	क्लोज़	क्लोज
+copy	कॉपी
+paste	पेस्ट
+cut	कट
+delete	डिलीट
+edit	एडिट
+print	प्रिंट
+email	ईमेल
+mail	मेल
+meeting	मीटिंग
+report	रिपोर्ट
+project	प्रोजेक्ट
+team	टीम
+manager	मैनेजर
+boss	बॉस
+client	क्लाइंट
+company	कंपनी	कम्पनी
+salary	सैलरी
+interview	इंटरव्यू
+password	पासवर्ड
+login	लॉगिन
+account	अकाउंट
+server	सर्वर
+data	डेटा	डाटा
+code	कोड
+bug	बग
+update	अपडेट
+software	सॉफ़्टवेयर	सॉफ्टवेयर
+app	ऐप
+website	वेबसाइट
+online	ऑनलाइन
+offline	ऑफ़लाइन	ऑफलाइन
+download	डाउनलोड
+upload	अपलोड
+install	इंस्टॉल
+setting	सेटिंग
+settings	सेटिंग्स
+text	टेक्स्ट
+editor	एडिटर
+window	विंडो
+screen	स्क्रीन
+laptop	लैपटॉप
+keyboard	कीबोर्ड
+mouse	माउस
+message	मैसेज
+time	टाइम
+late	लेट
+busy	बिज़ी	बिजी
+thanks	थैंक्स
+thank	थैंक
+you	यू
+hello	हेलो	हैलो
+bye	बाय
+good	गुड
+morning	मॉर्निंग
+night	नाइट
+train	ट्रेन
+ticket	टिकट
+station	स्टेशन
+bus	बस
+car	कार
+college	कॉलेज
+class	क्लास
+exam	एग्ज़ाम	एग्जाम
+result	रिज़ल्ट	रिजल्ट
+number	नंबर	नम्बर
+check	चेक
+deadline	डेडलाइन
+version	वर्ज़न	वर्जन
+backup	बैकअप
+restart	रीस्टार्ट
+system	सिस्टम
+problem	प्रॉब्लम
+error	एरर
+test	टेस्ट
+chat	चैट
+video	वीडियो
+light	लाइट
+hospital	हॉस्पिटल
+engineer	इंजीनियर
+teacher	टीचर
+madam	मैडम
+book	बुक
+pass	पास
+homework	होमवर्क
+tension	टेंशन
+coffee	कॉफ़ी	कॉफी
+india	इंडिया
+# formal and UI Hindi
+suchna	सूचना
+sahayata	सहायता
+sampadak	संपादक	सम्पादक
+upyogkarta	उपयोगकर्ता
+pratiksha	प्रतीक्षा
+vivaran	विवरण
+prishth	पृष्ठ
+prishtha	पृष्ठ
+shirshak	शीर्षक
+suchi	सूची
+anuvad	अनुवाद
+sanskaran	संस्करण
+prakar	प्रकार
+sthan	स्थान
+tithi	तिथि
+dinank	दिनांक
+vibhag	विभाग
+karyalay	कार्यालय
+karyalaya	कार्यालय
+adhikari	अधिकारी
+karmchari	कर्मचारी
+avedan	आवेदन
+avashyak	आवश्यक
+safal	सफल
+vifal	विफल
+truti	त्रुटि
+sudhar	सुधार
+parivartan	परिवर्तन
+badlav	बदलाव
+vikas	विकास
+pragati	प्रगति
+uddeshya	उद्देश्य
+lakshya	लक्ष्य
+parinaam	परिणाम
+parinam	परिणाम
+nirnay	निर्णय
+faisla	फ़ैसला	फैसला
+prastav	प्रस्ताव
+sujhav	सुझाव
+vichar	विचार
+vyakti	व्यक्ति
+sthiti	स्थिति
+udaharan	उदाहरण
+upyog	उपयोग
+sambandh	संबंध	सम्बन्ध
+samman	सम्मान
+sangathan	संगठन
+vishwas	विश्वास
+vishvas	विश्वास
+swasthya	स्वास्थ्य
+aashirvad	आशीर्वाद
+ashirvad	आशीर्वाद
+ashirwad	आशीर्वाद
+aabhar	आभार
+pranam	प्रणाम
+# culture, religion, nation
+kshatriya	क्षत्रिय
+vidyalaya	विद्यालय
+vishwavidyalaya	विश्वविद्यालय
+vishvavidyalay	विश्वविद्यालय
+pustakalaya	पुस्तकालय
+pustakalay	पुस्तकालय
+adhyapak	अध्यापक
+vidyarthi	विद्यार्थी
+pradhanacharya	प्रधानाचार्य
+mahatma	महात्मा
+gandhi	गांधी	गाँधी
+ramayan	रामायण
+ramayana	रामायण
+mahabharat	महाभारत
+mahabharata	महाभारत
+gita	गीता
+ram	राम
+sita	सीता
+shiva	शिव
+parvati	पार्वती
+ganesh	गणेश
+hanuman	हनुमान
+durga	दुर्गा
+brahma	ब्रह्मा
+vishnu	विष्णु
+purnima	पूर्णिमा
+atma	आत्मा
+aatma	आत्मा
+parmatma	परमात्मा
+shanti	शांति	शान्ति
+kshetra	क्षेत्र
+satya	सत्य
+ahimsa	अहिंसा
+swatantrata	स्वतंत्रता	स्वतन्त्रता
+azadi	आज़ादी	आजादी
+aazadi	आज़ादी	आजादी
+gantantra	गणतंत्र	गणतन्त्र
+ganatantra	गणतंत्र	गणतन्त्र
+loktantra	लोकतंत्र	लोकतन्त्र
+samvidhan	संविधान
+nyay	न्याय
+adhikar	अधिकार
+kartavya	कर्तव्य
+paryavaran	पर्यावरण
+prakriti	प्रकृति
+parampara	परंपरा	परम्परा
+tyohar	त्योहार
+diwali	दिवाली
+deepawali	दीपावली
+rakhi	राखी
+eid	ईद
+puja	पूजा
+gurudwara	गुरुद्वारा
+prasad	प्रसाद
+yoga	योग
+jai	जय
+pradhan	प्रधान
+mukhya	मुख्य
+rashtrabhasha	राष्ट्रभाषा
+krishi	कृषि
+mahan	महान
+kisan	किसान
+jawan	जवान
+abhiyan	अभियान
+aatmanirbhar	आत्मनिर्भर
+atmanirbhar	आत्मनिर्भर
+swachh	स्वच्छ
+mataram	मातरम्	मातरम
+namah	नमः
+shivay	शिवाय
+shivaya	शिवाय
+chaturthi	चतुर्थी
+mubarak	मुबारक
+janmdin	जन्मदिन
+janamdin	जन्मदिन
+suprabhat	सुप्रभात
+ratri	रात्रि
+# places and names
+delhi	दिल्ली
+kolkata	कोलकाता
+chennai	चेन्नई
+bangalore	बैंगलोर	बेंगलुरु
+hyderabad	हैदराबाद
+pune	पुणे
+lucknow	लखनऊ
+kanpur	कानपुर
+varanasi	वाराणसी
+banaras	बनारस
+jaipur	जयपुर
+patna	पटना
+bhopal	भोपाल
+agra	आगरा
+bihar	बिहार
+rajasthan	राजस्थान
+gujarat	गुजरात
+punjab	पंजाब
+haryana	हरियाणा
+kashmir	कश्मीर
+kerala	केरल
+himachal	हिमाचल
+uttarakhand	उत्तराखंड	उत्तराखण्ड
+madhya	मध्य
+himalaya	हिमालय
+rahul	राहुल
+rajesh	राजेश
+sunita	सुनीता
+anjali	अंजलि	अंजली
+ravi	रवि
+arjun	अर्जुन
+singh	सिंह
+kumar	कुमार
+gupta	गुप्ता
+yadav	यादव
+tiwari	तिवारी
+chaudhary	चौधरी
+patel	पटेल
+agarwal	अग्रवाल
+agrawal	अग्रवाल
+shah	शाह
+khan	खान	ख़ान
+# chat and daily life
+badhiya	बढ़िया
+maza	मज़ा	मजा
+maja	मज़ा	मजा
+khayal	खयाल	ख़याल	ख्याल
+khyal	ख्याल	ख़्याल
+chinta	चिंता	चिन्ता
+pareshan	परेशान
+pareshani	परेशानी
+dikkat	दिक्कत	दिक़्क़त
+gussa	गुस्सा	ग़ुस्सा
+udas	उदास
+nind	नींद
+bhook	भूख
+bhukh	भूख
+pyas	प्यास
+nashta	नाश्ता
+shadi	शादी
+tabiyat	तबीयत	तबियत
+tabiyet	तबीयत	तबियत
+bimar	बीमार
+beemar	बीमार
+bukhar	बुखार	बुख़ार
+khansi	खाँसी	खांसी
+chhutti	छुट्टी
+chutti	छुट्टी
+kharcha	खर्चा	ख़र्चा
+kharch	खर्च	ख़र्च
+kimat	कीमत	क़ीमत
+keemat	कीमत	क़ीमत
+thand	ठंड
+toofan	तूफ़ान	तूफान
+tufan	तूफ़ान	तूफान
+dobara	दोबारा
+dubara	दोबारा
+yatra	यात्रा
+kharab	खराब	ख़राब
+jhooth	झूठ
+jhoot	झूठ
+jhuth	झूठ
+galti	गलती	ग़लती
+ghalti	गलती	ग़लती
+shikayat	शिकायत
+ijazat	इजाज़त	इजाजत
+zarurat	ज़रूरत	जरूरत
+jarurat	ज़रूरत	जरूरत
+fayda	फ़ायदा	फायदा
+faayda	फ़ायदा	फायदा
+nuksan	नुकसान	नुक़सान
+nuksaan	नुकसान	नुक़सान
+baaki	बाकी	बाक़ी
+baki	बाकी	बाक़ी
+khaali	खाली	ख़ाली
+khali	खाली	ख़ाली
+# home, food, family
+jameen	ज़मीन	जमीन
+makan	मकान
+chabi	चाबी
+sabun	साबुन
+ghadi	घड़ी
+kurta	कुर्ता
+saree	साड़ी
+anda	अंडा
+ande	अंडे
+aloo	आलू
+alu	आलू
+pyaz	प्याज़	प्याज
+tamatar	टमाटर
+makhan	मक्खन
+paratha	पराठा	परांठा
+achar	अचार
+mithai	मिठाई
+meetha	मीठा
+mitha	मीठा
+nimbu	नींबू
+neembu	नींबू
+masala	मसाला
+biryani	बिरयानी
+didi	दीदी
+dada	दादा
+dadi	दादी
+nana	नाना
+nani	नानी
+chacha	चाचा
+chachi	चाची
+mama	मामा
+mami	मामी
+bete	बेटे
+biwi	बीवी
+rishtedar	रिश्तेदार
+padosi	पड़ोसी
+uncle	अंकल
+aunty	आंटी
+# adjectives and colours
+khubsurat	खूबसूरत	ख़ूबसूरत
+khoobsurat	खूबसूरत	ख़ूबसूरत
+kadwa	कड़वा
+khatta	खट्टा
+halka	हल्का
+bhari	भारी	भरी
+budha	बूढ़ा
+boodha	बूढ़ा
+amir	अमीर
+gareeb	गरीब	ग़रीब
+garib	गरीब	ग़रीब
+imaandar	ईमानदार
+samajhdar	समझदार
+pagal	पागल
+kala	काला
+pila	पिला	पीला
+gulabi	गुलाबी
+bhura	भूरा
+# from the sentence review
+raste	रास्ते
+chalu	चालू
+chaalu	चालू
+chalisa	चालीसा
+subhash	सुभाष
+traffic	ट्रैफ़िक	ट्रैफिक
+aansu	आँसू	आंसू
+aansoo	आँसू	आंसू
+ansu	आँसू	आंसू
+chandra	चंद्र	चन्द्र
+bose	बोस
+# from the held-out sentence review
+humara	हमारा
+humari	हमारी
+humare	हमारे
+padhta	पढ़ता
+padhti	पढ़ती
+padhte	पढ़ते
+padhkar	पढ़कर
+pitaji	पिताजी
+mataji	माताजी
+maharaj	महाराज
+shivaji	शिवाजी
+nyayalay	न्यायालय
+nyayalaya	न्यायालय
+rashtrapati	राष्ट्रपति
+pradhanmantri	प्रधानमंत्री	प्रधानमन्त्री
+vyayam	व्यायाम
+samrat	सम्राट
+sardar	सरदार
+dukandaar	दुकानदार
+dukandar	दुकानदार
+tedha	टेढ़ा
+tedhi	टेढ़ी
+chhutte	छुट्टे
+dasvi	दसवीं
+dasvin	दसवीं
+vaigyanik	वैज्ञानिक
+jalvayu	जलवायु
+arthvyavastha	अर्थव्यवस्था
+grihini	गृहिणी
+swadisht	स्वादिष्ट
+kahaniyan	कहानियाँ	कहानियां
+kahaniya	कहानियाँ	कहानियां
+ganit	गणित
+bhashan	भाषण
+niti	नीति
+aaram	आराम
+aram	आराम
+prayas	प्रयास
+call	कॉल
+hotel	होटल
+page	पेज
+user	यूज़र	यूजर
+bank	बैंक
+order	ऑर्डर
+match	मैच
+score	स्कोर
+customer	कस्टमर
+care	केयर
+captain	कप्तान	कैप्टन
+flight	फ़्लाइट	फ्लाइट
+delivery	डिलीवरी
+parcel	पार्सल
+gas	गैस
+attach	अटैच
+tuition	ट्यूशन
+goa	गोवा
+plan	प्लान
+park	पार्क
+party	पार्टी
+battery	बैटरी
+charger	चार्जर
+network	नेटवर्क
+confirm	कन्फ़र्म	कन्फर्म
+platform	प्लेटफ़ॉर्म	प्लेटफॉर्म
+jungle	जंगल
+gym	जिम
+raja	राजा
+rani	रानी
+purane	पुराने
+lagana	लगाना
+lagane	लगाने
+kisanon	किसानों
+garibon	गरीबों	ग़रीबों
+mann	मन
+daalna	डालना
+dalna	डालना
+dalo	डालो
+daalo	डालो
+chhuttiyan	छुट्टियाँ	छुट्टियां
+chhuttiyon	छुट्टियों
+raniyan	रानियाँ	रानियां
+tareef	तारीफ़	तारीफ
+tarif	तारीफ़	तारीफ
+pathak	पाठक
+vyakaran	व्याकरण
+sangya	संज्ञा
+sanlagn	संलग्न
+avkash	अवकाश
+bhavdiya	भवदीय
+pradushan	प्रदूषण
+upanyas	उपन्यास
+devnagari	देवनागरी
+devanagari	देवनागरी
+kavi	कवि
+lipi	लिपि
+labh	लाभ
+chalaak	चालाक
+chalak	चालाक	चालक

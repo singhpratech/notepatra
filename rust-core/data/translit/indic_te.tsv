@@ -1,3 +1,26 @@
 # Telugu: Dravidian defaults; ళ via L, final m is ం, tt is ట్ట.
 m$	ं	म्:1
 tt	टट	तत:2
+# nt between vowels is usually ంట (intlo, vanta, ganta, ante); nth is ంత.
+nt	ंट	ंत:2
+nth	ंत	ंथ:3
+ntr	ंतर	ंटर:2
+# Final -du is mostly డు (vaadu, velladu, devudu); దు (radu) is next.
+du	दउ	डउ:3
+du$	डउ	दउ:1
+duu	दऊ	डऊ:3
+dU	दऊ
+ddu$	ददउ	डडउ:2
+# First-person and plural verb endings take a long vowel: vastanu, chusanu,
+# unnanu, chestunnaru, vastunnam.
+tanu	तअनउ	टअनउ:3
+tanu$	तआनउ	तअनउ:1
+tanuu	तअनऊ
+sanu	सअनउ
+sanu$	सआनउ	शआनउ:1	सअनउ:2
+sanuu	सअनऊ
+nnanu	ननअनउ
+nnanu$	ननआनउ	ननअनउ:1
+nnaru	ननअरउ
+nnaru$	ननआरउ	ननअरउ:1
+nnam$	ननआं	ननअं:1

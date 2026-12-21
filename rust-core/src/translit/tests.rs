@@ -164,6 +164,33 @@ fn word_tables_are_nfc_and_keys_lowercase() {
     }
 }
 
+/// No Devanagari code point leaks into another script's output.
+#[test]
+fn no_devanagari_leak() {
+    let words = [
+        "kaam",
+        "vadhiya",
+        "aaya",
+        "kuttikal",
+        "namaskaram",
+        "bhalo",
+        "kem",
+        "pyaar",
+        "ente",
+    ];
+    for id in indic::all_ids().filter(|id| !matches!(*id, "hi" | "mr")) {
+        for w in words {
+            for c in convert(id, w, 0).candidates {
+                assert!(
+                    !c.chars().any(|ch| ('\u{900}'..='\u{97F}').contains(&ch)
+                        && !matches!(ch, '\u{964}' | '\u{965}')),
+                    "{id} {w}: {c:?}"
+                );
+            }
+        }
+    }
+}
+
 fn random_input(rng: &mut Rng) -> String {
     const ALPHA: &[u8] =
         b"aaeiouknmtdrshlpbgyvcjzfqxwAEIOUTDNSRLMHKGJCZ.~_|^'`\",-?!<>:=0123456789 ";

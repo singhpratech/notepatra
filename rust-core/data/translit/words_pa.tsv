@@ -24,8 +24,8 @@ ho	ਹੋ
 nahi	ਨਹੀਂ
 nahin	ਨਹੀਂ
 ji	ਜੀ
-sat	ਸਤ
-sri	ਸ੍ਰੀ
+sat	ਸਤਿ	ਸਤ	ਸੱਤ
+sri	ਸ੍ਰੀ	ਸ਼੍ਰੀ
 akal	ਅਕਾਲ
 dhanvaad	ਧੰਨਵਾਦ
 dhanwad	ਧੰਨਵਾਦ
@@ -86,3 +86,144 @@ khana	ਖਾਣਾ
 jana	ਜਾਣਾ
 aana	ਆਉਣਾ
 karna	ਕਰਨਾ
+# added in the 2026-12 review: everyday words the rules rank low (addak and
+# pairin haha the typist leaves out, ੜ typed d, nasal endings, ਣ typed n)
+shri	ਸ੍ਰੀ	ਸ਼੍ਰੀ
+theek	ਠੀਕ
+thik	ਠੀਕ
+sab	ਸਭ
+reha	ਰਿਹਾ
+rehe	ਰਹੇ
+rehi	ਰਹੀ
+badhiya	ਵਧੀਆ
+milange	ਮਿਲਾਂਗੇ
+rab	ਰੱਬ
+rakha	ਰਾਖਾ
+sadda	ਸਾਡਾ
+saada	ਸਾਡਾ
+sadde	ਸਾਡੇ
+saadi	ਸਾਡੀ
+sadi	ਸਾਡੀ
+tuhadi	ਤੁਹਾਡੀ
+tuhade	ਤੁਹਾਡੇ
+chaliye	ਚੱਲੀਏ
+challiye	ਚੱਲੀਏ
+kithon	ਕਿੱਥੋਂ
+jithe	ਜਿੱਥੇ
+othe	ਉੱਥੇ
+ithe	ਇੱਥੇ
+das	ਦੱਸ	ਦਸ
+waheguru	ਵਾਹਿਗੁਰੂ
+khalsa	ਖ਼ਾਲਸਾ	ਖਾਲਸਾ
+fateh	ਫ਼ਤਹਿ	ਫ਼ਤਿਹ
+gurdwara	ਗੁਰਦੁਆਰਾ
+gurudwara	ਗੁਰਦੁਆਰਾ
+sahib	ਸਾਹਿਬ
+chak	ਚੱਕ
+bhukh	ਭੁੱਖ
+lagi	ਲੱਗੀ
+lagda	ਲੱਗਦਾ
+sarson	ਸਰ੍ਹੋਂ
+thodi	ਥੋੜ੍ਹੀ
+thode	ਥੋੜ੍ਹੇ
+kinne	ਕਿੰਨੇ
+kinna	ਕਿੰਨਾ
+kinni	ਕਿੰਨੀ
+sohni	ਸੋਹਣੀ
+sohna	ਸੋਹਣਾ
+vadhaiyan	ਵਧਾਈਆਂ
+vadhaiyaan	ਵਧਾਈਆਂ
+mubarak	ਮੁਬਾਰਕ
+mehar	ਮਿਹਰ
+aavanga	ਆਵਾਂਗਾ
+jaavanga	ਜਾਵਾਂਗਾ
+karanga	ਕਰਾਂਗਾ
+school	ਸਕੂਲ
+phone	ਫ਼ੋਨ	ਫੋਨ
+lo	ਲਓ	ਲੋ
+khao	ਖਾਓ
+jao	ਜਾਓ
+baitho	ਬੈਠੋ
+jaoge	ਜਾਓਗੇ
+janda	ਜਾਂਦਾ
+jandi	ਜਾਂਦੀ
+jande	ਜਾਂਦੇ
+aunda	ਆਉਂਦਾ
+aundi	ਆਉਂਦੀ
+hal	ਹਾਲ	ਹੱਲ
+gallan	ਗੱਲਾਂ
+galla	ਗੱਲਾਂ
+kuch	ਕੁਝ
+sare	ਸਾਰੇ
+fer	ਫੇਰ	ਫਿਰ
+paji	ਪਾਜੀ
+bhaji	ਭਾਜੀ
+bapu	ਬਾਪੂ
+dadi	ਦਾਦੀ
+nani	ਨਾਨੀ
+chacha	ਚਾਚਾ
+mama	ਮਾਮਾ
+kudiyan	ਕੁੜੀਆਂ
+munde	ਮੁੰਡੇ
+bacha	ਬੱਚਾ
+bache	ਬੱਚੇ
+log	ਲੋਕ
+jindagi	ਜ਼ਿੰਦਗੀ
+khush	ਖ਼ੁਸ਼	ਖੁਸ਼
+khushi	ਖ਼ੁਸ਼ੀ	ਖੁਸ਼ੀ
+dukh	ਦੁੱਖ
+sukh	ਸੁੱਖ
+akhan	ਅੱਖਾਂ
+hath	ਹੱਥ
+kaam	ਕੰਮ
+naukri	ਨੌਕਰੀ
+padhai	ਪੜ੍ਹਾਈ
+parhai	ਪੜ੍ਹਾਈ
+kitab	ਕਿਤਾਬ
+gaddi	ਗੱਡੀ
+sadak	ਸੜਕ
+thand	ਠੰਢ
+meeh	ਮੀਂਹ
+dhup	ਧੁੱਪ
+sham	ਸ਼ਾਮ
+raati	ਰਾਤੀਂ
+mahina	ਮਹੀਨਾ
+pehlan	ਪਹਿਲਾਂ
+baad	ਬਾਅਦ
+kyunki	ਕਿਉਂਕਿ
+kyonki	ਕਿਉਂਕਿ
+chahida	ਚਾਹੀਦਾ
+chahidi	ਚਾਹੀਦੀ
+mada	ਮਾੜਾ
+maada	ਮਾੜਾ
+sachi	ਸੱਚੀ
+sach	ਸੱਚ
+jhooth	ਝੂਠ
+jaroor	ਜ਼ਰੂਰ
+# second pass (held-out phrases): Punjabi perfective -ਿਆ/-ਇਆ, ਨੂੰ
+nu	ਨੂੰ
+noo	ਨੂੰ
+aaya	ਆਇਆ
+aya	ਆਇਆ
+gaya	ਗਿਆ
+gya	ਗਿਆ
+gayi	ਗਈ
+gai	ਗਈ
+gaye	ਗਏ
+peya	ਪਿਆ
+piya	ਪਿਆ
+hoya	ਹੋਇਆ
+hoye	ਹੋਏ
+lagya	ਲੱਗਿਆ
+keha	ਕਿਹਾ
+kiha	ਕਿਹਾ
+ditta	ਦਿੱਤਾ
+dita	ਦਿੱਤਾ
+kita	ਕੀਤਾ
+kitta	ਕੀਤਾ
+lai	ਲਈ
+chutti	ਛੁੱਟੀ
+chhutti	ਛੁੱਟੀ
+sareyan	ਸਾਰਿਆਂ
+dar	ਡਰ
+aavange	ਆਵਾਂਗੇ

@@ -67,3 +67,10 @@ c,a	c,a
 don't	don't
 "	"
 ""	""
+# review 2026-12: a closing quote is a quote ("Hallo")
+"Hallo"	"Hallo"
+"Auto"	"Auto"
+"Oma"	"Oma"
+"ja"	"ja"
+"Hallo"	"Hallö	in
+Hallo"	Hallö

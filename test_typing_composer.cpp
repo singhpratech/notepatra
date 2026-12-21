@@ -9,10 +9,14 @@
 #include "mainwindow.h"
 #include "config.h"
 #include "editor.h"
+#include "aipanel.h"
 #include "findreplace.h"
 #include "preferences.h"
 #include "typing_composer.h"
 #include "typing_schemes.h"
+#include "lexerutils.h"
+#include "mcp_bridge.h"
+#include "tabmanager.h"
 
 #include <QAction>
 #include <QApplication>
@@ -22,7 +26,15 @@
 #include <QRadioButton>
 #include <QTimer>
 #include <QDir>
+#include <QPointer>
+#include <QElapsedTimer>
+#include <QFrame>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocalSocket>
+#include <QMessageBox>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QImage>
 #include <QInputMethodEvent>
@@ -35,6 +47,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <Qsci/qscilexer.h>
 #include <Qsci/qsciscintillabase.h>
 
 #include <cstdio>
@@ -560,23 +573,52 @@ static void testTextFields(MainWindow &mw) {
     QApplication::setActiveWindow(fd);
     fd->findInput()->setCurrentText(QString());
     field->setFocus();
-    type(field, "kaam");
+    // Keys go where the platform sends them: the combo is its line edit's focus proxy.
+    QWidget *fw = QApplication::focusWidget();
+    EXPECT("the focus widget is the Find combo", fw == fd->findInput());
+    type(fw, "kaam");
     EXPECT("typing in the Find field composes", tc->isComposing() && tc->target() == field);
     EXPECT("the field holds nothing yet", fd->findInput()->currentText().isEmpty());
-    key(field, Qt::Key_Return);
+    key(fw, Qt::Key_Return);
     EXPECT(shown("Enter puts the word in the field", fd->findInput()->currentText()),
            fd->findInput()->currentText() == u("काम"));
     EXPECT("and does not search yet", !ed->hasSelectedText());
-    key(field, Qt::Key_Return);
+    key(fw, Qt::Key_Return);
     EXPECT(shown("the next Enter finds it", ed->selectedText()), ed->selectedText() == u("काम"));
-    toggleKey(field);
+    toggleKey(fw);
     settle();
     EXPECT("the toggle key works inside the Find dialog", !mw.typingEnabled());
-    type(field, "x");
+    type(fw, "x");
     EXPECT("off: the field takes Latin keys", fd->findInput()->currentText() == u("कामx"));
-    toggleKey(field);
+    toggleKey(fw);
     settle();
     EXPECT("and turns it back on", mw.typingEnabled());
+    // Every combo field of the dialog, keys through its focus widget.
+    const struct { void (FindReplaceDialog::*show)(); int field; const char *name; } pages[] = {
+        {&FindReplaceDialog::showReplace, 1, "Replace: find"},
+        {&FindReplaceDialog::showReplace, 2, "Replace: with"},
+        {&FindReplaceDialog::showFindInFiles, 3, "Find in Files"},
+        {&FindReplaceDialog::showMark, 4, "Mark"},
+    };
+    for (const auto &pg : pages) {
+        (fd->*pg.show)();
+        QApplication::setActiveWindow(fd);
+        settle();
+        auto *le = qobject_cast<QLineEdit *>(fd->typingFields().value(pg.field));
+        if (!le) {
+            EXPECT(QByteArray(pg.name) + " field exists", false);
+            continue;
+        }
+        le->clear();
+        le->setFocus();
+        QWidget *to = QApplication::focusWidget();
+        type(to, "kaam ");
+        EXPECT(shown((QByteArray(pg.name) + ": keys to the focus widget compose").constData(), le->text()),
+               le->text() == u("काम "));
+    }
+    fd->showFind();
+    QApplication::setActiveWindow(fd);
+    settle();
 
     fd->showGoto();
     settle();
@@ -636,6 +678,389 @@ static void testTextFields(MainWindow &mw) {
     ed->setModified(false);
 }
 
+static QString readFile(const QString &path) {
+    QFile f(path);
+    f.open(QIODevice::ReadOnly);
+    return QString::fromUtf8(f.readAll());
+}
+
+static Editor *openWith(MainWindow &mw, const QString &path, const QByteArray &bytes) {
+    QFile f(path);
+    f.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    f.write(bytes);
+    f.close();
+    mw.openFile(path);
+    QApplication::setActiveWindow(&mw);
+    settle();
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    return ed;
+}
+
+// Where a composition may start in code files (caret placed, then a letter typed).
+static void testCodeBoundaries(MainWindow &mw, const QString &dir) {
+    std::printf("-- code files: where a word may start\n");
+    TypingComposer *tc = mw.typingComposer();
+    const struct {
+        const char *file, *text;
+        int line, col;
+        bool composes;
+        const char *what;
+    } cases[] = {
+        {"a.py", "x = 1 #", 0, 7, true, "right after # at the end of the file"},
+        {"b.py", "y = \"abc", 0, 8, true, "an open string at the end of the file"},
+        {"c.py", "y = \"abc\"", 0, 9, false, "after a closing quote at the end of the file"},
+        {"c2.py", "y = \"abc\"\n", 0, 9, false, "after a closing quote at a line end"},
+        {"c3.py", "y = 'abc'", 0, 9, false, "after a closing single quote at the end of the file"},
+        {"f.html", "<a href=\"x\" title=\"\">t</a>\n", 0, 19, true, "an HTML attribute value"},
+        {"f2.html", "<a href=\"x\" >t</a>\n", 0, 12, false, "inside a tag, after an attribute"},
+        {"f3.html", "<p>hello </p>\n", 0, 9, true, "HTML text between tags"},
+        {"t.xml", "<a>text </a>\n", 0, 8, true, "XML text between tags"},
+        {"g.sh", "echo `ls `\n", 0, 9, false, "shell backticks"},
+        {"g2.sh", "echo $(ls )\n", 0, 9, false, "shell $( )"},
+        {"g3.sh", "echo \"hi \" # note \n", 0, 9, true, "a shell string"},
+        {"l.rb", "x = `ls `\n", 0, 7, false, "Ruby backticks"},
+        {"m.pl", "my $x = `ls `;\n", 0, 11, false, "Perl backticks"},
+        {"n.tex", "\\section{Intro} text\n", 0, 20, true, "TeX text"},
+        {"n2.tex", "\\sec\n", 0, 4, false, "a TeX command"},
+        {"h.cpp", "int x; // c\n", 0, 11, true, "a C++ line comment"},
+        {"h2.cpp", "int x = 'a';\n", 0, 11, false, "after a C++ char literal"},
+        {"i.sql", "SELECT 'x' FROM t -- c\n", 0, 22, true, "an SQL comment"},
+        {"i2.sql", "SELECT  FROM t\n", 0, 7, false, "an SQL keyword position"},
+        {"o.json", "{\"k\": \"v\"}\n", 0, 8, true, "a JSON string value"},
+        {"u.css", "/* c */ a { color: red; }\n", 0, 5, true, "a CSS comment"},
+        {"v.bat", "REM comment \n", 0, 12, true, "a Batch REM line"},
+        {"w.ps1", "# c\n", 0, 3, true, "a PowerShell comment"},
+        {"q.go", "s := `raw `\n", 0, 9, true, "a Go raw string"},
+        {"j.j2", "<p>{% for item in items %}</p>\n", 0, 10, false, "a Jinja {% %} tag"},
+        {"j2.twig", "<p>{{ na }}</p>\n", 0, 8, false, "a Twig {{ }} expression"},
+        {"j3.j2", "<p>{% if x %}hello </p>\n", 0, 19, true, "Jinja text after a closed tag"},
+        {"k.sql", "SELECT \"col\" FROM t\n", 0, 11, false, "an SQL double-quoted identifier"},
+        {"k2.sql", "SELECT 'text ' FROM t\n", 0, 13, true, "an SQL single-quoted string"},
+        {"n3.tex", "% comment \n", 0, 10, true, "a TeX % comment"},
+        {"q2.go", "s := `raw`\nx := 1\n", 0, 10, false, "after a Go raw string"},
+    };
+    for (const auto &c : cases) {
+        Editor *ed = openWith(mw, dir + "/" + c.file, c.text);
+        ed->setCursorPosition(c.line, c.col);
+        settle();
+        const long pos = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+        const QString before = ed->lexer() && pos > 0 ? ed->lexer()->description(int(ed->SendScintilla(
+                                                            QsciScintillaBase::SCI_GETSTYLEAT, pos - 1)))
+                                                      : QString();
+        type(ed, "k");
+        const bool composing = tc->isComposing();
+        key(ed, Qt::Key_Escape);
+        EXPECT(QByteArray(c.file) + ": " + c.what + (c.composes ? " composes" : " does not compose") +
+                   " (style before: " + before.toUtf8() + ")",
+               composing == c.composes);
+        ed->setModified(false);
+    }
+}
+
+// Every style of every language: exactly these compose (reviewed by hand).
+static const char *const kComposingStyles[] = {
+#include "test_typing_composer_styles.inc"
+};
+
+static void testStyleTable(MainWindow &mw) {
+    std::printf("-- the styles that compose, for every language\n");
+    QStringList langs;
+    for (QAction *top : mw.menuBar()->actions()) {
+        if (!top->menu() || QString(top->text()).remove('&') != QLatin1String("Language")) continue;
+        for (QAction *a : top->menu()->actions()) {
+            if (a->isSeparator()) continue;
+            if (a->menu()) {
+                if (QString(a->text()) == QLatin1String("More Languages"))
+                    for (QAction *m : a->menu()->actions()) langs << m->text();
+                continue;
+            }
+            if (a->text() != QLatin1String("Normal Text")) langs << a->text();
+        }
+    }
+    EXPECT("the Language menu lists languages", langs.size() > 60);
+    QStringList want;
+    for (const char *line : kComposingStyles) want << QString::fromUtf8(line);
+    QStringList got;
+    for (const QString &l : langs) {
+        QsciLexer *lexer = createLexerForLanguage(l, nullptr);
+        if (!lexer) continue;
+        QStringList styles;
+        for (int st = 0; st < 256; ++st)
+            if (TypingComposer::composesInStyle(lexer, st)) styles << lexer->description(st);
+        got << l + QStringLiteral(": ") + styles.join(QStringLiteral(" | "));
+        delete lexer;
+    }
+    for (const QString &g : got)
+        if (!want.contains(g)) std::printf("    got:  \"%s\",\n", g.toUtf8().constData());
+    for (const QString &w : want)
+        if (!got.contains(w)) std::printf("    want: \"%s\",\n", w.toUtf8().constData());
+    got.sort();
+    want.sort();
+    EXPECT("composing styles match the reviewed table", got == want);
+}
+
+// A pending word is never lost to a save, a close, a replace or a lock.
+static void testPendingWordSafety(MainWindow &mw, const QString &dir) {
+    std::printf("-- a pending word lands before saves, closes, replaces and locks\n");
+    TypingComposer *tc = mw.typingComposer();
+    const QString path = dir + "/safe.txt";
+    Editor *ed = openWith(mw, path, "seed ");
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, "kaam");
+    actionNamed(mw, "Save")->trigger();  // a menu click or the toolbar: no focus change
+    settle();
+    EXPECT(shown("File > Save writes the pending word", readFile(path)), readFile(path) == u("seed काम"));
+
+    type(ed, "hai");  // no space first: the tab stays unmodified, only the word is pending
+    EXPECT("an unmodified tab with a pending word", !ed->isModified() && tc->isComposing());
+    bool reloadAsked = false;
+    QTimer watch;
+    QObject::connect(&watch, &QTimer::timeout, [&reloadAsked]() {
+        for (QWidget *w : QApplication::topLevelWidgets())
+            if (auto *box = qobject_cast<QMessageBox *>(w); box && box->isVisible()) {
+                reloadAsked = true;
+                box->reject();
+            }
+    });
+    watch.start(50);
+    actionNamed(mw, "Save All")->trigger();
+    QTest::qWait(800);  // the file watcher reports the write
+    watch.stop();
+    EXPECT(shown("Save All too", readFile(path)), readFile(path) == u("seed कामहै"));
+    EXPECT("and does not offer to reload its own write", !reloadAsked);
+
+#ifndef Q_OS_WIN  // a QMessageBox crashes offscreen Windows
+    // An unmodified tab with a pending word: closing it asks.
+    type(ed, "kiya");
+    EXPECT("the tab looks unmodified while composing", !ed->isModified() && tc->isComposing());
+    bool asked = false;
+    QTimer::singleShot(0, [&asked]() {
+        for (QWidget *w : QApplication::topLevelWidgets())
+            if (auto *box = qobject_cast<QMessageBox *>(w); box && box->isVisible()) {
+                asked = true;
+                box->reject();
+            }
+    });
+    const int tabs = mw.findChild<TabManager *>()->count();
+    QPointer<Editor> alive(ed);
+    actionNamed(mw, "Close")->trigger();
+    settle();
+    EXPECT("closing the tab asks first", asked);
+    EXPECT("and keeps the tab", alive && mw.findChild<TabManager *>()->count() == tabs);
+    if (!alive) return;
+    EXPECT(shown("with the word", ed->text()), ed->text() == u("seed कामहैकिया"));
+    QApplication::setActiveWindow(&mw);
+    ed->setFocus();
+    settle();
+#endif
+
+#ifndef Q_OS_WIN  // the keep/reload prompt is a QMessageBox
+    // An AI agent rewrites the file of a clean tab with a pending word: no silent reload.
+    {
+        const QString agentPath = dir + "/agent.txt";
+        Editor *ae = openWith(mw, agentPath, "disk one ");
+        ae->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+        type(ae, "kaam");
+        QFile af(agentPath);
+        af.open(QIODevice::WriteOnly | QIODevice::Truncate);
+        af.write("agent wrote this ");
+        af.close();
+        bool prompted = false;
+        QTimer closer;
+        QObject::connect(&closer, &QTimer::timeout, [&prompted]() {
+            for (QWidget *w : QApplication::topLevelWidgets())
+                if (auto *box = qobject_cast<QMessageBox *>(w); box && box->isVisible()) {
+                    prompted = true;
+                    box->button(QMessageBox::No) ? box->button(QMessageBox::No)->click() : box->reject();
+                }
+        });
+        closer.start(50);
+        emit mw.findChild<AIPanel *>()->fileWrittenByAgent(QFileInfo(agentPath).absoluteFilePath(), false);
+        QTest::qWait(500);
+        closer.stop();
+        EXPECT(shown("an agent write keeps the pending word", ae->text()), ae->text() == u("disk one काम"));
+        EXPECT("and asks keep or reload", prompted);
+        ae->setModified(false);
+        QApplication::setActiveWindow(&mw);
+        ed->setFocus();
+        settle();
+    }
+#endif
+
+    // Replacing the text (reload, a tool): the word goes in first, at its place.
+    ed->setText(QStringLiteral("seed "));
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, "kaam");
+    QStringList inserts;
+    auto spy = QObject::connect(ed, &QsciScintillaBase::SCN_MODIFIED,
+                                [&inserts](int, int type, const char *text, int length, int, int, int, int, int, int) {
+                                    if ((type & QsciScintillaBase::SC_MOD_INSERTTEXT) && text)
+                                        inserts << QString::fromUtf8(text, length);
+                                });
+    ed->setText(QStringLiteral("replaced"));
+    QObject::disconnect(spy);
+    EXPECT("nothing is pending after a replace", !tc->isComposing());
+    EXPECT(shown("the word went in before the new text", inserts.join('|')),
+           inserts.size() >= 2 && inserts.mid(0, inserts.size() - 1).join(QString()) == u("काम") &&
+               inserts.last() == "replaced");
+
+    // Locking: the word lands before the lock.
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, " hai");
+    ed->setReadOnly(true);
+    EXPECT(shown("read-only: the word lands first", ed->text()), ed->text() == u("replaced है") && !tc->isComposing());
+    ed->setReadOnly(false);
+    // Locked behind the editor's back: the word still lands, the lock stays.
+    type(ed, " kiya");
+    ed->SendScintilla(QsciScintillaBase::SCI_SETREADONLY, 1L);
+    key(ed, Qt::Key_Space);
+    EXPECT(shown("a word typed before a raw lock is not dropped", ed->text()), ed->text() == u("replaced है किया"));
+    EXPECT("and the editor stays read-only", ed->isReadOnly());
+    ed->setReadOnly(false);
+    ed->setModified(false);
+}
+
+// MCP verbs that move or change a buffer land the pending word first.
+static void testMcpCommitsFirst(MainWindow &mw, const QString &dir) {
+    std::printf("-- MCP: the pending word lands before a tool acts\n");
+    TypingComposer *tc = mw.typingComposer();
+    QLocalSocket sock;
+    sock.connectToServer(McpBridge::defaultServerName());
+    QElapsedTimer t;
+    t.start();
+    while (sock.state() != QLocalSocket::ConnectedState && t.elapsed() < 5000) QTest::qWait(10);
+    EXPECT("connected to the window's MCP bridge", sock.state() == QLocalSocket::ConnectedState);
+    if (sock.state() != QLocalSocket::ConnectedState) return;
+    int id = 0;
+    auto readObj = [&sock]() {
+        QElapsedTimer w;
+        w.start();
+        while (!sock.canReadLine() && w.elapsed() < 8000) QTest::qWait(5);
+        return QJsonDocument::fromJson(sock.readLine().trimmed()).object();
+    };
+    auto send = [&](const QString &verb, const QJsonObject &args) {
+        sock.write(QJsonDocument(QJsonObject{{"id", ++id}, {"verb", verb}, {"args", args}}).toJson(QJsonDocument::Compact) + '\n');
+        sock.flush();
+    };
+    readObj();  // greeting
+    auto approveCard = [&mw]() {
+        QElapsedTimer w;
+        w.start();
+        while (w.elapsed() < 5000) {
+            for (QFrame *c : mw.findChildren<QFrame *>(QStringLiteral("mcpApprovalCard")))
+                if (c->isVisible()) {
+                    c->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+                    return true;
+                }
+            QTest::qWait(10);
+        }
+        return false;
+    };
+
+    const QString path = dir + "/mcp.txt";
+    Editor *ed = openWith(mw, path, "seed ");
+    const int index = mw.findChild<TabManager *>()->currentIndex();
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, "kaam");
+    send("goto_line", {{"line", 1}, {"tab_index", index}});
+    readObj();
+    EXPECT(shown("goto_line: the word landed where it was typed", ed->text()),
+           ed->text() == u("seed काम") && !tc->isComposing());
+
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, " hai");
+    send("insert_text", {{"text", "X"}, {"tab_index", index}, {"line", 1}, {"col", 1}});
+    EXPECT("insert_text shows its card", approveCard());
+    readObj();
+    EXPECT(shown("insert_text: the word first, then the tool's text", ed->text()), ed->text() == u("Xseed काम है"));
+
+    // apply_edit looks for the word while it is still pending: it lands before the search.
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, " kaam");
+    send("apply_edit", {{"find", u("काम")}, {"replace", "KAAM"}, {"all", true}, {"tab_index", index}});
+    EXPECT("apply_edit finds the pending word and shows its card", approveCard());
+    const QJsonObject edit = readObj();
+    EXPECT(shown("apply_edit replaced both words", ed->text()), ed->text() == u("Xseed KAAM है KAAM"));
+    Q_UNUSED(edit);
+
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(ed, " kiya");
+    send("save_tab", {{"tab_index", index}});
+    EXPECT("save_tab shows its card", approveCard());
+    readObj();
+    EXPECT(shown("save_tab: the file has the word", readFile(path)), readFile(path) == u("Xseed KAAM है KAAM किया"));
+    QApplication::setActiveWindow(&mw);
+    ed->setModified(false);
+}
+
+// German, French, Spanish quotes with the real engine.
+static void testQuotes(MainWindow &mw, const QString &dir) {
+    std::printf("-- the real engine: quotes stay quotes, accents still work\n");
+    const struct { const char *scheme, *keys, *want; } cases[] = {
+        {"de", "Er sagte \"zu\" und \"Hallo\" ", "Er sagte \"zu\" und \"Hallo\" "},
+        {"de", "zu\" ", "zu\" "},
+        {"de", "fu\"r ", "für "},
+        {"fr", "il dit \"merci\" ", "il dit \"merci\" "},
+        {"fr", "e'te' ", "été "},
+        {"es", "'hola' ", "'hola' "},
+        {"es", "esta' ", "está "},
+        {"pt", "'ola' ", "'ola' "},
+        {"de", "Er sagte \"sehr scho\"n\" ", "Er sagte \"sehr schön\" "},
+        {"de", "der Mu\"ller ", "der Müller "},
+        {"fr", "il dit \"un cafe'\" ", "il dit \"un café\" "},
+        {"fr", "\"e'te'\" ", "\"été\" "},
+        {"fr", "l'e'te' aujourd'hui don't ", "l'été aujourd'hui don't "},
+        {"fr", "'cafe'' ", "'café' "},
+        {"es", "'hola' don't \"esta'\" ", "'hola' don't \"está\" "},
+        {"es", "\"muy bien esta'\" ", "\"muy bien está\" "},
+        {"pt", "\"minha ma~e\" ", "\"minha mãe\" "},
+    };
+    for (const auto &c : cases) {
+        useScheme(mw, c.scheme);
+        Editor *ed = freshTab(mw);
+        type(ed, QString::fromUtf8(c.keys));
+        EXPECT(shown((QByteArray(c.scheme) + ": " + c.keys).constData(), ed->text()), ed->text() == u(c.want));
+        ed->setModified(false);
+    }
+    // A string in code, closed by the quote that ends the word.
+    useScheme(mw, "fr");
+    Editor *py = openWith(mw, dir + "/s.py", "s = \"");
+    py->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    type(py, QStringLiteral("le cafe'\""));
+    mw.typingComposer()->commitPending();
+    EXPECT(shown("fr: a Python string s = \"le cafe'\"", py->text()), py->text() == u("s = \"le café\""));
+    py->setModified(false);
+}
+
+// The language-change note sits right under the interface language only.
+static void testPreferencesLayout(MainWindow &mw) {
+    std::printf("-- Preferences: the restart note belongs to the interface language\n");
+    bool checked = false;
+    QTimer::singleShot(0, [&checked]() {
+        for (QWidget *w : QApplication::topLevelWidgets()) {
+            auto *dlg = qobject_cast<PreferencesDialog *>(w);
+            if (!dlg) continue;
+            auto *ui = dlg->findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
+            auto *typing = dlg->findChild<QWidget *>(QStringLiteral("typingLanguageRow"));
+            QLabel *note = nullptr;
+            for (QLabel *l : dlg->findChildren<QLabel *>())
+                if (l->text().startsWith(QStringLiteral("Takes effect"))) note = l;
+            if (ui && typing && note) {
+                const int uiY = ui->mapTo(dlg, QPoint()).y(), noteY = note->mapTo(dlg, QPoint()).y(),
+                          typingY = typing->mapTo(dlg, QPoint()).y();
+                checked = uiY < noteY && noteY < typingY;
+            }
+            dlg->reject();
+        }
+    });
+    actionNamed(mw, "Preferences...")->trigger();
+    settle();
+    EXPECT("the restart note is between the interface and typing languages", checked);
+    QApplication::setActiveWindow(&mw);
+}
+
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -675,6 +1100,11 @@ int main(int argc, char *argv[]) {
         testMacro(mw);
         testOvertype(mw);
         testCodeFile(mw, wd.path());
+        testCodeBoundaries(mw, wd.path());
+        testStyleTable(mw);
+        testPendingWordSafety(mw, wd.path());
+        testMcpCommitsFirst(mw, wd.path());
+        testPreferencesLayout(mw);
         testShortcutsWhileComposing(mw, wd.path());
         testInputMethod(mw);
         testOtherSchemes(mw);
@@ -684,7 +1114,12 @@ int main(int argc, char *argv[]) {
 
         std::printf("-- on at quit is remembered\n");
         EXPECT("typing is on before closing", mw.typingEnabled());
+        Editor *last = freshTab(mw);
+        type(last, "namaste");
+        EXPECT("a word is pending at quit", mw.typingComposer()->isComposing());
         mw.close();
+        EXPECT("the session written at close holds it",
+               readFile(Config::appConfigDir() + "/session.json").contains(u("नमस्ते")));
         EXPECT("closing records it", Config::instance().typingOn);
     }
     {
@@ -696,6 +1131,27 @@ int main(int argc, char *argv[]) {
         standalone.show();
         settle();
         EXPECT("the toggle is per window", !standalone.typingEnabled());
+#ifndef Q_OS_WIN  // a QMessageBox crashes offscreen Windows
+        {
+            // A window without a session asks about a tab whose only change is a pending word.
+            standalone.setTypingEnabled(true);
+            Editor *se = freshTab(standalone);
+            type(se, "kaam");
+            bool asked = false;
+            QTimer::singleShot(0, [&asked]() {
+                for (QWidget *w : QApplication::topLevelWidgets())
+                    if (auto *box = qobject_cast<QMessageBox *>(w); box && box->isVisible()) {
+                        asked = true;
+                        box->reject();
+                    }
+            });
+            standalone.close();
+            settle();
+            EXPECT("closing a window without a session asks about the pending word", asked);
+            se->setModified(false);
+            standalone.setTypingEnabled(false);
+        }
+#endif
         mw2.setTypingEnabled(false);
         mw2.close();
         EXPECT("off at quit is recorded", !Config::instance().typingOn);
@@ -729,6 +1185,34 @@ int main(int argc, char *argv[]) {
         EXPECT(shown("kaam + Space types काम", ed->text()), ed->text() == u("काम "));
         type(ed, "kya 2 ");
         EXPECT(shown("kya and a Hindi digit", ed->text()), ed->text() == u("काम क्या २ "));
+        testQuotes(mw4, wd.path());
+        const struct { const char *scheme, *keys, *want; } words[] = {
+            {"hi", "raam| ", "राम। "},     {"hi", "raam|| ", "राम॥ "},
+            {"hi", "kaam, jal ", "काम, जल "},
+            {"fr", "e'te' ", "été "},      {"ko-2set", "gksrnrdj ", "한국어 "},
+            {"ko-rr", "hangugeo ", "한국어 "}, {"ja-kana", "arigatou ", "ありがとう "},
+            {"zh-pinyin", "zhong1guo2 ", "zhōngguó "},
+        };
+        for (const auto &w : words) {
+            QAction *pick = nullptr;
+            if (auto *menu = mw4.findChild<QMenu *>(QStringLiteral("menuPhoneticTyping")))
+                for (QAction *a : menu->actions())
+                    if (a->data().toString() == QLatin1String(w.scheme)) pick = a;
+            EXPECT(QByteArray("the menu lists ") + w.scheme, pick);
+            if (!pick) continue;
+            pick->trigger();
+            settle();
+            Editor *e = freshTab(mw4);
+            type(e, w.keys);
+            EXPECT(shown((QByteArray(w.scheme) + ": " + w.keys).constData(), e->text()), e->text() == u(w.want));
+            e->setModified(false);
+        }
+        // Longer than the engine takes: no candidates, so the Latin goes in as typed.
+        Editor *e = freshTab(mw4);
+        const QByteArray longWord = QByteArray(300, 'k');
+        type(e, (longWord + " ").constData());
+        EXPECT("a 300-letter word stays Latin", e->text() == QString::fromLatin1(longWord + " "));
+        e->setModified(false);
         ed->setModified(false);
         mw4.setTypingEnabled(false);
         mw4.close();

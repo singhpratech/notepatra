@@ -25,6 +25,8 @@ Th	ट
 D	ट
 Dh	ट
 d	ट	त:2
+# Word-initial d is த in native and Sanskrit words (dosai, deepavali, dhinam).
+^d	त	ट:2
 th	त
 dh	त
 tr	ऱऱ	टर:2
@@ -36,7 +38,8 @@ n>T	न	ऩ:2
 n>K	ङ	ऩ:2
 n>J	ञ	ऩ:2
 n>R	ण	ऩ:2
-<Vn$	ऩ	न:2
+# Final n is ன் (ந் never ends a word); ண் is the alternative (kann, pen).
+<Vn$	ऩ	ण:3
 N	ण
 p	प
 ph	प
@@ -47,7 +50,7 @@ m	म
 r	र
 R	ऱ
 rr	ऱऱ
-l	ल
+l	ल	ळ:3
 L	ळ
 zh	ऴ
 z	ऴ	ज:2
@@ -61,3 +64,5 @@ Sh	ष
 h	ह
 x	क्ष
 q	क
+# nn is ன்ன (ennoda, innum) or ண்ண (pannu, kannu); never ன்ந.
+nn	ऩऩ	णण:2

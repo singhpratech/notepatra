@@ -50,3 +50,73 @@ dikri	દીકરી
 kyare	ક્યારે
 ketlu	કેટલું
 2024	2024	digits
+# 2026-12 review: words that failed top-1 in realistic typed phrases before the review
+majama	મજામાં
+rahul	રાહુલ	in
+ma	માં
+rahu	રહું
+jamva	જમવા
+chalo	ચાલો
+su	શું
+kai	કંઈ
+nahi	નહીં
+malishu	મળીશું
+jai	જય
+krishna	કૃષ્ણ
+aavish	આવીશ
+pivi	પીવી
+thodi	થોડી
+var	વાર
+dhime	ધીમે
+maline	મળીને
+maro	મારો
+mari	મારી
+mummy	મમ્મી
+papa	પપ્પા
+jau	જાઉં
+thayu	થયું
+vandho	વાંધો
+lagyu	લાગ્યું
+tamaro	તમારો
+ahiya	અહીંયા
+tya	ત્યાં
+chhiye	છીએ
+navratri	નવરાત્રી
+dhokla	ઢોકળા
+khaman	ખમણ
+thaki	થાકી
+bhukh	ભૂખ
+lagi	લાગી
+ketla	કેટલા
+vagya	વાગ્યા
+rupiya	રૂપિયા
+monghu	મોંઘું
+sastu	સસ્તું
+sachi	સાચી
+karu	કરું
+office	ઓફિસ
+mare	મારે
+tu	તું
+mara	મારા
+malo	મળો
+varsad	વરસાદ
+padyo	પડ્યો
+aavishu	આવીશું
+sachu	સાચું
+samjayu	સમજાયું
+# TODO-RULE: pivdavo	પીવડાવો	(got ['પિવદવો', 'પિવ્દવો', 'પિવડવો'])
+dukan	દુકાન
+phone	ફોન
+karish	કરીશ
+saja	સાજા
+thai	થઈ
+janmdivas	જન્મદિવસ
+bik	બીક	in
+lage	લાગે
+jaiye	જઈએ
+# 2026-12 review: rule cases (words not in the table)
+thayu	થયું
+lakhvu	લખવું
+lakhvu	લખવું
+samajvu	સમજવું
+aavvu	આવવું

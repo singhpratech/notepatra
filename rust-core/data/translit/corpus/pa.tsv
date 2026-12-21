@@ -6,7 +6,8 @@ kithe	ਕਿੱਥੇ
 ki	ਕੀ
 hai	ਹੈ
 nahi	ਨਹੀਂ
-sat	ਸਤ
+sat	ਸਤਿ
+sat	ਸਤ	in
 sri	ਸ੍ਰੀ
 akal	ਅਕਾਲ
 dhanvaad	ਧੰਨਵਾਦ
@@ -51,3 +52,61 @@ ghoRa	ਘੋੜਾ
 siMgh	ਸਿੰਘ
 maaM	ਮਾਂ
 2024	2024	digits
+# 2026-12 review: words that failed top-1 in realistic typed phrases before the review
+theek	ਠੀਕ
+rahul	ਰਾਹੁਲ	in
+sab	ਸਭ
+reha	ਰਿਹਾ
+vadhiya	ਵਧੀਆ
+milange	ਮਿਲਾਂਗੇ
+rab	ਰੱਬ
+rakha	ਰਾਖਾ
+sadda	ਸਾਡਾ
+chaliye	ਚੱਲੀਏ
+kithon	ਕਿੱਥੋਂ
+ton	ਤੋਂ
+das	ਦੱਸ
+waheguru	ਵਾਹਿਗੁਰੂ
+khalsa	ਖ਼ਾਲਸਾ
+gurdwara	ਗੁਰਦੁਆਰਾ
+sahib	ਸਾਹਿਬ
+chak	ਚੱਕ
+bhukh	ਭੁੱਖ
+lagi	ਲੱਗੀ
+sarson	ਸਰ੍ਹੋਂ
+thodi	ਥੋੜ੍ਹੀ
+kinne	ਕਿੰਨੇ
+mehnga	ਮਹਿੰਗਾ
+sohni	ਸੋਹਣੀ
+vadhaiyan	ਵਧਾਈਆਂ
+mubarak	ਮੁਬਾਰਕ
+mehar	ਮਿਹਰ
+aavanga	ਆਵਾਂਗਾ
+school	ਸਕੂਲ
+lai	ਲਈ
+chutti	ਛੁੱਟੀ
+nu	ਨੂੰ
+meeh	ਮੀਂਹ
+peya	ਪਿਆ
+gayi	ਗਈ
+sareyan	ਸਾਰਿਆਂ
+lagya	ਲੱਗਿਆ
+aavange	ਆਵਾਂਗੇ
+sach	ਸੱਚ
+kuch	ਕੁਝ
+aaya	ਆਇਆ
+hoye	ਹੋਏ
+phone	ਫ਼ੋਨ
+karanga	ਕਰਾਂਗਾ
+bapu	ਬਾਪੂ
+dar	ਡਰ
+lagda	ਲੱਗਦਾ
+# 2026-12 review: rule cases (words not in the table)
+ton	ਤੋਂ
+jadon	ਜਦੋਂ
+rondi	ਰੋਂਦੀ
+sona	ਸੋਨਾ
+duniya	ਦੁਨੀਆ
+tiyar	ਤਿਆਰ
+pehla	ਪਹਿਲਾ
+kehnde	ਕਹਿੰਦੇ

@@ -70,3 +70,29 @@ a6	a6
 ma9	ma9
 x3	x3
 ni3	ni3	in
+# review 2026-12: English words and numbers in a pinyin document stay as typed
+solve	solve
+involve	involve
+envy	envy
+invite	invite
+convert	convert
+environment	environment
+silver	silver
+twelve	twelve
+covid19	covid19
+win10	win10
+iphone12	iphone12
+level3	level3
+step2	step2
+mp3	mp3
+# ü still composes where it is pinyin
+nvren	nüren
+lvse	lüse
+nv3ren2	nǚrén
+lv3you2	lǚyóu
+nve4dai4	nüèdài
+xiao4lv4	xiàolǜ
+er2	ér
+wanr2	wánr
+ng2	ńg
+xi1'an1	xī'ān

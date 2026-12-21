@@ -21,10 +21,14 @@
 // sends and the one Editor::keyPressEvent turns such key text into (plain
 // QScintilla aborts on multi-code-point key text). A cluster the widget
 // ignores is inserted with SCI_REPLACESEL instead. Callers that filter key
-// events skip the ones sent while inProgress() is true.
+// events skip the ones sent while inProgress() is true. Text longer than
+// kKeyPathClusters with one caret (a paste, a long entry) goes in with a single
+// SCI_REPLACESEL (still overtype and macro-recorded): per-key typing is O(n^2).
 namespace NpTextCommit {
 
-enum class Path { None, KeyEvents, ReplaceSel };
+enum class Path { None, KeyEvents, ReplaceSel, Insert };
+
+constexpr int kKeyPathClusters = 64;
 
 namespace Detail {
 inline int &depth() {
@@ -50,8 +54,38 @@ inline int keyFor(const QString &cluster, QString *text) {
     return 0;
 }
 
+// One SCI_REPLACESEL for the whole text: the doc's line endings, overtype up to the line end.
+inline void insertWhole(QsciScintilla *ed, QString text) {
+    static const char *const eols[] = {"\r\n", "\r", "\n"};
+    const long mode = ed->SendScintilla(QsciScintillaBase::SCI_GETEOLMODE);
+    text.replace(QLatin1String("\r\n"), QLatin1String("\n")).replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    text.replace(QLatin1Char('\n'), QLatin1String(eols[mode >= 0 && mode <= 2 ? mode : 2]));
+    const long start = ed->SendScintilla(QsciScintillaBase::SCI_GETSELECTIONSTART);
+    long end = ed->SendScintilla(QsciScintillaBase::SCI_GETSELECTIONEND);
+    if (start == end && ed->overwriteMode()) {
+        const long line = ed->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, start);
+        const long lineEnd = ed->SendScintilla(QsciScintillaBase::SCI_GETLINEENDPOSITION, line);
+        const long over = ed->SendScintilla(QsciScintillaBase::SCI_POSITIONRELATIVE, start,
+                                            long(text.toUcs4().size()));
+        end = over > start ? qMin(over, lineEnd) : lineEnd;
+        ed->SendScintilla(QsciScintillaBase::SCI_SETSEL, start, end);
+    }
+    const QByteArray bytes = text.toUtf8();
+    ed->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, static_cast<unsigned long>(0), bytes.constData());
+}
+
 inline Path commit(QsciScintilla *ed, const QString &text) {
     if (!ed || text.isEmpty() || ed->isReadOnly()) return Path::None;
+    int clusters = 0;
+    for (int i = 0; i < text.size() && clusters <= kKeyPathClusters; i = Grapheme::clusterEnd(text, i)) ++clusters;
+    if (clusters > kKeyPathClusters && ed->SendScintilla(QsciScintillaBase::SCI_GETSELECTIONS) == 1) {
+        ++Detail::depth();
+        ed->beginUndoAction();
+        insertWhole(ed, text);
+        ed->endUndoAction();
+        --Detail::depth();
+        return Path::Insert;
+    }
     Path path = Path::KeyEvents;
     int inserted = 0;
     const QMetaObject::Connection watch = QObject::connect(

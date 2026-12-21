@@ -46,6 +46,7 @@ fn is_consonant(c: char) -> bool {
 
 pub fn hiragana(input: &str) -> String {
     let (map, max) = table();
+    let orig: Vec<char> = input.chars().collect();
     let s = input.to_ascii_lowercase();
     let b: Vec<char> = s.chars().collect();
     let mut out = String::new();
@@ -87,7 +88,8 @@ pub fn hiragana(input: &str) -> String {
         if c == 'n' && b.get(i + 1).is_none_or(|&d| is_consonant(d) && d != 'y') {
             out.push('ん');
         } else {
-            out.push(c);
+            // Not kana: keep the letter as typed (PC stays PC).
+            out.push(orig[i]);
         }
         i += 1;
     }
@@ -103,11 +105,44 @@ pub fn katakana(hira: &str) -> String {
         .collect()
 }
 
+/// Hepburn long vowels (macron or circumflex) spelled out for the kana
+/// table: ā aa, ī ii, ū uu, ē ee, ō `o_long` (ou or oo); `bar` writes ー.
+fn spell_long(input: &str, o_long: &str, bar: bool) -> String {
+    let mut s = String::with_capacity(input.len() + 4);
+    for c in input.chars() {
+        let (v, long) = match c {
+            'ā' | 'Ā' | 'â' | 'Â' => ('a', "a"),
+            'ī' | 'Ī' | 'î' | 'Î' => ('i', "i"),
+            'ū' | 'Ū' | 'û' | 'Û' => ('u', "u"),
+            'ē' | 'Ē' | 'ê' | 'Ê' => ('e', "e"),
+            'ō' | 'Ō' | 'ô' | 'Ô' => ('o', o_long),
+            c => {
+                s.push(c);
+                continue;
+            }
+        };
+        s.push(v);
+        s.push_str(if bar { "-" } else { long });
+    }
+    s
+}
+
 pub fn convert(input: &str) -> Output {
-    let h = hiragana(input);
-    let k = katakana(&h);
+    let long = input.chars().any(|c| "āĀâÂīĪîÎūŪûÛēĒêÊōŌôÔ".contains(c));
+    if !long {
+        let h = hiragana(input);
+        let k = katakana(&h);
+        return Output {
+            candidates: vec![h.clone(), k],
+            exact: h,
+        };
+    }
+    // Tōkyō とうきょう, kōhī コーヒー, Ōsaka おおさか.
+    let h = hiragana(&spell_long(input, "u", false));
+    let k = katakana(&hiragana(&spell_long(input, "", true)));
+    let h_oo = hiragana(&spell_long(input, "o", false));
     Output {
-        candidates: vec![h.clone(), k],
+        candidates: vec![h.clone(), k, h_oo],
         exact: h,
     }
 }
