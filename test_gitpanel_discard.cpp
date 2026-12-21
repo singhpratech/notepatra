@@ -110,6 +110,17 @@ static QString discardVia(GitPanel *panel, const QString &path, bool yes) {
         return QString();
     }
     QString seen;
+    // Polls until the confirmation shows: a single zero-delay shot could run
+    // before the box was up and leave it waiting forever.
+    QTimer answer;
+    QObject::connect(&answer, &QTimer::timeout, [&]() {
+        for (QWidget *w : QApplication::topLevelWidgets()) {
+            auto *box = qobject_cast<QMessageBox *>(w);
+            if (!box || !box->isVisible() || !seen.isEmpty()) continue;
+            seen = box->windowTitle() + QLatin1Char('\n') + box->text();
+            box->button(yes ? QMessageBox::Yes : QMessageBox::No)->click();
+        }
+    });
     QTimer::singleShot(0, [&]() {
         auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
         if (!menu) return;
@@ -118,15 +129,9 @@ static QString discardVia(GitPanel *panel, const QString &path, bool yes) {
             if (a->text() == T("Discard")) discard = a;
         menu->close();
         if (!discard) return;
-        QTimer::singleShot(0, [&]() {
-            for (QWidget *w : QApplication::topLevelWidgets()) {
-                auto *box = qobject_cast<QMessageBox *>(w);
-                if (!box || !box->isVisible()) continue;
-                seen = box->windowTitle() + QLatin1Char('\n') + box->text();
-                box->button(yes ? QMessageBox::Yes : QMessageBox::No)->click();
-            }
-        });
+        answer.start(20);
         discard->trigger();
+        answer.stop();
     });
     tree->scrollToItem(row);
     emit tree->customContextMenuRequested(tree->visualItemRect(row).center());
