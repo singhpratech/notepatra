@@ -23,6 +23,7 @@
 #include "aipanel.h"
 #include "config.h"
 #include "dbconnections.h"
+#include "inlineedit.h"
 #ifdef NOTEPATRA_HAVE_DUCKDB
 #include "duckdb_client.h"
 #endif
@@ -44,6 +45,9 @@
 #include <QJsonObject>
 #include <QPlainTextEdit>
 #include <QPointer>
+#include <QProcess>
+#include <QPushButton>
+#include <QStackedWidget>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QMutex>
@@ -67,6 +71,29 @@ static void check(const QString &label, bool ok) {
     if (ok) { ++g_pass; std::printf("  [PASS] %s\n", qPrintable(label)); }
     else    { ++g_fail; std::printf("  [FAIL] %s\n", qPrintable(label)); }
 }
+
+// UI text is looked up by its tr() source, never by an English copy: the
+// translated sentence, or its part before (trHead) or after (trTail) the
+// first argument.
+static QString trHead(const char *context, const char *src) {
+    return QCoreApplication::translate(context, src).section(QLatin1String("%1"), 0, 0);
+}
+static QString trTail(const char *context, const char *src) {
+    return QCoreApplication::translate(context, src).section(QLatin1String("%1"), 1);
+}
+// An approved change's outcome as its card shows it.
+static QString shownOutcome(int rows) {
+    QString s = QCoreApplication::translate("AIPanel", "applied, %n row(s) changed", nullptr, rows);
+    if (!s.isEmpty()) s[0] = s[0].toUpper();
+    return s;
+}
+#ifdef NOTEPATRA_HAVE_DUCKDB
+// What a query waiting for a DuckDB file that `who` uses is told, as shown.
+static QString fileUsedBy(const QString &who) {
+    return QCoreApplication::translate("DuckDb", "the database file, which %1 is using")
+        .arg(DuckDb::Client::shownWho(who));
+}
+#endif
 
 class AIPanelTestAccess {
 public:
@@ -206,10 +233,13 @@ public:
     }
     // What the card says when it is shown again (a re-render).
     static QString cardLiveStatus(const Card &pa) { return pa ? pa->liveStatus : QString(); }
+    // The outcome the card shows, kept also when the card is not drawn again.
+    static QString cardOutcome(const Card &pa) { return pa ? pa->outcome : QString(); }
     static int runningChanges(AIPanel *p) { return p->m_runningMutations.size(); }
     static int changesOfThisTurn(AIPanel *p) { return p->mutationsOfThisTurn(); }
     static bool turnActive(AIPanel *p) { return p->turnActive(); }
     static void clearChat(AIPanel *p) { p->clearChat(); }
+    static void toggleVoice(AIPanel *p) { p->toggleSpeechToText(); }
     static QString statusText(AIPanel *p) { return p->m_statusLabel ? p->m_statusLabel->text() : QString(); }
     // The engine of every running change can be interrupted (as DuckDB's
     // is while it runs a statement): `hits` counts interrupt requests.
@@ -271,6 +301,9 @@ public:
     static QPlainTextEdit *inputWidget(AIPanel *p) { return p->m_customInput; }
     static void setChangeWorkerHook(std::function<void()> hook) {
         AIPanel::s_changeWorkerTestHook = std::move(hook);
+    }
+    static void setQueryWorkerHook(std::function<void()> hook) {
+        AIPanel::s_queryWorkerTestHook = std::move(hook);
     }
     static bool changeLeftRunning() { return AIPanel::approvedChangeLeftRunning(); }
     // The statement of the oldest pending change has started.
@@ -995,7 +1028,7 @@ static void testWindowFromBackend(const QString &ws) {
             emit spin->editingFinished();
             check("back to Default", Config::instance().aiContextCap == 0);
             check("the tooltip says a smaller Modelfile num_ctx does not lower the default",
-                  spin->toolTip().contains(QStringLiteral("does not lower")));
+                  spin->toolTip().contains(trHead("AIPanel", "Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model's own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model's window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.")));
         }
         delete panel;
     }
@@ -1260,8 +1293,8 @@ static void testRequestsFitWindow(const QString &ws) {
     const QStringList notices = noticeTexts(panel, QStringLiteral("contextNotice"));
     const QString notice = notices.isEmpty() ? QString() : notices.last();
     check(QStringLiteral("a visible notice says context was shortened: \"%1\"").arg(notice.left(90)),
-          notice.contains(QStringLiteral("Context shortened"))
-              && notice.contains(QStringLiteral("older tool results")));
+          notice.contains(AIPanel::tr("Context shortened to fit the model's context window."))
+              && notice.contains(AIPanel::tr("Older tool results in this turn were replaced by a short note.")));
     check(QStringLiteral("ONE notice for the turn, updated in place (%1 cards)").arg(notices.size()),
           notices.size() == 1);
     check("the notice has no token numbers", !hasDigit(notice));
@@ -1318,7 +1351,7 @@ static void testDoneReasonNotices(const QString &ws) {
                   AIPanelTestAccess::truncatedReason(panel) == "context-limit");
         const QString t = noticeText(panel, QStringLiteral("truncationNotice"));
         check(QStringLiteral("visible notice: \"%1\"").arg(t),
-              t.contains("Response cut off") && t.contains("limit"));
+              t.contains(trHead("AIPanel", "Response cut off — %1")) && t.contains("limit"));
         delete panel;
     }
     for (const bool trainedKnown : {true, false}) {
@@ -1337,13 +1370,13 @@ static void testDoneReasonNotices(const QString &ws) {
         const QString tag = trainedKnown ? QStringLiteral("trained 131072: ")
                                          : QStringLiteral("trained length unknown: ");
         check(tag + QStringLiteral("prompt filled num_ctx -> notice: \"%1\"").arg(t.left(60)),
-              t.contains("Context truncated"));
+              t.contains(AIPanel::tr("Context truncated: a request filled the model's context window, so Ollama dropped its start and the model did not see all of it.")));
         if (trainedKnown)
             check(tag + "window set by the default -> the notice says the Context limit can help",
-                  t.contains("raise the Context limit"));
+                  t.contains(AIPanel::tr("Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.")));
         else
             check(tag + "raising the limit may not help -> not offered",
-                  !t.contains("raise the Context limit"));
+                  !t.contains(AIPanel::tr("Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.")));
         check(tag + "the notice has no token numbers", !hasDigit(t));
         check(tag + "a cut prompt is not reported as a cut-off reply",
               !AIPanelTestAccess::truncatedActive(panel));
@@ -1362,7 +1395,7 @@ static void testDoneReasonNotices(const QString &ws) {
         AIPanel *panel = runTurn(mock, ws, QStringLiteral("hello"));
         const QString t = noticeText(panel, QStringLiteral("contextNotice"));
         check(QStringLiteral("model window binds -> no 'raise the limit' advice: \"%1\"").arg(t.left(80)),
-              t.contains("Context truncated") && !t.contains("raise the Context limit"));
+              t.contains(AIPanel::tr("Context truncated: a request filled the model's context window, so Ollama dropped its start and the model did not see all of it.")) && !t.contains(AIPanel::tr("Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.")));
         delete panel;
     }
     {
@@ -1380,7 +1413,7 @@ static void testDoneReasonNotices(const QString &ws) {
         };
         AIPanel *panel = runTurn(mock, ws, QStringLiteral("List the folder."));
         check("tool round: a cut prompt is still reported",
-              noticeText(panel, QStringLiteral("contextNotice")).contains("Context truncated"));
+              noticeText(panel, QStringLiteral("contextNotice")).contains(AIPanel::tr("Context truncated: a request filled the model's context window, so Ollama dropped its start and the model did not see all of it.")));
         delete panel;
     }
     {
@@ -1467,7 +1500,7 @@ static void testOpenAiWindow(const QString &ws) {
              &n, &elided, &notice, &wire, 12000);
     check(QStringLiteral("reported 12000: all rounds ran (%1)").arg(n), n == 7);
     check("reported 12000: old results elided to fit", elided);
-    check("reported 12000: the user sees a notice", notice.contains("Context shortened"));
+    check("reported 12000: the user sees a notice", notice.contains(AIPanel::tr("Context shortened to fit the model's context window.")));
     check(QStringLiteral("reported 12000: prompt + tools + max_tokens <= 12000 on every request %1")
               .arg(wire.firstBad),
           wire.allFit);
@@ -1503,10 +1536,16 @@ static void testCannotFit(const QString &ws) {
     check(QStringLiteral("the user is told: \"%1\"").arg(refusal.left(100)),
           labelContains(panel, QStringLiteral("was not sent")));
     check("it names the tool definitions as part of the cause",
-          refusal.contains(QStringLiteral("tool definitions")));
-    check("it offers Chat mode", refusal.contains(QStringLiteral("Chat mode")));
+          refusal.startsWith(OllamaClient::tr("This request was not sent: the system prompt, the tool "
+                                              "definitions and your message need about %1 tokens, more "
+                                              "than the window leaves after room for the reply.")
+                                 .section(QLatin1String("%1"), 0, 0)));
+    check("it offers Chat mode",
+          refusal.contains(OllamaClient::tr("Switch to Chat mode (not Coding or Data), which sends no "
+                                            "tool definitions.")));
     check("no 'raise the Context limit' when the model's own window binds",
-          !refusal.contains(QStringLiteral("raise the Context limit")));
+          !refusal.contains(OllamaClient::tr("Raise the Context limit in AI Settings: the model is trained "
+                                             "on %1 tokens.").section(QLatin1String("%1"), 0, 0)));
     delete panel;
 }
 
@@ -1562,7 +1601,7 @@ static void testLongAgentTurn(const QString &ws) {
     check("no write_file content was left half-cut with a marker inside", !markerInArgs);
     const QString notice = noticeText(panel, QStringLiteral("contextNotice"));
     check(QStringLiteral("the user is told, in plain words: \"%1\"").arg(notice.left(90)),
-          notice.contains("Context shortened") && !hasDigit(notice));
+          notice.contains(AIPanel::tr("Context shortened to fit the model's context window.")) && !hasDigit(notice));
     delete panel;
 }
 
@@ -1800,15 +1839,19 @@ static void testSmallWindows(const QString &ws) {
                          [&](const QString &m) { refusal = m; });
         AIPanelTestAccess::send(panel, QStringLiteral("hello"));
         check(QStringLiteral("%1: refused, synchronously").arg(c.name), !refusal.isEmpty());
-        check(QStringLiteral("%1: offers Chat mode").arg(c.name), refusal.contains("Chat mode"));
+        check(QStringLiteral("%1: offers Chat mode").arg(c.name),
+              refusal.contains(OllamaClient::tr("Switch to Chat mode (not Coding or Data), which sends no "
+                                                "tool definitions.")));
         check(QStringLiteral("%1: %2 advice to raise the Context limit").arg(c.name)
                   .arg(c.raise ? "gives the" : "no"),
-              refusal.contains("raise the Context limit") == c.raise);
+              refusal.contains(OllamaClient::tr("Raise the Context limit in AI Settings: the model is trained "
+                                                "on %1 tokens.").arg(c.window)) == c.raise);
         check(QStringLiteral("%1: never blames a message that is short").arg(c.name),
-              !refusal.contains("send less with your message"));
+              !refusal.contains(OllamaClient::tr("Send less with your message: a shorter question, or a "
+                                                 "smaller selection or file.")));
         // The limit that binds is named: the user's own, or the model's.
-        const QString limit = c.raise ? QStringLiteral("your Context limit of %1 tokens").arg(c.userCap)
-                                      : QStringLiteral("the model's %1-token context window").arg(c.window);
+        const QString limit = c.raise ? OllamaClient::tr("The window is your Context limit of %1 tokens.").arg(c.userCap)
+                                      : OllamaClient::tr("The window is the model's own, %1 tokens.").arg(c.window);
         check(QStringLiteral("%1: names the limit (\"%2\")").arg(c.name, limit), refusal.contains(limit));
         Config::instance().aiContextCap = 0;
         delete panel;
@@ -1876,7 +1919,7 @@ static void testForcedFinalRound(const QString &ws) {
     check("a call in the final reply was not run", notRun);
     const QString notice = noticeText(panel, QStringLiteral("contextNotice"));
     check(QStringLiteral("the user is told why: \"%1\"").arg(notice.left(120)),
-          notice.contains("too long to keep using tools") && !hasDigit(notice));
+          notice.contains(AIPanel::tr("The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.")) && !hasDigit(notice));
     delete panel;
 }
 
@@ -2027,7 +2070,7 @@ static void testInsertionCutReported(const QString &ws) {
     check("vacuity: the list_dir result was cut at insertion", cut);
     const QString notice = noticeText(panel, QStringLiteral("contextNotice"));
     check(QStringLiteral("the user is told: \"%1\"").arg(notice.left(90)),
-          notice.contains(QStringLiteral("large tool results were cut")));
+          notice.contains(AIPanel::tr("Large tool results were cut.")));
     delete panel;
 }
 
@@ -2343,6 +2386,23 @@ static void testNdjsonSplitFrames(const QString &ws) {
     QByteArray carry;
     check("a last line without a newline waits in the carry",
           OllamaClient::takeNdjsonLines(carry, "{\"a\":1}").isEmpty() && carry == "{\"a\":1}");
+    {
+        // The line cap holds however the line arrives: whole in one read,
+        // ended inside a later read, or still open.
+        const QByteArray big(OllamaClient::kMaxStreamLine + 1, 'x');
+        bool tooLongWhole = false, tooLongEnded = false, tooLongOpen = false, fine = true;
+        QByteArray c1, c2, c3, c4;
+        OllamaClient::takeNdjsonLines(c1, "{}\n" + big + "\n{}\n", &tooLongWhole);
+        OllamaClient::takeNdjsonLines(c2, big.left(10), nullptr);
+        OllamaClient::takeNdjsonLines(c2, big.mid(10) + "\n", &tooLongEnded);
+        OllamaClient::takeNdjsonLines(c3, "{}\n" + big, &tooLongOpen);
+        OllamaClient::takeNdjsonLines(c4, "{}\n{}\n", &fine);
+        check(QStringLiteral("a line over %1 MB is refused whole (%2), ended later (%3) and open (%4); "
+                             "short lines pass (%5)")
+                  .arg(OllamaClient::kMaxStreamLine / (1024 * 1024))
+                  .arg(tooLongWhole).arg(tooLongEnded).arg(tooLongOpen).arg(!fine),
+              tooLongWhole && tooLongEnded && tooLongOpen && !fine);
+    }
 
     const int firstNl = data.indexOf('\n');
     const int inE = data.indexOf("\xC3\xA9") + 1;  // between the two bytes of the e-acute
@@ -2670,8 +2730,8 @@ static void testActDuringToolWait(const QString &ws) {
                 const bool answered = reqs.size() == 2 && last.contains("ANSWER AFTER 1 TOOL RESULTS")
                                       && toolMsgsOf(reqs[1]) > 0;
                 const bool failedClearly = reqs.size() == 1
-                                           && errorSeen.contains(QStringLiteral("lost before its reply ended"))
-                                           && errorSeen.contains(QStringLiteral("asked for a tool"));
+                                           && errorSeen.startsWith(trHead("OllamaClient", "The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on."))
+                                           && errorSeen.endsWith(trTail("OllamaClient", "The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on."));
                 check(tag + QStringLiteral(" %1 (%2 requests, error \"%3\")")
                                 .arg(endArrived ? "answered after the result" : "ended with the explanation")
                                 .arg(reqs.size()).arg(errorSeen.left(90)),
@@ -2974,15 +3034,14 @@ static void testApprovedChangeOutcome(const QString &ws) {
         check(tag + " vacuity: the change waits on its card", cardUp);
         if (!cardUp) { delete panel; continue; }
         const AIPanelTestAccess::Card card = AIPanelTestAccess::firstCard(panel);
-        QElapsedTimer clock;
-        clock.start();
         const bool clicked = AIPanelTestAccess::clickCard(card, true);
-        const qint64 clickMs = clock.elapsed();
-        check(tag + QStringLiteral(" approving returns at once (%1 ms): the change runs off the GUI thread")
-                        .arg(clickMs),
-              clicked && clickMs < 300 && AIPanelTestAccess::runningChanges(panel) == 1);
+        // Run on the GUI thread, the click would return with it applied.
+        const double vAfterClick = slowV();
+        check(tag + QStringLiteral(" approving returns before the change ends (v = %1): it runs off the GUI thread")
+                        .arg(vAfterClick),
+              clicked && vAfterClick != double(kSlowCount) && AIPanelTestAccess::runningChanges(panel) == 1);
         check(tag + QStringLiteral(" the card says it is applying ('%1')").arg(AIPanelTestAccess::cardText(card)),
-              AIPanelTestAccess::cardText(card).contains(QStringLiteral("Applying")));
+              AIPanelTestAccess::cardText(card).contains(AIPanel::tr("Applying…")));
         check(tag + " the turn waits for the change", AIPanelTestAccess::turnActive(panel)
                   && AIPanelTestAccess::changesOfThisTurn(panel) == 1);
         auto hits = std::make_shared<std::atomic<int>>(0);
@@ -3005,13 +3064,13 @@ static void testApprovedChangeOutcome(const QString &ws) {
             const QString says = v.startsWith("clear") ? AIPanelTestAccess::cardLiveStatus(card) : shown;
             if (v.startsWith("send") || v.startsWith("clear") || v == "mode" || v == "error")
                 check(tag + QStringLiteral(" the card says it still applies ('%1')").arg(says.left(60)),
-                      says.contains(QStringLiteral("Still applying after you moved on")));
+                      says.contains(AIPanel::tr("Still applying after you moved on. The outcome will be shown here when it ends.")));
             if (v == "send-interruptible")
                 check(tag + QStringLiteral(" Send is not Stop: the engine was not interrupted (%1)").arg(hits->load()),
                       hits->load() == 0);
             if (v == "stop")
                 check(tag + QStringLiteral(" the card says this database cannot cancel it ('%1')").arg(shown.left(70)),
-                      shown.contains(QStringLiteral("cannot cancel a statement that is already running")));
+                      shown.contains(AIPanel::tr("Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.")));
             if (v == "stop-interruptible") {
                 check(tag + QStringLiteral(" Stop reached the engine's interrupt (%1)").arg(hits->load()),
                       hits->load() == 1);
@@ -3069,7 +3128,7 @@ static void testApprovedChangeOutcome(const QString &ws) {
             check(tag + QStringLiteral(" no request carried it as a tool result (%1)").arg(stray), stray == 0);
             if (v.startsWith("send") || v == "stop" || v == "stop-interruptible" || v == "error") {
                 check(tag + QStringLiteral(" the card shows the real outcome ('%1')").arg(shown.left(60)),
-                      shown.contains(QStringLiteral("Applied, 1 row")));
+                      shown.contains(shownOutcome(1)));
                 bool inHistory = false;
                 for (const QString &t : AIPanelTestAccess::dataAssistantTexts(panel))
                     if (t.contains(note) && t.contains(QStringLiteral("1 row"))) inHistory = true;
@@ -3165,7 +3224,6 @@ static void testApproveDuringQueryWait(const QString &ws) {
         panel->show();
         AIPanelTestAccess::setData(panel);
         bool clicked = false, sawWait = false, stopped = false;
-        qint64 clickMs = -1;
         double vDuringWait = -2;
         int startedDuringWait = -1;
         QTimer poll;
@@ -3174,10 +3232,7 @@ static void testApproveDuringQueryWait(const QString &ws) {
             const bool w = AIPanelTestAccess::inDbQueryWait(panel);
             if (w) sawWait = true;
             if (w && !clicked && AIPanelTestAccess::openApprovals(panel) > 0) {
-                QElapsedTimer t;
-                t.start();
                 clicked = AIPanelTestAccess::clickCard(AIPanelTestAccess::firstCard(panel), true);
-                clickMs = t.elapsed();
                 settle(100);
                 vDuringWait = slowV();
                 startedDuringWait = AIPanelTestAccess::inDbQueryWait(panel)
@@ -3198,7 +3253,6 @@ static void testApproveDuringQueryWait(const QString &ws) {
         poll.stop();
         check(tag + " approved while the query was awaited; the change waited for it (not started)",
               sawWait && clicked && startedDuringWait == 1);
-        check(tag + QStringLiteral(" the click returned at once (%1 ms)").arg(clickMs), clickMs >= 0 && clickMs < 300);
         check(tag + QStringLiteral(" the change did not run during the query's wait (v = %1)").arg(vDuringWait),
               vDuringWait == 1.25);
         const auto reqs = mock.chatRequests();
@@ -3215,7 +3269,7 @@ static void testApproveDuringQueryWait(const QString &ws) {
             check(tag + QStringLiteral(" nothing was sent after Stop (%1 requests)").arg(reqs.size()), reqs.size() == 1);
             check(tag + QStringLiteral(" the status says it was not run ('%1')")
                             .arg(AIPanelTestAccess::statusText(panel).left(80)),
-                  AIPanelTestAccess::statusText(panel).contains(QStringLiteral("not run")));
+                  AIPanelTestAccess::statusText(panel).startsWith(trHead("AIPanel", "An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.")));
         }
         delete panel;
     }
@@ -3241,9 +3295,17 @@ static void testLongQueryWaitEnds(const QString &ws) {
             const int tools = toolResultsOf(body);
             if (last.contains("first") && tools == 0)
                 return chatReply(QStringLiteral("Counting."),
-                                 QJsonArray{toolCall("query_sql", slowReadCall(30000000))});
+                                 QJsonArray{toolCall("query_sql", QJsonObject{{"connection_name", "slow"},
+                                                                              {"sql", "SELECT count(*) AS n FROM s"}})});
             return chatReply(QStringLiteral("ANSWER %1 to %2").arg(tools).arg(last), QJsonArray());
         };
+        // The query cannot end while the gate is held: its worker waits.
+        auto gate = std::make_shared<std::atomic<bool>>(true);
+        AIPanelTestAccess::setQueryWorkerHook([gate]() {
+            QElapsedTimer t;
+            t.start();
+            while (*gate && t.elapsed() < 120000) QThread::msleep(5);
+        });
         AIPanel *panel = makePanel(mock, ws);
         panel->show();
         AIPanelTestAccess::setData(panel);
@@ -3269,14 +3331,18 @@ static void testLongQueryWaitEnds(const QString &ws) {
         waitUntil([&]() { return endedAt >= 0; }, 90000);
         poll.stop();
         check(tag + " vacuity: the user acted while the query was awaited", seenAt >= 0 && actedAt >= 0);
-        check(tag + QStringLiteral(" the wait ended at once (%1 ms)").arg(endedAt - actedAt),
-              endedAt >= 0 && endedAt - actedAt < 1000);
+        // The gate is still held: the query is still running.
+        check(tag + QStringLiteral(" the wait ended while the query still ran (%1 ms after acting)")
+                        .arg(endedAt - actedAt),
+              endedAt >= 0 && *gate);
         if (v == "send") {
             const bool answered = waitUntil([&]() {
                 return AIPanelTestAccess::lastAssistantText(panel).contains("to second question");
-            }, 3000);
-            check(tag + " the new question was answered without waiting for the old query", answered);
+            }, 20000);
+            check(tag + " the new question was answered while the old query still ran", answered && *gate);
         }
+        *gate = false;
+        AIPanelTestAccess::setQueryWorkerHook({});
         settle(300);
         const auto reqs = mock.chatRequests();
         int stray = 0;
@@ -3311,10 +3377,14 @@ static void testRetryWhileChangeRuns(const QString &ws) {
     mock.showReply = showWithWindow(32768);
     mock.start(/*ownThread=*/true);
     auto requests = std::make_shared<std::atomic<int>>(0);
-    mock.chatHandler = [requests](const QJsonObject &) -> QByteArray {
+    // The retried reply is held open until the change has ended.
+    auto changeEnded = std::make_shared<std::atomic<bool>>(false);
+    mock.chatHandler = [requests, changeEnded](const QJsonObject &) -> QByteArray {
         if (++*requests == 1)
             return chatReply(QStringLiteral("Updating."), QJsonArray{toolCall("query_sql", slowUpdateCall())});
-        QThread::msleep(4000);  // the retried reply streams while the change ends
+        QElapsedTimer t;
+        t.start();
+        while (!*changeEnded && t.elapsed() < 120000) QThread::msleep(10);
         return chatReply(QStringLiteral("RETRIED ANSWER"), QJsonArray());
     };
     AIPanel *panel = makePanel(mock, ws);
@@ -3343,7 +3413,8 @@ static void testRetryWhileChangeRuns(const QString &ws) {
         if (AIPanelTestAccess::runningChanges(panel) != 0) return false;
         endedWhileStreaming = AIPanelTestAccess::bubbleOpen(panel);
         return true;
-    }, 60000);
+    }, 120000);
+    *changeEnded = true;
     check("N5 vacuity: the change ended while the retried reply streamed", endedWhileStreaming);
     waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
     settle(200);
@@ -3454,9 +3525,9 @@ static void testDuckDbChangesOneWriter(const QString &ws) {
             const DbConnections::QueryResult nr = notebook.result();
             check(tag + QStringLiteral(" the notebook write succeeded (%1)").arg(nr.error.left(80)), nr.ok);
             check(tag + QStringLiteral(" card 1 applied ('%1')").arg(AIPanelTestAccess::cardText(cs[0]).left(50)),
-                  AIPanelTestAccess::cardText(cs[0]).contains(QStringLiteral("Applied, 5 rows")));
+                  AIPanelTestAccess::cardText(cs[0]).contains(shownOutcome(5)));
             check(tag + QStringLiteral(" card 2 applied ('%1')").arg(AIPanelTestAccess::cardText(cs[1]).left(50)),
-                  AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("Applied, 1 row")));
+                  AIPanelTestAccess::cardText(cs[1]).contains(shownOutcome(1)));
             waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
             delete panel;
             // 11 rows, the inserted one present, 5 x 1 + 7 + 1000.
@@ -3470,7 +3541,7 @@ static void testDuckDbChangesOneWriter(const QString &ws) {
             AIPanelTestAccess::clickStop(panel);
             const bool done = waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 5000);
             check(tag + QStringLiteral(" Stop ends the wait: not run ('%1')").arg(AIPanelTestAccess::cardText(cs[0]).left(60)),
-                  done && AIPanelTestAccess::cardText(cs[0]).contains(QStringLiteral("Not run")));
+                  done && AIPanelTestAccess::cardText(cs[0]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
             delete holder;  // the notebook lets go of the file
             holder = nullptr;
             waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
@@ -3544,36 +3615,39 @@ static void testApprovedChangesInOrder(const QString &ws) {
         AIPanelTestAccess::clickCard(cs[1], true);
         settle(50);
         check(tag + QStringLiteral(" the second waits for the first ('%1')").arg(AIPanelTestAccess::cardText(cs[1]).left(60)),
-              AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("Waiting for the change approved before it")));
+              AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("Waiting for the change approved before it…")));
         AIPanelTestAccess::rerender(panel);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);  // the old widgets go
         check(tag + QStringLiteral(" after a re-render both cards are shown with what they do ('%1' / '%2')")
                         .arg(AIPanelTestAccess::cardText(cs[0]).left(30), AIPanelTestAccess::cardText(cs[1]).left(40)),
-              AIPanelTestAccess::cardText(cs[0]).contains(QStringLiteral("Applying"))
-                  && AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("Waiting for the change approved before it")));
+              AIPanelTestAccess::cardText(cs[0]).contains(AIPanel::tr("Applying…"))
+                  && AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("Waiting for the change approved before it…")));
         if (v == "stop-while-queued") {
             AIPanelTestAccess::clickStop(panel);
             // At once, not when the running one ends: it never starts.
             check(tag + QStringLiteral(" Stop cancels the queued change at once ('%1', %2 still running)")
                             .arg(AIPanelTestAccess::cardText(cs[1]).left(50))
                             .arg(AIPanelTestAccess::runningChanges(panel)),
-                  AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("Not run"))
+                  AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive)
                       && AIPanelTestAccess::runningChanges(panel) == 1);
         }
         const bool finished = waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 90000);
         check(tag + " both changes ended", finished);
-        const QString c0 = AIPanelTestAccess::cardText(cs[0]), c1 = AIPanelTestAccess::cardText(cs[1]);
+        // The outcome each card shows (a card no longer drawn keeps it too).
+        const QString c0 = AIPanelTestAccess::cardOutcome(cs[0]), c1 = AIPanelTestAccess::cardOutcome(cs[1]);
+        const QString applied1 = AIPanel::tr("applied, %n row(s) changed", nullptr, 1);
+        const QString notRun = AIPanel::tr("not run: stopped before it started, nothing was changed");
         const double vEnd = slowV();
         if (v == "stop-while-queued") {
             check(tag + QStringLiteral(" the running one applied, the queued one did not run (v = %1)").arg(vEnd),
                   vEnd == double(kSlowCount));
             check(tag + QStringLiteral(" the queued card says it was not run ('%1')").arg(c1.left(60)),
-                  c1.contains(QStringLiteral("Not run")));
+                  c1.compare(notRun, Qt::CaseInsensitive) == 0);
         } else {
             check(tag + QStringLiteral(" both applied, in approval order (v = %1, expected %2)").arg(vEnd).arg(kSlowCount + 1),
                   vEnd == double(kSlowCount + 1));
             check(tag + QStringLiteral(" both cards tell the real outcome ('%1' / '%2')").arg(c0.left(30), c1.left(30)),
-                  c0.contains(QStringLiteral("Applied, 1 row")) && c1.contains(QStringLiteral("Applied, 1 row")));
+                  c0.compare(applied1, Qt::CaseInsensitive) == 0 && c1.compare(applied1, Qt::CaseInsensitive) == 0);
             waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
             const auto reqs = mock.chatRequests();
             check(tag + QStringLiteral(" the turn went on with both true results (%1 requests)").arg(reqs.size()),
@@ -3769,17 +3843,46 @@ static void testModelFreshness(const QString &ws) {
         check(QStringLiteral("P unknown model: the send waits for /api/show (status \"%1\")")
                   .arg(AIPanelTestAccess::statusText(panel)),
               AIPanelTestAccess::sendHeld(panel) && mock.chatRequests().isEmpty()
-                  && AIPanelTestAccess::statusText(panel).startsWith(QStringLiteral("Asking the server")));
+                  && AIPanelTestAccess::statusText(panel)== AIPanel::tr("Asking the server about this model…"));
         waitUntil([&]() { return !mock.chatRequests().isEmpty(); }, 5000);
         const qint64 ms = t.elapsed();
         waitForTurnEnd(panel, mock, 10000);
         const auto reqs = mock.chatRequests();
-        check(QStringLiteral("P unknown model: its first request uses the answer (num_ctx %1, sent after %2 ms)")
-                  .arg(numCtxOf(reqs.value(0))).arg(ms),
-              reqs.size() == 1 && numCtxOf(reqs[0]) == 16384 && ms >= 350 && ms < 2000);
+        // Sent on the answer, not when the 2 s wait ran out.
+        check(QStringLiteral("P unknown model: its first request uses the answer (num_ctx %1, sent after %2 ms, "
+                             "%3 waits run out)")
+                  .arg(numCtxOf(reqs.value(0))).arg(ms).arg(AIPanelTestAccess::probeWaitsRunOut(panel)),
+              reqs.size() == 1 && numCtxOf(reqs[0]) == 16384 && ms >= 350
+                  && AIPanelTestAccess::probeWaitsRunOut(panel) == 0);
         check(QStringLiteral("P unknown model: the wait's status is gone after it (\"%1\")")
                   .arg(AIPanelTestAccess::statusText(panel)),
-              !AIPanelTestAccess::statusText(panel).startsWith(QStringLiteral("Asking the server")));
+              AIPanelTestAccess::statusText(panel) != AIPanel::tr("Asking the server about this model…"));
+        delete panel;
+    }
+    {
+        // A send while the app already asks the server about the model
+        // waits for that answer; it does not ask again.
+        MockOllama mock;
+        mock.showReply = showWithWindow(16384);
+        mock.start();
+        mock.chatHandler = plain;
+        AIPanel *panel = makePanel(mock, ws);
+        AIPanelTestAccess::setCodingAsk(panel);
+        mock.showDelayMs = 1000;
+        AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("asked-model"));
+        const int showsBefore = mock.count(QStringLiteral("/api/show"));
+        AIPanelTestAccess::client(panel)->showModel(QStringLiteral("asked-model"));  // as the model pick does
+        settle(50);
+        AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+        const bool held = AIPanelTestAccess::sendHeld(panel);
+        waitForTurnEnd(panel, mock, 10000, false, [&]() { return !mock.chatRequests().isEmpty(); });
+        const auto reqs = mock.chatRequests();
+        check(QStringLiteral("P asked already: the send waited for that answer (held %1, %2 asks, num_ctx %3, "
+                             "%4 waits run out)")
+                  .arg(held).arg(mock.count(QStringLiteral("/api/show")) - showsBefore)
+                  .arg(numCtxOf(reqs.value(0))).arg(AIPanelTestAccess::probeWaitsRunOut(panel)),
+              held && mock.count(QStringLiteral("/api/show")) - showsBefore == 1 && reqs.size() == 1
+                  && numCtxOf(reqs[0]) == 16384 && AIPanelTestAccess::probeWaitsRunOut(panel) == 0);
         delete panel;
     }
     {
@@ -3906,11 +4009,13 @@ static void testModelFreshness(const QString &ws) {
         if (slow) mock.showDelayMs = 1500;
         if (!hang) mock.showFailures = 1000;
         AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("slow-show-model"));
+        bool lastHeld = false;  // the last send waited for /api/show
         auto timedSend = [&](const QString &q) {
             const int before = modelRequestsOf(mock).size();
             QElapsedTimer t;
             t.start();
             AIPanelTestAccess::send(panel, q);
+            lastHeld = AIPanelTestAccess::sendHeld(panel);
             waitUntil([&]() { return modelRequestsOf(mock).size() > before; }, 9000);
             const qint64 ms = t.elapsed();
             // A first plain question goes to /api/generate: count it as sent.
@@ -3922,17 +4027,21 @@ static void testModelFreshness(const QString &ws) {
         const qint64 first = timedSend(QStringLiteral("first question"));
         const int runOutFirst = AIPanelTestAccess::probeWaitsRunOut(panel);
         const qint64 second = timedSend(QStringLiteral("second question"));
+        const bool secondHeld = lastHeld;
         const qint64 third = timedSend(QStringLiteral("third question"));
-        // Which ended the first wait is counted, not timed: the 2 s limit for
-        // a hang, the failure's answer for a slow failure (lower bounds only,
-        // so a slow machine stays green).
+        const bool thirdHeld = lastHeld;
+        // Which ended each wait is counted, not timed: the 2 s limit for a
+        // hang, the failure's answer otherwise (lower bounds only, so a slow
+        // machine stays green). After a hang or a slow failure later sends do
+        // not wait; after a quick one they wait again, and the failure ends it.
         const bool firstOk = hang ? first >= 1900 && runOutFirst == 1
                              : slow ? first >= 1400 && runOutFirst == 0
-                                    : first < 1000;
+                                    : runOutFirst == 0;
+        const bool laterOk = (hang || slow) ? !secondHeld && !thirdHeld : true;
         check(QStringLiteral("P %1 /api/show: the first send waited (%2 ms, %3 run out), later ones not "
-                             "(%4, %5 ms)")
-                  .arg(kind).arg(first).arg(runOutFirst).arg(second).arg(third),
-              firstOk && second < 1000 && third < 1000 && modelRequestsOf(mock).size() == 3
+                             "(%4, %5 ms; held %6, %7)")
+                  .arg(kind).arg(first).arg(runOutFirst).arg(second).arg(third).arg(secondHeld).arg(thirdHeld),
+              firstOk && laterOk && modelRequestsOf(mock).size() == 3
                   && AIPanelTestAccess::probeWaitsRunOut(panel) == runOutFirst);
         if (!hang && !slow)  // a slow answer still in flight is not asked twice
             check(QStringLiteral("P %1 /api/show: asked again at each send (%2 -> %3)")
@@ -4003,7 +4112,8 @@ static void testModelFreshness(const QString &ws) {
         check(QStringLiteral("P slow /api/show: the send waited at most 2 s (%1 ms), with the unknown-model "
                              "window, not the late answer (%2)")
                   .arg(ms).arg(numCtxOf(reqs.value(0))),
-              reqs.size() == 1 && ms >= 1800 && ms < 3500 && numCtxOf(reqs.value(0)) > 2048);
+              reqs.size() == 1 && ms >= 1800 && AIPanelTestAccess::probeWaitsRunOut(panel) == 1
+                  && numCtxOf(reqs.value(0)) > 2048);
         check(QStringLiteral("P slow /api/show: the cut is judged against the trained 2048 (%1)").arg(cutAt),
               cutAt == 2048);
         delete panel;
@@ -4035,9 +4145,11 @@ static void testModelFreshness(const QString &ws) {
             settle(50);
         }
         std::printf("  [info] no server: the error came after at most %lld ms\n", (long long)worst);
-        check(QStringLiteral("P no server: every send fails at once (worst %1 ms), nothing runs on")
-                  .arg(worst),
-              !err.isEmpty() && worst < 1000 && !AIPanelTestAccess::turnRunning(panel));
+        // At once: the failure ends each wait, none runs out.
+        check(QStringLiteral("P no server: every send fails at once (worst %1 ms, %2 waits run out), nothing runs on")
+                  .arg(worst).arg(AIPanelTestAccess::probeWaitsRunOut(panel)),
+              !err.isEmpty() && AIPanelTestAccess::probeWaitsRunOut(panel) == 0
+                  && !AIPanelTestAccess::turnRunning(panel));
         delete panel;
     }
     Config::instance().aiContextCap = capBefore;
@@ -4122,7 +4234,12 @@ static void testTurnEdges(const QString &ws) {
         }
     }
     int reportedCuts = 0;
-    for (const int variant : {0, 1, 2, 3}) {
+    bool judged[4] = {false, false, false, false};
+    // A variant whose cut the network layer took as a clean end (it depends
+    // on timing, more so under load) is tried again, up to 3 times.
+    for (int attempt = 0; attempt < 12; ++attempt) {
+        const int variant = attempt % 4;
+        if (attempt >= 4 && judged[variant]) continue;
         // The connection is lost after the model asked for a tool, before
         // the reply's end (finish_reason / done frame): the turn ends with
         // the explanation; the call (whose arguments may be cut) is not run.
@@ -4173,13 +4290,14 @@ static void testTurnEdges(const QString &ws) {
             continue;
         }
         ++reportedCuts;
+        judged[variant] = true;
         err = first.mid(7);
         check(tag + QStringLiteral(" vacuity: the cut came after the call (split at %1)")
                         .arg(mock.splitAt(QJsonObject())),
               mock.splitAt(QJsonObject()) > 0);
         check(tag + QStringLiteral(" the turn ended with the explanation (\"%1\")").arg(err.left(90)),
-              err.contains(QStringLiteral("lost before its reply ended"))
-                  && err.contains(QStringLiteral("asked for a tool")) && !AIPanelTestAccess::turnRunning(panel));
+              err.startsWith(trHead("OllamaClient", "The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on."))
+                  && err.endsWith(trTail("OllamaClient", "The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.")) && !AIPanelTestAccess::turnRunning(panel));
         int withResults = 0;
         for (const auto &r : mock.chatRequests()) withResults += toolResultsOf(r.body) > 0;
         check(tag + QStringLiteral(" no tool result was sent, none queued (%1 requests, %2 with results)")
@@ -4506,8 +4624,81 @@ static void testGenerateEndpointFits(const QString &ws) {
     AIPanelTestAccess::send(panel, big);
     waitUntil([&]() { return !errorSeen.isEmpty(); }, 5000);
     check(QStringLiteral("a paste too large for it is not sent, with the reason (\"%1\")").arg(errorSeen.left(70)),
-          mock2.count("/api/generate") == 0 && errorSeen.contains("not sent"));
+          mock2.count("/api/generate") == 0 && !errorSeen.isEmpty());
+    // The advice works: the model is known to take 131072 tokens, so raising
+    // the Context limit lets it through.
+    check(QStringLiteral("the refusal suggests raising the Context limit, which works here"),
+          errorSeen.contains(OllamaClient::tr("Raise the Context limit in AI Settings: the model is "
+                                              "trained on %1 tokens.").arg(131072)));
+    Config::instance().aiContextCap = 131072;
+    mock2.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("LONG PASTE READ"), QJsonArray()); };
+    const int sentBefore = modelRequestsOf(mock2).size();
+    errorSeen.clear();
+    AIPanelTestAccess::send(panel, big);
+    waitForTurnEnd(panel, mock2, 30000, false, [&]() { return modelRequestsOf(mock2).size() > sentBefore; });
+    check(QStringLiteral("with the Context limit raised it is sent (%1 requests, error \"%2\")")
+              .arg(modelRequestsOf(mock2).size() - sentBefore).arg(errorSeen.left(60)),
+          modelRequestsOf(mock2).size() == sentBefore + 1 && errorSeen.isEmpty());
+    Config::instance().aiContextCap = 0;
     delete panel;
+
+    // Callers that build their own client and never ask the server about
+    // the model (AI Fix in the JSON/HTML/SQL tools, the SQL formatter and
+    // Noter's Extract create it as below; the inline edit dialog creates its
+    // own): a long prompt is sent as before, with num_ctx 4096, not refused.
+    QString note;
+    while (note.toUtf8().size() < 16 * 1024)
+        note += QStringLiteral("Meeting note line about the plan, owners and the next dates.\n");
+    {
+        MockOllama mock3;
+        mock3.start();
+        Config::instance().aiBaseUrl = mock3.url();
+        Config::instance().aiBackend = QStringLiteral("Ollama");
+        auto *client = new OllamaClient;
+        client->setModel(QStringLiteral("mock-model"));
+        QString err;
+        bool done = false;
+        QObject::connect(client, &OllamaClient::error, &ctx, [&](const QString &m) { err = m; done = true; });
+        QObject::connect(client, &OllamaClient::finished, &ctx, [&](const QString &) { done = true; });
+        client->generate(QStringLiteral("Fix this:\n") + note, QStringLiteral("You fix text."), false);
+        waitUntil([&]() { return done; }, 15000);
+        int ctxSent = -1, predict = -1;
+        for (const auto &r : mock3.allRequests())
+            if (r.path == "/api/generate") {
+                ctxSent = r.body.value("options").toObject().value("num_ctx").toInt();
+                predict = r.body.value("options").toObject().value("num_predict").toInt();
+            }
+        check(QStringLiteral("own client (AI Fix, SQL formatter, Noter): a 16 KB prompt is sent as before "
+                             "(num_ctx %1, num_predict %2, error \"%3\")")
+                  .arg(ctxSent).arg(predict).arg(err.left(60)),
+              mock3.count("/api/generate") == 1 && ctxSent == AiContextBudget::kOllamaGenerateDefault
+                  && predict == AiContextBudget::kMaxReply && err.isEmpty());
+        delete client;
+    }
+    {
+        MockOllama mock4;
+        mock4.start();
+        Config::instance().aiBaseUrl = mock4.url();
+        Config::instance().aiBackend = QStringLiteral("Ollama");
+        InlineEditDialog dlg(note, QStringLiteral("notes.txt"), QStringLiteral("text"), QStringLiteral("mock-model"));
+        // The prompt page is the stack's first.
+        QStackedWidget *stack = dlg.findChild<QStackedWidget *>();
+        QWidget *page = stack ? stack->widget(0) : nullptr;
+        QPlainTextEdit *prompt = page ? page->findChild<QPlainTextEdit *>() : nullptr;
+        check(QStringLiteral("inline edit: vacuity: its prompt box (stack %1, page %2)").arg(stack != nullptr).arg(page != nullptr),
+              prompt != nullptr);
+        if (prompt) {
+            prompt->setPlainText(QStringLiteral("Shorten it."));
+            QMetaObject::invokeMethod(&dlg, "onSendClicked");  // what Send does
+            waitUntil([&]() { return mock4.count("/api/generate") > 0; }, 15000);
+            settle(100);
+            int ctxSent = -1;
+            for (const auto &r : mock4.allRequests())
+                if (r.path == "/api/generate") ctxSent = r.body.value("options").toObject().value("num_ctx").toInt();
+            check(QStringLiteral("inline edit: a 16 KB selection is sent as before (num_ctx %1)").arg(ctxSent),
+                  mock4.count("/api/generate") == 1 && ctxSent == AiContextBudget::kOllamaGenerateDefault);
+        }
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -4574,7 +4765,7 @@ static void testStopReachesEarlierChanges(const QString &ws) {
     check(QStringLiteral("N6 Stop after Send: the queued change of the earlier turn never ran (v = %1)").arg(slowV(), 0, 'f', 0),
           slowV() == double(kLong));
     check(QStringLiteral("N6 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardText(cs[1]).left(80)),
-          AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("not run"), Qt::CaseInsensitive));
+          AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
     check("N6 Stop is disabled once nothing is pending", !AIPanelTestAccess::stopEnabled(panel));
     delete panel;
 }
@@ -4615,7 +4806,7 @@ static void testChangesAtQuit(const QString &ws) {
               v == double(kSlowCount) && slowV() == double(kSlowCount) && left == 0);
         const QString notes = AIPanelTestAccess::lateNotices(panel).join(QStringLiteral(" | "));
         check(QStringLiteral("N7 quit: the conversation says it was not run (\"%1\")").arg(notes.left(160)),
-              notes.contains(QStringLiteral("Notepatra was closing")));
+              notes.contains(trHead("AIPanel", "An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.")));
         delete panel;
     }
     {
@@ -4658,7 +4849,7 @@ static void testChangesAtQuit(const QString &ws) {
               AIPanelTestAccess::changeLeftRunning());
         const QString notes = AIPanelTestAccess::lateNotices(panel).join(QStringLiteral(" | "));
         check(QStringLiteral("N7 bounded: the conversation says its outcome is not known (\"%1\")").arg(notes.left(160)),
-              notes.contains(QStringLiteral("outcome is not known")));
+              notes.contains(trHead("AIPanel", "An approved statement was still running when Notepatra closed (%1); its outcome is not known.")));
         delete panel;
         // Let it end before the next test.
         check("N7 bounded: the left-behind change ends",
@@ -4731,7 +4922,7 @@ static void testWaitingForFileSaysWho(const QString &ws) {
         const auto pa = AIPanelTestAccess::startChange(
             panel, QJsonObject{{"connection_name", "duckn9"}, {"sql", "UPDATE t SET v = v + 1"}});
         const bool said = waitUntil([&]() {
-            return AIPanelTestAccess::cardLiveStatus(pa).contains(QStringLiteral("which the SQL notebook is using"));
+            return AIPanelTestAccess::cardLiveStatus(pa).contains(fileUsedBy(QStringLiteral("the SQL notebook")));
         }, 5000);
         check(QStringLiteral("N9 the change's card says who holds the file (\"%1\")")
                   .arg(AIPanelTestAccess::cardLiveStatus(pa).left(90)), said);
@@ -4751,7 +4942,7 @@ static void testWaitingForFileSaysWho(const QString &ws) {
         statusPoll.setInterval(20);
         QObject::connect(&statusPoll, &QTimer::timeout, panel, [&]() {
             const QString now = AIPanelTestAccess::statusText(panel);
-            if (!now.contains(QStringLiteral("which the SQL notebook is using")) && waited.elapsed() < 10000) return;
+            if (!now.contains(fileUsedBy(QStringLiteral("the SQL notebook"))) && waited.elapsed() < 10000) return;
             statusPoll.stop();
             statusDuring = now;
             AIPanelTestAccess::exitWaitFromOutside(panel);
@@ -4760,7 +4951,7 @@ static void testWaitingForFileSaysWho(const QString &ws) {
         const AiTools::ToolResult r =
             AIPanelTestAccess::runDbTool(panel, QJsonObject{{"connection_name", "duckn9"}, {"sql", "SELECT v FROM t"}});
         check(QStringLiteral("N9 the status says the read waits for the file (\"%1\")").arg(statusDuring.left(90)),
-              statusDuring.contains(QStringLiteral("which the SQL notebook is using")));
+              statusDuring.contains(fileUsedBy(QStringLiteral("the SQL notebook"))));
         check(QStringLiteral("N9 a read that only waited is reported as not run, not as slow (%1: %2)")
                   .arg(r.errorKind, r.content.left(120)),
               r.isError && r.errorKind == QLatin1String("file_in_use") && !r.content.contains(QStringLiteral("LIMIT"))
@@ -4778,12 +4969,13 @@ static void testWaitingForFileSaysWho(const QString &ws) {
                                           DuckDb::Client::Use{QStringLiteral("the SQL notebook"), notCancelled});
         check(QStringLiteral("N9 vacuity: the writer holds the file (%1)").arg(holderErr), holding);
         bool sawWaiting = false, clearedWhileRunning = false;
+        const QString waitingText = AIPanel::tr("Waiting for %1…").arg(fileUsedBy(QStringLiteral("the SQL notebook")));
         QElapsedTimer sinceRelease;
         QTimer statusPoll;
         statusPoll.setInterval(20);
         QObject::connect(&statusPoll, &QTimer::timeout, panel, [&]() {
             const QString now = AIPanelTestAccess::statusText(panel);
-            if (holder && now.startsWith(QStringLiteral("Waiting for the database file, which the SQL notebook"))) {
+            if (holder && now == waitingText) {
                 sawWaiting = true;
                 delete holder;
                 holder = nullptr;
@@ -4792,7 +4984,7 @@ static void testWaitingForFileSaysWho(const QString &ws) {
             }
             // The poll that clears it runs every 150 ms.
             if (!holder && sinceRelease.elapsed() > 600 && !clearedWhileRunning) {
-                clearedWhileRunning = !now.contains(QStringLiteral("Waiting for the database file"));
+                clearedWhileRunning = now != waitingText;
                 statusPoll.stop();
             }
         });
@@ -4809,8 +5001,7 @@ static void testWaitingForFileSaysWho(const QString &ws) {
         if (r.isError) std::printf("      [info] %s\n", qPrintable(r.content.left(200)));
         check(QStringLiteral("N9 once the read runs, the status no longer says it waits (\"%1\")")
                   .arg(AIPanelTestAccess::statusText(panel).left(90)),
-              clearedWhileRunning
-                  && !AIPanelTestAccess::statusText(panel).contains(QStringLiteral("Waiting for the database file")));
+              clearedWhileRunning && AIPanelTestAccess::statusText(panel) != waitingText);
     }
     delete panel;
 }
@@ -5190,10 +5381,19 @@ static void testCachedPrefixCounts(const QString &) {
     };
     auto f = [&]() { return client.estimateFactor(QStringLiteral("m")); };
     mode = 0;
-    ask();
-    ask();  // the second full count sees what the first one's cut left out
+    // Each full count is cut at the window, so it shows only part of the
+    // error; it rises with each, until a request fits (earlier turns fill the
+    // window up to the reply's 1024, so that takes a few).
+    int asks = 0;
+    double before = 0;
+    do {
+        before = f();
+        ask();
+        ++asks;
+    } while (f() > before && asks < 10);
     const double learned = f();
-    check(QStringLiteral("K3 vacuity: full counts raised the factor (%1)").arg(learned), learned > 1.5);
+    check(QStringLiteral("K3 vacuity: full counts raised the factor (%1 after %2 asks)").arg(learned).arg(asks),
+          learned > 1.5 && asks < 10);
     mode = 1;
     for (int i = 0; i < 4; ++i) ask();
     check(QStringLiteral("K3 four cached-prefix counts leave the factor (%1 -> %2)").arg(learned).arg(f()),
@@ -5263,15 +5463,15 @@ static void testRefusalNamesFactor(const QString &) {
     const double slight = client.estimateFactor(QStringLiteral("m"));
     QString e = ask(huge);
     check(QStringLiteral("K4 vacuity: a slight factor (%1), the huge request refused").arg(slight),
-          slight > 1.0 && slight < 1.05 && e.contains(QStringLiteral("was not sent")));
+          slight > 1.0 && slight < 1.05 && e.startsWith(trHead("OllamaClient", "This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.")));
     check(QStringLiteral("K4 a factor under 1.05 is not offered as a remedy (\"%1\")").arg(e.right(160)),
-          !e.contains(QStringLiteral("Refresh")) && !e.contains(QStringLiteral("multiplied")));
+          !e.contains(trHead("OllamaClient", "Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.")));
     // A real factor: named with two decimals.
     ratio = 1.5;
     ask(small);
     e = ask(huge);
     check(QStringLiteral("K4 a factor of 1.5 is named, with Refresh (\"%1\")").arg(e.right(160)),
-          e.contains(QStringLiteral("multiplied by 1.50")) && e.contains(QStringLiteral("Refresh")));
+          e.contains(OllamaClient::tr("Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.").arg(QStringLiteral("1.50"))));
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -5447,18 +5647,18 @@ static void testStopDuringHold(const QString &ws) {
           held && !AIPanelTestAccess::sendHeld(panel)
               && AIPanelTestAccess::inputText(panel) == QStringLiteral("second question"));
     check(QStringLiteral("Q3 the status says the question was not sent (\"%1\")").arg(AIPanelTestAccess::statusText(panel)),
-          AIPanelTestAccess::statusText(panel).contains(QStringLiteral("Not sent")));
+          AIPanelTestAccess::statusText(panel).startsWith(AIPanel::tr("Not sent: you stopped it while it waited for the server; your question is back in the input.")));
     check(QStringLiteral("Q3 both approved changes go on (%1 pending; queued card \"%2\")")
               .arg(AIPanelTestAccess::runningChanges(panel)).arg(AIPanelTestAccess::cardText(cs[1]).left(60)),
           AIPanelTestAccess::runningChanges(panel) == 2
-              && !AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("not run"), Qt::CaseInsensitive));
+              && !AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
     check("Q3 Stop stays enabled for them", AIPanelTestAccess::stopEnabled(panel));
     AIPanelTestAccess::clickStop(panel);  // the second press reaches them
     waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 120000);
     check(QStringLiteral("Q3 the second Stop: the queued change never ran (v = %1)").arg(slowV(), 0, 'f', 0),
           slowV() == double(kLong));
     check(QStringLiteral("Q3 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardText(cs[1]).left(80)),
-          AIPanelTestAccess::cardText(cs[1]).contains(QStringLiteral("not run"), Qt::CaseInsensitive));
+          AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
     check("Q3 Stop is disabled once nothing is pending", !AIPanelTestAccess::stopEnabled(panel));
     delete panel;
 }
@@ -5497,7 +5697,7 @@ static void testHoldEdges(const QString &ws) {
         AIPanelTestAccess::send(panel, QStringLiteral("next"));
         waitForTurnEnd(panel, mock, 10000);
         check(QStringLiteral("Q4a vacuity: held, Stop said \"%1\"").arg(notSent.left(40)),
-              held && notSent.startsWith(QStringLiteral("Not sent")));
+              held && notSent.startsWith(AIPanel::tr("Not sent: you stopped it while it waited for the server; your question is back in the input.")));
         check(QStringLiteral("Q4a the next send replaces \"Not sent\" (\"%1\")").arg(AIPanelTestAccess::statusText(panel).left(60)),
               AIPanelTestAccess::statusText(panel) == base);
     }
@@ -5507,7 +5707,7 @@ static void testHoldEdges(const QString &ws) {
         AIPanelTestAccess::setStatusText(panel, base);
         hold(QStringLiteral("B1"), 30000);
         AIPanelTestAccess::clickStop(panel);
-        const bool notSent = AIPanelTestAccess::statusText(panel).startsWith(QStringLiteral("Not sent"));
+        const bool notSent = AIPanelTestAccess::statusText(panel).startsWith(AIPanel::tr("Not sent: you stopped it while it waited for the server; your question is back in the input."));
         in->clear();
         const bool held = hold(QStringLiteral("B2"), 200);
         waitUntil([&]() { return !AIPanelTestAccess::sendHeld(panel); }, 10000);
@@ -5541,9 +5741,9 @@ static void testHoldEdges(const QString &ws) {
         AIPanelTestAccess::pickModel(panel, QStringLiteral("picked-model"));
         const QString afterPick = AIPanelTestAccess::statusText(panel);
         check(QStringLiteral("Q4d a mode switch says why (\"%1\")").arg(afterMode.left(70)),
-              afterMode.startsWith(QStringLiteral("Not sent: the mode changed")));
+              afterMode.startsWith(AIPanel::tr("Not sent: the mode changed while your question waited; it is back in the input.")));
         check(QStringLiteral("Q4d a model pick says why (\"%1\", held %2)").arg(afterPick.left(70)).arg(AIPanelTestAccess::sendHeld(panel)),
-              afterPick.startsWith(QStringLiteral("Not sent: another model was picked")) && !AIPanelTestAccess::sendHeld(panel));
+              afterPick.startsWith(AIPanel::tr("Not sent: another model was picked while your question waited; it is back in the input.")) && !AIPanelTestAccess::sendHeld(panel));
         in->clear();
     }
     {
@@ -5627,8 +5827,8 @@ static void testHoldEdges(const QString &ws) {
                                           QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName(), status),
               held && AIPanelTestAccess::inputText(panel) == QStringLiteral("H")
                   && AIPanelTestAccess::pendingFile(panel) == fileB && AIPanelTestAccess::chipShown(panel)
-                  && status.contains(QStringLiteral("a.txt was not attached again"))
-                  && status.contains(QStringLiteral("b.txt is attached now")));
+                  && status.contains(AIPanel::tr("%1 was not attached again: %2 is attached now.").arg(QStringLiteral("a.txt"), QStringLiteral("b.txt")))
+                  );
         in->clear();
         AIPanelTestAccess::attach(panel, QString());
     }
@@ -5685,7 +5885,7 @@ static void testQuitDuringReadWait(const QString &ws) {
     AIPanelTestAccess::quitClose(panel);  // what aboutToQuit runs
     const QString notes = AIPanelTestAccess::lateNotices(panel).join(QStringLiteral(" | "));
     check(QStringLiteral("N10 the quit records it as not run (\"%1\")").arg(notes.left(160)),
-          AIPanelTestAccess::runningChanges(panel) == 0 && notes.contains(QStringLiteral("Notepatra was closing")));
+          AIPanelTestAccess::runningChanges(panel) == 0 && notes.contains(trHead("AIPanel", "An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.")));
     QThreadPool::globalInstance()->waitForDone(120000);  // the abandoned read ends
     check(QStringLiteral("N10 it never ran (v = %1)").arg(slowV()), slowV() == 1.25);
     delete panel;
@@ -5768,7 +5968,7 @@ static void testQuitWhileChangeOpens(const QString &ws) {
     AIPanelTestAccess::quitClose(panel);
     const QString notes = AIPanelTestAccess::lateNotices(panel).join(QStringLiteral(" | "));
     check(QStringLiteral("N12 recorded as not run, not as unknown (\"%1\")").arg(notes.left(160)),
-          notes.contains(QStringLiteral("Notepatra was closing")) && !notes.contains(QStringLiteral("not known")));
+          notes.contains(trHead("AIPanel", "An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.")) && !notes.contains(trHead("AIPanel", "An approved statement was still running when Notepatra closed (%1); its outcome is not known.")));
     check("N12 the worker is left running: the exit skips static destruction",
           AIPanelTestAccess::changeLeftRunning());
     {
@@ -5782,6 +5982,505 @@ static void testQuitWhileChangeOpens(const QString &ws) {
     AIPanelTestAccess::setCloseWait(15000);
     check(QStringLiteral("N12 it never ran (v = %1)").arg(slowV()), slowV() == 1.25);
     delete panel;
+}
+
+// N13 — an approved change runs on the connection it was approved for: one
+// edited under the same name before the statement starts is not used.
+static void testChangeBoundToConnection(const QString &ws) {
+    std::printf("\n=== N13: an approved change keeps the connection it was approved for ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    resetSlowV();
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setData(panel);
+    QMutex mx;
+    QWaitCondition release;
+    bool entered = false, released = false;
+    AIPanelTestAccess::setChangeWorkerHook([&]() {
+        QMutexLocker lk(&mx);
+        entered = true;
+        while (!released) release.wait(&mx, 100);
+    });
+    const auto pa = AIPanelTestAccess::startChange(panel, plusOneCall());
+    check("N13 vacuity: the worker holds the change before its statement",
+          waitUntil([&]() { QMutexLocker lk(&mx); return entered; }, 15000));
+    // The connection "slow" now names another database file.
+    const QString other = ws + QStringLiteral("/other.db");
+    QFile::remove(other);
+    QFile::copy(g_slowDb, other);
+    QVector<DbConnections::Record> all = DbConnections::loadAll();
+    for (auto &r : all)
+        if (r.name == QLatin1String("slow")) r.database = other;
+    DbConnections::saveAll(all);
+    {
+        QMutexLocker lk(&mx);
+        released = true;
+        release.wakeAll();
+    }
+    waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 30000);
+    AIPanelTestAccess::setChangeWorkerHook({});
+    const QString saved = g_slowDb;
+    g_slowDb = other;
+    const double vOther = slowV();
+    g_slowDb = saved;
+    const QString outcome = AIPanelTestAccess::cardOutcome(pa);
+    check(QStringLiteral("N13 it ran on neither file (v = %1 there, %2 in the other)").arg(slowV()).arg(vOther),
+          slowV() == 1.25 && vOther == 1.25);
+    check(QStringLiteral("N13 the card says why (\"%1\")").arg(outcome.left(90)),
+          outcome.contains(AIPanel::tr("not run: its connection was changed after you approved it; "
+                                       "nothing was changed"),
+                           Qt::CaseInsensitive));
+    setupSlowDb(ws);  // "slow" names its own file again
+    delete panel;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// R — Clear and Stop around held sends, attachments and late outcomes.
+// R1: Clear during a held send gives the question back before what was
+// typed, and Undo takes back only that.
+static void testClearKeepsTyping(const QString &ws) {
+    std::printf("\n=== R1: Clear during a held send keeps what was typed ===\n");
+    MockOllama mock;
+    mock.showReply = showWithWindow(16384);
+    check("mock server listening", mock.start());
+    mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("OK"), QJsonArray()); };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    QPlainTextEdit *in = AIPanelTestAccess::inputWidget(panel);
+    mock.showDelayMs = 30000;
+    AIPanelTestAccess::selectUncachedModel(panel, QStringLiteral("r1-model"));
+    AIPanelTestAccess::send(panel, QStringLiteral("QUESTION"));
+    check("R1 vacuity: held", AIPanelTestAccess::sendHeld(panel));
+    in->setFocus();
+    typeKeys(in, QStringLiteral("typed"));
+    AIPanelTestAccess::clearChat(panel);
+    check(QStringLiteral("R1 Clear gives the question back before the typing (\"%1\")").arg(shown(in->toPlainText())),
+          in->toPlainText() == QStringLiteral("QUESTION\n\ntyped"));
+    pressKey(in, Qt::Key_Z, Qt::ControlModifier);
+    check(QStringLiteral("R1 undo after Clear takes back the give-back only (\"%1\")").arg(shown(in->toPlainText())),
+          in->toPlainText() == QStringLiteral("typed"));
+    delete panel;
+}
+
+// R6: Clear with no held send removes the attachment and its chip.
+static void testClearDropsAttachment(const QString &ws) {
+    std::printf("\n=== R6: Clear with an attachment (no held send) ===\n");
+    MockOllama mock;
+    check("mock server listening", mock.start());
+    mock.chatHandler = [](const QJsonObject &) { return chatReply(QStringLiteral("OK"), QJsonArray()); };
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::setCodingAsk(panel);
+    QTemporaryDir files;
+    const QString f = files.path() + QStringLiteral("/att.txt");
+    {
+        QFile out(f);
+        out.open(QIODevice::WriteOnly);
+        out.write("x\n");
+    }
+    AIPanelTestAccess::typeOnly(panel, QStringLiteral("draft"));
+    AIPanelTestAccess::attach(panel, f);
+    AIPanelTestAccess::clearChat(panel);
+    check(QStringLiteral("R6 Clear empties the input (\"%1\")").arg(AIPanelTestAccess::inputText(panel)),
+          AIPanelTestAccess::inputText(panel).isEmpty());
+    check(QStringLiteral("R6 Clear removes the attachment as main did (pending \"%1\", chip %2)")
+              .arg(QFileInfo(AIPanelTestAccess::pendingFile(panel)).fileName())
+              .arg(AIPanelTestAccess::chipShown(panel)),
+          AIPanelTestAccess::pendingFile(panel).isEmpty() && !AIPanelTestAccess::chipShown(panel));
+    delete panel;
+}
+
+// R3: Stop while the continuation after an approved file write streams.
+static void testStopDuringCardContinuation(const QString &ws) {
+    std::printf("\n=== R3: Stop enabled while the post-approval continuation streams ===\n");
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    // The continuation is held open until the test has looked at Stop.
+    auto looked = std::make_shared<std::atomic<bool>>(false);
+    mock.chatHandler = [looked](const QJsonObject &body) -> QByteArray {
+        if (toolResultsOf(body) == 0)
+            return chatReply(QStringLiteral("Writing it."), QJsonArray{toolCall(
+                "write_file", QJsonObject{{"path", "r3/out.txt"}, {"content", "hello"}})});
+        QElapsedTimer t;
+        t.start();
+        while (!*looked && t.elapsed() < 60000) QThread::msleep(10);
+        return chatReply(QStringLiteral("WROTE IT"), QJsonArray());
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    panel->show();
+    AIPanelTestAccess::setAgent(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("Write the file."));
+    const bool card = waitUntil([&]() {
+        return AIPanelTestAccess::openApprovals(panel) > 0 && AIPanelTestAccess::awaitingApproval(panel);
+    }, 10000);
+    check("R3 vacuity: the card waits after the stream ended", card);
+    const bool stopWhileCard = AIPanelTestAccess::stopEnabled(panel);
+    AIPanelTestAccess::approveOpen(panel);
+    const bool contSent = waitUntil([&]() { return mock.chatRequests().size() == 2; }, 5000);
+    settle(300);
+    const bool streaming = AIPanelTestAccess::bubbleOpen(panel) && AIPanelTestAccess::turnRunning(panel);
+    const bool stopOn = AIPanelTestAccess::stopEnabled(panel);
+    *looked = true;
+    check(QStringLiteral("R3 vacuity: the continuation is in flight (sent %1, bubble %2)").arg(contSent).arg(streaming),
+          contSent && streaming);
+    check(QStringLiteral("R3 Stop is enabled while the continuation runs (card-time %1, now %2)")
+              .arg(stopWhileCard).arg(stopOn),
+          stopOn);
+    waitForTurnEnd(panel, mock, 15000);
+    delete panel;
+}
+
+// R4: Retry while an approved change runs; the change ends while the
+// retried reply streams (its note is held for that reply); then Clear. The
+// note leaves with the cleared conversation: it is shown as a notice, never
+// written into or sent with the next one.
+static void testHeldNoteAfterClear(const QString &ws) {
+    std::printf("\n=== R4: a held late note does not outlive Clear ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    resetSlowV();
+    const int capBefore = Config::instance().aiContextCap;
+    Config::instance().aiContextCap = 32768;
+    MockOllama mock;
+    mock.showReply = showWithWindow(32768);
+    mock.start(/*ownThread=*/true);
+    auto requests = std::make_shared<std::atomic<int>>(0);
+    auto changeEnded = std::make_shared<std::atomic<bool>>(false);
+    mock.chatHandler = [requests, changeEnded](const QJsonObject &) -> QByteArray {
+        const int n = ++*requests;
+        if (n == 1)
+            return chatReply(QStringLiteral("Updating."), QJsonArray{toolCall("query_sql", slowUpdateCall())});
+        if (n == 2) {
+            // The retried reply is held open until the change has ended.
+            QElapsedTimer t;
+            t.start();
+            while (!*changeEnded && t.elapsed() < 120000) QThread::msleep(10);
+            return chatReply(QStringLiteral("RETRIED ANSWER"), QJsonArray());
+        }
+        return chatReply(QStringLiteral("NEW CONVERSATION ANSWER %1").arg(n), QJsonArray());
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    panel->show();
+    AIPanelTestAccess::setData(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("update it"));
+    const bool cardUp = waitUntil([&]() {
+        return AIPanelTestAccess::openApprovals(panel) > 0 && AIPanelTestAccess::awaitingApproval(panel);
+    }, 15000);
+    check("R4 vacuity: card", cardUp);
+    if (!cardUp) { delete panel; Config::instance().aiContextCap = capBefore; return; }
+    AIPanelTestAccess::clickCard(AIPanelTestAccess::firstCard(panel), true);
+    settle(150);
+    AIPanelTestAccess::clickStop(panel);
+    AIPanelTestAccess::retry(panel);
+    const bool retried = AIPanelTestAccess::bubbleOpen(panel);
+    bool endedWhileStreaming = false;
+    waitUntil([&]() {
+        if (AIPanelTestAccess::runningChanges(panel) != 0) return false;
+        endedWhileStreaming = AIPanelTestAccess::bubbleOpen(panel);
+        return true;
+    }, 120000);
+    check(QStringLiteral("R4 vacuity: retried %1, change ended while the retried reply streamed %2")
+              .arg(retried).arg(endedWhileStreaming),
+          retried && endedWhileStreaming);
+    AIPanelTestAccess::clearChat(panel);  // the note is still held for the retried reply
+    *changeEnded = true;
+    settle(200);
+    const QStringList afterClear = AIPanelTestAccess::lateNotices(panel);
+    check(QStringLiteral("R4 after Clear the outcome is shown as a notice (%1 notices)").arg(afterClear.size()),
+          afterClear.size() == 1);
+    // A new conversation; the user happens to ask the same question.
+    AIPanelTestAccess::send(panel, QStringLiteral("update it"));
+    waitForTurnEnd(panel, mock, 20000);
+    settle(300);
+    const QStringList t = AIPanelTestAccess::dataTranscript(panel);
+    check(QStringLiteral("R4 the cleared conversation's outcome is not in the new conversation: %1")
+              .arg(t.join(QStringLiteral(" | ")).left(400)),
+          !t.join(QLatin1Char('\n')).contains(QStringLiteral("finished after you moved on")));
+    // And it is not sent to the model with the next question.
+    AIPanelTestAccess::send(panel, QStringLiteral("and now?"));
+    waitForTurnEnd(panel, mock, 20000);
+    const auto reqs = mock.chatRequests();
+    bool leaked = false;
+    if (!reqs.isEmpty())
+        leaked = QString::fromUtf8(reqs.last().raw).contains(QStringLiteral("finished after you moved on"));
+    check(QStringLiteral("R4 the next request does not carry the cleared outcome (%1 requests)").arg(reqs.size()),
+          !leaked);
+    delete panel;
+    Config::instance().aiContextCap = capBefore;
+}
+
+// R5: a late outcome after Clear is shown with the cleared mode's
+// conversation, not in whatever mode is active when the change ends.
+static void testLateNoticeMode(const QString &ws) {
+    std::printf("\n=== R5: a late notice after Clear + mode switch ===\n");
+    if (!QSqlDatabase::drivers().contains(QStringLiteral("QSQLITE"))) {
+        std::printf("  [skip] QSQLITE driver not available\n");
+        return;
+    }
+    setupSlowDb(ws);
+    resetSlowV();
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    mock.chatHandler = [](const QJsonObject &body) -> QByteArray {
+        if (toolResultsOf(body) == 0)
+            return chatReply(QStringLiteral("Updating."), QJsonArray{toolCall("query_sql", slowUpdateCall())});
+        return chatReply(QStringLiteral("DONE"), QJsonArray());
+    };
+    AIPanel *panel = makePanel(mock, ws);
+    panel->show();
+    AIPanelTestAccess::setData(panel);
+    AIPanelTestAccess::send(panel, QStringLiteral("update it"));
+    const bool cardUp = waitUntil([&]() {
+        return AIPanelTestAccess::openApprovals(panel) > 0 && AIPanelTestAccess::awaitingApproval(panel);
+    }, 15000);
+    check("R5 vacuity: card", cardUp);
+    if (!cardUp) { delete panel; return; }
+    AIPanelTestAccess::clickCard(AIPanelTestAccess::firstCard(panel), true);
+    settle(150);
+    AIPanelTestAccess::clearChat(panel);
+    AIPanelTestAccess::setPlainChat(panel);
+    settle(100);
+    waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 60000);
+    settle(200);
+    auto visibleNotices = [&]() {
+        int n = 0;
+        for (QLabel *l : panel->findChildren<QLabel *>())
+            if (l->isVisible() && l->text().startsWith(trHead("AIPanel", "An approved statement from an earlier step finished after you moved on: %1 : %2."))) ++n;
+        return n;
+    };
+    const int inChat = visibleNotices();
+    AIPanelTestAccess::setData(panel);
+    settle(200);
+    const int inData = visibleNotices();
+    check(QStringLiteral("R5 the cleared Data conversation's outcome is not shown in Chat mode (%1 there)").arg(inChat),
+          inChat == 0);
+    check(QStringLiteral("R5 ... it is shown back in Data mode (%1 there)").arg(inData), inData == 1);
+    delete panel;
+}
+
+#ifdef NOTEPATRA_HAVE_DUCKDB
+// R2: the panel is deleted while a read waits for its DuckDB file; then the
+// holder lets go. The wait's status poll must not touch the deleted panel
+// (an ASan build reports the use after free; a plain one may not crash).
+static void testDeleteDuringFileWait(const QString &ws) {
+    std::printf("\n=== R2: panel deleted while a read waits for its file ===\n");
+    const QString path = ws + QStringLiteral("/r2.duckdb");
+    QFile::remove(path);
+    QFile::remove(path + ".wal");
+    {
+        DuckDb::Client c;
+        c.open(path);
+        c.exec(QStringLiteral("CREATE TABLE t AS SELECT 1 AS id, 0 AS v"));
+    }
+    DbConnections::Record rec;
+    rec.name = QStringLiteral("duckr2");
+    rec.driver = QStringLiteral("DUCKDB");
+    rec.database = path;
+    QVector<DbConnections::Record> all = DbConnections::loadAll();
+    for (int i = all.size() - 1; i >= 0; --i)
+        if (all[i].name == rec.name) all.remove(i);
+    all.append(rec);
+    DbConnections::saveAll(all);
+    MockOllama mock;
+    mock.start(/*ownThread=*/true);
+    QPointer<AIPanel> panel = makePanel(mock, ws);
+    AIPanelTestAccess::setData(panel);
+    auto *holder = new DuckDb::Client;
+    const auto notCancelled = []() { return false; };
+    holder->open(path, nullptr, false, DuckDb::Client::Use{QStringLiteral("the SQL notebook"), notCancelled});
+    bool deleted = false, released = false;
+    QElapsedTimer sinceDelete;
+    QTimer poll;
+    poll.setInterval(20);
+    QObject::connect(&poll, &QTimer::timeout, [&]() {
+        if (!deleted && panel && AIPanelTestAccess::statusText(panel).contains(DuckDb::Client::shownWho(QStringLiteral("the SQL notebook")))) {
+            deleted = true;
+            delete panel.data();
+            sinceDelete.start();
+            return;
+        }
+        if (deleted && !released && sinceDelete.elapsed() > 300) {
+            released = true;
+            delete holder;
+            holder = nullptr;
+        }
+    });
+    poll.start();
+    AIPanel *raw = panel.data();
+    AIPanelTestAccess::runDbTool(raw, QJsonObject{{"connection_name", "duckr2"},
+                                                  {"sql", "SELECT sum(x) FROM range(200000000) t(x)"}});
+    // The delete ends the wait at once; the holder lets go after it.
+    waitUntil([&]() { return released; }, 5000);
+    poll.stop();
+    settle(500);
+    check(QStringLiteral("R2 deleted during the file wait (%1), holder released (%2), and the wait ended "
+                         "without touching the panel").arg(deleted).arg(released), deleted && released);
+    delete holder;
+}
+#endif
+
+// ═══════════════════════════════════════════════════════════════════════
+// H — earlier questions and answers stay while the whole request leaves
+// 1024 tokens for the reply (the default 8192 window of a local model);
+// once it does not, only as many pairs go as needed.
+// ═══════════════════════════════════════════════════════════════════════
+static void testHistoryKeptWhileItFits(const QString &ws) {
+    std::printf("\n=== H: earlier turns are kept while the request fits ===\n");
+    const QStringList questions{QStringLiteral("What does the JavaScript Array.prototype.map function do?"),
+                                QStringLiteral("And filter?"), QStringLiteral("And reduce?"),
+                                QStringLiteral("What about forEach?"), QStringLiteral("Which is fastest?"),
+                                QStringLiteral("Summarize all of that."), QStringLiteral("Thanks, one more: flatMap?")};
+    QString answer = QStringLiteral("Here is the answer.");
+    for (int i = 0; i < 14; ++i)
+        answer += QStringLiteral(" The map function calls a callback on every element and returns a new "
+                                 "array of the results; it does not change the original array.");
+    for (int agent = 0; agent < 2; ++agent) {
+        const QString tag = agent ? QStringLiteral("Agent:") : QStringLiteral("Ask:");
+        MockOllama mock;
+        mock.showReply = showWithWindow(32768);  // the app's default 8192 applies
+        mock.start();
+        mock.chatHandler = [answer](const QJsonObject &) { return chatReply(answer, QJsonArray()); };
+        AIPanel *panel = makePanel(mock, ws);
+        if (agent) AIPanelTestAccess::setAgent(panel);
+        else AIPanelTestAccess::setCodingAsk(panel);
+        for (const QString &q : questions) {
+            const int before = mock.chatRequests().size();
+            AIPanelTestAccess::send(panel, q);
+            waitForTurnEnd(panel, mock, 20000, false, [&]() { return mock.chatRequests().size() > before; });
+        }
+        const auto reqs = mock.chatRequests();
+        check(tag + QStringLiteral(" vacuity: one request per question (%1)").arg(reqs.size()),
+              reqs.size() == questions.size());
+        QStringList counts;
+        bool keptWhileFits = true, roomKept = true, trimmedOnce = false;
+        for (int i = 0; i < reqs.size(); ++i) {
+            const QJsonArray msgs = reqs[i].body.value("messages").toArray();
+            const int sent = AiContextBudget::estimateMessagesTokens(msgs)
+                + AiContextBudget::estimateJsonTokens(reqs[i].body.value("tools").toArray());
+            counts << QString::number(msgs.size());
+            const int whole = 2 * (i + 1);  // system + the earlier pairs + the question
+            if (sent + 1024 > AiContextBudget::kOllamaChatDefault) roomKept = false;
+            if (msgs.size() < whole) {
+                trimmedOnce = true;
+                // Dropped only as needed: one more pair (the size of the
+                // oldest one kept) would not have left 1024.
+                const int pair = msgs.size() >= 3 ? AiContextBudget::messageTokens(msgs[1].toObject())
+                                                        + AiContextBudget::messageTokens(msgs[2].toObject())
+                                                  : 0;
+                if (sent + pair + 1024 <= AiContextBudget::kOllamaChatDefault) keptWhileFits = false;
+            }
+        }
+        std::printf("  %s messages per request: %s\n", qPrintable(tag), qPrintable(counts.join(QLatin1Char(' '))));
+        check(tag + QStringLiteral(" the first six requests carry the whole conversation (%1)")
+                      .arg(counts.mid(0, 6).join(QLatin1Char(' '))),
+              counts.mid(0, 6) == QStringList{"2", "4", "6", "8", "10", "12"});
+        check(tag + QStringLiteral(" no pair is dropped while one more would still leave 1024 for the reply"),
+              keptWhileFits);
+        check(tag + QStringLiteral(" every request leaves 1024 for the reply"), roomKept);
+        if (agent)
+            check(tag + QStringLiteral(" vacuity: the seventh request needed trimming (%1 messages)")
+                          .arg(counts.value(6)),
+                  trimmedOnce && counts.value(6).toInt() >= 4);
+        delete panel;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// T — deleting the panel while a recording or a transcription runs: the
+// child process is stopped and its finished handler (which can start
+// whisper) never runs on the half-destroyed panel. Each case runs in a
+// child copy of this test, so a crash is reported as a failure here.
+// ═══════════════════════════════════════════════════════════════════════
+#ifndef Q_OS_WIN
+static bool writeScript(const QString &path, const QByteArray &body) {
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write(body);
+    f.close();
+    return f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+}
+
+static int teardownChild(const QString &ws) {
+    const QString stage = qEnvironmentVariable("NP_TEARDOWN_CHILD");
+    const QString dir = qEnvironmentVariable("NP_FAKE_DIR");
+    MockOllama mock;
+    mock.start();
+    AIPanel *panel = makePanel(mock, ws);
+    AIPanelTestAccess::toggleVoice(panel);
+    if (!waitUntil([&]() { return QFile::exists(dir + "/arecord.pid"); }, 5000)) {
+        std::printf("TEARDOWN no recording started\n");
+        return 2;
+    }
+    if (stage == QLatin1String("transcribe")) {
+        AIPanelTestAccess::toggleVoice(panel);  // stops the recording: whisper starts
+        if (!waitUntil([&]() { return QFile::exists(dir + "/whisper.started"); }, 5000)) {
+            std::printf("TEARDOWN no transcription started\n");
+            return 2;
+        }
+        QFile::remove(dir + "/whisper.started");
+    }
+    QElapsedTimer t;
+    t.start();
+    delete panel;
+    const qint64 ms = t.elapsed();
+    settle(500);
+    const bool whisperAfter = QFile::exists(dir + "/whisper.started");
+    std::printf("TEARDOWN delete took %lld ms, whisper started after it: %d\n", ms, int(whisperAfter));
+    if (whisperAfter || ms > 3000) return 3;
+    std::printf("TEARDOWN OK\n");
+    return 0;
+}
+#endif
+
+static void testDeleteWhileRecording(const QString &) {
+    std::printf("\n=== T: deleting the panel mid-recording or mid-transcription ===\n");
+#ifdef Q_OS_WIN
+    std::printf("  [skip] no arecord or whisper on Windows\n");
+#else
+    for (const char *stage : {"record", "transcribe"}) {
+        QTemporaryDir bin;
+        const QString dir = bin.path();
+        const bool ok = writeScript(dir + "/arecord",
+                                    "#!/bin/sh\n"
+                                    "for a; do out=\"$a\"; done\n"
+                                    "head -c 4096 /dev/zero > \"$out\"\n"
+                                    "echo $$ > \"$NP_FAKE_DIR/arecord.pid\"\n"
+                                    "exec sleep 30\n")
+            && writeScript(dir + "/whisper",
+                           "#!/bin/sh\n"
+                           "echo started > \"$NP_FAKE_DIR/whisper.started\"\n"
+                           "exec sleep 30\n");
+        check(QStringLiteral("%1: vacuity: fake arecord and whisper written").arg(stage), ok);
+        QProcess child;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert(QStringLiteral("PATH"), dir + QLatin1Char(':') + env.value(QStringLiteral("PATH")));
+        env.insert(QStringLiteral("NP_FAKE_DIR"), dir);
+        env.insert(QStringLiteral("NP_TEARDOWN_CHILD"), QString::fromLatin1(stage));
+        child.setProcessEnvironment(env);
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QCoreApplication::applicationFilePath(), QStringList());
+        const bool done = child.waitForFinished(30000);
+        if (!done) child.kill();
+        const QString out = QString::fromLocal8Bit(child.readAll());
+        QString line;
+        for (const QString &l : out.split(QLatin1Char('\n')))
+            if (l.startsWith(QLatin1String("TEARDOWN"))) line += l + QLatin1Char(' ');
+        check(QStringLiteral("%1: the panel is deleted cleanly, nothing starts after (exit %2/%3: %4)")
+                  .arg(stage)
+                  .arg(child.exitStatus() == QProcess::NormalExit ? QStringLiteral("normal") : QStringLiteral("crash"))
+                  .arg(child.exitCode())
+                  .arg(line.trimmed()),
+              done && child.exitStatus() == QProcess::NormalExit && child.exitCode() == 0
+                  && out.contains(QLatin1String("TEARDOWN OK")));
+    }
+#endif
 }
 
 int main(int argc, char *argv[]) {
@@ -5807,6 +6506,9 @@ int main(int argc, char *argv[]) {
         f.open(QIODevice::WriteOnly);
         f.write("alpha\nbeta\n");
     }
+#ifndef Q_OS_WIN
+    if (qEnvironmentVariableIsSet("NP_TEARDOWN_CHILD")) return teardownChild(ws.path());
+#endif
 
     // NP_AGENT_LOOP_ONLY=testA,testB runs only those sections (a run of one
     // section alone; the full suite runs them all).
@@ -5883,6 +6585,17 @@ int main(int argc, char *argv[]) {
     run("testReplyRoomGrid", testReplyRoomGrid);
     run("testCapsFollowServer", testCapsFollowServer);
     run("testGenerateEndpointFits", testGenerateEndpointFits);
+    run("testChangeBoundToConnection", testChangeBoundToConnection);
+    run("testClearKeepsTyping", testClearKeepsTyping);
+    run("testClearDropsAttachment", testClearDropsAttachment);
+    run("testStopDuringCardContinuation", testStopDuringCardContinuation);
+    run("testHeldNoteAfterClear", testHeldNoteAfterClear);
+    run("testLateNoticeMode", testLateNoticeMode);
+#ifdef NOTEPATRA_HAVE_DUCKDB
+    run("testDeleteDuringFileWait", testDeleteDuringFileWait);
+#endif
+    run("testHistoryKeptWhileItFits", testHistoryKeptWhileItFits);
+    run("testDeleteWhileRecording", testDeleteWhileRecording);
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

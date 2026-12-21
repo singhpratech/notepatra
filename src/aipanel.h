@@ -542,6 +542,9 @@ private:
         // An approved change that is running: what its card says meanwhile
         // ("Applying…"). A re-render shows the card again with it.
         QString liveStatus;
+        // An approved change that ended: its outcome, as its card shows it
+        // (kept after the card is no longer drawn).
+        QString outcome;
     };
     QVector<QSharedPointer<PendingApproval>> m_openApprovals;
 
@@ -557,6 +560,9 @@ private:
         // That turn's conversation; null once it was cleared (the outcome
         // is then shown as a notice).
         QVector<ChatMessage> *history = nullptr;
+        // The conversation it was approved in, also after a Clear: its
+        // notice is shown only there.
+        const void *conversation = nullptr;
         int userIndex = -1;       // that turn's user message in *history
         QString userText;         // to recognise it again
         std::shared_ptr<DbConnections::QueryInterruptToken> token;
@@ -566,10 +572,13 @@ private:
         bool movedOn = false;     // its turn was left while it ran
         bool stopRequested = false;     // Stop came while it was running
         bool engineInterruptible = false;  // DuckDB: Stop interrupts it
+        // query_sql: the connection as it was when approved; the change runs
+        // only on that (null: the name was not found then).
+        std::shared_ptr<const DbConnections::Record> bound;
         bool launched = false;    // queued for the worker (not waiting for a read)
         QString sig;
         QFuture<AiTools::ToolResult> future;  // once launched
-        QString waitingFor;       // what it waits for, and who holds it (shown on the card)
+        QString waitingFor;       // what it waits for, and who holds it (shown on the card, translated)
     };
     QVector<QSharedPointer<ApprovedMutation>> m_runningMutations;
     // Outcomes of changes whose conversation was cleared: notices in the
@@ -577,8 +586,16 @@ private:
     QVector<QPair<const void *, QString>> m_lateNotices;
     // Late notes for the turn that is being answered again (Retry): added to
     // its reply when that turn ends, never as a second assistant message.
-    QVector<QPair<QSharedPointer<ApprovedMutation>, QString>> m_heldLateNotes;
+    // A late outcome: in English for the conversation (sent to the model),
+    // and as shown in the UI.
+    struct LateNote {
+        QString en;
+        QString shown;
+    };
+    QVector<QPair<QSharedPointer<ApprovedMutation>, LateNote>> m_heldLateNotes;
     void flushLateOutcomes();
+    // A notice of the conversation `run` belongs to; drawn when it is shown.
+    void addLateNotice(const QSharedPointer<ApprovedMutation> &run, const QString &shown);
     void startApprovedMutation(const QSharedPointer<PendingApproval> &pa);
     void launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run);
     void launchWaitingMutations();
@@ -612,11 +629,13 @@ private:
     // Tests only: run on the worker before an approved change's statement
     // is started (unset in the application).
     static std::function<void()> s_changeWorkerTestHook;
+    // Tests only: run on the worker before a query the turn awaits.
+    static std::function<void()> s_queryWorkerTestHook;
     class QTimer *m_mutationWaitPoll = nullptr;  // cards of changes waiting for a file
     void refreshMutationCards();
     int mutationsOfThisTurn() const;
     void setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa, const QString &text);
-    bool recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const QString &note);
+    bool recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const LateNote &note);
 
     // Tool calls are recorded while the reply streams (queueToolCall) and run
     // from the event loop (runQueuedToolCalls), never on the reply's call
