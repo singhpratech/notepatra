@@ -1050,16 +1050,36 @@ void GitPanel::unstagePath(const QString &path) {
 
 void GitPanel::discardPath(const QString &path) {
     if (path.isEmpty()) return;
+    // Untracked files need `clean -f`, which deletes them; everything else
+    // uses `checkout --`. -uall lists each file inside an untracked folder.
+    QString statusOut;
+    runGitSync({"status", "--porcelain", "-uall", "-z", "--", path}, &statusOut, nullptr, 5000);
+    QStringList untrackedFiles;
+    const QStringList entries = statusOut.split(QLatin1Char('\0'), Qt::SkipEmptyParts);
+    for (int i = 0; i < entries.size(); ++i) {
+        const QString &e = entries.at(i);
+        if (e.startsWith(QLatin1String("?? "))) untrackedFiles << e.mid(3);
+        else if (e.size() > 1 && (e.at(0) == QLatin1Char('R') || e.at(0) == QLatin1Char('C'))) ++i;
+    }
+    const bool untracked = statusOut.startsWith(QLatin1String("??"));
+    QString question = tr("Discard local changes for:\n%1").arg(path);
+    if (untracked) {
+        constexpr int kListed = 20;
+        QStringList shown = untrackedFiles.mid(0, kListed);
+        if (untrackedFiles.size() > kListed)
+            shown << tr("… and %n more", nullptr, int(untrackedFiles.size() - kListed));
+        //: %1 = the list of files, one per line.
+        question += QStringLiteral("\n\n") +
+                    tr("This is not tracked by Git, so discarding it permanently deletes "
+                       "%n file(s) from disk (git clean -f). They cannot be recovered:\n%1",
+                       nullptr, int(untrackedFiles.size()))
+                        .arg(shown.join(QLatin1Char('\n')));
+    }
     const auto reply = QMessageBox::warning(
-        this, tr("Discard changes"),
-        tr("Discard local changes for:\n%1").arg(path),
+        this, untracked ? tr("Delete untracked files") : tr("Discard changes"), question,
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (reply != QMessageBox::Yes) return;
 
-    // Untracked files need `clean -f`; everything else uses `checkout --`.
-    QString statusOut;
-    runGitSync({"status", "--porcelain", "--", path}, &statusOut, nullptr, 5000);
-    const bool untracked = statusOut.startsWith("??");
     const QStringList args = untracked
         ? QStringList{"clean", "-f", "--", path}
         : QStringList{"checkout", "--", path};

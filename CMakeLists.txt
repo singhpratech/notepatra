@@ -3848,6 +3848,15 @@ endif()
 # Widgets because the write tier's human-approval card is a real QFrame the
 # test clicks programmatically. singleinstance.cpp is only for the
 # server-name derivation; the handshake is covered by test_single_instance.
+# Discard on an untracked path says the files are deleted, and lists them.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.cpp")
+    add_executable(test_gitpanel_discard test_gitpanel_discard.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_discard PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_discard PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_discard)
+    set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge.cpp")
     add_executable(test_mcp_bridge
         test_mcp_bridge.cpp
