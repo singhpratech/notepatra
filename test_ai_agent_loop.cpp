@@ -3097,9 +3097,9 @@ static void testApprovedChangeOutcome(const QString &ws) {
         }, 60000);
         if (v == "clear-send")
             check(tag + " vacuity: the new reply was streaming when the change ended", streamingAtEnd);
-        // What the card says when the change has just ended (a later
-        // re-render of the chat may drop the decided card; the note stays).
-        const QString shown = AIPanelTestAccess::cardText(card);
+        // The outcome the card shows (kept when a later re-render of the chat
+        // no longer draws the decided card).
+        const QString shown = AIPanelTestAccess::cardOutcome(card);
         *changeDone = true;
         check(tag + " the change finished", finished);
         check(tag + QStringLiteral(" the change was applied (v = %1)").arg(slowV()), slowV() == double(kSlowCount));
@@ -3524,10 +3524,12 @@ static void testDuckDbChangesOneWriter(const QString &ws) {
             check(tag + " everything finished", done);
             const DbConnections::QueryResult nr = notebook.result();
             check(tag + QStringLiteral(" the notebook write succeeded (%1)").arg(nr.error.left(80)), nr.ok);
-            check(tag + QStringLiteral(" card 1 applied ('%1')").arg(AIPanelTestAccess::cardText(cs[0]).left(50)),
-                  AIPanelTestAccess::cardText(cs[0]).contains(shownOutcome(5)));
-            check(tag + QStringLiteral(" card 2 applied ('%1')").arg(AIPanelTestAccess::cardText(cs[1]).left(50)),
-                  AIPanelTestAccess::cardText(cs[1]).contains(shownOutcome(1)));
+            // The outcome each card shows: the final reply may already have
+            // re-rendered the chat, which no longer draws decided cards.
+            check(tag + QStringLiteral(" card 1 applied ('%1')").arg(AIPanelTestAccess::cardOutcome(cs[0]).left(50)),
+                  AIPanelTestAccess::cardOutcome(cs[0]).contains(shownOutcome(5)));
+            check(tag + QStringLiteral(" card 2 applied ('%1')").arg(AIPanelTestAccess::cardOutcome(cs[1]).left(50)),
+                  AIPanelTestAccess::cardOutcome(cs[1]).contains(shownOutcome(1)));
             waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
             delete panel;
             // 11 rows, the inserted one present, 5 x 1 + 7 + 1000.
@@ -3540,8 +3542,8 @@ static void testDuckDbChangesOneWriter(const QString &ws) {
                   AIPanelTestAccess::runningChanges(panel) == 1);
             AIPanelTestAccess::clickStop(panel);
             const bool done = waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 5000);
-            check(tag + QStringLiteral(" Stop ends the wait: not run ('%1')").arg(AIPanelTestAccess::cardText(cs[0]).left(60)),
-                  done && AIPanelTestAccess::cardText(cs[0]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
+            check(tag + QStringLiteral(" Stop ends the wait: not run ('%1')").arg(AIPanelTestAccess::cardOutcome(cs[0]).left(60)),
+                  done && AIPanelTestAccess::cardOutcome(cs[0]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
             delete holder;  // the notebook lets go of the file
             holder = nullptr;
             waitUntil([&]() { return !AIPanelTestAccess::turnRunning(panel); }, 15000);
@@ -3626,9 +3628,9 @@ static void testApprovedChangesInOrder(const QString &ws) {
             AIPanelTestAccess::clickStop(panel);
             // At once, not when the running one ends: it never starts.
             check(tag + QStringLiteral(" Stop cancels the queued change at once ('%1', %2 still running)")
-                            .arg(AIPanelTestAccess::cardText(cs[1]).left(50))
+                            .arg(AIPanelTestAccess::cardOutcome(cs[1]).left(50))
                             .arg(AIPanelTestAccess::runningChanges(panel)),
-                  AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive)
+                  AIPanelTestAccess::cardOutcome(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive)
                       && AIPanelTestAccess::runningChanges(panel) == 1);
         }
         const bool finished = waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 90000);
@@ -4764,8 +4766,8 @@ static void testStopReachesEarlierChanges(const QString &ws) {
     settle(300);
     check(QStringLiteral("N6 Stop after Send: the queued change of the earlier turn never ran (v = %1)").arg(slowV(), 0, 'f', 0),
           slowV() == double(kLong));
-    check(QStringLiteral("N6 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardText(cs[1]).left(80)),
-          AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
+    check(QStringLiteral("N6 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardOutcome(cs[1]).left(80)),
+          AIPanelTestAccess::cardOutcome(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
     check("N6 Stop is disabled once nothing is pending", !AIPanelTestAccess::stopEnabled(panel));
     delete panel;
 }
@@ -5649,16 +5651,15 @@ static void testStopDuringHold(const QString &ws) {
     check(QStringLiteral("Q3 the status says the question was not sent (\"%1\")").arg(AIPanelTestAccess::statusText(panel)),
           AIPanelTestAccess::statusText(panel).startsWith(AIPanel::tr("Not sent: you stopped it while it waited for the server; your question is back in the input.")));
     check(QStringLiteral("Q3 both approved changes go on (%1 pending; queued card \"%2\")")
-              .arg(AIPanelTestAccess::runningChanges(panel)).arg(AIPanelTestAccess::cardText(cs[1]).left(60)),
-          AIPanelTestAccess::runningChanges(panel) == 2
-              && !AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
+              .arg(AIPanelTestAccess::runningChanges(panel)).arg(AIPanelTestAccess::cardLiveStatus(cs[1]).left(60)),
+          AIPanelTestAccess::runningChanges(panel) == 2 && AIPanelTestAccess::cardOutcome(cs[1]).isEmpty());
     check("Q3 Stop stays enabled for them", AIPanelTestAccess::stopEnabled(panel));
     AIPanelTestAccess::clickStop(panel);  // the second press reaches them
     waitUntil([&]() { return AIPanelTestAccess::runningChanges(panel) == 0; }, 120000);
     check(QStringLiteral("Q3 the second Stop: the queued change never ran (v = %1)").arg(slowV(), 0, 'f', 0),
           slowV() == double(kLong));
-    check(QStringLiteral("Q3 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardText(cs[1]).left(80)),
-          AIPanelTestAccess::cardText(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
+    check(QStringLiteral("Q3 its card says it was not run (\"%1\")").arg(AIPanelTestAccess::cardOutcome(cs[1]).left(80)),
+          AIPanelTestAccess::cardOutcome(cs[1]).contains(AIPanel::tr("not run: stopped before it started, nothing was changed"), Qt::CaseInsensitive));
     check("Q3 Stop is disabled once nothing is pending", !AIPanelTestAccess::stopEnabled(panel));
     delete panel;
 }
