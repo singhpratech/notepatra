@@ -1095,7 +1095,7 @@ int main(int argc, char *argv[]) {
         tt.start();
         while (nb->isBusy() && tt.elapsed() < 3000) QTest::qWait(20);
         EXPECT_TRUE("z: injected timeout frees the UI", !nb->isBusy());
-        EXPECT_TRUE("z: status says Timed out", nb->statusTextAt(0).startsWith(nbt("Timed out after %1 ms.").arg(500)));
+        EXPECT_TRUE("z: status says Timed out", nb->statusTextAt(0).startsWith(nbt("Timed out after %1.").arg(nbt("%1 ms").arg(500))));
         std::printf("     status[0]=%s\n", qPrintable(nb->statusTextAt(0)));
         nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
     }

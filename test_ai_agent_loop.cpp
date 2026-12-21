@@ -1352,7 +1352,8 @@ static void testDoneReasonNotices(const QString &ws) {
                   AIPanelTestAccess::truncatedReason(panel) == "context-limit");
         const QString t = noticeText(panel, QStringLiteral("truncationNotice"));
         check(QStringLiteral("visible notice: \"%1\"").arg(t),
-              t.contains(trHead("AIPanel", "Response cut off — %1")) && t.contains("limit"));
+              t.contains(trHead("AIPanel", "Response cut off — %1")) &&
+                  t.contains(QCoreApplication::translate("AIPanel", "Hit the model's output/context limit")));
         delete panel;
     }
     for (const bool trainedKnown : {true, false}) {
@@ -1535,7 +1536,10 @@ static void testCannotFit(const QString &ws) {
           waitUntil([&]() { return mock.count(QStringLiteral("/api/tags")) > tagsBefore; }));
     check("no chat request was sent", mock.chatRequests().isEmpty());
     check(QStringLiteral("the user is told: \"%1\"").arg(refusal.left(100)),
-          labelContains(panel, QStringLiteral("was not sent")));
+          labelContains(panel, OllamaClient::tr("This request was not sent: the system prompt, the tool "
+                                                "definitions and your message need about %1 tokens, more "
+                                                "than the window leaves after room for the reply.")
+                                   .section(QLatin1String("%1"), 0, 0).left(30)));
     check("it names the tool definitions as part of the cause",
           refusal.startsWith(OllamaClient::tr("This request was not sent: the system prompt, the tool "
                                               "definitions and your message need about %1 tokens, more "
@@ -2853,7 +2857,9 @@ static void testStreamReaders(const QString &ws) {
         const qint64 ms = t.elapsed();
         check(QStringLiteral("a line over 64 MB ends the request with an error while the reply is open "
                              "(%1 ms, \"%2\")").arg(ms).arg(err.left(70)),
-              err.contains(QStringLiteral("64 MB")) && !AIPanelTestAccess::turnRunning(panel) && ms < 7000);
+              err == OllamaClient::tr("The server sent a single line of more than %1 MB without ending it; "
+                                      "the reply was stopped.").arg(64) &&
+                  !AIPanelTestAccess::turnRunning(panel) && ms < 7000);
         delete panel;
     }
     {
@@ -3076,7 +3082,7 @@ static void testApprovedChangeOutcome(const QString &ws) {
                 check(tag + QStringLiteral(" Stop reached the engine's interrupt (%1)").arg(hits->load()),
                       hits->load() == 1);
                 check(tag + QStringLiteral(" the card says it is stopping ('%1')").arg(shown.left(60)),
-                      shown.contains(QStringLiteral("Stopping")));
+                      shown.contains(AIPanel::tr("Stopping… waiting for the database to report what happened.")));
             }
             // The turn ends at once. Stop stays on for the change that still
             // runs and can still be stopped; once Stop asked it to, it is off.
@@ -3153,7 +3159,11 @@ static void testApprovedChangeOutcome(const QString &ws) {
             if (v.startsWith("clear")) {
                 auto hasNotice = [&]() {
                     for (const QString &t : noticeTexts(panel, QStringLiteral("contextNotice")))
-                        if (t.contains(note) && t.contains(QStringLiteral("1 row"))) return true;
+                        if (t.contains(trHead("AIPanel", "An approved statement from an earlier step "
+                                                         "finished after you moved on: %1 : %2.")) &&
+                            t.contains(QCoreApplication::translate("AIPanel", "applied, %n row(s) changed",
+                                                                   nullptr, 1)))
+                            return true;
                     return false;
                 };
                 check(tag + " the outcome is shown as a notice", hasNotice());
@@ -4491,7 +4501,8 @@ static void testReplyRoomGrid(const QString &ws) {
                 if (reqs.isEmpty()) {
                     // Refused before anything was sent: the essentials do not fit.
                     check(tag + QStringLiteral(" not sent, with the reason (\"%1\")").arg(errorSeen.left(50)),
-                          errorSeen.contains("not sent"));
+                          errorSeen.startsWith(trHead("OllamaClient", "This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.")) ||
+                              errorSeen.startsWith(trHead("OllamaClient", "This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.")));
                 } else {
                     const int reserve = AiContextBudget::replyReserve(window);
                     const int wantTool = qMin(reserve, AiContextBudget::kToolRoundReply);
@@ -5097,11 +5108,12 @@ static void testSseLenientChunks(const QString &ws) {
                   AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("FIRST SECOND"));
         }
         *errValue = QJsonObject{{"code", 500}};
-        const bool shownBefore = labelContains(panel, QStringLiteral("The server reported an error"));
+        const QString reported = trHead("OllamaClient", "The server reported an error: %1");
+        const bool shownBefore = labelContains(panel, reported);
         AIPanelTestAccess::send(panel, QStringLiteral("hello"));
         waitForTurnEnd(panel, mock);
         check(QStringLiteral("SSE2 \"error\": {\"code\":500} is shown as an error, with its code"),
-              !shownBefore && labelContains(panel, QStringLiteral("The server reported an error"))
+              !shownBefore && labelContains(panel, reported)
                   && labelContains(panel, QStringLiteral("500")));
         delete panel;
     }
@@ -5174,7 +5186,7 @@ static void testSseLenientChunks(const QString &ws) {
             check(QStringLiteral("SSE2 \"error\": %1 is no error: every chunk is read (\"%2\")")
                       .arg(e.first, AIPanelTestAccess::lastAssistantText(panel)),
                   AIPanelTestAccess::lastAssistantText(panel) == QStringLiteral("FIRST SECOND")
-                      && !labelContains(panel, QStringLiteral("The server reported an error")));
+                      && !labelContains(panel, trHead("OllamaClient", "The server reported an error: %1")));
         }
         delete panel;
     }
@@ -5467,13 +5479,13 @@ static void testRefusalNamesFactor(const QString &) {
     QString e = ask(huge);
     check(QStringLiteral("K4 vacuity: a slight factor (%1), the huge request refused").arg(slight),
           slight > 1.0 && slight < 1.05 && e.startsWith(trHead("OllamaClient", "This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.")));
-    check(QStringLiteral("K4 a factor under 1.05 is not offered as a remedy (\"%1\")").arg(e.right(160)),
+    check(QStringLiteral("K4 a factor under 1.05 is not offered as a remedy (\"%1\")").arg(e.right(160).replace(QLatin1Char('\n'), QLatin1Char(' '))),
           !e.contains(trHead("OllamaClient", "Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.")));
     // A real factor: named with two decimals.
     ratio = 1.5;
     ask(small);
     e = ask(huge);
-    check(QStringLiteral("K4 a factor of 1.5 is named, with Refresh (\"%1\")").arg(e.right(160)),
+    check(QStringLiteral("K4 a factor of 1.5 is named, with Refresh (\"%1\")").arg(e.right(160).replace(QLatin1Char('\n'), QLatin1Char(' '))),
           e.contains(OllamaClient::tr("Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.").arg(QStringLiteral("1.50"))));
 }
 

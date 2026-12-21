@@ -332,7 +332,8 @@ static void testNotAStream() {
     CHECK(e.size() == 1 && fin == 0, "an empty 200 reply is one error");
     // Valid JSON, but another API's shape: still not an Ollama stream.
     e = runOneBody("{\"choices\":[]}\n", &fin, nullptr);
-    CHECK(e.size() == 1 && fin == 0 && e.first().contains("not an Ollama stream"),
+    CHECK(e.size() == 1 && fin == 0 && e.first().startsWith(OllamaClient::tr("The server's reply was not an Ollama stream (HTTP %1).")
+                                                                .section(QLatin1String("%1"), 0, 0)),
           "a JSON body of another API is one error, not a silent wait");
     e = runOneBody("{\"object\":\"list\",\"data\":[]}", &fin, nullptr);
     CHECK(e.size() == 1 && fin == 0, "a JSON body without a newline is one error");

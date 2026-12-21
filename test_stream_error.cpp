@@ -377,7 +377,7 @@ static void runErrorBodySections() {
         std::printf("    %d error(s), %d finish(es), after %lld ms; error of %d characters: %s\n", r.errors, r.finishes,
                     (long long)r.ms, int(r.lastError.size()), qPrintable(r.lastError.left(120)));
         EXPECT("a long error body: one error()", r.errors == 1 && r.finishes == 0);
-        EXPECT("a long error body: it names the status", r.lastError.contains(QStringLiteral("HTTP 500")));
+        EXPECT("a long error body: it names the status", r.lastError.startsWith(QCoreApplication::translate("OllamaClient", "Provider server error (HTTP %1) — the AI service failed; try again shortly.").arg(500)));
         EXPECT("a long error body: the server's words are shown, cut to a few KB",
                r.lastError.contains(QStringLiteral("xxxx")) && r.lastError.size() < 2200);
     }
@@ -399,7 +399,7 @@ static void runErrorBodySections() {
         std::printf("    peak memory %lld MB -> %lld MB, error after %lld ms\n", (long long)before,
                     (long long)after, (long long)r.ms);
         EXPECT("a huge error body: one error(), with the status",
-               r.errors == 1 && r.lastError.contains(QStringLiteral("HTTP 500")));
+               r.errors == 1 && r.lastError.startsWith(QCoreApplication::translate("OllamaClient", "Provider server error (HTTP %1) — the AI service failed; try again shortly.").arg(500)));
         EXPECT("a huge error body: the client kept at most about the cap (< 200 MB more at peak)",
                before > 0 && after - before < 200);
     }
