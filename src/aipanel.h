@@ -877,7 +877,26 @@ private:
     bool m_useSendOverride = false, m_sendOverrideTaken = false;
     QString m_releasedKey;  // the model the held send waited for
     QString inputTextForSend() const;
-    void giveBackQuestion(const QString &text);
+    // Returns what was inserted into the input (the question, and the blank
+    // line before what was typed there), empty when nothing was.
+    QString giveBackQuestion(const QString &text);
+    // A request refused before anything was sent (it cannot fit the window,
+    // OllamaClient::refusedUnsent): nothing of it reached the model, so the
+    // question and its attachment go back where they were taken from, once,
+    // and the refusal gets a Retry (retryLastTurn: the same request, e.g.
+    // after the Context limit was raised). What this send took is kept until
+    // generate() returns; m_refused* is what was given back, taken out again
+    // when Retry sends it, or dropped (with the unsent question and its
+    // refusal) when another question is sent instead.
+    QString m_sentQuestion, m_sentFile, m_sentFileKind;
+    bool m_refusedActive = false;
+    bool m_refusedAwaitsGiveBack = false;  // a released held send gives it back
+    QString m_refusedInput, m_refusedFile;
+    bool m_refusedQuestionBack = false;  // the notice says the question is back
+    bool m_refusedWholeTurn = false;     // nothing of the turn was ever sent
+    void takeBackRefusedRequest(const QString &action);
+    void renderRefusedNotice();
+    void dropUnsentQuestion();
     QSet<QString> m_probeWaitSpent;
     QString m_statusBeforeHold;  // shown again when the wait ends
     // What a wait's end said ("Not sent: ..."): shown until the next send

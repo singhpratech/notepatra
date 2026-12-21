@@ -73,6 +73,10 @@ public:
     // length is known and larger than the window of the last request
     // fitted (/api/chat or /api/generate).
     bool windowLimitedBySettings() const;
+    // The last generate() was refused before anything was sent: its first
+    // request could not fit the window (error() said why). A refusal later in
+    // a turn, after requests went out, is not this.
+    bool refusedUnsent() const { return m_refusedUnsent; }
     // Which limit sets `window`, in words (the user's Context limit, the
     // app's default for local models, or the model's own window), and what
     // would make it larger: for a refusal.
@@ -302,6 +306,7 @@ private:
     JsonNesting m_sseNest;
     QByteArray m_ndjsonCarry;  // Ollama NDJSON: a line not ended by '\n' yet
     bool m_done = false;
+    bool m_refusedUnsent = false;
     int m_toolCallsThisRequest = 0;  // toolCallReceived() emitted for this request
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is
