@@ -4556,9 +4556,13 @@ void MainWindow::buildMenus() {
         if (fw && fw->window() != this) return nullptr;
         return NpTextField::target(fw, E());
     };
-    auto *emojiAct = insertMenu->addAction(tr("&Emoji && Symbols..."), this, [this, textTarget]() {
+    auto *emojiAct = insertMenu->addAction(tr("&Emoji && Symbols..."), this, [this, E, textTarget]() {
         QWidget *target = textTarget();
         if (!target) return;
+        if (target != E() && !NpTextField::isPlainField(target)) {
+            statusBar()->showMessage(tr("This field is read-only."), 5000);
+            return;
+        }
         if (!m_emojiPicker) m_emojiPicker = new EmojiPicker(this);
         m_emojiPicker->popupFor(target);
     }, Shortcuts::emojiPicker());
@@ -4567,6 +4571,10 @@ void MainWindow::buildMenus() {
         Editor *e = E();
         QWidget *target = textTarget();
         if (!target) return;
+        if (target != e && !NpTextField::isPlainField(target)) {
+            statusBar()->showMessage(tr("This field is read-only."), 5000);
+            return;
+        }
         const QString problem = target == e ? e->toggleUnicodeAtCaret(&EmojiCatalog::knows)
                                             : NpTextField::toggleUnicode(target, &EmojiCatalog::knows);
         if (!problem.isEmpty()) statusBar()->showMessage(problem, 5000);

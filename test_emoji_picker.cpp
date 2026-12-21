@@ -32,6 +32,7 @@
 #include "editor.h"
 #include "emoji_data.h"
 #include "emoji_picker.h"
+#include "fileexplorer.h"
 #include "findreplace.h"
 #include "fonts.h"
 #include "grapheme.h"
@@ -57,8 +58,10 @@
 #include <QMenu>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include <QScreen>
 #include <QSet>
+#include <QSpinBox>
 #include <QTabBar>
 #include <QTextCursor>
 #include <QStandardPaths>
@@ -454,7 +457,7 @@ void testAltX(MainWindow *mw, Editor *e) {
     const Bad bad[] = {{"D800", "surrogate"}, {"U+DFFF", "surrogate"}, {"FFFE", "noncharacter"},
                        {"1FFFF", "noncharacter"}, {"FDD0", "noncharacter"}, {"U+0000", "NUL"},
                        {"and", "control"}, {"U+009F", "control"},
-                       {"U+1234567", "10FFFF"}, {"110000", "10FFFF"}, {"0378", "assigned"},
+                       {"U+1234567", "10FFFF"}, {"U+110000", "10FFFF"}, {"0378", "assigned"},
                        {"U+50000", "assigned"}};
     for (const Bad &b : bad) {
         reset(e, QString::fromLatin1(b.hex));
@@ -484,6 +487,22 @@ void testAltX(MainWindow *mw, Editor *e) {
     reset(e, "(U+41");
     act->trigger();
     EXPECT("U+ after punctuation is a prefix", e->text() == "(A");
+    reset(e, "data2603");
+    act->trigger();
+    EXPECT("bare run: the longest assigned of its last 6, 5, 4 digits (a2603 is not, 2603 is)",
+           e->text() == "data" + cps({0x2603}));
+    reset(e, "110000");
+    act->trigger();
+    EXPECT("bare 110000 is past 10FFFF: its last five digits, U+10000",
+           e->text() == "1" + cps({0x10000}));
+    reset(e, "data1F525");
+    act->trigger();
+    EXPECT("bare run: a1F525 is too big, 1F525 is fire", e->text() == "data" + kFire);
+    reset(e, "U+A2603");
+    mw->statusBar()->clearMessage();
+    act->trigger();
+    EXPECT("with U+ every digit counts: U+A2603 is refused",
+           e->text() == "U+A2603" && mw->statusBar()->currentMessage().contains("assigned"));
 
     // Every selection and caret on its own, in one undo step.
     using SB = QsciScintillaBase;
@@ -521,7 +540,7 @@ void testAltX(MainWindow *mw, Editor *e) {
     act->trigger();
     EXPECT("rectangular selection: every line", e->text() == "A\nB");
 
-    // Memory: a selected result, and after undo + redo.
+    // Memory: a selected result; not after undo + redo.
     reset(e, "U+0041");
     e->SendScintilla(SB::SCI_SETSEL, 0, 6);
     act->trigger();
@@ -531,8 +550,15 @@ void testAltX(MainWindow *mw, Editor *e) {
     act->trigger();
     e->undo();
     e->redo();
+    mw->statusBar()->clearMessage();
     act->trigger();
-    EXPECT("after undo and redo, A made by Alt+X goes back to U+0041", e->text() == "x U+0041");
+    EXPECT("after undo and redo the A is read as hex again (U+000A, refused)",
+           e->text() == "x A" && mw->statusBar()->currentMessage().contains("control"));
+    reset(e, "x 0041");
+    act->trigger();
+    e->SendScintilla(SB::SCI_GOTOPOS, 0);
+    act->trigger();
+    EXPECT("caret moved off the result: Alt+X reads what is there", e->text() == "x A");
 
     // The real key through the window's shortcut.
     reset(e, "2603");
@@ -957,6 +983,14 @@ void testFocus(MainWindow *mw, Editor *e) {
     altX(field);
     altX(field);
     EXPECT("line edit: A made by Alt+X goes back to U+0041", field->text() == "x U+0041");
+    field->setText("x 0041");
+    altX(field);
+    field->undo();
+    field->redo();
+    mw->statusBar()->clearMessage();
+    altX(field);
+    EXPECT("line edit: after undo and redo the A is read as hex again",
+           field->text() == "x A" && mw->statusBar()->currentMessage().contains("control"));
     field->setText("word 263A");
     field->setSelection(5, 4);
     altX(field);
@@ -969,15 +1003,59 @@ void testFocus(MainWindow *mw, Editor *e) {
     altX(field);
     EXPECT("line edit: a refusal says why", field->text() == "D800" &&
                                                 mw->statusBar()->currentMessage().contains("surrogate"));
+    EmojiPicker *p0 = nullptr;
     field->setEchoMode(QLineEdit::Password);
     field->setText("1F525");
     altX(field);
     EXPECT("password field: nothing converts", field->text() == "1F525" && e->text() == "cafe");
     field->setEchoMode(QLineEdit::Normal);
     field->setReadOnly(true);
+    mw->statusBar()->clearMessage();
     altX(field);
-    EXPECT("read-only field: nothing converts", field->text() == "1F525" && e->text() == "cafe");
+    EXPECT("read-only field: nothing converts, the status bar says why",
+           field->text() == "1F525" && e->text() == "cafe" &&
+               mw->statusBar()->currentMessage() == "This field is read-only.");
+    mw->statusBar()->clearMessage();
+    picker(field);
+    EXPECT("read-only field: no picker, the status bar says why",
+           !visiblePicker(mw) && mw->statusBar()->currentMessage() == "This field is read-only.");
     field->setReadOnly(false);
+    field->setText("ab " + QString(QChar(0xE9)));
+    field->setMaxLength(6);
+    mw->statusBar()->clearMessage();
+    altX(field);
+    EXPECT("Alt+X result longer than the field allows: nothing changes, a message",
+           field->text() == "ab " + QString(QChar(0xE9)) &&
+               mw->statusBar()->currentMessage().contains("fit"));
+    field->setText("abcd");
+    field->setMaxLength(5);
+    const QStringList recentBefore = EmojiPicker::recent();
+    picker(field);
+    p0 = visiblePicker(mw);
+    EXPECT("picker opens for a field with a max length (setup)", p0 != nullptr);
+    if (p0) {
+        p0->searchBox()->setText("rocket");
+        QTest::keyClick(p0->searchBox(), Qt::Key_Return);
+        pump(30);
+        EXPECT("max length: a two-unit emoji that does not fit is not cut in half",
+               field->text() == "abcd");
+        EXPECT("and is not added to Recent", EmojiPicker::recent() == recentBefore);
+        p0->hide();
+    }
+    field->setMaxLength(32767);
+    field->setValidator(new QRegularExpressionValidator(QRegularExpression("[a-z]*"), field));
+    field->setText("abcd");
+    picker(field);
+    p0 = visiblePicker(mw);
+    if (p0) {
+        p0->searchBox()->setText("rocket");
+        QTest::keyClick(p0->searchBox(), Qt::Key_Return);
+        pump(30);
+        EXPECT("validator: an emoji it rejects is not inserted",
+               field->text() == "abcd" && EmojiPicker::recent() == recentBefore);
+        p0->hide();
+    }
+    field->setValidator(nullptr);
     field->setText("go ");
     field->setFocus();
     picker(field);
@@ -1025,6 +1103,82 @@ void testFocus(MainWindow *mw, Editor *e) {
     }
     if (ai) ai->trigger();
     pump(50);
+
+    // Editable combo boxes keep focus themselves: their line edit takes the text.
+    auto testCombo = [&](QComboBox *combo, const char *name) {
+        const QString was = combo->currentText();
+        const bool wasEnabled = combo->isEnabled();
+        combo->setEnabled(true);
+        reset(e, "cafe");
+        QApplication::setActiveWindow(mw);
+        combo->setFocus();
+        pump(30);
+        combo->setEditText("2603");
+        combo->lineEdit()->end(false);
+        const bool focused = QApplication::focusWidget() == combo;
+        EXPECT(qPrintable(QStringLiteral("%1: the combo box itself has focus (setup)").arg(name)),
+               focused);
+        altX(combo);
+        EXPECT(qPrintable(QStringLiteral("%1: Alt+X converts the combo box, not the document")
+                              .arg(name)),
+               combo->currentText() == cps({0x2603}) && e->text() == "cafe");
+        combo->setFocus();
+        picker(combo);
+        EmojiPicker *cp = visiblePicker(mw);
+        EXPECT(qPrintable(QStringLiteral("%1: the picker opens for its line edit").arg(name)),
+               cp && cp->target() == combo->lineEdit());
+        if (cp) {
+            cp->searchBox()->setText("fire");
+            QTest::keyClick(cp->searchBox(), Qt::Key_Return);
+            pump(30);
+            EXPECT(qPrintable(QStringLiteral("%1: the picker inserts there").arg(name)),
+                   combo->currentText() == cps({0x2603}) + kFire && e->text() == "cafe");
+        }
+        combo->setEditText(was);
+        combo->setEnabled(wasEnabled);
+    };
+    if (ai) ai->trigger();
+    pump(200);
+    QComboBox *modelCombo = nullptr;
+    for (AIPanel *panel : mw->findChildren<AIPanel *>())
+        for (QComboBox *c : panel->findChildren<QComboBox *>())
+            if (c->isEditable() && c->isVisible()) modelCombo = c;
+    EXPECT("AI model combo found (setup)", modelCombo != nullptr);
+    if (modelCombo) testCombo(modelCombo, "AI model combo");
+    if (ai) ai->trigger();
+    pump(50);
+    QComboBox *pathCombo = nullptr;
+    if (auto *fx = mw->findChild<FileExplorer *>()) {
+        for (QWidget *w = fx; w; w = w->parentWidget()) w->show();
+        pump(50);
+        for (QComboBox *c : fx->findChildren<QComboBox *>())
+            if (c->isEditable()) pathCombo = c;
+    }
+    EXPECT("File Explorer path combo found (setup)", pathCombo && pathCombo->isVisible());
+    if (pathCombo) testCombo(pathCombo, "File Explorer path combo");
+
+    // Other inputs that are not plain text fields: nothing, never the document.
+    auto *spin = new QSpinBox(mw->statusBar());
+    auto *plain = new QComboBox(mw->statusBar());
+    plain->addItems({"one", "two"});
+    mw->statusBar()->addPermanentWidget(spin);
+    mw->statusBar()->addPermanentWidget(plain);
+    spin->show();
+    plain->show();
+    for (QWidget *w : {static_cast<QWidget *>(spin), static_cast<QWidget *>(plain)}) {
+        reset(e, "cafe");
+        QApplication::setActiveWindow(mw);
+        w->setFocus();
+        pump(30);
+        const QString name = QString::fromLatin1(w->metaObject()->className());
+        EXPECT(qPrintable(name + ": has focus (setup)"), QApplication::focusWidget() == w);
+        altX(w);
+        EXPECT(qPrintable(name + ": Alt+X leaves the document alone"), e->text() == "cafe");
+        picker(w);
+        EXPECT(qPrintable(name + ": no picker"), !visiblePicker(mw));
+    }
+    delete spin;
+    delete plain;
 
     // Find and Go To are their own window: Alt+X there never reaches the document.
     reset(e, "cafe");

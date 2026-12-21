@@ -559,10 +559,11 @@ bool EmojiPicker::activateRow(int row, bool keepOpen) {
             return false;
         }
         NpTextCommit::commit(sci, text);
-    } else if (NpTextField::isPlainField(m_target)) {
-        NpTextField::insert(m_target, text);
-    } else {
-        m_info->setText(tr("This field cannot be typed into."));
+    } else if (!NpTextField::isPlainField(m_target)) {
+        m_info->setText(tr("This field is read-only."));
+        return false;
+    } else if (!NpTextField::insert(m_target, text)) {
+        m_info->setText(tr("This does not fit in the field."));
         return false;
     }
     addRecent(text);

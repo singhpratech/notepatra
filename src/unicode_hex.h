@@ -84,22 +84,37 @@ inline Result toggle(const QString &before, bool toHex = false, Known known = nu
                                       before.at(i - 3) == QLatin1Char('_')));
     if (digits == 0) return charToHex(before);
     Result r;
-    if (prefixed && digits > 6) {
-        r.error = Error::OutOfRange;
+    if (prefixed) {
+        if (digits > 6) {
+            r.error = Error::OutOfRange;
+            return r;
+        }
+        const uint cp = before.right(digits).toUInt(nullptr, 16);
+        r.codePoint = cp;
+        r.error = checkCodePoint(cp, known);
+        if (r.error != Error::None) return r;
+        r.remove = digits + 2;
+        r.insert = QString::fromUcs4(&cp, 1);
         return r;
     }
-    const bool longer = digits > 6;
-    if (longer) digits = 6;
-    uint cp = before.right(digits).toUInt(nullptr, 16);
-    if (longer && cp > 0x10FFFF) {  // a longer run: its last five digits
-        digits = 5;
-        cp = before.right(digits).toUInt(nullptr, 16);
+    // A bare run: its last six, five or four digits, the longest that is a
+    // character ("data1F525" is data + U+1F525, "data2603" is data + U+2603).
+    const int longest = qMin(digits, 6);
+    for (int n = longest; n >= qMin(digits, 4); --n) {
+        const uint cp = before.right(n).toUInt(nullptr, 16);
+        const Error e = checkCodePoint(cp, known);
+        if (n == longest) {
+            r.codePoint = cp;
+            r.error = e;
+        }
+        if (e == Error::None) {
+            r.codePoint = cp;
+            r.error = e;
+            r.remove = n;
+            r.insert = QString::fromUcs4(&cp, 1);
+            return r;
+        }
     }
-    r.codePoint = cp;
-    r.error = checkCodePoint(cp, known);
-    if (r.error != Error::None) return r;
-    r.remove = digits + (prefixed ? 2 : 0);
-    r.insert = QString::fromUcs4(&cp, 1);
     return r;
 }
 

@@ -363,8 +363,7 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this, [this](int, int type) {
         if (type & (0x01 | 0x02)) {  // insert / delete
             m_unicodeWordsDirty = true;
-            // Undo and redo keep Alt+X's memory; its text check still applies.
-            if (!(type & (0x20 | 0x40))) ++m_editStamp;
+            ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
         }
     });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
