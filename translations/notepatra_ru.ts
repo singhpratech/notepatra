@@ -835,55 +835,55 @@ URL GGUF: %5</translation>
         <location line="+224"/>
         <source>Explain this code:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Объяснить этот код:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Find bugs in:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Find Bugs quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Найти ошибки в:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Refactor:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Refactor quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Рефакторинг:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Write unit tests for:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Write Tests quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Написать модульные тесты для:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Add comments to:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Add Comments quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Добавить комментарии к:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Generate docs for:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Generate Docs quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Создать документацию для:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Optimize:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Optimize quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Оптимизировать:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Translate Python ↔ JavaScript:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Translate quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Перевести Python ↔ JavaScript:</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Fix %1 (minimal change):</source>
         <extracomment>AI chat: the user&apos;s bubble for Fix JSON / HTML / SQL; %1 = JSON, HTML or SQL; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Исправить %1 (минимальные изменения):</translation>
     </message>
     <message>
         <location line="+67"/>
@@ -1728,17 +1728,17 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="-5257"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Недоступно, пока включён режим «Код» — в нём выводится только код, и блоки рассуждений помешали бы командам «Вставить в позицию курсора» / «Заменить выделенное». Чтобы видеть рассуждения, переключитесь в режим «Чат» или «Данные».</translation>
     </message>
     <message>
         <location line="+2134"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ничего не добавляется — «Прикреплять открытый файл» выключено, или это сообщение не требует контекста рабочей области.</translation>
     </message>
     <message>
         <location line="+2005"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;Советы: &lt;b&gt;Ctrl+I&lt;/b&gt; в редакторе · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Правки&lt;/b&gt; (режим «Код») для изменений в нескольких файлах&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+1119"/>
@@ -1768,7 +1768,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+1494"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Применение правок: записано %1, ошибок %2:</translation>
     </message>
     <message>
         <location line="+105"/>
@@ -2036,7 +2036,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+1"/>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable it with this toggle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Запись взаимодействия с ИИ теперь ВЫКЛЮЧЕНА. Существующие записи сохранены, но новые события не будут записываться, пока вы снова не включите запись этим переключателем.</translation>
     </message>
     <message>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable from this toggle or Settings → Privacy.</source>
@@ -2892,7 +2892,7 @@ No differences found.</source>
     <message>
         <location line="+7"/>
         <source>:memory:    or    /path/to/file.duckdb    or    /path/to/file.csv    or    /path/to/file.parquet    or    s3://bucket/key</source>
-        <translation type="unfinished"></translation>
+        <translation>:memory:    или    /путь/к/файлу.duckdb    или    /путь/к/файлу.csv    или    /путь/к/файлу.parquet    или    s3://bucket/key</translation>
     </message>
     <message>
         <source>:memory:    or    /path/to.duckdb    or    /path/to.csv    or    /path/to.parquet    or    s3://bucket/key</source>
@@ -3134,7 +3134,7 @@ No differences found.</source>
     <message>
         <location line="-86"/>
         <source>No DB connections saved. Add one with Manage Connections… in the AI panel&apos;s Data row.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет сохранённых подключений к БД. Добавьте подключение кнопкой «Управление подключениями…» в строке «Данные» панели ИИ.</translation>
     </message>
     <message>
         <location line="+92"/>
@@ -3767,56 +3767,56 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location line="+269"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 не может сохранить %n символ этого документа, начиная со строки %2: %3. При сохранении в %1 такие символы будут заменены на «?». Оставьте файл в UTF-8 (Кодировки &gt; Преобразовать в &gt; UTF-8).</numerusform>
+            <numerusform>%1 не может сохранить %n символа этого документа, начиная со строки %2: %3. При сохранении в %1 такие символы будут заменены на «?». Оставьте файл в UTF-8 (Кодировки &gt; Преобразовать в &gt; UTF-8).</numerusform>
+            <numerusform>%1 не может сохранить %n символов этого документа, начиная со строки %2: %3. При сохранении в %1 такие символы будут заменены на «?». Оставьте файл в UTF-8 (Кодировки &gt; Преобразовать в &gt; UTF-8).</numerusform>
         </translation>
     </message>
     <message>
         <location line="+586"/>
         <source>Select a hex code such as 1F525, or one character.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выделите шестнадцатеричный код, например 1F525, или один символ.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Type a hex code such as 1F525 before the caret first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала введите перед курсором шестнадцатеричный код, например 1F525.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is a surrogate code point, not a character.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — суррогатная кодовая точка, а не символ.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is a noncharacter and cannot be inserted.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — несимвол Unicode, его нельзя вставить.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>U+0000 (NUL) cannot be inserted.</source>
-        <translation type="unfinished"></translation>
+        <translation>U+0000 (NUL) нельзя вставить.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is a control character and is not inserted this way.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — управляющий символ; таким способом он не вставляется.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unicode ends at U+10FFFF.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unicode заканчивается на U+10FFFF.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is not an assigned character.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — неназначенная кодовая точка.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The document is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Документ доступен только для чтения.</translation>
     </message>
     <message>
         <location line="+503"/>
@@ -3894,7 +3894,7 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location line="+7"/>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Эмодзи &amp;&amp; символы...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -3924,17 +3924,17 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location line="+8"/>
         <source>Comm&amp;ent Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закомментировать строку</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>U&amp;ncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Раскомментировать строку</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Uncomment Bl&amp;ock</source>
-        <translation type="unfinished"></translation>
+        <translation>Раско&amp;мментировать блок</translation>
     </message>
     <message>
         <source>&amp;Comment Line</source>
@@ -3959,179 +3959,179 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location filename="../src/emoji_picker.cpp" line="+299"/>
         <source>Recent</source>
-        <translation type="unfinished"></translation>
+        <translation>Недавние</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Smileys</source>
-        <translation type="unfinished"></translation>
+        <translation>Смайлики</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>People</source>
-        <translation type="unfinished"></translation>
+        <translation>Люди</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Animals &amp; Nature</source>
-        <translation type="unfinished"></translation>
+        <translation>Животные и природа</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Food &amp; Drink</source>
-        <translation type="unfinished"></translation>
+        <translation>Еда и напитки</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Travel &amp; Places</source>
-        <translation type="unfinished"></translation>
+        <translation>Путешествия и места</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Activities</source>
-        <translation type="unfinished"></translation>
+        <translation>Занятия</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Objects</source>
-        <translation type="unfinished"></translation>
+        <translation>Предметы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Symbols</source>
-        <translation type="unfinished">Спецсимволы</translation>
+        <translation>Символы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Flags</source>
-        <translation type="unfinished"></translation>
+        <translation>Флаги</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+20"/>
         <source>Characters</source>
-        <translation type="unfinished">Символы</translation>
+        <translation>Знаки</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>Punctuation</source>
-        <translation type="unfinished"></translation>
+        <translation>Пунктуация</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Spaces and joiners</source>
-        <translation type="unfinished"></translation>
+        <translation>Пробелы и соединители</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрелки</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Math</source>
-        <translation type="unfinished"></translation>
+        <translation>Математика</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Currency</source>
-        <translation type="unfinished"></translation>
+        <translation>Валюты</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Devanagari</source>
-        <translation type="unfinished"></translation>
+        <translation>Деванагари</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Box drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Псевдографика</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Shapes and marks</source>
-        <translation type="unfinished"></translation>
+        <translation>Фигуры и знаки</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+1"/>
         <source>Search emoji and symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск эмодзи и символов</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Categories</source>
-        <translation type="unfinished"></translation>
+        <translation>Категории</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>No skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Без тона кожи</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Light skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Светлый тон кожи</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Medium-light skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Средне-светлый тон кожи</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Medium skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Средний тон кожи</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Medium-dark skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Средне-тёмный тон кожи</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Dark skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Тёмный тон кожи</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Enter or click: insert. Shift+Enter or Shift+click: insert and stay open. Ctrl+PgDn / Ctrl+PgUp: next or previous category.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter или щелчок: вставить. Shift+Enter или Shift+click: вставить и не закрывать. Ctrl+PgDn / Ctrl+PgUp: следующая или предыдущая категория.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Install a colour emoji font to see these in colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Установите цветной шрифт эмодзи, чтобы видеть их в цвете.</translation>
     </message>
     <message>
         <location line="+171"/>
         <source>No matches</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет совпадений</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Nothing inserted yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Пока ничего не вставлено</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>The editor this was opened for is closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактор, для которого было открыто это окно, уже закрыт.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The document is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Документ доступен только для чтения.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This field is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это поле доступно только для чтения.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This does not fit in the field.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это не помещается в поле.</translation>
     </message>
 </context>
 <context>
@@ -4411,7 +4411,7 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location line="+21"/>
         <source>Enter a whole number of 1 or more</source>
-        <translation type="unfinished"></translation>
+        <translation>Введите целое число не меньше 1</translation>
     </message>
     <message>
         <location line="+62"/>
@@ -4467,19 +4467,19 @@ Notepatra может его открыть, но для загрузки нуж�
     <message numerus="yes">
         <location line="+474"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Помечены первые %1 из %n вхождения — ограничение ради производительности на больших файлах</numerusform>
+            <numerusform>Помечены первые %1 из %n вхождений — ограничение ради производительности на больших файлах</numerusform>
+            <numerusform>Помечены первые %1 из %n вхождений — ограничение ради производительности на больших файлах</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>Marked %n occurrence(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Помечено %n вхождение</numerusform>
+            <numerusform>Помечено %n вхождения</numerusform>
+            <numerusform>Помечено %n вхождений</numerusform>
         </translation>
     </message>
     <message>
@@ -4557,26 +4557,26 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location line="-723"/>
         <source>No&amp;rmal</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Обычный</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>. matches newl&amp;ine</source>
-        <translation type="unfinished"></translation>
+        <translation>. соответствует &amp;переводу строки</translation>
     </message>
     <message numerus="yes">
         <location line="+488"/>
         <source>Count: %n match(es) for &quot;%1&quot;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Подсчёт: %n совпадение для «%1»</numerusform>
+            <numerusform>Подсчёт: %n совпадения для «%1»</numerusform>
+            <numerusform>Подсчёт: %n совпадений для «%1»</numerusform>
         </translation>
     </message>
     <message>
         <location line="+181"/>
         <source>This match depends on the text around it and cannot be replaced on its own; use Replace All</source>
-        <translation type="unfinished"></translation>
+        <translation>Это совпадение зависит от окружающего текста и не может быть заменено по отдельности; используйте «Заменить все»</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -4755,28 +4755,28 @@ Notepatra может его открыть, но для загрузки нуж�
     <message numerus="yes">
         <location line="+10"/>
         <source>Downloading %n font(s)…</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Загрузка %n шрифта…</numerusform>
+            <numerusform>Загрузка %n шрифтов…</numerusform>
+            <numerusform>Загрузка %n шрифтов…</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+19"/>
         <source>Removed %n font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Удалён %n шрифт. Уже отображаемый текст сохраняет прежнее семейство шрифтов до перезапуска Notepatra.</numerusform>
+            <numerusform>Удалено %n шрифта. Уже отображаемый текст сохраняет прежнее семейство шрифтов до перезапуска Notepatra.</numerusform>
+            <numerusform>Удалено %n шрифтов. Уже отображаемый текст сохраняет прежнее семейство шрифтов до перезапуска Notepatra.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+33"/>
         <source>Done — installed %n font(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Готово — установлен %n шрифт.</numerusform>
+            <numerusform>Готово — установлено %n шрифта.</numerusform>
+            <numerusform>Готово — установлено %n шрифтов.</numerusform>
         </translation>
     </message>
     <message>
@@ -5287,10 +5287,10 @@ Notepatra может его открыть, но для загрузки нуж�
     <message numerus="yes">
         <location line="+103"/>
         <source>… and %n more</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>… и ещё %n</numerusform>
+            <numerusform>… и ещё %n</numerusform>
+            <numerusform>… и ещё %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -5298,19 +5298,22 @@ Notepatra может его открыть, но для загрузки нуж�
         <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
 %1</source>
         <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Этот элемент не отслеживается Git, поэтому отмена изменений безвозвратно удалит с диска %n файл (git clean -f). Восстановление невозможно:
+%1</numerusform>
+            <numerusform>Этот элемент не отслеживается Git, поэтому отмена изменений безвозвратно удалит с диска %n файла (git clean -f). Восстановление невозможно:
+%1</numerusform>
+            <numerusform>Этот элемент не отслеживается Git, поэтому отмена изменений безвозвратно удалит с диска %n файлов (git clean -f). Восстановление невозможно:
+%1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n nested repository folder(s) are left in place.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n папка вложенного репозитория остаётся на месте.</numerusform>
+            <numerusform>%n папки вложенных репозиториев остаются на месте.</numerusform>
+            <numerusform>%n папок вложенных репозиториев остаются на месте.</numerusform>
         </translation>
     </message>
     <message>
@@ -5328,7 +5331,7 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location line="+20"/>
         <source>Delete untracked files</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить неотслеживаемые файлы</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -7102,7 +7105,99 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Ряд встроенных инструментов&lt;/h2&gt;
+&lt;h3&gt;ИИ-помощник&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Открывается панелью справа и работает с локальными моделями (Ollama, llama.cpp) или с облачным бэкендом, который вы добавите в панели ИИ.&lt;/li&gt;
+&lt;li&gt;С его помощью можно объяснять код, искать ошибки, выполнять рефакторинг, создавать тесты, добавлять комментарии, переводить, оптимизировать и готовить черновики документации.&lt;/li&gt;
+&lt;li&gt;Кнопка со скрепкой прикрепляет текстовые файлы, изображения, PDF и документы Office как дополнительный контекст запроса.&lt;/li&gt;
+&lt;li&gt;Кнопка микрофона включает голосовой ввод, если доступны локальная запись звука и программа командной строки &lt;code&gt;whisper&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Кнопка &lt;code&gt;Сбросить&lt;/code&gt; очищает видимый чат и состояние сеанса помощника.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Журнал взаимодействия с ИИ:&lt;/b&gt; каждый запрос и ответ любого ИИ-бэкенда — локального или облачного, включая функцию Extract в Noter, — хранится 7 дней в &lt;b&gt;Инструменты &amp;gt; Журнал взаимодействия с ИИ…&lt;/b&gt;: это таблица аудита, которую можно просматривать и из которой удалены учётные данные. Журнал включён по умолчанию; его можно отключить флажком &lt;b&gt;Вести журнал взаимодействия с ИИ&lt;/b&gt; в этом окне.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Терминал&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Открывает вкладку встроенного терминала, обычно в папке текущего файла.&lt;/li&gt;
+&lt;li&gt;Удобен для команд сборки, git, менеджеров пакетов и быстрой работы в оболочке.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Сравнение&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Пункт «Сравнить» открывает сравнение файлов или вкладок бок о бок.&lt;/li&gt;
+&lt;li&gt;Кнопки навигации переходят между различиями, а &lt;code&gt;Сравнить заново&lt;/code&gt; пересчитывает различия после изменений.&lt;/li&gt;
+&lt;li&gt;Изменённые строки и правки на уровне символов подсвечиваются по-разному, поэтому видны и изменённые строки, и изменённые символы.&lt;/li&gt;
+&lt;li&gt;Переключателем блокировки разблокируйте панели, исправьте текст прямо в режиме сравнения, затем нажмите &lt;code&gt;Сравнить заново&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Обзорная полоса показывает наглядную карту того, где в паре файлов находятся различия.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / скобки&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;JSON-инструменты:&lt;/b&gt; форматирование, сжатие, исправление некорректного JSON, сравнение результата до и после и, при желании, исправление с помощью локального ИИ.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML-инструменты:&lt;/b&gt; форматирование и очистка HTML-содержимого в отдельной панели.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL-форматировщик:&lt;/b&gt; форматирование SQL в верхнем или нижнем регистре и сравнение до и после.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Инструменты для скобок:&lt;/b&gt; поиск парных скобок и помощь в структурном редактировании для приведения кода в порядок.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST и Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;REST-клиент:&lt;/b&gt; в файле &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; сочетание &lt;code&gt;%9&lt;/code&gt; (Инструменты &amp;gt; Отправить запрос) отправляет запрос под курсором; поддерживаются &lt;code&gt;{{variables}}&lt;/code&gt;, окружения из &lt;code&gt;http-client.env.json&lt;/code&gt;, «Импорт cURL» / «Копировать как cURL» и история запросов.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Интеграция с Git:&lt;/b&gt; просматривайте состояние репозитория и изменённые файлы и работайте с контекстом репозитория, не выходя из редактора.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git-метки на полях:&lt;/b&gt; в изменённых файлах изменённые строки отмечаются прямо на поле редактора.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (или ряд значков, или &lt;b&gt;Инструменты &amp;gt; Noter — блокнот для встреч&lt;/b&gt;) включает и выключает Noter: открывает вкладку, а повторное нажатие, когда вкладка активна, закрывает её. Noter — двухпанельное рабочее пространство для встреч (список заметок слева, редактор справа). Всё полностью локально: заметки хранятся в &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt;, без учётных записей и без ботов.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (или &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) создаёт заметку. Небольшая панель инструментов сверху вставляет заголовки разделов &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; и пункты с флажками; щёлкните флажок, чтобы отметить пункт выполненным и зачеркнуть строку.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Extract&lt;/b&gt; (кнопка внизу или &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) обрабатывает заметку настроенным ИИ-бэкендом и возвращает краткое &lt;b&gt;резюме&lt;/b&gt;, а также &lt;b&gt;задачи, решения, вопросы и риски&lt;/b&gt;. Задача, в которой упомянуто время («выпустить сборку завтра в 10 утра»), возвращается с уже заполненными датой и временем.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Напоминания:&lt;/b&gt; щёлкните заметку правой кнопкой мыши, чтобы задать напоминание, или запланируйте задачи прямо из Extract (у каждой есть календарь и выбор времени). Все напоминания отображаются в центральном разделе &lt;b&gt;Reminders&lt;/b&gt; боковой панели, сгруппированные как &lt;i&gt;Overdue / Today / This week / Later&lt;/i&gt;: щёлкните, чтобы открыть заметку, карандаш — чтобы изменить время, ✕ — чтобы удалить. Уведомления на рабочем столе появляются в назначенное время, пока Notepatra запущен, — вкладку Noter открывать не нужно. Напоминания, срок которых наступил, пока Notepatra был закрыт, приходят одним сводным уведомлением при следующем запуске. Повторный запуск Extract помечает уже запланированные пункты, чтобы не было дубликатов.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Сочетания клавиш Noter&lt;/b&gt; (действуют, когда фокус на вкладке Noter): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; — новая заметка, &lt;code&gt;Ctrl+Alt+J&lt;/code&gt; — переход к полю поиска заметок (быстрое переключение между заметками), &lt;code&gt;Ctrl+Alt+E&lt;/code&gt; — Extract, &lt;code&gt;Ctrl+Alt+T&lt;/code&gt; — переход к разделу Reminders на боковой панели, &lt;code&gt;Ctrl+Alt+B&lt;/code&gt; — показать или скрыть боковую панель, &lt;code&gt;Ctrl+Alt+P&lt;/code&gt; — открыть текущую заметку в отдельном окне, &lt;code&gt;F4&lt;/code&gt; — переключить флажок в текущей строке. &lt;code&gt;Ctrl+Alt+N&lt;/code&gt; включает и выключает саму вкладку Noter из любого места.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Генератор паролей&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Ряд значков (рядом с &lt;b&gt;ИИ&lt;/b&gt;) или &lt;b&gt;Инструменты &amp;gt; Генератор паролей — пароли / парольные фразы / SSH-ключи&lt;/b&gt; открывает его; повторное нажатие, когда вкладка активна, закрывает её. Он работает полностью автономно: список слов не загружается, сетевых запросов нет, бэкенда нет.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Три страницы&lt;/b&gt; выбираются на левой панели сочетаниями &lt;code&gt;Alt+1&lt;/code&gt;, &lt;code&gt;Alt+2&lt;/code&gt; и &lt;code&gt;Alt+3&lt;/code&gt;. &lt;i&gt;Пароль&lt;/i&gt; составляется из отдельных символов a-z, A-Z, 0-9 и набора символов, безопасных для оболочки (кавычки, обратная косая черта, обратный апостроф и вертикальная черта исключены, чтобы пароль можно было вставить в командную строку, файл YAML или строку подключения); можно добавить свои символы, исключить похожие символы &lt;code&gt;0 O 1 l I&lt;/code&gt; и требовать хотя бы один символ из каждого набора. &lt;i&gt;Парольная фраза&lt;/i&gt; составляется из слов встроенного списка из 2048 слов, поэтому каждое слово даёт ровно 11 бит.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SSH-ключ.&lt;/b&gt; Создаёт пару ключей OpenSSH — Ed25519 (рекомендуется), ECDSA P-256 / P-384, RSA 3072 / 4096 или RSA 2048 (устаревший) — с необязательной парольной фразой, которая шифрует закрытый ключ так же, как это делает &lt;code&gt;ssh-keygen&lt;/code&gt;. Комментарий намеренно оставлен &lt;b&gt;пустым&lt;/b&gt;: &lt;code&gt;ssh-keygen&lt;/code&gt; записал бы туда &lt;code&gt;user@host&lt;/code&gt;, и ваши имя пользователя и имя компьютера попали бы в каждый файл &lt;code&gt;authorized_keys&lt;/code&gt;, куда вставлен ключ. Строка открытого ключа и его отпечаток SHA256 показываются сразу; закрытый ключ скрыт, пока вы не установите флажок &lt;b&gt;Показать закрытый ключ&lt;/b&gt;. &lt;b&gt;Сохранить закрытый ключ…&lt;/b&gt; устанавливает для файла права &lt;code&gt;0600&lt;/code&gt; до записи, отказывается перезаписывать существующий файл и записывает рядом файл &lt;code&gt;.pub&lt;/code&gt;. Генерация выполняется вне потока интерфейса, поэтому RSA-4096 занимает несколько секунд, не замораживая окно.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Число бит — настоящее.&lt;/b&gt; Это двоичный логарифм количества различных значений, которые могут дать текущие настройки, а не оценка того, насколько сложным выглядит результат. Если установить флажок &lt;b&gt;Хотя бы один из каждого набора&lt;/b&gt;, число немного уменьшится — это правильно, потому что такая гарантия исключает все пароли, в которых нет символов какого-либо набора.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Ничего не сохраняется.&lt;/b&gt; Эта вкладка — не редактор, поэтому ничего из показанного в ней не записывается в &lt;code&gt;session.json&lt;/code&gt;, не отправляется ИИ-бэкенду и недоступно подключённому MCP-клиенту. На диск ничего не попадает, пока вы не выберете &lt;b&gt;Сохранить закрытый ключ…&lt;/b&gt;. &lt;b&gt;Копировать&lt;/b&gt; помещает значение в системный буфер обмена и забирает его обратно через 30 секунд, если за это время вы не скопировали что-то другое; такая очистка срабатывает для закрытого ключа, но не для открытого. Используйте &lt;b&gt;Вставить в редактор&lt;/b&gt; или &lt;b&gt;Открыть в новой вкладке&lt;/b&gt;, если значение действительно нужно в файле.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Случайность&lt;/b&gt; берётся из системного источника случайных чисел через ядро на Rust — одинаково для паролей, парольных фраз и ключей.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Панель просмотра&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Вид &amp;gt; Панель просмотра&lt;/b&gt; (&lt;code&gt;%7&lt;/code&gt; или &lt;b&gt;Просмотр&lt;/b&gt; в ряду значков) открывает рядом с редактором панель, которая отображает текущую вкладку и следует за вами при переключении вкладок.&lt;/li&gt;
+&lt;li&gt;Вкладки &lt;b&gt;Markdown&lt;/b&gt; и &lt;b&gt;HTML&lt;/b&gt; отображаются в реальном времени по мере ввода.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Отображение HTML:&lt;/b&gt; редакция Lite и все сборки для macOS используют базовое отображение (старый HTML и небольшая часть CSS, без скриптов); тогда в заголовке написано &lt;b&gt;Просмотр HTML (базовый)&lt;/b&gt;. Редакция Full в Linux и Windows использует браузерный движок с отключёнными скриптами и без загрузки чего-либо из сети, а для файлов больше примерно 1,5 МБ переходит на базовое отображение. Строка под заголовком сообщает, какой вариант вы видите.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Открыть в браузере&lt;/b&gt; в заголовке панели (только для вкладок HTML) открывает сохранённый файл в браузере по умолчанию, который показывает настоящую страницу. Показывается последняя сохранённая версия, поэтому сначала сохраните файл; вкладку без имени нужно сохранить, прежде чем её можно будет открыть.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Блокноты Jupyter&lt;/b&gt; (&lt;code&gt;.ipynb&lt;/code&gt;) показываются только для чтения: ячейки Markdown и кода с сохранёнными результатами.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL-блокноты:&lt;/b&gt; SQL-файл, разделённый строками &lt;code&gt;-- %%&lt;/code&gt;, превращается в список ячеек. Выберите сохранённое подключение, затем нажмите &lt;b&gt;Выполнить&lt;/b&gt; в ячейке, &lt;b&gt;Выполнить все&lt;/b&gt; или &lt;code&gt;%8&lt;/code&gt; в редакторе, чтобы выполнить ячейку под курсором. Ячейки выполняются по одной.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Аналитик данных&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Это режим панели ИИ: откройте панель (&lt;code&gt;%3&lt;/code&gt;) и выберите &lt;b&gt;Данные&lt;/b&gt;. Задавайте вопросы о своих данных простыми словами; помощник выполняет запросы к CSV-файлам и сохранённым подключениям к базам данных и рисует графики прямо в чате.&lt;/li&gt;
+&lt;li&gt;Для режима «Данные» нужно хотя бы одно сохранённое подключение. Добавьте его кнопкой &lt;b&gt;Управление подключениями…&lt;/b&gt; в строке «Данные»: SQLite, PostgreSQL, MySQL или SQL Server, а в редакции Full также DuckDB.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Диаграмма&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Инструменты &amp;gt; Диаграмма — блок-схема / ER / архитектура (.npd)&lt;/b&gt; (или &lt;b&gt;Диаграмма&lt;/b&gt; в ряду значков) открывает и закрывает вкладку диаграммы: текст &lt;code&gt;.npd&lt;/code&gt; с одной стороны и живой холст с другой.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Создать&lt;/b&gt; начинает с шаблона блок-схемы, ER-диаграммы или архитектуры системы. &lt;b&gt;ИИ-генерация&lt;/b&gt; превращает описание в &lt;code&gt;.npd&lt;/code&gt;, который вы проверяете перед вставкой; &lt;b&gt;Импорт Mermaid&lt;/b&gt; преобразует вставленную блок-схему Mermaid.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Экспорт&lt;/b&gt; сохраняет в PNG, JPEG или PDF, а также в SVG и HTML, если сборка включает Qt SVG.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Сопутствующая программа MCP (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; — отдельная необязательная программа, которая позволяет Claude Desktop, Claude Code и другим MCP-клиентам видеть открытые вкладки, выполнять поиск, читать заметки Noter и — с вашего одобрения — редактировать и сохранять.&lt;/li&gt;
+&lt;li&gt;Установите её командой &lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; или со страницы выпусков, затем зарегистрируйте в своём клиенте с флагом &lt;code&gt;--socket&lt;/code&gt;, чтобы она связывалась с запущенным редактором.&lt;/li&gt;
+&lt;li&gt;Она работает только локально: клиент запускает её через stdio, а она подключается к Notepatra через локальный сокет пользователя (именованный канал в Windows).&lt;/li&gt;
+&lt;li&gt;Каждая операция записи показывает в Notepatra карточку &lt;b&gt;Одобрить / Отклонить&lt;/b&gt; и автоматически отклоняется, если вы не ответите. Файлы с учётными данными (SSH-ключи, &lt;code&gt;.env&lt;/code&gt;, &lt;code&gt;*.pem&lt;/code&gt; и т. п.) через неё никогда не читаются.&lt;/li&gt;
+&lt;li&gt;Примеры настройки для каждого клиента: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+93"/>
@@ -7119,164 +7214,176 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Инструменты, утилиты и панели&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Инструменты Markdown:&lt;/b&gt; преобразование выделенного текста в списки, таблицы, заголовки, ссылки и блоки кода.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Hex-просмотр:&lt;/b&gt; откройте сохранённый файл в шестнадцатеричном виде.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Хеш-функции:&lt;/b&gt; MD5, SHA-1, SHA-256 и SHA-512 доступны в меню &lt;b&gt;Утилиты&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Base64:&lt;/b&gt; кодируйте и декодируйте выделенный текст прямо из меню &lt;b&gt;Утилиты&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Инструменты измерения:&lt;/b&gt; в меню &lt;b&gt;Утилиты &amp;gt; Измерение&lt;/b&gt; можно включать и выключать линейки документа и пиксельное перекрестие, когда они нужны.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Кодировки:&lt;/b&gt; UTF-8, BOM, UTF-16, устаревшие кодировки и преобразование концов строк встроены в меню.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Макросы:&lt;/b&gt; записывайте и воспроизводите действия редактора из меню &lt;b&gt;Макросы&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Плагины:&lt;/b&gt; встроенные панели форматировщиков находятся в меню «Инструменты»; меню «Плагины» показывает установленные совместимые плагины.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+2828"/>
         <source>Save as UTF-8</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить в UTF-8</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>The file may be read-only, locked by another application, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>Возможно, файл доступен только для чтения, заблокирован другим приложением или у вас нет прав на запись.</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>The path may be invalid, the target drive read-only, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>Возможно, путь недопустим, целевой диск доступен только для чтения или у вас нет прав на запись.</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Close cancelled — your edits are still in the tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрытие отменено — ваши правки остались во вкладке.</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Close cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрытие отменено.</translation>
     </message>
     <message>
         <location line="+157"/>
         <source>Could not save the current changes first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сначала сохранить текущие изменения.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not save the current changes first: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сначала сохранить текущие изменения: %1</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ничего не переименовано.</translation>
     </message>
     <message>
         <location line="+103"/>
         <source>The other files are still saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остальные файлы всё равно будут сохранены.</translation>
     </message>
     <message>
         <location line="+84"/>
         <source>Normali&amp;ze Unicode (NFC)</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Нормализовать Unicode (NFC)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Unicode in the selection normalized to NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>Unicode в выделенном фрагменте нормализован к NFC</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unicode in the document normalized to NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>Unicode в документе нормализован к NFC</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The selection is already in NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>Выделенный фрагмент уже в NFC</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The document is already in NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>Документ уже в NFC</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Line Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>Операции со с&amp;троками</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Move Line Do&amp;wn</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить строку в&amp;низ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Sort Lexicographically Desce&amp;nding</source>
-        <translation type="unfinished"></translation>
+        <translation>Сортировать лексикографически по уб&amp;ыванию</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Delete lines that have no characters at all. Lines with only spaces or tabs stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить строки, в которых нет ни одного символа. Строки только из пробелов или табуляций остаются.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete empty lines and lines that have only whitespace (spaces, tabs).</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить пустые строки и строки, содержащие только пробельные символы (пробелы, табуляции).</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Re&amp;verse Line Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Обра&amp;тный порядок строк</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Uncomment Bl&amp;ock</source>
-        <translation type="unfinished"></translation>
+        <translation>Раскомментировать бло&amp;к</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Space to T&amp;AB</source>
-        <translation type="unfinished"></translation>
+        <translation>П&amp;робелы в TAB</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Date (long)  — %1</source>
         <extracomment>%1 = an example long date (20 April 2026) as it will be inserted.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Дата (полный формат)  — %1</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Эмодзи &amp;&amp; символы...</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+12"/>
         <source>This field is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это поле доступно только для чтения.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Переключить код Unicode / символ</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Hex code before the caret (1F525 or U+1F525) to its character, or the character before the caret to its code</source>
-        <translation type="unfinished"></translation>
+        <translation>Шестнадцатеричный код перед курсором (1F525 или U+1F525) — в символ, или символ перед курсором — в его код</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Phonetic T&amp;yping</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Фонетический ввод</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Phonetic Typing</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Фонетический ввод</translation>
     </message>
     <message>
         <location line="+737"/>
         <source>On-Screen Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Экранная клавиатура</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A keyboard for every supported language that types into the editor: click its keys, or type on yours through its layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавиатура для каждого поддерживаемого языка, которая печатает в редактор: нажимайте её клавиши мышью или печатайте на своей клавиатуре по её раскладке.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -7306,7 +7413,32 @@ Models: qwen2.5-coder:3b (default), llama3.2:3b, codellama:7b,
         deepseek-coder:6.7b, mistral:7b, phi3:mini
 
 With Ollama, all processing is local. Nothing leaves your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>ИИ-ПОМОЩНИК (интеграция с Ollama)
+
+Требования:
+  1. Установите Ollama:  curl -fsSL https://ollama.com/install.sh | sh
+  2. Загрузите модель:   ollama pull qwen2.5-coder:3b
+  3. Запустите сервер:   ollama serve
+
+Использование:
+  1. Выделите код в редакторе
+  2. Откройте панель ИИ:  Ctrl+Shift+A
+  3. Нажмите действие:
+       Объяснить     — объясняет, что делает код
+       Найти ошибки  — находит проблемы и предлагает исправления
+       Рефакторинг   — переписывает код чище
+       Написать тесты — создаёт модульные тесты
+       Добавить комментарии — комментирует код
+       Создать документацию — добавляет docstring/JSDoc
+       Оптимизировать — улучшает производительность
+       Перевести     — переводит на другой язык
+  4. Или введите любой свой запрос
+  5. Нажмите «Вставить в позицию курсора» или «Заменить выделенное»
+
+Модели: qwen2.5-coder:3b (по умолчанию), llama3.2:3b, codellama:7b,
+        deepseek-coder:6.7b, mistral:7b, phi3:mini
+
+С Ollama вся обработка выполняется локально. Ничего не покидает ваш компьютер.</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -7414,7 +7546,7 @@ Continue?</source>
     <message>
         <location line="+13"/>
         <source>Cannot convert</source>
-        <translation type="unfinished"></translation>
+        <translation>Невозможно преобразовать</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -7981,23 +8113,23 @@ Restart Notepatra.</source>
     <message numerus="yes">
         <location line="+5"/>
         <source>Macro played %n time(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Макрос воспроизведён %n раз.</numerusform>
+            <numerusform>Макрос воспроизведён %n раза.</numerusform>
+            <numerusform>Макрос воспроизведён %n раз.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+271"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;%3 file extensions · %4 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;Первый редактор, созданный для эпохи ИИ.&lt;/p&gt;&lt;p&gt;Молниеносный нативный редактор кода для Linux, macOS и Windows.&lt;br&gt;Нативный C++ + Rust. Без Electron.&lt;br&gt;Расширений файлов: %3 · лексеров языков: %4. Система плагинов. Файлы до 2 ГБ.&lt;br&gt;6 ИИ-бэкендов — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Никакой телеметрии.&lt;/p&gt;&lt;p&gt;Сайт: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Исходный код: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Идея — &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Создано с помощью Claude.&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+2085"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ввод: %1</translation>
     </message>
     <message>
         <source>Macro played %1 time(s).</source>
@@ -8286,13 +8418,17 @@ TABS
 
 TYPING
   %1Phonetic Typing on/off</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+ВВОД
+  %1Фонетический ввод вкл./выкл.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>
   %1On-Screen Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>
+  %1Экранная клавиатура</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8301,7 +8437,11 @@ TYPING
 INSERT
   %1Emoji &amp; Symbols
   %2Hex code &lt;-&gt; character (as in Word)</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+ВСТАВКА
+  %1Эмодзи и символы
+  %2Шестнадцатеричный код &lt;-&gt; символ (как в Word)</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -8793,7 +8933,7 @@ Notepatra v%1</translation>
         <location line="+31"/>
         <source>[code points: %1]</source>
         <extracomment>Approval card: %1 lists the branch name&apos;s characters as U+XXXX code points.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>[кодовые точки: %1]</translation>
     </message>
     <message>
         <location line="+1660"/>
@@ -9250,127 +9390,127 @@ Staged files:
     <message numerus="yes">
         <location line="-1498"/>
         <source>save_all: save %n modified file(s) to disk</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>save_all: сохранить на диск %n изменённый файл</numerusform>
+            <numerusform>save_all: сохранить на диск %n изменённых файла</numerusform>
+            <numerusform>save_all: сохранить на диск %n изменённых файлов</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>save_all: save %1 to disk (%2 skipped)</source>
         <extracomment>%1 = &quot;N modified file(s)&quot;, %2 = &quot;N untitled tab(s)&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>save_all: сохранить на диск %1 (пропущено: %2)</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n modified file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n изменённый файл</numerusform>
+            <numerusform>%n изменённых файла</numerusform>
+            <numerusform>%n изменённых файлов</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n untitled tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n вкладка без имени</numerusform>
+            <numerusform>%n вкладки без имени</numerusform>
+            <numerusform>%n вкладок без имени</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
         <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 в «%2»: %1 — %n последняя правка</numerusform>
+            <numerusform>%1 в «%2»: %1 — %n последние правки</numerusform>
+            <numerusform>%1 в «%2»: %1 — %n последних правок</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+467"/>
         <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
         <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>apply_edit в открытых вкладках (%1): %2 (всего %n совпадение)</numerusform>
+            <numerusform>apply_edit в открытых вкладках (%1): %2 (всего %n совпадения)</numerusform>
+            <numerusform>apply_edit в открытых вкладках (%1): %2 (всего %n совпадений)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>apply_edit в «%1»: %2 (%n совпадение)</numerusform>
+            <numerusform>apply_edit в «%1»: %2 (%n совпадения)</numerusform>
+            <numerusform>apply_edit в «%1»: %2 (%n совпадений)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+575"/>
         <source>git add in %1: stage %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git add в %1: индексировать %n файл</numerusform>
+            <numerusform>git add в %1: индексировать %n файла</numerusform>
+            <numerusform>git add в %1: индексировать %n файлов</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git reset в %1: отменить индексирование %n файла (рабочая копия сохраняется)</numerusform>
+            <numerusform>git reset в %1: отменить индексирование %n файлов (рабочая копия сохраняется)</numerusform>
+            <numerusform>git reset в %1: отменить индексирование %n файлов (рабочая копия сохраняется)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git checkout -- в %1: отбросить незафиксированные изменения в %n файле</numerusform>
+            <numerusform>git checkout -- в %1: отбросить незафиксированные изменения в %n файлах</numerusform>
+            <numerusform>git checkout -- в %1: отбросить незафиксированные изменения в %n файлах</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+37"/>
         <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git commit в ветке «%1» в %2: %n индексированный файл; выполняются хуки</numerusform>
+            <numerusform>git commit в ветке «%1» в %2: %n индексированных файла; выполняются хуки</numerusform>
+            <numerusform>git commit в ветке «%1» в %2: %n индексированных файлов; выполняются хуки</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+93"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git stash push -u в %1: спрятать изменения в %n файле, включая неотслеживаемые</numerusform>
+            <numerusform>git stash push -u в %1: спрятать изменения в %n файлах, включая неотслеживаемые</numerusform>
+            <numerusform>git stash push -u в %1: спрятать изменения в %n файлах, включая неотслеживаемые</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
         <extracomment>%2 is the stash message the client supplied.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git stash push -u в %1: спрятать изменения в %n файле, включая неотслеживаемые («%2»)</numerusform>
+            <numerusform>git stash push -u в %1: спрятать изменения в %n файлах, включая неотслеживаемые («%2»)</numerusform>
+            <numerusform>git stash push -u в %1: спрятать изменения в %n файлах, включая неотслеживаемые («%2»)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+264"/>
         <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>отложить напоминание заметки «%1» на %n минуту, до %2</numerusform>
+            <numerusform>отложить напоминание заметки «%1» на %n минуты, до %2</numerusform>
+            <numerusform>отложить напоминание заметки «%1» на %n минут, до %2</numerusform>
         </translation>
     </message>
     <message>
@@ -9627,29 +9767,29 @@ Staged files:
     <message>
         <location filename="../src/diagram/mermaid_import.cpp" line="+168"/>
         <source>Supported: Mermaid flowcharts, i.e. text that starts with &quot;flowchart&quot; or &quot;graph&quot; (TD, TB, BT, LR or RL).</source>
-        <translation type="unfinished"></translation>
+        <translation>Поддерживаются блок-схемы Mermaid, то есть текст, начинающийся с &quot;flowchart&quot; или &quot;graph&quot; (TD, TB, BT, LR или RL).</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>there is no Mermaid text to import</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет текста Mermaid для импорта</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Mermaid &quot;%1&quot; diagrams cannot be imported. %2</source>
         <extracomment>%1 = a Mermaid diagram type (sequenceDiagram, ...), %2 = the &quot;Supported: ...&quot; sentence.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Диаграммы Mermaid типа &quot;%1&quot; импортировать нельзя. %2</translation>
     </message>
     <message>
         <location line="+149"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
         <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>В блок-схеме Mermaid нет узлов или связей для импорта</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не найдено узлов или связей блок-схемы Mermaid для импорта. %1</translation>
     </message>
 </context>
 <context>
@@ -9721,7 +9861,7 @@ Staged files:
     <message>
         <location filename="../src/text_field.cpp" line="+165"/>
         <source>The result does not fit in this field.</source>
-        <translation type="unfinished"></translation>
+        <translation>Результат не помещается в это поле.</translation>
     </message>
 </context>
 <context>
@@ -9781,7 +9921,7 @@ Staged files:
     <message>
         <location line="+7"/>
         <source>Phonetic typing is on. Click to change the language or turn it off</source>
-        <translation type="unfinished"></translation>
+        <translation>Фонетический ввод включён. Щёлкните, чтобы сменить язык или выключить его</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -10517,7 +10657,7 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
     <message>
         <location line="+1"/>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. At about 112-bit strength it is weaker than the 128 bits of the other choices; do not pick it for a key you will keep.</source>
-        <translation type="unfinished"></translation>
+        <translation>Наименьший размер RSA, который ещё имеет смысл выпускать, и только для оборудования, которое не принимает ничего большего. Его стойкость около 112 бит — слабее, чем 128 бит у остальных вариантов; не выбирайте его для ключа, который вы будете хранить.</translation>
     </message>
     <message>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
@@ -10818,19 +10958,19 @@ An existing file is never overwritten — pick another name instead.</source>
         <location line="+27"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Цифры:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Devanagari (१२३)</source>
         <extracomment>Numbers option: Devanagari digits; keep the sample digits as they are.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Деванагари (१२३)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>English (123)</source>
         <extracomment>Numbers option: the digits 0-9; keep the sample digits as they are.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Арабские (123)</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -10840,13 +10980,13 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+6"/>
         <source>Typing language:</source>
-        <translation type="unfinished"></translation>
+        <translation>Язык ввода:</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>%1 turns phonetic typing on and off.</source>
         <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 включает и выключает фонетический ввод.</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -11307,12 +11447,12 @@ Continue?</source>
     <message>
         <location filename="../src/projectsearch.cpp" line="+783"/>
         <source>Error: %1</source>
-        <translation type="unfinished">Ошибка: %1</translation>
+        <translation>Ошибка: %1</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Project Search</source>
-        <translation type="unfinished">Поиск по проекту</translation>
+        <translation>Поиск по проекту</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -11538,49 +11678,49 @@ PDF) пропускаются для скорости: в них байты, к�
     <message>
         <location line="+51"/>
         <source>&quot;%1&quot;  %2 — searching… · %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>«%1»  %2 — поиск… · %3 · %4</translation>
     </message>
     <message numerus="yes">
         <location line="+133"/>
         <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;Найдено совпадений: %1 в %n файле.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Найдено совпадений: %1 в %n файлах.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Найдено совпадений: %1 в %n файлах.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Просканировано файлов: %1 из %2 (%3%). Остался %n файл.&lt;br&gt;&lt;br&gt;Продолжение может занять 500&amp;nbsp;МБ+ оперативной памяти и больше времени. Что сделать?</numerusform>
+            <numerusform>Просканировано файлов: %1 из %2 (%3%). Осталось %n файла.&lt;br&gt;&lt;br&gt;Продолжение может занять 500&amp;nbsp;МБ+ оперативной памяти и больше времени. Что сделать?</numerusform>
+            <numerusform>Просканировано файлов: %1 из %2 (%3%). Осталось %n файлов.&lt;br&gt;&lt;br&gt;Продолжение может занять 500&amp;nbsp;МБ+ оперативной памяти и больше времени. Что сделать?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано совпадений: %1 в %n файле · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано совпадений: %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано совпадений: %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ Совпадений: %1 в %n файле · просканировано файлов: %2, строк: %3 за %4.</numerusform>
+            <numerusform>✓ Совпадений: %1 в %n файлах · просканировано файлов: %2, строк: %3 за %4.</numerusform>
+            <numerusform>✓ Совпадений: %1 в %n файлах · просканировано файлов: %2, строк: %3 за %4.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+91"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>«%1»  %2 — %3 · %4 · %5</translation>
     </message>
     <message>
         <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
@@ -12261,19 +12401,19 @@ Sending…</source>
     <message>
         <location line="+4"/>
         <source>Clea&amp;r all sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>Оч&amp;истить все сеансы</translation>
     </message>
     <message>
         <location line="+171"/>
         <source>Search &quot;%1&quot; — searching… · %2</source>
         <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Поиск «%1» — идёт поиск… · %2</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Search &quot;%1&quot; — %2 · %3</source>
         <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Поиск «%1» — %2 · %3</translation>
     </message>
     <message>
         <source>Clear &amp;all sessions</source>
@@ -12341,7 +12481,7 @@ Sending…</source>
         <location filename="../src/shortcut_hints.h" line="+101"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 или %2</translation>
     </message>
 </context>
 <context>
@@ -12410,7 +12550,7 @@ Sending…</source>
     <message>
         <location line="+14"/>
         <source>Paste SQL into the panel below, choose dialect, click Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставьте SQL в панель ниже, выберите диалект и нажмите «Форматировать»</translation>
     </message>
     <message>
         <location line="+35"/>
@@ -12943,13 +13083,13 @@ Sending…</source>
         <location filename="../src/typing_composer.cpp" line="+261"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Вы вводите:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Space: pick  ·  Up/Down: choose  ·  Esc: keep Latin</source>
         <extracomment>Typing popup footer: the keys that choose a candidate.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Пробел: выбрать  ·  Вверх/Вниз: перебрать  ·  Esc: оставить латиницу</translation>
     </message>
 </context>
 <context>
@@ -13227,7 +13367,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+15"/>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use the View JSON instead button, or a native ```chart block — those render on every platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Встроенные графики Vega-Lite недоступны в macOS (нет Qt5 WebEngine для Apple Silicon). Используйте кнопку «Показать JSON» или нативный блок ```chart — они отображаются на любой платформе.</translation>
     </message>
     <message>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
@@ -13259,127 +13399,132 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/vkeyboard.cpp" line="+239"/>
         <source>Keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавиши</translation>
     </message>
     <message>
         <location line="+63"/>
         <location line="+46"/>
         <source>Quick insert:</source>
-        <translation type="unfinished"></translation>
+        <translation>Быстрая вставка:</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Shift</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AltGr</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>AltGr</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Пробел</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>← Backspace</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>← Backspace</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Enter</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>%1 (Shift: %2)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 (Shift: %2)</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+10"/>
         <location line="+94"/>
         <source>On-Screen Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Экранная клавиатура</translation>
     </message>
     <message>
         <location line="-32"/>
         <source>Drag to move · resize from the corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетащите, чтобы переместить · потяните за угол, чтобы изменить размер</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Transparent</source>
-        <translation type="unfinished"></translation>
+        <translation>Прозрачная</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Let the editor show through the floating keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Сделать плавающую клавиатуру прозрачной, чтобы был виден редактор</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+1"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозрачность</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Раскладка</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Click with the mouse</source>
-        <translation type="unfinished"></translation>
+        <translation>Щёлкать мышью</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Type on your keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Печатать на своей клавиатуре</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Each key you press on your own keyboard types the key in the same place on this layout. Shortcuts with Ctrl, Alt or Cmd work as usual.</source>
-        <translation type="unfinished"></translation>
+        <translation>Каждая клавиша, нажатая на вашей клавиатуре, вводит клавишу в том же месте этой раскладки. Сочетания с Ctrl, Alt или Cmd работают как обычно.</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+1"/>
         <source>Close the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрыть клавиатуру</translation>
     </message>
     <message>
         <location line="+192"/>
         <source>Float</source>
-        <translation type="unfinished"></translation>
+        <translation>Открепить</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Dock at bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрепить внизу</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undock into a window you can move</source>
-        <translation type="unfinished"></translation>
+        <translation>Открепить в отдельное перемещаемое окно</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Dock the keyboard at the bottom of the window</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрепить клавиатуру внизу окна</translation>
     </message>
     <message>
         <location line="+155"/>
         <source>Key pressed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажата клавиша: %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Click a text field first</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала щёлкните текстовое поле</translation>
     </message>
 </context>
 <context>
@@ -13401,7 +13546,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) in the AI panel; those requests leave your machine if you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>* Вы можете подключить облачные LLM (OpenAI / OpenRouter и др.) в панели ИИ; в этом случае запросы покидают ваш компьютер.</translation>
     </message>
     <message>
         <location line="+27"/>

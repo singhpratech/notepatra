@@ -825,55 +825,55 @@ GGUF URL：%5</translation>
         <location line="+224"/>
         <source>Explain this code:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>解释这段代码：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Find bugs in:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Find Bugs quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>查找以下代码中的 Bug：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Refactor:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Refactor quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>重构：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Write unit tests for:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Write Tests quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>为以下代码编写单元测试：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Add comments to:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Add Comments quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>为以下代码添加注释：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Generate docs for:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Generate Docs quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>为以下代码生成文档：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Optimize:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Optimize quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>优化：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Translate Python ↔ JavaScript:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Translate quick action; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>翻译 Python ↔ JavaScript：</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Fix %1 (minimal change):</source>
         <extracomment>AI chat: the user&apos;s bubble for Fix JSON / HTML / SQL; %1 = JSON, HTML or SQL; the code follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>修复 %1（最小改动）：</translation>
     </message>
     <message>
         <location line="+67"/>
@@ -1714,17 +1714,17 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="-5257"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>编程模式开启时禁用——编程模式强制只输出代码，推理块会干扰“在光标处插入”/“替换选区”。切换到聊天或数据模式以使用思考模式。</translation>
     </message>
     <message>
         <location line="+2134"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
-        <translation type="unfinished"></translation>
+        <translation>不会前置任何内容——“自动附加打开的文件”已关闭，或此消息不会触发工作区上下文。</translation>
     </message>
     <message>
         <location line="+2005"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;提示：编辑器中按 &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 多文件编辑请用 &lt;b&gt;撰写&lt;/b&gt;（编程模式）&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+1119"/>
@@ -1754,7 +1754,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+1494"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>应用“撰写”更改：已写入 %1 个，失败 %2 个：</translation>
     </message>
     <message>
         <location line="+105"/>
@@ -2022,7 +2022,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+1"/>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable it with this toggle.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 交互记录现已关闭。现有记录会保留，但在你通过此开关重新启用之前，不会写入新事件。</translation>
     </message>
     <message>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable from this toggle or Settings → Privacy.</source>
@@ -2874,7 +2874,7 @@ No differences found.</source>
     <message>
         <location line="+7"/>
         <source>:memory:    or    /path/to/file.duckdb    or    /path/to/file.csv    or    /path/to/file.parquet    or    s3://bucket/key</source>
-        <translation type="unfinished"></translation>
+        <translation>:memory:    或    /path/to/file.duckdb    或    /path/to/file.csv    或    /path/to/file.parquet    或    s3://bucket/key</translation>
     </message>
     <message>
         <source>:memory:    or    /path/to.duckdb    or    /path/to.csv    or    /path/to.parquet    or    s3://bucket/key</source>
@@ -3112,7 +3112,7 @@ No differences found.</source>
     <message>
         <location line="-86"/>
         <source>No DB connections saved. Add one with Manage Connections… in the AI panel&apos;s Data row.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未保存数据库连接。请在 AI 面板的“数据”行中通过“管理连接…”添加。</translation>
     </message>
     <message>
         <location line="+92"/>
@@ -3739,54 +3739,54 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location line="+269"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 无法存储此文档中的 %n 个字符（从第 %2 行开始）：%3。以 %1 保存会将它们替换为“?”。请改为将文件保留为 UTF-8（编码 &gt; 转换为 &gt; UTF-8）。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+586"/>
         <source>Select a hex code such as 1F525, or one character.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择一个十六进制代码（如 1F525）或一个字符。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Type a hex code such as 1F525 before the caret first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先在光标前输入一个十六进制代码，如 1F525。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is a surrogate code point, not a character.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是代理码位，不是字符。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is a noncharacter and cannot be inserted.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是非字符，无法插入。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>U+0000 (NUL) cannot be inserted.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法插入 U+0000 (NUL)。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is a control character and is not inserted this way.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是控制字符，不能以这种方式插入。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unicode ends at U+10FFFF.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unicode 的范围止于 U+10FFFF。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is not an assigned character.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是未分配的码位。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The document is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>文档为只读。</translation>
     </message>
     <message>
         <location line="+503"/>
@@ -3864,7 +3864,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location line="+7"/>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>表情符号 &amp;&amp; 符号(&amp;E)...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -3894,17 +3894,17 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location line="+8"/>
         <source>Comm&amp;ent Line</source>
-        <translation type="unfinished"></translation>
+        <translation>注释行(&amp;K)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>U&amp;ncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>取消注释行(&amp;N)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Uncomment Bl&amp;ock</source>
-        <translation type="unfinished"></translation>
+        <translation>取消注释块(&amp;O)</translation>
     </message>
     <message>
         <source>&amp;Comment Line</source>
@@ -3929,179 +3929,179 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location filename="../src/emoji_picker.cpp" line="+299"/>
         <source>Recent</source>
-        <translation type="unfinished"></translation>
+        <translation>最近使用</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Smileys</source>
-        <translation type="unfinished"></translation>
+        <translation>笑脸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>People</source>
-        <translation type="unfinished"></translation>
+        <translation>人物</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Animals &amp; Nature</source>
-        <translation type="unfinished"></translation>
+        <translation>动物与自然</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Food &amp; Drink</source>
-        <translation type="unfinished"></translation>
+        <translation>食物与饮料</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Travel &amp; Places</source>
-        <translation type="unfinished"></translation>
+        <translation>旅行与地点</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Activities</source>
-        <translation type="unfinished"></translation>
+        <translation>活动</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Objects</source>
-        <translation type="unfinished"></translation>
+        <translation>物品</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Symbols</source>
-        <translation type="unfinished">符号</translation>
+        <translation>符号</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Flags</source>
-        <translation type="unfinished"></translation>
+        <translation>旗帜</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+20"/>
         <source>Characters</source>
-        <translation type="unfinished">字符</translation>
+        <translation>字符</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>Punctuation</source>
-        <translation type="unfinished"></translation>
+        <translation>标点符号</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Spaces and joiners</source>
-        <translation type="unfinished"></translation>
+        <translation>空格与连接符</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>箭头</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Math</source>
-        <translation type="unfinished"></translation>
+        <translation>数学</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Currency</source>
-        <translation type="unfinished"></translation>
+        <translation>货币</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Devanagari</source>
-        <translation type="unfinished"></translation>
+        <translation>天城文</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Box drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>框线字符</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Shapes and marks</source>
-        <translation type="unfinished"></translation>
+        <translation>形状与标记</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+1"/>
         <source>Search emoji and symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>搜索表情符号和符号</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Categories</source>
-        <translation type="unfinished"></translation>
+        <translation>类别</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>No skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>默认肤色</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Light skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>浅肤色</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Medium-light skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>中等偏浅肤色</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Medium skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>中等肤色</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Medium-dark skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>中等偏深肤色</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Dark skin tone</source>
-        <translation type="unfinished"></translation>
+        <translation>深肤色</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Enter or click: insert. Shift+Enter or Shift+click: insert and stay open. Ctrl+PgDn / Ctrl+PgUp: next or previous category.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter 或单击：插入。Shift+Enter 或 Shift+click：插入并保持打开。Ctrl+PgDn / Ctrl+PgUp：下一个或上一个类别。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Install a colour emoji font to see these in colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>安装彩色表情符号字体即可彩色显示这些符号。</translation>
     </message>
     <message>
         <location line="+171"/>
         <source>No matches</source>
-        <translation type="unfinished"></translation>
+        <translation>无匹配项</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Nothing inserted yet</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未插入任何内容</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>The editor this was opened for is closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>打开此面板时所针对的编辑器已关闭。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The document is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>文档为只读。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This field is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>此字段为只读。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This does not fit in the field.</source>
-        <translation type="unfinished"></translation>
+        <translation>该字段中放不下此内容。</translation>
     </message>
 </context>
 <context>
@@ -4381,7 +4381,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location line="+21"/>
         <source>Enter a whole number of 1 or more</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入大于或等于 1 的整数</translation>
     </message>
     <message>
         <location line="+62"/>
@@ -4437,15 +4437,15 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message numerus="yes">
         <location line="+474"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已标记 %n 处中的前 %1 处——为保证大文件的性能而设上限</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>Marked %n occurrence(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已标记 %n 处</numerusform>
         </translation>
     </message>
     <message>
@@ -4515,24 +4515,24 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location line="-723"/>
         <source>No&amp;rmal</source>
-        <translation type="unfinished"></translation>
+        <translation>普通(&amp;R)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>. matches newl&amp;ine</source>
-        <translation type="unfinished"></translation>
+        <translation>. 匹配换行符(&amp;I)</translation>
     </message>
     <message numerus="yes">
         <location line="+488"/>
         <source>Count: %n match(es) for &quot;%1&quot;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>计数：“%1”共有 %n 个匹配项</numerusform>
         </translation>
     </message>
     <message>
         <location line="+181"/>
         <source>This match depends on the text around it and cannot be replaced on its own; use Replace All</source>
-        <translation type="unfinished"></translation>
+        <translation>此匹配项依赖其周围的文本，无法单独替换；请使用“全部替换”</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -4709,22 +4709,22 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message numerus="yes">
         <location line="+10"/>
         <source>Downloading %n font(s)…</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>正在下载 %n 个字体…</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+19"/>
         <source>Removed %n font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已移除 %n 个字体。当前已渲染的文本会继续使用之前的字体族，直到重新启动 Notepatra。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+33"/>
         <source>Done — installed %n font(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>完成——已安装 %n 个字体。</numerusform>
         </translation>
     </message>
     <message>
@@ -5223,8 +5223,8 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message numerus="yes">
         <location line="+103"/>
         <source>… and %n more</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>… 另有 %n 个</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -5232,15 +5232,16 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
 %1</source>
         <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>此项未被 Git 跟踪，因此放弃它将从磁盘上永久删除 %n 个文件 (git clean -f)。这些文件无法恢复：
+%1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n nested repository folder(s) are left in place.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个嵌套仓库文件夹会保留在原处。</numerusform>
         </translation>
     </message>
     <message>
@@ -5258,7 +5259,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location line="+20"/>
         <source>Delete untracked files</source>
-        <translation type="unfinished"></translation>
+        <translation>删除未跟踪的文件</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -7030,7 +7031,99 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;内置工具栏&lt;/h2&gt;
+&lt;h3&gt;AI 助手&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;以面板形式在右侧打开，可使用本地模型（Ollama、llama.cpp），也可使用你在 AI 面板中添加的云端后端。&lt;/li&gt;
+&lt;li&gt;可用于解释代码、查找 Bug、重构、生成测试、添加注释、翻译、优化和起草文档。&lt;/li&gt;
+&lt;li&gt;回形针按钮可附加文本文件、图像、PDF 和 Office 文档，作为额外的提示词上下文。&lt;/li&gt;
+&lt;li&gt;当本地录音和 &lt;code&gt;whisper&lt;/code&gt; CLI 可用时，麦克风按钮支持语音转文字。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;重置&lt;/code&gt;按钮会清除可见的聊天内容和助手会话状态。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;AI 交互日志：&lt;/b&gt;发往任何 AI 后端（本地或云端，包括 Noter 的 Extract）的每个请求和响应都会在&lt;b&gt;工具 &amp;gt; AI 交互日志…&lt;/b&gt;中记录 7 天，这是一个可浏览、已清除凭据的审计表。它默认开启，可在该窗口中通过&lt;b&gt;记录 AI 交互&lt;/b&gt;关闭。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;终端&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;打开一个内置终端标签页，通常以当前文件所在目录为根目录。&lt;/li&gt;
+&lt;li&gt;适用于构建命令、git、包管理器和快速的 shell 操作。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;比较&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;通过“比较”入口打开文件或标签页的并排比较。&lt;/li&gt;
+&lt;li&gt;导航按钮可在差异之间移动，&lt;code&gt;重新比较&lt;/code&gt;会在更改后重新计算差异。&lt;/li&gt;
+&lt;li&gt;已修改的行和字符级编辑会分别高亮显示，因此既能看出更改的行，也能看出更改的字符。&lt;/li&gt;
+&lt;li&gt;使用锁定开关解锁窗格，直接在比较模式下进行修改，然后按&lt;code&gt;重新比较&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;概览栏以直观的方式快速显示两个文件中差异所在的位置。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / 括号&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;JSON 工具：&lt;/b&gt;格式化、压缩、修复格式错误的 JSON，比较修改前/后的输出，并可选择使用本地 AI 修复。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML 工具：&lt;/b&gt;在专用工具面板中格式化和清理 HTML 类内容。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL 格式化工具：&lt;/b&gt;大写/小写 SQL 格式化，并支持修改前/后比较。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;括号工具：&lt;/b&gt;用于清理代码的括号匹配和结构化编辑辅助功能。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST 和 Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;REST 客户端：&lt;/b&gt;在 &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; 文件中，&lt;code&gt;%9&lt;/code&gt;（工具 &amp;gt; 发送请求）会发送光标所在的请求；支持 &lt;code&gt;{{variables}}&lt;/code&gt;、来自 &lt;code&gt;http-client.env.json&lt;/code&gt; 的环境、导入 cURL / 复制为 cURL 以及请求历史记录。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git 集成：&lt;/b&gt;无需离开编辑器即可查看仓库状态、已更改的文件，并在仓库上下文中工作。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git 装订线：&lt;/b&gt;已修改的文件会直接在编辑器边距中显示更改行标记。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt;（或图标栏，或&lt;b&gt;工具 &amp;gt; Noter——会议记事本&lt;/b&gt;）可切换 Noter：它会打开该标签页，在该标签页获得焦点时再按一次则关闭它。Noter 是一个双窗格的会议工作区（左侧为笔记列表，右侧为编辑器）。完全本地——笔记存放在 &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt; 下，没有账户，也没有机器人。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt;（或 &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;）可新建笔记。顶部的小工具栏可插入 &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; 节标题和复选框项目符号；点击复选框可将其标记为完成并为该行加删除线。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Extract&lt;/b&gt;（底部按钮或 &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;）会用你配置的 AI 后端处理该笔记，并返回一段简短的&lt;b&gt;摘要&lt;/b&gt;以及&lt;b&gt;待办事项、决定、问题和风险&lt;/b&gt;。提到时间的待办事项（“明天上午 10 点发布构建”）会返回时预先填好该日期/时间。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;提醒：&lt;/b&gt;右键点击笔记可设置提醒，或直接从 Extract 结果中安排待办事项（每项都有日历和时间选择器）。所有提醒都显示在侧边栏中央的 &lt;b&gt;Reminders&lt;/b&gt; 部分，按&lt;i&gt;已逾期 / 今天 / 本周 / 以后&lt;/i&gt;分组——点击可打开笔记，点击铅笔可更改时间，点击 ✕ 可删除。只要 Notepatra 在运行，桌面通知就会在到期时触发——无需打开 Noter 标签页。在 Notepatra 关闭期间到期的提醒，会在下次启动时汇总为一条补发通知。重新运行 Extract 时会标出已安排的项目，避免重复。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Noter 快捷键&lt;/b&gt;（在 Noter 标签页获得焦点时有效）：&lt;code&gt;Ctrl+Alt+M&lt;/code&gt; 新建笔记，&lt;code&gt;Ctrl+Alt+J&lt;/code&gt; 跳转到笔记搜索框（在笔记之间快速切换），&lt;code&gt;Ctrl+Alt+E&lt;/code&gt; Extract，&lt;code&gt;Ctrl+Alt+T&lt;/code&gt; 跳转到侧边栏中的 Reminders 部分，&lt;code&gt;Ctrl+Alt+B&lt;/code&gt; 显示/隐藏侧边栏，&lt;code&gt;Ctrl+Alt+P&lt;/code&gt; 将当前笔记弹出到单独的窗口，&lt;code&gt;F4&lt;/code&gt; 切换当前行的复选框。&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; 可在任何位置切换 Noter 标签页本身。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;密码生成器&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;通过图标栏（&lt;b&gt;AI&lt;/b&gt; 旁边）或&lt;b&gt;工具 &amp;gt; 密码生成器——密码 / 口令 / SSH 密钥&lt;/b&gt;切换它：在该标签页获得焦点时再按一次则关闭它。它完全离线运行——无需下载词表，没有网络请求，也没有后端。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;三个页面&lt;/b&gt;，可在左侧栏中通过 &lt;code&gt;Alt+1&lt;/code&gt;、&lt;code&gt;Alt+2&lt;/code&gt; 和 &lt;code&gt;Alt+3&lt;/code&gt; 选择。&lt;i&gt;密码&lt;/i&gt;从 a-z、A-Z、0-9 和一组 shell 安全的符号中逐个抽取字符（引号、反斜杠、反引号和竖线被排除在外，这样密码粘贴到命令行、YAML 文件或连接字符串中也不会出问题）；你可以添加自己的字符，排除易混淆的字符 &lt;code&gt;0 O 1 l I&lt;/code&gt;，并要求每组字符至少出现一个。&lt;i&gt;口令&lt;/i&gt;从内置的 2,048 词列表中选词组合，因此每个词正好提供 11 位熵。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SSH 密钥。&lt;/b&gt;生成 OpenSSH 密钥对——Ed25519（推荐）、ECDSA P-256 / P-384、RSA 3072 / 4096 或 RSA 2048（旧版）——并可设置口令，以与 &lt;code&gt;ssh-keygen&lt;/code&gt; 相同的方式加密私钥。注释特意留&lt;b&gt;空&lt;/b&gt;：&lt;code&gt;ssh-keygen&lt;/code&gt; 会在此处填入 &lt;code&gt;user@host&lt;/code&gt;，这会把你的用户名和计算机名复制到粘贴了该密钥的每个 &lt;code&gt;authorized_keys&lt;/code&gt; 中。公钥行及其 SHA256 指纹会立即显示；私钥保持隐藏，直到你勾选&lt;b&gt;显示私钥&lt;/b&gt;。&lt;b&gt;保存私钥…&lt;/b&gt;会在写入前将文件权限设为 &lt;code&gt;0600&lt;/code&gt;，拒绝覆盖已有文件，并在旁边写入 &lt;code&gt;.pub&lt;/code&gt; 文件。生成过程不在界面线程上进行，因此 RSA-4096 需要几秒钟，但不会冻结窗口。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;位数是真实值。&lt;/b&gt;它是当前设置所能产生的不同取值数量的以 2 为底的对数，而不是根据结果看起来有多复杂而做的猜测。勾选&lt;b&gt;每组至少一个&lt;/b&gt;会使该数值略微下降——这是正确的，因为这一保证排除了所有缺少某一组字符的密码。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;不存储任何内容。&lt;/b&gt;该标签页不是编辑器，因此其中显示的任何内容都不会写入 &lt;code&gt;session.json&lt;/code&gt;、发送给 AI 后端，或被已连接的 MCP 客户端读取。除非你选择&lt;b&gt;保存私钥…&lt;/b&gt;，否则不会有任何内容写入磁盘。&lt;b&gt;复制&lt;/b&gt;会将值放入系统剪贴板，并在 30 秒后将其清除，除非你在此期间复制了其他内容——该清除机制针对私钥启用，不针对公钥。如果确实需要将其放入文件，请使用&lt;b&gt;插入到编辑器&lt;/b&gt;或&lt;b&gt;在新标签页中打开&lt;/b&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;随机性&lt;/b&gt;来自操作系统的随机源，经由 Rust 核心获取，密码、口令和密钥均是如此。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;预览窗格&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;视图 &amp;gt; 预览窗格&lt;/b&gt;（&lt;code&gt;%7&lt;/code&gt;，或图标栏中的&lt;b&gt;预览&lt;/b&gt;）会在编辑器旁打开一个窗格，渲染当前标签页，并在你切换标签页时随之切换。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Markdown&lt;/b&gt; 和 &lt;b&gt;HTML&lt;/b&gt; 标签页会在你输入时实时渲染。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML 渲染：&lt;/b&gt;Lite 版和所有 macOS 版本使用基本渲染（较旧的 HTML 和一小部分 CSS，不支持脚本）；此时标题栏显示 &lt;b&gt;HTML 预览（基本）&lt;/b&gt;。Linux 和 Windows 上的 Full 版使用浏览器引擎，禁用脚本且不从网络加载任何内容，对于超过约 1.5 MB 的文件会回退到基本渲染。标题栏下方的一行文字会说明你看到的是哪一种。&lt;/li&gt;
+&lt;li&gt;窗格标题栏中的&lt;b&gt;在浏览器中打开&lt;/b&gt;（仅限 HTML 标签页）会在默认浏览器中打开已保存的文件，显示真实的页面。它显示的是上次保存的版本，因此请先保存；未命名的标签页必须先保存才能打开。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Jupyter 笔记本&lt;/b&gt;（&lt;code&gt;.ipynb&lt;/code&gt;）以只读方式显示：Markdown 和代码单元格及其已保存的输出。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL 笔记本：&lt;/b&gt;按 &lt;code&gt;-- %%&lt;/code&gt; 行拆分的 SQL 文件会变成一个单元格列表。选择一个已保存的连接，然后在单元格上按&lt;b&gt;运行&lt;/b&gt;、按&lt;b&gt;全部运行&lt;/b&gt;，或在编辑器中按 &lt;code&gt;%8&lt;/code&gt; 运行光标所在的单元格。单元格逐个运行。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;数据分析师&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;AI 停靠面板的一种模式：打开停靠面板（&lt;code&gt;%3&lt;/code&gt;）并选择&lt;b&gt;数据&lt;/b&gt;。用日常语言询问你的数据；助手会查询 CSV 文件和你已保存的数据库连接，并在聊天中内联绘制图表。&lt;/li&gt;
+&lt;li&gt;数据模式至少需要一个已保存的连接。使用数据行中的&lt;b&gt;管理连接…&lt;/b&gt;添加：SQLite、PostgreSQL、MySQL 或 SQL Server，Full 版还支持 DuckDB。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;图示&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;工具 &amp;gt; 图示——流程图 / ER 图 / 系统图 (.npd)&lt;/b&gt;（或图标栏中的&lt;b&gt;图示&lt;/b&gt;）可切换图示标签页：一侧是 &lt;code&gt;.npd&lt;/code&gt; 文本，另一侧是实时画布。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;新建&lt;/b&gt;可从流程图、ER 图或系统设计模板开始。&lt;b&gt;AI 生成&lt;/b&gt;会将描述转换为 &lt;code&gt;.npd&lt;/code&gt;，插入前供你审阅；&lt;b&gt;导入 Mermaid&lt;/b&gt;可转换粘贴的 Mermaid 流程图。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;导出&lt;/b&gt;可写出 PNG、JPEG 或 PDF；如果版本包含 Qt SVG，还可写出 SVG 和 HTML。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;MCP 辅助程序 (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; 是一个独立的可选程序，可让 Claude Desktop、Claude Code 和其他 MCP 客户端查看你打开的标签页、进行搜索、读取 Noter 笔记，并在你批准后进行编辑和保存。&lt;/li&gt;
+&lt;li&gt;使用 &lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; 或从发布页面安装它，然后使用 &lt;code&gt;--socket&lt;/code&gt; 参数在客户端中注册，使其与正在运行的编辑器通信。&lt;/li&gt;
+&lt;li&gt;它仅在本地运行：客户端通过 stdio 启动它，它通过每用户的本地套接字（在 Windows 上为命名管道）连接到 Notepatra。&lt;/li&gt;
+&lt;li&gt;每次写入都会在 Notepatra 中显示&lt;b&gt;批准 / 拒绝&lt;/b&gt;卡片，如果你不回应则会自动拒绝。凭据文件（SSH 密钥、&lt;code&gt;.env&lt;/code&gt;、&lt;code&gt;*.pem&lt;/code&gt; 等）永远无法通过它读取。&lt;/li&gt;
+&lt;li&gt;各客户端的配置片段：&lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+93"/>
@@ -7047,164 +7140,176 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;工具、实用工具和面板&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Markdown 工具：&lt;/b&gt;将选区转换为列表、表格、标题、链接和代码块。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;十六进制查看器：&lt;/b&gt;以十六进制视图打开已保存的文件。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;哈希工具：&lt;/b&gt;&lt;b&gt;实用工具&lt;/b&gt;菜单下提供 MD5、SHA-1、SHA-256 和 SHA-512。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Base64 工具：&lt;/b&gt;直接从&lt;b&gt;实用工具&lt;/b&gt;菜单对所选文本进行编码或解码。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;测量工具：&lt;/b&gt;通过&lt;b&gt;实用工具 &amp;gt; 测量&lt;/b&gt;，可以在需要时开启或关闭文档标尺和十字准线像素测量。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;编码工具：&lt;/b&gt;UTF-8、BOM、UTF-16、传统编码和行尾符转换已集成到菜单栏工作流程中。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;宏：&lt;/b&gt;通过&lt;b&gt;宏&lt;/b&gt;菜单录制和回放编辑器操作。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;插件：&lt;/b&gt;内置格式化面板位于“工具”菜单中；“插件”菜单列出你安装的所有兼容插件。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+2828"/>
         <source>Save as UTF-8</source>
-        <translation type="unfinished"></translation>
+        <translation>以 UTF-8 保存</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>The file may be read-only, locked by another application, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件可能是只读的、被其他应用程序锁定，或者你没有写入权限。</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>The path may be invalid, the target drive read-only, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>路径可能无效、目标驱动器为只读，或者你没有写入权限。</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Close cancelled — your edits are still in the tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>已取消关闭——你的编辑仍保留在标签页中。</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Close cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>已取消关闭。</translation>
     </message>
     <message>
         <location line="+157"/>
         <source>Could not save the current changes first.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法先保存当前更改。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not save the current changes first: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法先保存当前更改：%1</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>未重命名任何内容。</translation>
     </message>
     <message>
         <location line="+103"/>
         <source>The other files are still saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>其他文件仍会保存。</translation>
     </message>
     <message>
         <location line="+84"/>
         <source>Normali&amp;ze Unicode (NFC)</source>
-        <translation type="unfinished"></translation>
+        <translation>规范化 Unicode (NFC)(&amp;Z)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Unicode in the selection normalized to NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>已将选区中的 Unicode 规范化为 NFC</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unicode in the document normalized to NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>已将文档中的 Unicode 规范化为 NFC</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The selection is already in NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>选区已是 NFC</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The document is already in NFC</source>
-        <translation type="unfinished"></translation>
+        <translation>文档已是 NFC</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Line Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>行操作(&amp;L)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Move Line Do&amp;wn</source>
-        <translation type="unfinished"></translation>
+        <translation>下移行(&amp;W)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Sort Lexicographically Desce&amp;nding</source>
-        <translation type="unfinished"></translation>
+        <translation>按字典顺序降序排序(&amp;N)</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Delete lines that have no characters at all. Lines with only spaces or tabs stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>删除完全没有字符的行。仅含空格或制表符的行会保留。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete empty lines and lines that have only whitespace (spaces, tabs).</source>
-        <translation type="unfinished"></translation>
+        <translation>删除空行以及仅含空白字符（空格、制表符）的行。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Re&amp;verse Line Order</source>
-        <translation type="unfinished"></translation>
+        <translation>反转行顺序(&amp;V)</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Uncomment Bl&amp;ock</source>
-        <translation type="unfinished"></translation>
+        <translation>取消注释块(&amp;O)</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Space to T&amp;AB</source>
-        <translation type="unfinished"></translation>
+        <translation>空格转 TAB(&amp;A)</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Date (long)  — %1</source>
         <extracomment>%1 = an example long date (20 April 2026) as it will be inserted.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>日期（长）  — %1</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>表情符号 &amp;&amp; 符号(&amp;E)...</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+12"/>
         <source>This field is read-only.</source>
-        <translation type="unfinished"></translation>
+        <translation>此字段为只读。</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
-        <translation type="unfinished"></translation>
+        <translation>切换 Unicode 代码/字符(&amp;U)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Hex code before the caret (1F525 or U+1F525) to its character, or the character before the caret to its code</source>
-        <translation type="unfinished"></translation>
+        <translation>将光标前的十六进制代码（1F525 或 U+1F525）转换为对应字符，或将光标前的字符转换为其代码</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Phonetic T&amp;yping</source>
-        <translation type="unfinished"></translation>
+        <translation>音译输入(&amp;Y)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Phonetic Typing</source>
-        <translation type="unfinished"></translation>
+        <translation>音译输入(&amp;P)</translation>
     </message>
     <message>
         <location line="+737"/>
         <source>On-Screen Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>屏幕键盘</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A keyboard for every supported language that types into the editor: click its keys, or type on yours through its layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>适用于每种受支持语言的键盘，可向编辑器输入：点击其按键，或在你自己的键盘上按它的布局输入。</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -7234,7 +7339,32 @@ Models: qwen2.5-coder:3b (default), llama3.2:3b, codellama:7b,
         deepseek-coder:6.7b, mistral:7b, phi3:mini
 
 With Ollama, all processing is local. Nothing leaves your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 助手（Ollama 集成）
+
+前提条件：
+  1. 安装 Ollama：  curl -fsSL https://ollama.com/install.sh | sh
+  2. 拉取模型：     ollama pull qwen2.5-coder:3b
+  3. 启动服务器：   ollama serve
+
+用法：
+  1. 在编辑器中选择代码
+  2. 打开 AI 面板：  Ctrl+Shift+A
+  3. 点击一个操作：
+       解释       — 解释代码的作用
+       查找 Bug   — 发现问题并给出修复建议
+       重构       — 将代码改写得更简洁
+       编写测试   — 生成单元测试
+       添加注释   — 为代码添加注释
+       生成文档   — 添加 docstring/JSDoc
+       优化       — 性能改进
+       翻译       — 转换为另一种语言
+  4. 或输入任意自定义提示词
+  5. 点击“在光标处插入”或“替换选区”
+
+模型：qwen2.5-coder:3b（默认）、llama3.2:3b、codellama:7b、
+      deepseek-coder:6.7b、mistral:7b、phi3:mini
+
+使用 Ollama 时，所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -7342,7 +7472,7 @@ Continue?</source>
     <message>
         <location line="+13"/>
         <source>Cannot convert</source>
-        <translation type="unfinished"></translation>
+        <translation>无法转换</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -7909,21 +8039,21 @@ Restart Notepatra.</source>
     <message numerus="yes">
         <location line="+5"/>
         <source>Macro played %n time(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>宏已回放 %n 次。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+271"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;%3 file extensions · %4 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;首款为 AI 时代打造的编辑器。&lt;/p&gt;&lt;p&gt;适用于 Linux、macOS 和 Windows 的极速原生代码编辑器。&lt;br&gt;原生 C++ + Rust。不使用 Electron。&lt;br&gt;%3 种文件扩展名 · %4 种语言词法分析器。插件系统。支持 2 GB 文件。&lt;br&gt;6 种 AI 后端——Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。零遥测。&lt;/p&gt;&lt;p&gt;网站：&lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;源代码：&lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;由 &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt; 构想。使用 Claude 构建。&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+2085"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>输入：%1</translation>
     </message>
     <message>
         <source>Macro played %1 time(s).</source>
@@ -8212,13 +8342,17 @@ TABS
 
 TYPING
   %1Phonetic Typing on/off</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+输入
+  %1音译输入 开/关</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>
   %1On-Screen Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>
+  %1屏幕键盘</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8227,7 +8361,11 @@ TYPING
 INSERT
   %1Emoji &amp; Symbols
   %2Hex code &lt;-&gt; character (as in Word)</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+插入
+  %1表情符号与符号
+  %2十六进制代码 &lt;-&gt; 字符（同 Word）</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -8717,7 +8855,7 @@ Notepatra v%1</translation>
         <location line="+31"/>
         <source>[code points: %1]</source>
         <extracomment>Approval card: %1 lists the branch name&apos;s characters as U+XXXX code points.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>[码位：%1]</translation>
     </message>
     <message>
         <location line="+1660"/>
@@ -9174,101 +9312,101 @@ Staged files:
     <message numerus="yes">
         <location line="-1498"/>
         <source>save_all: save %n modified file(s) to disk</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>save_all：将 %n 个已修改的文件保存到磁盘</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>save_all: save %1 to disk (%2 skipped)</source>
         <extracomment>%1 = &quot;N modified file(s)&quot;, %2 = &quot;N untitled tab(s)&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>save_all：将 %1 保存到磁盘（跳过 %2）</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n modified file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个已修改的文件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n untitled tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个未命名标签页</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
         <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在“%2”中执行 %1：%1 最近的 %n 次编辑</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+467"/>
         <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
         <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 个打开的标签页中执行 apply_edit：%2（共 %n 个匹配项）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在“%1”中执行 apply_edit：%2（%n 个匹配项）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+575"/>
         <source>git add in %1: stage %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git add：暂存 %n 个文件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git reset：取消暂存 %n 个文件（保留工作副本）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git checkout --：放弃 %n 个文件中未提交的更改</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+37"/>
         <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %2 的分支“%1”上执行 git commit：%n 个已暂存文件；会运行钩子</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+93"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git stash push -u：将 %n 个文件中的更改（包括未跟踪的文件）暂时搁置</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
         <extracomment>%2 is the stash message the client supplied.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git stash push -u：将 %n 个文件中的更改（包括未跟踪的文件）暂时搁置（“%2”）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+264"/>
         <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>将笔记“%1”上的提醒推迟 %n 分钟，直到 %2</numerusform>
         </translation>
     </message>
     <message>
@@ -9525,29 +9663,29 @@ Staged files:
     <message>
         <location filename="../src/diagram/mermaid_import.cpp" line="+168"/>
         <source>Supported: Mermaid flowcharts, i.e. text that starts with &quot;flowchart&quot; or &quot;graph&quot; (TD, TB, BT, LR or RL).</source>
-        <translation type="unfinished"></translation>
+        <translation>支持：Mermaid 流程图，即以 &quot;flowchart&quot; 或 &quot;graph&quot; 开头的文本（TD、TB、BT、LR 或 RL）。</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>there is no Mermaid text to import</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可导入的 Mermaid 文本</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Mermaid &quot;%1&quot; diagrams cannot be imported. %2</source>
         <extracomment>%1 = a Mermaid diagram type (sequenceDiagram, ...), %2 = the &quot;Supported: ...&quot; sentence.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>无法导入 Mermaid &quot;%1&quot; 图表。%2</translation>
     </message>
     <message>
         <location line="+149"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
         <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>该 Mermaid 流程图中没有可导入的节点或连线</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到可导入的 Mermaid 流程图节点或连线。%1</translation>
     </message>
 </context>
 <context>
@@ -9619,7 +9757,7 @@ Staged files:
     <message>
         <location filename="../src/text_field.cpp" line="+165"/>
         <source>The result does not fit in this field.</source>
-        <translation type="unfinished"></translation>
+        <translation>此字段中放不下结果。</translation>
     </message>
 </context>
 <context>
@@ -9679,7 +9817,7 @@ Staged files:
     <message>
         <location line="+7"/>
         <source>Phonetic typing is on. Click to change the language or turn it off</source>
-        <translation type="unfinished"></translation>
+        <translation>音译输入已开启。单击可更改语言或将其关闭</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -10413,7 +10551,7 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
     <message>
         <location line="+1"/>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. At about 112-bit strength it is weaker than the 128 bits of the other choices; do not pick it for a key you will keep.</source>
-        <translation type="unfinished"></translation>
+        <translation>仍值得签发的最小 RSA 大小，且仅适用于拒绝更大密钥的硬件。其强度约为 112 位，弱于其他选项的 128 位；不要将其用于需要长期保留的密钥。</translation>
     </message>
     <message>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
@@ -10714,19 +10852,19 @@ An existing file is never overwritten — pick another name instead.</source>
         <location line="+27"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>数字：</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Devanagari (१२३)</source>
         <extracomment>Numbers option: Devanagari digits; keep the sample digits as they are.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>天城文数字 (१२३)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>English (123)</source>
         <extracomment>Numbers option: the digits 0-9; keep the sample digits as they are.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>阿拉伯数字 (123)</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -10736,13 +10874,13 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+6"/>
         <source>Typing language:</source>
-        <translation type="unfinished"></translation>
+        <translation>输入语言：</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>%1 turns phonetic typing on and off.</source>
         <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 可开启或关闭音译输入。</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -11203,12 +11341,12 @@ Continue?</source>
     <message>
         <location filename="../src/projectsearch.cpp" line="+783"/>
         <source>Error: %1</source>
-        <translation type="unfinished">错误：%1</translation>
+        <translation>错误：%1</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Project Search</source>
-        <translation type="unfinished">项目搜索</translation>
+        <translation>项目搜索</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -11434,41 +11572,41 @@ PDF）以提高速度——它们包含的字节不是
     <message>
         <location line="+51"/>
         <source>&quot;%1&quot;  %2 — searching… · %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”  %2——正在搜索… · %3 · %4</translation>
     </message>
     <message numerus="yes">
         <location line="+133"/>
         <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;在 %n 个文件中找到 %1 个匹配项。&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已扫描 %2 个文件中的 %1 个（%3%）。还剩 %n 个文件。&lt;br&gt;&lt;br&gt;继续可能占用 500&amp;nbsp;MB 以上的内存且耗时更长。你想怎么做？</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ 已按用户要求停止——显示 %n 个文件中的 %1 个匹配项 · 已扫描 %2 行 · %3。再次搜索可查看更多结果。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %n 个文件中共 %1 个匹配项 · 在 %4 内扫描了 %2 个文件、%3 行。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+91"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>“%1”  %2——%3 · %4 · %5</translation>
     </message>
     <message>
         <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
@@ -12143,19 +12281,19 @@ Sending…</source>
     <message>
         <location line="+4"/>
         <source>Clea&amp;r all sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>清除所有会话(&amp;R)</translation>
     </message>
     <message>
         <location line="+171"/>
         <source>Search &quot;%1&quot; — searching… · %2</source>
         <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>搜索“%1”——正在搜索… · %2</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Search &quot;%1&quot; — %2 · %3</source>
         <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>搜索“%1”——%2 · %3</translation>
     </message>
     <message>
         <source>Clear &amp;all sessions</source>
@@ -12217,7 +12355,7 @@ Sending…</source>
         <location filename="../src/shortcut_hints.h" line="+101"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 或 %2</translation>
     </message>
 </context>
 <context>
@@ -12286,7 +12424,7 @@ Sending…</source>
     <message>
         <location line="+14"/>
         <source>Paste SQL into the panel below, choose dialect, click Format</source>
-        <translation type="unfinished"></translation>
+        <translation>将 SQL 粘贴到下方面板，选择方言，然后点击“格式化”</translation>
     </message>
     <message>
         <location line="+35"/>
@@ -12811,13 +12949,13 @@ Sending…</source>
         <location filename="../src/typing_composer.cpp" line="+261"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>正在输入：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Space: pick  ·  Up/Down: choose  ·  Esc: keep Latin</source>
         <extracomment>Typing popup footer: the keys that choose a candidate.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>空格：选用  ·  上/下：选择  ·  Esc：保留拉丁字母</translation>
     </message>
 </context>
 <context>
@@ -13095,7 +13233,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+15"/>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use the View JSON instead button, or a native ```chart block — those render on every platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>macOS 上不提供内联 Vega-Lite 图表（没有 Apple Silicon 版 Qt5 WebEngine）。请使用“改为查看 JSON”按钮或原生 ```chart 代码块——它们在所有平台上都能渲染。</translation>
     </message>
     <message>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
@@ -13127,127 +13265,129 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/vkeyboard.cpp" line="+239"/>
         <source>Keys</source>
-        <translation type="unfinished"></translation>
+        <translation>按键</translation>
     </message>
     <message>
         <location line="+63"/>
         <location line="+46"/>
         <source>Quick insert:</source>
-        <translation type="unfinished"></translation>
+        <translation>快速插入：</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Shift</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AltGr</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>AltGr</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Space</source>
-        <translation type="unfinished"></translation>
+        <translation>空格</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>← Backspace</source>
-        <translation type="unfinished"></translation>
+        <translation>← 退格</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Enter</source>
-        <translation type="unfinished"></translation>
+        <translation>回车</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>%1 (Shift: %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（Shift：%2）</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+10"/>
         <location line="+94"/>
         <source>On-Screen Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>屏幕键盘</translation>
     </message>
     <message>
         <location line="-32"/>
         <source>Drag to move · resize from the corner</source>
-        <translation type="unfinished"></translation>
+        <translation>拖动以移动 · 拖动角落调整大小</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Transparent</source>
-        <translation type="unfinished"></translation>
+        <translation>透明</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Let the editor show through the floating keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>让编辑器透过浮动键盘显示出来</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+1"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>不透明度</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>布局</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Click with the mouse</source>
-        <translation type="unfinished"></translation>
+        <translation>用鼠标点击</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Type on your keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>用你的键盘输入</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Each key you press on your own keyboard types the key in the same place on this layout. Shortcuts with Ctrl, Alt or Cmd work as usual.</source>
-        <translation type="unfinished"></translation>
+        <translation>你在自己键盘上按下的每个键，都会输入此布局中相同位置的按键。带 Ctrl、Alt 或 Cmd 的快捷键照常使用。</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+1"/>
         <source>Close the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭键盘</translation>
     </message>
     <message>
         <location line="+192"/>
         <source>Float</source>
-        <translation type="unfinished"></translation>
+        <translation>浮动</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Dock at bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>停靠在底部</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undock into a window you can move</source>
-        <translation type="unfinished"></translation>
+        <translation>取消停靠，变为可移动的窗口</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Dock the keyboard at the bottom of the window</source>
-        <translation type="unfinished"></translation>
+        <translation>将键盘停靠在窗口底部</translation>
     </message>
     <message>
         <location line="+155"/>
         <source>Key pressed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>按下的键：%1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Click a text field first</source>
-        <translation type="unfinished"></translation>
+        <translation>请先点击一个文本字段</translation>
     </message>
 </context>
 <context>
@@ -13269,7 +13409,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) in the AI panel; those requests leave your machine if you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>* 你可以在 AI 面板中选择使用云端 LLM（OpenAI / OpenRouter 等）；如果这样做，这些请求会离开你的计算机。</translation>
     </message>
     <message>
         <location line="+27"/>

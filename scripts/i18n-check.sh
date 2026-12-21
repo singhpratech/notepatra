@@ -25,7 +25,7 @@
 #   - drops a brand name (Notepatra, Ollama, DuckDB, MCP, Git, GitHub, SQLite,
 #     PostgreSQL, MySQL), which stays in Latin script
 #   - is not Unicode NFC, contains ZWJ/ZWNJ (U+200D/U+200C), or uses digits
-#     other than ASCII 0-9 (Devanagari, full-width, ...)
+#     other than ASCII 0-9 (Devanagari, full-width, ...) unless the source shows them
 # plus, for zh/ja/ko/hi, a mnemonic letter that is not ASCII, and for Hindi
 # (language "hi"): a mnemonic that is not a trailing "(&X)", or no Devanagari
 # letter at all (unless the source has nothing to translate).
@@ -189,7 +189,9 @@ def check(src, tr, lang):
         errs.append("not in Unicode NFC")
     if "\u200d" in tr or "\u200c" in tr:
         errs.append("contains ZWJ/ZWNJ (U+200D/U+200C)")
-    bad_digits = sorted({c for c in tr if unicodedata.category(c) == "Nd" and not c.isascii()})
+    # A sample the source itself shows ("Devanagari (१२३)") may be kept.
+    bad_digits = sorted({c for c in tr if unicodedata.category(c) == "Nd" and not c.isascii()
+                         and c not in src})
     if bad_digits:
         errs.append("non-ASCII digits %s (keep 0-9)" % "".join(bad_digits))
     if hindi:
