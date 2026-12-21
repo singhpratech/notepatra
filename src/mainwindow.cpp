@@ -8818,13 +8818,14 @@ void MainWindow::ensureTypingComposer() {
     applyTypingSettings();
 }
 
-// Every editor tab and the Find dialog's text fields.
+// Every editor tab, the Find dialog's text fields and the AI prompt box.
 void MainWindow::attachTypingTargets() {
     if (!m_typing) return;
     for (int i = 0; i < m_tabs->count(); ++i)
         if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
     if (m_findDialog)
         for (QWidget *w : m_findDialog->typingFields()) m_typing->attach(w);
+    if (m_aiDockPanel) m_typing->attach(m_aiDockPanel->promptInput());
 }
 
 void MainWindow::setTypingEnabled(bool on) {

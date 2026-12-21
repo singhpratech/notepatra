@@ -29,6 +29,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QTemporaryDir>
@@ -535,7 +536,7 @@ static void testPopupNoFocus(MainWindow &mw) {
 }
 
 static void testTextFields(MainWindow &mw) {
-    std::printf("-- text fields: Find, Go To, a password field\n");
+    std::printf("-- text fields: Find, Go To, the AI prompt, a password field\n");
     TypingComposer *tc = mw.typingComposer();
     Editor *ed = freshTab(mw);
     ed->setText(u("one\nकाम two\n"));
@@ -589,6 +590,25 @@ static void testTextFields(MainWindow &mw) {
     fd->hide();
     QApplication::setActiveWindow(&mw);
     settle();
+
+    QPlainTextEdit *prompt = nullptr;
+    for (QPlainTextEdit *p : mw.findChildren<QPlainTextEdit *>())
+        if (tc->isAttached(p)) prompt = p;
+    EXPECT("the AI prompt box is filtered", prompt != nullptr);
+    if (prompt) {
+        // Offline there is no model, so the box starts disabled.
+        const bool wasEnabled = prompt->isEnabled();
+        type(prompt, "kaam");
+        EXPECT("a disabled box never composes", wasEnabled || !tc->isComposing());
+        prompt->setEnabled(true);
+        prompt->clear();
+        type(prompt, "namaste kaam");
+        key(prompt, Qt::Key_Return);
+        EXPECT(shown("words commit into the prompt; Enter does not send", prompt->toPlainText()),
+               prompt->toPlainText() == u("नमस्ते काम"));
+        prompt->clear();
+        prompt->setEnabled(wasEnabled);
+    }
 
     QLineEdit secret;
     secret.setEchoMode(QLineEdit::Password);
