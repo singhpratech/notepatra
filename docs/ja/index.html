@@ -111,7 +111,7 @@
       },
       "featureList": [
         "238種類のファイル形式と82言語のレキサー",
-        "AIによるJSON/HTML/SQL/括弧の修正機能",
+        "AIによるJSON/HTML/SQL/かっこの修正機能",
         "メモリマップによる2 GB ファイルへの対応",
         "Myers差分による左右並べてのファイル比較",
         "ガターマーカー付きのGit統合を内蔵",
@@ -149,7 +149,7 @@
           "name": "Notepatraとは何ですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatraは、独自のC++17/Rustコアを持つQt5 + QScintillaベースのネイティブコードエディターで、AI時代のために作られています。Linux、macOS（Apple Silicon）、Windowsで動作し、ネイティブ実行ファイル本体は約14 MB（Linux x64では約14.9 MB）。238種類のファイル形式と82言語のレキサーに対応し、壊れたJSON、HTML、括弧を直すAIフォーマッターも備えています。AIパネルのドロップダウンには6つのバックエンドがあり、ローカルが2つ（Ollama、llama.cpp）、クラウドが4つ（Ollama Cloud、OpenRouter、OpenAI、Azure OpenAI）です。llama.cppの項目ではベースURLを自由に設定できるため、OpenAI互換サーバーならどれにでも接続できます。"
+            "text": "Notepatraは、独自のC++17/Rustコアを持つQt5 + QScintillaベースのネイティブコードエディターで、AI時代のために作られています。Linux、macOS（Apple Silicon）、Windowsで動作し、ネイティブ実行ファイル本体は約14 MB（Linux x64では約14.9 MB）。238種類のファイル形式と82言語のレキサーに対応し、壊れたJSON、HTML、かっこを直すAIフォーマッターも備えています。AIパネルのドロップダウンには6つのバックエンドがあり、ローカルが2つ（Ollama、llama.cpp）、クラウドが4つ（Ollama Cloud、OpenRouter、OpenAI、Azure OpenAI）です。llama.cppの項目ではベースURLを自由に設定できるため、OpenAI互換サーバーならどれにでも接続できます。"
           }
         },
         {
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI時代のためのコードエディター</h1>
-        <p>小さなネイティブバイナリ（本体のみで約14 MB、Linuxでは圧縮時約5.3 MB）。C++とRustで開発。238種類のファイル形式・82言語のレキサー。JSON / HTML / SQLのフォーマッターを搭載し、JSONと括弧の修復は直し方がひとつに決まる場合だけ自動で行い、それ以外はローカルAIが補います。<strong>AIは既定でローカル。クラウドのLLMは使うと決めたときだけ。</strong>公開AIエンドポイントとの通信を構造上できなくしたバイナリが必要なら、<a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AIビルド</a>を選んでください。<strong>v0.1.138の新機能：</strong>データベース名を常に引用符で囲むようになり、AIアシスタントとMCPクライアントからのSQLのチェックが、データベースごとの規則に沿って行われるようになりました。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCPサーバー</a>の119個のツール（編集、タブ、Git、SQL、Noter、REST。書き込みはすべてあなたの承認が必要）で、Claude、Codex、その他あらゆるMCPクライアントをエディターに直接つなげます。</p>
+        <p>小さなネイティブバイナリ（本体のみで約14 MB、Linuxでは圧縮時約5.3 MB）。C++とRustで開発。238種類のファイル形式・82言語のレキサー。JSON / HTML / SQLのフォーマッターを搭載し、JSONとかっこの修復は直し方がひとつに決まる場合だけ自動で行い、それ以外はローカルAIが補います。<strong>AIは既定でローカル。クラウドのLLMは使うと決めたときだけ。</strong>公開AIエンドポイントとの通信を構造上できなくしたバイナリが必要なら、<a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AIビルド</a>を選んでください。<strong>v0.1.138の新機能：</strong>データベース名を常に引用符で囲むようになり、AIアシスタントとMCPクライアントからのSQLのチェックが、データベースごとの規則に沿って行われるようになりました。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCPサーバー</a>の119個のツール（編集、タブ、Git、SQL、Noter、REST。書き込みはすべてあなたの承認が必要）で、Claude、Codex、その他あらゆるMCPクライアントをエディターに直接つなげます。</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="OS別のインストールコマンド">
@@ -328,7 +328,7 @@
             </div>
             <figure class="speaks-demo">
                 <div class="statusbar-demo" lang="hi" role="img" aria-label="पंक्ति : ७  स्तंभ : १ (7行目、1列目)"><span>पंक्ति : ७</span><span>स्तंभ : १</span></div>
-                <figcaption>ヒンディー語では、ステータスバーの行・列や検索件数など、Notepatraが表示する数字にデーヴァナーガリー数字を使います。環境設定のスイッチ<span lang="hi">अंक: अंग्रेज़ी (123)</span>ひとつで、0–9に戻せます。</figcaption>
+                <figcaption>ヒンディー語では、ステータスバーの行・列や検索件数など、Notepatraが表示する数字にデーヴァナーガリー数字を使います。環境設定で「<span lang="hi">अंक: अंग्रेज़ी (123)</span>」に切り替えるだけで、0–9に戻せます。</figcaption>
             </figure>
         </div>
     </section>
@@ -371,7 +371,7 @@
             </div>
             <div class="pillar">
                 <div class="pillar-glyph">🛡</div>
-                <h3>設計からプライベート。</h3>
+                <h3>設計段階からプライバシー重視。</h3>
                 <p>ローカル優先のAI。既定のバックエンドは、あなたのマシン上で動くOllama / llama.cppです。テレメトリーも、アクセス解析も、必須のAPIキーもありません。クラウドのLLM（OpenRouter、OpenAI、Azure OpenAI、Ollama Cloud）は、AIドックのバックエンドのドロップダウンから<em>自分で選んだときだけ</em>使われます。キーはドックの「⚙ 設定」で入力します。クラウドのバックエンドを選ぶか「git push」をクリックしない限り、コードがマシンの外に出ることはありません。</p>
             </div>
             <div class="pillar">
@@ -484,7 +484,7 @@
                 <strong>公開LLMエンドポイントとは構造上いっさい通信できません。</strong><code style="color: #a87bc4; font-size: 12.5px;">api.openai.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.anthropic.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">openrouter.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.mistral.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.groq.com</code> · その他すべて — ネットワーク層で拒否されます。Ollama / llama.cpp / LAN内でホストしているLLMは引き続き使えます。
               </p>
               <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
-                規制の厳しい業界（金融、医療、法務、行政）、データ主権が求められる地域（EUのGDPR、インドのRBI、中国）、エアギャップされた開発ネットワーク向けです。<code style="color:#a87bc4; font-size:12px;">-DNOTEPATRA_NO_CLOUD=ON</code>でビルドされており、監査が可能で、切り替えられる設定もありません。
+                規制の厳しい業界（金融、医療、法務、行政）、データ主権が求められる地域（EUのGDPR、インドのRBI、中国）、エアギャップされた開発ネットワーク向けです。<code style="color:#a87bc4; font-size:12px;">-DNOTEPATRA_NO_CLOUD=ON</code>でビルドされており、監査が可能で、設定で解除することもできません。
               </p>
               <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
                 <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
@@ -594,11 +594,11 @@
                     <span class="ai-tag">テストを作成</span>
                     <span class="ai-tag">JSONを修正</span>
                     <span class="ai-tag">HTMLを修正</span>
-                    <span class="ai-tag">括弧を修正</span>
+                    <span class="ai-tag">かっこを修正</span>
                     <span class="ai-tag">コメントを追加</span>
                     <span class="ai-tag">ドキュメントを生成</span>
                     <span class="ai-tag">最適化</span>
-                    <span class="ai-tag">Py↔JSに変換</span>
+                    <span class="ai-tag">Py↔JSを翻訳</span>
                 </div>
                 <!-- Backend dropdown — 6 entries as of v0.1.55 + bonus OpenAI-compat. -->
                 <div style="margin-top: 28px; padding: 16px 18px; background: rgba(204,120,92,0.06); border: 1px solid rgba(204,120,92,0.22); border-radius: 10px;">
@@ -651,14 +651,14 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
                 <h3>プレビューペイン — Markdown、HTML、ノートブック、SQLセル <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">v0.1.131で改善</span></h3>
-                <p>エディターの横に表示されるペインです（<code>Ctrl+Shift+V</code>、またはツール列の<strong>プレビュー</strong>ボタン）。<strong>Markdown</strong>は入力に合わせてリアルタイムに描画され、テーマにも追従します。<strong>HTML</strong>はLiteではQtのエンジンで、LinuxとWindowsのFullではChromiumで描画されます（macOSのFullはQtのエンジンを使用）。JavaScriptは無効、外部リソースは読み込まず、ページがペインを別の場所へ移動させることもできません。<strong>Jupyterの<code>.ipynb</code></strong>は、出力付きの読み取り専用ノートブックとして表示されます。<code>.sql</code>ファイルは<code>-- %%</code>で区切られた<strong>SQLセル</strong>として実行できます。実行、すべて実行、停止、<code>Ctrl+Return</code>が使え、実行先は一時的なスクラッチ用データベースか保存済みの接続です。保存済みの接続は<strong>「書き込みを許可」にチェックを入れるまで読み取り専用</strong>です。新たな依存関係もネットワーク通信もありません。</p>
+                <p>エディターの横に表示されるペインです（<code>Ctrl+Shift+V</code>、またはツール列の<strong>プレビュー</strong>ボタン）。<strong>Markdown</strong>は入力に合わせてリアルタイムに描画され、テーマにも追従します。<strong>HTML</strong>はLiteではQtのエンジンで、LinuxとWindowsのFullではChromiumで描画されます（macOSのFullはQtのエンジンを使用）。JavaScriptは無効、外部リソースは読み込まず、ページがペインを別のページへ遷移させることもできません。<strong>Jupyterの<code>.ipynb</code></strong>は、出力付きの読み取り専用ノートブックとして表示されます。<code>.sql</code>ファイルは<code>-- %%</code>で区切られた<strong>SQLセル</strong>として実行できます。実行、すべて実行、停止、<code>Ctrl+Return</code>が使え、実行先は一時的なスクラッチ用データベースか保存済みの接続です。保存済みの接続は<strong>「書き込みを許可」にチェックを入れるまで読み取り専用</strong>です。新たな依存関係もネットワーク通信もありません。</p>
             </div>
             <!-- Password Generator — the v0.1.129 headline, now slot 2.
                  Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
                 <h3>パスワード生成ツール — パスワード、パスフレーズ、SSHキー </h3>
-                <p>ひとつのタブの左側のレールに3つのページがあります — <strong>パスワード</strong>、<strong>パスフレーズ</strong>、<strong>SSHキー</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。パスワードはシェルで安全に使える記号セットから、パスフレーズはバイナリに組み込まれた2,048語の単語リスト（1語あたり11ビット）から生成します。<strong>SSHキー</strong>では本物のOpenSSHの鍵ペアを作成します — <strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096。パスフレーズは任意で、<code>ssh-keygen</code>と同じ方式で暗号化されます。コメントは既定で空（<code>user@host</code>が漏れません）、秘密鍵は求めるまで表示されず、<strong>保存</strong>は書き込み前に<code>0600</code>を設定し、既存のファイルを上書きしません。ビット数の表示は実際の値で、スコアではありません。乱数はすべてRustコアを通じてOSの乱数源から取得します。何も保存されず、AIバックエンドに送られることも、MCPから見えることもありません。オフラインで動作し、Liteを含むすべてのビルドで使えます。</p>
+                <p>ひとつのタブの左側のレールに3つのページがあります — <strong>パスワード</strong>、<strong>パスフレーズ</strong>、<strong>SSHキー</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。パスワードはシェルで安全に使える記号セットから、パスフレーズはバイナリに組み込まれた2,048語の単語リスト（1語あたり11ビット）から生成します。<strong>SSHキー</strong>では本物のOpenSSHの鍵ペアを作成します — <strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096。パスフレーズは任意で、<code>ssh-keygen</code>と同じ方式で暗号化されます。コメントは既定で空（<code>user@host</code>が漏れません）、秘密鍵は表示を求めるまで隠されたままで、<strong>保存</strong>は書き込み前に<code>0600</code>を設定し、既存のファイルを上書きしません。ビット数の表示は実際の値で、スコアではありません。乱数はすべてRustコアを通じてOSの乱数源から取得します。何も保存されず、AIバックエンドに送られることも、MCPから見えることもありません。オフラインで動作し、Liteを含むすべてのビルドで使えます。</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
                  grid leads with it. Same Clay-orange halo as the other
@@ -673,7 +673,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🤖</div>
                 <h3>AIアシスタント（Ctrl+Shift+A）</h3>
-                <p>ローカル優先のAI。ドロップダウンにはローカルのバックエンドが2つあります：<strong>Ollama</strong>と<strong>llama.cpp</strong>（どのGGUFでも可）。llama.cppの項目にはURLを自由に設定できるので、OpenAIの<code>/v1/chat/completions</code>で通信するものなら何にでも接続できます。つまりOpenAI互換サーバーならどれでも使えます（これらは別途インストールするプログラムで、同梱はされていません）。説明・バグを探す・リファクタリング・テストを作成・JSONを修正・コメントを追加・最適化・変換。<strong>必須のAPIキーもテレメトリーもありません。</strong>既定はローカルなので、コードはあなたのマシンから出ません。クラウドのLLM（OpenAI、OpenRouter、Ollama Cloud、Azure OpenAI）は、ドロップダウンから<em>自分で選んだときだけ</em>使われます。</p>
+                <p>ローカル優先のAI。ドロップダウンにはローカルのバックエンドが2つあります：<strong>Ollama</strong>と<strong>llama.cpp</strong>（どのGGUFでも可）。llama.cppの項目にはURLを自由に設定できるので、OpenAIの<code>/v1/chat/completions</code>で通信するものなら何にでも接続できます。つまりOpenAI互換サーバーならどれでも使えます（これらは別途インストールするプログラムで、同梱はされていません）。説明・バグを探す・リファクタリング・テストを作成・JSONを修正・コメントを追加・最適化・翻訳。<strong>必須のAPIキーもテレメトリーもありません。</strong>既定はローカルなので、コードはあなたのマシンから出ません。クラウドのLLM（OpenAI、OpenRouter、Ollama Cloud、Azure OpenAI）は、ドロップダウンから<em>自分で選んだときだけ</em>使われます。</p>
             </div>
             <!-- Project Search at slot 2 — the second star feature.
                  Magnifying-glass icon = look ACROSS the project tree.
@@ -691,7 +691,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🗒️</div>
                 <h3>Noter — 会議メモ</h3>
-                <p>ローカル優先の2ペイン構成のメモ作業スペースです。左にメモの一覧、右にエディター。<strong>アカウントもボットも不要</strong>で、メモは<code>~/Documents/Notepatra/Noter/</code>以下に普通のファイルとして保存されます。AIの<strong>抽出</strong>（<code>Ctrl+Alt+E</code>）で、要約に加えてアクション項目、決定事項、質問、リスクを取り出せます。どのメモにも — 抽出の結果からも直接 — リマインダーを設定でき、すべて中央の<strong>リマインダー</strong>一覧（期限切れ・今日・今週・後で）にまとまります。Notepatraの起動中は、期限の時刻にデスクトップ通知が届きます。</p>
+                <p>ローカル優先の2ペイン構成のメモ作業スペースです。左にメモの一覧、右にエディター。<strong>アカウントもボットも不要</strong>で、メモは<code>~/Documents/Notepatra/Noter/</code>以下に普通のファイルとして保存されます。<strong>AI抽出</strong>（<code>Ctrl+Alt+E</code>）で、要約に加えてアクション項目、決定事項、質問、リスクを取り出せます。どのメモにも — 抽出の結果からも直接 — リマインダーを設定でき、すべて中央の<strong>リマインダー</strong>一覧（期限切れ・今日・今週・後で）にまとまります。Notepatraの起動中は、期限の時刻にデスクトップ通知が届きます。</p>
             </div>
             <!-- Diagram tool — the v0.1.102 flagship. Same Clay-orange star
                  halo + NEW pill as the other headline features. -->
@@ -705,7 +705,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🔍</div>
                 <h3>AI対話ログ</h3>
-                <p><strong>AIが何をしたのかを正確に確認できます — 約束だけではない、本当の透明性。</strong>ローカル（Ollama / llama.cpp）でもクラウド（OpenRouter / OpenAI / Azure / Ollama Cloud）でも、NoterのAI抽出を含め、あらゆるバックエンドとのリクエスト<em>と</em>レスポンスがすべて<strong>ローカルのSQLiteログ</strong>に記録され、開いて読むことができます：タイムスタンプ、バックエンド、モデル、プロンプトとレスポンスの全文、トークン数、レイテンシー。記録は7日後に自動で整理され、書き込む前に認証情報スクラバーがAPIキー、トークン、PEM鍵を伏せ字にします。ビューアーにはフィルター、JSONのエクスポート、今すぐ整理の機能があります。既定でオンになっており、記録したくない場合は「ツール → AI対話ログ…」ウィンドウで「AIとのやり取りを記録」のチェックを外します。<strong>外部への通信は一切なし — 完全にローカルです。</strong><strong>ツール → AI対話ログ…</strong>から開けます。</p>
+                <p><strong>AIが何をしたのかを正確に確認できます — 約束だけではない、本当の透明性。</strong>ローカル（Ollama / llama.cpp）でもクラウド（OpenRouter / OpenAI / Azure / Ollama Cloud）でも、NoterのAI抽出を含め、あらゆるバックエンドとのリクエスト<em>と</em>レスポンスがすべて<strong>ローカルのSQLiteログ</strong>に記録され、開いて読むことができます：タイムスタンプ、バックエンド、モデル、プロンプトとレスポンスの全文、トークン数、レイテンシー。記録は7日後に自動で整理され、書き込む前に認証情報スクラバーがAPIキー、トークン、PEM鍵を伏せ字にします。ビューアーにはフィルター、JSONをエクスポート、今すぐ整理の機能があります。既定でオンになっており、記録したくない場合は「ツール → AI対話ログ…」ウィンドウで「AIとのやり取りを記録」のチェックを外します。<strong>外部への通信は一切なし — 完全にローカルです。</strong><strong>ツール → AI対話ログ…</strong>から開けます。</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-blue">⚡</div>
@@ -715,7 +715,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-green">🔄</div>
                 <h3>安全な自動更新</h3>
-                <p>アプリ内の「更新があります」ダイアログで<strong>ダウンロード</strong>をクリックすると、お使いのOSとアーキテクチャに合ったファイルが取得され、<strong>リリースの<code>SHA256SUMS</code>と照合してSHA-256が検証</strong>されたうえで、ネイティブのインストーラーに渡されます（Windowsでは、いまインストールされているのと同じ種類のパッケージ：MSI、ユーザー単位のsetup.exe、またはフォルダー内に表示されるポータブルzip。macOSではFinderでDMGを、Linuxではファイルマネージャーを開きます）。<strong>現在のインストールがアップデーターによって変更されることはありません</strong> — 入れ替えはOSのインストーラーが、自身のトランザクションによるロールバック機能のもとで行います。チェックサムの不一致、ダウンロードの中止、ネットワークの切断、ディスクの空き不足 — どんな失敗が起きても、実行中のアプリはそのままの状態に保たれます。</p>
+                <p>アプリ内の「更新プログラムがあります」ダイアログで<strong>ダウンロード</strong>をクリックすると、お使いのOSとアーキテクチャに合ったファイルが取得され、<strong>リリースの<code>SHA256SUMS</code>と照合してSHA-256が検証</strong>されたうえで、ネイティブのインストーラーに渡されます（Windowsでは、いまインストールされているのと同じ種類のパッケージ：MSI、ユーザー単位のsetup.exe、またはフォルダー内に表示されるポータブルzip。macOSではFinderでDMGを、Linuxではファイルマネージャーを開きます）。<strong>現在のインストールがアップデーターによって変更されることはありません</strong> — 入れ替えはOSのインストーラーが、自身のトランザクションによるロールバック機能のもとで行います。チェックサムの不一致、ダウンロードの中止、ネットワークの切断、ディスクの空き不足 — どんな失敗が起きても、実行中のアプリはそのままの状態に保たれます。</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-purple">📅</div>
@@ -730,7 +730,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-teal">📂</div>
                 <h3>すっきり整理されたメニュー</h3>
-                <p>わかりやすい3つのメニュー — <strong>ツール</strong>（AI、ターミナル、比較、JSON/HTML/SQL、Git、REST、括弧など、組み込み機能のすべて）、<strong>プラグイン</strong>（あなたが追加するサードパーティの拡張機能）、<strong>ユーティリティ</strong>（ハッシュ、計測）。機能がどこにあるか迷うことはもうありません。</p>
+                <p>わかりやすい3つのメニュー — <strong>ツール</strong>（AI、ターミナル、比較、JSON/HTML/SQL、Git、REST、かっこなど、組み込み機能のすべて）、<strong>プラグイン</strong>（あなたが追加するサードパーティの拡張機能）、<strong>ユーティリティ</strong>（ハッシュ、計測）。機能がどこにあるか迷うことはもうありません。</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
@@ -765,7 +765,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🧩</div>
                 <h3>プラグインシステム</h3>
-                <p>.so/.dll/.dylibをプラグインフォルダーに置くだけ。シンプルなC APIで、関数を2つエクスポートすればプラグインが作れます。JSON、HTML、SQL、括弧のツールはすべて組み込み済みです。</p>
+                <p>.so/.dll/.dylibをプラグインフォルダーに置くだけ。シンプルなC APIで、関数を2つエクスポートすればプラグインが作れます。JSON、HTML、SQL、かっこのツールはすべて組み込み済みです。</p>
             </div>
             <!-- Find &amp; Replace — operates INSIDE a single document. The
                  binoculars icon differentiates it from Project Search
@@ -809,7 +809,7 @@
                 <div class="plugin-icon">( )</div>
                 <div>
                     <h4>かっこツール</h4>
-                    <p>すべての括弧を行と列つきでチェックします。自動修正は、足りない )、]、} を挿入したり余分なものを削除したりして、変更点を1つずつ一覧にします。対応が取れているコードには一切手を加えません。begin/endの不一致も検出します。</p>
+                    <p>すべてのかっこを行と列つきでチェックします。自動修正は、足りない )、]、} を挿入したり余分なものを削除したりして、変更点を1つずつ一覧にします。対応が取れているコードには一切手を加えません。begin/endの不一致も検出します。</p>
                     <span class="plugin-badge">+ AI修正</span>
                 </div>
             </div>
@@ -1020,7 +1020,7 @@
 
             <div class="roadmap-card">
                 <h4>v0.2.0 — 次のマイルストーン</h4>
-                <p>LSP対応・プラグインのエコシステム・より多くの人へのアプローチ・コミュニティからのフィードバックのサイクル</p>
+                <p>LSP対応・プラグインのエコシステム・より多くの人に届ける取り組み・コミュニティからのフィードバックのサイクル</p>
             </div>
         </div>
     </section>
@@ -1042,7 +1042,7 @@
             </div>
             <div class="feature-card" id="website-privacy" data-site-counter="off">
                 <h3>このWebサイトは私を追跡していますか？</h3>
-                <p>いいえ。このサイトはCookieを設定せず、サードパーティのスクリプトも読み込みません。ホスティングはGitHubで、ホームページはダウンロード数の合計をGitHubの公開APIに問い合わせます（結果はそのブラウザーのタブを閉じるまで保持されます）。そのため、どのWebホストとも同じように、GitHubはそのリクエストを受け取ります。個人を特定せずにページの閲覧数を数える訪問カウンターを作りましたが、現在はオフにしています。オンにする前には、この回答を更新します。</p>
+                <p>いいえ。このサイトはCookieを設定せず、サードパーティのスクリプトも読み込みません。ホスティングはGitHubで、トップページはダウンロード数の合計をGitHubの公開APIに問い合わせます（結果はそのブラウザーのタブを閉じるまで保持されます）。そのため、どのWebホストとも同じように、GitHubはそのリクエストを受け取ります。個人を特定せずにページの閲覧数を数える訪問カウンターを作りましたが、現在はオフにしています。オンにする前には、この回答を更新します。</p>
             </div>
             <div class="feature-card">
                 <h3>会社でNotepatraをインストールしてもいいですか？</h3>
