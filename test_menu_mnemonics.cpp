@@ -23,6 +23,7 @@
 #include <QDir>
 #include <QGroupBox>
 #include <QHash>
+#include <QKeySequence>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -188,7 +189,11 @@ int main(int argc, char *argv[]) {
 
     std::printf("-- editor right-click menu --\n");
     {
-        Editor *ed = mw.findChild<Editor *>();
+        // The window opens on Welcome; File > New (Ctrl+N) opens an editor tab.
+        for (QAction *a : mw.findChildren<QAction *>())
+            if (a->shortcut() == QKeySequence(QKeySequence::New)) { a->trigger(); break; }
+        QApplication::processEvents();
+        Editor *ed = mw.currentEditor();
         check("an editor tab exists", ed != nullptr);
         if (ed) {
             ed->setText(QStringLiteral("x = 1\n"));
