@@ -14,6 +14,7 @@
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "npp_palette.h"
+#include "theme_detect.h"
 #include "rustbridge.h"
 #include "fonts.h"
 #include "config.h"
@@ -86,11 +87,7 @@ struct ComparePalette {
     QColor splitterBg, splitterBorder;
 };
 
-static bool compareIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool compareIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 static ComparePalette comparePalette() {
     ComparePalette p;
@@ -268,7 +265,7 @@ static void applyCompareLexer(QsciScintilla *editor, const QString &name, const 
         lexer->setDefaultPaper(pal.editorBg);
         lexer->setDefaultColor(pal.editorFg);
         editor->setLexer(lexer);
-        applyNotepadPlusPalette(lexer, font);
+        applyNotepadPlusPalette(lexer, font, npResolvedThemeName());
         // Applied palette above may have light-mode colours — override default
         // paper to match our compare theme so background matches the markers.
         editor->setPaper(pal.editorBg);

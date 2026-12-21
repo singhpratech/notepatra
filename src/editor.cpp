@@ -1745,10 +1745,12 @@ void Editor::applyNotepadPlusPalette(QsciLexer *lexer, const QFont &baseFont) {
     ::applyNotepadPlusPalette(lexer, baseFont, themeName);
 }
 
-void Editor::applyTheme(const QString &themeName) {
+void Editor::applyTheme(const QString &name) {
+    // Callers may pass Config::theme as is: "System" resolves here, so the
+    // paper and the lexer palette always come from the same concrete theme.
+    const Theme theme = resolveTheme(name);
+    const QString themeName = theme.name;
     m_themeName = themeName;
-    const QMap<QString, Theme> themes = allThemes();
-    const Theme theme = themes.contains(themeName) ? themes[themeName] : darkTheme();
 
     setPaper(theme.editorBg);
     setColor(theme.editorFg);
