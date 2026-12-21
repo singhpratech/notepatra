@@ -9,9 +9,14 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QList>
 #include <QObject>
+#include <QJsonValue>
 #include <QPointer>
+#include <QSet>
 #include <QString>
+
+#include "ai_context_budget.h"
 
 class OllamaClient : public QObject {
     Q_OBJECT
@@ -27,7 +32,24 @@ public:
         OpenAICompat = 2  // any URL — same OpenAI endpoints as LlamaCpp
     };
     static Backend backendFromString(const QString &s);
+    // The base URL as a cache key: host lower-cased, no trailing slash, and
+    // localhost / 127.0.0.1 / ::1 as one host.
+    static QString normalisedBaseUrl(const QString &url);
+    // Key of what the backend reported for `model` here: backend +
+    // normalised base URL + model. The panel keys its capability cache the
+    // same way, so a different server is asked again.
+    QString capsKey(const QString &model) const { return windowKey(model); }
+    // Complete lines of a stream read in pieces (Ollama NDJSON, SSE); `carry` keeps the partial
+    // last line. Each read is scanned once (only the new bytes), so a long
+    // line arriving in many small reads costs linear time. A partial line
+    // longer than kMaxStreamLine sets *tooLong (the stream is then refused).
+    static constexpr int kMaxStreamLine = 64 * 1024 * 1024;
+    static QList<QByteArray> takeNdjsonLines(QByteArray &carry, const QByteArray &incoming,
+                                             bool *tooLong = nullptr);
     static QString  backendToString(Backend b);
+    // What a streamed chunk's "error" member says, or "" when it is no error
+    // (the rule is stated at the definition).
+    static QString streamErrorText(const QJsonValue &err);
 
     explicit OllamaClient(QObject *parent = nullptr);
 
@@ -37,6 +59,40 @@ public:
     QString baseUrl() const { return m_baseUrl; }
     void setModel(const QString &model) { m_model = model; }
     QString model() const { return m_model; }
+
+    // Context window (tokens) for the current model: see ai_context_budget.h.
+    // What a backend reported is kept per backend + base URL + model.
+    int contextWindow(bool generateEndpoint = false) const;
+    AiContextBudget::ReportedWindow reportedWindow(const QString &model) const {
+        return m_reportedWindows.value(windowKey(model));
+    }
+    void setReportedWindow(const QString &model, const AiContextBudget::ReportedWindow &w) {
+        if (!model.isEmpty() && w.known()) m_reportedWindows.insert(windowKey(model), w);
+    }
+    // True when raising the Context limit would help: the model's trained
+    // length is known and larger than the window of the last request
+    // fitted (/api/chat or /api/generate).
+    bool windowLimitedBySettings() const;
+    // Which limit sets `window`, in words (the user's Context limit, the
+    // app's default for local models, or the model's own window), and what
+    // would make it larger: for a refusal.
+    QString windowDescription(int window) const;
+    QStringList windowRemedy() const;
+    // What the server's reported prompt sizes taught about this model's
+    // tokenizer: the estimate is multiplied by it (1 when nothing is known).
+    double estimateFactor(const QString &model) const {
+        return m_estimateFactors.value(capsKey(model), 1.0);
+    }
+    // Forget what was learned for every model of the current backend and
+    // server: the user asked for the model list again (Refresh).
+    void forgetEstimateFactors();
+    // Last request's trimming (tests + diagnostics).
+    int lastNumCtx() const { return m_sentNumCtx; }
+    int lastReplyTokens() const { return m_replyTokens; }
+    // Token caps derived from the window; 0 (no cap) when it is unknown.
+    int toolResultTokenCap() const;
+    int readFileTokenCap() const;
+    int lastElidedToolResults() const { return m_lastElided; }
     // v0.1.71 — let the panel tag each request with the active mode
     // ("chat" / "coding" / "data") so the AI interaction log can filter
     // by mode without round-tripping that state out-of-band. Setting is
@@ -135,15 +191,39 @@ signals:
     // capabilities list as Ollama reports it ("tools", "thinking",
     // "vision", "completion", "embedding"). Authoritative — replaces
     // the hardcoded substring allowlist for local models.
-    void modelCapabilitiesLoaded(const QString &model, const QStringList &caps);
-    void modelCapabilitiesError(const QString &model, const QString &reason);
+    // `key` is capsKey(model) for the server the probe went to.
+    void modelCapabilitiesLoaded(const QString &model, const QStringList &caps,
+                                 const QString &key);
+    // The request was trimmed to fit the context window: `elided` older tool
+    // results became placeholders, `dropped` earlier messages were left out,
+    // `shrunk` tool results were cut (when inserted or to fit), `collapsed`
+    // earlier rounds of this turn became summary lines, `notShown` results
+    // of the newest step were left out (final round), `argsOmitted` calls of
+    // the newest step lost a long argument (e.g. a written file's content).
+    // elidedCalls: the calls whose results the model no longer sees,
+    // [{name, args}].
+    void contextTrimmed(int elided, int dropped, int shrunk, int collapsed, int notShown,
+                        int argsOmitted, const QJsonArray &elidedCalls);
+    // The turn no longer fits the window with tools: this request is the
+    // final, tool-less one (emitted before it is sent).
+    void forcedFinalRound();
+    // Ollama's prompt_eval_count reached num_ctx: the backend cut the start
+    // of the prompt.
+    void promptTruncated(int promptTokens, int numCtx);
+    void modelCapabilitiesError(const QString &model, const QString &reason,
+                                const QString &key);
+    // The server's model list shows another digest or modification time for
+    // this model than before (it was pulled or rebuilt under the same name):
+    // what was learned about it is stale. `key` is its capsKey.
+    void modelChangedOnServer(const QString &model, const QString &key);
 
     // v0.1.35 — Emitted when the backend's stream contains a tool_calls
     // frame (Ollama atomic NDJSON / OpenAI accumulated SSE). `id` is
     // synthesized client-side for Ollama (which doesn't supply one) and
-    // backend-supplied for OpenAI-compat. AIPanel listens for this,
-    // executes the tool against the workspace, and replies via
-    // continueWithToolResults().
+    // backend-supplied for OpenAI-compat. A receiver only records the call:
+    // it runs it from the event loop later and replies via
+    // continueWithToolResults() after finished(). See the ordering contract
+    // at the top of ollama.cpp.
     void toolCallReceived(const QString &id, const QString &name,
                           const QJsonObject &args);
 
@@ -169,9 +249,25 @@ private:
     void onReadyReadOpenAI();
     void onFinishedOllama();
     void onFinishedOpenAI();
-    // One NDJSON frame from Ollama. Returns false once the request is over
-    // (an error frame was emitted): the caller stops reading further lines.
-    bool handleOllamaLine(const QByteArray &line);
+    void readOllamaFrames();
+    void parseOllamaLines(const QList<QByteArray> &lines);
+    void readOpenAiFrames();
+    void parseOpenAiLines(const QList<QByteArray> &lines);
+    // One "data:" line of the event being read; a blank line or the end of
+    // the stream ends the event (flushSseEvent). Each returns false when
+    // reading must stop (the request ended or another started).
+    bool takeSseData(const QByteArray &part);
+    bool flushSseEvent();
+    // One whole SSE event: its JSON object, or [DONE] (obj null).
+    bool handleOpenAiEvent(const QJsonObject *obj);
+    // A single line of the stream exceeded kMaxStreamLine: the request ends
+    // with an error (nothing more of it is read).
+    void failOversizedLine();
+    // OpenAI-compatible: report the calls accumulated from the deltas.
+    void emitPendingOpenAiToolCalls();
+    // The stream ended without its done frame / finish_reason: finished(),
+    // finishedTruncated() or error(), whichever is true (never nothing).
+    void endWithoutDoneFrame(QNetworkReply *reply, const QString &backendTag);
     // Single source of the per-backend "how do I start the server" wording
     // ("Ollama not running. Start it with: ollama serve", …). onError and
     // BOTH onFinished* transport-error short-circuits route through it, so
@@ -191,16 +287,25 @@ private:
     QString m_mode;             // v0.1.71 — "chat" / "coding" / "data" tag for the interaction log
     QString m_fullResponse;
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
-    QByteArray m_ndjsonBuffer;  // for Ollama NDJSON — a line can span packets too
-    // The reply m_ndjsonBuffer belongs to. A buffer left by one reply must
-    // never be read as the start of the next one (a stale tool-call + done
-    // frame replayed into the follow-up request loops the agent forever).
-    QPointer<QNetworkReply> m_ndjsonOwner;
-    // At least one JSON frame arrived for the current request.
+    void appendErrorBody(const QByteArray &bytes);  // capped at kMaxStreamLine
+    // The data lines of the SSE event being read: an event's data may span
+    // several "data:" lines, joined with "\n" (the SSE rule). Its JSON nesting
+    // is followed as lines arrive (m_sseNest), so the event is parsed once,
+    // when its object closes, not again on every line.
+    QByteArray m_sseEvent;
+    struct JsonNesting {
+        int depth = 0;
+        bool inString = false, escape = false, opened = false, broken = false;
+        void feed(const QByteArray &b);
+        bool closed() const { return opened && depth == 0 && !inString && !broken; }
+    };
+    JsonNesting m_sseNest;
+    QByteArray m_ndjsonCarry;  // Ollama NDJSON: a line not ended by '\n' yet
+    // At least one Ollama frame (an object with response, message, done or
+    // error) arrived for the current request; none means another kind of reply.
     bool m_sawFrame = false;
-    // A line longer than this is not an Ollama frame; the request fails.
-    static constexpr int kMaxNdjsonLineBytes = 16 * 1024 * 1024;
     bool m_done = false;
+    int m_toolCallsThisRequest = 0;  // toolCallReceived() emitted for this request
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is
     // a chat message ({role, content, tool_calls?, tool_call_id?}). The
@@ -210,6 +315,45 @@ private:
     QJsonArray m_messages;
     QString m_lastSystemPrompt;
     QJsonArray m_lastTools;
+    // backend + base URL + model -> what that backend reported
+    QHash<QString, AiContextBudget::ReportedWindow> m_reportedWindows;
+    QString windowKey(const QString &model) const {
+        return backendToString(m_backend) + QLatin1Char('\n') + normalisedBaseUrl(m_baseUrl)
+               + QLatin1Char('\n') + model;
+    }
+    int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
+    int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
+    bool m_lastFitGenerate = false;  // the last request fitted was an /api/generate one
+    // capsKey(model) -> what the server's reported prompt sizes taught
+    // (AiContextBudget::nextEstimateFactor: it only rises, within [1, 3]; a
+    // count above the window sent is ignored). Requests with images teach
+    // nothing. Forgotten
+    // when the Ollama model list shows the model under a new digest, and,
+    // for every model of the server, when the user refreshes the model list
+    // (forgetEstimateFactors); asking the model's details again keeps it.
+    QHash<QString, double> m_estimateFactors;
+    QSet<QString> m_showsInFlight;  // /api/show asked and not answered yet, by windowKey
+    // Ollama /api/tags: digest + modified_at per model key, to notice a model
+    // replaced under the same name.
+    QHash<QString, QString> m_modelStamps;
+    int m_lastEstimate = 0;        // estimate of the request in flight (messages + tools)
+    QString m_lastEstimateKey;     // capsKey of that request
+    int m_lastEstimateWindow = 0;  // the window it was planned for (0 = unknown)
+    void noteReportedPromptTokens(int reported);
+    int m_lastElided = 0;
+    int m_replyTokens = AiContextBudget::kMaxReply;  // num_predict / max_tokens to send
+    QString m_doneReason;         // Ollama done_reason of the last reply
+    quint64 m_requestSeq = 0;     // bumped by every generate / continuation
+    // Trim m_messages to the window before a request; returns num_ctx to
+    // send, 0 when the window is unknown, -1 when refused (error emitted).
+    // May turn offerTools off (forced final round) when mayForceFinal.
+    // generateEndpoint: Ollama /api/generate (a plain chat's first message),
+    // fitted against that endpoint's own window.
+    int fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal,
+                        bool generateEndpoint = false);
+    bool toolsInBody(bool offerTools) const;
+    QString backendTag() const;  // interaction-log backend name
+    void emitOpenAiEnd(const QString &truncatedReason);
     int m_toolCallSeq = 0;  // incrementing counter for synthetic Ollama tool_call IDs
 
     // Per-call accumulator for OpenAI-compat streamed tool_call argument

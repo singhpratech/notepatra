@@ -1,0 +1,261 @@
+req, QJsonDocument(body).toJson());
+        if (!m_reply) {  // hardening: guard against null reply
+            emit error(QStringLiteral("Failed to start generate request"));
+            return;
+        }
+
+        connect(m_reply, &QNetworkReply::readyRead, this, &OllamaClient::onReadyReadOllama);
+        connect(m_reply, &QNetworkReply::finished,  this, &OllamaClient::onFinishedOllama);
+        }  // end !hasTools (Ollama branch)
+    } else {
+        // ─── OpenAI-compatible /v1/chat/completions ────────────────────
+        // Works for llama.cpp's llama-server, LM Studio, Jan, vLLM, etc.
+        // No thinking-block field (OpenAI spec doesn't define one);
+        // thinking suppression still goes through the system prompt.
+        QJsonArray messages;
+        if (!systemPrompt.isEmpty()) {
+            QJsonObject sys;
+            sys["role"] = "system";
+            sys["content"] = enableThinking ? systemPrompt
+                                            : systemPrompt + "\n/no_think";
+            messages.append(sys);
+        } else if (!enableThinking) {
+            QJsonObject sys;
+            sys["role"] = "system";
+            sys["content"] = "/no_think";
+            messages.append(sys);
+        }
+
+        // v0.1.70 — thread conversation history into OpenAI-compat requests
+        // too. /v1/chat/completions natively supports a multi-message
+        // array (any cloud provider that speaks OpenAI does), so we splice
+        // the prior turns in before the current user message.
+        for (const QJsonValue &v : priorMessages) {
+            if (v.isObject()) messages.append(v);
+        }
+
+        QJsonObject user;
+        user["role"] = "user";
+        // Vision attachments use the OpenAI "content is array" shape:
+        //   [{type:"text", text:"..."}, {type:"image_url", image_url:{url:"data:...;base64,..."}}]
+        if (imagesBase64.isEmpty()) {
+            user["content"] = prompt;
+        } else {
+            QJsonArray parts;
+            QJsonObject textPart;
+            textPart["type"] = "text";
+            textPart["text"] = prompt;
+            parts.append(textPart);
+            for (const QString &b64 : imagesBase64) {
+                QJsonObject img;
+                img["type"] = "image_url";
+                QJsonObject ref;
+                ref["url"] = "data:image/jpeg;base64," + b64;
+                img["image_url"] = ref;
+                parts.append(img);
+            }
+            user["content"] = parts;
+        }
+        messages.append(user);
+
+        // Persist messages for the agent loop's continueWithToolResults.
+        m_messages = messages;
+        m_currentUserIndex = m_messages.size() - 1;
+        bool offer = hasTools;
+        if (fitConversation(offer, 0, /*mayForceFinal=*/false) < 0) return;  // the user was told
+
+        QJsonObject body;
+        body["model"] = m_model;
+        body["messages"] = m_messages;
+        body["stream"] = true;
+        body["temperature"] = hasTools ? 0.1 : 0.3;
+        body["max_tokens"]  = m_replyTokens;  // what the window leaves (2048 when unknown)
+        applyOpenAiParamFixes(body);
+        if (hasTools) {
+            body["tools"] = tools;
+            body["tool_choice"] = "auto";
+        }
+
+        // v0.1.55 — OpenRouter unified reasoning parameter. OpenRouter
+        // normalises every provider's reasoning knob (Anthropic extended-
+        // thinking max_tokens, OpenAI reasoning_effort, Gemini
+        // thinkingBudget) into one `reasoning` field. We only send it on
+        // OpenRouter; for other backends the /no_think system-prompt
+        // suffix above remains the universal toggle.
+        const QString backend = Config::instance().aiBackend;
+        if (backend.compare("OpenRouter", Qt::CaseInsensitive) == 0) {
+            QJsonObject reasoning;
+            if (enableThinking) {
+                reasoning["effort"] = "medium";       // OpenAI o-series
+                reasoning["max_tokens"] = 4000;       // Anthropic / Gemini
+            } else {
+                reasoning["exclude"] = true;          // suppress on all
+            }
+            body["reasoning"] = reasoning;
+        }
+
+        QUrl url = isAzureBackend()
+                     ? azureUrl("chat/completions")
+                     : QUrl(openAiV1Base(m_baseUrl) + "/v1/chat/completions");
+        if (!url.isValid()) {  // hardening: invalid url short-circuit
+            emit error(QStringLiteral("Invalid backend URL: ") + url.toString());
+            return;
+        }
+        NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
+        QNetworkRequest req(url);
+        req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+        req.setTransferTimeout(120000);  // hardening: 120 s OpenAI-compat stream ceiling
+        // llama-server ignores Authorization; LM Studio / OpenAI expect
+        // Bearer; Azure expects api-key header. setOpenAiAuth normalises.
+        setOpenAiAuth(req, Config::instance().aiKeyForBackend(Config::instance().aiBackend));
+        m_openAiRequest = req;
+        m_openAiBody = body;
+        m_openAiParamRetries = 0;
+        m_reply = m_nam->post(req, QJsonDocument(body).toJson());
+        if (!m_reply) {  // hardening: guard against null reply
+            emit error(QStringLiteral("Failed to start OpenAI-compat request"));
+            return;
+        }
+
+        connect(m_reply, &QNetworkReply::readyRead, this, &OllamaClient::onReadyReadOpenAI);
+        connect(m_reply, &QNetworkReply::finished,  this, &OllamaClient::onFinishedOpenAI);
+    }
+
+    if (!m_reply) return;  // hardening: skip wiring if every branch failed to allocate
+    // Last-resort backstop. The onFinished* handlers (connected first, so
+    // they run first) now check m_reply->error() themselves, null m_reply
+    // and set m_done before this lambda runs — so it only ever fires if a
+    // future finished-handler forgets the error short-circuit. m_done is
+    // set before emitting to keep the single-outcome contract.
+    connect(m_reply, &QNetworkReply::finished, this, [this]() {
+        // While a readyRead is handled, onFinished* is held back and handles
+        // the error itself when it runs.
+        if (m_readDepth == 0 && m_reply && m_reply->error() != QNetworkReply::NoError && !m_done) {
+            m_done = true;
+            emit error(friendlyTransportMessage(m_reply));
+        }
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// continueWithToolResults — agent-loop continuation
+//
+// AIPanel calls this after executing the tool calls from a previous
+// stream. We append the assistant's tool-call message + each tool
+// result to m_messages, then re-POST to the chat endpoint with the
+// FULL conversation history so the model can pick up where it left
+// off. Tools array is forwarded so the model can call further tools.
+// ═══════════════════════════════════════════════════════════════════════
+void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
+                                           const QString &systemPrompt,
+                                           const QJsonArray &tools,
+                                           const QString &systemNote,
+                                           bool offerTools) {
+    if (!m_nam) {  // hardening: guard NAM
+        emit error(QStringLiteral("Network manager unavailable"));
+        return;
+    }
+    // The text the model streamed alongside its tool calls belongs in the
+    // assistant turn below. Take it BEFORE the per-request reset: clearing
+    // first sent every tool-call turn back with empty content, so the model
+    // lost its own reasoning between rounds.
+    const QString priorAssistantText = m_fullResponse;
+    cancel();
+    ++m_requestSeq;
+    m_fullResponse.clear();
+    m_sseBuffer.clear();
+    m_done = false;
+    m_promptTokens = -1;
+    m_evalTokens = -1;
+    m_startMs = QDateTime::currentMSecsSinceEpoch();
+    m_pendingToolCalls.clear();
+
+    if (!systemPrompt.isEmpty()) m_lastSystemPrompt = systemPrompt;
+    if (!tools.isEmpty())        m_lastTools = tools;
+
+    // Reconstruct the assistant's tool-call turn (we synthesized IDs and
+    // emitted the calls earlier; now bake them into the conversation
+    // history so the model sees its own tool-calling output).
+    QJsonObject assistantTurn;
+    assistantTurn["role"] = "assistant";
+    assistantTurn["content"] = priorAssistantText;  // any text emitted alongside
+    QJsonArray reconCalls;
+    for (const QJsonValue &rv : toolResults) {
+        QJsonObject r = rv.toObject();
+        QJsonObject c;
+        c["id"] = r.value("id").toString();
+        QJsonObject fn;
+        fn["name"] = r.value("name").toString();
+        // We don't have the original args here — best-effort empty obj.
+        // The real model output already had them; this is just a
+        // history-shaped reconstruction so the model has the right
+        // turn structure on the next round.
+        fn["arguments"] = r.value("args").toObject();
+        c["type"] = "function";
+        c["function"] = fn;
+        reconCalls.append(c);
+    }
+    if (!reconCalls.isEmpty()) assistantTurn["tool_calls"] = reconCalls;
+    m_messages.append(assistantTurn);
+
+    // Append each tool result as role:tool. Wire shape differs per
+    // backend: Ollama uses `tool_name`, OpenAI-compat uses `tool_call_id`.
+    int insertionCuts = 0;
+    const int resultCap = toolResultTokenCap();
+    for (const QJsonValue &rv : toolResults) {
+        QJsonObject r = rv.toObject();
+        QJsonObject msg;
+        msg["role"] = "tool";
+        // Any single tool result is capped to a share of the window (no cap
+        // when the window is unknown). A read_file result was already cut to
+        // fit by read_file itself, against the same measure, so it passes
+        // unchanged; every cut made here is reported like any other.
+        const QString original = r.value("content").toString();
+        const QString capped = AiContextBudget::shrinkToolResult(original, resultCap);
+        if (capped != original) ++insertionCuts;
+        msg["content"] = capped;
+        if (m_backend == Ollama) {
+            msg["tool_name"] = r.value("name").toString();
+        } else {
+            msg["tool_call_id"] = r.value("id").toString();
+            msg["name"] = r.value("name").toString();
+        }
+        m_messages.append(msg);
+    }
+
+    // v0.1.112 — one-shot system note (perseveration-breaker nudge). It
+    // rides AFTER the tool results so the model reads it as the latest
+    // instruction, and it lives in m_messages only for this conversation —
+    // the sticky system prompt is untouched.
+    if (!systemNote.isEmpty()) {
+        QJsonObject sys;
+        sys["role"]    = "system";
+        sys["content"] = systemNote;
+        m_messages.append(sys);
+    }
+
+    // Re-send with full history, trimmed to the window. Never refused here:
+    // a round that cannot fit with tools becomes the final, tool-less one.
+    const int numCtx = fitConversation(offerTools, insertionCuts, /*mayForceFinal=*/true);
+    if (numCtx < 0) return;  // not reached mid-turn; kept for safety
+    if (m_backend == Ollama) {
+        QJsonObject body;
+        body["model"] = m_model;
+        body["messages"] = m_messages;
+        body["stream"] = true;
+        if (offerTools) body["tools"] = m_lastTools;
+        QJsonObject options;
+        options["temperature"] = 0.1;
+        options["num_predict"] = m_replyTokens;
+        options["num_ctx"]     = numCtx;
+        body["options"] = options;
+        body["keep_alive"] = "5m";
+
+        QUrl url(m_baseUrl + "/api/chat");
+        if (!url.isValid()) {  // hardening: invalid base-url short-circuit
+            emit error(QStringLiteral("Invalid backend URL: ") + m_baseUrl);
+            return;
+        }
+        NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
+        QNetworkRequest req(url);
+        req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");

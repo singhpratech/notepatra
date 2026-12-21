@@ -13,17 +13,22 @@
 #include <QCheckBox>
 #include <QAbstractButton>
 #include <QHash>
+#include <QSet>
 #include <QVector>
 #include <QPointer>
 #include <QSharedPointer>
 #include <QJsonObject>
+#include <QFuture>
+#include <atomic>
 #include <functional>
+#include <memory>
 #include "agent_repeat_guard.h"
 #include "ai_context.h"
 #include "ai_tools.h"
 #include "ollama.h"
 
 class QProcess;
+class QEventLoop;
 class QUrl;
 class QTabWidget;
 class QCompleter;
@@ -44,6 +49,9 @@ class AIPanel : public QWidget {
     friend class AIPanelTestAccess;
 public:
     explicit AIPanel(QWidget *parent = nullptr);
+    // Approved changes that have not started are cancelled; a running one
+    // gets a bounded time to finish (closeApprovedChanges).
+    ~AIPanel() override;
 
     // One entry per Editor tab currently open in the main window. Passed in
     // via setWorkspaceContext() so the AI can reference other files the user
@@ -112,6 +120,10 @@ public:
         int promptTokens = -1;
         int evalTokens = -1;
         qint64 elapsedMs = -1;
+        // User role: the context-window notice of the turn this message
+        // started, shown after the turn for the rest of the session (not
+        // saved to the chat history file).
+        QString contextNote;
     };
 
 protected:
@@ -207,6 +219,14 @@ private:
     void sendPrompt(const QString &action);
     // Stop button handler: ends the live reply (partial text kept) and resets run state.
     void stopActiveRun();
+    // Ends the turn now, as Stop does: the request is cancelled, queued and
+    // running tools are dropped, open approval cards are cancelled with
+    // `reason`, nothing more is sent, and the bubble closes. Used by Stop and
+    // by a mode, segment, backend or model switch.
+    void endTurnNow(const QString &reason);
+    // A turn is running: streaming, between tool rounds, or waiting on an
+    // approval card.
+    bool turnActive() const;
     // v0.1.110 — single source of truth for the chrome header label: shows the
     // active intent AND the Coding segment (Compose/Agent), so the user can
     // always read their effective posture ("AI · CODING · AGENT" in red when
@@ -253,6 +273,25 @@ private:
     // prompt / system prompt / tools / prior history captured at send time),
     // dropping the truncated partial first.
     void renderTruncationNotice(const QString &reason);
+    // Context-window notice: ONE per turn (request trimmed, results cut,
+    // final round forced, prompt cut by the backend), updated in place as
+    // things happen, stored on the turn's user message and re-rendered with
+    // the transcript for the rest of the session. Plain words, no token
+    // counts.
+    enum ContextNoticeFlag {
+        CtxElided = 1,
+        CtxDropped = 2,
+        CtxShrunk = 4,
+        CtxCollapsed = 8,
+        CtxForcedFinal = 16,
+        CtxPromptCut = 32,
+        CtxNotShown = 64,
+        CtxArgsOmitted = 128
+    };
+    void noteContextEvent(int flags);
+    static QString contextNoticeText(int flags, bool raiseLimitHelps);
+    void beginTurnContextNotice();
+    QLabel *renderContextNotice(const QString &text);
     void retryLastTurn();
 
     // v0.1.115 — first-run placeholder for the plain Chat intent (no coding /
@@ -295,6 +334,7 @@ private:
     // "✓ Valid · N models" or the precise HTTP error returned by the
     // provider. Both keys can be saved at once.
     void openAiSettingsDialog();
+    QWidget *buildContextCapSection(QWidget *parent);  // context limit row
     void appendErrorBubble(const QString &text);
     void handleChatLink(const QUrl &url);
 
@@ -419,9 +459,17 @@ private:
     // right before each generate() so retryLastTurn() re-issues the identical
     // request without re-deriving it from mutated input/context state.
     bool       m_truncatedActive = false;
+    // This turn's context notice (see noteContextEvent).
+    int        m_turnNoticeFlags = 0;
+    bool       m_turnRaiseLimitHelps = false;
+    QVector<ChatMessage> *m_turnMessages = nullptr;
+    int        m_turnUserIndex = -1;
+    QPointer<QLabel> m_turnNoticeLabel;
     QString    m_truncatedReason;
     bool       m_retryValid = false;
     QString    m_retryPrompt;
+    QString    m_retryModel;  // the model the retried request was sent to
+    QString    m_retryKey;    // ... on that backend and server (capsKey)
     QString    m_retrySystemPrompt;
     bool       m_retryThinking = false;
     QStringList m_retryImages;
@@ -499,8 +547,138 @@ private:
         // resolution can update whichever card instance is currently on screen.
         QPointer<QLabel> statusLbl;
         QPointer<QPushButton> approveBtn, allBtn, rejectBtn;
+        quint64 serial = 0;     // the turn it belongs to (m_turnSerial)
+        // An approved change that is running: what its card says meanwhile
+        // ("Applying…"). A re-render shows the card again with it.
+        QString liveStatus;
+        // An approved change that ended: its outcome, as its card shows it
+        // (kept after the card is no longer drawn).
+        QString outcome;
     };
     QVector<QSharedPointer<PendingApproval>> m_openApprovals;
+
+    // An approved SQL change runs on the one worker thread kept for approved
+    // changes (never the GUI thread), ONE AT A TIME in approval order, and is
+    // never abandoned silently: when it finishes, its card (if still shown)
+    // gets the real outcome; a turn still waiting gets it as the tool result;
+    // a turn left meanwhile (Send, Stop, Clear, a switch) gets a short note in
+    // its conversation, or, after Clear, a notice in the chat.
+    struct ApprovedMutation {
+        QSharedPointer<PendingApproval> pa;
+        quint64 serial = 0;       // its turn
+        // That turn's conversation; null once it was cleared (the outcome
+        // is then shown as a notice).
+        QVector<ChatMessage> *history = nullptr;
+        // The conversation it was approved in, also after a Clear: its
+        // notice is shown only there.
+        const void *conversation = nullptr;
+        int userIndex = -1;       // that turn's user message in *history
+        QString userText;         // to recognise it again
+        std::shared_ptr<DbConnections::QueryInterruptToken> token;
+        // Worker vs GUI: 0 waiting in the queue, 1 started, 2 cancelled
+        // before it started (the worker then runs nothing).
+        std::shared_ptr<std::atomic<int>> phase;
+        bool movedOn = false;     // its turn was left while it ran
+        bool stopRequested = false;     // Stop came while it was running
+        bool engineInterruptible = false;  // DuckDB: Stop interrupts it
+        // query_sql: the connection as it was when approved; the change runs
+        // only on that (null: the name was not found then).
+        std::shared_ptr<const DbConnections::Record> bound;
+        bool launched = false;    // queued for the worker (not waiting for a read)
+        QString sig;
+        QFuture<AiTools::ToolResult> future;  // once launched
+        QString waitingFor;       // what it waits for, and who holds it (shown on the card, translated)
+    };
+    QVector<QSharedPointer<ApprovedMutation>> m_runningMutations;
+    // Outcomes of changes whose conversation was cleared: notices in the
+    // conversation then shown (re-rendered with it until the next Clear).
+    QVector<QPair<const void *, QString>> m_lateNotices;
+    // Late notes for the turn that is being answered again (Retry): added to
+    // its reply when that turn ends, never as a second assistant message.
+    // A late outcome: in English for the conversation (sent to the model),
+    // and as shown in the UI.
+    struct LateNote {
+        QString en;
+        QString shown;
+    };
+    QVector<QPair<QSharedPointer<ApprovedMutation>, LateNote>> m_heldLateNotes;
+    void flushLateOutcomes();
+    // A notice of the conversation `run` belongs to; drawn when it is shown.
+    void addLateNotice(const QSharedPointer<ApprovedMutation> &run, const QString &shown);
+    void startApprovedMutation(const QSharedPointer<PendingApproval> &pa);
+    void launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run);
+    void launchWaitingMutations();
+    void finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run,
+                                const AiTools::ToolResult &real);
+    // The running changes of the current turn are left: their cards say so.
+    // Stop cancels one that has not started and interrupts a running one
+    // where the engine can be interrupted.
+    // Stop reaches every approved change, whatever turn approved it; leaving
+    // a turn (stop false) only marks that turn's changes as moved on.
+    void markMutationsMovedOn(bool stop);
+    // An approved change Stop can still stop (queued, waiting or running and
+    // not yet asked to stop): Stop stays enabled for it, turn or no turn.
+    bool stoppableMutations() const;
+    // Stop when no request is in flight: enabled only for such changes.
+    void settleStopButton();
+    // Quit (record: the panel still shows and saves what happened) or panel
+    // destruction (record false: no widget is touched). Changes that have not
+    // started never run; a running one gets s_changeCloseWaitMs to finish,
+    // then is interrupted where the engine can be, then is left behind (the
+    // pool is detached so quitting does not wait for it forever).
+    void closeApprovedChanges(bool record);
+public:
+    // True when quitting left an approved change's worker still running
+    // past the bound: the process must then end without static destruction
+    // (main.cpp), which that worker could still be using.
+    static bool approvedChangeLeftRunning();
+private:
+    bool m_closingChanges = false;
+    static int s_changeCloseWaitMs;
+    // Tests only: run on the worker before an approved change's statement
+    // is started (unset in the application).
+    static std::function<void()> s_changeWorkerTestHook;
+    // Tests only: run on the worker before a query the turn awaits.
+    static std::function<void()> s_queryWorkerTestHook;
+    class QTimer *m_mutationWaitPoll = nullptr;  // cards of changes waiting for a file
+    void refreshMutationCards();
+    int mutationsOfThisTurn() const;
+    void setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa, const QString &text);
+    bool recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const LateNote &note);
+
+    // Tool calls are recorded while the reply streams (queueToolCall) and run
+    // from the event loop (runQueuedToolCalls), never on the reply's call
+    // stack. Each carries the turn serial it arrived in; a call, a result or
+    // a stream end whose serial is no longer m_turnSerial belongs to a turn
+    // that was stopped or replaced and is dropped. finished() that arrives
+    // while calls of the current turn are queued or running is held
+    // (m_streamEnd*) and handled when they are done.
+    struct QueuedToolCall {
+        QString id, name;
+        QJsonObject args;
+        quint64 serial = 0;
+    };
+    QVector<QueuedToolCall> m_queuedToolCalls;
+    quint64 m_turnSerial = 1;
+    bool m_toolExecRunning = false;
+    quint64 m_toolExecSerial = 0;
+    bool m_streamEndPending = false;
+    quint64 m_streamEndSerial = 0;
+    QString m_streamEndText;
+    QPointer<QEventLoop> m_dbWaitLoop;  // the query wait running, if any
+    // Backend + server + model the current turn was started on
+    // (OllamaClient::capsKey): no continuation of it goes anywhere else.
+    QString m_turnClientKey;
+    // A tool round was sent: the reply text that follows starts a new
+    // paragraph in the bubble, not the end of the text before the calls.
+    bool m_roundBreakPending = false;
+    void queueToolCall(const QString &id, const QString &name, const QJsonObject &args);
+    void runQueuedToolCalls();
+    bool roundToolsBusy() const;
+    void onRoundStreamEnded(const QString &response);
+    // The current turn's tools and stream end no longer count: new serial,
+    // queue and held stream end dropped, a running query wait ended.
+    void abandonTurnWork();
 
     // Build the approval record (FileWrite via a forced dry-run preview) and
     // render its card. Pauses the turn until the user decides.
@@ -532,9 +710,9 @@ private:
 
     // v0.1.114 (B1, item 5) — run a query_sql / csv_query tool call OFF the
     // synchronous GUI path: AiTools::execute is dispatched to a worker via
-    // QtConcurrent and awaited in a local QEventLoop that excludes socket
-    // notifiers (so the streaming HTTP socket can't re-enter handleToolCall),
-    // bounded by a 30 s timeout and cancellable via the Stop button. Guarded by
+    // QtConcurrent and awaited in a local QEventLoop (tool calls are queued,
+    // so the stream can't re-enter handleToolCall), bounded by a 30 s timeout,
+    // cancellable via Stop and ended by abandonTurnWork(). Guarded by
     // m_inDbQueryLoop so a nested DB call can't spin a second event loop. The
     // GUI thread can therefore never block forever on a slow/hung query.
     AiTools::ToolResult runDbToolGuarded(const AiTools::ToolCall &call,
@@ -687,7 +865,51 @@ private:
     // ("tools", "thinking", "vision", "completion", "embedding"). Probed
     // on model dropdown change for the Ollama backend; preferred over
     // AiTools::modelLikelySupportsTools when present.
-    QHash<QString, QStringList> m_ollamaModelCaps;
+    QHash<QString, QStringList> m_ollamaModelCaps;  // keyed by OllamaClient::capsKey
+    // Models whose /api/show failed: asked again at the next send instead of
+    // keeping the empty answer for good.
+    QSet<QString> m_ollamaCapsFailed;
+    // A send waits (at most kProbeWaitMs) for /api/show when the model's
+    // capabilities and window are not known yet, so its first request uses
+    // them; then it is sent again from the top (m_probeReleased skips the wait).
+    // The typed question leaves the input at once (m_heldSendText) and comes
+    // back if the wait is cancelled; other sends while it waits are refused.
+    // A model whose wait ran out, or failed only after most of it, is not
+    // waited for again this session (m_probeWaitSpent): /api/show is still
+    // asked, the send goes on. A quick failure is waited for again.
+    static constexpr int kProbeWaitMs = 2000;
+    int m_probeWaitsRunOut = 0;  // waits ended by kProbeWaitMs, not an answer
+    QString m_heldSendAction, m_heldSendKey, m_heldSendText;
+    // The released question is sent from here, not from the input, so what
+    // was typed meanwhile stays in the input untouched.
+    QString m_sendOverride;
+    bool m_useSendOverride = false, m_sendOverrideTaken = false;
+    QString m_releasedKey;  // the model the held send waited for
+    QString inputTextForSend() const;
+    void giveBackQuestion(const QString &text);
+    QSet<QString> m_probeWaitSpent;
+    QString m_statusBeforeHold;  // shown again when the wait ends
+    // What a wait's end said ("Not sent: ..."): shown until the next send
+    // goes out, which puts back what the status showed before the wait;
+    // never itself kept as the status to come back to.
+    QString m_holdOutcomeStatus;
+    void setHoldOutcome(const QString &text, bool isError);
+    void clearHoldOutcome();
+    // The attachment is taken with the held question and goes where it goes:
+    // sent with it, or back with it (into an empty attachment slot).
+    QString m_heldFilePath, m_heldFileKind;
+    void restorePendingAttachment(const QString &path, const QString &kind);
+    // A question given back brings its attachment back only into an empty
+    // slot; otherwise the file the user attached since stays, and the status
+    // says which file was not attached again (taken by the next status set).
+    void giveBackAttachment(const QString &path, const QString &kind);
+    QString m_notReattached;
+    QString takeNotReattached();
+    QTimer *m_heldSendTimer = nullptr;
+    bool m_probeReleased = false;
+    void holdSendForProbe(const QString &action, const QString &key);
+    void releaseHeldSend(const QString &key);
+    void cancelHeldSend();
 
     // v0.1.56 — @file mention picker. When the user types `@` in the
     // chat input on a word boundary, the completer pops up listing

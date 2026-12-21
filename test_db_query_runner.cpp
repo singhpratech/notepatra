@@ -39,6 +39,19 @@
 //      engines read differently (comment line breaks, backticks, Unicode
 //      spaces, dollar-quote tags, NUL) runs nothing. The notebook's own batch with writes allowed
 //      still runs every statement.
+//  10. The database tree reads a DuckDB file next to another reader; a
+//      notebook cell with writes allowed that ATTACHes a file another part of
+//      the app holds is refused as in use, naming the holder; a table listing
+//      of a held file says it is in use.
+//  11. The notebook with writes allowed waits for every other DuckDB use (and
+//      says for whom), then runs its whole batch without losing a row; Stop
+//      while it waits runs nothing; an approved (vetted) write and a plain read
+//      cell share DuckDB; a "duckdb:<path>" record is that file.
+//  12. A notebook cell with writes allowed that holds a second statement (the
+//      shapes of 9, or a PIVOT DuckDB counts as two) takes DuckDB alone and
+//      runs nothing while another instance is open.
+//  13. A notebook write cell waiting on an AI read names the AI assistant,
+//      never itself, while it waits and when stopped.
 //   (The SQLite half and the per-engine snippet / AI schema text checks are
 //   in test_db_names, which every flavor builds.)
 //
@@ -57,6 +70,7 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QString>
 #include <QStringList>
 #include <QTemporaryDir>
@@ -161,6 +175,12 @@ static InterruptOutcome runInterruptible(const DbConnections::Record &rec,
 
 int main(int argc, char **argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);   // unbuffered — offscreen-safe
+    // Nothing DuckDB or Qt writes under HOME may reach the real one.
+    QTemporaryDir isolatedHome;
+    qputenv("HOME", isolatedHome.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", (isolatedHome.path() + QStringLiteral("/.config")).toUtf8());
+    qputenv("APPDATA", isolatedHome.path().toUtf8());
+    qputenv("USERPROFILE", isolatedHome.path().toUtf8());
     QCoreApplication app(argc, argv);
 
     if (!DuckDb::Client::available()) {
@@ -697,6 +717,20 @@ int main(int argc, char **argv) {
             check(qPrintable(QStringLiteral("%1: an approved write runs none of it, rows unchanged (%2)")
                                  .arg(s.name, wr.error.left(80))),
                   !wr.ok && xRows() == before);
+            // The same write marked vetted, as the AI assistant's and MCP's
+            // approved changes run it (DuckDB shared): still one statement only.
+            approved.writeVetted = true;
+            const auto vw = DbConnections::runQuery(approved, s.write, 100, true);
+            check(qPrintable(QStringLiteral("%1: a vetted approved write runs none of it, rows unchanged (%2)")
+                                 .arg(s.name, vw.error.left(80))),
+                  !vw.ok && xRows() == before);
+            // A vetted record that also carries the notebook's batch flag
+            // still runs one statement only.
+            approved.unvettedBatch = true;
+            const auto vb = DbConnections::runQuery(approved, s.write, 100, true);
+            check(qPrintable(QStringLiteral("%1: writeVetted wins over the batch flag, rows unchanged (%2)")
+                                 .arg(s.name, vb.error.left(80))),
+                  !vb.ok && xRows() == before);
         }
         {
             DuckDb::Client c;
@@ -754,6 +788,342 @@ int main(int argc, char **argv) {
             notBatch, QStringLiteral("INSERT INTO x VALUES (10); INSERT INTO x VALUES (11)"), 100, true);
         check(qPrintable(QStringLiteral("an approved write of two statements runs neither (%1)").arg(xRows())),
               !two.ok && countOf("10, 11") == 0);
+    }
+
+    // ── 10. One writer per file, for the tree and the notebook ─────────────
+    std::printf("== [10] the DB tree reads next to a reader; the notebook's ATTACH takes the gate ==\n");
+    {
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString path = dir.path() + QStringLiteral("/tree.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(path);
+            c.execOne(QStringLiteral("CREATE TABLE t(v INTEGER)"));
+            c.execOne(QStringLiteral("INSERT INTO t VALUES (1)"));
+        }
+        DbConnections::Record rec;
+        rec.name = QStringLiteral("tree");
+        rec.driver = QStringLiteral("DUCKDB");
+        rec.database = path;
+        {
+            // The schema browser (and MCP describe) only reads: it takes a
+            // reader slot and works while another reader holds the file.
+            DuckDb::Client reader;
+            check("vacuity: a reader holds the file",
+                  reader.open(path, nullptr, true, DuckDb::Client::Use{QStringLiteral("a query"), {}, {}}));
+            QString err;
+            const auto tables = DbSchema::introspect(rec, &err);
+            std::printf("      [info] tree next to a reader: %d tables, error '%s'\n", int(tables.size()),
+                        qPrintable(err));
+            check("the tree reads while another reader reads", tables.size() == 1 && err.isEmpty());
+        }
+        {
+            // A notebook cell with writes allowed ATTACHes a file an approved
+            // change holds: refused as in use, naming the holder, nothing run.
+            DuckDb::Client holder;
+            check("vacuity: a change holds the file",
+                  holder.open(path, nullptr, false,
+                              DuckDb::Client::Use{QStringLiteral("an approved change from the AI assistant"), {}, {}}));
+            DbConnections::Record mem = memRecord();
+            mem.usedBy = QStringLiteral("the SQL notebook");
+            mem.unvettedBatch = true;   // the notebook with Allow writes on
+            const auto qr = DbConnections::runQuery(
+                mem, QStringLiteral("ATTACH '%1' AS x (READ_ONLY); SELECT count(*) FROM x.t").arg(path), 100, true);
+            std::printf("      [info] notebook ATTACH: ok=%d kind=%s error '%s'\n", qr.ok, qPrintable(qr.errorKind),
+                        qPrintable(qr.error));
+            check("the notebook's ATTACH of a held file is refused as in use",
+                  !qr.ok && qr.errorKind == QStringLiteral("file_in_use")
+                      && qr.error.contains(QStringLiteral("an approved change from the AI assistant")));
+            // Without writes allowed (the AI and MCP paths), ATTACH stays refused.
+            const auto ro = DbConnections::runQuery(mem, QStringLiteral("ATTACH '%1' AS x (READ_ONLY)").arg(path), 100, false);
+            check("ATTACH without writes allowed is still refused", !ro.ok && ro.errorKind == QStringLiteral("non_select"));
+            // The AI panel's table listing tells a busy file from a broken one.
+            bool listed = true;
+            QString kind;
+            const QStringList none = DbConnections::listTables(rec, &listed, &kind);
+            check(qPrintable(QStringLiteral("a table listing of a held file says it is in use (ok=%1, kind '%2')")
+                                 .arg(listed).arg(kind)),
+                  !listed && none.isEmpty() && kind == QStringLiteral("file_in_use"));
+        }
+        {
+            DuckDb::Client c;
+            c.open(path, nullptr, true);
+            const auto rs = c.execOne(QStringLiteral("SELECT count(*) FROM t"));
+            check("nothing was lost or added", !rs.rows.isEmpty() && rs.rows[0].values[0] == QStringLiteral("1"));
+        }
+    }
+
+    // ── 11. The notebook with writes allowed runs alone; vetted writes share ─
+    std::printf("== [11] the notebook's write batch waits for every other DuckDB use; vetted writes do not ==\n");
+    {
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString path = dir.path() + QStringLiteral("/nb.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(path);
+            c.execOne(QStringLiteral("CREATE TABLE t(v INTEGER)"));
+            c.execOne(QStringLiteral("INSERT INTO t VALUES (1)"));
+        }
+        auto rowsOf = [&]() {
+            DuckDb::Client c;
+            if (!c.open(path, nullptr, true)) return QStringLiteral("(busy)");
+            const auto rs = c.execOne(QStringLiteral("SELECT string_agg(v::VARCHAR, ',' ORDER BY v) FROM t"));
+            return rs.rows.isEmpty() ? QString() : rs.rows[0].values[0];
+        };
+        auto tablesNamed = [&](const QString &like) {
+            DuckDb::Client c;
+            if (!c.open(path, nullptr, true)) return -1;
+            const auto rs = c.execOne(
+                QStringLiteral("SELECT count(*) FROM information_schema.tables WHERE table_name LIKE $1"), {like});
+            return rs.rows.isEmpty() ? -1 : rs.rows[0].values[0].toInt();
+        };
+        DbConnections::Record nbRec;   // the notebook, Allow writes on, on the file itself
+        nbRec.name = QStringLiteral("nb");
+        nbRec.driver = QStringLiteral("DUCKDB");
+        nbRec.database = path;
+        nbRec.usedBy = QStringLiteral("the SQL notebook");
+        nbRec.unvettedBatch = true;
+        {
+            // The notebook (allowMutation, not vetted, with a token) waits for
+            // a change that holds the file, then runs its whole batch; no row
+            // is lost.
+            auto *holder = new DuckDb::Client;
+            check("vacuity: a change holds the file",
+                  holder->open(path, nullptr, false, DuckDb::Client::Use{QStringLiteral("an approved change"), {}, {}}));
+            auto token = std::make_shared<DbConnections::QueryInterruptToken>();
+            std::atomic<bool> done{false};
+            DbConnections::QueryResult qr;
+            std::thread nt([&]() {
+                qr = DbConnections::runQuery(
+                    nbRec, QStringLiteral("INSERT INTO t VALUES (100); CREATE TABLE ran_batch(i INTEGER)"), 100, true,
+                    token.get());
+                done = true;
+            });
+            QElapsedTimer t;
+            t.start();
+            while (token->waitingFor().isEmpty() && !done && t.elapsed() < 10000)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            const QString holderSeen = token->waitingFor();
+            check(qPrintable(QStringLiteral("the notebook waits, told who uses DuckDB ('%1')").arg(holderSeen)),
+                  !done && holderSeen == QStringLiteral("DuckDB, which an approved change is using"));
+            holder->execOne(QStringLiteral("INSERT INTO t VALUES (2)"));
+            delete holder;
+            nt.join();
+            std::printf("      [info] notebook after the wait: ok=%d error '%s'\n", qr.ok, qPrintable(qr.error));
+            check("the notebook's batch ran once the change was done", qr.ok);
+            check(qPrintable(QStringLiteral("no row was lost (%1)").arg(rowsOf())), rowsOf() == QStringLiteral("1,2,100"));
+            check("the batch's second statement ran too", tablesNamed(QStringLiteral("ran_batch")) == 1);
+        }
+        {
+            // Stopped while it waits: nothing runs.
+            DuckDb::Client holder;
+            holder.open(path, nullptr, true, DuckDb::Client::Use{QStringLiteral("the database tree"), {}, {}});
+            auto token = std::make_shared<DbConnections::QueryInterruptToken>();
+            DbConnections::QueryResult qr;
+            std::thread nt([&]() {
+                qr = DbConnections::runQuery(
+                    nbRec, QStringLiteral("INSERT INTO t VALUES (7); CREATE TABLE ran_stopped(i INTEGER)"), 100, true,
+                    token.get());
+            });
+            QElapsedTimer t;
+            t.start();
+            while (token->waitingFor().isEmpty() && t.elapsed() < 10000)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            check("vacuity: the notebook waits", !token->waitingFor().isEmpty());
+            check("cancelled before it started", token->cancelIfNotStarted());
+            nt.join();
+            check(qPrintable(QStringLiteral("a stopped wait runs nothing (%1)").arg(qr.errorKind)),
+                  !qr.ok && qr.errorKind == QStringLiteral("not_started"));
+        }
+        check(qPrintable(QStringLiteral("nothing added by the stopped one (%1)").arg(rowsOf())),
+              rowsOf() == QStringLiteral("1,2,100") && tablesNamed(QStringLiteral("ran_stopped")) == 0);
+        {
+            // A vetted write (the AI's or MCP's approved change) shares
+            // DuckDB: it runs while another instance is open in memory.
+            DuckDb::Client other;
+            check("vacuity: another instance is open",
+                  other.open(QStringLiteral(":memory:"), nullptr, false, DuckDb::Client::Use{QStringLiteral("a query"), {}, {}}));
+            DbConnections::Record rec;
+            rec.name = QStringLiteral("nb");
+            rec.driver = QStringLiteral("DUCKDB");
+            rec.database = path;
+            rec.writeVetted = true;
+            const auto qr = DbConnections::runQuery(rec, QStringLiteral("INSERT INTO t VALUES (3)"), 100, true);
+            check(qPrintable(QStringLiteral("a vetted write runs next to another instance ('%1')").arg(qr.error)), qr.ok);
+            // The same write from the notebook (not vetted), with no token to
+            // wait with: refused, named.
+            const auto nb = DbConnections::runQuery(nbRec, QStringLiteral("INSERT INTO t VALUES (4)"), 100, true);
+            check(qPrintable(QStringLiteral("an unvetted write that cannot wait is refused (%1: %2)").arg(nb.errorKind, nb.error)),
+                  !nb.ok && nb.errorKind == QStringLiteral("file_in_use") && nb.error.contains(QStringLiteral("in use by a query")));
+            // A pure read with writes allowed runs as it would without them:
+            // DuckDB shared, so next to the other instance; still read-only.
+            const auto rd = DbConnections::runQuery(nbRec, QStringLiteral("SELECT count(*) FROM t"), 100, true);
+            check(qPrintable(QStringLiteral("a read cell with writes allowed shares DuckDB ('%1')").arg(rd.error)),
+                  rd.ok && !rd.rows.isEmpty());
+            const auto rdWrite = DbConnections::runQuery(
+                nbRec, QStringLiteral("SELECT count(*) FROM t; INSERT INTO t VALUES (5)"), 100, true);
+            check(qPrintable(QStringLiteral("a batch with a write still takes DuckDB alone (%1)").arg(rdWrite.errorKind)),
+                  !rdWrite.ok && rdWrite.errorKind == QStringLiteral("file_in_use"));
+            // A read cell with writes allowed on a file not created yet
+            // creates it, as before, and still shares DuckDB.
+            DbConnections::Record fresh = nbRec;
+            fresh.database = QFileInfo(path).absolutePath() + QStringLiteral("/fresh.duckdb");
+            const auto fr = DbConnections::runQuery(fresh, QStringLiteral("SELECT 1 AS one, NULL AS n"), 100, true);
+            check(qPrintable(QStringLiteral("a read cell with writes allowed creates a new file, sharing DuckDB ('%1')")
+                                 .arg(fr.error)),
+                  fr.ok && fr.rows.size() == 1 && QFileInfo::exists(fresh.database));
+        }
+        {
+            // A record whose database is written "duckdb:<path>" is that file.
+            DbConnections::Record pre;
+            pre.name = QStringLiteral("prefixed");
+            pre.driver = QStringLiteral("DUCKDB");
+            pre.database = QStringLiteral("DuckDB:") + path;
+            DuckDb::Client writer;
+            writer.open(path, nullptr, false, DuckDb::Client::Use{QStringLiteral("an approved change"), {}, {}});
+            const auto qr = DbConnections::runQuery(pre, QStringLiteral("SELECT count(*) FROM t"), 100, false);
+            check(qPrintable(QStringLiteral("a duckdb: record is keyed as the file itself (%1)").arg(qr.errorKind)),
+                  !qr.ok && qr.errorKind == QStringLiteral("file_in_use"));
+            writer.close();
+            const auto ok = DbConnections::runQuery(pre, QStringLiteral("SELECT count(*) FROM t"), 100, false);
+            check(qPrintable(QStringLiteral("and opens it (%1)").arg(ok.rows.isEmpty() ? ok.error : ok.rows[0].value(0))),
+                  ok.ok && !ok.rows.isEmpty() && ok.rows[0].value(0) == QStringLiteral("4"));
+        }
+    }
+
+    // ── 12. A notebook cell with writes allowed shares DuckDB only as one read ─
+    // A cell with Allow writes on that holds a second statement, in any of the
+    // shapes of [9], or that DuckDB's own parser counts as two statements while
+    // the classifier reads one (a PIVOT without a value list), is the user's
+    // own batch: it takes DuckDB alone. While another instance is open it is
+    // refused (no token to wait with), and nothing of it runs. A plain read
+    // cell shares DuckDB.
+    std::printf("== [12] a notebook cell with Allow writes that holds a second statement takes DuckDB alone ==\n");
+    {
+        QTemporaryDir dir;
+        check("temp dir created", dir.isValid());
+        const QString A = dir.path() + QStringLiteral("/alone.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(A);
+            c.execOne(QStringLiteral("CREATE TABLE x(v INTEGER)"));
+            c.execOne(QStringLiteral("INSERT INTO x VALUES (5)"));
+            c.execOne(QStringLiteral("CREATE TABLE p(k VARCHAR, v INTEGER)"));
+            c.execOne(QStringLiteral("INSERT INTO p VALUES ('a', 1), ('b', 2)"));
+        }
+        // Unit: DuckDB's own statement count, without a database.
+        check("statementCount: one", DuckDb::Client::statementCount(QStringLiteral("SELECT 1 -- c\r\n")) == 1);
+        check("statementCount: two", DuckDb::Client::statementCount(QStringLiteral("SELECT 1; SELECT 2")) == 2);
+        check("statementCount: a parse error is 0", DuckDb::Client::statementCount(QStringLiteral("SELEC 1")) == 0);
+        const QString pivot = QStringLiteral("PIVOT p ON k USING sum(v)");
+        const DbConnections::SqlVerdict pv = classifySql(pivot, false, false, QStringLiteral("DUCKDB"));
+        check(qPrintable(QStringLiteral("vacuity: the classifier reads a PIVOT as one read, DuckDB as %1 statements")
+                             .arg(DuckDb::Client::statementCount(pivot))),
+              pv.singleStatement && pv.readOnly && DuckDb::Client::statementCount(pivot) == 2);
+
+        QStringList cells, names;
+        const struct { const char *name; QString ch; } breaks[] = {
+            {"FF", QStringLiteral("\f")}, {"VT", QStringLiteral("\v")}, {"NEL", QString(QChar(0x85))},
+            {"U+2028", QString(QChar(0x2028))}, {"U+2029", QString(QChar(0x2029))},
+            {"CR", QStringLiteral("\r")}, {"NUL", QString(QChar(0))}};
+        int n = 0;
+        auto marker = [&n]() { return QStringLiteral("CREATE TABLE ran%1(i INTEGER)").arg(++n); };
+        for (const auto &b : breaks) {
+            cells << QStringLiteral("SELECT 1 --") + b.ch + QStringLiteral("'\n; ") + marker();
+            names << QString::fromLatin1(b.name);
+        }
+        cells << QStringLiteral("SELECT 1 `; ") + marker();
+        names << QStringLiteral("backtick");
+        cells << QStringLiteral("SELECT") + QString(QChar(0x3000)) + QStringLiteral("$a$-- 1$a$; ") + marker();
+        names << QStringLiteral("Unicode space");
+        const QString tag = QStringLiteral("$") + QChar(0x2211) + QStringLiteral("$");
+        cells << QStringLiteral("SELECT %1 ' %1; %2; --'").arg(tag, marker());
+        names << QStringLiteral("dollar tag");
+        cells << QStringLiteral("SELECT count(*) FROM x; ") + marker();
+        names << QStringLiteral("plain second statement");
+        cells << pivot;
+        names << QStringLiteral("PIVOT without a value list");
+
+        DbConnections::Record nb;
+        nb.name = QStringLiteral("alone");
+        nb.driver = QStringLiteral("DUCKDB");
+        nb.database = A;
+        nb.usedBy = QStringLiteral("the SQL notebook");
+        nb.unvettedBatch = true;
+        {
+            DuckDb::Client other;   // another part of the app, DuckDB shared
+            check("vacuity: another instance is open",
+                  other.open(QStringLiteral(":memory:"), nullptr, false,
+                             DuckDb::Client::Use{QStringLiteral("a query from the AI assistant"), {}, {}}));
+            for (int i = 0; i < cells.size(); ++i) {
+                const auto on = DbConnections::runQuery(nb, cells[i], 100, true);
+                check(qPrintable(QStringLiteral("%1: a notebook cell with Allow writes takes DuckDB alone (%2: %3)")
+                                     .arg(names[i], on.errorKind, on.error.left(80))),
+                      !on.ok && on.errorKind == QStringLiteral("file_in_use")
+                          && on.error.contains(QStringLiteral("a query from the AI assistant")));
+            }
+            const auto rd = DbConnections::runQuery(nb, QStringLiteral("SELECT count(*) FROM x"), 100, true);
+            check(qPrintable(QStringLiteral("a plain read cell with Allow writes shares DuckDB (%1)").arg(rd.error)),
+                  rd.ok && rd.rows.size() == 1 && rd.rows[0].value(0) == QStringLiteral("1"));
+        }
+        {
+            DuckDb::Client c;
+            c.open(A, nullptr, true);
+            const auto rs = c.execOne(QStringLiteral(
+                "SELECT count(*) FROM information_schema.tables WHERE table_name LIKE 'ran%'"));
+            check(qPrintable(QStringLiteral("no marker table in the file (%1)")
+                                 .arg(rs.rows.isEmpty() ? rs.errorMessage : rs.rows[0].values.value(0))),
+                  rs.rows.size() == 1 && rs.rows[0].values.value(0) == QStringLiteral("0"));
+        }
+        // Alone, the user's batch runs as written (a PIVOT without a value
+        // list included: the notebook with Allow writes runs every statement).
+        const auto alone = DbConnections::runQuery(nb, pivot, 100, true);
+        check(qPrintable(QStringLiteral("alone, a PIVOT cell with Allow writes runs (%1)").arg(alone.error)),
+              alone.ok && alone.columns.contains(QStringLiteral("a")));
+    }
+
+    // ── 13. A waiting writer names who holds DuckDB, never itself ──────────
+    std::printf("== [13] a notebook write cell waiting on an AI read names the AI assistant ==\n");
+    {
+        QTemporaryDir dir;
+        const QString F = dir.path() + QStringLiteral("/held.duckdb");
+        {
+            DuckDb::Client c;
+            c.open(F);
+            c.execOne(QStringLiteral("CREATE TABLE t(v INTEGER)"));
+        }
+        DuckDb::Client aiRead;  // an AI read: DuckDB shared, the file read-only
+        check("vacuity: an AI read holds DuckDB",
+              aiRead.open(F, nullptr, true, DuckDb::Client::Use{QStringLiteral("a query from the AI assistant"), {}, {}}));
+        DbConnections::Record nb = memRecord();
+        nb.name = QStringLiteral("nb");
+        nb.usedBy = QStringLiteral("the SQL notebook");
+        nb.unvettedBatch = true;
+        auto token = std::make_shared<DbConnections::QueryInterruptToken>();
+        std::atomic<bool> done{false};
+        DbConnections::QueryResult qr;
+        std::thread th([&]() {
+            qr = DbConnections::runQuery(nb, QStringLiteral("CREATE TABLE w(a INT)"), 100, true, token.get());
+            done = true;
+        });
+        // Sample the status well past the first re-check (every 50 ms).
+        const QString want = QStringLiteral("DuckDB, which a query from the AI assistant is using");
+        QStringList seen;
+        QElapsedTimer t;
+        t.start();
+        while (!done && t.elapsed() < 600) {
+            const QString w = token->waitingFor();
+            if (!w.isEmpty() && (seen.isEmpty() || seen.last() != w)) seen << w;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        check(qPrintable(QStringLiteral("the status names the AI assistant throughout (%1)").arg(seen.join(QStringLiteral(" | ")))),
+              !done && seen == QStringList{want});
+        token->requestInterrupt();
+        th.join();
+        check(qPrintable(QStringLiteral("the Stop text names the AI assistant (%1)").arg(qr.error)),
+              !qr.ok && qr.error == QStringLiteral("Stopped while waiting for %1; nothing was run.").arg(want));
     }
 
     std::printf("\n=== Summary: %d passed, %d failed ===\n", g_pass, g_fail);

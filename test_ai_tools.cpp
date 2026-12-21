@@ -13,6 +13,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -22,6 +23,7 @@
 
 #include "agent_repeat_guard.h"
 #include "ai_tools.h"
+#include "ai_context_budget.h"
 #include "git_tools.h"
 
 static int g_pass = 0;
@@ -200,6 +202,125 @@ int main(int argc, char *argv[]) {
               result.value("content").toString().contains("line 10"));
         check("  content does NOT include 'line 9'",
               !result.value("content").toString().contains("line 9\n"));
+        check("  next_offset == 15", result.value("next_offset").toInt() == 15);
+        check("  hint says continue with offset=15",
+              result.value("hint").toString().contains("offset=15"));
+    }
+
+    // read_file byte cap: a wide file stops at 32 KB on a line boundary and
+    // says where to continue; reading from next_offset picks up from there.
+    {
+        const QString path = ws + "/wide.txt";
+        QByteArray text;
+        for (int i = 1; i <= 1000; ++i)
+            text += QByteArray("row ") + QByteArray::number(i) + " " + QByteArray(200, 'w') + "\n";
+        writeFile(path, text);
+        AiTools::ToolCall call;
+        call.name = "read_file";
+        call.args = QJsonObject{{"path", "wide.txt"}};
+        const AiTools::ToolResult r = AiTools::execute(call, ws);
+        const QJsonObject res = QJsonDocument::fromJson(r.content.toUtf8())
+                                    .object().value("result").toObject();
+        const QString content = res.value("content").toString();
+        const int next = res.value("next_offset").toInt();
+        check("read_file byte cap: ok", !r.isError);
+        check("read_file byte cap: output within 32 KB", content.toUtf8().size() <= 32 * 1024);
+        check("read_file byte cap: truncated with next_offset",
+              res.value("truncated").toBool() && next > 1 && next < 1000);
+        check("read_file byte cap: emitted lines end right before next_offset",
+              res.value("lines_emitted").toInt() == next - 1 && content.endsWith("\n"));
+        check("read_file byte cap: hint names the byte cap and offset",
+              res.value("hint").toString().contains("bytes")
+                  && res.value("hint").toString().contains(QString("offset=%1").arg(next)));
+        call.args = QJsonObject{{"path", "wide.txt"}, {"offset", next}};
+        const QJsonObject res2 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
+                                     .object().value("result").toObject();
+        check("read_file byte cap: continuing from next_offset starts at that row",
+              res2.value("content").toString().contains(QString("\trow %1 ").arg(next)));
+        // The host passes the window-derived cap on the whole result as
+        // sent, in tokens; the result is measured, so it is never cut again
+        // when it is inserted.
+        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_tokens", 1500}};
+        const AiTools::ToolResult r3 = AiTools::execute(call, ws);
+        const QJsonObject res3 = QJsonDocument::fromJson(r3.content.toUtf8())
+                                     .object().value("result").toObject();
+        const QString c3 = res3.value("content").toString();
+        const int next3 = res3.value("next_offset").toInt();
+        check("read_file host cap: the result as sent is within the cap",
+              AiContextBudget::resultTokens(r3.content) <= 1500);
+        check("read_file host cap: a result at the cap passes the insertion cap unchanged",
+              AiContextBudget::shrinkToolResult(r3.content, 1500) == r3.content);
+        check("read_file host cap: line boundary + next_offset + hint",
+              c3.endsWith("\n") && next3 == 1 + res3.value("lines_emitted").toInt()
+                  && res3.value("hint").toString().contains(QString("offset=%1").arg(next3)));
+        call.args = QJsonObject{{"path", "wide.txt"}, {"_notepatra_max_tokens", 10000000}};
+        const QJsonObject res4 = QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8())
+                                     .object().value("result").toObject();
+        check("read_file host cap: cannot be raised above 32 KB",
+              res4.value("content").toString().toUtf8().size() <= 32 * 1024);
+    }
+
+    // read_file where not even one line fits the window cap: the first line
+    // is kept (cut and marked) and next_offset always moves on.
+    {
+        // ASCII: a 2000-character line 10.
+        QByteArray text;
+        for (int i = 1; i <= 12; ++i)
+            text += (i >= 10 ? QByteArray(2000, 'x') : QByteArray("short line")) + "\n";
+        writeFile(QDir(ws).filePath("longline.txt"), text);
+        AiTools::ToolCall call;
+        call.name = "read_file";
+        call.args = QJsonObject{{"path", "longline.txt"}, {"offset", 10},
+                                {"_notepatra_max_tokens", 300}};
+        const AiTools::ToolResult r = AiTools::execute(call, ws);
+        const QJsonObject res = QJsonDocument::fromJson(r.content.toUtf8())
+                                    .object().value("result").toObject();
+        std::printf("  [info] ASCII long line: lines_emitted=%d next_offset=%d\n",
+                    res.value("lines_emitted").toInt(), res.value("next_offset").toInt());
+        check("read_file zero-line ASCII: the first line is kept, cut and marked",
+              res.value("lines_emitted").toInt() == 1 && res.value("line_cut").toBool()
+                  && res.value("content").toString().startsWith(QString("%1\txxxx").arg(10, 6)));
+        check("read_file zero-line ASCII: next_offset is 11, not 10",
+              res.value("next_offset").toInt() == 11
+                  && res.value("hint").toString().contains("offset=11")
+                  && res.value("hint").toString().contains("too long"));
+        check("read_file zero-line ASCII: within the cap",
+              AiContextBudget::resultTokens(r.content) <= 300);
+        // CJK: line 3 is 1990 characters; the cap a 4096 window gives.
+        QByteArray cjk = "one\ntwo\n";
+        for (int i = 0; i < 1990; ++i) cjk += "\xE6\xBC\xA2";
+        cjk += "\nfour\n";
+        writeFile(QDir(ws).filePath("cjk.txt"), cjk);
+        call.args = QJsonObject{{"path", "cjk.txt"}, {"offset", 3},
+                                {"_notepatra_max_tokens", AiContextBudget::readFileTokenCap(4096)}};
+        const AiTools::ToolResult rc = AiTools::execute(call, ws);
+        const QJsonObject resc = QJsonDocument::fromJson(rc.content.toUtf8())
+                                     .object().value("result").toObject();
+        std::printf("  [info] CJK long line: lines_emitted=%d next_offset=%d\n",
+                    resc.value("lines_emitted").toInt(), resc.value("next_offset").toInt());
+        check("read_file zero-line CJK: the first line is kept, cut and marked",
+              resc.value("lines_emitted").toInt() == 1 && resc.value("line_cut").toBool()
+                  && resc.value("content").toString().contains(QString::fromUtf8("\xE6\xBC\xA2")));
+        check("read_file zero-line CJK: next_offset is 4, not 3", resc.value("next_offset").toInt() == 4);
+        call.args = QJsonObject{{"path", "cjk.txt"}, {"offset", 4},
+                                {"_notepatra_max_tokens", AiContextBudget::readFileTokenCap(4096)}};
+        check("read_file zero-line CJK: continuing shows line 4",
+              QJsonDocument::fromJson(AiTools::execute(call, ws).content.toUtf8()).object()
+                  .value("result").toObject().value("content").toString().contains("\tfour"));
+    }
+
+    // A call that copies a shortened history entry ("_omitted") is refused
+    // before it can, e.g., write a file without its content.
+    {
+        writeFile(QDir(ws).filePath("keep.txt"), "precious\n");
+        AiTools::ToolCall call;
+        call.name = "write_file";
+        call.args = QJsonObject{{"path", "keep.txt"}, {"_omitted", "content, 3000 chars"}};
+        const AiTools::ToolResult r = AiTools::execute(call, ws);
+        QFile f(QDir(ws).filePath("keep.txt"));
+        f.open(QIODevice::ReadOnly);
+        check("_omitted call: refused", r.isError && r.errorKind == "invalid_args");
+        check("_omitted call: the file is untouched", f.readAll() == "precious\n");
     }
 
     // Read outside workspace → error.
@@ -1758,6 +1879,16 @@ int main(int argc, char *argv[]) {
         h.recordSuccessResult(sb, "{\"content\":\"v3\"}");
         check("legit repeat: a read whose result keeps changing is never refused",
               !h.shouldRefuseRepeatedResult(sb));
+        // (4) A result elided from the context to save room: calling again
+        //     is legitimate, so the guard forgets that signature only.
+        h.recordSuccessResult(sa, "same");
+        h.recordSuccessResult(sa, "same");
+        h.recordSuccessResult(ss, "same");
+        h.recordSuccessResult(ss, "same");
+        h.forgetResult(sa);
+        check("legit repeat: an elided result may be fetched again", !h.shouldRefuseRepeatedResult(sa));
+        check("legit repeat: forgetting one signature leaves the others",
+              h.shouldRefuseRepeatedResult(ss));
         check("success guard: refusal message says the output is already there",
               AgentRepeatGuard::repeatedResultMessage(2).contains("already have that output"));
     }
@@ -1828,6 +1959,55 @@ int main(int argc, char *argv[]) {
         const QString capped = AgentRepeatGuard::forcedFinalText(QString(), many);
         check("forcedFinalText: long logs are capped with an '… and N more' tail",
               capped.contains("and 8 more"));
+    }
+
+    // ── Required arguments: missing, mistyped or empty → invalid_args, not run ──
+    {
+        QTemporaryDir reqDir;
+        const QString rws = reqDir.path();
+        auto run = [&](const char *name, const QJsonObject &args) {
+            AiTools::ToolCall call;
+            call.name = QString::fromLatin1(name);
+            call.args = args;
+            return AiTools::execute(call, rws);
+        };
+        AiTools::ToolResult r = run("write_file", QJsonObject{{"path", "nocontent.txt"}});
+        check("write_file without content: invalid_args", r.isError && r.errorKind == "invalid_args");
+        check("  names the missing argument", r.content.contains("content"));
+        check("  no file was written", !QFile::exists(rws + "/nocontent.txt"));
+        r = run("write_file", QJsonObject{{"path", "num.txt"}, {"content", 42}});
+        check("write_file with a number as content: invalid_args, nothing written",
+              r.isError && r.errorKind == "invalid_args" && !QFile::exists(rws + "/num.txt"));
+        r = run("write_file", QJsonObject{{"path", "lines.txt"}, {"content", QJsonArray{"a", "b"}}});
+        check("write_file with an array as content: invalid_args, nothing written",
+              r.isError && r.errorKind == "invalid_args" && !QFile::exists(rws + "/lines.txt"));
+        r = run("write_file", QJsonObject{{"path", "empty.txt"}, {"content", ""}});
+        check("write_file with empty content still writes an empty file",
+              !r.isError && QFile::exists(rws + "/empty.txt") && QFileInfo(rws + "/empty.txt").size() == 0);
+        r = run("write_file", QJsonObject{{"content", "x"}});
+        check("write_file without path: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("read_file", QJsonObject{});
+        check("read_file without path: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("read_file", QJsonObject{{"path", "   "}});
+        check("read_file with a blank path: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("query_sql", QJsonObject{{"connection_name", "x"}});
+        check("query_sql without sql: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("query_sql", QJsonObject{{"connection_name", "x"}, {"sql", " "}});
+        check("query_sql with blank sql: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("csv_query", QJsonObject{{"file_path", "a.csv"}});
+        check("csv_query without sql: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("search", QJsonObject{{"pattern", ""}});
+        check("search with an empty pattern: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("apply_diff", QJsonObject{{"path", "a.txt"}, {"hunks", "[]"}});
+        check("apply_diff with hunks as a string: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("generate_chart", QJsonObject{{"spec", "{\"mark\":\"bar\"}"}});
+        check("generate_chart with spec as a string: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("git_show", QJsonObject{});
+        check("git_show without commit: invalid_args", r.isError && r.errorKind == "invalid_args");
+        r = run("list_dir", QJsonObject{});
+        check("list_dir without path still lists the workspace root", !r.isError);
+        r = run("list_dir", QJsonObject{{"path", ""}});
+        check("list_dir with an empty path still lists the workspace root", !r.isError);
     }
 
     fprintf(stdout, "\n=== test_ai_tools: %d passed, %d failed ===\n", g_pass, g_fail);

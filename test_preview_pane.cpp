@@ -25,6 +25,9 @@
 #include "mainwindow.h"
 #include "aipanel.h"
 #include "dbconnections.h"
+#ifdef NOTEPATRA_HAVE_DUCKDB
+#include "duckdb_client.h"
+#endif
 #include "editor.h"
 #include "preview_pane.h"
 #include "sql_notebook.h"
@@ -740,6 +743,75 @@ int main(int argc, char *argv[]) {
                     dShaped && d->item(0, 2)->text() == QLatin1String("NULL") &&
                         !d->item(0, 2)->data(Qt::ForegroundRole).isValid());
         if (!dShaped) std::printf("     duck status=%s\n", qPrintable(nb->statusTextAt(0)));
+        {
+            // A cell whose DuckDB file another part of the app writes to
+            // waits for it; when its time runs out it says it only waited
+            // and did not run, not "Timed out".
+            const QString heldDb = work.path() + QStringLiteral("/held.duckdb");
+            {
+                DuckDb::Client seed;
+                seed.open(heldDb);
+                seed.exec(QStringLiteral("CREATE TABLE t AS SELECT 1 AS v"));
+            }
+            QVector<DbConnections::Record> recs = DbConnections::loadAll();
+            DbConnections::Record held;
+            held.name = QStringLiteral("Held DuckDB");
+            held.driver = QStringLiteral("DUCKDB");
+            held.database = heldDb;
+            recs.append(held);
+            DbConnections::saveAll(recs);
+            nb->refreshConnections();
+            const int heldIdx = nb->connectionCombo()->findText(held.name);
+            nb->connectionCombo()->setCurrentIndex(heldIdx);
+            const QString heldSql = writeFile(work.path(), "held.sql", "select v from t;\n");
+            mw.openFile(heldSql);
+            QTest::qWait(30);
+            DuckDb::Client writer;
+            const bool holding =
+                writer.open(heldDb, nullptr, false, DuckDb::Client::Use{QStringLiteral("an approved change"), {}, {}});
+            nb->setTimeoutMs(700);
+            nb->runCell(0);
+            QElapsedTimer ht;
+            ht.start();
+            QString whileBusy;  // what the cell said last while it waited
+            while (nb->isBusy() && ht.elapsed() < 4000) {
+                QTest::qWait(20);
+                if (nb->isBusy() && !nb->statusTextAt(0).isEmpty()) whileBusy = nb->statusTextAt(0);
+            }
+            std::printf("     held status=%s (while waiting: %s)\n", qPrintable(nb->statusTextAt(0)),
+                        qPrintable(whileBusy));
+            EXPECT_TRUE("o: while it waits the cell says who holds the file, not Running...",
+                        whileBusy == SqlNotebookWidget::tr("Waiting for %1. The cell runs when that has finished.")
+                                         .arg(QCoreApplication::translate("DuckDb", "the database file, which %1 is using")
+                                                  .arg(DuckDb::Client::shownWho(QStringLiteral("an approved change")))));
+            EXPECT_TRUE("o: a cell that only waited for its file says so, not Timed out",
+                        heldIdx >= 0 && holding && !nb->isBusy()
+                            && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
+                            && nb->statusTextAt(0).contains(QLatin1String("an approved change")));
+            nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+            writer.close();
+            // A write cell (Allow writes) waiting for DuckDB while an AI read
+            // uses it names the AI assistant, never the notebook itself.
+            DuckDb::Client aiRead;
+            const bool reading = aiRead.open(heldDb, nullptr, true,
+                                             DuckDb::Client::Use{QStringLiteral("a query from the AI assistant"), {}, {}});
+            const QString writeSql = writeFile(work.path(), "held_write.sql", "insert into t values (2);\n");
+            mw.openFile(writeSql);
+            QTest::qWait(30);
+            nb->allowWritesBox()->setChecked(true);
+            nb->setTimeoutMs(700);
+            nb->runCell(0);
+            ht.restart();
+            while (nb->isBusy() && ht.elapsed() < 4000) QTest::qWait(20);
+            std::printf("     write-cell status=%s\n", qPrintable(nb->statusTextAt(0)));
+            EXPECT_TRUE("o: a write cell waiting on an AI read names the AI assistant, not itself",
+                        reading && !nb->isBusy()
+                            && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
+                            && nb->statusTextAt(0).contains(QLatin1String("which a query from the AI assistant is using"))
+                            && !nb->statusTextAt(0).contains(QLatin1String("the SQL notebook")));
+            nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+            nb->allowWritesBox()->setChecked(false);
+        }
         nb->connectionCombo()->setCurrentIndex(0);
 #endif
     }

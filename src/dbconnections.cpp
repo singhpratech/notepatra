@@ -2298,8 +2298,9 @@ bool isMutation(const QString &sql) {
     return classifySql(sql).mutation;
 }
 
-QStringList listTables(const Record &r, bool *outOk) {
+QStringList listTables(const Record &r, bool *outOk, QString *outErrorKind) {
     if (outOk) *outOk = false;
+    if (outErrorKind) outErrorKind->clear();
     QStringList tables;
 
     // Per-driver introspection query. Each one filters to user tables only —
@@ -2338,8 +2339,13 @@ QStringList listTables(const Record &r, bool *outOk) {
         return tables;  // unknown driver — caller reports the failure.
     }
 
-    QueryResult q = runQuery(r, sql, 500, /*allowMutation=*/false);
-    if (!q.ok) return tables;
+    Record lr = r;
+    if (lr.usedBy.isEmpty()) lr.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a table listing"));
+    QueryResult q = runQuery(lr, sql, 500, /*allowMutation=*/false);
+    if (!q.ok) {
+        if (outErrorKind) *outErrorKind = q.errorKind;
+        return tables;
+    }
     for (const auto &row : q.rows) {
         if (!row.isEmpty()) tables.append(row.first());
     }
@@ -2359,7 +2365,8 @@ QStringList listTables(const Record &r, bool *outOk) {
 //                      options=region;access_key_id;secret;session_token)
 bool openDuckDbForRecord(const Record &r, bool allowMutation,
                          DuckDb::Client &client,
-                         QString *outErr, QString *outErrKind) {
+                         QString *outErr, QString *outErrKind,
+                         QueryInterruptToken *token) {
     auto fail = [&](const QString &e, const QString &kind) {
         if (outErr) *outErr = e;
         if (outErrKind) *outErrKind = kind;
@@ -2403,8 +2410,23 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
     const bool sandbox = r.sandboxFilesystem;
 
     QString openErr;
-    if (!client.open(openPath, &openErr, openReadOnly))
-        return fail(openErr, QStringLiteral("open_failed"));
+    DuckDb::Client::Use use;
+    use.who = r.usedBy;
+    // Statements nothing vetted may ATTACH any database file: no other
+    // DuckDB instance is open while they run.
+    use.exclusive = allowMutation && !r.writeVetted;
+    if (token) {
+        use.cancelled = [token]() { return token->interruptRequested(); };
+        use.waiting = [token](const QString &holder, const QString &shown) {
+            token->setWaitingFor(holder, shown);
+        };
+    }
+    if (!client.open(openPath, &openErr, openReadOnly, use)) {
+        const DuckDb::Client::OpenFailure why = client.lastOpenFailure();
+        return fail(openErr, why == DuckDb::Client::OpenFailure::InUse ? QStringLiteral("file_in_use")
+                             : why == DuckDb::Client::OpenFailure::Cancelled ? QStringLiteral("not_started")
+                                                                              : QStringLiteral("open_failed"));
+    }
     if (!registerCsv.isEmpty()
         && !client.registerCsv(registerCsv, "data", &openErr, sandbox))
         return fail(openErr, QStringLiteral("open_failed"));
@@ -2453,6 +2475,10 @@ void QueryInterruptToken::requestInterrupt() {
     QMutexLocker lk(&m_mx);
     if (m_interrupt) m_interrupt();
 }
+bool QueryInterruptToken::interruptible() {
+    QMutexLocker lk(&m_mx);
+    return bool(m_interrupt);
+}
 void QueryInterruptToken::bind(std::function<void()> interruptFn) {
     QMutexLocker lk(&m_mx);
     m_interrupt = std::move(interruptFn);
@@ -2461,6 +2487,31 @@ void QueryInterruptToken::unbind() {
     QMutexLocker lk(&m_mx);
     m_interrupt = nullptr;
 }
+void QueryInterruptToken::setWaitingFor(const QString &holder, const QString &shown) {
+    QMutexLocker lk(&m_mx);
+    m_waitingFor = holder;
+    m_waitingForShown = shown;
+}
+QString QueryInterruptToken::waitingFor() {
+    QMutexLocker lk(&m_mx);
+    return m_waitingFor;
+}
+QString QueryInterruptToken::waitingForShown() {
+    QMutexLocker lk(&m_mx);
+    return m_waitingForShown;
+}
+bool QueryInterruptToken::tryStart() {
+    QMutexLocker lk(&m_mx);
+    if (m_flag.load()) return false;
+    m_started.store(true);
+    return true;
+}
+bool QueryInterruptToken::cancelIfNotStarted() {
+    QMutexLocker lk(&m_mx);
+    if (m_started.load()) return false;
+    m_flag.store(true);
+    return true;
+}
 
 QueryResult runQuery(const Record &r,
                      const QString &sql,
@@ -2468,6 +2519,36 @@ QueryResult runQuery(const Record &r,
                      bool allowMutation,
                      QueryInterruptToken *token) {
     QueryResult out;
+    // DuckDB, writes allowed but not vetted (the SQL notebook): a statement
+    // the read classifier accepts as a pure read shares DuckDB, as it would
+    // without "Allow writes", so only statements that are not vetted reads
+    // take DuckDB to themselves. It opens read-only, as without "Allow
+    // writes", unless its database file does not exist yet: with "Allow
+    // writes" the open creates it, as before, still sharing DuckDB.
+    if (allowMutation && !r.writeVetted
+        && r.driver.compare(QStringLiteral("DUCKDB"), Qt::CaseInsensitive) == 0) {
+        const SqlVerdict read = classifySql(sql, r.sandboxFilesystem,
+                                            driverRunsUnterminatedBatches(r.driver), r.driver);
+        bool sharedRead = read.singleStatement && read.readOnly;
+#ifdef NOTEPATRA_HAVE_DUCKDB
+        // A vetted read is also one statement to DuckDB's own parser; a cell
+        // it reads as several is not a vetted read and takes DuckDB alone.
+        if (sharedRead && DuckDb::Client::statementCount(sql) != 1) sharedRead = false;
+#endif
+        if (sharedRead) {
+#ifdef NOTEPATRA_HAVE_DUCKDB
+            const QString field = r.database.trimmed();
+            const bool fileDb = field.endsWith(QStringLiteral(".duckdb"), Qt::CaseInsensitive)
+                                || field.endsWith(QStringLiteral(".db"), Qt::CaseInsensitive);
+            if (fileDb && !QFileInfo::exists(DuckDb::Client::localPath(field))) {
+                Record vetted = r;
+                vetted.writeVetted = true;
+                return runQuery(vetted, sql, maxRows, true, token);
+            }
+#endif
+            allowMutation = false;
+        }
+    }
     // Authoritative read-only gate: the tokenizing classifier (single
     // statement, no CTE-embedded DML, no EXPLAIN-wrapped DML, no SELECT
     // INTO, no stacking, restricted PRAGMA). allowMutation=true bypasses it
@@ -2491,27 +2572,40 @@ QueryResult runQuery(const Record &r,
 #else
         DuckDb::Client client;
         QString derr, dkind;
-        if (!openDuckDbForRecord(r, allowMutation, client, &derr, &dkind)) {
+        if (!openDuckDbForRecord(r, allowMutation, client, &derr, &dkind, token)) {
             out.error = derr;
             out.errorKind = dkind;
             return out;
         }
         const int cap = qMax(1, qMin(maxRows, 50000));
+        // Interrupted before the statement started: it does not run.
+        if (token && token->interruptRequested()) {
+            out.error = QStringLiteral("Stopped before it started; nothing was run.");
+            out.errorKind = QStringLiteral("not_started");
+            return out;
+        }
         // F1 — make this exec() interruptible from the controller thread. Bind
         // the live client to the token right before exec and unbind right after
         // (no early return in between), so a Stop/timeout on another thread
-        // reaches duckdb_interrupt. Honor an interrupt that was requested before
-        // exec even started (early cancel) — exec() no longer clears a pending
+        // reaches duckdb_interrupt. Honor an interrupt that was requested between
+        // the check above and the bind — exec() no longer clears a pending
         // interrupt at its top.
         if (token) {
             token->bind([&client]() { client.requestInterrupt(); });
-            if (token->interruptRequested()) client.requestInterrupt();
+            if (!token->tryStart()) {  // interrupted before it started
+                token->unbind();
+                out.error = QStringLiteral("Stopped before it started; nothing was run.");
+                out.errorKind = QStringLiteral("not_started");
+                return out;
+            }
         }
         // Vetted SQL (a classified read, an approved write) runs only as the
         // one statement DuckDB's own parser reads in it, never through the
-        // multi-statement path; only a notebook cell with writes allowed,
-        // which nothing vetted, may run several.
-        const bool vetted = !(allowMutation && r.unvettedBatch);
+        // multi-statement path. Only a notebook cell with writes allowed
+        // (unvettedBatch), which nothing vetted, may run several, and only
+        // when it is not marked writeVetted; it then holds DuckDB alone
+        // (openDuckDbForRecord opens it exclusive).
+        const bool vetted = !(allowMutation && r.unvettedBatch && !r.writeVetted);
         DuckDb::ResultSet rs = vetted ? client.execSingle(sql, cap) : client.exec(sql, cap);
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
@@ -2546,10 +2640,26 @@ QueryResult runQuery(const Record &r,
         return out;
     }
     if (!roWarn.isEmpty()) out.warning = roWarn;
+    // Interrupted before the statement started: it does not run (a running
+    // Qt SQL statement cannot be interrupted).
+    if (token && token->interruptRequested()) {
+        QSqlDatabase::removeDatabase(cname);
+        out.error = QStringLiteral("Stopped before it started; nothing was run.");
+        out.errorKind = QStringLiteral("not_started");
+        return out;
+    }
 
     {
         QSqlDatabase db = QSqlDatabase::database(cname);
         QSqlQuery q(db);
+        if (token && !token->tryStart()) {  // interrupted before it started
+            q = QSqlQuery();
+            db = QSqlDatabase();
+            QSqlDatabase::removeDatabase(cname);
+            out.error = QStringLiteral("Stopped before it started; nothing was run.");
+            out.errorKind = QStringLiteral("not_started");
+            return out;
+        }
         if (!q.exec(sql)) {
             out.error = q.lastError().text();
             out.errorKind = QStringLiteral("exec_failed");
@@ -2576,6 +2686,7 @@ QueryResult runQuery(const Record &r,
                 out.nulls.append(nullRow);
                 ++out.rowsReturned;
             }
+            if (!q.isSelect()) out.rowsAffected = q.numRowsAffected();
             out.ok = (out.errorKind.isEmpty());
         }
     }

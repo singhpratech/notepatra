@@ -12,6 +12,7 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QJsonArray>
@@ -194,8 +195,16 @@ bool DbSchema::openDuckDbForIntrospection(const DbConnections::Record &r, DuckDb
     // to register the view over it, so it is locked down right after.
     const bool registersAView =
         !registerCsv.isEmpty() || !registerParquet.isEmpty() || !registerJson.isEmpty();
+    DuckDb::Client::Use use;
+    // The record's caller when it named one (MCP's describe), else the tree.
+    use.who = r.usedBy.isEmpty() ? QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "the database tree"))
+                                 : r.usedBy;
+    // Reading the tree needs a reader slot only, so it works next to other
+    // readers; a file that does not exist yet is created as before.
+    const bool readOnly = openPath != QLatin1String(":memory:")
+                          && QFileInfo::exists(DuckDb::Client::localPath(openPath));
     QString openErr;
-    if (!c.open(openPath, &openErr, false, !registersAView)) {
+    if (!c.open(openPath, &openErr, readOnly, use, !registersAView)) {
         if (outError) *outError = openErr;
         return false;
     }
