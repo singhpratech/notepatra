@@ -10,6 +10,9 @@
 // NpText::decodeText: files read for display decode as UTF-8 (or by their
 // BOM), not with the system code page, checked with the locale codec forced
 // to windows-1252 the way a Windows machine has it.
+// Truncation helpers: a cut never splits a surrogate pair, a letter from its
+// vowel sign, or a conjunct (never ends on a bare virama); ASCII cuts are
+// exactly where they were.
 
 #include "ai_mention.h"
 #include "unicode_text.h"
@@ -76,6 +79,61 @@ int main(int argc, char **argv) {
     check("decodeText: empty", NpText::decodeText(QByteArray()).isEmpty());
     check("decodeText: ASCII", NpText::decodeText("plain\r\n") == "plain\r\n");
     QTextCodec::setCodecForLocale(oldLocale);
+
+    // ── truncation ──
+    auto safeEnd = [](const QString &t) {
+        if (t.isEmpty()) return true;
+        const QChar last = t.at(t.size() - 1);
+        return !last.isHighSurrogate() && last.combiningClass() != 9 && !NpText::isJoiner(last);
+    };
+    auto nextIsNotMark = [](const QString &whole, int cut) {
+        return cut >= whole.size() || !whole.at(cut).isMark();
+    };
+    const QString hi = QString::fromUtf8("क्षत्रिय श्रम कर्म। हिंदी 😀👍🏽 क्\u200Dष");
+    bool allSafe = true, monotone = true;
+    int prev = 0;
+    for (int pos = 0; pos <= hi.size(); ++pos) {
+        const int c = NpText::graphemeCut(hi, pos);
+        allSafe = allSafe && c <= pos && safeEnd(hi.left(c)) && nextIsNotMark(hi, c);
+        monotone = monotone && c >= prev;
+        prev = c;
+    }
+    check("graphemeCut: every position gives a safe, earlier-or-equal cut", allSafe);
+    check("graphemeCut: cuts never go backwards as pos grows", monotone);
+    check("graphemeCut: inside क्ष goes back before the conjunct",
+          NpText::graphemeCut(QString::fromUtf8("अक्ष"), 3) == 1);
+    check("graphemeCut: right after the virama goes back too",
+          NpText::graphemeCut(QString::fromUtf8("अक्ष"), 3) == NpText::graphemeCut(QString::fromUtf8("अक्ष"), 2));
+    bool ascii = true;
+    const QString a = "hello world, plain ASCII text";
+    for (int pos = 0; pos <= a.size(); ++pos) ascii = ascii && NpText::graphemeCut(a, pos) == pos;
+    check("graphemeCut: ASCII cut exactly at pos", ascii);
+    check("elide: short text unchanged", NpText::elide("abc", 60) == "abc");
+    check("elide: ASCII keeps 59 chars + …", NpText::elide(QString(70, 'x'), 60) == QString(59, 'x') + QChar(0x2026));
+    const QString el = NpText::elide(QString::fromUtf8("नमस्ते क्षत्रिय"), 9);
+    check("elide: Hindi ends at a cluster + …", el.endsWith(QChar(0x2026)) && el.size() <= 9 &&
+                                                   safeEnd(el.chopped(1)));
+    const QByteArray u8 = hi.toUtf8();
+    bool bytesSafe = true;
+    for (int n = 0; n <= u8.size() + 2; ++n) {
+        const QByteArray b = NpText::utf8PrefixAtGrapheme(u8, n);
+        const QString t = QString::fromUtf8(b);
+        bytesSafe = bytesSafe && b.size() <= n && u8.startsWith(b) &&
+                    !t.contains(QChar(QChar::ReplacementCharacter)) && safeEnd(t) &&
+                    nextIsNotMark(hi, t.size());
+    }
+    check("utf8PrefixAtGrapheme: every byte cap gives a clean prefix", bytesSafe);
+    check("utf8PrefixAtGrapheme: ASCII exact", NpText::utf8PrefixAtGrapheme("abcdef", 4) == "abcd");
+    check("utf8PrefixAtGrapheme: invalid bytes fall back to a byte cut",
+          NpText::utf8PrefixAtGrapheme(QByteArray("ab\xff\xfecd"), 3) == QByteArray("ab\xff"));
+    bool cut = false;
+    QByteArray utf16("\xFF\xFE");
+    for (const QChar c : QString::fromUtf8("नमस्ते")) { utf16.append(char(c.unicode() & 0xFF)); utf16.append(char(c.unicode() >> 8)); }
+    check("decodeCapped: a UTF-16 attachment decodes (no mojibake)",
+          NpText::decodeCapped(utf16, 1000, &cut) == QString::fromUtf8("नमस्ते") && !cut);
+    const QString capped = NpText::decodeCapped(QString::fromUtf8("नमस्ते").toUtf8(), 8, &cut);
+    // न म स्ते: 8 bytes end inside स, and स्ते is one conjunct cluster.
+    check("decodeCapped: cut on a cluster, flagged", cut && capped == QString::fromUtf8("नम"));
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

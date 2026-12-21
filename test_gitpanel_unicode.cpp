@@ -22,6 +22,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTextCodec>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QTreeWidget>
 #include <cstdio>
@@ -154,6 +155,43 @@ static void testWorkingCopyDecodedAsUtf8(GitPanel *panel) {
     QTextCodec::setCodecForLocale(oldLocale);
 }
 
+// History rows cut the subject at 60 UTF-16 units: mid-conjunct, mid-emoji,
+// and with no sign that anything was cut.
+static void testHistorySubjectElided(GitPanel *panel) {
+    std::printf("=== history row: long Hindi subject elided between clusters ===\n");
+    QString subject;
+    while (subject.size() < 90) subject += QString::fromUtf8("क्षत्रिय श्रम 😀 ");
+    subject = subject.trimmed();  // git drops trailing spaces from a subject
+    put("history.txt", "h\n");
+    git({"add", "history.txt"});
+    git({"commit", "-q", "-m", subject});
+    QPushButton *toggle = nullptr;
+    for (QPushButton *b : panel->findChildren<QPushButton *>())
+        if (b->text().contains("HISTORY")) toggle = b;
+    if (toggle) toggle->click();
+    QTreeWidgetItem *row = nullptr;
+    waitFor([&] {
+        for (QTreeWidget *t : panel->findChildren<QTreeWidget *>())
+            for (int i = 0; i < t->topLevelItemCount(); ++i)
+                if (t->topLevelItem(i)->toolTip(0).startsWith(subject)) row = t->topLevelItem(i);
+        return row != nullptr;
+    });
+    check("history row found", row != nullptr);
+    if (!row) return;
+    const QString text = row->text(0);
+    const int a = text.indexOf("  ") + 2;
+    const int b = text.lastIndexOf(QString::fromUtf8("  ·  "));
+    const QString shown = text.mid(a, b - a);
+    check("history subject ends with an ellipsis", shown.endsWith(QChar(0x2026)), shown);
+    const QString kept = shown.endsWith(QChar(0x2026)) ? shown.chopped(1) : shown;
+    const QChar last = kept.isEmpty() ? QChar() : kept.at(kept.size() - 1);
+    check("history subject is a clean prefix (no split emoji / virama / vowel sign)",
+          subject.startsWith(kept) && shown.size() <= 60 && !last.isHighSurrogate() &&
+              last.combiningClass() != 9 && !subject.at(kept.size()).isMark(),
+          shown);
+    toggle->click();
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir home;
     qputenv("HOME", home.path().toUtf8());
@@ -190,6 +228,7 @@ int main(int argc, char *argv[]) {
 
     testInlineDiffHeader(panel);
     testWorkingCopyDecodedAsUtf8(panel);
+    testHistorySubjectElided(panel);
 
     delete panel;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

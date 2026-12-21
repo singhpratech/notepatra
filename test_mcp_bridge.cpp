@@ -1161,6 +1161,40 @@ private slots:
                      .value(QLatin1String("ok")).toBool(), false);
     }
 
+    // max_bytes counts characters (UTF-16 units, per the tool description);
+    // the cut must not split an emoji's surrogate pair, a letter from its
+    // vowel sign, or a conjunct. ASCII keeps the exact cut (test above).
+    void read_tab_max_bytes_cuts_between_characters() {
+        const QString unit = QString::fromUtf8("क्षत्रिय 😀 नमस्ते ");
+        QString text;
+        while (text.size() < 400) text += unit;
+        m_fakeTabs[1].text = text;
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        for (int cap = 1; cap <= unit.size() + 1; ++cap) {
+            QJsonObject args;
+            args[QStringLiteral("index")] = 1;
+            args[QStringLiteral("max_bytes")] = cap;
+            const QJsonObject r = call(s, 300 + cap, QStringLiteral("read_tab"), args)
+                                      .value(QLatin1String("result")).toObject();
+            const QString got = r.value(QLatin1String("text")).toString();
+            QVERIFY2(got.size() <= cap, qPrintable(QString::number(cap)));
+            QVERIFY(text.startsWith(got));
+            QVERIFY(r.value(QLatin1String("truncated")).toBool());
+            QCOMPARE(r.value(QLatin1String("total_chars")).toInt(), text.size());
+            if (!got.isEmpty()) {
+                const QChar last = got.at(got.size() - 1);
+                QVERIFY2(!last.isHighSurrogate(), qPrintable(QString("cap %1 splits an emoji").arg(cap)));
+                QVERIFY2(last.combiningClass() != 9,
+                         qPrintable(QString("cap %1 ends on a bare virama").arg(cap)));
+            }
+            QVERIFY2(!text.at(got.size()).isMark() && !text.at(got.size()).isLowSurrogate(),
+                     qPrintable(QString("cap %1 leaves a vowel sign behind").arg(cap)));
+        }
+        m_fakeTabs[1].text = QString(10000, QLatin1Char('y'));
+    }
+
     // ── v0.1.126 · NP-11 ──────────────────────────────────────────────
     //
     // read_tab accepted `title`; find_in_tab answered the same argument with

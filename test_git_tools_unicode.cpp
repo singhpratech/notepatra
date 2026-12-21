@@ -117,6 +117,51 @@ static void testQuotePath() {
           l.content);
 }
 
+// The 32 KB diff cap cut bytes, so a Hindi diff could end in half a letter
+// (U+FFFD) or on a bare virama. Several paddings shift the cut across every
+// byte of a character and every part of a conjunct.
+static void testDiffCapOnCharacterBoundary() {
+    std::printf("=== 32 KB diff cap cuts between characters ===\n");
+    put("big.txt", "v1\n");
+    put("big-ascii.txt", "v1\n");
+    git({"add", "-A"});
+    git({"commit", "-q", "-m", "big"});
+    const QString marker = "\n[... truncated";
+    QString line;
+    for (int i = 0; i < 8; ++i) line += QString::fromUtf8("क्षत्रिय श्रम ");
+    line += "\n";
+    bool clean = true;
+    QString bad;
+    for (int pad = 0; pad < 9; ++pad) {
+        QByteArray body(pad, 'x');
+        while (body.size() < 48 * 1024) body += line.toUtf8();
+        put("big.txt", body);
+        const AiTools::ToolResult d = run("git_diff", QJsonObject{{"path", "big.txt"}});
+        const QJsonObject r = resultOf(d);
+        QString t = r.value("text").toString();
+        const int m = t.indexOf(marker);
+        if (!r.value("truncated").toBool() || m < 0) { clean = false; bad = "not truncated"; break; }
+        t.truncate(m);
+        const QChar last = t.isEmpty() ? QChar() : t.at(t.size() - 1);
+        if (t.contains(QChar(QChar::ReplacementCharacter)) || last.combiningClass() == 9 ||
+            t.toUtf8().size() > 32 * 1024) {
+            clean = false;
+            bad = QString("pad %1 ends with U+%2").arg(pad).arg(last.unicode(), 4, 16, QChar('0'));
+            break;
+        }
+    }
+    check("git_diff cap: no U+FFFD, no bare virama, within 32 KB (9 offsets)", clean, bad);
+
+    QByteArray ascii;
+    while (ascii.size() < 48 * 1024) ascii += "plain ascii line of text 0123456789\n";
+    put("big-ascii.txt", ascii);
+    const QJsonObject ra = resultOf(run("git_diff", QJsonObject{{"path", "big-ascii.txt"}}));
+    const QString ta = ra.value("text").toString();
+    check("git_diff cap: ASCII still cut at exactly 32 KB",
+          ta.indexOf(marker) == 32 * 1024, QString::number(ta.indexOf(marker)));
+    git({"checkout", "--", "big.txt", "big-ascii.txt"});
+}
+
 int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -159,6 +204,7 @@ int main(int argc, char *argv[]) {
     }
 
     testQuotePath();
+    testDiffCapOnCharacterBoundary();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

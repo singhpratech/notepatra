@@ -2,6 +2,7 @@
 
 #include "aipanel.h"
 #include "ai_mention.h"
+#include "unicode_text.h"
 
 #include "atomic_write.h"
 #include "ai_context.h"
@@ -2772,13 +2773,15 @@ static QString extractFileContent(const QString &path, const QString &kind,
     }
 
     if (kind == "text") {
-        QByteArray data = f.readAll();
-        // Cap at 100 KB to avoid blowing the context window
-        if (data.size() > 100 * 1024) {
+        const QByteArray data = f.readAll();
+        // Decoded by its BOM (a UTF-16 file was read as UTF-8 and became
+        // mojibake), then capped at 100 KB of UTF-8 on a character /
+        // cluster boundary to avoid blowing the context window.
+        bool cut = false;
+        const QString text = NpText::decodeCapped(data, 100 * 1024, &cut);
+        if (cut)
             reasonOut = QString("file is %1 KB — truncated to 100 KB").arg(data.size() / 1024);
-            data = data.left(100 * 1024);
-        }
-        return QString::fromUtf8(data);
+        return text;
     }
 
     if (kind == "pdf") {
@@ -2796,8 +2799,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
             reasonOut = "PDF text extraction returned empty (scanned PDF?)";
             return QString();
         }
-        if (text.size() > 100 * 1024) text = text.left(100 * 1024);
-        return QString::fromUtf8(text);
+        return QString::fromUtf8(NpText::utf8PrefixAtGrapheme(text, 100 * 1024));
     }
 
     if (kind == "docx" || kind == "pptx" || kind == "xlsx") {
@@ -2824,8 +2826,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
         text.replace(QRegularExpression("<[^>]+>"), " ");
         text.replace(QRegularExpression("\\s+"), " ");
         text = text.trimmed();
-        if (text.size() > 100 * 1024) text = text.left(100 * 1024);
-        return text;
+        return NpText::truncateAtGrapheme(text, 100 * 1024);
     }
 
     reasonOut = "unsupported file kind: " + kind;

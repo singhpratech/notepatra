@@ -12,6 +12,7 @@
 #include <QByteArray>
 #include <QChar>
 #include <QString>
+#include <QTextBoundaryFinder>
 #include <QTextCodec>
 
 namespace NpText {
@@ -42,6 +43,89 @@ inline QString decodeText(const QByteArray &bytes) {
                                                                     bytes.size(), &state);
     if (state.invalidChars == 0 && state.remainingChars == 0) return s;
     return QTextCodec::codecForLocale()->toUnicode(bytes);
+}
+
+// ── Cutting text to a size ─────────────────────────────────────────────
+// A cut must not split what the reader sees as one character: a surrogate
+// pair, a letter and its vowel sign, or a conjunct ("क्ष" is क + virama +
+// ष). Qt 5's grapheme rules predate Unicode 15.1's conjunct rule, so a cut
+// right after a virama (or a ZWJ/ZWNJ) is moved back to before the whole
+// conjunct as well.
+
+// The largest position <= pos in `s` where a cut is safe.
+inline int graphemeCut(const QString &s, int pos) {
+    if (pos >= s.size()) return s.size();
+    if (pos <= 0) return 0;
+    // Boundaries are local: look at a window around the cut, not at a
+    // whole multi-megabyte buffer.
+    const int from = qMax(0, pos - 64);
+    const QString win = s.mid(from, qMin(s.size(), pos + 64) - from);
+    // Qt 5's finder also reports a boundary between the two halves of a
+    // surrogate pair, so that case is checked by hand.
+    QTextBoundaryFinder bf(QTextBoundaryFinder::Grapheme, win);
+    int p = pos - from;
+    while (p > 0) {
+        bf.setPosition(p);
+        if (!bf.isAtBoundary()) {
+            p = qMax(0, bf.toPreviousBoundary());
+            continue;
+        }
+        if (p < win.size() && win.at(p).isLowSurrogate() && win.at(p - 1).isHighSurrogate()) {
+            --p;
+            continue;
+        }
+        if (win.at(p - 1).combiningClass() == 9 || isJoiner(win.at(p - 1))) {
+            --p;
+            continue;
+        }
+        break;
+    }
+    return from + p;
+}
+
+// At most maxChars UTF-16 units of `s`, cut at a safe position.
+inline QString truncateAtGrapheme(const QString &s, int maxChars) {
+    return s.size() <= maxChars ? s : s.left(graphemeCut(s, maxChars));
+}
+
+// Display text: at most maxChars, ending in "…" when something was cut.
+inline QString elide(const QString &s, int maxChars) {
+    if (s.size() <= maxChars) return s;
+    return s.left(graphemeCut(s, qMax(0, maxChars - 1))) + QChar(0x2026);
+}
+
+// At most maxBytes of UTF-8 `utf8`, cut at a safe position: never inside
+// a multi-byte character, never inside a cluster or conjunct. Bytes that are
+// not valid UTF-8 near the cut fall back to a character-start cut.
+inline QByteArray utf8PrefixAtGrapheme(const QByteArray &utf8, int maxBytes) {
+    if (utf8.size() <= maxBytes) return utf8;
+    if (maxBytes <= 0) return QByteArray();
+    auto isCont = [&](int i) { return (uchar(utf8.at(i)) & 0xC0) == 0x80; };
+    int cut = maxBytes;
+    while (cut > 0 && isCont(cut)) --cut;
+    int from = qMax(0, cut - 256);
+    while (from < cut && isCont(from)) ++from;
+    int end = qMin(utf8.size(), cut + 64);
+    while (end < utf8.size() && isCont(end)) ++end;
+    QTextCodec *const codec = QTextCodec::codecForName("UTF-8");
+    QTextCodec::ConverterState state(QTextCodec::IgnoreHeader);
+    const QString win = codec->toUnicode(utf8.constData() + from, end - from, &state);
+    if (state.invalidChars != 0 || state.remainingChars != 0) return utf8.left(cut);
+    QTextCodec::ConverterState headState(QTextCodec::IgnoreHeader);
+    const int headChars = codec->toUnicode(utf8.constData() + from, cut - from, &headState).size();
+    const int c = graphemeCut(win, headChars);
+    return utf8.left(from + win.left(c).toUtf8().size());
+}
+
+// File bytes as text for a size-limited consumer (an AI attachment):
+// decoded like decodeText(), then cut to at most capBytes of UTF-8 at a
+// safe position. *truncated says whether anything was cut.
+inline QString decodeCapped(const QByteArray &bytes, int capBytes, bool *truncated) {
+    const QString text = decodeText(bytes);
+    const QByteArray u8 = text.toUtf8();
+    if (truncated) *truncated = u8.size() > capBytes;
+    if (u8.size() <= capBytes) return text;
+    return QString::fromUtf8(utf8PrefixAtGrapheme(u8, capBytes));
 }
 
 }  // namespace NpText

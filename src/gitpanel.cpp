@@ -1015,7 +1015,7 @@ void GitPanel::loadHistory(int limit, bool append) {
             if (f.size() < 5) continue;
             auto *item = new QTreeWidgetItem(m_historyTree);
             item->setText(0, QString("%1  %2  ·  %3")
-                          .arg(f[1], f[2].left(60), f[4]));
+                          .arg(f[1], NpText::elide(f[2], 60), f[4]));
             item->setToolTip(0, QString("%1\n%2  (%3, %4)").arg(f[2], f[0], f[3], f[4]));
             item->setData(0, PathRole, f[1]);  // short hash
         }

@@ -1388,9 +1388,12 @@ void McpBridge::verbReadTab(QLocalSocket *client, int id,
         }
         cap = qMin(want, kReadTabCapChars);
     }
+    // max_bytes counts characters (UTF-16 units, as the tool description
+    // says). The cut moves back to a cluster boundary so it never splits a
+    // surrogate pair, a letter from its vowel sign, or a conjunct.
     const int fullSize = text.size();
     const bool truncated = fullSize > cap;
-    if (truncated) text.truncate(cap);
+    if (truncated) text.truncate(NpText::graphemeCut(text, cap));
     result[QStringLiteral("truncated")] = truncated;
     result[QStringLiteral("total_chars")] = fullSize;
     result[QStringLiteral("text")] = text;

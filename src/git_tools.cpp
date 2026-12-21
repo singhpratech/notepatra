@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "git_tools.h"
+#include "unicode_text.h"
 
 #include <QByteArray>
 #include <QDir>
@@ -165,7 +166,9 @@ QJsonObject capDiffPayload(const QByteArray &raw, int capBytes) {
         out["size_bytes"] = raw.size();
         return out;
     }
-    QByteArray clipped = raw.left(capBytes);
+    // Cut on a character / cluster boundary: a cut inside a 3-byte Hindi
+    // letter used to end the text in U+FFFD.
+    const QByteArray clipped = NpText::utf8PrefixAtGrapheme(raw, capBytes);
     QString text = QString::fromUtf8(clipped);
     text += QString("\n[... truncated — diff is %1 bytes; first %2 KB shown ...]")
                 .arg(raw.size()).arg(capBytes / 1024);
