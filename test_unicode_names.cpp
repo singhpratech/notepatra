@@ -155,6 +155,16 @@ int main(int argc, char **argv) {
         round = round && NpText::utf16ToCodePointIndex(mixed, NpText::codePointIndexToUtf16(mixed, cp)) == cp;
     check("cp -> utf16 -> cp round-trips", round);
 
+    // Bytes that are not UTF-8: a run of continuation bytes is cut where
+    // asked, not walked back to the start (which returned nothing).
+    check("utf8PrefixAtGrapheme: 1000 x 0x80, cap 500 -> 500 bytes",
+          NpText::utf8PrefixAtGrapheme(QByteArray(1000, char(0x80)), 500).size() == 500);
+    check("utf8PrefixAtGrapheme: Latin-1 degree run, cap 7 -> 7 bytes",
+          NpText::utf8PrefixAtGrapheme(QByteArray("t=") + QByteArray(40, char(0xB0)), 7) ==
+              QByteArray("t=") + QByteArray(5, char(0xB0)));
+    check("utf8PrefixAtGrapheme: a real 4-byte character is still not split",
+          NpText::utf8PrefixAtGrapheme(QString::fromUtf8("ab😀cd").toUtf8(), 4) == "ab");
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

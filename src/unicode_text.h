@@ -101,12 +101,16 @@ inline QByteArray utf8PrefixAtGrapheme(const QByteArray &utf8, int maxBytes) {
     if (utf8.size() <= maxBytes) return utf8;
     if (maxBytes <= 0) return QByteArray();
     auto isCont = [&](int i) { return (uchar(utf8.at(i)) & 0xC0) == 0x80; };
+    // A UTF-8 character has at most 3 continuation bytes, so never walk
+    // further than that: a run of them is not UTF-8 (Latin-1 "°°°", binary)
+    // and gets a plain byte cut, not a walk back to the start.
     int cut = maxBytes;
-    while (cut > 0 && isCont(cut)) --cut;
+    for (int k = 0; k < 3 && cut > 0 && isCont(cut); ++k) --cut;
+    if (cut > 0 && isCont(cut)) return utf8.left(maxBytes);
     int from = qMax(0, cut - 256);
-    while (from < cut && isCont(from)) ++from;
+    for (int k = 0; k < 3 && from < cut && isCont(from); ++k) ++from;
     int end = qMin(utf8.size(), cut + 64);
-    while (end < utf8.size() && isCont(end)) ++end;
+    for (int k = 0; k < 3 && end < utf8.size() && isCont(end); ++k) ++end;
     QTextCodec *const codec = QTextCodec::codecForName("UTF-8");
     QTextCodec::ConverterState state(QTextCodec::IgnoreHeader);
     const QString win = codec->toUnicode(utf8.constData() + from, end - from, &state);
