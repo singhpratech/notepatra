@@ -18,9 +18,13 @@
 // searched as it is. An ASCII needle can only ever match ASCII bytes, which
 // NFD never changes, so it is searched in the original text directly.
 //
-// Whole word: a match counts when neither neighbour is a word character
-// (letters, digits, combining marks, joiners, '_'). Unlike \b this works for
-// needles that start or end with punctuation or emoji.
+// Whole word follows Scintilla's rule, as Find Next always did: a match
+// counts when it starts where a run of word or punctuation characters
+// starts and ends where such a run ends. So `x;` is a whole word in `x;y`
+// and `-x` in `a-x`, as in Notepad++. Word characters are the editor's own
+// (a lexer may add `#`, `-`, `$`) for ASCII, and for the rest letters,
+// digits and marks, plus ZWNJ/ZWJ, which Scintilla counts as spaces and so
+// split Hindi words at every half form.
 //
 // No match may start or end inside an emoji cluster: 🇳🇮 is not found in
 // 🇮🇳🇮🇳, and replacing 🇮 never splits a flag or a ZWJ family.
@@ -80,22 +84,71 @@ inline uint decodeBefore(const char *d, qint64 len, qint64 pos, int *n) {
     return cp;
 }
 
-inline bool isWordCp(uint cp) {
-    if (cp < 0x80) return (cp >= '0' && cp <= '9') || (cp >= 'a' && cp <= 'z') ||
-                          (cp >= 'A' && cp <= 'Z') || cp == '_';
-    if (cp <= 0xFFFF) return UnicodeText::isWordChar(QChar(ushort(cp)));
-    return QChar::isLetterOrNumber(cp) || QChar::isMark(cp);
+// The editor's word characters among ASCII (Scintilla's SCI_GETWORDCHARS);
+// empty means Scintilla's default, letters, digits and '_'.
+struct WordChars {
+    bool ascii[128] = {};
+    WordChars() {
+        for (int c = 0; c < 128; ++c)
+            ascii[c] = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
+                       (c >= 'A' && c <= 'Z') || c == '_';
+    }
+    explicit WordChars(const QByteArray &chars) {
+        if (chars.isEmpty()) { *this = WordChars(); return; }
+        for (const char ch : chars)
+            if (uchar(ch) < 128) ascii[uchar(ch)] = true;
+    }
+};
+
+// Scintilla's character classes for word boundaries.
+enum class CharClass { Space, NewLine, Word, Punctuation };
+
+inline CharClass classOf(uint cp, const WordChars &wc) {
+    if (cp < 0x80) {
+        if (cp == '\r' || cp == '\n') return CharClass::NewLine;
+        if (cp < 0x20 || cp == ' ') return CharClass::Space;
+        return wc.ascii[cp] ? CharClass::Word : CharClass::Punctuation;
+    }
+    if (cp == 0x200C || cp == 0x200D) return CharClass::Word;
+    switch (QChar::category(cp)) {
+    case QChar::Letter_Uppercase: case QChar::Letter_Lowercase: case QChar::Letter_Titlecase:
+    case QChar::Letter_Modifier: case QChar::Letter_Other:
+    case QChar::Number_DecimalDigit: case QChar::Number_Letter: case QChar::Number_Other:
+    case QChar::Mark_NonSpacing: case QChar::Mark_SpacingCombining: case QChar::Mark_Enclosing:
+        return CharClass::Word;
+    case QChar::Separator_Line: case QChar::Separator_Paragraph:
+        return CharClass::NewLine;
+    case QChar::Separator_Space: case QChar::Other_Control: case QChar::Other_Format:
+    case QChar::Other_Surrogate: case QChar::Other_PrivateUse: case QChar::Other_NotAssigned:
+        return CharClass::Space;
+    default:
+        return CharClass::Punctuation;
+    }
 }
 
-inline bool wordCharBefore(const char *d, qint64 len, qint64 pos) {
-    if (pos <= 0) return false;
+inline CharClass classBefore(const char *d, qint64 len, qint64 pos, const WordChars &wc) {
     int n = 0;
-    return isWordCp(decodeBefore(d, len, pos, &n));
+    return classOf(decodeBefore(d, len, pos, &n), wc);
 }
-inline bool wordCharAt(const char *d, qint64 len, qint64 pos) {
-    if (pos >= len) return false;
+inline CharClass classAt(const char *d, qint64 len, qint64 pos, const WordChars &wc) {
     int n = 0;
-    return isWordCp(decodeAt(d, len, pos, &n));
+    return classOf(decodeAt(d, len, pos, &n), wc);
+}
+
+// Scintilla's Document::IsWordStartAt / IsWordEndAt.
+inline bool isWordStartAt(const char *d, qint64 len, qint64 pos, const WordChars &wc) {
+    if (pos >= len) return false;
+    if (pos <= 0) return true;
+    const CharClass at = classAt(d, len, pos, wc);
+    return (at == CharClass::Word || at == CharClass::Punctuation) &&
+           at != classBefore(d, len, pos, wc);
+}
+inline bool isWordEndAt(const char *d, qint64 len, qint64 pos, const WordChars &wc) {
+    if (pos <= 0) return false;
+    if (pos >= len) return true;
+    const CharClass before = classBefore(d, len, pos, wc);
+    return (before == CharClass::Word || before == CharClass::Punctuation) &&
+           before != classAt(d, len, pos, wc);
 }
 
 // True when byte `pos` falls strictly inside an emoji cluster, so a match
@@ -212,6 +265,7 @@ struct Query {
     bool regex = false;
     bool caseSensitive = false;
     bool wholeWord = false;  // literal only (a regex carries its own \b)
+    WordChars wordChars;     // the editor's, for whole word
 };
 
 // The Rust search over raw bytes (searched in place; bytes that are not
@@ -222,9 +276,11 @@ inline QVector<Match> rawFind(const char *d, qint64 len, const QByteArray &patte
 }
 
 // Whether a raw match is one the dialog reports.
-inline bool keep(const char *d, qint64 len, const Match &m, bool wholeWord) {
+inline bool keep(const char *d, qint64 len, const Match &m, const Query &q) {
     const qint64 s = qint64(m.start), e = qint64(m.start + m.length);
-    if (wholeWord && (wordCharBefore(d, len, s) || wordCharAt(d, len, e))) return false;
+    if (q.wholeWord && !(s < e && isWordStartAt(d, len, s, q.wordChars) &&
+                         isWordEndAt(d, len, e, q.wordChars)))
+        return false;
     return !splitsEmojiAt(d, len, s) && !splitsEmojiAt(d, len, e);
 }
 
@@ -278,7 +334,7 @@ inline QVector<Match> findAll(const char *d, qint64 len, const Query &q) {
     QVector<Match> out;
     out.reserve(raw.size());
     for (const Match &m : raw)
-        if (keep(d, len, m, q.wholeWord)) out.append(m);
+        if (keep(d, len, m, q)) out.append(m);
     return out;
 }
 
@@ -306,7 +362,7 @@ inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart,
                 const auto raw =
                     rawFind(d, len, pattern8, q.regex, q.caseSensitive, from, len, 64);
                 for (const Match &m : raw)
-                    if (acceptForward(m) && keep(d, len, m, q.wholeWord)) { *hit = m; return true; }
+                    if (acceptForward(m) && keep(d, len, m, q)) { *hit = m; return true; }
                 if (raw.size() < 64) return false;
                 const Match &last = raw.last();
                 from = qint64(last.start + last.length) + (last.length == 0 ? 1 : 0);
@@ -318,7 +374,7 @@ inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart,
             const qint64 b = std::min(len, a + window);
             for (const Match &m : canonicalSpans(d, len, q, a, b)) {
                 if (b < len && qint64(m.start) >= b - margin) break;
-                if (acceptForward(m) && keep(d, len, m, q.wholeWord)) { *hit = m; return true; }
+                if (acceptForward(m) && keep(d, len, m, q)) { *hit = m; return true; }
             }
             if (b >= len) return false;
             a = std::max(a + 1, b - margin);
@@ -337,7 +393,7 @@ inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart,
                           std::numeric_limits<qint64>::max());
         }
         for (auto it = raw.crbegin(); it != raw.crend(); ++it)
-            if (acceptBackward(*it) && keep(d, len, *it, q.wholeWord)) { *hit = *it; return true; }
+            if (acceptBackward(*it) && keep(d, len, *it, q)) { *hit = *it; return true; }
         if (a == 0) return false;
         window *= 2;
     }

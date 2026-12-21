@@ -760,8 +760,14 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     EXPECT("👩 is not found inside a ZWJ family", countOf(u("👩")).startsWith("Count: 0 match(es)"));
     EXPECT("😀 found twice", countOf(u("😀")).startsWith("Count: 2 match(es)"));
     checkNamed(ui.findTab, "Match whole word only")->setChecked(true);
-    EXPECT("whole-word 😀 matches only the one between spaces",
+    // Scintilla's rule: an emoji is punctuation, so 😀 ends a run before
+    // the letter x and both count as whole words (as in Notepad++).
+    EXPECT("whole-word 😀 follows Scintilla's word ends",
+           countOf(u("😀")).startsWith("Count: 2 match(es)"));
+    ed->setText(u("a😀😀 😀\n"));
+    EXPECT("whole-word 😀 is not found inside a run of emoji",
            countOf(u("😀")).startsWith("Count: 1 match(es)"));
+    ed->setText(u("🇮🇳🇮🇳 👨‍👩‍👧 a 😀 b 😀x\n"));
     checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
     dlg.showReplace();
     ui.replFind->setCurrentText(u("🇮"));
@@ -1315,6 +1321,86 @@ static void testSearchPerf(MainWindow &mw, Editor *ed) {
     ed->setText(QString());
 }
 
+// ── Review B10a: whole word = Scintilla's rule, as Find Next always was ──────
+// For ASCII text every whole-word Find Next and Count must be what
+// QScintilla's own findFirst(wholeWord) finds, with the editor's word
+// characters (a lexer may add '#', '$', '-').
+static void testWholeWordMatchesScintilla(MainWindow &mw, Editor *ed) {
+    std::printf("-- whole word matches QScintilla's\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showFind();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.findTab, "Normal")->setChecked(true);
+    checkNamed(ui.findTab, "Match whole word only")->setChecked(true);
+    checkNamed(ui.findTab, "Match case")->setChecked(true);
+    QPushButton *next = buttonNamed(ui.findTab, "Find Next");
+    QPushButton *count = buttonNamed(ui.findTab, "Count");
+    const char *docs[] = {
+        "x;y x; x;", "foo_bar foo-bar foo", "-x a-x -x", "a.b a.b.c (a.b) a.bc .a.b",
+        "#include <x> #include a#include", "$var $var2 a$var ($var)", "foo  foo\tfoo\nfoo\r\nfoo",
+        "foo(foo)foo foo--foo ..foo.. foo;foo;;foo", "a+b a+b+c +b ++b b+", "foo123 123foo 123 1234",
+        "x", "x;;x;", "if(a==b) a==b ==b a===b", "end.", "  spaced  out  ",
+    };
+    const char *needles[] = {"x;", "foo", "-x", "a.b", ".", "#include", "$var", ";", "+b",
+                             "a+b", "123", "o", "foo;", "==", "a==b", "x", "end.", "out", "b+"};
+    const QByteArray wordSets[] = {
+        QByteArray(),
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#",
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$@%&",
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-",
+    };
+    int compared = 0, mismatches = 0;
+    for (const QByteArray &wc : wordSets) {
+        if (wc.isEmpty())
+            ed->SendScintilla(QsciScintilla::SCI_SETCHARSDEFAULT);
+        else
+            ed->SendScintilla(QsciScintilla::SCI_SETWORDCHARS, 0UL, wc.constData());
+        for (const char *doc : docs) {
+            for (const char *needle : needles) {
+                ed->setText(QString::fromUtf8(doc));
+                QStringList want, got;
+                ed->SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+                while (ed->findFirst(needle, false, true, true, false, true)) {
+                    const QString sel = QString("%1-%2")
+                        .arg(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART))
+                        .arg(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND));
+                    if (want.contains(sel)) break;
+                    want << sel;
+                }
+                ui.findInput->setCurrentText(needle);
+                ed->SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+                for (int i = 0; i < 20; ++i) {
+                    next->click();
+                    if (dialogStatus(&dlg).startsWith("Reached")) break;
+                    got << QString("%1-%2")
+                        .arg(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART))
+                        .arg(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND));
+                }
+                count->click();
+                const bool countOk =
+                    dialogStatus(&dlg).startsWith(QString("Count: %1 ").arg(want.size()));
+                ++compared;
+                if (want != got || !countOk) {
+                    ++mismatches;
+                    if (mismatches <= 12)
+                        std::printf("    wc=%s doc=\"%s\" needle=\"%s\": scintilla [%s] ours [%s] %s\n",
+                                    wc.isEmpty() ? "default" : wc.right(4).constData(), doc, needle,
+                                    want.join(' ').toUtf8().constData(),
+                                    got.join(' ').toUtf8().constData(),
+                                    dialogStatus(&dlg).toUtf8().constData());
+                }
+            }
+        }
+    }
+    ed->SendScintilla(QsciScintilla::SCI_SETCHARSDEFAULT);
+    checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
+    checkNamed(ui.findTab, "Match case")->setChecked(false);
+    EXPECT(QString("whole-word Find Next and Count equal QScintilla's in %1 of %2 cases")
+               .arg(compared - mismatches).arg(compared).toUtf8().constData(),
+           mismatches == 0 && compared > 200);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1358,6 +1444,7 @@ int main(int argc, char *argv[]) {
     testUtf16NoBomRoundTrip(wd.path());
     testStrayNulRoundTrip(wd.path());
     testSearchPerf(mw, ed);
+    testWholeWordMatchesScintilla(mw, ed);
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

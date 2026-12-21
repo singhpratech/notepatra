@@ -75,9 +75,19 @@ static DocBytes docBytes(Editor *e) {
     return {data ? data : "", data ? len : 0};
 }
 
+// The editor's word characters (its lexer's), for whole word.
+static TextSearch::WordChars editorWordChars(Editor *e) {
+    const long n = e->SendScintilla(QsciScintilla::SCI_GETWORDCHARS, 0UL, static_cast<void *>(nullptr));
+    QByteArray chars(int(qMax(0L, n)) + 1, '\0');
+    if (n > 0) e->SendScintilla(QsciScintilla::SCI_GETWORDCHARS, 0UL, static_cast<void *>(chars.data()));
+    chars.truncate(int(qMax(0L, n)));
+    return TextSearch::WordChars(chars);
+}
+
 // Every match of `spec` in the editor's document, as byte spans (Scintilla
 // positions), and in a QString (a file on disk).
-static QVector<RustCore::Match> dialogSpans(Editor *e, const SearchSpec &spec) {
+static QVector<RustCore::Match> dialogSpans(Editor *e, SearchSpec spec) {
+    spec.wordChars = editorWordChars(e);
     const DocBytes doc = docBytes(e);
     return TextSearch::findAll(doc.data, doc.len, spec);
 }
@@ -133,7 +143,8 @@ static void replaceDocument(Editor *e, const QByteArray &bytes) {
 // Scintilla positions. QScintilla's own regex engine (findFirst) matches
 // BYTES, so `[०-९]+` selected part of a Devanagari character and Replace
 // wrote into the middle of one (पृष्ठ -> #ृष्ठ).
-static bool selectRustMatch(Editor *e, const SearchSpec &spec, bool forward) {
+static bool selectRustMatch(Editor *e, SearchSpec spec, bool forward) {
+    spec.wordChars = editorWordChars(e);
     const long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
     const long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
     const DocBytes doc = docBytes(e);
@@ -906,7 +917,9 @@ void FindReplaceDialog::doReplace() {
             // start on must be exactly the selection.
             const DocBytes doc = docBytes(e);
             RustCore::Match m{0, 0};
-            if (TextSearch::findNext(doc.data, doc.len, spec, selStart, selStart, true, &m)
+            SearchSpec here = spec;
+            here.wordChars = editorWordChars(e);
+            if (TextSearch::findNext(doc.data, doc.len, here, selStart, selStart, true, &m)
                 && long(m.start) == selStart && long(m.start + m.length) == selEnd) {
                 const QByteArray hit8(doc.data + m.start, int(m.length));
                 const QString hit = QString::fromUtf8(hit8);
