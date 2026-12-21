@@ -86,6 +86,18 @@ static int g_pass = 0, g_fail = 0;
 
 namespace {
 
+// Alt+X refusals in the UI language: Editor's source text, %1 = the code point.
+const char kSurrogate[] = "%1 is a surrogate code point, not a character.";
+const char kNonChar[] = "%1 is a noncharacter and cannot be inserted.";
+const char kNul[] = "U+0000 (NUL) cannot be inserted.";
+const char kControl[] = "%1 is a control character and is not inserted this way.";
+const char kRange[] = "Unicode ends at U+10FFFF.";
+const char kUnassigned[] = "%1 is not an assigned character.";
+QString refusal(const char *text, uint cp) {
+    const QString t = QCoreApplication::translate("Editor", text);
+    return t.contains(QLatin1String("%1")) ? t.arg(NpUnicodeHex::label(cp)) : t;
+}
+
 void pump(int ms) {
     QElapsedTimer t;
     t.start();
@@ -453,20 +465,22 @@ void testAltX(MainWindow *mw, Editor *e) {
     act->trigger();
     EXPECT("a selected character becomes its code", e->text() == "word U+263A more");
 
-    struct Bad { const char *hex; const char *word; };
-    const Bad bad[] = {{"D800", "surrogate"}, {"U+DFFF", "surrogate"}, {"FFFE", "noncharacter"},
-                       {"1FFFF", "noncharacter"}, {"FDD0", "noncharacter"}, {"U+0000", "NUL"},
-                       {"and", "control"}, {"U+009F", "control"},
-                       {"U+1234567", "10FFFF"}, {"U+110000", "10FFFF"}, {"0378", "assigned"},
-                       {"U+50000", "assigned"}};
+    struct Bad { const char *hex; const char *text; uint cp; };
+    const Bad bad[] = {{"D800", kSurrogate, 0xD800}, {"U+DFFF", kSurrogate, 0xDFFF},
+                       {"FFFE", kNonChar, 0xFFFE}, {"1FFFF", kNonChar, 0xFFFF},
+                       {"FDD0", kNonChar, 0xFDD0}, {"U+0000", kNul, 0},
+                       {"and", kControl, 0xD}, {"U+009F", kControl, 0x9F},
+                       {"U+1234567", kRange, 0}, {"U+110000", kRange, 0},
+                       {"0378", kUnassigned, 0x378}, {"U+50000", kUnassigned, 0x50000}};
     for (const Bad &b : bad) {
         reset(e, QString::fromLatin1(b.hex));
         mw->statusBar()->clearMessage();
         act->trigger();
         const QString msg = mw->statusBar()->currentMessage();
+        const QString want = refusal(b.text, b.cp);
         const QString label = QStringLiteral("refused with a message: %1").arg(b.hex);
         EXPECT(qPrintable(label), e->text() == QLatin1String(b.hex) &&
-                                      msg.contains(QLatin1String(b.word)) &&
+                                      msg.contains(want) &&
                                       !e->isUndoAvailable());
     }
     reset(e, "a U+0009");
@@ -516,13 +530,13 @@ void testAltX(MainWindow *mw, Editor *e) {
     act->trigger();
     EXPECT("all tries refused: the message is about the shortest (U+FFFF, a noncharacter)",
            e->text() == "rgb ffffff" &&
-               mw->statusBar()->currentMessage().contains("noncharacter") &&
+               mw->statusBar()->currentMessage().contains(refusal(kNonChar, 0xFFFF)) &&
                !mw->statusBar()->currentMessage().contains("10FFFF"));
     reset(e, "U+A2603");
     mw->statusBar()->clearMessage();
     act->trigger();
     EXPECT("with U+ every digit counts: U+A2603 is refused",
-           e->text() == "U+A2603" && mw->statusBar()->currentMessage().contains("assigned"));
+           e->text() == "U+A2603" && mw->statusBar()->currentMessage().contains(refusal(kUnassigned, 0xA2603)));
 
     // Every selection and caret on its own, in one undo step.
     using SB = QsciScintillaBase;
@@ -540,7 +554,7 @@ void testAltX(MainWindow *mw, Editor *e) {
     mw->statusBar()->clearMessage();
     act->trigger();
     EXPECT("two selections, one refused: the other converts, the message says why",
-           e->text() == "& 03" && mw->statusBar()->currentMessage().contains("control"));
+           e->text() == "& 03" && mw->statusBar()->currentMessage().contains(refusal(kControl, 0x3)));
     reset(e, "1F525\n2603");
     e->SendScintilla(SB::SCI_SETSELECTION, 5UL, 5L);
     e->SendScintilla(SB::SCI_ADDSELECTION, 10UL, 10L);
@@ -573,7 +587,7 @@ void testAltX(MainWindow *mw, Editor *e) {
     mw->statusBar()->clearMessage();
     act->trigger();
     EXPECT("after undo and redo the A is read as hex again (U+000A, refused)",
-           e->text() == "x A" && mw->statusBar()->currentMessage().contains("control"));
+           e->text() == "x A" && mw->statusBar()->currentMessage().contains(refusal(kControl, 0xA)));
     reset(e, "x 0041");
     act->trigger();
     e->SendScintilla(SB::SCI_GOTOPOS, 0);
@@ -607,7 +621,7 @@ void testPicker(MainWindow *mw, Editor *e) {
     QAction *menuOwner = nullptr;
     for (QAction *a : mw->findChildren<QAction *>())
         if (a->menu() && a->menu()->actions().contains(act)) menuOwner = a;
-    EXPECT("it sits in the Insert submenu", menuOwner && menuOwner->text().contains("Insert"));
+    EXPECT("it sits in the Insert submenu", menuOwner && menuOwner->text() == QCoreApplication::translate("MainWindow", "Insert"));
 
     reset(e, "a b");
     e->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 1);
@@ -896,7 +910,10 @@ void testPicker(MainWindow *mw, Editor *e) {
            p->categoryList()->item(3)->text().startsWith(QString::fromUtf8("Животные")) && fits());
     QApplication::removeTranslator(&longNames);
     pump(20);
-    EXPECT("back in English the list is narrow again", fits() && p->categoryList()->width() <= 200);
+    // Back in the UI language: still fits, and narrow again when that is English.
+    const bool english = p->categoryList()->item(3)->text() == QLatin1String("Animals & Nature");
+    EXPECT("back in the UI language the list fits (narrow again in English)",
+           fits() && (!english || p->categoryList()->width() <= 200));
 }
 
 
@@ -935,11 +952,19 @@ void testContextMenu(MainWindow *mw, Editor *e) {
         const QList<QAction *> acts = m->actions();
         const int at = acts.indexOf(ctx);
         if (at > 0) before = acts.at(at - 1)->text();
-        static const QRegularExpression mnemonic(QStringLiteral("&([^&])"));
-        const QString mine = mnemonic.match(ctx->text()).captured(1).toLower();
+        // The letter after a single '&' ("&&" is a literal ampersand).
+        auto mnemonic = [](const QString &t) {
+            for (int i = 0; i + 1 < t.size(); ++i) {
+                if (t.at(i) != QLatin1Char('&')) continue;
+                if (t.at(i + 1) == QLatin1Char('&')) { ++i; continue; }
+                return t.mid(i + 1, 1).toLower();
+            }
+            return QString();
+        };
+        const QString mine = mnemonic(ctx->text());
         for (QAction *a : acts)
-            if (!a->isSeparator() && mnemonic.match(a->text()).captured(1).toLower() == mine) ++sameLetter;
-        QTest::keyClick(m, Qt::Key_E);
+            if (!a->isSeparator() && !mine.isEmpty() && mnemonic(a->text()) == mine) ++sameLetter;
+        if (!mine.isEmpty() && mine.at(0).toLatin1()) QTest::keyClick(m, mine.at(0).toLatin1());
     });
     EXPECT("right-click menu has Emoji & Symbols", ctx != nullptr);
     EXPECT("it sits right after Paste", before == QCoreApplication::translate("Editor", "&Paste"));
@@ -1010,7 +1035,7 @@ void testFocus(MainWindow *mw, Editor *e) {
     mw->statusBar()->clearMessage();
     altX(field);
     EXPECT("line edit: after undo and redo the A is read as hex again",
-           field->text() == "x A" && mw->statusBar()->currentMessage().contains("control"));
+           field->text() == "x A" && mw->statusBar()->currentMessage().contains(refusal(kControl, 0xA)));
     field->setText("word 263A");
     field->setSelection(5, 4);
     altX(field);
@@ -1022,7 +1047,7 @@ void testFocus(MainWindow *mw, Editor *e) {
     mw->statusBar()->clearMessage();
     altX(field);
     EXPECT("line edit: a refusal says why", field->text() == "D800" &&
-                                                mw->statusBar()->currentMessage().contains("surrogate"));
+                                                mw->statusBar()->currentMessage().contains(refusal(kSurrogate, 0xD800)));
     EmojiPicker *p0 = nullptr;
     field->setEchoMode(QLineEdit::Password);
     field->setText("1F525");
@@ -1034,11 +1059,13 @@ void testFocus(MainWindow *mw, Editor *e) {
     altX(field);
     EXPECT("read-only field: nothing converts, the status bar says why",
            field->text() == "1F525" && e->text() == "cafe" &&
-               mw->statusBar()->currentMessage() == "This field is read-only.");
+               mw->statusBar()->currentMessage() ==
+                   QCoreApplication::translate("MainWindow", "This field is read-only."));
     mw->statusBar()->clearMessage();
     picker(field);
     EXPECT("read-only field: no picker, the status bar says why",
-           !visiblePicker(mw) && mw->statusBar()->currentMessage() == "This field is read-only.");
+           !visiblePicker(mw) && mw->statusBar()->currentMessage() ==
+                   QCoreApplication::translate("MainWindow", "This field is read-only."));
     field->setReadOnly(false);
     field->setText("ab " + QString(QChar(0xE9)));
     field->setMaxLength(6);
@@ -1046,7 +1073,8 @@ void testFocus(MainWindow *mw, Editor *e) {
     altX(field);
     EXPECT("Alt+X result longer than the field allows: nothing changes, a message",
            field->text() == "ab " + QString(QChar(0xE9)) &&
-               mw->statusBar()->currentMessage().contains("fit"));
+               mw->statusBar()->currentMessage().contains(QCoreApplication::translate(
+                   "NpTextField", "The result does not fit in this field.")));
     field->setText("abcd");
     field->setMaxLength(5);
     const QStringList recentBefore = EmojiPicker::recent();
@@ -1215,6 +1243,8 @@ void testFocus(MainWindow *mw, Editor *e) {
         pump(30);
         altX(findField);
         EXPECT("Alt+X in the Find field leaves the document alone", e->text() == "cafe");
+        // Alt+X is "E&xtended" in English only; elsewhere the key may type an x.
+        dlg->findInput()->setEditText("1F525");
         findField->setFocus();
         pump(20);
         alt->trigger();

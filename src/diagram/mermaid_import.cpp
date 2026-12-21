@@ -344,11 +344,12 @@ QString mermaidToNpd(const QString &mermaid, QString *error, QString *errorLocal
         if (parseNodeToken(line, id, shape)) registerNode(line);
     }
 
-    if (nodeDecls.isEmpty() && edgeLines.isEmpty())
+    if (nodeDecls.isEmpty() && edgeLines.isEmpty()) {
+        if (flowHeader)
+            return fail(QT_TRANSLATE_NOOP("MermaidImport", "the Mermaid flowchart has no nodes or edges to import"), false);
         //: %1 = the "Supported: ..." sentence.
-        return flowHeader
-                   ? fail(QT_TRANSLATE_NOOP("MermaidImport", "the Mermaid flowchart has no nodes or edges to import"), false)
-                   : fail(QT_TRANSLATE_NOOP("MermaidImport", "found no Mermaid flowchart nodes or edges to import. %1"), true);
+        return fail(QT_TRANSLATE_NOOP("MermaidImport", "found no Mermaid flowchart nodes or edges to import. %1"), true);
+    }
 
     QStringList out;
     out << "# imported from Mermaid";

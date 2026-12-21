@@ -2712,7 +2712,7 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     if (QAction *picker = window()->findChild<QAction *>(QStringLiteral("actionEmojiPicker"))) {
         // The picker types where focus is: make that this editor.
         QPointer<QAction> act = picker;
-        auto *emojiAct = menu.addAction(tr("&Emoji && Symbols..."), this, [this, act]() {
+        auto *emojiAct = menu.addAction(tr("Emoji && &Symbols..."), this, [this, act]() {
             setFocus();
             if (act) act->trigger();
         });

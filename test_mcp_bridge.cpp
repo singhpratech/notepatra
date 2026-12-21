@@ -5333,7 +5333,7 @@ private slots:
                      {"match_case", false}, {"scope", "all_open"}});
         QFrame *card = waitForCard();
         QVERIFY(card);
-        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("2 open tab(s)")));
+        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("2 open tab")));
         VERIFY_CARD_WORDING(cardText().contains(QLatin1String("case-insensitive")));
         // R17: find, replace and the per-tab counts, in the scrollable box.
         auto *full = card->findChild<QPlainTextEdit *>(QStringLiteral("mcpApprovalPreviewFull"));

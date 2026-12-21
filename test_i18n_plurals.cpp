@@ -189,6 +189,83 @@ QList<Case> cases() {
                     return t("ProjectSearch", "%1 in %2", 0, "search hit summary: %1 = N hit(s), %2 = M file(s)")
                         .arg(t("ProjectSearch", "%n hit(s)", hits), t("ProjectSearch", "%n file(s)", files));
                 })};
+    // Project Search totals and the all-open apply_edit card: every count is
+    // its own %n message, so "1 match across 1 file", never "1 matches".
+    auto psM = [](int n) { return t("ProjectSearch", "%n match(es)", n); };
+    auto psF = [](int n) { return t("ProjectSearch", "%n file(s)", n); };
+    out << Case{"project search done", "src/projectsearch.cpp",
+                {"\"✓ %1 across %n file(s) · scanned %2, %3 lines in %4.\"", "\"%n match(es)\""},
+                {"✓ %1 matches across", "scanned %2 files"},
+                overGrid([counted](int m, int f) {
+                    return "✓ " + counted(m, "%1 match", "%1 matches") + " across "
+                           + counted(f, "%1 file", "%1 files") + " · scanned "
+                           + counted(m, "%1 file", "%1 files") + ", 400 lines in 0.2 s.";
+                }),
+                overGrid([psM, psF](int m, int f) {
+                    return t("ProjectSearch", "✓ %1 across %n file(s) · scanned %2, %3 lines in %4.", f)
+                        .arg(psM(m), psF(m), "400", "0.2 s");
+                })};
+    out << Case{"project search stopped", "src/projectsearch.cpp",
+                {"\"⏸ Stopped at user request — showing %1 across \""}, {"showing %1 matches across"},
+                overGrid([counted](int m, int f) {
+                    return "⏸ Stopped at user request — showing " + counted(m, "%1 match", "%1 matches")
+                           + " across " + counted(f, "%1 file", "%1 files")
+                           + " · 400 lines scanned · 0.2 s. Search again to see more results.";
+                }),
+                overGrid([psM](int m, int f) {
+                    return t("ProjectSearch", "⏸ Stopped at user request — showing %1 across %n file(s) · "
+                                              "%2 lines scanned · %3. Search again to see more results.", f)
+                        .arg(psM(m), "400", "0.2 s");
+                })};
+    out << Case{"project search none", "src/projectsearch.cpp",
+                {"\"No matches — scanned %n file(s), %1 lines in %2.\""}, {"No matches — scanned %1 files"},
+                overCounts([counted](int f) {
+                    return "No matches — scanned " + counted(f, "%1 file", "%1 files") + ", 400 lines in 0.2 s.";
+                }),
+                overCounts([](int f) {
+                    return t("ProjectSearch", "No matches — scanned %n file(s), %1 lines in %2.", f).arg("400", "0.2 s");
+                })};
+    out << Case{"project search checkpoint", "src/projectsearch.cpp",
+                {"\"<b>Found %1 across %n file(s).</b>\""}, {"Found %1 matches across %n file(s)"},
+                overGrid([counted](int m, int f) {
+                    return "<b>Found " + counted(m, "%1 match", "%1 matches") + " across "
+                           + counted(f, "%1 file", "%1 files") + ".</b>";
+                }),
+                overGrid([psM](int m, int f) {
+                    return t("ProjectSearch", "<b>Found %1 across %n file(s).</b>", f).arg(psM(m));
+                })};
+    out << Case{"project search notification", "src/projectsearch.cpp",
+                {"\"No matches · scanned %n file(s) in %1.\"", "\"Stopped at your request · kept %1 across \"",
+                 "\"Found %1 across %n file(s) in %2.\""},
+                {"No matches · scanned %1 files", "kept %1 matches across", "Found %1 matches across %2 files"},
+                overGrid([counted](int m, int f) {
+                    return QStringList{"No matches · scanned " + counted(f, "%1 file", "%1 files") + " in 0.2 s.",
+                                       "Stopped at your request · kept " + counted(m, "%1 match", "%1 matches")
+                                           + " across " + counted(f, "%1 file", "%1 files") + " · 0.2 s.",
+                                       "Found " + counted(m, "%1 match", "%1 matches") + " across "
+                                           + counted(f, "%1 file", "%1 files") + " in 0.2 s."}
+                        .join('\n');
+                }),
+                overGrid([psM](int m, int f) {
+                    return QStringList{t("ProjectSearch", "No matches · scanned %n file(s) in %1.", f).arg("0.2 s"),
+                                       t("ProjectSearch", "Stopped at your request · kept %1 across %n file(s) · %2.", f)
+                                           .arg(psM(m), "0.2 s"),
+                                       t("ProjectSearch", "Found %1 across %n file(s) in %2.", f).arg(psM(m), "0.2 s")}
+                        .join('\n');
+                })};
+    out << Case{"mcp apply_edit all open", "src/mcp_bridge.cpp",
+                {"\"apply_edit in %1: %2 (%n match(es) in total)\"", "\"%n open tab(s)\""},
+                {"apply_edit in %1 open tab(s)"},
+                overGrid([counted](int tabs, int m) {
+                    return "apply_edit in " + counted(tabs, "%1 open tab", "%1 open tabs")
+                           + ": replace every literal match of 'a' with 'b' ("
+                           + counted(m, "%1 match", "%1 matches") + " in total)";
+                }),
+                overGrid([](int tabs, int m) {
+                    return t("McpBridge", "apply_edit in %1: %2 (%n match(es) in total)", m)
+                        .arg(t("McpBridge", "%n open tab(s)", tabs),
+                             "replace every literal match of 'a' with 'b'");
+                })};
     out << Case{"find in files summary", "src/findreplace.cpp",
                 {"Find in Files: %1 in %2", "%n hit(s)", "%n file(s)"}, {"Find in Files: %1 hit(s) in %2 file(s)"},
                 overGrid([counted](int hits, int files) {

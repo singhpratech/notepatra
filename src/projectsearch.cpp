@@ -1522,6 +1522,14 @@ void ProjectSearch::onSoftWarning(int totalMatches) {
 //   • Continue (keep going) → resumePastCheckpoint()
 //   • Show me these       → stopButShowResults() (keep partial results)
 //   • Cancel              → cancel() (will discard via cancelSearch path)
+// Count phrases nested as %1/%2 so every count in a sentence has its own plural.
+static QString psearchMatches(int n) {
+    return npDisplayTemplate(ProjectSearch::tr("%n match(es)", nullptr, n));
+}
+static QString psearchFiles(int n) {
+    return npDisplayTemplate(ProjectSearch::tr("%n file(s)", nullptr, n));
+}
+
 void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
                                         int filesDone, int filesTotal) {
     const int pct = filesTotal > 0
@@ -1532,9 +1540,10 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
     box.setIcon(QMessageBox::Warning);
     box.setWindowTitle(tr("Project Search — large result set"));
     box.setText(npRichDigits(
-        npDisplayTemplate(tr("<b>Found %1 matches across %n file(s).</b>", nullptr,
+        //: %1 = "N match(es)".
+        npDisplayTemplate(tr("<b>Found %1 across %n file(s).</b>", nullptr,
                              int(filesWithMatches)))
-            .arg(npDisplayNumber(totalMatches)),
+            .arg(psearchMatches(totalMatches)),
         box.font(), /*html=*/true));
     box.setInformativeText(npRichDigits(
         npDisplayTemplate(tr("Scanned %1 of %2 files (%3%). %n file(s) still to go.<br><br>"
@@ -1863,22 +1872,26 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         : 0;
 
     if (totalMatches == 0) {
-        npSetDigitText(m_statusLabel, tr("No matches — scanned %1 files, %2 lines in %3.")
-                                   .arg(npDisplayNumber(totalFiles), lines, elapsed));
+        npSetDigitText(m_statusLabel,
+            npDisplayTemplate(tr("No matches — scanned %n file(s), %1 lines in %2.", nullptr,
+                                 totalFiles))
+                .arg(lines, elapsed));
     } else if (m_stoppedAtCheckpoint) {
         // v0.1.93 — user clicked "Show me these" at the 50k checkpoint.
         // Different status text so they know they're looking at a partial
         // (but their own choice).
         npSetDigitText(m_statusLabel, 
-            npDisplayTemplate(tr("⏸ Stopped at user request — showing %1 matches across "
+            //: %1 = "N match(es)".
+            npDisplayTemplate(tr("⏸ Stopped at user request — showing %1 across "
                                  "%n file(s) · %2 lines scanned · %3. Search again to "
                                  "see more results.", nullptr, int(filesWithMatches)))
-                .arg(npDisplayNumber(totalMatches), lines, elapsed));
+                .arg(psearchMatches(totalMatches), lines, elapsed));
     } else {
         npSetDigitText(m_statusLabel, 
-            npDisplayTemplate(tr("✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.",
+            //: %1 = "N match(es)", %2 = "N file(s)" scanned.
+            npDisplayTemplate(tr("✓ %1 across %n file(s) · scanned %2, %3 lines in %4.",
                                  nullptr, int(filesWithMatches)))
-                .arg(npDisplayNumber(totalMatches), npDisplayNumber(totalFiles), lines, elapsed));
+                .arg(psearchMatches(totalMatches), psearchFiles(totalFiles), lines, elapsed));
     }
 
     // v0.1.93 — desktop notification when a long search completes while
@@ -1906,17 +1919,21 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         QString title, body;
         if (totalMatches == 0) {
             title = tr("Notepatra — Project Search");
-            body = tr("No matches · scanned %1 files in %2.")
-                       .arg(npDisplayNumber(totalFiles), elapsed);
+            body = npDisplayTemplate(tr("No matches · scanned %n file(s) in %1.", nullptr,
+                                        totalFiles))
+                       .arg(elapsed);
         } else if (m_stoppedAtCheckpoint) {
             title = tr("Notepatra — Project Search (partial)");
-            body = tr("Stopped at your request · kept %1 matches across "
-                           "%2 files · %3.")
-                       .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), elapsed);
+            //: %1 = "N match(es)".
+            body = npDisplayTemplate(tr("Stopped at your request · kept %1 across "
+                                        "%n file(s) · %2.", nullptr, filesWithMatches))
+                       .arg(psearchMatches(totalMatches), elapsed);
         } else {
             title = tr("Notepatra — Project Search done");
-            body = tr("Found %1 matches across %2 files in %3.")
-                       .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), elapsed);
+            //: %1 = "N match(es)".
+            body = npDisplayTemplate(tr("Found %1 across %n file(s) in %2.", nullptr,
+                                        filesWithMatches))
+                       .arg(psearchMatches(totalMatches), elapsed);
         }
         s_notifyTray->showMessage(title, body, QSystemTrayIcon::Information,
                                   /*timeoutMs*/ 6000);
