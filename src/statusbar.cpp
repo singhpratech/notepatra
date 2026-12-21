@@ -2,6 +2,7 @@
 
 #include "statusbar.h"
 #include "numerals.h"
+#include "numerals_render.h"
 #include <QHBoxLayout>
 #include <QFont>
 #include <QMouseEvent>
@@ -39,14 +40,14 @@ static void refreshSize(QLabel *size) {
     const QVariant words = size->property("npWords");
     if (words.isValid()) {
         //: Status bar: %1 = document length in characters, %2 = line count, %3 = word count.
-        size->setText(QCoreApplication::translate("NppStatusBar",
+        size->setText(npRichDigits(QCoreApplication::translate("NppStatusBar",
                                                   "length : %1   lines : %2   words : %3")
                           .arg(npDisplayNumber(length), npDisplayNumber(lines),
-                               npDisplayDigits(words.toString())));
+                               npDisplayDigits(words.toString())), size->font()));
     } else {
         //: Status bar: %1 = document length in characters, %2 = line count.
-        size->setText(QCoreApplication::translate("NppStatusBar", "length : %1   lines : %2")
-                          .arg(npDisplayNumber(length), npDisplayNumber(lines)));
+        size->setText(npRichDigits(QCoreApplication::translate("NppStatusBar", "length : %1   lines : %2")
+                          .arg(npDisplayNumber(length), npDisplayNumber(lines)), size->font()));
     }
 }
 
@@ -174,7 +175,7 @@ void NppStatusBar::updatePosition(int line, int col, int pos) {
     m_pos->setProperty("npLine", line);
     m_pos->setProperty("npCol", col);
     m_pos->setProperty("npPos", pos);
-    m_pos->setText(positionText(m_pos));
+    m_pos->setText(npRichDigits(positionText(m_pos), m_pos->font()));
 }
 
 void NppStatusBar::updateSelection(int chars, int lines) {
@@ -182,9 +183,10 @@ void NppStatusBar::updateSelection(int chars, int lines) {
         m_pos->setProperty("npSelChars", chars);
         m_pos->setProperty("npSelLines", lines);
         //: Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.
-        m_pos->setText(tr("%1   |   Sel : %2 | %3")
-                           .arg(positionText(m_pos).trimmed(), npDisplayNumber(chars),
-                                npDisplayNumber(lines)));
+        m_pos->setText(npRichDigits(tr("%1   |   Sel : %2 | %3")
+                                        .arg(positionText(m_pos).trimmed(), npDisplayNumber(chars),
+                                             npDisplayNumber(lines)),
+                                    m_pos->font()));
     }
 }
 
@@ -216,8 +218,9 @@ void NppStatusBar::updateChangeHistory(int modified, int saved) {
     m_changes->setProperty("npModified", modified);
     m_changes->setProperty("npSaved", saved);
     //: Status bar: lines modified and not saved, lines saved this session.
-    m_changes->setText(tr("%1 modified  ·  %2 saved")
-                           .arg(npDisplayNumber(modified), npDisplayNumber(saved)));
+    m_changes->setText(npRichDigits(tr("%1 modified  ·  %2 saved")
+                                        .arg(npDisplayNumber(modified), npDisplayNumber(saved)),
+                                    m_changes->font()));
 }
 
 void NppStatusBar::updateLanguage(const QString &lang) { m_lang->setText(" " + displayName(lang)); }

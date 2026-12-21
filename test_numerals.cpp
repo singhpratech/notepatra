@@ -19,6 +19,12 @@
 //       reply stay ASCII under hi+native.
 //   N6  View > Summary: line and length counts in Devanagari, the file path
 //       keeps its digits (not on Windows: a message box offscreen crashes).
+//   N7  big and clear: each native digit run in a status label is drawn in a
+//       font whose digits reach at least 0.9x the Latin digit height of the
+//       label's font (metrics of the font named in the label's own text, and
+//       the rendered ink); the status bar keeps its height and no label is
+//       clipped; tree rows get the run-painting delegate; plain text when
+//       native digits are off.
 //
 // Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
 // Windows), no network, no model. Windows offscreen: the one message box
@@ -30,6 +36,7 @@
 #include "mainwindow.h"
 #include "mcp_bridge.h"
 #include "numerals.h"
+#include "numerals_render.h"
 #include "preferences.h"
 #include "searchresults.h"
 #include "statusbar.h"
@@ -53,6 +60,10 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
+#include <QImage>
+#include <QPainter>
+#include <QRegularExpression>
+#include <QTextDocumentFragment>
 #include <QTreeWidget>
 #include <QMessageBox>
 #include <QAction>
@@ -89,6 +100,11 @@ bool hasDevanagariDigit(const QString &s) {
     return false;
 }
 
+// What a label shows: its rich text (native digits drawn big) as plain text.
+QString shown(const QString &text) {
+    return Qt::mightBeRichText(text) ? QTextDocumentFragment::fromHtml(text).toPlainText() : text;
+}
+
 QLabel *statusLabel(QWidget *root, const char *name) {
     return root->findChild<QLabel *>(QString::fromLatin1(name));
 }
@@ -112,9 +128,9 @@ void fillStatus(NppStatusBar *sb) {
 }
 
 QString statusText(NppStatusBar *sb) {
-    return statusLabel(sb, "statusPos")->text() + QLatin1Char('|') +
-           statusLabel(sb, "statusSize")->text() + QLatin1Char('|') +
-           statusLabel(sb, "statusChanges")->text();
+    return shown(statusLabel(sb, "statusPos")->text()) + QLatin1Char('|') +
+           shown(statusLabel(sb, "statusSize")->text()) + QLatin1Char('|') +
+           shown(statusLabel(sb, "statusChanges")->text());
 }
 
 void testHelper() {
@@ -202,7 +218,8 @@ void testStatusBar(MainWindow *mw, const QString &dir) {
             e->setCursorPosition(2, 3);
             pump(400);
         }
-        const QString text = statusLabel(sbw, "statusPos")->text() + statusLabel(sbw, "statusSize")->text();
+        const QString text = shown(statusLabel(sbw, "statusPos")->text()) +
+                             shown(statusLabel(sbw, "statusSize")->text());
         std::printf("     window, hi+native: %s\n", qPrintable(text));
         EXPECT("window status bar: Devanagari", hasDevanagariDigit(text) && !hasAsciiDigit(text));
         EXPECT("window status bar: line 3 is ३",
@@ -271,15 +288,15 @@ void testFindCount(MainWindow *mw, const QString &dir) {
 
     countBtn->click();
     pump(50);
-    std::printf("     count: %s\n", qPrintable(status->text()));
-    EXPECT("Count: 3 shown as ३", status->text().contains(QString::fromUtf8("३")));
-    EXPECT("Count: the query keeps its ASCII digit", status->text().contains(QLatin1String("ab9")));
+    std::printf("     count: %s\n", qPrintable(shown(status->text())));
+    EXPECT("Count: 3 shown as ३", shown(status->text()).contains(QString::fromUtf8("३")));
+    EXPECT("Count: the query keeps its ASCII digit", shown(status->text()).contains(QLatin1String("ab9")));
 
     findAllBtn->click();
     pump(100);
-    std::printf("     find all: %s\n", qPrintable(status->text()));
-    EXPECT("Find All in Current: count is ३", status->text().contains(QString::fromUtf8("३")) &&
-                                                  !hasAsciiDigit(status->text()));
+    std::printf("     find all: %s\n", qPrintable(shown(status->text())));
+    EXPECT("Find All in Current: count is ३", shown(status->text()).contains(QString::fromUtf8("३")) &&
+                                                  !hasAsciiDigit(shown(status->text())));
     QTreeWidget *tree = mw->searchResults() ? mw->searchResults()->findChild<QTreeWidget *>() : nullptr;
     EXPECT("Search Results tree (setup)", tree && tree->topLevelItemCount() > 0);
     if (tree && tree->topLevelItemCount() > 0) {
@@ -367,7 +384,7 @@ void testStaysAscii(MainWindow *mw, const QString &dir) {
     pump(300);
     auto *sbw = mw->findChild<NppStatusBar *>();
     EXPECT("status bar is Devanagari (probe works)",
-           sbw && hasDevanagariDigit(statusLabel(sbw, "statusPos")->text()));
+           sbw && hasDevanagariDigit(shown(statusLabel(sbw, "statusPos")->text())));
     EXPECT("document text unchanged, ASCII", e->text() == QLatin1String("id,value\n1,250\n2,300\n"));
     EXPECT("line-number margin is Scintilla's own number margin",
            e->SendScintilla(QsciScintilla::SCI_GETMARGINTYPEN, 0UL) == QsciScintilla::SC_MARGIN_NUMBER);
@@ -430,7 +447,7 @@ void testSummary(MainWindow *mw, const QString &dir) {
     QTimer closer;
     QObject::connect(&closer, &QTimer::timeout, [&text]() {
         if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-            text = box->text();
+            text = shown(box->text());
             box->accept();
         }
     });
@@ -444,6 +461,156 @@ void testSummary(MainWindow *mw, const QString &dir) {
     EXPECT("Summary: the path keeps its ASCII digits", text.contains(QLatin1String("summary42.txt")));
     applyLanguage(QStringLiteral("en"), npNumeralsNative());
 #endif
+}
+
+// Ink rows of a widget rendered offscreen: first and last row with a dark
+// pixel. -1 when nothing is drawn.
+QPair<int, int> inkRows(QWidget *w) {
+    QImage img(w->size(), QImage::Format_ARGB32);
+    img.fill(Qt::white);
+    w->render(&img);
+    int top = -1, bottom = -1;
+    for (int y = 0; y < img.height(); ++y)
+        for (int x = 0; x < img.width(); ++x)
+            if (qGray(img.pixel(x, y)) < 128) {
+                if (top < 0) top = y;
+                bottom = y;
+                break;
+            }
+    return {top, bottom};
+}
+
+void testBigDigits(MainWindow *mw) {
+    std::printf("N7: native digits big and clear\n");
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    std::printf("     digit family: '%s'\n", qPrintable(npDigitFamily()));
+    NppStatusBar sb;
+    sb.resize(1100, sb.height());
+    sb.applyColors(QStringLiteral("#ffffff"), QStringLiteral("#000000"), QStringLiteral("#888888"));
+    sb.show();
+    pump(20);
+    const int barHeight = sb.height();
+    fillStatus(&sb);
+    pump(20);
+    QLabel *size = statusLabel(&sb, "statusSize");
+    QLabel *pos = statusLabel(&sb, "statusPos");
+    const QString html = size->text();
+    // The font the label's own text gives its digit runs.
+    static const QRegularExpression spanRe(
+        QStringLiteral("<span style=\"font-family:'([^']*)'; font-size:([0-9.]+)pt;\">([^<]*)</span>"));
+    const QRegularExpressionMatch m = spanRe.match(html);
+    EXPECT("status label: digit runs carry their own font", m.hasMatch() && hasDevanagariDigit(m.captured(3)));
+    if (m.hasMatch()) {
+        QFont digit(size->font());
+        digit.setFamily(m.captured(1));
+        digit.setPointSizeF(m.captured(2).toDouble());
+        const qreal latin = npAboveBaseline(size->font(), QStringLiteral("0123456789"));
+        const qreal native = npAboveBaseline(digit, QString::fromUtf8("१२३४५६७८९"));
+        std::printf("     label font %s %.1fpt: Latin digits %.2f px, native run (%s %.2fpt) %.2f px\n",
+                    qPrintable(QFontInfo(size->font()).family()), size->font().pointSizeF(), latin,
+                    qPrintable(QFontInfo(digit).family()), digit.pointSizeF(), native);
+        EXPECT("status label: native digit height >= 0.9x Latin digit height (metrics)",
+               latin > 0 && native >= 0.9 * latin);
+        // The same two fonts at 4x: offscreen hinting rounds every digit of
+        // a 9pt font to one pixel height; the design proportions show large
+        // (the plain fallback draws Devanagari digits at ~0.83x).
+        QFont bigLabel(size->font()), bigDigit(digit);
+        bigLabel.setPointSizeF(size->font().pointSizeF() * 4);
+        bigDigit.setPointSizeF(digit.pointSizeF() * 4);
+        const qreal latin4 = npAboveBaseline(bigLabel, QStringLiteral("0123456789"));
+        const qreal native4 = npAboveBaseline(bigDigit, QString::fromUtf8("१२३४५६७८९"));
+        std::printf("     same fonts at 4x: Latin %.2f px, native run %.2f px\n", latin4, native4);
+        EXPECT("status label fonts at 4x: native digit height >= 0.9x Latin (metrics)",
+               latin4 > 0 && native4 >= 0.9 * latin4);
+    }
+    for (const QFont &f : {QApplication::font("QMessageBox"), QApplication::font("QTreeWidget"),
+                           QFont(QApplication::font()).resolve(QFont())}) {
+        const qreal latin = npAboveBaseline(f, QStringLiteral("0123456789"));
+        const qreal native = npAboveBaseline(npDigitFont(f), QString::fromUtf8("१२३४५६७८९"));
+        if (!(native >= 0.9 * latin)) {
+            std::printf("     %s: %.2f vs %.2f\n", qPrintable(f.toString()), native, latin);
+            EXPECT("message box / tree / app font: native digits >= 0.9x Latin", false);
+        }
+    }
+
+    // Rendered: the same label font, digits only, native vs Latin.
+    QLabel latinLabel, nativeLabel;
+    latinLabel.setFont(size->font());
+    nativeLabel.setFont(size->font());
+    latinLabel.setText(QStringLiteral("124578"));
+    npSetDigitText(&nativeLabel, npDisplayDigits(QStringLiteral("124578")));
+    latinLabel.resize(200, 40);
+    nativeLabel.resize(200, 40);
+    const QPair<int, int> li = inkRows(&latinLabel), ni = inkRows(&nativeLabel);
+    const int lh = li.second - li.first + 1, nh = ni.second - ni.first + 1;
+    std::printf("     rendered ink: Latin 124578 %d px, native १२४५७८ %d px\n", lh, nh);
+    EXPECT("rendered: native digit ink >= 0.9x Latin digit ink", li.first >= 0 && ni.first >= 0 && nh >= 0.9 * lh);
+
+    // The same at 4x the label's size: offscreen hinting rounds every digit
+    // of a 9pt font to the same pixel height, the design proportions show at
+    // a large size (the plain fallback draws Devanagari digits at ~0.83x).
+    {
+        QFont big(size->font());
+        big.setPointSizeF(size->font().pointSizeF() * 4);
+        const qreal latin = npAboveBaseline(big, QStringLiteral("0123456789"));
+        const qreal native = npAboveBaseline(npDigitFont(big), QString::fromUtf8("१२३४५६७८९"));
+        std::printf("     4x: Latin digits %.2f px, native run %.2f px\n", latin, native);
+        EXPECT("npDigitFont at 4x: native digit height >= 0.9x Latin (metrics)", latin > 0 && native >= 0.9 * latin);
+        QLabel bigLatin, bigNative;
+        bigLatin.setFont(big);
+        bigNative.setFont(big);
+        bigLatin.setText(QStringLiteral("124578"));
+        npSetDigitText(&bigNative, npDisplayDigits(QStringLiteral("124578")));
+        bigLatin.resize(600, 120);
+        bigNative.resize(600, 120);
+        const QPair<int, int> bl = inkRows(&bigLatin), bn = inkRows(&bigNative);
+        const int blh = bl.second - bl.first + 1, bnh = bn.second - bn.first + 1;
+        std::printf("     4x rendered ink: Latin %d px, native %d px\n", blh, bnh);
+        EXPECT("4x rendered: native digit ink >= 0.9x Latin digit ink",
+               bl.first >= 0 && bn.first >= 0 && bnh >= 0.9 * blh);
+    }
+
+    // Layout: no height jump, nothing clipped.
+    EXPECT("status bar keeps its height", sb.height() == barHeight);
+    bool fits = true;
+    for (QLabel *l : {size, pos, statusLabel(&sb, "statusChanges")})
+        if (l->isVisible() && l->sizeHint().height() > sb.height()) {
+            fits = false;
+            std::printf("     %s: hint %d > bar %d\n", qPrintable(l->objectName()), l->sizeHint().height(), sb.height());
+        }
+    EXPECT("no status label needs more height than the bar", fits);
+
+    // Tree rows: the run-painting delegate, rows tall enough for the digits.
+    QTreeWidget *tree = mw->searchResults() ? mw->searchResults()->findChild<QTreeWidget *>() : nullptr;
+    EXPECT("Search Results tree paints digit runs (delegate)",
+           tree && dynamic_cast<NpDigitRunDelegate *>(tree->itemDelegate()));
+    if (tree && tree->topLevelItemCount() > 0 && hasDevanagariDigit(tree->topLevelItem(0)->text(0))) {
+        const QModelIndex idx = tree->model()->index(0, 0);
+        QStyleOptionViewItem opt;
+        opt.initFrom(tree->viewport());
+        opt.font = tree->topLevelItem(0)->font(0);
+        const QSize hint = tree->itemDelegate()->sizeHint(opt, idx);
+        EXPECT("Search Results header row tall enough for the digit font",
+               hint.height() >= QFontMetrics(npDigitFont(opt.font)).height());
+        QImage img(tree->viewport()->size(), QImage::Format_ARGB32);
+        tree->viewport()->render(&img);  // paints through the delegate without crashing
+        EXPECT("tree row painted (smoke)", !img.isNull());
+    }
+
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+    fillStatus(&sb);
+    EXPECT("native digits off: status labels stay plain text",
+           !Qt::mightBeRichText(size->text()) && !Qt::mightBeRichText(pos->text()) &&
+               size->text().contains(QLatin1String("1234")));
+    QLabel plain;
+    npSetDigitText(&plain, QStringLiteral("<b>5</b> & 6"));
+    EXPECT("native digits off: text passed through unchanged", plain.text() == QLatin1String("<b>5</b> & 6"));
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    EXPECT("native digits on: other text escaped, not interpreted",
+           shown(npRichDigits(QString::fromUtf8("<b>५</b> & ६"), QFont())) == QString::fromUtf8("<b>५</b> & ६"));
+    EXPECT("native digits on: already-rich text keeps its tags",
+           shown(npRichDigits(QString::fromUtf8("<b>५</b>"), QFont(), true)) == QString::fromUtf8("५"));
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
 }
 
 }  // namespace
@@ -485,6 +652,7 @@ int main(int argc, char *argv[]) {
     testPreferences();
     testStaysAscii(mw, work.path());
     testSummary(mw, work.path());
+    testBigDigits(mw);
 
     std::printf("\n=== %d passed · %d failed ===\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

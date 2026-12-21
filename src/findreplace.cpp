@@ -5,6 +5,7 @@
 #include "fonts.h"
 #include "mainwindow.h"
 #include "numerals.h"
+#include "numerals_render.h"
 #include "rustbridge.h"
 #include "searchresults.h"
 #include "theme_detect.h"
@@ -46,7 +47,8 @@ void FindReplaceDialog::setDialogStatus(const QString &msg, bool isError) {
     const QString col = isError ? pal.errorFg : pal.accent;
     if (m_dialogStatus) {
         m_dialogStatus->setStyleSheet(QString("color: %1;").arg(col));
-        m_dialogStatus->setText(msg);
+        // Native digits drawn at full size (rich text only when there are any).
+        m_dialogStatus->setText(npRichDigits(msg, m_dialogStatus->font()));
     }
 }
 

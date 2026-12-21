@@ -4,6 +4,7 @@
 #include "config.h"
 #include "fonts.h"
 #include "numerals.h"
+#include "numerals_render.h"
 #include "rustbridge.h"
 
 #include <QMetaType>
@@ -734,7 +735,7 @@ ProjectSearch::ProjectSearch(QWidget *parent) : QWidget(parent) {
     }, Qt::QueuedConnection);
     connect(m_worker, &ProjectSearchWorker::errorOccurred,
             this, [this](const QString &msg) {
-        m_statusLabel->setText("❌ " + msg);
+        npSetDigitText(m_statusLabel, "❌ " + msg);
     }, Qt::QueuedConnection);
 }
 
@@ -1055,6 +1056,8 @@ void ProjectSearch::buildUi() {
 
     // ── Results tree ─────────────────────────────────────────────────
     m_results = new QTreeWidget;
+    // History rows with native digits draw them at full size (numerals_render.h).
+    m_results->setItemDelegate(new NpDigitRunDelegate(m_results));
     m_results->setHeaderHidden(true);
     {
         QFont treeFont = notepatraCodeFont();
@@ -1294,12 +1297,12 @@ void ProjectSearch::focusQuery() {
 
 void ProjectSearch::startSearch() {
     if (m_queryInput->text().isEmpty()) {
-        m_statusLabel->setText(tr("⚠ Enter something to search for."));
+        npSetDigitText(m_statusLabel, tr("⚠ Enter something to search for."));
         m_queryInput->setFocus();
         return;
     }
     if (!QFileInfo(m_folderInput->text()).isDir()) {
-        m_statusLabel->setText(tr("⚠ Folder does not exist: %1").arg(m_folderInput->text()));
+        npSetDigitText(m_statusLabel, tr("⚠ Folder does not exist: %1").arg(m_folderInput->text()));
         return;
     }
     // v0.1.93 — B-with-tweaks: reset per-search UI state so the previous
@@ -1385,7 +1388,7 @@ void ProjectSearch::startSearch() {
     m_wallTimer.start();
     if (m_liveTimer) m_liveTimer->start();
 
-    m_statusLabel->setText(npDisplayTemplate(tr("Walking folder tree — 0 files discovered (0%)…")));
+    npSetDigitText(m_statusLabel, npDisplayTemplate(tr("Walking folder tree — 0 files discovered (0%)…")));
     // Determinate bar that grows 0 → 100% across the entire search.
     // The user explicitly does NOT want the bouncing "indeterminate"
     // animation during the walk — they want to see percentage filling.
@@ -1437,7 +1440,7 @@ void ProjectSearch::cancelSearch() {
     m_phase = Phase::Idle;
     if (m_liveTimer && m_liveTimer->isActive()) m_liveTimer->stop();
     // 3. Immediate user feedback — no wait.
-    m_statusLabel->setText(tr("Cancelling… (stopping worker threads)"));
+    npSetDigitText(m_statusLabel, tr("Cancelling… (stopping worker threads)"));
     m_cancelBtn->setEnabled(false);
     // Re-enable Search immediately. The worker may still be unwinding in
     // the background, but its m_cancel flag is set so it'll bail at the
@@ -1462,7 +1465,7 @@ void ProjectSearch::onSoftWarning(int totalMatches) {
         "QProgressBar { background: %1; border: none; border-radius: 3px; }"
         "QProgressBar::chunk { background: #FFA94D; border-radius: 3px; }"
     ).arg(p.inputBorder));
-    m_statusLabel->setText(
+    npSetDigitText(m_statusLabel, 
         tr("⚠ Found %1+ matches — scan is wide. Hit Cancel anytime "
                 "or narrow your query.")
             .arg(npDisplayNumber(totalMatches)));
@@ -1482,15 +1485,17 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
     QMessageBox box(this);
     box.setIcon(QMessageBox::Warning);
     box.setWindowTitle(tr("Project Search — large result set"));
-    box.setText(
+    box.setText(npRichDigits(
         tr("<b>Found %1 matches across %2 file(s).</b>")
-            .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches)));
-    box.setInformativeText(
+            .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches)),
+        box.font(), /*html=*/true));
+    box.setInformativeText(npRichDigits(
         tr("Scanned %1 of %2 files (%3%). %4 file(s) still to go.<br><br>"
                 "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
                 "What do you want to do?")
             .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct),
-                 npDisplayNumber(remaining)));
+                 npDisplayNumber(remaining)),
+        box.font(), /*html=*/true));
 
     // QMessageBox button labels — text only; the role decides which is
     // default and which is the close-button outcome.
@@ -1507,7 +1512,7 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
             QMetaObject::invokeMethod(m_worker, "resumePastCheckpoint",
                                        Qt::QueuedConnection);
         }
-        m_statusLabel->setText(
+        npSetDigitText(m_statusLabel, 
             tr("▶ Continuing past %1 matches — full scan in progress.")
                 .arg(npDisplayNumber(totalMatches)));
     } else if (clicked == showBtn) {
@@ -1520,7 +1525,7 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
         m_stoppedAtCheckpoint = true;
         m_phase = Phase::Idle;
         if (m_liveTimer && m_liveTimer->isActive()) m_liveTimer->stop();
-        m_statusLabel->setText(
+        npSetDigitText(m_statusLabel, 
             tr("⏸ Stopping at your request — wrapping up worker "
                     "threads… (%1 matches kept)").arg(npDisplayNumber(totalMatches)));
         m_cancelBtn->setEnabled(false);
@@ -1798,19 +1803,19 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         : 0;
 
     if (totalMatches == 0) {
-        m_statusLabel->setText(tr("No matches — scanned %1 files, %2 lines in %3.")
+        npSetDigitText(m_statusLabel, tr("No matches — scanned %1 files, %2 lines in %3.")
                                    .arg(npDisplayNumber(totalFiles), lines, elapsed));
     } else if (m_stoppedAtCheckpoint) {
         // v0.1.93 — user clicked "Show me these" at the 50k checkpoint.
         // Different status text so they know they're looking at a partial
         // (but their own choice).
-        m_statusLabel->setText(
+        npSetDigitText(m_statusLabel, 
             tr("⏸ Stopped at user request — showing %1 matches across "
                     "%2 file(s) · %3 lines scanned · %4. Search again to "
                     "see more results.")
                 .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), lines, elapsed));
     } else {
-        m_statusLabel->setText(
+        npSetDigitText(m_statusLabel, 
             tr("✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.")
                 .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), npDisplayNumber(totalFiles), lines, elapsed));
     }
@@ -1924,7 +1929,7 @@ void ProjectSearch::refreshLiveStatus() {
     if (m_phase == Phase::Walking) {
         // No percentage during walk — we don't know the total yet.
         // The number of files discovered ticks up instead.
-        m_statusLabel->setText(
+        npSetDigitText(m_statusLabel, 
             tr("Walking folder tree — %1 files discovered · %2 elapsed")
                 .arg(npDisplayNumber(m_lastWalkDiscovered), elapsed));
     } else if (m_phase == Phase::Scanning) {
@@ -1950,7 +1955,7 @@ void ProjectSearch::refreshLiveStatus() {
                 shortPath = "…" + shortPath.right(79);
             base += tr("\n· current: %1").arg(shortPath);
         }
-        m_statusLabel->setText(base);
+        npSetDigitText(m_statusLabel, base);
     }
     // Idle = onFinished already wrote the final line — leave it alone.
 }

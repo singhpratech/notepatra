@@ -4,6 +4,7 @@
 #include "fonts.h"
 #include "config.h"
 #include "numerals.h"
+#include "numerals_render.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QDateTime>
@@ -117,6 +118,8 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
     layout->addWidget(headerHost);
 
     m_tree = new QTreeWidget;
+    // Header and file rows with native digits draw them at full size.
+    m_tree->setItemDelegate(new NpDigitRunDelegate(m_tree));
     m_tree->setHeaderHidden(true);
     m_tree->setRootIsDecorated(true);
     m_tree->setAnimated(false);
