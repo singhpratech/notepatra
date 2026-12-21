@@ -955,60 +955,60 @@ GGUF URL：%5</translation>
     <message>
         <location line="-7263"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 设置：上下文限制以及 OpenRouter 和 OpenAI 密钥</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings: the context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 设置：上下文限制</translation>
     </message>
     <message>
         <location line="+2435"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>未发送：在等待服务器期间你点击了“停止”；你的问题已放回输入框。</translation>
     </message>
     <message>
         <location line="+42"/>
         <location line="+78"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在向服务器查询此模型的信息…</translation>
     </message>
     <message>
         <location line="-115"/>
         <source>%1 was not attached again: %2 is attached now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 未重新附加：当前附加的是 %2。</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Not sent: the mode changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>未发送：你的问题等待期间模式已更改；问题已放回输入框。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not sent: another model was picked while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>未发送：你的问题等待期间选择了另一个模型；问题已放回输入框。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Not sent: the backend changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>未发送：你的问题等待期间后端已更改；问题已放回输入框。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+5611"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>未发送：你的问题等待期间“提问/撰写/智能体”选择已更改；问题已放回输入框。</translation>
     </message>
     <message>
         <location line="-5431"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的问题等待期间模型已更改；未发送任何内容。你的问题已放回输入框。</translation>
     </message>
     <message>
         <location line="+704"/>
         <source>AI Assistant session reset (active mode only).</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 助手会话已重置（仅当前模式）。</translation>
     </message>
     <message>
         <location line="+595"/>
@@ -1029,7 +1029,7 @@ GGUF URL：%5</translation>
     <message>
         <location line="+4"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (in use elsewhere in Notepatra just now)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;（此刻正被 Notepatra 的其他部分使用）</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1276,62 +1276,62 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+22"/>
         <source>Older tool results in this turn were replaced by a short note.</source>
-        <translation type="unfinished"></translation>
+        <translation>本轮中较早的工具结果已替换为简短说明。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier steps of this turn were reduced to one line each.</source>
-        <translation type="unfinished"></translation>
+        <translation>本轮中较早的步骤已各自缩减为一行。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large tool results were cut.</source>
-        <translation type="unfinished"></translation>
+        <translation>过大的工具结果已被截短。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Some results of the last step did not fit and were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>上一步的部分结果放不下，已被省略。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long arguments of the last step&apos;s tool calls were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>上一步工具调用中的过长参数已被省略。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier messages of this chat were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>此聊天中较早的消息已被省略。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context shortened to fit the model&apos;s context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>上下文已缩短，以适应模型的上下文窗口。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.</source>
-        <translation type="unfinished"></translation>
+        <translation>本轮过长，无法继续使用工具，因此已要求助手根据现有信息作答。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The assistant may need to read something again.</source>
-        <translation type="unfinished"></translation>
+        <translation>助手可能需要重新读取某些内容。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context truncated: a request filled the model&apos;s context window, so Ollama dropped its start and the model did not see all of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>上下文被截断：某个请求填满了模型的上下文窗口，因此 Ollama 丢弃了请求的开头，模型没有看到全部内容。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>请开始新的聊天；如果你的计算机内存足够，也可以在 AI 设置中调高“上下文限制”。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start a new chat, or use a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>请开始新的聊天，或使用上下文窗口更大的模型。</translation>
     </message>
     <message>
         <location line="+55"/>
@@ -1346,12 +1346,12 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+24"/>
         <source>A question is waiting to be sent; Retry works once it is sent, or after Stop.</source>
-        <translation type="unfinished"></translation>
+        <translation>有一个问题正在等待发送；该问题发送后，或点击“停止”后，才能使用“重试”。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Retry sends the same request to %1 on the server it went to; the backend or server has changed since. Send the question again instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>“重试”会将同一请求发送到原服务器上的 %1，但此后后端或服务器已更改。请改为重新发送问题。</translation>
     </message>
     <message>
         <location line="+83"/>
@@ -1468,114 +1468,114 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+119"/>
         <source>Waiting for %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待 %1…</translation>
     </message>
     <message>
         <location line="+63"/>
         <source>A query waited for %1, and did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>一个查询因等待 %1 而未运行。</translation>
     </message>
     <message>
         <location line="+181"/>
         <source>Stopping… waiting for the database to report what happened.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在停止… 等待数据库报告结果。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>已请求停止，但此数据库无法取消已在运行的语句。语句结束后，结果将显示在此处。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Waiting for %1; it starts when that ends. Stop cancels it.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待 %1；等其结束后此更改才会开始。点击“停止”可取消此更改。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Still applying after you moved on. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>你已继续后续操作，此更改仍在应用。结束后，结果将显示在此处。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Applying…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在应用…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it; it still runs after you moved on, and the outcome will be shown here.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待在它之前批准的更改；即使你已继续后续操作，它仍会运行，结果将显示在此处。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it…</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待在它之前批准的更改…</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>not run: stopped before it started, nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>未运行：开始前已停止，未做任何更改</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>not run: its connection was changed after you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>未运行：你批准后其连接已被更改；未做任何更改</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>not run: no connection had this name when you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>未运行：你批准时不存在使用此名称的连接；未做任何更改</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>still running when Notepatra closed; its outcome is not known</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra 关闭时仍在运行；结果未知</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>interrupted; the database rolled it back (it reports: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>已中断；数据库已将其回滚（数据库报告：%1）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>failed; the database reports: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>失败；数据库报告：%1</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>applied, %n row(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已应用，%n 行已更改</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>applied</source>
-        <translation type="unfinished"></translation>
+        <translation>已应用</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>一条已批准的语句未运行：它开始前 Notepatra 已在关闭（%1）。未做任何更改。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement was still running when Notepatra closed (%1); its outcome is not known.</source>
-        <translation type="unfinished"></translation>
+        <translation>一条已批准的语句在 Notepatra 关闭时仍在运行（%1）；结果未知。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>较早步骤中的一条已批准语句未运行：在它开始前点击了“停止”（%1）。未做任何更改。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step finished after you moved on: %1 : %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>较早步骤中的一条已批准语句在你继续后续操作后已结束：%1：%2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>An approved change of a conversation in another mode has ended; its outcome is shown there.</source>
-        <translation type="unfinished"></translation>
+        <translation>另一模式中某个对话的已批准更改已结束；结果显示在该对话中。</translation>
     </message>
     <message>
         <location line="+199"/>
@@ -1585,7 +1585,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+8"/>
         <source>The turn ended: the backend or model changed while it ran.</source>
-        <translation type="unfinished"></translation>
+        <translation>本轮已结束：运行期间后端或模型已更改。</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -1833,22 +1833,22 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+39"/>
         <source>AI Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 设置</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Context limit (tokens):</source>
-        <translation type="unfinished"></translation>
+        <translation>上下文限制（token）：</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Default (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>默认（%1）</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation type="unfinished"></translation>
+        <translation>仅适用于本地 Ollama 模型。默认值：%1 个 token（普通聊天中的第一条消息为 %2 个，Ollama 将其作为单个提示词回答），或模型自身较小的训练窗口；Modelfile 中更大的 num_ctx 也会被采用。设置一个值，可让助手在此限制内使用模型的窗口。窗口越大，模型能看到的内容越多，占用的内存也越多。小于默认值的 Modelfile num_ctx 不会降低窗口：如需更小的窗口，请在此处设置更小的限制。云端和其他服务器使用它们报告的窗口。</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -3931,54 +3931,54 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/ai_tools.cpp" line="+2031"/>
         <source>an approved change from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 助手的一项已批准更改</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a query from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 助手的一个查询</translation>
     </message>
     <message>
         <location filename="../src/dbconnections.cpp" line="-880"/>
         <source>a table listing</source>
-        <translation type="unfinished"></translation>
+        <translation>列出表的操作</translation>
     </message>
     <message>
         <location filename="../src/dbtree.cpp" line="-343"/>
         <source>the database tree</source>
-        <translation type="unfinished"></translation>
+        <translation>数据库浏览器</translation>
     </message>
     <message>
         <location filename="../src/duckdb_client.cpp" line="+97"/>
         <source>DuckDB, which %1 is using to run statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB（%1 正在用它运行允许写入的语句）</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>DuckDB, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB（%1 正在使用）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>DuckDB, which %1 is waiting to use for statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB（%1 正在等待用它运行允许写入的语句）</translation>
     </message>
     <message>
         <location line="+26"/>
         <location line="+144"/>
         <location line="+149"/>
         <source>another query</source>
-        <translation type="unfinished"></translation>
+        <translation>另一个查询</translation>
     </message>
     <message>
         <location line="-158"/>
         <source>the database file, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>数据库文件（%1 正在使用）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the database file, which %1 is waiting to write to</source>
-        <translation type="unfinished"></translation>
+        <translation>数据库文件（%1 正在等待写入）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="+2450"/>
@@ -3987,17 +3987,17 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/mcp_host_control.cpp" line="+881"/>
         <location line="+127"/>
         <source>a query from an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP 客户端的一个查询</translation>
     </message>
     <message>
         <location filename="../src/mcp_host_control.cpp" line="-1"/>
         <source>a change approved for an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>为 MCP 客户端批准的一项更改</translation>
     </message>
     <message>
         <location filename="../src/sql_notebook.cpp" line="+582"/>
         <source>the SQL notebook</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL 笔记本</translation>
     </message>
 </context>
 <context>
@@ -10274,67 +10274,67 @@ Staged files:
     <message>
         <location line="+71"/>
         <source>The window is your Context limit of %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>窗口为你设置的上下文限制：%1 个 token。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the app&apos;s default of %1 tokens for local models.</source>
-        <translation type="unfinished"></translation>
+        <translation>窗口为本应用对本地模型的默认值：%1 个 token。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the model&apos;s own, %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>窗口为模型自身的窗口：%1 个 token。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Raise the Context limit in AI Settings: the model is trained on %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>请在 AI 设置中调高“上下文限制”：该模型的训练长度为 %1 个 token。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Pick a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择上下文窗口更大的模型。</translation>
     </message>
     <message>
         <location line="+93"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
-        <translation type="unfinished"></translation>
+        <translation>切换到聊天模式（而非编程或数据模式），该模式不发送工具定义。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Send less with your message: a shorter question, or a smaller selection or file.</source>
-        <translation type="unfinished"></translation>
+        <translation>随消息发送更少的内容：更短的问题，或更小的选区或文件。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>点击模型列表旁的“刷新”，从原始估算重新开始：由于服务器对之前某个请求的计数高于估算，估算已乘以 %1。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, the tool definitions, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>本轮已在下一个请求前停止：服务器对此模型提示词的计数高于估算，现在系统提示词、工具定义、你的消息和本轮步骤即使已尽可能缩短，也需要约 %1 个 token，超过了窗口在为回复预留空间后剩余的容量。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>本轮已在下一个请求前停止：服务器对此模型提示词的计数高于估算，现在系统提示词、你的消息和本轮步骤即使已尽可能缩短，也需要约 %1 个 token，超过了窗口在为回复预留空间后剩余的容量。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>此请求未发送：系统提示词、工具定义和你的消息需要约 %1 个 token，超过了窗口在为回复预留空间后剩余的容量。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>此请求未发送：系统提示词和你的消息需要约 %1 个 token，超过了窗口在为回复预留空间后剩余的容量。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>To fix it, do one of these:</source>
-        <translation type="unfinished"></translation>
+        <translation>要解决此问题，请执行以下任一操作：</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -10412,28 +10412,28 @@ Staged files:
     <message>
         <location line="+85"/>
         <source>The server sent a single line of more than %1 MB without ending it; the reply was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器发送了超过 %1 MB 的单行数据且未结束该行；已停止接收回复。</translation>
     </message>
     <message>
         <location line="+449"/>
         <source>The server reported an error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器报告了错误：%1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.</source>
-        <translation type="unfinished"></translation>
+        <translation>模型请求使用工具后，与 AI 服务器的连接在回复结束前断开（%1）。本轮已结束；请再次提问以继续。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The AI server ended its reply without sending anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 服务器结束了回复，但未发送任何内容。</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>The server&apos;s reply was not an Ollama stream (HTTP %1).</source>
         <extracomment>%1 = HTTP status code</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>服务器的回复不是 Ollama 流（HTTP %1）。</translation>
     </message>
     <message>
         <location line="+102"/>
@@ -13132,27 +13132,27 @@ Sending…</source>
     <message>
         <location line="+13"/>
         <source>%1 s</source>
-        <translation type="unfinished">%1 秒</translation>
+        <translation>%1 秒</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 ms</source>
-        <translation type="unfinished">%1 毫秒</translation>
+        <translation>%1 毫秒</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Timed out after %1 before the statement started; the cell did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 后超时，语句尚未开始；该单元格未运行。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waited %1 for %2; the cell did not run. Run it again when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>等待 %2 已达 %1；该单元格未运行。请在其结束后再次运行。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Timed out after %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 后超时。</translation>
     </message>
     <message>
         <location line="+37"/>
@@ -13202,7 +13202,7 @@ Sending…</source>
     <message>
         <location line="+1"/>
         <source>Waiting for %1. The cell runs when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在等待 %1。其结束后该单元格将运行。</translation>
     </message>
     <message>
         <location line="+8"/>

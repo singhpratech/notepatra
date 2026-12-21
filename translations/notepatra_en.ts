@@ -63,9 +63,9 @@
     <message numerus="yes">
         <location line="+2439"/>
         <source>applied, %n row(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>applied, %n row changed</numerusform>
+            <numerusform>applied, %n rows changed</numerusform>
         </translation>
     </message>
 </context>
