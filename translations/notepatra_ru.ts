@@ -3951,12 +3951,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+74"/>
-        <location line="+210"/>
+        <location line="+212"/>
         <source>No editor tab active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-207"/>
         <source>Type something to find</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4010,18 +4010,65 @@ Open it anyway?</source>
         <source>Untitled</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location line="+31"/>
-        <source>Find All in Current Document: %1 hit(s)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Find All in All Opened: %1 hit(s) in %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <source>Find All in Current Document: %n hit(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <location line="+55"/>
+        <source>Find All in All Opened: %1 in %2</source>
+        <comment>%1 = N hit(s), %2 = M file(s)</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <location line="+245"/>
+        <source>%n hit(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="-245"/>
+        <location line="+150"/>
+        <location line="+95"/>
+        <source>%n file(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="-97"/>
+        <source>Replace All in Opened: %1 across %2</source>
+        <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n occurrence(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+95"/>
+        <source>Find in Files: %1 in %2</source>
+        <comment>%1 = N hit(s), %2 = M file(s)</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-189"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4055,22 +4102,12 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+47"/>
-        <source>Replace All in Opened: %1 occurrence(s) across %2 file(s)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+93"/>
+        <location line="+141"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Find in Files: %1 hit(s) in %2 file(s)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+54"/>
+        <location line="+57"/>
         <source>Marked first %1 of %2 occurrence(s) — capped for performance on large files</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6326,7 +6363,7 @@ Continue?</source>
     </message>
     <message>
         <location line="+9"/>
-        <source>&amp;Settings</source>
+        <source>Settin&amp;gs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8538,6 +8575,33 @@ Staged files:
     </message>
 </context>
 <context>
+    <name>OllamaStatus</name>
+    <message>
+        <location filename="../src/ollamastatus.h" line="+32"/>
+        <source>Checking Ollama...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Model:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+30"/>
+        <source>Ollama running (%n model(s))</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Ollama not running</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PasswordGen</name>
     <message>
         <location filename="../src/passwordgen_core.cpp" line="+198"/>
@@ -8667,12 +8731,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+777"/>
+        <location line="+785"/>
         <source>Insert into editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-776"/>
+        <location line="-784"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -8680,12 +8744,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+776"/>
+        <location line="+784"/>
         <source>Open in new tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-775"/>
+        <location line="-783"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -8707,12 +8771,12 @@ Alt+1</source>
     <message>
         <location line="+3"/>
         <location line="+179"/>
-        <location line="+452"/>
+        <location line="+460"/>
         <source>Passphrase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-630"/>
+        <location line="-638"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -8721,12 +8785,12 @@ Alt+2</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+589"/>
+        <location line="+597"/>
         <source>SSH key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-588"/>
+        <location line="-596"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -8948,7 +9012,93 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+14"/>
+        <source>Ed25519 — recommended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>256-bit key, ~128-bit security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The default for new keys. Small (one short line in authorized_keys), fast to sign with, and constant-time by construction. Supported by OpenSSH 6.5 and newer, which is everything shipped since 2014.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>ECDSA P-256</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+11"/>
+        <source>~128-bit security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-10"/>
+        <source>Pick this only when a policy names a NIST curve — a FIPS-constrained environment, or a smartcard that offers nothing else. Ed25519 is the better key everywhere else.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>ECDSA P-384</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>~192-bit security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The larger NIST curve, for the same FIPS-constrained case as P-256 when a policy asks for more than 128-bit strength.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>RSA 3072</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Use RSA only for an old server or a hardware token that cannot do Ed25519. 3072 bits is the size that matches Ed25519&apos;s strength. Generating it takes a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>RSA 4096</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>~140-bit security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Larger RSA, for the same old-server case. The extra bits buy little over 3072 and cost noticeably more time to generate and to verify on every connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>RSA 2048 — legacy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>~112-bit security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+35"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9510,7 +9660,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+21"/>
         <source>Base URL:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10002,9 +10152,24 @@ large media folders).</source>
         <source>no hits</source>
         <translation type="unfinished"></translation>
     </message>
-    <message numerus="yes">
+    <message>
         <location line="+2"/>
-        <source>%1 hits in %n file(s)</source>
+        <source>%1 in %2</source>
+        <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n hit(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n file(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -10037,7 +10202,7 @@ large media folders).</source>
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1755"/>
+        <location line="-1757"/>
         <source>Invalid regex: %1</source>
         <translation type="unfinished"></translation>
     </message>
