@@ -649,13 +649,18 @@ void FindReplaceDialog::buildGotoTab(QWidget *tab) {
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::close);
     connect(goBtn, &QPushButton::clicked, this, [this]() {
         auto *e = getEditor(); if (!e) return;
-        // Any script's digits (२३, ٢٣) read as the number.
+        // Any script's decimal digits (२३, ٢٣) read as the number; not ² or ①.
         QString digits = m_gotoInput->text().trimmed();
-        for (QChar &c : digits)
-            if (c.digitValue() >= 0) c = QChar('0' + c.digitValue());
-        bool ok;
-        int val = digits.toInt(&ok);
-        if (!ok || val < 1) return;
+        bool ok = !digits.isEmpty();
+        for (QChar &c : digits) {
+            if (c.isDigit()) c = QChar('0' + c.digitValue());
+            else ok = false;
+        }
+        const int val = ok ? digits.toInt(&ok) : 0;
+        if (!ok || val < 1) {
+            setDialogStatus(tr("Enter a whole number of 1 or more"), true);
+            return;
+        }
         if (m_gotoLine->isChecked()) {
             e->gotoLine(val);
         } else {

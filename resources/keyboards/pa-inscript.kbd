@@ -7,10 +7,10 @@ geometry ansi
 script Guru
 digits ascii
 quick ੰ ੱ ਂ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ੜ ੴ ₹ ।
-AE01 1 -- ੧ \u{200D}
-AE02 2 -- ੨ \u{200C}
+AE01 1 -- \u{200D} ੧
+AE02 2 -- \u{200C} ੨
 AE03 3 ੍ਰ ੩
-AE04 4 ੱ ੪ ₹
+AE04 4 ੱ ₹ ੪
 AE05 5 -- ੫
 AE06 6 -- ੬
 AE07 7 -- ੭

@@ -29,6 +29,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPlainTextEdit>
+#include <QRegion>
 #include <QScopedValueRollback>
 #include <QScreen>
 #include <QSizeGrip>
@@ -151,6 +152,11 @@ bool isReadOnly(QWidget *t) {
     if (auto *e = qobject_cast<QTextEdit *>(t)) return e->isReadOnly();
     return true;
 }
+
+// The main legend's size on a key `h` high: 44 % of the key, at least 13 px
+// once the corner legends are dropped.
+constexpr qreal kMinMainPx = 13;
+qreal mainLegendPx(qreal h) { return h * 0.44 >= kMinMainPx ? h * 0.44 : qMin(kMinMainPx, h * 0.62); }
 
 QFont legendFont(const QString &script, qreal px, bool bold = false) {
     QFont f = notepatraUiFont();
@@ -370,10 +376,14 @@ public:
             const QColor mainColor = mainO.kind == Vk::KeyOut::Dead || mainO.kind == Vk::KeyOut::Voice
                                          ? col.dead : col.text;
             const qreal pad = h * 0.07;
+            // Small keys (docked, high scaling): the main legend alone, kept readable.
+            const bool compact = h * 0.44 < kMinMainPx;
+            if (compact) corner.clear();
             // Main legend: centred, clear of the corner legends.
-            const QRectF mainBox = inner.adjusted(pad, h * 0.17, -pad, -h * 0.17);
-            check(placeLegend(p, main, legendFont(l->script, h * 0.44), mainBox, Place::Center,
-                              mainColor, 8),
+            const QRectF mainBox = compact ? inner.adjusted(pad * 0.5, pad * 0.5, -pad * 0.5, -pad * 0.5)
+                                           : inner.adjusted(pad, h * 0.17, -pad, -h * 0.17);
+            check(placeLegend(p, main, legendFont(l->script, mainLegendPx(h)), mainBox, Place::Center,
+                              mainColor, compact ? int(kMinMainPx) - 2 : 8),
                   QStringLiteral("main"));
             const QRectF cornerBox(inner.left() + pad, inner.top() + pad * 0.6, inner.width() * 0.6,
                                    h * 0.30);
@@ -383,7 +393,7 @@ public:
             const QRectF latinBox(inner.right() - inner.width() * 0.5, inner.bottom() - h * 0.27,
                                   inner.width() * 0.5 - pad * 0.6, h * 0.27 - pad * 0.4);
             QString latin = Vk::usLabel(c.id);
-            if (latin == main.toUpper() || latin == corner) latin.clear();
+            if (compact || latin == main.toUpper() || latin == corner) latin.clear();
             check(placeLegend(p, latin, legendFont(QString(), h * 0.22), latinBox,
                               Place::BottomRight, col.latin, 6),
                   QStringLiteral("latin"));
@@ -677,8 +687,10 @@ QRect VirtualKeyboard::clampToScreens(const QRect &want, const QVector<QRect> &s
         const QRect strip(want.x(), want.y(), want.width(), qMin(want.height(), 96));
         const QRect *best = nullptr;
         int bestArea = 0;
+        QRegion all;
+        for (const QRect &s : screens) all += s;
+        if ((QRegion(strip) - all).isEmpty()) return want;  // across a monitor seam is fine
         for (const QRect &s : screens) {
-            if (s.contains(strip)) return want;
             const QRect inter = s.intersected(want);
             const int area = inter.isValid() ? inter.width() * inter.height() : 0;
             if (area > bestArea) best = &s, bestArea = area;
@@ -949,7 +961,7 @@ QStringList VirtualKeyboard::clippedKeys() const {
     return out;
 }
 
-int VirtualKeyboard::mainFontPixelSize() const { return qRound(m_keys->keyHeight() * 0.44); }
+int VirtualKeyboard::mainFontPixelSize() const { return qRound(mainLegendPx(m_keys->keyHeight())); }
 
 QString VirtualKeyboard::pressedText() const { return m_pressed->text(); }
 
@@ -968,6 +980,12 @@ void VirtualKeyboard::setPressedLabel(const QString &pos, const QString &out) {
 
 void VirtualKeyboard::pressKey(const QString &id) {
     if (sensitiveFocus()) return;
+    const bool typing = id != QLatin1String("shift") && id != QLatin1String("altgr");
+    if (typing && !target()) {
+        m_pressed->setText(tr("Click a text field first"));
+        fitHeader();
+        return;
+    }
     m_engine.setAsciiDigits(Config::instance().uiNumerals == npNumeralsLatin());
     const bool compose = m_engine.layout() && !m_engine.layout()->compose.isEmpty();
     if (id == QLatin1String("shift")) {
@@ -1010,13 +1028,18 @@ void VirtualKeyboard::run(const Vk::Action &a, const QString &fallback) {
     case Vk::Action::None:
         return;
     case Vk::Action::Commit:
+        stopComposer();  // a pending syllable goes in first
         insertText(a.text);
         return;
     case Vk::Action::Compose:
         // Where the composer does not compose, the key types its own letter.
-        if (!feedComposer(a.text)) insertText(fallback.isEmpty() ? a.text : fallback);
+        if (!feedComposer(a.text)) {
+            stopComposer();
+            insertText(fallback.isEmpty() ? a.text : fallback);
+        }
         return;
     case Vk::Action::Voice:
+        stopComposer();
         joinMark(a.text == QStringLiteral("゛") ? 0x3099 : 0x309A, a.text);
         return;
     case Vk::Action::Tone: {
@@ -1133,6 +1156,10 @@ bool VirtualKeyboard::feedComposer(const QString &latin) {
                 if ((e->type() == QEvent::KeyPress || e->type() == QEvent::ShortcutOverride) &&
                     !m_sending && m_mode == ClickMode &&
                     !isModifierOnly(static_cast<QKeyEvent *>(e)->key()))
+                    stopComposer();
+                // An OS input method's text: the pending syllable goes in first.
+                if (e->type() == QEvent::InputMethod && !m_sending && !NpTextCommit::inProgress() &&
+                    !static_cast<QInputMethodEvent *>(e)->commitString().isEmpty())
                     stopComposer();
                 return false;
             },

@@ -6,11 +6,11 @@ english Bengali (InScript)
 geometry ansi
 script Beng
 digits ascii
-quick ক্ষ ত্র জ্ঞ শ্র ৎ ড় ঢ় য় ৳ ₹ । \u{200D} \u{200C}
-AE01 1 অ্যা ১ ৴
-AE02 2 -- ২ ৵
+quick ক্ষ ত্র জ্ঞ শ্র ৎ ড় ঢ় য় ৳ ₹ । ৴ ৵ ৷
+AE01 1 অ্যা \u{200D} ১
+AE02 2 -- \u{200C} ২
 AE03 3 ্র ৩ ৶
-AE04 4 র্ ৪ ৷
+AE04 4 র্ ₹ ৪
 AE05 5 জ্ঞ ৫ ৸
 AE06 6 ত্র ৬ ৹
 AE07 7 ক্ষ ৭

@@ -6,12 +6,12 @@ english Telugu (InScript)
 geometry ansi
 script Telu
 digits ascii
-quick క్ష త్ర జ్ఞ శ్ర ఓం ₹ । ॥ ఽ \u{200D} \u{200C}
+quick క్ష త్ర జ్ఞ శ్ర ఓం ₹ । ॥ ఽ ౹ ౼ ౽
 TLDE ొ ఒ
-AE01 1 -- ౧ ౹
-AE02 2 -- ౨ ౼
+AE01 1 -- \u{200D} ౧
+AE02 2 -- \u{200C} ౨
 AE03 3 ్ర ౩ ౺
-AE04 4 -- ౪ ౽
+AE04 4 -- ₹ ౪
 AE05 5 జ్ఞ ౫ ౻
 AE06 6 త్ర ౬ ౾
 AE07 7 క్ష ౭

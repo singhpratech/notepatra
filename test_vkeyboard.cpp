@@ -27,6 +27,7 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
@@ -235,6 +236,12 @@ static void testTables() {
         for (int d = 0; d < 10; ++d)
             if (!outs.contains(QString(QChar(zero.value(l.script) + d)))) missing += QString::number(d);
         EXPECT(q(id + ": all ten native digits can be typed (missing: " + missing + ")"), missing.isEmpty());
+    }
+    for (const char *id : {"bn-inscript", "te-inscript", "ml-inscript", "gu-inscript", "mr-inscript"}) {
+        const Vk::Layout &l = Vk::layout(id);
+        EXPECT(QByteArray(id) + ": AltGr+1/2/4 = ZWJ, ZWNJ, ₹ as the standard has them",
+               l.out("AE01", false, true).text == u("\u200D") && l.out("AE02", false, true).text == u("\u200C") &&
+                   l.out("AE04", false, true).text == u("₹"));
     }
     EXPECT("Russian AltGr+8 = ₽", Vk::layout("ru").out("AE08", false, true).text == u("₽"));
     int lla = 0;
@@ -664,6 +671,8 @@ static void testFindField(MainWindow &mw, VirtualKeyboard *kb) {
         click(kb, "AC08");
         EXPECT("focus on a button: a click types nowhere",
                QApplication::focusWidget() == btn && ed->text() == u("doc") && cb->lineEdit()->text() == box);
+        EXPECT("... and the keyboard says why (" + q(kb->pressedText()) + ")",
+               kb->pressedText() == u("Click a text field first"));
     }
 
     // Go To: digits stay digits, and other scripts' digits work.
@@ -691,6 +700,21 @@ static void testFindField(MainWindow &mw, VirtualKeyboard *kb) {
         int line = -1, col = -1;
         ed->getCursorPosition(&line, &col);
         EXPECT("Go To १२ goes to line 12 (" + QByteArray::number(line + 1) + ")", line == 11);
+        const auto goStatus = [fd]() {
+            for (QLabel *l : fd->findChildren<QLabel *>())
+                if (l->text().contains(QLatin1String("whole number")) && l->isVisibleTo(fd)) return true;
+            return false;
+        };
+        EXPECT("no warning after a good number", !goStatus());
+        for (const char *bad : {"²³", "99999999999", "12a"}) {
+            ed->setCursorPosition(4, 0);
+            go->setText(u(bad));
+            if (goBtn) goBtn->click();
+            ed->getCursorPosition(&line, &col);
+            EXPECT("Go To refuses \"" + QByteArray(bad) + "\" and says so (line " +
+                       QByteArray::number(line + 1) + ")",
+                   line == 4 && goStatus());
+        }
     }
     fd->hide();
     QApplication::setActiveWindow(&mw);
@@ -709,6 +733,25 @@ static void testComposerScope(MainWindow &mw, VirtualKeyboard *kb) {
     physical(ed, 45, Qt::Key_K, "k");
     settle();
     EXPECT("a real key commits 하 and types as usual (" + q(ed->text()) + ")", ed->text() == u("하gk"));
+    // A quick key or an OS input method's text while a syllable is pending:
+    // the syllable goes in first.
+    ed = freshTab(mw);
+    kb->setLayoutId("hi-phonetic");
+    clicks(kb, {"AC08", "AD08"});  // k i
+    EXPECT("Hindi phonetic: की pending", kb->composer()->isComposing());
+    click(kb, "quick:0");
+    settle();
+    EXPECT("then quick क्ष: कीक्ष (" + q(ed->text()) + ")", ed->text() == u("कीक्ष"));
+    clicks(kb, {"AC08", "AD08"});
+    QInputMethodEvent ime;
+    ime.setCommitString(u("漢"));
+    QApplication::sendEvent(ed, &ime);
+    settle();
+    EXPECT("then an input-method commit: कीक्षकी漢 (" + q(ed->text()) + ")", ed->text() == u("कीक्षकी漢"));
+    kb->setLayoutId("ko-2set");
+    ed = freshTab(mw);
+    ed->setText(u("하gk"));
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
     clicks(kb, {"AC05", "AC08"});
     QPointer<TypingComposer> tc = kb->composer();
     act(mw)->trigger();  // close
@@ -813,6 +856,20 @@ static void testDocked(MainWindow &mw, VirtualKeyboard *kb) {
            kb->dock()->height() <= mw.height() * 2 / 5 + 2);
     QStringList clipped = kb->clippedKeys();
     EXPECT("docked: legends still fit (" + q(clipped.mid(0, 4).join(' ')) + ")", clipped.isEmpty());
+    // A small window (1366x768 at 150 %): small keys drop their corner labels, main stays readable.
+    mw.resize(911, 512);
+    settle();
+    kb->setDocked(false);
+    kb->setDocked(true);
+    settle();
+    for (const char *id : {"hi-inscript", "ta-inscript", "ml-inscript", "ko-2set"}) {
+        kb->setLayoutId(id);
+        clipped = kb->clippedKeys();
+        EXPECT(QByteArray(id) + " small dock: main legend " + QByteArray::number(kb->mainFontPixelSize()) +
+                   " px, nothing clipped (" + q(clipped.mid(0, 4).join(' ')) + ")",
+               kb->mainFontPixelSize() >= 13 && clipped.isEmpty());
+    }
+    kb->setLayoutId("hi-inscript");
     kb->setDocked(false);
     settle();
     EXPECT("floating: the drag bar holds Dock at bottom again",
@@ -832,6 +889,9 @@ static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
     const QRect edge = VirtualKeyboard::clampToScreens(QRect(1550, 100, 900, 380), {screen}, screen);
     EXPECT("50 px on screen is not enough", edge != QRect(1550, 100, 900, 380));
     const QRect second(1600, 0, 1280, 1024);
+    EXPECT("a top bar across the seam of two screens is kept",
+           VirtualKeyboard::clampToScreens(QRect(1200, 200, 900, 380), {screen, QRect(1600, 0, 1280, 1024)},
+                                           screen) == QRect(1200, 200, 900, 380));
     EXPECT("a rect on the second screen is kept",
            VirtualKeyboard::clampToScreens(QRect(1800, 200, 900, 380), {screen, second}, screen) ==
                QRect(1800, 200, 900, 380));

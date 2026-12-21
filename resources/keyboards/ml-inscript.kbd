@@ -6,12 +6,12 @@ english Malayalam (InScript)
 geometry ansi
 script Mlym
 digits ascii
-quick ൻ ർ ൽ ൾ ൺ ൿ ക്ഷ ജ്ഞ ₹ । \u{200D} \u{200C}
+quick ൻ ർ ൽ ൾ ൺ ൿ ക്ഷ ജ്ഞ ₹ । ൰ ൱ ൳
 TLDE ൊ ഒ
-AE01 1 -- ൧ ൰
-AE02 2 -- ൨ ൱
+AE01 1 -- \u{200D} ൧
+AE02 2 -- \u{200C} ൨
 AE03 3 ്ര ൩ ൲
-AE04 4 -- ൪ ൳
+AE04 4 -- ₹ ൪
 AE05 5 -- ൫ ൴
 AE06 6 -- ൬ ൵
 AE07 7 ക്ഷ ൭
