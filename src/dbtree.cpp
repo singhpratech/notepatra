@@ -453,7 +453,7 @@ void DbTreeDialog::introspectAndExpand(QTreeWidgetItem *connItem) {
     while (connItem->childCount() > 0) delete connItem->takeChild(0);
     if (!err.isEmpty()) {
         auto *errItem = new QTreeWidgetItem(connItem);
-        errItem->setText(0, tr("✗ ") + err);
+        errItem->setText(0, tr("✗ %1").arg(err));
         errItem->setForeground(0, Qt::red);
         m_status->setText(tr("✗ %1: %2").arg(connName, err));
         connItem->setExpanded(true);
@@ -473,14 +473,17 @@ void DbTreeDialog::introspectAndExpand(QTreeWidgetItem *connItem) {
     for (const auto &t : tables) bySchema[t.schema].append(t);
     for (auto it = bySchema.constBegin(); it != bySchema.constEnd(); ++it) {
         auto *schemaItem = new QTreeWidgetItem(connItem);
-        schemaItem->setText(0, it.key().isEmpty() ? "(default)" : it.key());
-        schemaItem->setText(2, tr("%1 tables").arg(it.value().size()));
+        schemaItem->setText(0, it.key().isEmpty()
+                                  //: Tree label for a table group with no schema name.
+                                  ? tr("(default)", "database schema")
+                                  : it.key());
+        schemaItem->setText(2, tr("%n tables", "", it.value().size()));
         schemaItem->setData(0, Qt::UserRole, NodeSchema);
         for (const auto &t : it.value()) {
             auto *tableItem = new QTreeWidgetItem(schemaItem);
             tableItem->setText(0, t.name);
             tableItem->setText(1, t.type);
-            tableItem->setText(2, tr("%1 cols").arg(t.columns.size()));
+            tableItem->setText(2, tr("%n cols", "", t.columns.size()));
             tableItem->setData(0, Qt::UserRole, NodeTable);
             tableItem->setData(0, Qt::UserRole + 1, connName);
             // Kept apart, so every SQL text built from them quotes each.

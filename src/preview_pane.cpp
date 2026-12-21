@@ -76,7 +76,9 @@ QString blend(const QColor &from, const QColor &to, qreal k) {
         .name();
 }
 
-const QString kPlaceholderText = QStringLiteral(
+// Translated where it is shown: tr(kPlaceholderText) in PreviewPane.
+const char *const kPlaceholderText = QT_TRANSLATE_NOOP(
+    "PreviewPane",
     "Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks "
     "(cells separated by -- %%).");
 
@@ -156,7 +158,7 @@ PreviewPane::PreviewPane(QWidget *parent) : QWidget(parent) {
     layout->addWidget(m_hint);
 
     m_stack = new QStackedWidget;
-    m_placeholder = new QLabel(kPlaceholderText);
+    m_placeholder = new QLabel(tr(kPlaceholderText));
     m_placeholder->setObjectName(QStringLiteral("previewPanePlaceholder"));
     m_placeholder->setWordWrap(true);
     m_placeholder->setAlignment(Qt::AlignCenter);
@@ -379,7 +381,7 @@ void PreviewPane::refreshNow() {
     bool basicHtml = false;
 
     if (m_mode == Mode::None) {
-        showPlaceholder(kPlaceholderText);
+        showPlaceholder(tr(kPlaceholderText));
     } else if (ed->length() > kMaxPreviewChars) {
         showPlaceholder(tr("This file is too large to preview."));
     } else {
