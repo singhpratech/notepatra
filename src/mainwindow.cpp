@@ -4,6 +4,7 @@
 #include "unicode_text.h"
 #include "save_report.h"
 #include "editor.h"
+#include "emoji_picker.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
 #include "inlineedit.h"
@@ -4544,6 +4545,23 @@ void MainWindow::buildMenus() {
     insertMenu->addAction(tr("ISO 8601 timestamp"), this, [E]() {
         if (auto *e = E()) e->insert(QDateTime::currentDateTime().toString(Qt::ISODate));
     });
+    insertMenu->addSeparator();
+    auto *emojiAct = insertMenu->addAction(tr("&Emoji && Symbols..."), this, [this, E]() {
+        auto *e = E();
+        if (!e) return;
+        if (!m_emojiPicker) m_emojiPicker = new EmojiPicker(this);
+        m_emojiPicker->popupFor(e);
+    }, Shortcuts::emojiPicker());
+    emojiAct->setObjectName(QStringLiteral("actionEmojiPicker"));
+    auto *unicodeAct = insertMenu->addAction(tr("Toggle &Unicode Code / Character"), this, [this, E]() {
+        auto *e = E();
+        if (!e) return;
+        const QString problem = e->toggleUnicodeAtCaret();
+        if (!problem.isEmpty()) statusBar()->showMessage(problem, 5000);
+    }, Shortcuts::unicodeToggle());
+    unicodeAct->setObjectName(QStringLiteral("actionUnicodeToggle"));
+    unicodeAct->setStatusTip(tr("Hex code before the caret (1F525 or U+1F525) to its character, "
+                                "or the character before the caret to its code"));
 
     // ═══ SEARCH ═══
     auto *search = mb->addMenu(tr("&Search"));
@@ -6757,7 +6775,11 @@ void MainWindow::buildMenus() {
             .arg(col(Shortcuts::replace()), col(Shortcuts::fullScreen()),
                  col(Shortcuts::terminal()),
                  Shortcuts::aiAssistantHint().leftJustified(15) + QLatin1Char(' '),
-                 col(Shortcuts::sendHttpRequest())));
+                 col(Shortcuts::sendHttpRequest()))
+            + tr("\n\nINSERT\n"
+                 "  %1Emoji & Symbols\n"
+                 "  %2Hex code <-> character (as in Word)")
+                  .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle())));
     });
 
     help->addSeparator();

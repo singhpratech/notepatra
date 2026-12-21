@@ -4,6 +4,7 @@
 #include <cstring>
 #include "unicode_text.h"
 #include "grapheme.h"
+#include "unicode_hex.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "rustbridge.h"
@@ -358,7 +359,10 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, &QsciScintillaBase::SCN_CHARADDED, this,
             [this](int) { showUnicodeWordCompletion(true); });
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this, [this](int, int type) {
-        if (type & (0x01 | 0x02)) m_unicodeWordsDirty = true;  // insert / delete
+        if (type & (0x01 | 0x02)) {  // insert / delete
+            m_unicodeWordsDirty = true;
+            ++m_editStamp;
+        }
     });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
@@ -1009,6 +1013,64 @@ bool Editor::normalizeToNfc() {
     }
     endUndoAction();
     return true;
+}
+
+static QByteArray rangeBytes(const Editor *e, int start, int end);
+
+QString Editor::toggleUnicodeAtCaret() {
+    using namespace NpUnicodeHex;
+    if (isReadOnly()) return tr("The document is read-only.");
+    const bool sel = hasSelectedText();
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    Result r;
+    long from = 0, to = 0;
+    if (sel) {
+        from = SendScintilla(SCI_GETSELECTIONSTART);
+        to = SendScintilla(SCI_GETSELECTIONEND);
+        r = convertSelection(selectedText());
+    } else {
+        const long lineStart = SendScintilla(SCI_POSITIONFROMLINE,
+                                             SendScintilla(SCI_LINEFROMPOSITION, caret));
+        // Enough for "U+10FFFF" or one character, without reading a giant line.
+        long start = qMax(lineStart, caret - 32);
+        while (start > lineStart &&
+               (uchar(SendScintilla(SCI_GETCHARAT, start)) & 0xC0) == 0x80)
+            --start;
+        const QString before = QString::fromUtf8(rangeBytes(this, int(start), int(caret)));
+        const bool again = m_altXStamp == m_editStamp && m_altXPos == caret;
+        r = toggle(before, again);
+        if (r.error == Error::None) {
+            to = caret;
+            from = caret - before.right(r.remove).toUtf8().size();
+        }
+    }
+    switch (r.error) {
+    case Error::None:
+        break;
+    case Error::Nothing:
+        return sel ? tr("Select a hex code such as 1F525, or one character.")
+                   : tr("Type a hex code such as 1F525 before the caret first.");
+    case Error::Surrogate:
+        return tr("%1 is a surrogate code point, not a character.").arg(label(r.codePoint));
+    case Error::NonCharacter:
+        return tr("%1 is a noncharacter and cannot be inserted.").arg(label(r.codePoint));
+    case Error::Null:
+        return tr("U+0000 (NUL) cannot be inserted.");
+    case Error::OutOfRange:
+        return tr("Unicode ends at U+10FFFF.");
+    }
+    const QByteArray bytes = r.insert.toUtf8();
+    beginUndoAction();
+    SendScintilla(SCI_SETTARGETRANGE, from, to);
+    SendScintilla(SCI_REPLACETARGET, bytes.size(), bytes.constData());
+    endUndoAction();
+    const long end = from + bytes.size();
+    SendScintilla(SCI_SETSEL, sel ? from : end, end);
+    // A character just made from hex turns back into its code on the next press.
+    const bool madeChar = r.insert.toUcs4().size() == 1 && !r.insert.startsWith(QLatin1String("U+"));
+    m_altXStamp = madeChar && !sel ? m_editStamp : -1;
+    m_altXPos = end;
+    return QString();
 }
 
 // Split text into single code points (surrogate pairs stay together).

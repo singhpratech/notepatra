@@ -67,6 +67,10 @@ public:
     // when nothing is selected, in Unicode NFC, as one undo step. Returns
     // false when the text was already NFC (nothing changes).
     bool normalizeToNfc();
+    // Edit > Insert > Unicode Code/Character (Alt+X, as in Word): hex before
+    // the caret (or selected) becomes its character, a character becomes
+    // U+XXXX. One undo step. Returns an error message, or empty on success.
+    QString toggleUnicodeAtCaret();
     // After a save refused for unencodable text: switch the document to
     // UTF-8 and save it to `path` (empty = its own path).
     bool saveAsUtf8Instead(const QString &path = QString());
@@ -274,6 +278,10 @@ private:
     QStringList m_unicodeWords;
     bool m_unicodeWordsDirty = true;
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
+    // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
+    qint64 m_editStamp = 0;
+    qint64 m_altXStamp = -1;
+    long m_altXPos = -1;
 
 public:
     int modifiedLineCount() const { return m_modifiedLines.size(); }

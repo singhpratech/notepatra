@@ -63,6 +63,21 @@ inline QKeySequence sendHttpRequest() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+R"));
 }
 
+// Edit > Insert > Toggle Unicode Code (Word's Alt+X). Option+X types a
+// character on macOS keyboards, so there it is Cmd+Option+X.
+inline QKeySequence unicodeToggle() {
+#ifdef Q_OS_MACOS
+    return QKeySequence(QStringLiteral("Ctrl+Alt+X"));
+#else
+    return QKeySequence(QStringLiteral("Alt+X"));
+#endif
+}
+
+// Edit > Insert > Emoji & Symbols.
+inline QKeySequence emojiPicker() {
+    return QKeySequence(QStringLiteral("Ctrl+;"));
+}
+
 inline QString nativeText(const QKeySequence &k) {
     return k.toString(QKeySequence::NativeText);
 }

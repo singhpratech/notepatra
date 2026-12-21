@@ -1,0 +1,740 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_emoji_picker — v0.1.139 character insertion.
+//
+//   E1  table: loads, every entry is one grapheme cluster, no duplicate
+//       within a section or among the emoji, all nine emoji sections and the
+//       character subsets present, flags (India, England), skin tones built
+//       right (one person, FE0F dropped, two people), names and keywords.
+//   E2  search: "fire" finds the fire emoji first, "rupee" finds the rupee
+//       sign, every word must match; a Characters pack adds Hindi and
+//       Japanese names (the on-demand interface; Lite ships none).
+//   E3  rendering: each grid cell draws ink and, with a colour emoji font
+//       installed, not the missing-glyph box.
+//   E4  Alt+X: hex (bare and U+) to the character and back, astral,
+//       a hex run longer than six digits, selection, refusals with a status
+//       message (surrogate, noncharacter, NUL, out of range), one undo step
+//       each, the real key through the window shortcut.
+//   E5  picker: opens from the menu and from Ctrl+; near the caret, search +
+//       Enter inserts and closes, one undo step, every caret gets it,
+//       Shift+Enter and Shift+click keep it open, a plain click closes it,
+//       categories (list and Ctrl+PgDown), Characters subsets, skin tone
+//       (display, insert, saved), Recent (newest first, bounded, saved and
+//       reloaded), keyboard only, Esc, read-only refusal, theme colours.
+//
+// Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
+// Windows), no network, no model.
+
+#include "config.h"
+#include "editor.h"
+#include "emoji_data.h"
+#include "emoji_picker.h"
+#include "fonts.h"
+#include "grapheme.h"
+#include "mainwindow.h"
+#include "shortcut_hints.h"
+#include "tabmanager.h"
+#include "theme_detect.h"
+#include "unicode_hex.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QHash>
+#include <QImage>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMenu>
+#include <QPainter>
+#include <QScreen>
+#include <QSet>
+#include <QStandardPaths>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QThread>
+#include <QToolButton>
+
+#include <Qsci/qsciscintilla.h>
+
+#include <cstdio>
+
+static int g_pass = 0, g_fail = 0;
+#define EXPECT(label, cond) \
+    do { if (cond) { ++g_pass; std::printf("  [PASS] %s\n", label); } \
+         else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } \
+         std::fflush(stdout); } while (0)
+
+namespace {
+
+void pump(int ms) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        QApplication::processEvents(QEventLoop::AllEvents, 10);
+        QThread::msleep(2);
+    }
+}
+
+QString cps(std::initializer_list<uint> list) {
+    QVector<uint> v(list);
+    return QString::fromUcs4(v.constData(), v.size());
+}
+
+const QString kFire = cps({0x1F525});
+const QString kGrin = cps({0x1F600});
+const QString kWave = cps({0x1F44B});
+const QString kIndia = cps({0x1F1EE, 0x1F1F3});
+const QString kRupee = cps({0x20B9});
+const QString kOm = cps({0x0950});
+
+QAction *actionNamed(MainWindow *mw, const char *name) {
+    return mw->findChild<QAction *>(QString::fromLatin1(name));
+}
+
+EmojiPicker *visiblePicker(MainWindow *mw) {
+    for (EmojiPicker *p : mw->findChildren<EmojiPicker *>())
+        if (p->isVisible()) return p;
+    return nullptr;
+}
+
+int rowOf(QListWidget *grid, const QString &text) {
+    for (int i = 0; i < grid->count(); ++i)
+        if (grid->item(i)->data(EmojiPicker::InsertRole).toString() == text) return i;
+    return -1;
+}
+
+void clickRow(QListWidget *grid, int row, Qt::KeyboardModifiers mods = Qt::NoModifier) {
+    grid->scrollToItem(grid->item(row));
+    const QPoint at = grid->visualItemRect(grid->item(row)).center();
+    QTest::mouseClick(grid->viewport(), Qt::LeftButton, mods, at);
+}
+
+void reset(Editor *e, const QString &text) {
+    e->setText(text);
+    e->SendScintilla(QsciScintillaBase::SCI_EMPTYUNDOBUFFER);
+    e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+}
+
+// ── E1 ────────────────────────────────────────────────────────────────
+void testTable() {
+    std::printf("\nE1 table\n");
+    const EmojiCatalog &cat = EmojiCatalog::instance();
+    const auto &es = cat.entries();
+    std::printf("     %d entries\n", int(es.size()));
+    EXPECT("table loads from the resource", es.size() > 2000);
+    int notOne = 0, emptyName = 0;
+    QSet<QString> emoji;
+    int emojiDup = 0, sectionDup = 0;
+    for (const QString &s : cat.sections()) {
+        QSet<QString> seen;
+        for (int i : cat.section(s)) {
+            const EmojiEntry &e = es.at(i);
+            if (e.text.isEmpty() || Grapheme::clusterEnd(e.text, 0) != e.text.size()) {
+                ++notOne;
+                std::printf("     not one cluster: %s (%s)\n",
+                            qPrintable(NpUnicodeHex::labels(e.text)), qPrintable(e.name));
+            }
+            if (e.name.isEmpty()) ++emptyName;
+            if (seen.contains(e.text)) ++sectionDup;
+            seen.insert(e.text);
+            if (!s.startsWith(QLatin1String("chars:"))) {
+                if (emoji.contains(e.text)) ++emojiDup;
+                emoji.insert(e.text);
+            }
+        }
+    }
+    EXPECT("every entry is one grapheme cluster", notOne == 0);
+    EXPECT("every entry has a name", emptyName == 0);
+    EXPECT("no duplicate within a section", sectionDup == 0);
+    EXPECT("no duplicate among the emoji", emojiDup == 0);
+    const QStringList want = {"smileys", "people", "nature", "food", "travel", "activities",
+                              "objects", "symbols", "flags", "chars:typography", "chars:spaces",
+                              "chars:arrows", "chars:math", "chars:currency", "chars:devanagari",
+                              "chars:box", "chars:shapes"};
+    bool allSections = true;
+    for (const QString &s : want) allSections = allSections && !cat.section(s).isEmpty();
+    EXPECT("all emoji sections and character subsets present", allSections);
+    EXPECT("flags: at least 250", cat.section("flags").size() >= 250);
+    const int india = cat.find(kIndia);
+    EXPECT("flag of India present, named", india >= 0 && es.at(india).name == "flag: India" &&
+                                               es.at(india).section == "flags");
+    const QString england = cps({0x1F3F4, 0xE0067, 0xE0062, 0xE0065, 0xE006E, 0xE0067, 0xE007F});
+    EXPECT("tag-sequence flag (England) present", cat.find(england) >= 0);
+    const int fire = cat.find(kFire);
+    EXPECT("fire: name and keywords", fire >= 0 && es.at(fire).name == "fire" &&
+                                          es.at(fire).keywords.contains("flame"));
+    // Skin tones.
+    const int wave = cat.find(kWave);
+    EXPECT("waving hand takes a tone", wave >= 0 && !es.at(wave).toneAt.isEmpty());
+    EXPECT("waving hand, medium tone",
+           wave >= 0 && EmojiCatalog::withTone(es.at(wave), 3) == cps({0x1F44B, 0x1F3FD}));
+    EXPECT("tone 0 leaves it as it is",
+           wave >= 0 && EmojiCatalog::withTone(es.at(wave), 0) == kWave);
+    const int up = cat.find(cps({0x261D, 0xFE0F}));
+    EXPECT("index pointing up: FE0F dropped before the tone",
+           up >= 0 && EmojiCatalog::withTone(es.at(up), 1) == cps({0x261D, 0x1F3FB}));
+    const int hands = cat.find(cps({0x1F9D1, 0x200D, 0x1F91D, 0x200D, 0x1F9D1}));
+    EXPECT("people holding hands: both people toned, not the hands",
+           hands >= 0 && EmojiCatalog::withTone(es.at(hands), 2) ==
+                             cps({0x1F9D1, 0x1F3FC, 0x200D, 0x1F91D, 0x200D, 0x1F9D1, 0x1F3FC}));
+    EXPECT("a toned emoji finds its base",
+           wave >= 0 && cat.find(cps({0x1F44B, 0x1F3FF})) == wave);
+    const int grin = cat.find(kGrin);
+    EXPECT("grinning face takes no tone", grin >= 0 && es.at(grin).toneAt.isEmpty() &&
+                                              EmojiCatalog::withTone(es.at(grin), 4) == kGrin);
+    int toned = 0;
+    for (const EmojiEntry &e : es) toned += e.toneAt.isEmpty() ? 0 : 1;
+    EXPECT("about 300 entries take a tone", toned > 250 && toned < 400);
+    // Characters.
+    auto inSection = [&](const QString &s, const QString &t) {
+        for (int i : cat.section(s))
+            if (es.at(i).text == t) return true;
+        return false;
+    };
+    EXPECT("rupee sign in Currency and in Devanagari",
+           inSection("chars:currency", kRupee) && inSection("chars:devanagari", kRupee));
+    EXPECT("om, danda, double danda in Devanagari",
+           inSection("chars:devanagari", kOm) && inSection("chars:devanagari", cps({0x964})) &&
+               inSection("chars:devanagari", cps({0x965})));
+    EXPECT("typographic quotes and dashes",
+           inSection("chars:typography", cps({0x201C})) &&
+               inSection("chars:typography", cps({0x2014})));
+    EXPECT("arrows, math, box drawing",
+           inSection("chars:arrows", cps({0x2192})) && inSection("chars:math", cps({0x2260})) &&
+               inSection("chars:box", cps({0x250C})));
+    EXPECT("ZWJ and ZWNJ in Spaces and joiners",
+           inSection("chars:spaces", cps({0x200D})) && inSection("chars:spaces", cps({0x200C})));
+}
+
+// ── E2 ────────────────────────────────────────────────────────────────
+void testSearch() {
+    std::printf("\nE2 search\n");
+    EmojiCatalog &cat = EmojiCatalog::mutableInstance();
+    const auto &es = cat.entries();
+    QVector<int> r = cat.search("fire");
+    EXPECT("\"fire\" finds the fire emoji first", !r.isEmpty() && es.at(r.first()).text == kFire);
+    r = cat.search("FIRE");
+    EXPECT("search ignores case", !r.isEmpty() && es.at(r.first()).text == kFire);
+    r = cat.search("rupee");
+    bool rupee = false;
+    for (int i : r) rupee = rupee || es.at(i).text == kRupee;
+    EXPECT("\"rupee\" finds the rupee sign", rupee);
+    r = cat.search("flag ind");
+    bool india = false;
+    for (int i : r) india = india || es.at(i).text == kIndia;
+    EXPECT("\"flag ind\" finds the flag of India", india);
+    r = cat.search("fire zebra");
+    EXPECT("every word must match", r.isEmpty());
+    r = cat.search("flame");
+    bool byKeyword = false;
+    for (int i : r) byKeyword = byKeyword || es.at(i).text == kFire;
+    EXPECT("a keyword finds it (flame)", byKeyword);
+    EXPECT("Hindi query finds nothing without a pack", cat.search(QString::fromUtf8("आग")).isEmpty());
+    // Characters pack: "<text>\t<name>\t<kw|kw>".
+    const QByteArray pack = (kFire + QString::fromUtf8("\tआग\tलौ|ज्वाला\n") + kOm +
+                             QString::fromUtf8("\tओम\t\n") + cps({0x1F3E0}) +
+                             QString::fromUtf8("\t家\tいえ|ホーム\n"))
+                                .toUtf8();
+    EXPECT("pack lines matched by text", cat.loadLocalizedPack(pack) == 3);
+    r = cat.search(QString::fromUtf8("आग"));
+    EXPECT("pack: Hindi name finds fire", !r.isEmpty() && es.at(r.first()).text == kFire);
+    r = cat.search(QString::fromUtf8("ज्वाला"));
+    EXPECT("pack: Hindi keyword finds fire", !r.isEmpty() && es.at(r.first()).text == kFire);
+    r = cat.search(QString::fromUtf8("ホー"));
+    EXPECT("pack: Japanese keyword (no spaces) finds house",
+           !r.isEmpty() && es.at(r.first()).text == cps({0x1F3E0}));
+    r = cat.search("fire");
+    EXPECT("pack: English still works", !r.isEmpty() && es.at(r.first()).text == kFire);
+    // Installed-pack path: <AppData>/packs/characters-<lang>.txt.
+    const QString path = EmojiCatalog::packPath("hi");
+    QDir().mkpath(QFileInfo(path).path());
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write((kGrin + QString::fromUtf8("\tमुस्कुराता चेहरा\t\n")).toUtf8());
+    }
+    EXPECT("loadInstalledPack reads <AppData>/packs/characters-hi.txt",
+           cat.loadInstalledPack("hi") && es.at(cat.find(kGrin)).localName ==
+                                              QString::fromUtf8("मुस्कुराता चेहरा"));
+    EXPECT("English needs no pack", !cat.loadInstalledPack("en"));
+    QFile::remove(path);
+    QFile res(":/emoji/emoji_table.txt");
+    EXPECT("reloading the table drops the pack names",
+           res.open(QIODevice::ReadOnly) && cat.load(res.readAll()) &&
+               es.at(cat.find(kFire)).localName.isEmpty());
+}
+
+// ── E3 ────────────────────────────────────────────────────────────────
+QImage render(const QString &text, const QFont &font) {
+    QImage img(56, 56, QImage::Format_ARGB32_Premultiplied);
+    img.fill(Qt::white);
+    QPainter p(&img);
+    p.setFont(font);
+    p.setPen(Qt::black);
+    p.drawText(img.rect(), Qt::AlignCenter, text);
+    return img;
+}
+
+void testRendering(EmojiPicker *picker) {
+    std::printf("\nE3 rendering\n");
+    const bool colour = !notepatraInstalledColorEmojiFamily().isEmpty();
+    std::printf("     colour emoji font: %s\n",
+                colour ? qPrintable(notepatraInstalledColorEmojiFamily()) : "(none)");
+    QImage blank(56, 56, QImage::Format_ARGB32_Premultiplied);
+    blank.fill(Qt::white);
+    int cells = 0, empty = 0, tofu = 0, emojiCells = 0;
+    const QStringList cats = {"smileys", "people", "nature", "food", "travel", "activities",
+                              "objects", "symbols", "flags"};
+    for (const QString &c : cats) {
+        picker->showCategory(c);
+        QListWidget *g = picker->grid();
+        for (int i = 0; i < g->count(); ++i) {
+            const QFont f = g->item(i)->data(Qt::FontRole).value<QFont>();
+            const QImage img = render(g->item(i)->text(), f);
+            ++cells;
+            ++emojiCells;
+            if (img == blank) ++empty;
+            static QHash<QString, QImage> tofuFor;
+            if (!tofuFor.contains(f.toString())) tofuFor.insert(f.toString(), render(cps({0x10FFFD}), f));
+            if (colour && img == tofuFor.value(f.toString())) ++tofu;
+        }
+    }
+    picker->showCategory("chars");
+    QComboBox *subset = picker->subsetBox();
+    for (int s = 0; s < subset->count(); ++s) {
+        subset->setCurrentIndex(s);
+        if (subset->itemData(s).toString() == "chars:spaces") continue;  // invisible on purpose
+        QListWidget *g = picker->grid();
+        for (int i = 0; i < g->count(); ++i) {
+            ++cells;
+            if (render(g->item(i)->text(), g->item(i)->data(Qt::FontRole).value<QFont>()) == blank)
+                ++empty;
+        }
+    }
+    std::printf("     %d cells, %d draw nothing, %d draw the missing-glyph box\n", cells, empty, tofu);
+    EXPECT("every visible cell draws ink", cells > 2000 && empty == 0);
+    if (colour)
+        EXPECT("colour font: under 5% of emoji are missing-glyph boxes", tofu * 20 < emojiCells);
+}
+
+// ── E4 ────────────────────────────────────────────────────────────────
+void testAltX(MainWindow *mw, Editor *e) {
+    std::printf("\nE4 Alt+X\n");
+    QAction *act = actionNamed(mw, "actionUnicodeToggle");
+    EXPECT("Edit > Insert has the Unicode toggle", act != nullptr);
+    if (!act) return;
+    EXPECT("its shortcut is the platform Alt+X",
+           act->shortcut() == Shortcuts::unicodeToggle() &&
+               act->shortcut().toString(QKeySequence::PortableText) ==
+#ifdef Q_OS_MACOS
+                   "Ctrl+Alt+X"
+#else
+                   "Alt+X"
+#endif
+    );
+    reset(e, "say 1F525");
+    act->trigger();
+    EXPECT("hex before the caret becomes the character", e->text() == "say " + kFire);
+    EXPECT("caret after it", e->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS) ==
+                                 long(("say " + kFire).toUtf8().size()));
+    act->trigger();
+    EXPECT("again: back to its code", e->text() == "say U+1F525");
+    act->trigger();
+    EXPECT("again: the character", e->text() == "say " + kFire);
+    e->undo();
+    EXPECT("one undo step per press", e->text() == "say U+1F525");
+    e->undo();
+    e->undo();
+    EXPECT("undo back to the start", e->text() == "say 1F525");
+
+    reset(e, "U+1f600");
+    act->trigger();
+    EXPECT("U+ prefix (lower-case hex) is part of the code", e->text() == kGrin);
+    reset(e, "x U+0041");
+    act->trigger();
+    EXPECT("U+0041 becomes A", e->text() == "x A");
+    act->trigger();
+    EXPECT("A made by Alt+X goes back to U+0041, not read as hex", e->text() == "x U+0041");
+    reset(e, "cafe");
+    act->trigger();
+    EXPECT("cafe is hex: U+CAFE", e->text() == cps({0xCAFE}));
+    reset(e, "10FFFD");
+    act->trigger();
+    EXPECT("astral plane 16 character", e->text() == cps({0x10FFFD}) && e->text().size() == 2);
+    act->trigger();
+    EXPECT("astral back to U+10FFFD", e->text() == "U+10FFFD");
+    reset(e, "12345678");
+    act->trigger();
+    EXPECT("longer run: its last six digits (U+345678 is too big, so five)",
+           e->text() == "123" + cps({0x45678}));
+    reset(e, "a" + kWave);
+    act->trigger();
+    EXPECT("a non-hex character before the caret becomes its code",
+           e->text() == "aU+1F44B");
+    reset(e, "word 263A more");
+    e->SendScintilla(QsciScintillaBase::SCI_SETSEL, 5, 9);
+    act->trigger();
+    EXPECT("selected hex becomes the character, selected",
+           e->text() == "word " + cps({0x263A}) + " more" && e->selectedText() == cps({0x263A}));
+    act->trigger();
+    EXPECT("a selected character becomes its code", e->text() == "word U+263A more");
+
+    struct Bad { const char *hex; const char *word; };
+    const Bad bad[] = {{"D800", "surrogate"}, {"U+DFFF", "surrogate"}, {"FFFE", "noncharacter"},
+                       {"1FFFF", "noncharacter"}, {"FDD0", "noncharacter"}, {"U+0000", "NUL"},
+                       {"U+1234567", "10FFFF"}};
+    for (const Bad &b : bad) {
+        reset(e, QString::fromLatin1(b.hex));
+        mw->statusBar()->clearMessage();
+        act->trigger();
+        const QString msg = mw->statusBar()->currentMessage();
+        const QString label = QStringLiteral("refused with a message: %1").arg(b.hex);
+        EXPECT(qPrintable(label), e->text() == QLatin1String(b.hex) &&
+                                      msg.contains(QLatin1String(b.word)) &&
+                                      !e->isUndoAvailable());
+    }
+    reset(e, "");
+    mw->statusBar()->clearMessage();
+    act->trigger();
+    EXPECT("nothing before the caret: a hint, no change",
+           e->text().isEmpty() && !mw->statusBar()->currentMessage().isEmpty());
+
+    // The real key through the window's shortcut.
+    reset(e, "2603");
+    QApplication::setActiveWindow(mw);
+    e->setFocus();
+    pump(50);
+    QTest::keyClick(e, Qt::Key_X, Qt::AltModifier);
+    pump(50);
+    EXPECT("pressing Alt+X in the editor converts", e->text() == cps({0x2603}));
+    QTest::keyClick(e, Qt::Key_X, Qt::AltModifier);
+    pump(50);
+    EXPECT("pressing it again converts back", e->text() == "U+2603");
+}
+
+// ── E5 ────────────────────────────────────────────────────────────────
+void testPicker(MainWindow *mw, Editor *e) {
+    std::printf("\nE5 picker\n");
+    QAction *act = actionNamed(mw, "actionEmojiPicker");
+    EXPECT("Edit > Insert has Emoji & Symbols", act != nullptr);
+    if (!act) return;
+    EXPECT("its shortcut is Ctrl+;", act->shortcut() == QKeySequence("Ctrl+;"));
+    QAction *menuOwner = nullptr;
+    for (QAction *a : mw->findChildren<QAction *>())
+        if (a->menu() && a->menu()->actions().contains(act)) menuOwner = a;
+    EXPECT("it sits in the Insert submenu", menuOwner && menuOwner->text().contains("Insert"));
+
+    reset(e, "a b");
+    e->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 1);
+    act->trigger();
+    pump(50);
+    EmojiPicker *p = visiblePicker(mw);
+    EXPECT("picker opens", p != nullptr);
+    if (!p) return;
+    EXPECT("it is a popup", p->windowFlags() & Qt::Popup);
+    EXPECT("it targets the active editor", p->target() == e);
+    const QRect avail = p->screen()->availableGeometry();
+    EXPECT("on screen", avail.contains(p->frameGeometry()));
+    const QPoint caret = e->viewport()->mapToGlobal(
+        QPoint(int(e->SendScintilla(QsciScintillaBase::SCI_POINTXFROMPOSITION, 0UL, 1L)),
+               int(e->SendScintilla(QsciScintillaBase::SCI_POINTYFROMPOSITION, 0UL, 1L))));
+    std::printf("     caret %d,%d  picker %d,%d %dx%d  screen %d,%d %dx%d\n", caret.x(), caret.y(),
+                p->pos().x(), p->pos().y(), p->width(), p->height(), avail.x(), avail.y(), avail.width(), avail.height());
+    const int lineH = int(e->SendScintilla(QsciScintillaBase::SCI_TEXTHEIGHT, 0L));
+    const bool below = p->y() >= caret.y() + lineH;
+    const bool above = p->frameGeometry().bottom() <= caret.y();
+    // A screen too short for either side (offscreen is 800x600): held on it.
+    const bool clamped = p->frameGeometry().top() <= avail.top() + 4 ||
+                         p->frameGeometry().bottom() >= avail.bottom() - 4;
+    EXPECT("at the caret's x, below or above its line (or held on screen)",
+           qAbs(p->x() - caret.x()) < 40 && (below || above || clamped));
+    EXPECT("search box has focus", p->searchBox()->hasFocus());
+
+    // E3 renders every cell with the picker's own fonts.
+    testRendering(p);
+    std::printf("\nE5 picker (continued)\n");
+
+    p->searchBox()->setText("fire");
+    EXPECT("search \"fire\": fire first",
+           p->grid()->count() > 0 &&
+               p->grid()->item(0)->data(EmojiPicker::InsertRole).toString() == kFire);
+    EXPECT("info line shows name and code", p->infoLabel()->text().contains("fire") &&
+                                                p->infoLabel()->text().contains("U+1F525"));
+    EXPECT("tooltip shows name and code",
+           p->grid()->item(0)->toolTip() == QStringLiteral("fire\nU+1F525"));
+    QTest::keyClick(p->searchBox(), Qt::Key_Return);
+    pump(30);
+    EXPECT("Enter inserts at the caret", e->text() == "a" + kFire + " b");
+    EXPECT("Enter closes the picker", !p->isVisible());
+    e->undo();
+    EXPECT("one undo step removes it", e->text() == "a b");
+
+    // Every caret.
+    reset(e, "x\ny\nz");
+    e->SendScintilla(QsciScintillaBase::SCI_SETSELECTION, 1, 1);
+    e->SendScintilla(QsciScintillaBase::SCI_ADDSELECTION, 3, 3);
+    e->SendScintilla(QsciScintillaBase::SCI_ADDSELECTION, 4, 5);  // "z" selected
+    act->trigger();
+    pump(30);
+    p->searchBox()->setText("rupee");
+    const int rupeeRow = rowOf(p->grid(), kRupee);
+    int rupees = 0;
+    for (int i = 0; i < p->grid()->count(); ++i)
+        rupees += p->grid()->item(i)->data(EmojiPicker::InsertRole).toString() == kRupee;
+    EXPECT("\"rupee\" lists the rupee sign once", rupeeRow >= 0 && rupees == 1);
+    p->grid()->setCurrentRow(qMax(0, rupeeRow));
+    p->grid()->setFocus();
+    QTest::keyClick(p->grid(), Qt::Key_Return);
+    pump(30);
+    EXPECT("inserted at every caret, replacing the selection",
+           e->text() == "x" + kRupee + "\ny" + kRupee + "\n" + kRupee);
+    EXPECT("three carets after the inserts",
+           e->SendScintilla(QsciScintillaBase::SCI_GETSELECTIONS) == 3);
+    e->undo();
+    EXPECT("one undo step for all carets", e->text() == "x\ny\nz");
+
+    // Shift+Enter, Shift+click, click.
+    reset(e, "");
+    act->trigger();
+    pump(30);
+    p->showCategory("smileys");
+    p->grid()->setFocus();
+    p->grid()->setCurrentRow(0);
+    QTest::keyClick(p->grid(), Qt::Key_Return, Qt::ShiftModifier);
+    pump(30);
+    EXPECT("Shift+Enter inserts and stays open", e->text() == kGrin && p->isVisible());
+    clickRow(p->grid(), 1, Qt::ShiftModifier);
+    pump(30);
+    const QString second = p->grid()->item(1)->data(EmojiPicker::InsertRole).toString();
+    EXPECT("Shift+click inserts and stays open", e->text() == kGrin + second && p->isVisible());
+    clickRow(p->grid(), 0);
+    pump(30);
+    EXPECT("a click inserts and closes", e->text() == kGrin + second + kGrin && !p->isVisible());
+
+    // Categories.
+    act->trigger();
+    pump(30);
+    p->showCategory("flags");
+    EXPECT("Flags lists every flag",
+           p->grid()->count() == EmojiCatalog::instance().section("flags").size() &&
+               rowOf(p->grid(), kIndia) >= 0);
+    QListWidget *cats = p->categoryList();
+    EXPECT("eleven categories, Recent first, Characters last",
+           cats->count() == 11 && cats->item(0)->data(Qt::UserRole) == "recent" &&
+               cats->item(10)->data(Qt::UserRole) == "chars");
+    p->searchBox()->setFocus();
+    QTest::keyClick(p->searchBox(), Qt::Key_PageDown, Qt::ControlModifier);
+    pump(20);
+    EXPECT("Ctrl+PgDown: next category (Characters)", p->currentCategory() == "chars");
+    EXPECT("Characters shows its subset list", p->subsetBox()->isVisible());
+    QTest::keyClick(p->searchBox(), Qt::Key_PageDown, Qt::ControlModifier);
+    pump(20);
+    EXPECT("Ctrl+PgDown wraps to Recent", p->currentCategory() == "recent");
+    QTest::keyClick(p->searchBox(), Qt::Key_PageUp, Qt::ControlModifier);
+    pump(20);
+    EXPECT("Ctrl+PgUp: back", p->currentCategory() == "chars");
+    const int dev = p->subsetBox()->findData("chars:devanagari");
+    p->subsetBox()->setCurrentIndex(dev);
+    EXPECT("Devanagari subset has om and the rupee sign",
+           dev >= 0 && rowOf(p->grid(), kOm) >= 0 && rowOf(p->grid(), kRupee) >= 0);
+    cats->setCurrentRow(2);  // click-equivalent on "People"
+    EXPECT("choosing a category in the list shows it", p->currentCategory() == "people" &&
+                                                           !p->subsetBox()->isVisible());
+
+    // Skin tone.
+    const int before = rowOf(p->grid(), kWave);
+    EXPECT("waving hand shown untoned", before >= 0);
+    QTest::mouseClick(p->toneButton(3), Qt::LeftButton);
+    pump(20);
+    const QString waveMed = cps({0x1F44B, 0x1F3FD});
+    EXPECT("tone button: toned glyphs in place", p->skinTone() == 3 &&
+                                                      rowOf(p->grid(), waveMed) == before &&
+                                                      p->grid()->item(before)->text() == waveMed);
+    EXPECT("untoned emoji stay as they are", rowOf(p->grid(), cps({0x1F9DE})) >= 0);  // genie
+    EXPECT("tone saved in the config", Config::instance().emojiSkinTone == 3);
+    p->grid()->setCurrentRow(before);
+    p->grid()->setFocus();
+    QTest::keyClick(p->grid(), Qt::Key_Return);
+    pump(20);
+    EXPECT("toned emoji inserted", e->text().endsWith(waveMed));
+    act->trigger();
+    pump(30);
+    p->searchBox()->setText("waving hand");
+    EXPECT("search results carry the tone", rowOf(p->grid(), waveMed) >= 0);
+    p->searchBox()->clear();
+    QTest::mouseClick(p->toneButton(0), Qt::LeftButton);
+    EXPECT("tone back to none", p->skinTone() == 0 && Config::instance().emojiSkinTone == 0);
+
+    // Recent.
+    QStringList recent = Config::instance().recentSymbols;
+    EXPECT("Recent: newest first", recent.value(0) == waveMed && recent.contains(kRupee) &&
+                                        recent.contains(kFire));
+    p->showCategory("recent");
+    EXPECT("Recent category lists them", p->grid()->count() == recent.size() &&
+                                             p->grid()->item(0)->text() == waveMed);
+    Config::instance().recentSymbols.clear();
+    Config::instance().load();
+    EXPECT("Recent survives a reload of the config",
+           Config::instance().recentSymbols == recent);
+    for (int i = 0; i < 40; ++i) EmojiPicker::addRecent(cps({uint(0x2190 + i)}));
+    EXPECT("Recent is bounded as it grows",
+           Config::instance().recentSymbols.size() == EmojiPicker::kMaxRecent);
+    Config::instance().load();
+    EXPECT("Recent is bounded", Config::instance().recentSymbols.size() == EmojiPicker::kMaxRecent &&
+                                    Config::instance().recentSymbols.first() == cps({0x2190 + 39}));
+    {
+        QStringList many;
+        for (int i = 0; i < 50; ++i) many << cps({uint(0x2500 + i)});
+        Config::instance().recentSymbols = many;
+        Config::instance().save();
+        Config::instance().load();
+        EXPECT("an over-long saved Recent list is cut on load",
+               Config::instance().recentSymbols == many.mid(0, EmojiPicker::kMaxRecent));
+    }
+    EmojiPicker::addRecent(cps({0x2190 + 20}));
+    EXPECT("re-using one moves it to the front without a duplicate",
+           Config::instance().recentSymbols.first() == cps({0x2190 + 20}) &&
+               Config::instance().recentSymbols.count(cps({0x2190 + 20})) == 1);
+    p->close();
+
+    // Hex search.
+    act->trigger();
+    pump(30);
+    p->searchBox()->setText("U+2603");
+    EXPECT("U+2603 in the search box: that character first",
+           p->grid()->count() > 0 && p->grid()->item(0)->text() == cps({0x2603}));
+    p->searchBox()->setText("u+d800");
+    EXPECT("a surrogate code is not offered", rowOf(p->grid(), cps({0xD800})) < 0);
+    QTest::keyClick(p->searchBox(), Qt::Key_Escape);
+    EXPECT("Esc first clears the search", p->isVisible() && p->searchBox()->text().isEmpty());
+    QTest::keyClick(p->searchBox(), Qt::Key_Escape);
+    EXPECT("Esc again closes", !p->isVisible());
+
+    // Keyboard only: Ctrl+; from the editor, type, Down, arrows, Enter.
+    reset(e, "");
+    QApplication::setActiveWindow(mw);
+    e->setFocus();
+    pump(30);
+    QTest::keyClick(e, Qt::Key_Semicolon, Qt::ControlModifier);
+    pump(50);
+    p = visiblePicker(mw);
+    EXPECT("Ctrl+; opens the picker", p != nullptr);
+    if (!p) return;
+    QTest::keyClicks(QApplication::focusWidget(), "om");
+    pump(20);
+    EXPECT("typing goes to the search box", p->searchBox()->text() == "om");
+    p->searchBox()->setText("devanagari om");
+    QTest::keyClick(p->searchBox(), Qt::Key_Down);
+    EXPECT("Down moves into the grid", p->grid()->hasFocus() && p->grid()->currentRow() == 0);
+    QTest::keyClick(p->grid(), Qt::Key_Return);
+    pump(30);
+    EXPECT("Enter in the grid inserts om", e->text() == kOm && !p->isVisible());
+    act->trigger();
+    pump(30);
+    p->showCategory("smileys");
+    p->grid()->setFocus();
+    p->grid()->setCurrentRow(0);
+    QTest::keyClick(p->grid(), Qt::Key_Right);
+    QTest::keyClick(p->grid(), Qt::Key_Right);
+    const QString third = p->grid()->currentItem()->text();
+    QTest::keyClick(p->grid(), Qt::Key_Return);
+    pump(30);
+    EXPECT("arrow keys move in the grid", e->text() == kOm + third &&
+                                              EmojiCatalog::instance().section("smileys").size() > 3 &&
+                                              third == EmojiCatalog::instance().entries().at(
+                                                           EmojiCatalog::instance().section("smileys").at(2)).text);
+    act->trigger();
+    pump(30);
+    p->grid()->setFocus();
+    QTest::keyClicks(p->grid(), "fi");
+    EXPECT("typing in the grid goes to the search box",
+           p->searchBox()->hasFocus() && p->searchBox()->text() == "fi");
+    p->close();
+
+    // Read-only.
+    reset(e, "ro");
+    e->setReadOnly(true);
+    act->trigger();
+    pump(30);
+    p->searchBox()->setText("fire");
+    QTest::keyClick(p->searchBox(), Qt::Key_Return);
+    EXPECT("read-only document: nothing inserted, said why",
+           e->text() == "ro" && p->isVisible() && !p->infoLabel()->text().isEmpty());
+    p->close();
+    e->setReadOnly(false);
+
+    // Theme colours, Light and Dark (Monokai shares Dark's panel palette).
+    for (const char *theme : {"Light", "Dark", "Monokai"}) {
+        Config::instance().theme = theme;
+        act->trigger();
+        pump(20);
+        const NpPalette pal = npPalette();
+        const QString label = QStringLiteral("%1 theme: grid and list colours").arg(theme);
+        EXPECT(qPrintable(label),
+               p->grid()->palette().color(QPalette::Base) == QColor(pal.cardBg) &&
+                   p->styleSheet().contains(pal.bg) && p->styleSheet().contains(pal.inputBg));
+        p->close();
+    }
+    Config::instance().theme = "Light";
+}
+
+}  // namespace
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir home;
+    if (!home.isValid()) return 2;
+    qputenv("HOME", home.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", (home.path() + "/.config").toUtf8());
+    qputenv("XDG_DATA_HOME", (home.path() + "/.local/share").toUtf8());
+#ifdef Q_OS_WIN
+    qputenv("APPDATA", (home.path() + "/AppData/Roaming").toUtf8());
+    qputenv("LOCALAPPDATA", (home.path() + "/AppData/Local").toUtf8());
+    qputenv("USERPROFILE", home.path().toUtf8());
+#endif
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
+    QStandardPaths::setTestModeEnabled(true);
+    QApplication app(argc, argv);
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    std::printf("=== test_emoji_picker ===\n");
+
+    QDir().mkpath(Config::appConfigDir());
+    {
+        QFile f(Config::appConfigDir() + QStringLiteral("/config.json"));
+        f.open(QIODevice::WriteOnly);
+        f.write("{\"showWelcomeOnStartup\": false, \"autoSaveIntervalSec\": 300}\n");
+    }
+    Config::instance().load();
+    QTemporaryDir work;
+
+    testTable();
+    testSearch();
+
+    auto *mw = new MainWindow();
+    mw->resize(1000, 650);
+    mw->show();
+    mw->runStartupNow();
+    pump(100);
+    {
+        QFile f(work.path() + "/t.txt");
+        f.open(QIODevice::WriteOnly);
+        f.write("x\n");
+    }
+    mw->openFile(work.path() + "/t.txt");
+    pump(100);
+    Editor *e = mw->currentEditor();
+    EXPECT("editor open (setup)", e != nullptr);
+    if (e) {
+        testAltX(mw, e);
+        testPicker(mw, e);
+        e->setModified(false);
+    }
+
+    std::printf("\n=== %d passed · %d failed ===\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}
