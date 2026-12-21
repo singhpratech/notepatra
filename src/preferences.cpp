@@ -35,6 +35,10 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
 
     auto *layout = new QVBoxLayout(this);
     auto *tabs = new QTabWidget;
+    // Every tab in view: no scroll arrows hiding "AI" when the titles are
+    // longer (French, German, Portuguese). The tab bar's full width becomes
+    // part of the minimum size raised at the end of the constructor.
+    tabs->setUsesScrollButtons(false);
     layout->addWidget(tabs);
 
     // ─── General tab ─────────────────────────────────────────────────

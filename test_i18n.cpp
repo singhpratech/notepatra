@@ -35,6 +35,8 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -290,6 +292,30 @@ private slots:
         Config::instance().uiLanguage = QStringLiteral("it");
         PreferencesDialog dlg2;
         QCOMPARE(dlg2.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"))->currentIndex(), 0);
+    }
+
+    // Every Preferences tab is in view in every language, at the dialog's
+    // own (minimum) size: no scroll arrows hiding the last tabs.
+    void preferencesTabsAllInView() {
+        QStringList codes{UiLanguage::englishCode()};
+        for (const UiLanguage::Language &l : UiLanguage::availableLanguages()) codes << l.code;
+        for (const QString &code : codes) {
+            UiLanguage::install(*qApp, code);
+            PreferencesDialog dlg;
+            dlg.resize(dlg.minimumSize());
+            dlg.show();
+            QApplication::processEvents();
+            auto *tabs = dlg.findChild<QTabWidget *>();
+            QVERIFY(tabs);
+            QTabBar *bar = tabs->tabBar();
+            QVERIFY(bar->count() >= 7);
+            const QRect last = bar->tabRect(bar->count() - 1);
+            QVERIFY2(!last.isEmpty() && last.right() < bar->width() && last.left() >= 0,
+                     qPrintable(QStringLiteral("%1: tab \"%2\" at %3..%4, bar %5 px")
+                                    .arg(code, bar->tabText(bar->count() - 1))
+                                    .arg(last.left()).arg(last.right()).arg(bar->width())));
+            QVERIFY2(bar->tabRect(0).left() >= 0, qPrintable(code));
+        }
     }
 
     void preferencesInJapanese() {
