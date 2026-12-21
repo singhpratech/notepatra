@@ -51,6 +51,13 @@ QString g_cardDesc, g_cardWarn, g_cardPreview;
 // translated, so English wording is checked only while the card heading is
 // English. Names, paths, hosts, SQL and file lists the card quotes, and every
 // reply on the wire, are checked in any language.
+// The card text is McpBridge's `source` in the UI language, %1..%9 filled in.
+bool cardFills(const QString &card, const char *source, int n) {
+    QString p = QRegularExpression::escape(QCoreApplication::translate("McpBridge", source, nullptr, n));
+    p.replace(QRegularExpression(QStringLiteral("\\\\%\\d")), QStringLiteral(".+"));
+    return QRegularExpression(p).match(card).hasMatch();
+}
+
 bool cardSays(const QString &card, const char *wording) {
     static const char kHeading[] = "AI tool (MCP) requests: %1";
     static const bool english =
@@ -449,7 +456,7 @@ int main(int argc, char *argv[]) {
     EXPECT("git_stage Deny: denied, host not called",
            errOf(r) == "denied by user" && !ran("git:git_stage"));
     EXPECT("git_stage card names the repo and the count",
-           cardSays(g_cardDesc, "git add in") && cardSays(g_cardDesc, "stage 2 file(s)") &&
+           cardFills(g_cardDesc, "git add in %1: stage %n file(s)", 2) &&
                g_cardPreview.contains("- b.txt") && g_cardPreview.contains("- d.txt"));
     r = callCard("git_stage", {{"paths", QJsonArray{"b.txt"}}}, true);
     EXPECT("git_stage Approve runs the host with repo-relative paths",
@@ -518,7 +525,7 @@ int main(int argc, char *argv[]) {
     r = call("snooze_reminder", {{"id", "zz"}});
     EXPECT("snooze of an unknown reminder is refused", !ok(r));
     r = callCard("snooze_reminder", {{"id", "r1"}, {"minutes", 15}}, true);
-    EXPECT("snooze card", ok(r) && cardSays(g_cardDesc, "15 minute(s)"));
+    EXPECT("snooze card", ok(r) && cardFills(g_cardDesc, "snooze the reminder on note '%1' for %n minute(s), until %2", 15));
     r = callCard("rename_note", {{"file", "Inbox/n1.html"}, {"new_title", "Uno"}}, false);
     EXPECT("rename_note card", cardSays(g_cardDesc, "to 'Uno'"));
 

@@ -26,6 +26,7 @@
 #include <Qsci/qsciscintillabase.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 
 static int g_pass = 0, g_fail = 0;
@@ -63,12 +64,17 @@ static void settle() {
     for (int i = 0; i < 3; ++i) QApplication::processEvents();
 }
 
-static QAction *actionNamed(MainWindow &mw, const QString &plain);
+static QAction *actionNamed(MainWindow &mw, const char *name);
 
 static Editor *freshTab(MainWindow &mw) {
-    actionNamed(mw, "New")->trigger();
+    actionNamed(mw, "&New")->trigger();
     QApplication::setActiveWindow(&mw);
     Editor *ed = mw.currentEditor();
+    if (!ed) {
+        std::printf("  [FAIL] New opened no editor tab; stopping\n");
+        std::printf("\n%d passed, %d failed\n", g_pass, g_fail + 1);
+        std::exit(1);
+    }
     ed->setFocus();
     settle();
     return ed;
@@ -87,20 +93,26 @@ static void sendText(Editor *ed, const QString &text) {
     QApplication::sendEvent(ed, &release);
 }
 
-static QAction *actionNamed(QMenu *menu, const QString &plain) {
+// A menu action by object name, or by its MainWindow source text as shown in
+// the UI language. Missing: a FAIL and an inert action, never a crash.
+static QAction *actionNamed(QMenu *menu, const QString &name, const QString &shown) {
     for (QAction *a : menu->actions()) {
-        if (QString(a->text()).remove(QLatin1Char('&')) == plain) return a;
+        if (a->objectName() == name || a->text() == shown) return a;
         if (a->menu())
-            if (QAction *found = actionNamed(a->menu(), plain)) return found;
+            if (QAction *found = actionNamed(a->menu(), name, shown)) return found;
     }
     return nullptr;
 }
 
-static QAction *actionNamed(MainWindow &mw, const QString &plain) {
+static QAction *actionNamed(MainWindow &mw, const char *name) {
+    const QString shown = QCoreApplication::translate("MainWindow", name);
     for (QAction *top : mw.menuBar()->actions())
         if (top->menu())
-            if (QAction *a = actionNamed(top->menu(), plain)) return a;
-    return nullptr;
+            if (QAction *a = actionNamed(top->menu(), QString::fromUtf8(name), shown)) return a;
+    std::printf("  [FAIL] menu action \"%s\" not found\n", name);
+    ++g_fail;
+    static QAction inert;
+    return &inert;
 }
 
 static void testAsciiEditing(MainWindow &mw, const Run &r) {
@@ -196,9 +208,9 @@ static void testUndoGrouping(MainWindow &mw, const Run &r) {
 
 static void testMacro(MainWindow &mw, const Run &r) {
     std::printf("-- %s: macro record and playback\n", qPrintable(r.name));
-    QAction *start = actionNamed(mw, "Start Recording");
-    QAction *stop = actionNamed(mw, "Stop Recording");
-    QAction *play = actionNamed(mw, "Playback");
+    QAction *start = actionNamed(mw, "actMacroStart");
+    QAction *stop = actionNamed(mw, "actMacroStop");
+    QAction *play = actionNamed(mw, "actMacroPlay");
     EXPECT(lbl(r, "the macro actions exist"), start && stop && play);
     if (!start || !stop || !play) return;
     Editor *ed = freshTab(mw);
@@ -346,7 +358,7 @@ int main(int argc, char *argv[]) {
     runAll(mw, plain, wd.path());
 
     // The On-Screen Keyboard open in click mode leaves typing as it was.
-    QAction *keyboard = actionNamed(mw, "On-Screen Keyboard");
+    QAction *keyboard = actionNamed(mw, "actionOnScreenKeyboard");
     EXPECT("Tools > On-Screen Keyboard exists", keyboard != nullptr);
     if (keyboard) {
         keyboard->trigger();

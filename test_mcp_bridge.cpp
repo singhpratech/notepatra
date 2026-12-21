@@ -4954,9 +4954,11 @@ private slots:
             {QStringLiteral("set_encoding"), withTab({{"encoding", "UTF-16 LE"}}),
              QStringLiteral("set_encoding in 'notes.txt': save as UTF-16 LE")},
             {QStringLiteral("undo"), withTab({{"steps", 2}}),
-             QStringLiteral("undo in 'notes.txt': undo the last 2 edit(s)")},
+             QCoreApplication::translate("McpBridge", "%1 in '%2': %1 the last %n edit(s)", nullptr, 2)
+                 .arg(QStringLiteral("undo"), QStringLiteral("notes.txt"))},
             {QStringLiteral("redo"), withTab({}),
-             QStringLiteral("redo in 'notes.txt': redo the last 1 edit(s)")},
+             QCoreApplication::translate("McpBridge", "%1 in '%2': %1 the last %n edit(s)", nullptr, 1)
+                 .arg(QStringLiteral("redo"), QStringLiteral("notes.txt"))},
             {QStringLiteral("rename_file"), withTab({{"new_name", "renamed.txt"}}),
              QStringLiteral("rename_file: rename")},
         };
@@ -5110,8 +5112,8 @@ private slots:
         sendRequest(s, 1, QStringLiteral("save_all"));
         QFrame *card = waitForCard();
         QVERIFY(card);
-        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("save 2 modified file(s)")));
-        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("1 untitled tab(s) skipped")));
+        QVERIFY(cardText().contains(QCoreApplication::translate("McpBridge", "%n modified file(s)", nullptr, 2)));
+        QVERIFY(cardText().contains(QCoreApplication::translate("McpBridge", "%n untitled tab(s)", nullptr, 1)));
         const QString preview = card->findChild<QLabel *>(QStringLiteral("mcpApprovalPreview"))->text();
         QVERIFY(preview.contains(QLatin1String("notes.txt")) && preview.contains(QLatin1String("b.txt")));
         QVERIFY(!preview.contains(QLatin1String(".bashrc")));
