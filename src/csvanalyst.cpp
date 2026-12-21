@@ -166,12 +166,17 @@ static QChar sniffDelimiter(const QStringList &sampleLines, QString *warning) {
 // Numbers: plain, plus "$1,234.50", "1,234", "(1,234.50)" (accounting
 // negative) and "12.5%" (stored as 12.5). Grouping must be exact (1,234 not
 // 12,34) and the decimal mark is '.', so "1.234,50" stays text (no locale guess).
+// Indian grouping (lakh / crore: 1,23,456 and ₹12,34,56,789.50) is read when
+// the caller allows it; inferColumn() allows it only for a column that never
+// also uses Western 3-3 grouping (123,456), so one style holds per column.
+enum Grouping { GroupNone = 0, GroupWestern = 1, GroupIndian = 2 };
 struct NumParse {
     QString clean;          // canonical "-1234.50" form
     bool integral = false;  // no fractional part written
     bool decorated = false; // had $, grouping, parentheses or %
     bool percent = false;
     QChar currency;
+    int grouping = GroupNone;  // a style only this value's commas fit, if any
 };
 
 static bool isCurrencySymbol(QChar c) {
@@ -194,7 +199,7 @@ static QString asciiDigits(const QString &v) {
     return out.isNull() ? v : out;
 }
 
-static bool parseNumber(const QString &raw, NumParse *out) {
+static bool parseNumber(const QString &raw, NumParse *out, bool allowIndian = false) {
     const QString s = asciiDigits(raw).trimmed();
     if (s.isEmpty()) return false;
     *out = NumParse();
@@ -223,32 +228,42 @@ static bool parseNumber(const QString &raw, NumParse *out) {
     if (b < e && s[e - 1] == QLatin1Char('%')) { out->percent = true; --e; }
 
     QString digits;
-    int intDigits = 0, groupLen = -1, nDigits = 0;  // groupLen: digits since last ','
-    bool dot = false;
+    QVector<int> groups;  // digit counts of the integer part's comma groups
+    int run = 0, nDigits = 0;
+    bool dot = false, comma = false;
     for (int i = b; i < e; ++i) {
         const ushort c = s[i].unicode();
         if (c >= '0' && c <= '9') {
-            if (!dot) {
-                if (groupLen >= 0) { if (++groupLen > 3) return false; }
-                else ++intDigits;
-            }
+            if (!dot) ++run;
             digits += QChar(c);
             ++nDigits;
         } else if (c == ',') {
-            if (dot || (groupLen < 0 ? (intDigits < 1 || intDigits > 3 || digits[0] == QLatin1Char('0'))
-                                     : groupLen != 3))
-                return false;
-            groupLen = 0;
+            if (dot || run == 0) return false;
+            groups << run;
+            run = 0;
+            comma = true;
         } else if (c == '.') {
-            if (dot || (groupLen >= 0 && groupLen != 3)) return false;
+            if (dot) return false;
             dot = true;
             digits += QLatin1Char('.');
         } else {
             return false;
         }
     }
-    if (nDigits == 0 || (!dot && groupLen >= 0 && groupLen != 3)) return false;
-    out->decorated = paren || !out->currency.isNull() || out->percent || groupLen >= 0;
+    if (nDigits == 0) return false;
+    if (comma) {
+        groups << run;
+        if (digits[0] == QLatin1Char('0')) return false;
+        bool western = groups.first() >= 1 && groups.first() <= 3;
+        bool indian = groups.first() >= 1 && groups.first() <= 2 && groups.last() == 3;
+        for (int g = 1; g < groups.size(); ++g) {
+            western = western && groups[g] == 3;
+            if (g < groups.size() - 1) indian = indian && groups[g] == 2;
+        }
+        if (!western && !(indian && allowIndian)) return false;
+        out->grouping = western && indian ? GroupNone : western ? GroupWestern : GroupIndian;
+    }
+    out->decorated = paren || !out->currency.isNull() || out->percent || comma;
     if (!out->decorated) return false;  // plain forms were handled above
     out->clean = (neg ? QStringLiteral("-") : QString()) + digits;
     out->integral = !dot;
@@ -344,6 +359,7 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
     bool allNum = true, anyDecorated = false, allIntegral = true;
     int pct = 0, nonEmpty = 0;
     QSet<QChar> currencies;
+    bool sawWestern = false, sawIndian = false;
     bool iso = true, isoDt = false, ymd = true, mdy = true, dmy = true;
     for (const QString &raw : values) {
         if (raw.isEmpty()) continue;
@@ -359,9 +375,11 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
         if (allBool && !isBoolLike(v)) allBool = false;
         if (allNum) {
             NumParse np;
-            if (!parseNumber(v, &np)) {
+            if (!parseNumber(v, &np, /*allowIndian=*/true)) {
                 allNum = false;
             } else {
+                sawWestern = sawWestern || np.grouping == GroupWestern;
+                sawIndian = sawIndian || np.grouping == GroupIndian;
                 anyDecorated = anyDecorated || np.decorated;
                 allIntegral = allIntegral && np.integral;
                 if (np.percent) ++pct;
@@ -377,6 +395,7 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
         if (dmy && !parseDate(v, Dmy).isValid()) dmy = false;
     }
     if (!any) return;
+    if (sawWestern && sawIndian) allNum = false;  // 123,456 beside 1,23,456: no guess
     if (allInt) { ci->type = ColumnType::Integer; return; }
     if (allBool) { ci->type = ColumnType::Boolean; return; }
     if (allReal && sawNonInt) { ci->type = ColumnType::Real; return; }
@@ -408,7 +427,7 @@ static QVariant storedValue(const ColumnInfo &ci, const QString &raw) {
             const qint64 i = v.toLongLong(&ok);
             if (ok) return QVariant(i);
             NumParse np;
-            if (parseNumber(v, &np)) {
+            if (parseNumber(v, &np, /*allowIndian=*/true)) {
                 const qint64 j = np.clean.toLongLong(&ok);
                 if (ok) return QVariant(j);
                 const double d = np.clean.toDouble(&ok);
@@ -421,7 +440,7 @@ static QVariant storedValue(const ColumnInfo &ci, const QString &raw) {
             const double d = v.toDouble(&ok);
             if (ok) return QVariant(d);
             NumParse np;
-            if (parseNumber(v, &np)) {
+            if (parseNumber(v, &np, /*allowIndian=*/true)) {
                 const double e = np.clean.toDouble(&ok);
                 if (ok) return QVariant(e);
             }
@@ -464,7 +483,7 @@ static bool fitsColumn(const QString &raw, const ColumnInfo &ci) {
     NumParse np;
     switch (ci.type) {
         case ColumnType::Integer:
-        case ColumnType::Real:     return parseNumber(v, &np);
+        case ColumnType::Real:     return parseNumber(v, &np, /*allowIndian=*/true);
         case ColumnType::Boolean:  return isBoolLike(v);
         case ColumnType::Date:     return parseDate(v, ci.dateLayout).isValid() || isIsoDateTime(v);
         case ColumnType::DateTime: return parseDate(v, IsoDate).isValid() || isIsoDateTime(v);

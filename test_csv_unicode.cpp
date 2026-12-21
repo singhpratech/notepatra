@@ -102,12 +102,36 @@ static void testAsciiUnchanged(const QTemporaryDir &dir) {
     check("ASCII names sanitized as before", cols.value(0) == "Unit_Price,a_b,col_9lives", cols.value(0));
 }
 
+// ── F2: Indian digit grouping (lakh / crore) ────────────────────────────────
+static void testIndianGrouping(const QTemporaryDir &dir) {
+    std::printf("== Indian grouping 1,23,456 ==\n");
+    const QString p = writeFile(dir, "inr.csv", u(
+        "item,amount,rupees,hindi,mixed,western,paisa\n"
+        "a,\"1,23,456\",\"₹1,23,456\",\"१,२३,४५६\",\"1,23,456\",\"1,234,567\",\"₹12,34,567.50\"\n"
+        "b,\"12,34,56,789\",\"₹500\",\"१२,३४५\",\"123,456\",\"12,345\",\"₹1,000.25\"\n"
+        "c,\"45,000\",\"₹10,00,000\",\"९९\",\"7\",\"999\",\"₹99.75\"\n").toUtf8());
+    const QStringList r = run(p, {
+        "SELECT typeof(amount), typeof(rupees), typeof(hindi), typeof(mixed), typeof(western),"
+        " typeof(paisa) FROM csv LIMIT 1",
+        "SELECT SUM(amount), SUM(rupees), SUM(hindi), SUM(western) FROM csv",
+        "SELECT paisa FROM csv WHERE item = 'a'",
+        "SELECT mixed FROM csv WHERE item = 'b'",
+    });
+    check("Indian-grouped columns are numeric; a mixed-style column stays text",
+          r.value(0) == "integer|integer|integer|text|integer|real", r.value(0));
+    check("sums read lakh/crore grouping",
+          r.value(1) == "123625245|1123956|135900|1247911", r.value(1));
+    check("₹12,34,567.50 reads as 1234567.5", r.value(2) == "1234567.5", r.value(2));
+    check("a mixed-style column keeps its text", r.value(3) == "123,456", r.value(3));
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     setvbuf(stdout, nullptr, _IONBF, 0);
     QTemporaryDir dir;
     testHindiColumns(dir);
     testAsciiUnchanged(dir);
+    testIndianGrouping(dir);
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }
