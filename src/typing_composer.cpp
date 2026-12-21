@@ -469,9 +469,11 @@ void TypingComposer::placePopup() {
     QColor fg = w->palette().color(QPalette::Text);
     QRect caret;  // global
     if (auto *ed = qobject_cast<QsciScintilla *>(w)) {
-        bg = fromBgr(ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETBACK, 32L));  // STYLE_DEFAULT
-        fg = fromBgr(ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETFORE, 32L));
         const long pos = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+        // The colours the editor paints at the caret (a lexer may leave STYLE_DEFAULT black).
+        const long style = pos > 0 ? ed->SendScintilla(QsciScintillaBase::SCI_GETSTYLEAT, pos - 1) : 0L;
+        bg = fromBgr(ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETBACK, style));
+        fg = fromBgr(ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETFORE, style));
         const long line = ed->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, pos);
         const int x = int(ed->SendScintilla(QsciScintillaBase::SCI_POINTXFROMPOSITION, 0L, pos));
         const int y = int(ed->SendScintilla(QsciScintillaBase::SCI_POINTYFROMPOSITION, 0L, pos));

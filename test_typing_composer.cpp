@@ -512,6 +512,16 @@ static void testThemes(MainWindow &mw) {
                    paper.name().toUtf8(),
                qAbs(got.red() - paper.red()) < 8 && qAbs(got.green() - paper.green()) < 8 &&
                    qAbs(got.blue() - paper.blue()) < 8);
+        // The second candidate's text must stand out from the paper.
+        const QImage img = pop->grab().toImage();
+        const QRect row = tc->candidateRect(1).intersected(img.rect());
+        qreal far = 0;
+        for (int y = row.top(); y <= row.bottom(); ++y)
+            for (int x = row.left(); x <= row.right(); ++x)
+                far = qMax(far, qAbs(img.pixelColor(x, y).lightnessF() - got.lightnessF()));
+        EXPECT(QByteArray(theme) + ": candidate text contrasts with the paper (" +
+                   QByteArray::number(far, 'f', 2) + ")",
+               !row.isEmpty() && far > 0.45);
         key(ed, Qt::Key_Escape);
         ed->setModified(false);
     }
