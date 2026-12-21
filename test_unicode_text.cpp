@@ -1401,6 +1401,52 @@ static void testWholeWordMatchesScintilla(MainWindow &mw, Editor *ed) {
            mismatches == 0 && compared > 200);
 }
 
+// ── Review B10b: regex replacement takes \1 as well as $1 ───────────────────
+static void testRegexReplacementSyntax(MainWindow &mw, Editor *ed) {
+    std::printf("-- regex replacement: \\1 and $1\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showReplace();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.replTab, "Regex")->setChecked(true);
+    checkNamed(ui.replTab, "Match whole word only")->setChecked(false);
+    struct Case { const char *find, *repl, *doc, *want; };
+    const Case cases[] = {
+        {"(\\w+) (\\w+)", "\\2 \\1", "foo bar\nbaz qux\n", "bar foo\nqux baz\n"},
+        {"(\\w+) (\\w+)", "$2 $1", "foo bar\n", "bar foo\n"},
+        {"(\\w+) (\\w+)", "${2}-${1}", "foo bar\n", "bar-foo\n"},
+        {"(\\w+) (\\w+)", "$1a", "foo bar\n", "fooa\n"},
+        {"(\\w+) (\\w+)", "[\\0]", "foo bar\n", "[foo bar]\n"},
+        {"(?<first>\\w+) (\\w+)", "${first}!", "foo bar\n", "foo!\n"},
+        {"(\\w+)", "\\\\\\1", "ab\n", "\\ab\n"},
+        {"(\\w+)", "$$\\1 \\$", "ab\n", "$ab $\n"},
+        {"(\\w+) (\\w+)", "\\1\\n\\2\\t!", "foo bar\n", "foo\nbar\t!\n"},
+        {"(\\d+)", "\\1\\1", "a1 b22\n", "a11 b2222\n"},
+        {"(\\w+)", "\\q", "ab\n", "\\q\n"},
+    };
+    for (const Case &c : cases) {
+        ed->setText(c.doc);
+        ui.replFind->setCurrentText(c.find);
+        ui.replWith->setCurrentText(c.repl);
+        buttonNamed(ui.replTab, "Replace All")->click();
+        EXPECT(QString("Replace All %1 -> %2 gives %3 (got %4)")
+                   .arg(c.find, c.repl, QString(c.want).replace('\n', "\\n"),
+                        ed->text().replace('\n', "\\n")).toUtf8().constData(),
+               ed->text() == QString::fromUtf8(c.want));
+    }
+    // A single Replace expands the same way.
+    ed->setText("foo bar\nbaz qux\n");
+    ed->SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    ui.replFind->setCurrentText("(\\w+) (\\w+)");
+    ui.replWith->setCurrentText("\\2 \\1");
+    QPushButton *repl = buttonNamed(ui.replTab, "Replace");
+    for (int i = 0; i < 3; ++i) repl->click();  // select, replace, replace
+    EXPECT(QString("single Replace with \\2 \\1 (got %1)").arg(ed->text().replace('\n', "\\n"))
+               .toUtf8().constData(),
+           ed->text() == "bar foo\nqux baz\n");
+    radioNamed(ui.replTab, "Normal")->setChecked(true);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1445,6 +1491,7 @@ int main(int argc, char *argv[]) {
     testStrayNulRoundTrip(wd.path());
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
+    testRegexReplacementSyntax(mw, ed);
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

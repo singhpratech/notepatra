@@ -103,14 +103,55 @@ static bool needsSpanSearch(const SearchSpec &spec) {
     return spec.regex || spec.wholeWord || !TextSearch::isAscii(spec.pattern);
 }
 
+// A regex replacement as Notepad++ users type it, in the Rust engine's
+// template syntax. Both back-reference styles work: \1..\9 (and \0, the
+// whole match) as in Notepad++ and Scintilla, $1 / ${name} as in the Rust
+// engine; `\\` is a backslash, `\$` and `$$` a dollar, `\n` `\r` `\t` a line
+// feed, return and tab. `$1a` means group 1 then "a" (the engine alone
+// would read a group named "1a" and drop it).
+static QString regexReplacementTemplate(const QString &repl) {
+    QString out;
+    out.reserve(repl.size() + 8);
+    for (int i = 0; i < repl.size(); ++i) {
+        const QChar c = repl.at(i);
+        if (c == QLatin1Char('\\') && i + 1 < repl.size()) {
+            const QChar n = repl.at(++i);
+            if (n.isDigit() && n.unicode() < 0x80) out += QStringLiteral("${%1}").arg(n);
+            else if (n == QLatin1Char('\\')) out += QLatin1Char('\\');
+            else if (n == QLatin1Char('$')) out += QStringLiteral("$$");
+            else if (n == QLatin1Char('n')) out += QLatin1Char('\n');
+            else if (n == QLatin1Char('r')) out += QLatin1Char('\r');
+            else if (n == QLatin1Char('t')) out += QLatin1Char('\t');
+            else { out += c; out += n; }
+            continue;
+        }
+        if (c == QLatin1Char('$') && i + 1 < repl.size() && repl.at(i + 1).isDigit() &&
+            repl.at(i + 1).unicode() < 0x80) {
+            int j = i + 1;
+            while (j < repl.size() && repl.at(j).unicode() < 0x80 && repl.at(j).isDigit()) ++j;
+            out += QStringLiteral("${%1}").arg(repl.mid(i + 1, j - i - 1));
+            i = j - 1;
+            continue;
+        }
+        if (c == QLatin1Char('$') && i + 1 < repl.size() && repl.at(i + 1) == QLatin1Char('$')) {
+            out += QStringLiteral("$$");
+            ++i;
+            continue;
+        }
+        out += c;
+    }
+    return out;
+}
+
 // `text` with every span replaced. Literal: the replacement as typed.
-// Regex: $1 / ${name} expanded per match by the engine Replace All uses.
+// Regex: back-references expanded per match by the engine Replace All uses.
 static QString replaceSpans(const QString &text, const QVector<RustCore::Match> &spans,
                             const SearchSpec &spec, const QString &repl) {
     if (!spec.regex) return TextSearch::spliceAll(text, spans, repl);
+    const QString tmpl = regexReplacementTemplate(repl);
     const bool cs = spec.caseSensitive;
     const auto raw = RustCore::findAll(text, spec.pattern, true, cs, false);
-    if (raw.size() == spans.size()) return RustCore::replaceAll(text, spec.pattern, repl, true, cs);
+    if (raw.size() == spans.size()) return RustCore::replaceAll(text, spec.pattern, tmpl, true, cs);
     // Some matches would have split an emoji cluster and were dropped:
     // expand the kept ones one by one.
     const QByteArray src = text.toUtf8();
@@ -119,7 +160,7 @@ static QString replaceSpans(const QString &text, const QVector<RustCore::Match> 
     for (const auto &m : spans) {
         out.append(src.constData() + at, int(qint64(m.start) - at));
         const QString hit = QString::fromUtf8(src.mid(int(m.start), int(m.length)));
-        out.append(RustCore::replaceAll(hit, spec.pattern, repl, true, cs).toUtf8());
+        out.append(RustCore::replaceAll(hit, spec.pattern, tmpl, true, cs).toUtf8());
         at = qint64(m.start + m.length);
     }
     out.append(src.constData() + at, int(src.size() - at));
@@ -933,7 +974,8 @@ void FindReplaceDialog::doReplace() {
                 if (self.size() == 1 && self[0].start == 0
                     && self[0].length == size_t(hit8.size())) {
                     e->replaceSelectedText(
-                        RustCore::replaceAll(hit, spec.pattern, repl, true, matchCase));
+                        RustCore::replaceAll(hit, spec.pattern, regexReplacementTemplate(repl),
+                                             true, matchCase));
                     didReplace = true;
                 } else {
                     problem = QStringLiteral("This match depends on the text around it and "
