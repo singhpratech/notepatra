@@ -6,6 +6,8 @@
 #include "rustbridge.h"
 #include "transform_note.h"
 
+#include <QCoreApplication>
+
 namespace FormatterTools {
 
 QString jsonFixAndFormat(const QString &text) {
@@ -55,16 +57,16 @@ QString htmlMinify(const QString &text) { return htmlRun(text, 0, true); }
 QString htmlCheckAndFormat(const QString &text) {
     const QString out = htmlRun(text, 2, false);
     TransformNote::post(TransformNote::Kind::Info,
-                        QStringLiteral("no mis-nested or stray tags found; re-indented with 2 "
-                                       "spaces (whitespace only)"));
+                        QCoreApplication::translate("FormatterTools", "no mis-nested or stray tags found; re-indented with 2 "
+                                                                    "spaces (whitespace only)"));
     return out;
 }
 
 void addHtmlButtons(FormatterPanel *panel) {
-    panel->addButton("Format (2 spaces)", [](const QString &s) { return htmlFormat(s, 2); });
-    panel->addButton("Format (4 spaces)", [](const QString &s) { return htmlFormat(s, 4); });
-    panel->addButton("Minify", &htmlMinify);
-    panel->addButton("Check + Format", &htmlCheckAndFormat);
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Format (2 spaces)"), [](const QString &s) { return htmlFormat(s, 2); });
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Format (4 spaces)"), [](const QString &s) { return htmlFormat(s, 4); });
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Minify"), &htmlMinify);
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Check + Format"), &htmlCheckAndFormat);
 }
 
 AiJsonReply checkAiHtmlReply(const QString &reply) {
@@ -78,14 +80,14 @@ AiJsonReply checkAiHtmlReply(const QString &reply) {
 }
 
 void addJsonButtons(FormatterPanel *panel) {
-    panel->addButton("Format", [](const QString &s) { return RustCore::formatJson(s, 4); });
-    panel->addButton("Minify", [](const QString &s) { return RustCore::minifyJson(s); });
-    panel->addButton("Fix + Format", &jsonFixAndFormat);
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Format"), [](const QString &s) { return RustCore::formatJson(s, 4); });
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Minify"), [](const QString &s) { return RustCore::minifyJson(s); });
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Fix + Format"), &jsonFixAndFormat);
 }
 
 void addBracketButtons(FormatterPanel *panel) {
-    panel->addButton("Check", &bracketCheck);
-    panel->addButton("Auto-Fix", [](const QString &s) { return RustCore::fixBrackets(s); });
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Check"), &bracketCheck);
+    panel->addButton(QCoreApplication::translate("FormatterTools", "Auto-Fix"), [](const QString &s) { return RustCore::fixBrackets(s); });
 }
 
 AiJsonReply checkAiJsonReply(const QString &reply) {

@@ -3,6 +3,7 @@
 #include "rustbridge.h"
 #include "transform_note.h"
 
+#include <QCoreApplication>
 #include <QStringList>
 
 namespace RustCore {
@@ -233,9 +234,12 @@ QString formatSqlCompact(const QString &text, int indentWidth, bool uppercase,
 // fix report are in the text BEFORE the fix, which the output pane no longer
 // shows, so say so.
 static QString fixDetails(const QString &report) {
-    return report.trimmed() +
-           QStringLiteral("\n\nLine and column numbers refer to the text before the fix; "
-                          "Show Diff shows both sides.");
+    // The report itself comes from the Rust core in English; only this
+    // closing note about the panel is translated.
+    return report.trimmed() + QStringLiteral("\n\n") +
+           QCoreApplication::translate("RustCore",
+                                       "Line and column numbers refer to the text before the "
+                                       "fix; Show Diff shows both sides.");
 }
 
 QString jsonFormatRefusal(const QString &text, int indent, bool minify) {
