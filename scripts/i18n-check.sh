@@ -372,7 +372,7 @@ try:
                 same_ok = "same-as-source" in (msg.findtext("translatorcomment") or "")
                 for t in texts:
                     for e in check(src, t, lang):
-                        if same_ok and e == "identical to the source":
+                        if same_ok and e in ("identical to the source", "Hindi: no Devanagari letter"):
                             continue
                         problems.append(f"{cname}: {src[:60]!r}: {e}")
         print("%-24s %7d %9d %11d %9d" % (name, total, finished, unfinished, obsolete))

@@ -6,461 +6,461 @@
     <message>
         <location filename="../src/aipanel.cpp" line="+314"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ कोड कॉपी करें&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
         <location line="+293"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI पैनल को पूरी विंडो में फैलाएँ। वापस पहले जैसा करने के लिए फिर से क्लिक करें। (F11)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI डॉक बंद करें (सत्र बना रहता है — चैट साफ़ करने के लिए रीसेट करें दबाएँ)</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Local Ollama daemon · 11434</source>
-        <translation type="unfinished"></translation>
+        <translation>लोकल Ollama डेमन · 11434</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Hosted Ollama models · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</source>
-        <translation type="unfinished"></translation>
+        <translation>होस्टेड Ollama मॉडल · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Self-hosted GGUF · llama-server on 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>सेल्फ़-होस्टेड GGUF · 8080 पर llama-server</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>367 models routed across providers · paste OpenRouter key in Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>367 मॉडल, कई प्रदाताओं के ज़रिए · OpenRouter कुंजी सेटिंग्स में पेस्ट करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>OpenAI direct · GPT-4o / GPT-5 / o-series</source>
-        <translation type="unfinished"></translation>
+        <translation>सीधे OpenAI · GPT-4o / GPT-5 / o-सीरीज़</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Azure OpenAI · enterprise Azure resource + deployment</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI · एंटरप्राइज़ Azure रिसोर्स + डिप्लॉयमेंट</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>⚠ No %1 API key saved. Click &lt;b&gt;⚙ Settings&lt;/b&gt; next to the model dropdown to add one — both OpenRouter and OpenAI keys can be saved side by side.</source>
         <extracomment>%1 = AI provider name (OpenRouter, OpenAI, ...)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>⚠ कोई %1 API कुंजी संचित नहीं है। कुंजी जोड़ने के लिए मॉडल ड्रॉपडाउन के पास &lt;b&gt;⚙ सेटिंग्स&lt;/b&gt; पर क्लिक करें — OpenRouter और OpenAI, दोनों की कुंजियाँ साथ-साथ संचित की जा सकती हैं।</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>✓ %1 connected · key %2 · click &lt;b&gt;⚙&lt;/b&gt; to change or remove</source>
         <extracomment>%1 = AI provider name, %2 = masked API key</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 कनेक्टेड · कुंजी %2 · बदलने या हटाने के लिए &lt;b&gt;⚙&lt;/b&gt; पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
-        <translation type="unfinished"></translation>
+        <translation>खोजने के लिए टाइप करें (जैसे claude · xai · gpt · gemini)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Refresh model list from the selected backend</source>
-        <translation type="unfinished"></translation>
+        <translation>चयनित बैकएंड से मॉडल सूची रीफ़्रेश करें</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>⚙ Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>⚙ सेटिंग्स</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings — manage OpenRouter / OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सेटिंग्स — OpenRouter / OpenAI कुंजियाँ प्रबंधित करें</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>रीसेट करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reset the AI Assistant session</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक का सत्र रीसेट करें</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Chat</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>चैट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>General chat assistant — explain code, brainstorm, ask anything. Default mode. No agentic file edits, no DB tools.</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य चैट सहायक — कोड समझाएँ, विचार-मंथन करें, कुछ भी पूछें। डिफ़ॉल्ट मोड। फ़ाइलों में एजेंटिक बदलाव नहीं, DB टूल नहीं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Coding</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Coding Agent — full agentic mode: read/write files, search workspace, apply diffs, run shell commands. Returns code, applies changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग एजेंट — पूर्ण एजेंटिक मोड: फ़ाइलें पढ़ना/लिखना, वर्कस्पेस में खोजना, डिफ़ लागू करना, शेल कमांड चलाना। कोड लौटाता है, बदलाव लागू करता है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>डेटा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data Analyst — query CSVs and saved DB connections, generate charts inline. Best with capable models (banner appears if a smaller model is loaded).</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा विश्लेषक — CSV और संचित DB कनेक्शन पर क्वेरी करें, इनलाइन चार्ट जनरेट करें। दमदार मॉडलों के साथ सबसे अच्छा काम करता है (छोटा मॉडल लोड होने पर बैनर दिखता है)।</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Think</source>
         <comment>checkbox: show the model&apos;s reasoning</comment>
-        <translation type="unfinished"></translation>
+        <translation>सोचें</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+91"/>
         <source>Show the model&apos;s reasoning blocks (Qwen3, DeepSeek-R1). Off = faster, cleaner answers. On = see how the model thinks.</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल के तर्क वाले ब्लॉक दिखाएँ (Qwen3, DeepSeek-R1)। बंद = तेज़ और साफ़ जवाब। चालू = देखें कि मॉडल कैसे सोचता है।</translation>
     </message>
     <message>
         <location line="-82"/>
         <location line="+12"/>
         <source>Auto-attach open file</source>
-        <translation type="unfinished"></translation>
+        <translation>खुली फ़ाइल अपने-आप संलग्न करें</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>Auto-attaching open file</source>
-        <translation type="unfinished"></translation>
+        <translation>खुली फ़ाइल अपने-आप संलग्न हो रही है</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>ON — the AI can see your currently-open file (path, language, and content) and any other open editor tabs. Click to revoke.</source>
-        <translation type="unfinished"></translation>
+        <translation>चालू — AI आपकी अभी खुली फ़ाइल (पथ, भाषा और सामग्री) और एडिटर के बाकी खुले टैब देख सकता है। बंद करने के लिए क्लिक करें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>OFF — your open file is not attached to your messages, and the AI is not told which file is open. With a workspace folder open and a model that supports tools, it can still read files in that folder with its read tools when it needs to. Click to attach the open file automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद — आपकी खुली फ़ाइल आपके संदेशों के साथ संलग्न नहीं है, और AI को यह नहीं बताया जाता कि कौन-सी फ़ाइल खुली है। अगर वर्कस्पेस फ़ोल्डर खुला है और मॉडल टूल सपोर्ट करता है, तो ज़रूरत पड़ने पर वह अपने पढ़ने वाले टूल से उस फ़ोल्डर की फ़ाइलें फिर भी पढ़ सकता है। खुली फ़ाइल अपने-आप संलग्न करने के लिए क्लिक करें।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Open file is now attached to AI messages</source>
-        <translation type="unfinished"></translation>
+        <translation>खुली फ़ाइल अब AI संदेशों के साथ संलग्न है</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open file is no longer attached to AI messages</source>
-        <translation type="unfinished"></translation>
+        <translation>खुली फ़ाइल अब AI संदेशों के साथ संलग्न नहीं है</translation>
     </message>
     <message>
         <location line="+41"/>
         <location line="+6615"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग मोड · जैसे इस फ़ंक्शन को रीफ़ैक्टर करें / टाइप जोड़ें / TypeScript में अनुवाद करें</translation>
     </message>
     <message>
         <location line="-6614"/>
         <location line="+6615"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा मोड · जैसे इस CSV का सारांश दें / शीर्ष 10 ग्राहक दिखाएँ / महीने के हिसाब से राजस्व का चार्ट</translation>
     </message>
     <message>
         <location line="-6614"/>
         <location line="+6615"/>
         <source>Type a message and press Enter to send…</source>
-        <translation type="unfinished"></translation>
+        <translation>संदेश टाइप करें और भेजने के लिए Enter दबाएँ…</translation>
     </message>
     <message>
         <location line="-6609"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with the [Apply] button paste. Switch to Chat or Data to use thinking mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक [लागू करें] बटन से पेस्ट करने में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
         <location line="+267"/>
         <source>Manage Connections…</source>
-        <translation type="unfinished"></translation>
+        <translation>कनेक्शन प्रबंधित करें…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Add, edit, and test database connections for the query_sql tool. SQLite ships built-in; install Qt SQL plugins for Postgres/MySQL/SQL Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>query_sql टूल के लिए डेटाबेस कनेक्शन जोड़ें, संपादित करें और जाँचें। SQLite साथ में आता है; Postgres/MySQL/SQL Server के लिए Qt SQL प्लगइन इंस्टॉल करें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Browse Schemas…</source>
-        <translation type="unfinished"></translation>
+        <translation>स्कीमा ब्राउज़ करें…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Lazy-load tables/columns from any saved DB connection. Right-click a table to pin its schema for the next AI question.</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी भी संचित DB कनेक्शन से टेबल/स्तंभ ज़रूरत पड़ने पर लोड करें। अगले AI प्रश्न के लिए किसी टेबल का स्कीमा पिन करने हेतु उस पर राइट-क्लिक करें।</translation>
     </message>
     <message>
         <location line="+157"/>
         <location line="+128"/>
         <source>▸ Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>▸ त्वरित क्रियाएँ</translation>
     </message>
     <message>
         <location line="-119"/>
         <source>Show/hide the 8 one-click prompt buttons (Explain · Find Bugs · Refactor · …) and the Insert / Replace / Copy apply row.</source>
-        <translation type="unfinished"></translation>
+        <translation>8 वन-क्लिक प्रॉम्प्ट बटन (समझाएँ · बग ढूँढें · रीफ़ैक्टर करें · …) और डालें / बदलें / कॉपी करें वाली पंक्ति दिखाएँ/छिपाएँ।</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Explain</source>
-        <translation type="unfinished"></translation>
+        <translation>समझाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find Bugs</source>
-        <translation type="unfinished"></translation>
+        <translation>बग ढूँढें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Refactor</source>
-        <translation type="unfinished"></translation>
+        <translation>रीफ़ैक्टर करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write Tests</source>
-        <translation type="unfinished"></translation>
+        <translation>टेस्ट लिखें</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Add Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>टिप्पणियाँ जोड़ें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Generate Docs</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ जनरेट करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optimize</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑप्टिमाइज़ करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Translate</source>
         <comment>quick action: translate code to another language</comment>
-        <translation type="unfinished"></translation>
+        <translation>अनुवाद करें</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Fix JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON ठीक करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fix HTML</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML ठीक करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fix SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL ठीक करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Strict minimal-change fix for the selection (or current file). Won&apos;t add fields, won&apos;t reformat, won&apos;t restructure.</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन (या वर्तमान फ़ाइल) के लिए सख़्त, न्यूनतम-बदलाव वाला सुधार। नए फ़ील्ड नहीं जोड़ेगा, दोबारा फ़ॉर्मेट नहीं करेगा, ढाँचा नहीं बदलेगा।</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Tip: For larger or repeated fixes, open Tools → JSON Tools (or HTML / SQL) — dedicated panel with side-by-side diff, regex-first repair, AI fallback.</source>
-        <translation type="unfinished"></translation>
+        <translation>सुझाव: बड़े या बार-बार के सुधारों के लिए टूल्स → JSON टूल्स (या HTML / SQL) खोलें — साथ-साथ डिफ़, पहले regex से मरम्मत और AI फ़ॉलबैक वाला अलग पैनल।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Insert at Cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>कर्सर पर डालें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करें</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>▾ Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>▾ त्वरित क्रियाएँ</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Context:</source>
-        <translation type="unfinished"></translation>
+        <translation>संदर्भ:</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1450"/>
         <source>none sent</source>
-        <translation type="unfinished"></translation>
+        <translation>कुछ नहीं भेजा गया</translation>
     </message>
     <message>
         <location line="-1425"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
-        <translation type="unfinished"></translation>
+        <translation>छवि, PDF, DOCX, PPTX, कोड या कोई भी टेक्स्ट फ़ाइल संदर्भ के रूप में संलग्न करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल संलग्न करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>बोलकर लिखें</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Ask anything about your code, or paste a snippet…</source>
-        <translation type="unfinished"></translation>
+        <translation>अपने कोड के बारे में कुछ भी पूछें, या कोई स्निपेट पेस्ट करें…</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>भेजें</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>रोकें</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
-        <translation type="unfinished"></translation>
+        <translation>पूछें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ask — read-only. The AI can read workspace files on demand but never writes to disk. Picks how the CURRENT conversation behaves; the Chat / Coding / Data buttons above pick the AI INTENT.</source>
-        <translation type="unfinished"></translation>
+        <translation>पूछें — केवल-पठन। AI ज़रूरत पड़ने पर वर्कस्पेस की फ़ाइलें पढ़ सकता है, पर डिस्क पर कभी नहीं लिखता। यह चुनता है कि वर्तमान बातचीत कैसे चलेगी; ऊपर के चैट / कोडिंग / डेटा बटन AI का उद्देश्य चुनते हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Compose</source>
         <comment>AI segment: review edits</comment>
-        <translation type="unfinished"></translation>
+        <translation>कंपोज़</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compose — tools enabled but write_file / apply_diff are forced to dry_run. Proposed edits land in the Edit Plan list (inline below the chat) for you to review + Apply.</source>
-        <translation type="unfinished"></translation>
+        <translation>कंपोज़ — टूल सक्षम हैं, पर write_file / apply_diff हमेशा dry_run में चलते हैं। प्रस्तावित बदलाव एडिट प्लान सूची में आते हैं (चैट के नीचे इनलाइन), ताकि आप उनकी समीक्षा करके लागू कर सकें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Agent</source>
         <comment>AI segment: autonomous</comment>
-        <translation type="unfinished"></translation>
+        <translation>एजेंट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Agent — the model runs tools in a loop. Reads run on their own; each write shows an Approve card before it touches disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>एजेंट — मॉडल लूप में टूल चलाता है। पढ़ने वाले टूल अपने-आप चलते हैं; हर लेखन डिस्क को छूने से पहले एक स्वीकृति कार्ड दिखाता है।</translation>
     </message>
     <message>
         <location line="+158"/>
         <location line="+2326"/>
         <source>AI request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI अनुरोध विफल रहा।</translation>
     </message>
     <message>
         <location line="-2292"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>● लोड किया गया: %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>— llama-server installed but not running · pick a GGUF below —</source>
-        <translation type="unfinished"></translation>
+        <translation>— llama-server इंस्टॉल है पर चल नहीं रहा · नीचे से कोई GGUF चुनें —</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>— llama.cpp not installed · pick one to download a GGUF —</source>
-        <translation type="unfinished"></translation>
+        <translation>— llama.cpp इंस्टॉल नहीं है · GGUF डाउनलोड करने के लिए कोई एक चुनें —</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Tiny code model — fast on CPU. ~1 GB. Great default.</source>
-        <translation type="unfinished"></translation>
+        <translation>छोटा कोड मॉडल — CPU पर तेज़। ~1 GB। बढ़िया डिफ़ॉल्ट।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Best small-model coding choice. ~4.7 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>छोटे मॉडलों में कोडिंग के लिए सबसे अच्छा विकल्प। ~4.7 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Excellent code model — needs 16 GB+ RAM. ~8.4 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>बेहतरीन कोड मॉडल — 16 GB+ RAM चाहिए। ~8.4 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>General-purpose chat model from Alibaba.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alibaba का सामान्य-उपयोग वाला चैट मॉडल।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Small, fast Meta model. ~2 GB. Good for short chats.</source>
-        <translation type="unfinished"></translation>
+        <translation>छोटा, तेज़ Meta मॉडल। ~2 GB। छोटी बातचीत के लिए अच्छा।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Capable mid-size Meta model. ~4.9 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>दमदार, मध्यम आकार का Meta मॉडल। ~4.9 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Microsoft&apos;s smart compact model. ~9 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft का स्मार्ट कॉम्पैक्ट मॉडल। ~9 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Google&apos;s smallest Gemma — great on weak hardware. ~1.6 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Google का सबसे छोटा Gemma — कमज़ोर हार्डवेयर पर भी बढ़िया। ~1.6 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Google&apos;s mid-size Gemma. ~5.8 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Google का मध्यम आकार का Gemma। ~5.8 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Mistral&apos;s classic 7B chat model. ~4.4 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mistral का क्लासिक 7B चैट मॉडल। ~4.4 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>MoE coding model — only 2.4B active params. ~10 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>MoE कोडिंग मॉडल — केवल 2.4B सक्रिय पैरामीटर। ~10 GB।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Compact code completion model. ~2 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉम्पैक्ट कोड-कम्प्लीशन मॉडल। ~2 GB।</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -469,315 +469,318 @@
 
 GGUF URL: %5</source>
         <extracomment>%1 = model, %2 = parameter count, %3 = RAM range, %4 = description, %5 = download URL</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2 · %3 GB / RAM
+%4
+
+GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>llama.cpp · loaded %1 · plus %2 catalog options below</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp · %1 लोड है · साथ में नीचे %2 कैटलॉग विकल्प</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>llama-server is installed but not running. Pick a GGUF below and run `llama-server -m &lt;file&gt;`, then click ↻.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server इंस्टॉल है पर चल नहीं रहा। नीचे से कोई GGUF चुनें और `llama-server -m &lt;file&gt;` चलाएँ, फिर ↻ पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>llama.cpp not installed. Install it (brew install llama.cpp · or build from github.com/ggml-org/llama.cpp), pick a GGUF below, and run `llama-server -m &lt;file&gt;`.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp इंस्टॉल नहीं है। इसे इंस्टॉल करें (brew install llama.cpp · या github.com/ggml-org/llama.cpp से बिल्ड करें), नीचे से कोई GGUF चुनें, और `llama-server -m &lt;file&gt;` चलाएँ।</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama चल रहा है पर कोई मॉडल नहीं है। कोई छोटा मॉडल पुल करें: ollama pull qwen2.5-coder:3b</translation>
     </message>
     <message numerus="yes">
         <location line="+29"/>
         <source>Ollama: %n model(s) detected · using %1</source>
         <extracomment>%n = number of models, %1 = selected model</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ollama: %n मॉडल मिला · %1 इस्तेमाल हो रहा है</numerusform>
+            <numerusform>Ollama: %n मॉडल मिले · %1 इस्तेमाल हो रहा है</numerusform>
         </translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Showing cached %1 catalog (%2 models, %3 h old). Click ↻ to refresh from %4 API.</source>
         <extracomment>%1 = provider, %2 = model count, %3 = age in hours, %4 = API host</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>कैश किया हुआ %1 कैटलॉग दिखाया जा रहा है (%2 मॉडल, %3 घंटे पुराना)। %4 API से रीफ़्रेश करने के लिए ↻ पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>OpenRouter API unreachable — paste API key + click ↻, or type a custom model id (e.g. anthropic/claude-3.5-sonnet)</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter API तक नहीं पहुँचा जा सका — API कुंजी पेस्ट करें + ↻ पर क्लिक करें, या कोई कस्टम मॉडल id टाइप करें (जैसे anthropic/claude-3.5-sonnet)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>OpenAI API unreachable — paste API key + click ↻, or type a custom model id (e.g. gpt-4o)</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI API तक नहीं पहुँचा जा सका — API कुंजी पेस्ट करें + ↻ पर क्लिक करें, या कोई कस्टम मॉडल id टाइप करें (जैसे gpt-4o)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>llama.cpp not running — pick a model below and run `llama-server -m &lt;file&gt;`</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp नहीं चल रहा — नीचे से कोई मॉडल चुनें और `llama-server -m &lt;file&gt;` चलाएँ</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>`ollama serve` चलाएँ (या Ollama ऐप शुरू करें); फिर रीफ़्रेश करने के लिए ↻ पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+137"/>
         <source>AI client not ready</source>
-        <translation type="unfinished"></translation>
+        <translation>AI क्लाइंट तैयार नहीं है</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Detecting Ollama models...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama मॉडल खोजे जा रहे हैं...</translation>
     </message>
     <message>
         <location line="+122"/>
         <source>could not open file</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नहीं खुल सकी</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>image format not recognised by Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>छवि का फ़ॉर्मेट Qt नहीं पहचानता</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>file is %1 KB — truncated to 100 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल %1 KB की है — 100 KB तक काटी गई</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>pdftotext not installed (apt install poppler-utils)</source>
-        <translation type="unfinished"></translation>
+        <translation>pdftotext इंस्टॉल नहीं है (apt install poppler-utils)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>PDF text extraction returned empty (scanned PDF?)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF से टेक्स्ट निकालने पर कुछ नहीं मिला (स्कैन किया हुआ PDF?)</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>unzip not installed (apt install unzip)</source>
-        <translation type="unfinished"></translation>
+        <translation>unzip इंस्टॉल नहीं है (apt install unzip)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>could not extract %1 from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 से %1 नहीं निकाला जा सका</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>unsupported file kind: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>असमर्थित फ़ाइल प्रकार: %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Attachment removed</source>
-        <translation type="unfinished"></translation>
+        <translation>अटैचमेंट हटाया गया</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Speech-to-text is still transcribing the last recording</source>
-        <translation type="unfinished"></translation>
+        <translation>बोलकर लिखें (STT) अभी पिछली रिकॉर्डिंग को टेक्स्ट में बदल रहा है</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stopping microphone capture…</source>
-        <translation type="unfinished"></translation>
+        <translation>माइक्रोफ़ोन कैप्चर रोका जा रहा है…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>STT unavailable: arecord not installed on this system</source>
-        <translation type="unfinished"></translation>
+        <translation>STT उपलब्ध नहीं: इस सिस्टम पर arecord इंस्टॉल नहीं है</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+57"/>
         <source>STT unavailable: install local whisper CLI first</source>
-        <translation type="unfinished"></translation>
+        <translation>STT उपलब्ध नहीं: पहले लोकल whisper CLI इंस्टॉल करें</translation>
     </message>
     <message>
         <location line="-51"/>
         <source>STT unavailable: no writable temp directory</source>
-        <translation type="unfinished"></translation>
+        <translation>STT उपलब्ध नहीं: लिखने योग्य कोई अस्थायी डायरेक्टरी नहीं है</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>STT unavailable: could not start microphone recorder</source>
-        <translation type="unfinished"></translation>
+        <translation>STT उपलब्ध नहीं: माइक्रोफ़ोन रिकॉर्डर शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Recording… click Stop to transcribe with local whisper</source>
-        <translation type="unfinished"></translation>
+        <translation>रिकॉर्डिंग हो रही है… लोकल whisper से टेक्स्ट में बदलने के लिए रोकें पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>STT recording failed or was too short</source>
-        <translation type="unfinished"></translation>
+        <translation>STT रिकॉर्डिंग विफल रही या बहुत छोटी थी</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Transcribing speech locally…</source>
-        <translation type="unfinished"></translation>
+        <translation>बोली को लोकल रूप से टेक्स्ट में बदला जा रहा है…</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>STT unavailable: could not start whisper CLI</source>
-        <translation type="unfinished"></translation>
+        <translation>STT उपलब्ध नहीं: whisper CLI शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>STT transcription failed — whisper CLI did not return a transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>STT ट्रांसक्रिप्शन विफल — whisper CLI ने कोई टेक्स्ट नहीं लौटाया</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>STT transcription returned empty text</source>
-        <translation type="unfinished"></translation>
+        <translation>STT ट्रांसक्रिप्शन से खाली टेक्स्ट मिला</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>✓ Speech transcribed into the AI prompt box</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ बोली को टेक्स्ट में बदलकर AI प्रॉम्प्ट बॉक्स में डाला गया</translation>
     </message>
     <message>
         <location line="+96"/>
         <source>AI reads files on demand  ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>AI ज़रूरत पड़ने पर फ़ाइलें पढ़ता है  ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>In Coding mode the AI reads your workspace files as it needs them (read_file / search tools). Click to see what, if anything, is prepended to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग मोड में AI आपकी वर्कस्पेस फ़ाइलें ज़रूरत के अनुसार पढ़ता है (read_file / search टूल)। यह देखने के लिए क्लिक करें कि इस संदेश से पहले क्या जोड़ा गया है, अगर कुछ जोड़ा गया है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>workspace only  ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल वर्कस्पेस  ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only the workspace location is shared; no file contents are prepended to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल वर्कस्पेस का स्थान साझा किया जाता है; इस संदेश से पहले किसी फ़ाइल की सामग्री नहीं जोड़ी जाती।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No workspace is open, so no codebase context is attached to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई वर्कस्पेस खुला नहीं है, इसलिए इस संदेश के साथ कोडबेस का कोई संदर्भ संलग्न नहीं है।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>this file</source>
-        <translation type="unfinished"></translation>
+        <translation>यह फ़ाइल</translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n टैब</numerusform>
+            <numerusform>%n टैब</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n फ़ाइल</numerusform>
+            <numerusform>%n फ़ाइलें</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्कस्पेस</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n redacted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n छिपाया गया</numerusform>
+            <numerusform>%n छिपाए गए</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click to see exactly what&apos;s sent to the model (and exclude parts).</source>
-        <translation type="unfinished"></translation>
+        <translation>यह देखने के लिए क्लिक करें कि मॉडल को ठीक-ठीक क्या भेजा जा रहा है (और कुछ हिस्से हटाएँ)।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Context sent to the model</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल को भेजा गया संदर्भ</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Current file</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान फ़ाइल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Other open tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>अन्य खुले टैब</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Workspace file tree</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्कस्पेस का फ़ाइल ट्री</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Include:</source>
-        <translation type="unfinished"></translation>
+        <translation>शामिल करें:</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>No fixed context block is prepended to this message. In Coding mode the AI reads your workspace files on demand via the read_file / search tools (the Include toggles below apply when a block IS prepended, e.g. for Explain / Refactor actions).</source>
-        <translation type="unfinished"></translation>
+        <translation>इस संदेश से पहले कोई तय संदर्भ ब्लॉक नहीं जोड़ा जाता। कोडिंग मोड में AI ज़रूरत पड़ने पर read_file / search टूल से आपकी वर्कस्पेस फ़ाइलें पढ़ता है (नीचे दिए &quot;शामिल करें&quot; टॉगल तब लागू होते हैं जब कोई ब्लॉक सच में जोड़ा जाता है, जैसे समझाएँ / रीफ़ैक्टर करें क्रियाओं के लिए)।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Nothing is prepended — the privacy gate is off, or this message doesn&apos;t trigger workspace context.</source>
-        <translation type="unfinished"></translation>
+        <translation>कुछ भी पहले नहीं जोड़ा जाता — प्राइवेसी गेट बंद है, या यह संदेश वर्कस्पेस संदर्भ को ट्रिगर नहीं करता।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>~%1 KB · ~%2 tokens%3 prepended to your message.</source>
-        <translation type="unfinished"></translation>
+        <translation>~%1 KB · ~%2 टोकन%3 आपके संदेश से पहले जोड़े गए।</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source> · %n credential(s) redacted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform> · %n क्रेडेंशियल छिपाया गया</numerusform>
+            <numerusform> · %n क्रेडेंशियल छिपाए गए</numerusform>
         </translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(no context attached)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कोई संदर्भ संलग्न नहीं)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>AI panel not ready — try again in a moment</source>
-        <translation type="unfinished"></translation>
+        <translation>AI पैनल तैयार नहीं है — थोड़ी देर में फिर से प्रयास करें</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>No Ollama model selected</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई Ollama मॉडल नहीं चुना गया</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -795,143 +798,156 @@ GGUF URL: %5</source>
      ollama pull llama3.2:3b        (~2 GB, Meta)
 
 4. Click the refresh button above</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई Ollama मॉडल नहीं चुना गया।
+
+1. Ollama इंस्टॉल करें: https://ollama.com
+2. इसे शुरू करें: ollama serve
+3. कोई मॉडल पुल करें। केवल-CPU / 16 GB RAM वाले लैपटॉप पर छोटे
+   मॉडल तेज़ चलते हैं और स्वैप नहीं करते। इनमें से एक चुनें:
+
+     ollama pull qwen2.5-coder:3b   (~2 GB, कोड के लिए सबसे अच्छा)
+     ollama pull qwen2.5:3b         (~2 GB, सामान्य)
+     ollama pull gemma2:2b          (~1.6 GB, सबसे छोटा)
+     ollama pull gemma3:4b          (~3 GB, नया)
+     ollama pull llama3.2:3b        (~2 GB, Meta)
+
+4. ऊपर दिए रीफ़्रेश बटन पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Coding Mode needs an open folder so I can read/edit your files. Open one via File → Open Folder as Workspace... (or drag a folder onto the window), then ask again. If you just want to chat about code in general (no file ops), switch to Chat mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग मोड को एक खुला फ़ोल्डर चाहिए ताकि मैं आपकी फ़ाइलें पढ़ और संपादित कर सकूँ। फ़ाइल → फ़ोल्डर को वर्कस्पेस के रूप में खोलें... से कोई फ़ोल्डर खोलें (या किसी फ़ोल्डर को विंडो पर खींचकर छोड़ें), फिर दोबारा पूछें। अगर आप केवल सामान्य रूप से कोड पर बात करना चाहते हैं (फ़ाइलों पर कोई काम नहीं), तो चैट मोड पर जाएँ।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Data Mode needs something to analyse. Open or attach a CSV / TSV file (paperclip button next to the input), or click Manage Connections… in the Data row above to add a database connection, then ask again.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा मोड को विश्लेषण के लिए कुछ चाहिए। कोई CSV / TSV फ़ाइल खोलें या संलग्न करें (इनपुट के पास वाला पेपरक्लिप बटन), या डेटाबेस कनेक्शन जोड़ने के लिए ऊपर डेटा पंक्ति में कनेक्शन प्रबंधित करें… पर क्लिक करें, फिर दोबारा पूछें।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Select the code you want this action to work on, then try again. The AI can&apos;t see the rest of your file unless you switch to Coding mode and turn on Auto-attach open file.</source>
-        <translation type="unfinished"></translation>
+        <translation>जिस कोड पर यह क्रिया चलानी है, उसे चुनें और फिर से प्रयास करें। AI आपकी फ़ाइल का बाकी हिस्सा तब तक नहीं देख सकता, जब तक आप कोडिंग मोड पर जाकर “खुली फ़ाइल अपने-आप संलग्न करें” चालू न करें।</translation>
     </message>
     <message>
         <location line="+309"/>
         <source>✗ attachment error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ अटैचमेंट त्रुटि: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⚠ भेजे जा रहे प्रॉम्प्ट से %n क्रेडेंशियल छिपाया गया — कोई भी असली सीक्रेट बदल दें</numerusform>
+            <numerusform>⚠ भेजे जा रहे प्रॉम्प्ट से %n क्रेडेंशियल छिपाए गए — कोई भी असली सीक्रेट बदल दें</numerusform>
         </translation>
     </message>
     <message>
         <location line="+250"/>
         <source>AI Assistant session reset (active mode only)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Stop recording and transcribe the captured speech locally</source>
-        <translation type="unfinished"></translation>
+        <translation>रिकॉर्डिंग रोकें और रिकॉर्ड की गई बोली को लोकल रूप से टेक्स्ट में बदलें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Record speech and transcribe it locally with whisper CLI</source>
-        <translation type="unfinished"></translation>
+        <translation>बोली रिकॉर्ड करें और whisper CLI से लोकल रूप से टेक्स्ट में बदलें</translation>
     </message>
     <message>
         <location line="+63"/>
         <location line="+83"/>
         <source>⧉ copy</source>
-        <translation type="unfinished"></translation>
+        <translation>⧉ कॉपी</translation>
     </message>
     <message>
         <location line="-80"/>
         <source>Copy this message to the clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>यह संदेश क्लिपबोर्ड पर कॉपी करें</translation>
     </message>
     <message>
         <location line="+61"/>
         <location line="+1198"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ %1 टोकन · %2 टोकन/सेकंड · %3 सेकंड</translation>
     </message>
     <message>
         <location line="-1193"/>
         <location line="+1198"/>
         <source>⏱ %1 tok · %2 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ %1 टोकन · %2 सेकंड</translation>
     </message>
     <message>
         <location line="-1194"/>
         <source>⏱ %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ %1 सेकंड</translation>
     </message>
     <message>
         <location line="+137"/>
         <source>⚠ Chart spec error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ चार्ट स्पेक त्रुटि: %1</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>ERROR</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>✓ Response copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ जवाब क्लिपबोर्ड पर कॉपी किया गया</translation>
     </message>
     <message>
         <location line="+181"/>
         <location line="+2224"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 (%3 KB) — संदर्भ के रूप में शामिल किया जाएगा। हटाने के लिए चिप पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="-2216"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ संलग्न किया गया (ड्रॉप): %1 (%2)</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>No databases attached. Click &lt;b&gt;Manage Connections…&lt;/b&gt; to add one — the model only sees data sources listed here.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई डेटाबेस संलग्न नहीं है। जोड़ने के लिए &lt;b&gt;कनेक्शन प्रबंधित करें…&lt;/b&gt; पर क्लिक करें — मॉडल केवल यहाँ सूचीबद्ध डेटा स्रोत देखता है।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (%2 tables)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; (%2 टेबल)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(can&apos;t connect)&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(कनेक्ट नहीं हो सका)&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Attached: %1 — visible to the model via &lt;code&gt;query_sql&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ संलग्न: %1 — मॉडल इसे &lt;code&gt;query_sql&lt;/code&gt; के ज़रिए देख सकता है।</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>free</source>
         <comment>model price</comment>
-        <translation type="unfinished"></translation>
+        <translation>मुफ़्त</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>$%1/$%2 per M</source>
         <extracomment>Price per million tokens: %1 = input, %2 = output</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>$%1/$%2 प्रति M</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>── %1  (%2 models) ──</source>
-        <translation type="unfinished"></translation>
+        <translation>── %1  (%2 मॉडल) ──</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -940,41 +956,45 @@ GGUF URL: %5</source>
 %2
 
 Context: %3 tokens · Pricing: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+%2
+
+संदर्भ: %3 टोकन · मूल्य: %4</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>%1 — %2 models from live API · grouped by provider · type a custom id to override</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — लाइव API से %2 मॉडल · प्रदाता के अनुसार समूहित · ओवरराइड करने के लिए कस्टम id टाइप करें</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Data Analyst Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा विश्लेषक मोड</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+149"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>छिपाएँ</translation>
     </message>
     <message>
         <location line="-146"/>
         <location line="+149"/>
         <source>Don&apos;t show this card again — you can re-enable it from Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>यह कार्ड फिर न दिखाएँ — आप इसे प्रेफ़रेंसेज़ से फिर से सक्षम कर सकते हैं</translation>
     </message>
     <message>
         <location line="-122"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no connections&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;कोई कनेक्शन नहीं&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conn(s)&lt;/b&gt;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n कनेक्शन&lt;/b&gt;</numerusform>
+            <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n कनेक्शन&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message>
@@ -983,720 +1003,720 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+130"/>
         <location line="+5"/>
         <source>(no model)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कोई मॉडल नहीं)</translation>
     </message>
     <message>
         <location line="-128"/>
         <source>Manage…</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रबंधित करें…</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>&lt;i&gt;Model too small for multi-table SQL. Try &lt;code&gt;ollama pull qwen2.5-coder:14b&lt;/code&gt; or a cloud model (Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3).&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;मल्टी-टेबल SQL के लिए मॉडल बहुत छोटा है। &lt;code&gt;ollama pull qwen2.5-coder:14b&lt;/code&gt; या कोई क्लाउड मॉडल (Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3) आज़माएँ।&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;i&gt;Tips: drop a CSV in editor · ask about saved DBs · charts render inline&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;सुझाव: एडिटर में CSV छोड़ें · संचित DB के बारे में पूछें · चार्ट इनलाइन रेंडर होते हैं&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Coding Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग मोड</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Model:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/check.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  मॉडल:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/check.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Model:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  मॉडल:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(git नहीं पढ़ा जा सका)&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 modified</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 संशोधित</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 आगे</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 behind</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पीछे</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>clean</source>
         <comment>git status: no changes</comment>
-        <translation type="unfinished"></translation>
+        <translation>साफ़</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no workspace&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;कोई वर्कस्पेस नहीं&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;not a repo&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;रिपॉज़िटरी नहीं है&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Initialize repo</source>
-        <translation type="unfinished"></translation>
+        <translation>रिपॉज़िटरी बनाएँ</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Initialize git repository?</source>
-        <translation type="unfinished"></translation>
+        <translation>git रिपॉज़िटरी बनाएँ?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run &lt;code&gt;git init&lt;/code&gt; in:&lt;br&gt;&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;&lt;br&gt;This creates a &lt;code&gt;.git/&lt;/code&gt; folder so the AI can use git tools (log, diff, blame, status) on this workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>यहाँ &lt;code&gt;git init&lt;/code&gt; चलाएँ:&lt;br&gt;&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;&lt;br&gt;इससे एक &lt;code&gt;.git/&lt;/code&gt; फ़ोल्डर बनता है, ताकि AI इस वर्कस्पेस पर git टूल (log, diff, blame, status) इस्तेमाल कर सके।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>git not installed (apt install git)</source>
-        <translation type="unfinished"></translation>
+        <translation>git इंस्टॉल नहीं है (apt install git)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Initialized git repo in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 में git रिपॉज़िटरी बनाई गई</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git init failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>git init विफल: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>unknown error</source>
-        <translation type="unfinished"></translation>
+        <translation>अज्ञात त्रुटि</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>&lt;i&gt;For agentic git / file edits, use a tool-capable model: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;एजेंटिक git / फ़ाइल बदलावों के लिए टूल-सक्षम मॉडल इस्तेमाल करें: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder।&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Composer&lt;/b&gt; tab for multi-file edits&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;सुझाव: एडिटर में &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · कई फ़ाइलों के बदलावों के लिए &lt;b&gt;कंपोज़&lt;/b&gt; टैब&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Assistant reply copied</source>
-        <translation type="unfinished"></translation>
+        <translation>सहायक का जवाब कॉपी किया गया</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Code block copied</source>
-        <translation type="unfinished"></translation>
+        <translation>कोड ब्लॉक कॉपी किया गया</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Could not copy that code block</source>
-        <translation type="unfinished"></translation>
+        <translation>वह कोड ब्लॉक कॉपी नहीं हो सका</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>⏱ generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ जनरेट हो रहा है…</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>⏱ generating… %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ जनरेट हो रहा है… %1 सेकंड</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>Connection lost mid-response</source>
-        <translation type="unfinished"></translation>
+        <translation>जवाब के बीच में कनेक्शन टूट गया</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The model stopped unexpectedly</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल अचानक रुक गया</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hit the model&apos;s output/context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल की आउटपुट/संदर्भ सीमा पूरी हो गई</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Blocked by the provider&apos;s content filter</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रदाता के कंटेंट फ़िल्टर ने रोक दिया</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Response cut off</source>
-        <translation type="unfinished"></translation>
+        <translation>जवाब अधूरा रह गया</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Response cut off — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>जवाब अधूरा रह गया — %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर से प्रयास करें</translation>
     </message>
     <message>
         <location line="+85"/>
         <source>Ask Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra से पूछें</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>General assistant — it can&apos;t read your files or write to disk. Switch to Coding mode to work on the workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य सहायक — यह आपकी फ़ाइलें नहीं पढ़ सकता और डिस्क पर नहीं लिख सकता। वर्कस्पेस पर काम करने के लिए कोडिंग मोड पर जाएँ।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Try:</source>
-        <translation type="unfinished"></translation>
+        <translation>आज़माएँ:</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Explain this error message and how to fix it</source>
-        <translation type="unfinished"></translation>
+        <translation>इस त्रुटि संदेश को समझाएँ और बताएँ कि इसे कैसे ठीक करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write a regular expression that matches an email address</source>
-        <translation type="unfinished"></translation>
+        <translation>ईमेल पते से मेल खाने वाला रेगुलर एक्सप्रेशन लिखें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Summarize the text I&apos;m about to paste</source>
-        <translation type="unfinished"></translation>
+        <translation>जो टेक्स्ट मैं पेस्ट करने वाला हूँ, उसका सारांश दें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Click to put this prompt in the input</source>
-        <translation type="unfinished"></translation>
+        <translation>यह प्रॉम्प्ट इनपुट में डालने के लिए क्लिक करें</translation>
     </message>
     <message>
         <location line="+103"/>
         <source>(tool budget used up)</source>
-        <translation type="unfinished"></translation>
+        <translation>(टूल बजट खत्म)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>not run</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं चलाया गया</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>(budget exhausted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(बजट समाप्त)</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>skipped</source>
-        <translation type="unfinished"></translation>
+        <translation>छोड़ा गया</translation>
     </message>
     <message>
         <location line="+21"/>
         <location line="+11"/>
         <source>(repeated call)</source>
-        <translation type="unfinished"></translation>
+        <translation>(दोहराई गई कॉल)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>✗ already returned this output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ यह आउटपुट पहले ही लौटाया जा चुका है</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>(malformed args)</source>
-        <translation type="unfinished"></translation>
+        <translation>(गलत आर्ग्युमेंट)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>✗ denied (read-only mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ अस्वीकार (केवल-पठन मोड)</translation>
     </message>
     <message>
         <location line="+446"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;डेटा बदलता है&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+147"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Query failed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ क्वेरी विफल।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Write failed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ लिखना विफल।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✓ Approved — query executed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ स्वीकृत — क्वेरी चलाई गई।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✓ Approved — written to disk.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ स्वीकृत — डिस्क पर लिखा गया।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Rejected — not run.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ अस्वीकृत — नहीं चलाया गया।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>Cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द किया गया।</translation>
     </message>
     <message>
         <location line="+139"/>
         <source>AI client unavailable — tool-call results dropped.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI क्लाइंट उपलब्ध नहीं — टूल-कॉल के परिणाम छोड़ दिए गए।</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Attach file as context</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल को संदर्भ के रूप में संलग्न करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>All files (*);;Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;Documents (*.pdf *.docx *.pptx *.xlsx *.odt);;Text (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;Code (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)</source>
         <extracomment>File-dialog filters: translate the names only, keep every (*.ext) pattern and ;; unchanged</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ाइलें (*);;छवियाँ (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;दस्तावेज़ (*.pdf *.docx *.pptx *.xlsx *.odt);;टेक्स्ट (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;कोड (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>✓ Attached: %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ संलग्न: %1 (%2)</translation>
     </message>
     <message>
         <location line="+61"/>
         <source>  AI  ·  CODING  ·  AGENT</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  कोडिंग  ·  एजेंट</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Agent mode — the AI writes files directly to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>एजेंट मोड — AI फ़ाइलें सीधे डिस्क पर लिखता है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  CODING  ·  COMPOSE</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  कोडिंग  ·  कंपोज़</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compose mode — edits are proposed for your review before any write.</source>
-        <translation type="unfinished"></translation>
+        <translation>कंपोज़ मोड — कुछ भी लिखे जाने से पहले बदलाव आपकी समीक्षा के लिए प्रस्तावित होते हैं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  CODING  ·  ASK</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  कोडिंग  ·  पूछें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ask mode — read-only. Reads files on demand; no file edits.</source>
-        <translation type="unfinished"></translation>
+        <translation>पूछें मोड — केवल-पठन। ज़रूरत पड़ने पर फ़ाइलें पढ़ता है; फ़ाइलों में कोई बदलाव नहीं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  DATA</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  डेटा</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data analyst — queries your CSV files / database connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा विश्लेषक — आपकी CSV फ़ाइलों / डेटाबेस कनेक्शनों पर क्वेरी चलाता है।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chat — plain conversation; no file tools.</source>
-        <translation type="unfinished"></translation>
+        <translation>चैट — सामान्य बातचीत; कोई फ़ाइल टूल नहीं।</translation>
     </message>
     <message>
         <location line="+360"/>
         <source>OpenRouter  ·  recommended for variety</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter  ·  विविधता के लिए अनुशंसित</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>367+ models — Claude, GPT, Gemini, DeepSeek, Llama, Qwen — one key</source>
-        <translation type="unfinished"></translation>
+        <translation>367+ मॉडल — Claude, GPT, Gemini, DeepSeek, Llama, Qwen — एक ही कुंजी</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Direct OpenAI access — GPT-4o, GPT-5, o-series reasoning</source>
-        <translation type="unfinished"></translation>
+        <translation>सीधा OpenAI एक्सेस — GPT-4o, GPT-5, o-सीरीज़ रीज़निंग</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama Cloud  ·  hosted big models</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama Cloud  ·  होस्टेड बड़े मॉडल</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>your Ollama Cloud key</source>
-        <translation type="unfinished"></translation>
+        <translation>आपकी Ollama Cloud कुंजी</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — subscription based</source>
-        <translation type="unfinished"></translation>
+        <translation>gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — सदस्यता आधारित</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Azure OpenAI  ·  enterprise</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI  ·  एंटरप्राइज़</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>your Azure OpenAI key</source>
-        <translation type="unfinished"></translation>
+        <translation>आपकी Azure OpenAI कुंजी</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Resource + deployment routing · uses api-key header (not Bearer)</source>
-        <translation type="unfinished"></translation>
+        <translation>रिसोर्स + डिप्लॉयमेंट रूटिंग · api-key हेडर इस्तेमाल करता है (Bearer नहीं)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Get a key at &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt;, paste it below, then click &lt;b&gt;Test&lt;/b&gt; or &lt;b&gt;Save&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>कुंजी &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt; पर पाएँ, उसे नीचे पेस्ट करें, फिर &lt;b&gt;जाँचें&lt;/b&gt; या &lt;b&gt;संचित करें&lt;/b&gt; पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i style=&quot;color:#777;&quot;&gt;Already ran &lt;code style=&quot;background:#EFEDE3; padding:1px 4px; border-radius:2px;&quot;&gt;ollama signin&lt;/code&gt;? Pick the &lt;b&gt;Ollama&lt;/b&gt; backend instead — your local daemon proxies &lt;code&gt;:cloud&lt;/code&gt; models automatically. This section is for using Ollama Cloud without the local CLI.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#777;&quot;&gt;क्या आप पहले ही &lt;code style=&quot;background:#EFEDE3; padding:1px 4px; border-radius:2px;&quot;&gt;ollama signin&lt;/code&gt; चला चुके हैं? तो इसके बजाय &lt;b&gt;Ollama&lt;/b&gt; बैकएंड चुनें — आपका लोकल डेमन &lt;code&gt;:cloud&lt;/code&gt; मॉडलों को अपने-आप प्रॉक्सी करता है। यह हिस्सा लोकल CLI के बिना Ollama Cloud इस्तेमाल करने के लिए है।&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Resource name:</source>
-        <translation type="unfinished"></translation>
+        <translation>रिसोर्स का नाम:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>e.g. my-org-gpt</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे my-org-gpt</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Deployment:</source>
-        <translation type="unfinished"></translation>
+        <translation>डिप्लॉयमेंट:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>e.g. gpt-4o-prod</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे gpt-4o-prod</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>API version:</source>
-        <translation type="unfinished"></translation>
+        <translation>API संस्करण:</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Paste your %1 key here</source>
-        <translation type="unfinished"></translation>
+        <translation>अपनी %1 कुंजी यहाँ पेस्ट करें</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Test</source>
         <comment>verb: test the API key</comment>
-        <translation type="unfinished"></translation>
+        <translation>जाँचें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Send a /v1/models probe with this key without saving it</source>
-        <translation type="unfinished"></translation>
+        <translation>इस कुंजी को संचित किए बिना उससे /v1/models जाँच अनुरोध भेजें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Validate, then save locally</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले जाँचें, फिर लोकल रूप से संचित करें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Forget</source>
-        <translation type="unfinished"></translation>
+        <translation>भूलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove this key from your local config</source>
-        <translation type="unfinished"></translation>
+        <translation>यह कुंजी अपनी लोकल कॉन्फ़िग से हटाएँ</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i style=&quot;color:#888;&quot;&gt;No key saved yet.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#888;&quot;&gt;अभी तक कोई कुंजी संचित नहीं है।&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;i style=&quot;color:#666;&quot;&gt;Saved key: &lt;code&gt;%1&lt;/code&gt;&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#666;&quot;&gt;संचित कुंजी: &lt;code&gt;%1&lt;/code&gt;&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>&lt;i&gt;(no key saved)&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;(कोई कुंजी संचित नहीं)&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i&gt;Validating against the provider…&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;प्रदाता से जाँच की जा रही है…&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>✗ Resource name required</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ रिसोर्स का नाम आवश्यक है</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>✓ Valid &amp;amp; saved · %1 models reachable</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ मान्य और संचित · %1 मॉडल उपलब्ध</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Test passed · %1 models reachable · click Save to persist</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ जाँच सफल · %1 मॉडल उपलब्ध · स्थायी रूप से रखने के लिए संचित करें पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Invalid key (HTTP 401)</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य कुंजी (HTTP 401)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forbidden (HTTP 403)</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुमति नहीं (HTTP 403)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rate limited (HTTP 429)</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुरोधों की सीमा पार (HTTP 429)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ %1 — key not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1 — कुंजी संचित नहीं हुई</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>AI Settings — Cloud Providers</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सेटिंग्स — क्लाउड प्रदाता</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>&lt;b&gt;Configure cloud AI providers.&lt;/b&gt;&lt;br&gt;Both keys can be saved at once — Notepatra picks the right one based on which backend you select in the panel. Keys are stored locally only (in &lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;) and never synced or transmitted except as the &lt;code&gt;Authorization: Bearer&lt;/code&gt; header on requests to the provider you chose.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;क्लाउड AI प्रदाता कॉन्फ़िगर करें।&lt;/b&gt;&lt;br&gt;दोनों कुंजियाँ एक साथ संचित की जा सकती हैं — पैनल में आप जो बैकएंड चुनते हैं, उसके आधार पर Notepatra सही कुंजी चुनता है। कुंजियाँ केवल लोकल रूप से संचित होती हैं (&lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt; में) और न कभी सिंक होती हैं, न कहीं भेजी जाती हैं — सिवाय आपके चुने हुए प्रदाता को भेजे गए अनुरोधों के &lt;code&gt;Authorization: Bearer&lt;/code&gt; हेडर के रूप में।</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
-        <translation type="unfinished"></translation>
+        <translation>कंपोज़ · प्रस्तावित बदलाव समीक्षा के लिए एडिट प्लान में आते हैं</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Agent · autonomous loop · edits hit disk on the fly</source>
-        <translation type="unfinished"></translation>
+        <translation>एजेंट · स्वायत्त लूप · बदलाव तुरंत डिस्क पर लिखे जाते हैं</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>(empty path)</source>
-        <translation type="unfinished"></translation>
+        <translation>(खाली पथ)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 (refused: non-absolute path, %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (अस्वीकृत: पूर्ण पथ नहीं है, %2)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 (refused: protected path)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (अस्वीकृत: संरक्षित पथ)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 (not written: the current file could not be read)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (नहीं लिखा गया: वर्तमान फ़ाइल पढ़ी नहीं जा सकी)</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>%1 (not written: the new text has characters %2 cannot encode; the file was not changed)</source>
         <extracomment>%1 = file path, %2 = encoding name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (नहीं लिखा गया: नए टेक्स्ट में ऐसे वर्ण हैं जिन्हें %2 एन्कोड नहीं कर सकता; फ़ाइल नहीं बदली गई)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Composer Apply: %1 wrote, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>कंपोज़ लागू: %1 लिखी गईं, %2 विफल:</translation>
     </message>
     <message>
         <location line="+150"/>
         <source>%1 (delete failed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (हटाना विफल)</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Undo apply: %1 reverted, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू करना पूर्ववत: %1 वापस की गईं, %2 विफल:</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>चैट शुरू करने के लिए कोई मॉडल चुनें। ऊपर के ड्रॉपडाउन से एक चुनें — Ollama आपकी मशीन पर लोकल रूप से चलता है, या OpenRouter / OpenAI / Azure / Ollama Cloud की API कुंजी जोड़ने के लिए ⚙ पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>चैट शुरू करने के लिए कोई मॉडल चुनें। ऊपर के ड्रॉपडाउन से एक चुनें — Ollama आपकी मशीन पर लोकल रूप से चलता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Ollama is offline. Open a terminal and run `ollama serve`, then click ↻ Refresh above. Alternatively, switch the backend dropdown to llama.cpp / OpenRouter / OpenAI / Azure to use a different runner.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama ऑफ़लाइन है। टर्मिनल खोलकर `ollama serve` चलाएँ, फिर ऊपर ↻ रीफ़्रेश पर क्लिक करें। या कोई दूसरा रनर इस्तेमाल करने के लिए बैकएंड ड्रॉपडाउन को llama.cpp / OpenRouter / OpenAI / Azure पर बदलें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ollama is running but has no models installed yet. Run `ollama pull qwen2.5-coder:7b` for code work (~5 GB), or `ollama pull llama3.2:3b` for a lightweight chat model (~2 GB). Then click ↻ Refresh above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama चल रहा है, पर अभी कोई मॉडल इंस्टॉल नहीं है। कोड के काम के लिए `ollama pull qwen2.5-coder:7b` (~5 GB), या हल्के चैट मॉडल के लिए `ollama pull llama3.2:3b` (~2 GB) चलाएँ। फिर ऊपर ↻ रीफ़्रेश पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस बैकएंड को API कुंजी चाहिए। OpenRouter / OpenAI / Azure / Ollama Cloud की अपनी कुंजी पेस्ट करने के लिए ⚙ सेटिंग्स (AI डॉक में ऊपर) पर क्लिक करें, संचित करें, और ड्रॉपडाउन से कोई मॉडल चुनें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>उपलब्ध मॉडल खोजे जा रहे हैं… अगर यह अटक जाए, तो ↻ रीफ़्रेश पर क्लिक करें या बैकएंड ड्रॉपडाउन बदलें।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Pick a model first — see the dropdown above</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कोई मॉडल चुनें — ऊपर का ड्रॉपडाउन देखें</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>⚠ Chart error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ चार्ट त्रुटि: %1</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>On Windows: download &lt;code&gt;notepatra-windows-x64-full.zip&lt;/code&gt; (or the &lt;code&gt;notepatra-full-*.msi&lt;/code&gt;) from the Releases page below and run it in place of your current install.</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows पर: नीचे दिए Releases पेज से &lt;code&gt;notepatra-windows-x64-full.zip&lt;/code&gt; (या &lt;code&gt;notepatra-full-*.msi&lt;/code&gt;) डाउनलोड करें और अपने मौजूदा इंस्टॉल की जगह उसे चलाएँ।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Inline Vega-Lite charts aren&apos;t available on macOS.&lt;/b&gt; Homebrew&apos;s &lt;code&gt;qt@5&lt;/code&gt; no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so the macOS Full build is DuckDB-only. You can still copy this chart&apos;s spec with &lt;b&gt;View JSON instead&lt;/b&gt;, and the model&apos;s fenced &lt;code&gt;```chart&lt;/code&gt; blocks already render inline natively (QtCharts) on macOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;macOS पर इनलाइन Vega-Lite चार्ट उपलब्ध नहीं हैं।&lt;/b&gt; Homebrew का &lt;code&gt;qt@5&lt;/code&gt; अब QtWebEngine के साथ नहीं आता और Apple-Silicon के लिए कोई Qt5 WebEngine नहीं है, इसलिए macOS का Full बिल्ड केवल DuckDB वाला है। आप फिर भी &lt;b&gt;इसके बजाय JSON देखें&lt;/b&gt; से इस चार्ट का स्पेक कॉपी कर सकते हैं, और मॉडल के फ़ेंस्ड &lt;code&gt;```chart&lt;/code&gt; ब्लॉक macOS पर पहले से ही नेटिव रूप से (QtCharts) इनलाइन रेंडर होते हैं।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>On Linux: download the file named &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; (or &lt;code&gt;-linux-arm64-full&lt;/code&gt; for ARM), make it executable, and replace your existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;).</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux पर: &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; नाम की फ़ाइल डाउनलोड करें (ARM के लिए &lt;code&gt;-linux-arm64-full&lt;/code&gt;), उसे executable बनाएँ, और अपनी मौजूदा &lt;code&gt;notepatra&lt;/code&gt; बाइनरी (आमतौर पर &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; या &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;) को उससे बदल दें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Install Charts Pack</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट पैक इंस्टॉल करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&lt;p&gt;&lt;b&gt;Inline Vega-Lite charts ship in the &quot;full&quot; build flavor (Linux and Windows).&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Notepatra ships two binaries per release:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Lite&lt;/b&gt; — what you&apos;re running now. The native &lt;code&gt;chart&lt;/code&gt; renderer (QtCharts) works everywhere; inline Vega-Lite (&lt;code&gt;generate_chart&lt;/code&gt;) charts do not.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Full&lt;/b&gt; — bundles the DuckDB engine on every platform, plus QtWebEngine for inline Vega-Lite charts on &lt;b&gt;Linux and Windows&lt;/b&gt; (macOS Full is DuckDB-only).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;Your settings, chat history, and connections are preserved when you swap binaries — they live in your config folder, not the binary itself.&lt;/p&gt;</source>
         <extracomment>%1 = platform-specific install instruction</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;&lt;b&gt;इनलाइन Vega-Lite चार्ट &quot;full&quot; बिल्ड में आते हैं (Linux और Windows)।&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Notepatra हर रिलीज़ में दो बाइनरी देता है:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Lite&lt;/b&gt; — जो आप अभी चला रहे हैं। नेटिव &lt;code&gt;chart&lt;/code&gt; रेंडरर (QtCharts) हर जगह काम करता है; इनलाइन Vega-Lite (&lt;code&gt;generate_chart&lt;/code&gt;) चार्ट नहीं चलते।&lt;/li&gt;&lt;li&gt;&lt;b&gt;Full&lt;/b&gt; — हर प्लैटफ़ॉर्म पर DuckDB इंजन साथ में आता है, और &lt;b&gt;Linux और Windows&lt;/b&gt; पर इनलाइन Vega-Lite चार्ट के लिए QtWebEngine भी (macOS का Full केवल DuckDB वाला है)।&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;बाइनरी बदलने पर आपकी सेटिंग्स, चैट इतिहास और कनेक्शन बने रहते हैं — वे आपके कॉन्फ़िग फ़ोल्डर में रहते हैं, बाइनरी में नहीं।&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Open Releases Page</source>
-        <translation type="unfinished"></translation>
+        <translation>Releases पेज खोलें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
         <location line="-1999"/>
         <source>This query changes data. Review the SQL before it runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह क्वेरी डेटा बदलती है। चलने से पहले SQL की समीक्षा करें।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>एजेंट यह फ़ाइल लिखना चाहता है। डिस्क पर लिखे जाने से पहले समीक्षा करें।</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>✓ Run query</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ क्वेरी चलाएँ</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>✓ Approve</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ स्वीकृत करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Approve all writes this turn</source>
-        <translation type="unfinished"></translation>
+        <translation>इस बारी के सभी लेखन स्वीकृत करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reject</source>
-        <translation type="unfinished"></translation>
+        <translation>अस्वीकार करें</translation>
     </message>
     <message>
         <location line="+1597"/>
         <source>Undo apply — files changed since apply</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू करना पूर्ववत करें — लागू करने के बाद फ़ाइलें बदली हैं</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>These files changed since you applied them. Reverting will discard those changes:%1</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू करने के बाद ये फ़ाइलें बदली हैं। वापस करने पर वे बदलाव मिट जाएँगे:%1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Revert them anyway, or skip them and revert only the unchanged files?</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर भी इन्हें वापस करें, या इन्हें छोड़कर केवल अपरिवर्तित फ़ाइलें वापस करें?</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Revert anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर भी वापस करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Skip changed files</source>
-        <translation type="unfinished"></translation>
+        <translation>बदली हुई फ़ाइलें छोड़ें</translation>
     </message>
 </context>
 <context>
@@ -1704,238 +1724,242 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/ai_log_dialog.cpp" line="+52"/>
         <source>AI Interaction Log</source>
-        <translation type="unfinished"></translation>
+        <translation>AI इंटरैक्शन लॉग</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Backend:</source>
-        <translation type="unfinished"></translation>
+        <translation>बैकएंड:</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+12"/>
         <source>(all)</source>
-        <translation type="unfinished"></translation>
+        <translation>(सभी)</translation>
     </message>
     <message>
         <location line="-2"/>
         <source>Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>मोड:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>substring match — empty = all</source>
-        <translation type="unfinished"></translation>
+        <translation>आंशिक मिलान — खाली = सभी</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>रीफ़्रेश करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Export JSON…</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON निर्यात करें…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Prune now</source>
-        <translation type="unfinished"></translation>
+        <translation>अभी साफ़ करें</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Log AI interactions (7-day rotation)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI इंटरैक्शन लॉग करें (7 दिन का रोटेशन)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>When ON, every request/response sent to any cloud or local LLM is recorded into ~/.config/notepatra/ai-logs/interactions.db. Rows older than 7 days are auto-pruned. Total DB size capped at 50 MB. Credentials are scrubbed before write.</source>
-        <translation type="unfinished"></translation>
+        <translation>चालू होने पर, किसी भी क्लाउड या लोकल LLM को भेजा गया हर अनुरोध/रिस्पॉन्स ~/.config/notepatra/ai-logs/interactions.db में दर्ज होता है। 7 दिन से पुरानी पंक्तियाँ अपने-आप हट जाती हैं। DB का कुल आकार 50 MB तक सीमित है। लिखने से पहले क्रेडेंशियल हटा दिए जाते हैं।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>When</source>
-        <translation type="unfinished"></translation>
+        <translation>समय</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Backend</source>
-        <translation type="unfinished"></translation>
+        <translation>बैकएंड</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>मोड</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation>भूमिका</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tokens/Time</source>
-        <translation type="unfinished"></translation>
+        <translation>टोकन/समय</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Select a row to view the full content.</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरी सामग्री देखने के लिए कोई पंक्ति चुनें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>%1 tok</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 टोकन</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 मि.से.</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>When        : </source>
         <extracomment>Field labels in the detail pane, padded so the colons line up.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>समय        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Session     : </source>
-        <translation type="unfinished"></translation>
+        <translation>सत्र        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Backend     : </source>
-        <translation type="unfinished"></translation>
+        <translation>बैकएंड      : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Model       : </source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mode        : </source>
-        <translation type="unfinished"></translation>
+        <translation>मोड         : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Role        : </source>
-        <translation type="unfinished"></translation>
+        <translation>भूमिका      : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Prompt tok  : </source>
-        <translation type="unfinished"></translation>
+        <translation>प्रॉम्प्ट टोकन : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Eval tok    : </source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट टोकन : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Elapsed ms  : </source>
-        <translation type="unfinished"></translation>
+        <translation>अवधि (ms)   : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool        : </source>
-        <translation type="unfinished"></translation>
+        <translation>टूल         : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool args   :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>टूल आर्ग्युमेंट :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool result :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>टूल परिणाम  :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Content     :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>सामग्री     :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Error       :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि       :
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Export AI interaction log</source>
-        <translation type="unfinished"></translation>
+        <translation>AI इंटरैक्शन लॉग निर्यात करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>JSON files (*.json);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON फ़ाइलें (*.json);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्यात विफल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not open %1 for writing</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 को लिखने के लिए नहीं खोला जा सका</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Export complete</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्यात पूरा हुआ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Wrote %1 events to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 इवेंट %2 में लिखे गए</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pruned</source>
-        <translation type="unfinished"></translation>
+        <translation>साफ़ किया गया</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rows older than 7 days dropped. DB size now %1 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>7 दिन से पुरानी पंक्तियाँ हटा दी गईं। DB का आकार अब %1 KB है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Logging disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>लॉगिंग अक्षम</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable from this toggle or Settings → Privacy.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI इंटरैक्शन की रिकॉर्डिंग अब बंद है। मौजूदा पंक्तियाँ बनी रहेंगी, पर जब तक आप इस टॉगल से या सेटिंग्स → प्राइवेसी से इसे फिर सक्षम नहीं करते, कोई नया इवेंट नहीं लिखा जाएगा।</translation>
     </message>
 </context>
 <context>
@@ -1943,72 +1967,72 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/chart_modal.cpp" line="+32"/>
         <source>Chart Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट व्यूअर</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Could not render chart: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट रेंडर नहीं हो सका: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>unknown error</source>
-        <translation type="unfinished"></translation>
+        <translation>अज्ञात त्रुटि</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Copy image</source>
-        <translation type="unfinished"></translation>
+        <translation>छवि कॉपी करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Export…</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्यात करें…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>PNG · 1x (screen size)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 1x (स्क्रीन आकार)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>PNG · 2x (high-DPI)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 2x (हाई-DPI)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>PNG · 4x (poster)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 4x (पोस्टर)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>SVG · vector — interactive in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG · वेक्टर — ब्राउज़र में इंटरैक्टिव</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML · fully interactive (hover/zoom)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML · पूरी तरह इंटरैक्टिव (होवर/ज़ूम)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Spec JSON — paste into vega-editor</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेक JSON — vega-editor में पेस्ट करें</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>SVG · Full build only (Linux/Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG · केवल Full बिल्ड (Linux/Windows)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML · Full build only (Linux/Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML · केवल Full बिल्ड (Linux/Windows)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+39"/>
@@ -2018,7 +2042,7 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+23"/>
         <location line="+14"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करना विफल</translation>
     </message>
     <message>
         <location line="-162"/>
@@ -2028,7 +2052,7 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+23"/>
         <location line="+14"/>
         <source>Could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 नहीं लिखा जा सका</translation>
     </message>
     <message>
         <location line="-160"/>
@@ -2036,118 +2060,118 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+90"/>
         <location line="+15"/>
         <source>Saved → %1</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित → %1</translation>
     </message>
     <message>
         <location line="-150"/>
         <source>Copy failed — chart not ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी विफल — चार्ट तैयार नहीं है।</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+13"/>
         <source>Image copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>छवि क्लिपबोर्ड पर कॉपी की गई</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save chart as PNG</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट को PNG के रूप में संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PNG Image (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG छवि (*.png)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rendering %1× PNG…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1× PNG रेंडर हो रहा है…</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+38"/>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्यात विफल</translation>
     </message>
     <message>
         <location line="-37"/>
         <location line="+38"/>
         <source>Vega-Lite chart did not finish rendering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vega-Lite चार्ट की रेंडरिंग पूरी नहीं हुई।</translation>
     </message>
     <message>
         <location line="-14"/>
         <location line="+26"/>
         <source>SVG export</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG निर्यात</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>SVG export requires the Charts Pack (Vega-Lite renderer).</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG निर्यात के लिए चार्ट पैक (Vega-Lite रेंडरर) चाहिए।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save chart as SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट को SVG के रूप में संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SVG Image (*.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG छवि (*.svg)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Rendering SVG…</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG रेंडर हो रहा है…</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Saved → %1 (open in a browser to interact)</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित → %1 (इंटरैक्ट करने के लिए ब्राउज़र में खोलें)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>SVG export requires the Charts Pack.</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG निर्यात के लिए चार्ट पैक चाहिए।</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+20"/>
         <source>HTML export</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML निर्यात</translation>
     </message>
     <message>
         <location line="-19"/>
         <location line="+20"/>
         <source>Interactive HTML export requires the Charts Pack.</source>
-        <translation type="unfinished"></translation>
+        <translation>इंटरैक्टिव HTML निर्यात के लिए चार्ट पैक चाहिए।</translation>
     </message>
     <message>
         <location line="-16"/>
         <source>Save chart as interactive HTML</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट को इंटरैक्टिव HTML के रूप में संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML Document (*.html)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML दस्तावेज़ (*.html)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Saved → %1 (full hover/zoom in a browser)</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित → %1 (ब्राउज़र में पूरा होवर/ज़ूम)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Save chart spec as JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट स्पेक को JSON के रूप में संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>JSON spec (*.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON स्पेक (*.json)</translation>
     </message>
 </context>
 <context>
@@ -2155,7 +2179,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/chartrender.cpp" line="+131"/>
         <source>line/scatter spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>line/scatter स्पेक को &apos;x&apos; और &apos;y&apos; स्तंभों के नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -2167,144 +2191,144 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+80"/>
         <location line="+79"/>
         <source>data array is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>data ऐरे खाली है।</translation>
     </message>
     <message>
         <location line="-490"/>
         <source>bar spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>bar स्पेक को &apos;x&apos; और &apos;y&apos; स्तंभों के नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>no usable rows for bar chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>bar चार्ट के लिए कोई उपयोगी पंक्ति नहीं है।</translation>
     </message>
     <message>
         <location line="+101"/>
         <source>pie spec needs &apos;label&apos; + &apos;value&apos; (or &apos;x&apos; + &apos;y&apos;) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>pie स्पेक को &apos;label&apos; + &apos;value&apos; (या &apos;x&apos; + &apos;y&apos;) स्तंभों के नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>no usable rows for pie chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>pie चार्ट के लिए कोई उपयोगी पंक्ति नहीं है।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>area spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>area स्पेक को &apos;x&apos; और &apos;y&apos; स्तंभों के नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+75"/>
         <source>horizontal-bar spec needs &apos;x&apos; (category) and &apos;y&apos; (value) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>horizontal-bar स्पेक को &apos;x&apos; (श्रेणी) और &apos;y&apos; (मान) स्तंभों के नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>no usable rows for horizontal-bar chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>horizontal-bar चार्ट के लिए कोई उपयोगी पंक्ति नहीं है।</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>multi-bar spec needs &apos;x&apos; (category) column name.</source>
-        <translation type="unfinished"></translation>
+        <translation>multi-bar स्पेक को &apos;x&apos; (श्रेणी) स्तंभ का नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>multi-bar spec needs &apos;y&apos; = array of value column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>multi-bar स्पेक में &apos;y&apos; = मान वाले स्तंभों के नामों का ऐरे होना चाहिए।</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>value</source>
         <extracomment>Value-axis title when a chart plots several value columns.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>मान</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>histogram spec needs &apos;x&apos; (numeric column) name.</source>
-        <translation type="unfinished"></translation>
+        <translation>histogram स्पेक को &apos;x&apos; (संख्यात्मक स्तंभ) का नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>no numeric values in column &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>स्तंभ &apos;%1&apos; में कोई संख्यात्मक मान नहीं है।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>freq(%1)</source>
         <extracomment>Histogram bar-set name; %1 is the column name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>आवृत्ति(%1)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Distribution of %1</source>
         <extracomment>Default histogram title; %1 is the column name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 का वितरण</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>आवृत्ति</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>boxplot spec needs &apos;x&apos; (category) and &apos;y&apos; (numeric) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>boxplot स्पेक को &apos;x&apos; (श्रेणी) और &apos;y&apos; (संख्यात्मक) स्तंभों के नाम चाहिए।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>no usable rows for boxplot.</source>
-        <translation type="unfinished"></translation>
+        <translation>boxplot के लिए कोई उपयोगी पंक्ति नहीं है।</translation>
     </message>
     <message>
         <location line="+169"/>
         <source>&lt;br&gt;%1% of %2 total</source>
         <extracomment>Bar hover; %1 is a percentage, %2 the category total.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;कुल %2 का %1%</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;min %2 · Q1 %3&lt;br&gt;med %4&lt;br&gt;Q3 %5 · max %6</source>
         <extracomment>Box-plot hover: minimum, first quartile, median, third quartile, maximum.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;न्यूनतम %2 · Q1 %3&lt;br&gt;माध्यिका %4&lt;br&gt;Q3 %5 · अधिकतम %6</translation>
     </message>
     <message>
         <location line="+111"/>
         <source>View larger · export PNG/SVG/HTML/Spec</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ा देखें · PNG/SVG/HTML/स्पेक निर्यात करें</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>%1 charts need the WebEngine-backed Vega renderer, which isn&apos;t available on macOS. Use a bar / line / scatter ```chart block instead.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 चार्ट के लिए WebEngine-आधारित Vega रेंडरर चाहिए, जो macOS पर उपलब्ध नहीं है। इसके बजाय bar / line / scatter ```chart ब्लॉक इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 charts need the Full build (Linux/Windows) for the WebEngine-backed Vega renderer; the native ```chart types render in any build.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 चार्ट के लिए WebEngine-आधारित Vega रेंडरर वाला Full बिल्ड (Linux/Windows) चाहिए; नेटिव ```chart प्रकार किसी भी बिल्ड में रेंडर होते हैं।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unsupported chart type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>असमर्थित चार्ट प्रकार: %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>View larger · save as PNG · copy</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ा देखें · PNG के रूप में संचित करें · कॉपी करें</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Chart spec JSON parse error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट स्पेक JSON पार्स त्रुटि: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chart spec must be a JSON object.</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट स्पेक एक JSON ऑब्जेक्ट होना चाहिए।</translation>
     </message>
 </context>
 <context>
@@ -2312,7 +2336,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/compare.cpp" line="+1512"/>
         <source>Compare — %1 ↔ %2</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना — %1 ↔ %2</translation>
     </message>
 </context>
 <context>
@@ -2320,136 +2344,138 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="-845"/>
         <source>Lock Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन लॉक करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Editing is unlocked. Lock to freeze the panes and recompare.</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन अनलॉक है। पैन को स्थिर करने और फिर से तुलना करने के लिए लॉक करें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+34"/>
         <source>Unlock Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन अनलॉक करें</translation>
     </message>
     <message>
         <location line="-33"/>
         <source>Locked by default. Unlock to edit the compare panes directly.</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट रूप से लॉक। तुलना वाले पैन में सीधे संपादन के लिए अनलॉक करें।</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>&lt; Prev</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt; पिछला</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Next &gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>अगला &gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recompare</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर से तुलना करें</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Close the compare view</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना दृश्य बंद करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ignore spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस अनदेखा करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ignore case</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े/छोटे अक्षर अनदेखा करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ignore empty lines</source>
-        <translation type="unfinished"></translation>
+        <translation>खाली पंक्तियाँ अनदेखा करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Diff only</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल अंतर</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>ON (default): show only Added / Deleted / Changed rows. Untick to see the full files with matching lines included. Original line numbers are preserved in the gutter either way.</source>
-        <translation type="unfinished"></translation>
+        <translation>चालू (डिफ़ॉल्ट): केवल जोड़ी गई / हटाई गई / बदली गई पंक्तियाँ दिखाएँ। मिलती-जुलती पंक्तियों सहित पूरी फ़ाइलें देखने के लिए टिक हटाएँ। मूल पंक्ति संख्याएँ दोनों स्थितियों में गटर में बनी रहती हैं।</translation>
     </message>
     <message>
         <location line="+78"/>
         <source>Left file</source>
-        <translation type="unfinished"></translation>
+        <translation>बाईं फ़ाइल</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Right file</source>
-        <translation type="unfinished"></translation>
+        <translation>दाईं फ़ाइल</translation>
     </message>
     <message>
         <location line="+430"/>
         <source>✓ Files are identical — %1 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ फ़ाइलें एक जैसी हैं — %1 पंक्तियाँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>+%1 added   -%2 removed   %3 diffs   %4 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>+%1 जोड़ी गईं   -%2 हटाई गईं   %3 अंतर   %4 पंक्तियाँ</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Notepatra — Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — तुलना</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The two files are identical.
 
 No differences found.</source>
-        <translation type="unfinished"></translation>
+        <translation>दोनों फ़ाइलें एक जैसी हैं।
+
+कोई अंतर नहीं मिला।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Close comparison</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Keep open</source>
-        <translation type="unfinished"></translation>
+        <translation>खुला रखें</translation>
     </message>
     <message>
         <location line="+47"/>
         <location line="+13"/>
         <source>Diff %1/%2</source>
-        <translation type="unfinished"></translation>
+        <translation>अंतर %1/%2</translation>
     </message>
     <message>
         <location line="+145"/>
         <source>Hunk %1/%2  ·  rows %3–%4</source>
-        <translation type="unfinished"></translation>
+        <translation>हंक %1/%2  ·  पंक्तियाँ %3–%4</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Jump →</source>
-        <translation type="unfinished"></translation>
+        <translation>जाएँ →</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Scroll the diff to this hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ को इस हंक तक स्क्रॉल करें</translation>
     </message>
 </context>
 <context>
@@ -2457,92 +2483,92 @@ No differences found.</source>
     <message>
         <location filename="../src/curl_convert.cpp" line="+125"/>
         <source>Unterminated &apos; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos; उद्धरण चिह्न बंद नहीं हुआ।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unterminated $&apos; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>$&apos; उद्धरण चिह्न बंद नहीं हुआ।</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Unterminated &quot; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot; उद्धरण चिह्न बंद नहीं हुआ।</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>Not a curl command (it must start with curl).</source>
-        <translation type="unfinished"></translation>
+        <translation>यह curl कमांड नहीं है (इसे curl से शुरू होना चाहिए)।</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Ignored -H &apos;%1&apos; (curl uses it to remove a header).</source>
-        <translation type="unfinished"></translation>
+        <translation>-H &apos;%1&apos; अनदेखा किया गया (curl इसका इस्तेमाल हेडर हटाने के लिए करता है)।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Ignored malformed header: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>गलत हेडर अनदेखा किया गया: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Body from file %1 was not read; paste the body into the Body tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल %1 से बॉडी नहीं पढ़ी गई; बॉडी को बॉडी टैब में पेस्ट करें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>--data-urlencode %1 reads a file; it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>--data-urlencode %1 एक फ़ाइल पढ़ता है; उसे नहीं पढ़ा गया।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>--json %1 reads a file; it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>--json %1 एक फ़ाइल पढ़ता है; उसे नहीं पढ़ा गया।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>-u without a password: the Authorization header uses an empty password.</source>
-        <translation type="unfinished"></translation>
+        <translation>-u बिना पासवर्ड के: Authorization हेडर खाली पासवर्ड इस्तेमाल करता है।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Cookie file %1 was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>कुकी फ़ाइल %1 नहीं पढ़ी गई।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>-k ignored: TLS certificate checks stay on.</source>
-        <translation type="unfinished"></translation>
+        <translation>-k अनदेखा किया गया: TLS सर्टिफ़िकेट जाँच चालू रहती है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>-L noted: the REST client shows redirects instead of following them.</source>
-        <translation type="unfinished"></translation>
+        <translation>-L नोट किया गया: REST क्लाइंट रीडायरेक्ट का पालन करने के बजाय उन्हें दिखाता है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>-F (multipart form) is not supported; that part was skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>-F (मल्टीपार्ट फ़ॉर्म) समर्थित नहीं है; वह हिस्सा छोड़ दिया गया।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Ignored extra URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>अतिरिक्त URL अनदेखा किया गया: %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Option %1 needs a value.</source>
-        <translation type="unfinished"></translation>
+        <translation>विकल्प %1 को एक मान चाहिए।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Option -%1 needs a value.</source>
-        <translation type="unfinished"></translation>
+        <translation>विकल्प -%1 को एक मान चाहिए।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>No URL found in the curl command.</source>
-        <translation type="unfinished"></translation>
+        <translation>curl कमांड में कोई URL नहीं मिला।</translation>
     </message>
 </context>
 <context>
@@ -2550,356 +2576,356 @@ No differences found.</source>
     <message>
         <location filename="../src/dbconnections.cpp" line="+2592"/>
         <source>Database Connections</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस कनेक्शन</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>+ New</source>
-        <translation type="unfinished"></translation>
+        <translation>+ नया</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>(custom — pick a driver below)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कस्टम — नीचे कोई ड्राइवर चुनें)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server (localhost, ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server (localhost पर, ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server (Notepatra local Docker, port 14330)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server (Notepatra लोकल Docker, पोर्ट 14330)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server Express (named instance, ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server Express (नामित इंस्टेंस, ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Azure SQL Database (ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure SQL डेटाबेस (ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PostgreSQL (localhost)</source>
-        <translation type="unfinished"></translation>
+        <translation>PostgreSQL (localhost पर)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>MySQL / MariaDB (localhost)</source>
-        <translation type="unfinished"></translation>
+        <translation>MySQL / MariaDB (localhost पर)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQLite (file on disk)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLite (डिस्क पर फ़ाइल)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>DuckDB (file or :memory:)</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB (फ़ाइल या :memory:)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>default</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Browse...</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्राउज़ करें...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Preset:</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रीसेट:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>नाम:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Driver:</source>
-        <translation type="unfinished"></translation>
+        <translation>ड्राइवर:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Host:</source>
-        <translation type="unfinished"></translation>
+        <translation>होस्ट:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>पोर्ट:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Database:</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>उपयोगकर्ता नाम:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Options:</source>
-        <translation type="unfinished"></translation>
+        <translation>विकल्प:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Save Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Test</source>
-        <translation type="unfinished"></translation>
+        <translation>जाँचें</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Drivers not installed on this system: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस सिस्टम पर ये ड्राइवर इंस्टॉल नहीं हैं: %1।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>All drivers available.</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी ड्राइवर उपलब्ध हैं।</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>All sources (*.duckdb *.db *.csv *.parquet *.json);;DuckDB files (*.duckdb *.db);;CSV (*.csv);;Parquet (*.parquet);;JSON (*.json *.ndjson);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी स्रोत (*.duckdb *.db *.csv *.parquet *.json);;DuckDB फ़ाइलें (*.duckdb *.db);;CSV (*.csv);;Parquet (*.parquet);;JSON (*.json *.ndjson);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>SQLite databases (*.db *.sqlite *.sqlite3);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLite डेटाबेस (*.db *.sqlite *.sqlite3);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Select database file</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस फ़ाइल चुनें</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(unnamed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(बिना नाम)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>New connection %1</source>
         <extracomment>Default name of a newly added database connection; %1 is its number.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>नया कनेक्शन %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Delete connection?</source>
-        <translation type="unfinished"></translation>
+        <translation>कनेक्शन हटाएँ?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete &apos;%1&apos;? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; हटाएँ? इसे पूर्ववत नहीं किया जा सकता।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Saved changes (not yet written to disk — click OK to commit).</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव संचित किए गए (अभी डिस्क पर नहीं लिखे गए — पक्का करने के लिए ठीक है (OK) पर क्लिक करें)।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✓ Connected successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ सफलतापूर्वक कनेक्ट हुआ।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1</translation>
     </message>
     <message numerus="yes">
         <location line="+26"/>
         <source>You are about to delete &lt;b&gt;all %n&lt;/b&gt; saved database connection(s). The saved-connections file will be wiped.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>आप संचित &lt;b&gt;सभी %n&lt;/b&gt; डेटाबेस कनेक्शन हटाने वाले हैं। संचित-कनेक्शन फ़ाइल पूरी तरह मिटा दी जाएगी।</numerusform>
+            <numerusform>आप संचित &lt;b&gt;सभी %n&lt;/b&gt; डेटाबेस कनेक्शन हटाने वाले हैं। संचित-कनेक्शन फ़ाइल पूरी तरह मिटा दी जाएगी।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>You are about to remove &lt;b&gt;%n&lt;/b&gt; saved database connection(s) (was %1, now %2). The change writes immediately to disk.</source>
         <extracomment>%n = connections removed, %1 = count before, %2 = count after</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>आप &lt;b&gt;%n&lt;/b&gt; संचित डेटाबेस कनेक्शन हटाने वाले हैं (पहले %1, अब %2)। यह बदलाव तुरंत डिस्क पर लिखा जाता है।</numerusform>
+            <numerusform>आप &lt;b&gt;%n&lt;/b&gt; संचित डेटाबेस कनेक्शन हटाने वाले हैं (पहले %1, अब %2)। यह बदलाव तुरंत डिस्क पर लिखा जाता है।</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Confirm deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाने की पुष्टि करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;b&gt;This cannot be undone.&lt;/b&gt; Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;इसे पूर्ववत नहीं किया जा सकता।&lt;/b&gt; जारी रखें?</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करना विफल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 नहीं लिखा जा सका</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>/path/to/your.db</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे /path/to/your.db</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Optional: QSQLITE_OPEN_URI=1, QSQLITE_BUSY_TIMEOUT=5000, etc.</source>
-        <translation type="unfinished"></translation>
+        <translation>वैकल्पिक: QSQLITE_OPEN_URI=1, QSQLITE_BUSY_TIMEOUT=5000, आदि</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>:memory:    or    /path/to.duckdb    or    /path/to.csv    or    /path/to.parquet    or    s3://bucket/key</source>
-        <translation type="unfinished"></translation>
+        <translation>:memory:    या    /path/to.duckdb    या    /path/to.csv    या    /path/to.parquet    या    s3://bucket/key</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>S3 only: region;access_key_id;secret;session_token  (leave empty for non-S3)</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल S3: region;access_key_id;secret;session_token  (S3 के अलावा खाली छोड़ें)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>e.g. master, NotepatraTest, tempdb</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे master, NotepatraTest, tempdb</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>127.0.0.1   (or SERVER\INSTANCE for named instances)</source>
-        <translation type="unfinished"></translation>
+        <translation>127.0.0.1   (नामित इंस्टेंस के लिए SERVER\INSTANCE)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>sa   (leave empty for Windows Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>sa   (Windows Auth के लिए खाली छोड़ें)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>DRIVER={ODBC Driver 18 for SQL Server};Encrypt=no   (add Trusted_Connection=yes for Windows Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>DRIVER={ODBC Driver 18 for SQL Server};Encrypt=no   (Windows Auth के लिए Trusted_Connection=yes जोड़ें)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>e.g. postgres, myapp_dev</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे postgres, myapp_dev</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>127.0.0.1</source>
-        <translation type="unfinished"></translation>
+        <translation>127.0.0.1</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>postgres</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे postgres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optional: sslmode=disable;connect_timeout=10  (use sslmode=require for production / managed PG)</source>
-        <translation type="unfinished"></translation>
+        <translation>वैकल्पिक: sslmode=disable;connect_timeout=10  (प्रोडक्शन / मैनेज्ड PG के लिए sslmode=require इस्तेमाल करें)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>e.g. mysql, myapp_dev</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे mysql, myapp_dev</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>root</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे root</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optional: SSL_CA=/path/to/ca.pem;MYSQL_OPT_CONNECT_TIMEOUT=10</source>
-        <translation type="unfinished"></translation>
+        <translation>वैकल्पिक: SSL_CA=/path/to/ca.pem;MYSQL_OPT_CONNECT_TIMEOUT=10</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>paste from MSSQL_SA_PASSWORD in docker/sql-server-local.yml</source>
-        <translation type="unfinished"></translation>
+        <translation>docker/sql-server-local.yml में MSSQL_SA_PASSWORD से पेस्ट करें</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>&lt;b&gt;SQL Server / ODBC driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux (Debian/Ubuntu):&lt;/b&gt; install Qt&apos;s ODBC plugin &lt;i&gt;and&lt;/i&gt; Microsoft&apos;s ODBC driver:&lt;br&gt;&lt;code&gt;sudo apt-get install libqt5sql5-odbc unixodbc-dev&lt;/code&gt;&lt;br&gt;&lt;code&gt;curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&lt;/code&gt;&lt;br&gt;&lt;code&gt;sudo ACCEPT_EULA=Y apt-get install msodbcsql18&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew tap microsoft/mssql-release &amp;amp;&amp;amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;SQL Server / ODBC ड्राइवर मौजूद नहीं है।&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux (Debian/Ubuntu):&lt;/b&gt; Qt का ODBC प्लगइन &lt;i&gt;और&lt;/i&gt; Microsoft का ODBC ड्राइवर इंस्टॉल करें:&lt;br&gt;&lt;code&gt;sudo apt-get install libqt5sql5-odbc unixodbc-dev&lt;/code&gt;&lt;br&gt;&lt;code&gt;curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&lt;/code&gt;&lt;br&gt;&lt;code&gt;sudo ACCEPT_EULA=Y apt-get install msodbcsql18&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew tap microsoft/mssql-release &amp;amp;&amp;amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; Qt के साथ पहले से शामिल है — Notepatra फिर से शुरू करें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;PostgreSQL driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-psql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; already bundled with &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;PostgreSQL ड्राइवर मौजूद नहीं है।&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-psql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew install qt@5&lt;/code&gt; के साथ पहले से शामिल है&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; Qt के साथ पहले से शामिल है — Notepatra फिर से शुरू करें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;MySQL driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-mysql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; already bundled with &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;MySQL ड्राइवर मौजूद नहीं है।&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-mysql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew install qt@5&lt;/code&gt; के साथ पहले से शामिल है&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; Qt के साथ पहले से शामिल है — Notepatra फिर से शुरू करें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;DuckDB isn&apos;t in this Lite build.&lt;/b&gt; Download the &lt;b&gt;Full&lt;/b&gt; release — Linux, macOS and Windows Full all bundle the DuckDB v1.1.3 engine next to the binary. (Developers can also build the Full flavor from source with &lt;code&gt;-DNOTEPATRA_FULL=ON&lt;/code&gt;.)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;DuckDB इस Lite बिल्ड में नहीं है।&lt;/b&gt; &lt;b&gt;Full&lt;/b&gt; रिलीज़ डाउनलोड करें — Linux, macOS और Windows, तीनों के Full बिल्ड में बाइनरी के साथ DuckDB v1.1.3 इंजन शामिल है। (डेवलपर &lt;code&gt;-DNOTEPATRA_FULL=ON&lt;/code&gt; के साथ सोर्स से भी Full बिल्ड बना सकते हैं।)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;%1 plugin is not available on this system.&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1 प्लगइन इस सिस्टम पर उपलब्ध नहीं है।&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for a local SQL Server, run &lt;code&gt;bash scripts/sql-server-local-setup.sh&lt;/code&gt; to spin up a Docker container + seed a sample DB. Named instances (&lt;code&gt;SERVER\SQLEXPRESS&lt;/code&gt;) use the SQL Browser service — leave Port at &lt;i&gt;default&lt;/i&gt;. Windows Auth: clear Username + add &lt;code&gt;Trusted_Connection=yes&lt;/code&gt; in Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;सुझाव:&lt;/b&gt; लोकल SQL Server के लिए &lt;code&gt;bash scripts/sql-server-local-setup.sh&lt;/code&gt; चलाएँ — इससे एक Docker कंटेनर शुरू होगा और उसमें एक नमूना DB भरा जाएगा। नामित इंस्टेंस (&lt;code&gt;SERVER\SQLEXPRESS&lt;/code&gt;) SQL Browser सेवा इस्तेमाल करते हैं — पोर्ट को &lt;i&gt;डिफ़ॉल्ट&lt;/i&gt; पर छोड़ दें। Windows Auth: उपयोगकर्ता नाम खाली करें और विकल्प में &lt;code&gt;Trusted_Connection=yes&lt;/code&gt; जोड़ें।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for managed Postgres (RDS, Cloud SQL, Neon), add &lt;code&gt;sslmode=require&lt;/code&gt; in Options. For Unix-socket connections, leave Host empty and put the socket dir in Options as &lt;code&gt;host=/var/run/postgresql&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;सुझाव:&lt;/b&gt; मैनेज्ड Postgres (RDS, Cloud SQL, Neon) के लिए विकल्प में &lt;code&gt;sslmode=require&lt;/code&gt; जोड़ें। Unix-सॉकेट कनेक्शन के लिए होस्ट खाली छोड़ें और सॉकेट डायरेक्टरी को विकल्प में &lt;code&gt;host=/var/run/postgresql&lt;/code&gt; के रूप में डालें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for TLS-required servers (RDS, PlanetScale), add &lt;code&gt;SSL_CA=/path/to/ca.pem&lt;/code&gt; in Options. For Unix sockets, set Host to an empty string and add &lt;code&gt;UNIX_SOCKET=/var/run/mysqld/mysqld.sock&lt;/code&gt; in Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;सुझाव:&lt;/b&gt; जिन सर्वरों पर TLS ज़रूरी है (RDS, PlanetScale), उनके लिए विकल्प में &lt;code&gt;SSL_CA=/path/to/ca.pem&lt;/code&gt; जोड़ें। Unix सॉकेट के लिए होस्ट को खाली रखें और विकल्प में &lt;code&gt;UNIX_SOCKET=/var/run/mysqld/mysqld.sock&lt;/code&gt; जोड़ें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; SQLite is file-based — no host / port / credentials. Use &lt;b&gt;Browse…&lt;/b&gt; to pick the .db file. The file is created if it doesn&apos;t exist on first connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;सुझाव:&lt;/b&gt; SQLite फ़ाइल-आधारित है — कोई होस्ट / पोर्ट / क्रेडेंशियल नहीं। .db फ़ाइल चुनने के लिए &lt;b&gt;ब्राउज़ करें…&lt;/b&gt; इस्तेमाल करें। पहली बार कनेक्ट करने पर फ़ाइल मौजूद न हो, तो वह बना दी जाती है।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; the Database field accepts &lt;code&gt;:memory:&lt;/code&gt;, a .duckdb file, or a path to CSV / Parquet / JSON / S3 — DuckDB reads them all directly. For S3 sources, fill Options with &lt;code&gt;region;access_key_id;secret;session_token&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;सुझाव:&lt;/b&gt; डेटाबेस फ़ील्ड में &lt;code&gt;:memory:&lt;/code&gt;, कोई .duckdb फ़ाइल, या CSV / Parquet / JSON / S3 का पथ दिया जा सकता है — DuckDB इन सबको सीधे पढ़ता है। S3 स्रोतों के लिए विकल्प में &lt;code&gt;region;access_key_id;secret;session_token&lt;/code&gt; भरें।</translation>
     </message>
 </context>
 <context>
@@ -2907,160 +2933,160 @@ No differences found.</source>
     <message>
         <location filename="../src/dbtree.cpp" line="+273"/>
         <source>Database Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस ब्राउज़र</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Browse your saved database connections. Click a connection to load its tables (lazy — only fetched on click). Right-click a table for schema export, sampling, or quick queries.</source>
-        <translation type="unfinished"></translation>
+        <translation>अपने संचित डेटाबेस कनेक्शन ब्राउज़ करें। किसी कनेक्शन की टेबल लोड करने के लिए उस पर क्लिक करें (ज़रूरत पड़ने पर — केवल क्लिक करने पर लाई जाती हैं)। स्कीमा निर्यात, नमूना या त्वरित क्वेरी के लिए किसी टेबल पर राइट-क्लिक करें।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Connection:</source>
-        <translation type="unfinished"></translation>
+        <translation>कनेक्शन:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(no connections saved)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कोई कनेक्शन संचित नहीं)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>↻ Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>↻ रीफ़्रेश</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Re-introspect the selected connection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयनित कनेक्शन की संरचना फिर से पढ़ें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़िल्टर:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>type to filter tables / columns</source>
-        <translation type="unfinished"></translation>
+        <translation>टेबल / स्तंभ फ़िल्टर करने के लिए टाइप करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Object</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑब्जेक्ट</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रकार</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Detail</source>
-        <translation type="unfinished"></translation>
+        <translation>विवरण</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>No DB connections saved. Add one in Tools → Database Connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई DB कनेक्शन संचित नहीं है। टूल्स → डेटाबेस कनेक्शन में एक जोड़ें।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click a connection to load its schema.</source>
-        <translation type="unfinished"></translation>
+        <translation>स्कीमा लोड करने के लिए किसी कनेक्शन पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+36"/>
         <source>(click to load)</source>
-        <translation type="unfinished"></translation>
+        <translation>(लोड करने के लिए क्लिक करें)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>✗ Connection &apos;%1&apos; not found</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ कनेक्शन &apos;%1&apos; नहीं मिला</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Loading schema for %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 का स्कीमा लोड हो रहा है …</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✗ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>(default)</source>
         <comment>database schema</comment>
-        <translation type="unfinished"></translation>
+        <translation>(डिफ़ॉल्ट)</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n tables</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n टेबल</numerusform>
+            <numerusform>%n टेबल</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n cols</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n स्तंभ</numerusform>
+            <numerusform>%n स्तंभ</numerusform>
         </translation>
     </message>
     <message>
         <location line="-28"/>
         <source>✗ %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1: %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(no tables)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कोई टेबल नहीं)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 connected — 0 tables</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 कनेक्टेड — 0 टेबल</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>%1 connected — %2 tables across %3 schemas</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 कनेक्टेड — %3 स्कीमा में %2 टेबल</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Send schema to AI</source>
-        <translation type="unfinished"></translation>
+        <translation>स्कीमा AI को भेजें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sample 10 rows (clipboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>10 पंक्तियों का नमूना (क्लिपबोर्ड)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy SELECT * (clipboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>SELECT * कॉपी करें (क्लिपबोर्ड)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Schema for %1 pinned for next AI prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 का स्कीमा अगले AI प्रॉम्प्ट के लिए पिन किया गया</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✓ SELECT … LIMIT 10 copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ SELECT … LIMIT 10 क्लिपबोर्ड पर कॉपी किया गया</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✓ SELECT * copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ SELECT * क्लिपबोर्ड पर कॉपी किया गया</translation>
     </message>
 </context>
 <context>
@@ -3068,73 +3094,73 @@ No differences found.</source>
     <message>
         <location filename="../src/diagram/diagram_ai_dialog.cpp" line="+65"/>
         <source>Generate diagram with AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से डायग्राम जनरेट करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Describe the diagram you want:</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसा डायग्राम चाहिए, उसका वर्णन करें:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>e.g. A user-login flow: enter credentials, validate, go to the dashboard on success or show an error and retry. Users are stored in a database.</source>
-        <translation type="unfinished"></translation>
+        <translation>जैसे एक यूज़र-लॉगिन फ़्लो: क्रेडेंशियल डालें, जाँचें, सफल होने पर डैशबोर्ड पर जाएँ, वरना त्रुटि दिखाएँ और फिर से प्रयास करें। यूज़र एक डेटाबेस में संग्रहीत हैं।</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+47"/>
         <source>Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट करें</translation>
     </message>
     <message>
         <location line="-40"/>
         <source>Review — edit freely before inserting:</source>
-        <translation type="unfinished"></translation>
+        <translation>समीक्षा — डालने से पहले जैसे चाहें बदलें:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generated .npd appears here for review.</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट किया गया .npd समीक्षा के लिए यहाँ दिखेगा।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>डालें</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट हो रहा है…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Type a description first.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कोई विवरण टाइप करें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Generating with the local model…</source>
-        <translation type="unfinished"></translation>
+        <translation>लोकल मॉडल से जनरेट हो रहा है…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Generating with %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से जनरेट हो रहा है…</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Review the .npd above, then Insert (or Generate again).</source>
-        <translation type="unfinished"></translation>
+        <translation>ऊपर दिए .npd की समीक्षा करें, फिर डालें (या फिर से जनरेट करें)।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Generation failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट करना विफल: %1</translation>
     </message>
 </context>
 <context>
@@ -3143,105 +3169,105 @@ No differences found.</source>
         <location filename="../src/diagram/diagram_editor.cpp" line="+47"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
-        <translation type="unfinished"></translation>
+        <translation>नया</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Start a new diagram from a template</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी टेम्पलेट से नया डायग्राम शुरू करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Flow chart</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़्लो चार्ट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>ER diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ER डायग्राम</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>System design</source>
-        <translation type="unfinished"></translation>
+        <translation>सिस्टम डिज़ाइन</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Open</source>
         <comment>verb: open a diagram file</comment>
-        <translation type="unfinished"></translation>
+        <translation>खोलें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open a .npd diagram file</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई .npd डायग्राम फ़ाइल खोलें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Save the .npd source</source>
-        <translation type="unfinished"></translation>
+        <translation>.npd सोर्स संचित करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>AI Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से जनरेट करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Describe a diagram in words; review the generated .npd before inserting</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्दों में डायग्राम का वर्णन करें; डालने से पहले जनरेट किए गए .npd की समीक्षा करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+218"/>
         <source>Import Mermaid</source>
-        <translation type="unfinished"></translation>
+        <translation>Mermaid आयात करें</translation>
     </message>
     <message>
         <location line="-216"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
-        <translation type="unfinished"></translation>
+        <translation>Mermaid फ़्लोचार्ट पेस्ट करें और उसे .npd में बदलें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्यात करें</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Export the rendered diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>रेंडर किया गया डायग्राम निर्यात करें</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Fit</source>
         <comment>button: fit the diagram to the view</comment>
-        <translation type="unfinished"></translation>
+        <translation>फ़िट करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fit the diagram to the view</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम को दृश्य में फ़िट करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>सहायता</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How to create a diagram + .npd syntax (shapes, icons, arrows)</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम कैसे बनाएँ + .npd सिंटैक्स (आकार, आइकन, तीर)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>New diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>नया डायग्राम</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -3251,72 +3277,78 @@ node a (Start)
 node b [Process]
 a -&gt; b : go</source>
         <extracomment>The lines after the blank line are .npd source code: keep them unchanged.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>यहाँ .npd लिखें — या टेम्पलेट के लिए नया ▾ चुनें।
+
+node a (Start)
+node b [Process]
+a -&gt; b : go</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2 · बिना त्रुटि पार्स हुआ</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n node(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n नोड</numerusform>
+            <numerusform>%n नोड</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n edge(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n एज</numerusform>
+            <numerusform>%n एज</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%1 · (%n node(s))</source>
         <extracomment>%1 is a .npd parse error (English; it is shared with the AI and MCP tools).</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · (%n नोड)</numerusform>
+            <numerusform>%1 · (%n नोड)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+17"/>
         <location line="+4"/>
         <source>Open diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम खोलें</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>Notepatra diagram (*.npd);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra डायग्राम (*.npd);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Could not read:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>पढ़ा नहीं जा सका:
+%1</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+18"/>
         <source>Save diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम संचित करें</translation>
     </message>
     <message>
         <location line="-17"/>
         <source>Notepatra diagram (*.npd)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra डायग्राम (*.npd)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Could not write:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>लिखा नहीं जा सका:
+%1</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -3324,43 +3356,46 @@ a -&gt; b : go</source>
 %1
 
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>लिखा नहीं जा सका:
+%1
+
+%2</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Export diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम निर्यात करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 (*.%2);;All files (*)</source>
         <extracomment>File-dialog filter; %1 is a format name such as PNG, %2 its extension.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (*.%2);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Exported %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 निर्यात किया गया</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Paste a Mermaid flowchart, then Import:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mermaid फ़्लोचार्ट पेस्ट करें, फिर आयात करें:</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>आयात करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing to import.</source>
-        <translation type="unfinished"></translation>
+        <translation>आयात करने के लिए कुछ नहीं है।</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Diagrams — how to create one</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम — कैसे बनाएँ</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -3454,7 +3489,95 @@ check -&amp;gt; start : no
 dash -&amp;gt; db&lt;/pre&gt;
 </source>
         <extracomment>Rich-text help page: translate the prose; keep the HTML tags and the .npd source lines inside &lt;pre&gt; and &lt;code&gt; unchanged.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>
+&lt;h2&gt;डायग्राम बनाने के तीन तरीके&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;b&gt;AI से जनरेट करें&lt;/b&gt; — इस पर क्लिक करें, सरल शब्दों में बताएँ कि आपको क्या चाहिए
+    (&quot;वैलिडेशन वाला एक लॉगिन फ़्लो; यूज़र एक डेटाबेस में&quot;), जनरेट किए गए डायग्राम की
+    समीक्षा करें, फिर डालें। &lt;i&gt;कोई सिंटैक्स सीखने की ज़रूरत नहीं।&lt;/i&gt;&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;नया&lt;/b&gt; — Flow, ER या System टेम्पलेट से शुरू करें और उसमें बदलाव करें।&lt;/li&gt;
+&lt;li&gt;बाएँ पैन में &lt;b&gt;.npd लिखें&lt;/b&gt; — दाईं ओर का कैनवास आपके टाइप करते ही अपडेट होता है।
+    (या अगर आपके पास पहले से Mermaid फ़्लोचार्ट है, तो &lt;b&gt;Mermaid आयात करें&lt;/b&gt;।)&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;h3&gt;आकार — नोड के चारों ओर की रूपरेखा&lt;/h3&gt;
+&lt;pre&gt;node a (Start)          पिल   — शुरुआत / अंत
+node b [Process]        बॉक्स    — डिफ़ॉल्ट
+node c {Valid?}         डायमंड — निर्णय
+node d ([Users])        सिलिंडर — डेटाबेस&lt;/pre&gt;
+
+&lt;h3&gt;आइकन — समृद्ध ग्लिफ़&lt;/h3&gt;
+&lt;pre&gt;icon db :database &quot;Users DB&quot;&lt;/pre&gt;
+&lt;p&gt;आइकन के नाम: &lt;code&gt;database, server, user, patient, hospital, document,
+cloud, gear, table, process, decision, chart&lt;/code&gt;।&lt;/p&gt;
+
+&lt;h3&gt;तीर और कनेक्शन&lt;/h3&gt;
+&lt;pre&gt;a -&amp;gt; b                  a से b तक तीर
+a -&amp;gt; b : yes            लेबल वाला तीर (कोलन से पहले स्पेस)
+a &amp;lt;-&amp;gt; b : sync          दोनों दिशाओं में (लेबल वैकल्पिक)
+a -.-&amp;gt; b                डैश वाली रेखा — async / वैकल्पिक / best-effort
+a &amp;lt;.-&amp;gt; b                दोनों ओर डैश वाली रेखा
+a -&amp;gt; b -&amp;gt; c : ok        शृंखला — a से b, फिर b से c; लेबल आखिरी कड़ी पर लगता है&lt;/pre&gt;
+&lt;p&gt;रंग &lt;b&gt;node&lt;/b&gt; वाली पंक्तियों पर लगते हैं (नीचे देखें), कनेक्शन वाली पंक्तियों पर नहीं।&lt;/p&gt;
+
+&lt;h3&gt;आकार साफ़ रखें — विवरण होवर पर&lt;/h3&gt;
+&lt;pre&gt;node dash [Dashboard] :: &quot;Loads the saved session and open tabs&quot;&lt;/pre&gt;
+&lt;p&gt;छोटा टेक्स्ट आकार के अंदर रहता है; नोड पर होवर करने पर पूरा टेक्स्ट दिखता है।&lt;/p&gt;
+
+&lt;h3&gt;अलग-अलग चिह्नों को रंग दें (वैकल्पिक)&lt;/h3&gt;
+&lt;pre&gt;node start (Start) green
+node proc  [Process] #1565c0
+node check {Valid?} orange
+node err   [Error] red&lt;/pre&gt;
+&lt;p&gt;&lt;b&gt;आकार के बाद&lt;/b&gt; एक रंग जोड़ें — &lt;code&gt;#hex&lt;/code&gt; मान (&lt;code&gt;#1565c0&lt;/code&gt;)
+या कोई आम नाम (green, blue, orange, red, teal, purple…)। &lt;b&gt;हल्के&lt;/b&gt; पैलेट
+(paper, slate) पर नोड &lt;b&gt;टिंटेड&lt;/b&gt; होता है: रंग की हल्की परत, पूरे रंग वाली
+किनारी और सामान्य गहरा टेक्स्ट। &lt;b&gt;गहरे&lt;/b&gt; पैलेट पर नोड पूरी तरह रंग से भरा होता है और
+टेक्स्ट का कंट्रास्ट अपने-आप तय होता है। दोनों ही तरह यह पढ़ने योग्य रहता है। बिना रंग वाले नोड
+डायग्राम का &lt;b&gt;पैलेट&lt;/b&gt; रखते हैं, इसलिए सभी को बिना रंग छोड़ने पर साफ़ मोनोक्रोम रूप मिलता है।&lt;/p&gt;
+&lt;p&gt;रंग &lt;b&gt;हर नोड प्रकार और हर डायग्राम&lt;/b&gt; पर काम करता है — बॉक्स, पिल, निर्णय,
+डेटाबेस सिलिंडर (&lt;code&gt;node t ([Table]) green&lt;/code&gt;) और आइकन
+(&lt;code&gt;icon db :database &quot;DB&quot; #1565c0&lt;/code&gt;) — flow, ER &lt;em&gt;और&lt;/em&gt; system, सभी डायग्रामों में।
+रंग आकार के बाद और किसी भी &lt;code&gt;::&lt;/code&gt; होवर से पहले आता है।&lt;/p&gt;
+
+&lt;h3&gt;समूह बनाएँ, टिप्पणी जोड़ें, समझाएँ&lt;/h3&gt;
+&lt;pre&gt;group &quot;Edge tier&quot; : cdn api      उन नोड के पीछे लेबल वाला एक कंटेनर बनाता है
+note api &quot;Rate-limited to 100 rps&quot;   नोड के पास पिन किया गया एक छोटा कार्ड
+legend dashed &quot;async&quot;            लेजेंड पंक्ति — डैश वाली रेखा का नमूना
+legend #cc785c &quot;hot path&quot;        लेजेंड पंक्ति — रंग का नमूना&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;group&lt;/code&gt; में हर id एक असली नोड होना चाहिए, और कोई नोड
+केवल &lt;b&gt;एक&lt;/b&gt; समूह में हो सकता है। लेजेंड बॉक्स तभी दिखता है जब आप कम से कम एक
+&lt;code&gt;legend&lt;/code&gt; पंक्ति लिखते हैं।&lt;/p&gt;
+
+&lt;h3&gt;शीर्षक, दिशा, पैलेट, कैप्शन&lt;/h3&gt;
+&lt;pre&gt;diagram flow            flow | er | system
+title &quot;User Login&quot;
+direction LR            TB (ऊपर से नीचे, डिफ़ॉल्ट) | LR (बाएँ से दाएँ)
+palette auto            auto | paper | slate | clay | ocean | forest | mono | default
+textbox &quot;A caption shown under the diagram.&quot;&lt;/pre&gt;
+&lt;p&gt;&lt;b&gt;auto&lt;/b&gt; (जब आप कोई palette पंक्ति नहीं लिखते, तब का डिफ़ॉल्ट) ऐप की थीम के अनुसार चलता है:
+हल्की थीम में हल्का &lt;b&gt;paper&lt;/b&gt; पैलेट, गहरी थीम में गहरा &lt;b&gt;default&lt;/b&gt;
+पैलेट। &lt;b&gt;paper&lt;/b&gt; और &lt;b&gt;slate&lt;/b&gt; हल्के हैं; बाकी गहरे हैं।&lt;/p&gt;
+
+&lt;h3&gt;कैनवास और निर्यात&lt;/h3&gt;
+&lt;p&gt;खिसकाने के लिए ड्रैग करें, ज़ूम के लिए स्क्रॉल करें, फ़िट करने के लिए डबल-क्लिक करें। रेंडर किया गया डायग्राम
+&lt;b&gt;निर्यात करें&lt;/b&gt; बटन से निर्यात करें — हर बिल्ड में &lt;b&gt;PNG, JPEG और PDF&lt;/b&gt;, और
+जहाँ आपके Qt में Svg मॉड्यूल / WebP इमेज प्लगइन है, वहाँ &lt;b&gt;SVG, HTML और WebP&lt;/b&gt; भी।
+मेनू में केवल वही फ़ॉर्मेट दिखते हैं जिन्हें यह बिल्ड सच में लिख सकता है।&lt;/p&gt;
+
+&lt;h3&gt;एक पूरा उदाहरण&lt;/h3&gt;
+&lt;pre&gt;diagram flow
+title &quot;User Login&quot;
+palette auto
+node start (Start) green
+node check {Valid?} orange
+node dash [Dashboard] #1565c0 :: &quot;Loads saved session + tabs&quot;
+icon db :database &quot;Users&quot;
+start -&amp;gt; check
+check -&amp;gt; dash : yes
+check -&amp;gt; start : no
+dash -&amp;gt; db&lt;/pre&gt;
+</translation>
     </message>
 </context>
 <context>
@@ -3462,7 +3585,7 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/diagram/diagram_view.cpp" line="+83"/>
         <source>Diagram preview — type .npd on the left</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम पूर्वावलोकन — बाईं ओर .npd टाइप करें</translation>
     </message>
 </context>
 <context>
@@ -3470,42 +3593,42 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/edit_plan.cpp" line="+375"/>
         <source>Apply All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी लागू करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write every file in the plan to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>प्लान की हर फ़ाइल डिस्क पर लिखें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Apply Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>चयनित लागू करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write only checked files</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल टिक की गई फ़ाइलें लिखें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reject All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी अस्वीकार करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard the plan without writing any files</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई फ़ाइल लिखे बिना प्लान छोड़ दें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>↶ Undo apply</source>
-        <translation type="unfinished"></translation>
+        <translation>↶ लागू करना पूर्ववत करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Restore the files from the last Apply to their previous content</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछली बार लागू की गई फ़ाइलों को उनकी पिछली सामग्री पर वापस लाएँ</translation>
     </message>
 </context>
 <context>
@@ -3513,27 +3636,27 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location line="-189"/>
         <source>Include in Apply Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;चयनित लागू करें&quot; में शामिल करें</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>✓ applied</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ लागू किया गया</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show before/after preview</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले/बाद का पूर्वावलोकन दिखाएँ</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove this edit from the plan</source>
-        <translation type="unfinished"></translation>
+        <translation>यह बदलाव प्लान से हटाएँ</translation>
     </message>
 </context>
 <context>
@@ -3542,17 +3665,17 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/editor.cpp" line="+303"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 पिक्सेल, %2 पिक्सेल</translation>
     </message>
     <message>
         <location line="+540"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; नहीं खोली गई: %2 GB आपकी %3 GB मेमोरी सीमा से ज़्यादा है। प्रेफ़रेंसेज़ → संपादन → बड़ी फ़ाइलें में सीमा बढ़ाएँ, फिर फ़ाइल दोबारा खोलें।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Large file</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ी फ़ाइल</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3561,102 +3684,106 @@ dash -&amp;gt; db&lt;/pre&gt;
 Notepatra can open it, but loading needs roughly that much free RAM and may be slow or fail on a low-memory system. You can raise the limit in Preferences → Editing → Large files.
 
 Open it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; का आकार %2 GB है, जो आपकी %3 GB मेमोरी सीमा से बड़ा है।
+
+Notepatra इसे खोल सकता है, पर लोड करने के लिए लगभग उतनी ही खाली RAM चाहिए, और कम मेमोरी वाले सिस्टम पर यह धीमा हो सकता है या विफल हो सकता है। आप प्रेफ़रेंसेज़ → संपादन → बड़ी फ़ाइलें में सीमा बढ़ा सकते हैं।
+
+फिर भी खोलें?</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>&quot;%1&quot;: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot;: %2</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि</translation>
     </message>
     <message>
         <location line="+135"/>
         <source>Unknown encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>अज्ञात एन्कोडिंग</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not find a codec for %1. Falling back to UTF-8.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 के लिए कोडेक नहीं मिला। UTF-8 इस्तेमाल किया जा रहा है।</translation>
     </message>
     <message>
         <location line="+180"/>
         <source>Pixel rulers</source>
-        <translation type="unfinished"></translation>
+        <translation>पिक्सेल रूलर</translation>
     </message>
     <message>
         <location line="+609"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करें (&amp;U)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर से करें (&amp;R)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>कट करें (&amp;T)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करें (&amp;C)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>पेस्ट करें (&amp;P)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुनें (&amp;A)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Toggle &amp;Line Comment  (no syntax for %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति टिप्पणी टॉगल करें  (%1 के लिए कोई सिंटैक्स नहीं) (&amp;L)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Line Comment  (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति टिप्पणी टॉगल करें  (%1) (&amp;L)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Toggle &amp;Block Comment  (no syntax for %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक टिप्पणी टॉगल करें  (%1 के लिए कोई सिंटैक्स नहीं) (&amp;B)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Block Comment  (%1 %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक टिप्पणी टॉगल करें  (%1 %2) (&amp;B)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Comment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति पर टिप्पणी लगाएँ (&amp;C)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Uncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति से टिप्पणी हटाएँ (&amp;U)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Co&amp;mment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक पर टिप्पणी लगाएँ (&amp;M)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Un&amp;comment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक से टिप्पणी हटाएँ (&amp;C)</translation>
     </message>
 </context>
 <context>
@@ -3664,12 +3791,12 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fileexplorer.cpp" line="+202"/>
         <source>Hide &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; छिपाएँ</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Show hidden (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>छिपी हुई दिखाएँ (%1)</translation>
     </message>
 </context>
 <context>
@@ -3677,32 +3804,32 @@ Open it anyway?</source>
     <message>
         <location filename="../src/findreplace.cpp" line="+53"/>
         <source>Find / Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>ढूँढें / बदलें</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>ढूँढें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find in Files</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलों में ढूँढें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mark</source>
-        <translation type="unfinished"></translation>
+        <translation>चिह्नित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to</source>
-        <translation type="unfinished"></translation>
+        <translation>पर जाएँ</translation>
     </message>
     <message>
         <location line="+33"/>
@@ -3710,97 +3837,97 @@ Open it anyway?</source>
         <location line="+88"/>
         <location line="+68"/>
         <source>Find what:</source>
-        <translation type="unfinished"></translation>
+        <translation>क्या ढूँढें:</translation>
     </message>
     <message>
         <location line="-250"/>
         <location line="+113"/>
         <source>Match &amp;case</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े/छोटे अक्षर मिलाएँ (&amp;C)</translation>
     </message>
     <message>
         <location line="-112"/>
         <location line="+113"/>
         <source>Match &amp;whole word only</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल पूरा शब्द मिलाएँ (&amp;W)</translation>
     </message>
     <message>
         <location line="-112"/>
         <location line="+113"/>
         <source>Wra&amp;p around</source>
-        <translation type="unfinished"></translation>
+        <translation>शुरू से दोबारा खोजें (&amp;P)</translation>
     </message>
     <message>
         <location line="-105"/>
         <location line="+113"/>
         <source>Search Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज मोड</translation>
     </message>
     <message>
         <location line="-111"/>
         <source>&amp;Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य (&amp;N)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>E&amp;xtended (\n, \r, \t, \0, \x...)</source>
-        <translation type="unfinished"></translation>
+        <translation>विस्तारित (\n, \r, \t, \0, \x...) (&amp;X)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Regular &amp;expression</source>
-        <translation type="unfinished"></translation>
+        <translation>रेगुलर एक्सप्रेशन (&amp;E)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>. matches &amp;newline</source>
-        <translation type="unfinished"></translation>
+        <translation>. नई पंक्ति से भी मेल खाए (&amp;N)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation>दिशा</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Up</source>
-        <translation type="unfinished"></translation>
+        <translation>ऊपर (&amp;U)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Down</source>
-        <translation type="unfinished"></translation>
+        <translation>नीचे (&amp;D)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>In se&amp;lection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन में (&amp;L)</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+88"/>
         <source>Find &amp;Next</source>
-        <translation type="unfinished"></translation>
+        <translation>अगला ढूँढें (&amp;N)</translation>
     </message>
     <message>
         <location line="-87"/>
         <source>Find Pre&amp;vious</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछला ढूँढें (&amp;V)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Coun&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>गिनें (&amp;T)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find All in Current</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान फ़ाइल में सभी ढूँढें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find All in All &amp;Opened</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी खुली फ़ाइलों में सभी ढूँढें (&amp;O)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3809,214 +3936,214 @@ Open it anyway?</source>
         <location line="+47"/>
         <location line="+45"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="-218"/>
         <source>Replace with:</source>
-        <translation type="unfinished"></translation>
+        <translation>इससे बदलें:</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Extended</source>
-        <translation type="unfinished"></translation>
+        <translation>विस्तारित</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+84"/>
         <location line="+48"/>
         <source>Regex</source>
-        <translation type="unfinished"></translation>
+        <translation>रेगेक्स</translation>
     </message>
     <message>
         <location line="-126"/>
         <source>In selection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन में</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलें (&amp;R)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी बदलें (&amp;A)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace All in All &amp;Opened</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी खुली फ़ाइलों में सभी बदलें (&amp;O)</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>डायरेक्टरी:</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Filters:</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़िल्टर:</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+48"/>
         <source>Match case</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े/छोटे अक्षर मिलाएँ</translation>
     </message>
     <message>
         <location line="-47"/>
         <location line="+48"/>
         <source>Whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरा शब्द</translation>
     </message>
     <message>
         <location line="-46"/>
         <source>In all sub-folders</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी सब-फ़ोल्डरों में</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hidden folders</source>
-        <translation type="unfinished"></translation>
+        <translation>छिपे हुए फ़ोल्डर</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Find All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी ढूँढें</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Select Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>डायरेक्टरी चुनें</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Purge for each search</source>
-        <translation type="unfinished"></translation>
+        <translation>हर खोज से पहले साफ़ करें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Mark All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चिह्नित करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clear All Marks</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चिह्न हटाएँ</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>All marks cleared</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चिह्न हटा दिए गए</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑफ़सेट</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Enter line number or byte offset...</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति संख्या या बाइट ऑफ़सेट डालें...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Go</source>
-        <translation type="unfinished"></translation>
+        <translation>जाएँ</translation>
     </message>
     <message>
         <location line="+74"/>
         <location line="+212"/>
         <source>No editor tab active</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई एडिटर टैब सक्रिय नहीं है</translation>
     </message>
     <message>
         <location line="-207"/>
         <source>Type something to find</source>
-        <translation type="unfinished"></translation>
+        <translation>ढूँढने के लिए कुछ टाइप करें</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Found: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>मिला: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Reached end of document — &quot;%1&quot; not found further</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ का अंत आ गया — आगे &quot;%1&quot; नहीं मिला</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — &quot;%1&quot; not found further</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ की शुरुआत आ गई — पीछे &quot;%1&quot; नहीं मिला</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Reached end of document — press Find Next again to wrap to top</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ का अंत आ गया — शुरू से खोजने के लिए फिर से अगला ढूँढें दबाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — press Find Previous again to wrap to bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ की शुरुआत आ गई — अंत से खोजने के लिए फिर से पिछला ढूँढें दबाएँ</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Search wrapped — resumed from top: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज घूमकर शुरू से फिर चली: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Search wrapped — resumed from bottom: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज घूमकर अंत से फिर चली: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Not found anywhere: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>कहीं नहीं मिला: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Count: %1 match(es) for &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>गिनती: &quot;%2&quot; के %1 मिलान</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>बिना शीर्षक</translation>
     </message>
     <message numerus="yes">
         <location line="+31"/>
         <source>Find All in Current Document: %n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>वर्तमान दस्तावेज़ में सभी ढूँढें: %n मिलान</numerusform>
+            <numerusform>वर्तमान दस्तावेज़ में सभी ढूँढें: %n मिलान</numerusform>
         </translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>सभी खुली फ़ाइलों में सभी ढूँढें: %2 में %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <location line="+245"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n मिलान</numerusform>
+            <numerusform>%n मिलान</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -4024,78 +4151,78 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+95"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n फ़ाइल</numerusform>
+            <numerusform>%n फ़ाइलों</numerusform>
         </translation>
     </message>
     <message>
         <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>खुली फ़ाइलों में सभी बदलें: %2 में %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n occurrence(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n बार</numerusform>
+            <numerusform>%n बार</numerusform>
         </translation>
     </message>
     <message>
         <location line="+95"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलों में ढूँढें: %2 में %1</translation>
     </message>
     <message>
         <location line="-189"/>
         <source>Replaced 1 occurrence — next match selected</source>
-        <translation type="unfinished"></translation>
+        <translation>1 जगह बदला गया — अगला मिलान चुना गया</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Replaced 1 occurrence — no further matches</source>
-        <translation type="unfinished"></translation>
+        <translation>1 जगह बदला गया — आगे कोई मिलान नहीं</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Next match selected — press Replace again to replace it</source>
-        <translation type="unfinished"></translation>
+        <translation>अगला मिलान चुना गया — उसे बदलने के लिए फिर से बदलें दबाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not found: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं मिला: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Replace All: 0 occurrences replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी बदलें: 0 जगह बदला गया</translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>Replace All: %n occurrence(s) replaced</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>सभी बदलें: %n जगह बदला गया</numerusform>
+            <numerusform>सभी बदलें: %n जगह बदला गया</numerusform>
         </translation>
     </message>
     <message>
         <location line="+141"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलों में ढूँढें: &quot;%1&quot; के लिए 0 मिलान</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Marked first %1 of %2 occurrence(s) — capped for performance on large files</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में से पहली %1 जगहें चिह्नित की गईं — बड़ी फ़ाइलों पर प्रदर्शन के लिए सीमित</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Marked %1 occurrence(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 जगहें चिह्नित की गईं</translation>
     </message>
 </context>
 <context>
@@ -4103,158 +4230,158 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fontpack_dialog.cpp" line="+23"/>
         <source>Code · Monospace</source>
-        <translation type="unfinished"></translation>
+        <translation>कोड · मोनोस्पेस</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>UI · Sans-serif</source>
-        <translation type="unfinished"></translation>
+        <translation>UI · सैंस-सेरिफ़</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Serif · Prose</source>
-        <translation type="unfinished"></translation>
+        <translation>सेरिफ़ · गद्य</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Display · Distinctive</source>
-        <translation type="unfinished"></translation>
+        <translation>डिस्प्ले · विशिष्ट</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Regular</source>
-        <translation type="unfinished"></translation>
+        <translation>रेगुलर</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>बोल्ड</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>इटैलिक</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Manage Fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉन्ट प्रबंधित करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Notepatra Font Pack&lt;/b&gt; — install premium open-source fonts on demand. Files are downloaded to &lt;code&gt;%1&lt;/code&gt; and registered with Qt immediately (no restart needed). All fonts are SIL OFL 1.1, Apache 2.0, or MIT — redistributable and royalty-free.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Notepatra फ़ॉन्ट पैक&lt;/b&gt; — प्रीमियम ओपन-सोर्स फ़ॉन्ट ज़रूरत पड़ने पर इंस्टॉल करें। फ़ाइलें &lt;code&gt;%1&lt;/code&gt; में डाउनलोड होती हैं और तुरंत Qt में पंजीकृत हो जाती हैं (रीस्टार्ट की ज़रूरत नहीं)। सभी फ़ॉन्ट SIL OFL 1.1, Apache 2.0 या MIT लाइसेंस के हैं — इन्हें आगे बाँटा जा सकता है और ये रॉयल्टी-मुक्त हैं।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉन्ट</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Variant</source>
-        <translation type="unfinished"></translation>
+        <translation>वेरिएंट</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>आकार</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>License</source>
-        <translation type="unfinished"></translation>
+        <translation>लाइसेंस</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Origin</source>
-        <translation type="unfinished"></translation>
+        <translation>स्रोत</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>स्थिति</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुनें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select none</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई नहीं चुनें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Remove selected</source>
-        <translation type="unfinished"></translation>
+        <translation>चयनित हटाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Install selected</source>
-        <translation type="unfinished"></translation>
+        <translation>चयनित इंस्टॉल करें</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Installed</source>
-        <translation type="unfinished"></translation>
+        <translation>इंस्टॉल है</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>इंस्टॉल नहीं है</translation>
     </message>
     <message>
         <location line="+44"/>
         <location line="+26"/>
         <source>No fonts selected</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई फ़ॉन्ट नहीं चुना गया</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>Tick the fonts you want to install, then click Install.</source>
-        <translation type="unfinished"></translation>
+        <translation>जो फ़ॉन्ट इंस्टॉल करने हैं, उन पर टिक करें, फिर &quot;चयनित इंस्टॉल करें&quot; पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Selected fonts are already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>चयनित फ़ॉन्ट पहले से इंस्टॉल हैं।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Downloading %1 font(s)…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 फ़ॉन्ट डाउनलोड हो रहे हैं…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Tick the fonts you want to remove, then click Remove.</source>
-        <translation type="unfinished"></translation>
+        <translation>जो फ़ॉन्ट हटाने हैं, उन पर टिक करें, फिर &quot;चयनित हटाएँ&quot; पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Removed %1 font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 फ़ॉन्ट हटाए गए। अभी दिख रहा टेक्स्ट Notepatra को रीस्टार्ट करने तक पिछला फ़ॉन्ट परिवार ही रखेगा।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Downloading %1 %2 — %3 / %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 डाउनलोड हो रहा है — %3 / %4</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Failed: %1 %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: %1 %2 — %3</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Done — installed %1 font(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>हो गया — %1 फ़ॉन्ट इंस्टॉल किए गए।</translation>
     </message>
 </context>
 <context>
@@ -4262,175 +4389,175 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fmtpanel.cpp" line="+132"/>
         <source>Show Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ दिखाएँ</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Open a side-by-side compare of the last action&apos;s input vs output</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछली क्रिया के इनपुट और आउटपुट की साथ-साथ तुलना खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>No transformation recorded yet — click Format / Fix / AI Fix first</source>
-        <translation type="unfinished"></translation>
+        <translation>अभी तक कोई बदलाव दर्ज नहीं हुआ — पहले फ़ॉर्मेट करें / ठीक करें / AI से ठीक करें पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Diff: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट कॉपी करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing to copy — panel is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करने के लिए कुछ नहीं — पैनल खाली है</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Copied %1 chars to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 वर्ण क्लिपबोर्ड पर कॉपी किए गए</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Paste content into the panel below, then click a button above</source>
-        <translation type="unfinished"></translation>
+        <translation>नीचे के पैनल में सामग्री पेस्ट करें, फिर ऊपर किसी बटन पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Session log</source>
-        <translation type="unfinished"></translation>
+        <translation>सत्र लॉग</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>Loaded %1 chars, %2 lines — click a button to transform</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 वर्ण, %2 पंक्तियाँ लोड की गईं — बदलने के लिए किसी बटन पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Empty input — paste content into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट खाली है — पहले नीचे के पैनल में सामग्री पेस्ट करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Running %1 on %2 chars...</source>
         <extracomment>%1 is the action (button) name, %2 a character count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 वर्णों पर %1 चल रहा है...</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Failed: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: %1 — %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Failed: %1 (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: %1 (अज्ञात त्रुटि)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Not changed: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं बदला: %1 — %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>not changed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं बदला: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Failed: %1 returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: %1 ने खाली आउटपुट लौटाया</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Done: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>हो गया: %1 — %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Done: %1 — %2 chars, %3 lines (%4). Click Show Diff to see changes.</source>
         <extracomment>%1 action name, %2 chars, %3 lines, %4 a short list of changes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>हो गया: %1 — %2 वर्ण, %3 पंक्तियाँ (%4)। बदलाव देखने के लिए डिफ़ दिखाएँ पर क्लिक करें।</translation>
     </message>
     <message numerus="yes">
         <location line="+32"/>
         <source>%n comma(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n कॉमा</numerusform>
+            <numerusform>%n कॉमा</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n brace(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n कर्ली ब्रैकेट</numerusform>
+            <numerusform>%n कर्ली ब्रैकेट</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n bracket(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n ब्रैकेट</numerusform>
+            <numerusform>%n ब्रैकेट</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n quote(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n कोट</numerusform>
+            <numerusform>%n कोट</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>−%1 single→double</source>
         <extracomment>%1 is a count of single quotes turned into double quotes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>−%1 सिंगल→डबल</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>+%n single quote(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>+%n सिंगल कोट</numerusform>
+            <numerusform>+%n सिंगल कोट</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n colon(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n कोलन</numerusform>
+            <numerusform>%n कोलन</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1%2 lines</source>
         <extracomment>%1 is + or −, %2 a count of lines.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1%2 पंक्तियाँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no structural changes</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई संरचनात्मक बदलाव नहीं</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>[%1] %2: %3 → %4 वर्ण (%5)</translation>
     </message>
 </context>
 <context>
@@ -4438,48 +4565,48 @@ Open it anyway?</source>
     <message>
         <location filename="../src/formatter_tools.cpp" line="+60"/>
         <source>no mis-nested or stray tags found; re-indented with 2 spaces (whitespace only)</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई गलत-नेस्टेड या बेमेल टैग नहीं मिला; 2 स्पेस से फिर से इंडेंट किया गया (केवल रिक्त स्थान)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Format (2 spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट करें (2 स्पेस)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format (4 spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट करें (4 स्पेस)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+16"/>
         <source>Minify</source>
-        <translation type="unfinished"></translation>
+        <translation>मिनिफ़ाई करें</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>Check + Format</source>
-        <translation type="unfinished"></translation>
+        <translation>जाँचें + फ़ॉर्मेट करें</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fix + Format</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक करें + फ़ॉर्मेट करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Check</source>
-        <translation type="unfinished"></translation>
+        <translation>जाँचें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Auto-Fix</source>
-        <translation type="unfinished"></translation>
+        <translation>अपने-आप ठीक करें</translation>
     </message>
 </context>
 <context>
@@ -4487,17 +4614,17 @@ Open it anyway?</source>
     <message>
         <location filename="../src/functionlist.cpp" line="+14"/>
         <source>  Function List</source>
-        <translation type="unfinished"></translation>
+        <translation>  फ़ंक्शन सूची</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Classes</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लास</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Functions</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ंक्शन</translation>
     </message>
 </context>
 <context>
@@ -4505,286 +4632,288 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gitpanel.cpp" line="+107"/>
         <source>SOURCE CONTROL</source>
-        <translation type="unfinished"></translation>
+        <translation>सोर्स कंट्रोल</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>git not found — install git to enable SCM</source>
-        <translation type="unfinished"></translation>
+        <translation>git नहीं मिला — SCM सक्षम करने के लिए git इंस्टॉल करें</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+646"/>
         <source>⎇  no repo</source>
-        <translation type="unfinished"></translation>
+        <translation>⎇  कोई रिपॉज़िटरी नहीं</translation>
     </message>
     <message>
         <location line="-643"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ेच करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Branch ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रांच ▾</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Message (Ctrl+Enter to commit)</source>
-        <translation type="unfinished"></translation>
+        <translation>संदेश (कमिट करने के लिए Ctrl+Enter)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✓  Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>✓  कमिट करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>0 files staged</source>
-        <translation type="unfinished"></translation>
+        <translation>0 फ़ाइलें स्टेज्ड</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>diff</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Close inline diff</source>
-        <translation type="unfinished"></translation>
+        <translation>इनलाइन डिफ़ बंद करें</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+551"/>
         <source>↓ Pull</source>
-        <translation type="unfinished"></translation>
+        <translation>↓ पुल करें</translation>
     </message>
     <message>
         <location line="-545"/>
         <location line="+546"/>
         <source>↑ Push</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ पुश करें</translation>
     </message>
     <message>
         <location line="-538"/>
         <source>Stash ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टैश ▾</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+704"/>
         <source>▸  HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>▸  इतिहास</translation>
     </message>
     <message>
         <location line="-685"/>
         <source>Load 20 more</source>
-        <translation type="unfinished"></translation>
+        <translation>20 और लोड करें</translation>
     </message>
     <message>
         <location line="+144"/>
         <source>git command timed out</source>
-        <translation type="unfinished"></translation>
+        <translation>git कमांड का समय समाप्त हो गया</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>Git status</source>
-        <translation type="unfinished"></translation>
+        <translation>Git स्थिति</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>(detached HEAD)</source>
-        <translation type="unfinished"></translation>
+        <translation>(डिटैच्ड HEAD)</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>Staged Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टेज्ड बदलाव (%1)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव (%1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Working tree clean</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्किंग ट्री साफ़ है</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Resolve</source>
-        <translation type="unfinished"></translation>
+        <translation>हल करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open file with merge-marker helper</source>
-        <translation type="unfinished"></translation>
+        <translation>मर्ज-मार्कर सहायक के साथ फ़ाइल खोलें</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+278"/>
         <location line="+175"/>
         <source>Unstage</source>
-        <translation type="unfinished"></translation>
+        <translation>अनस्टेज करें</translation>
     </message>
     <message>
         <location line="-453"/>
         <location line="+268"/>
         <location line="+187"/>
         <source>Stage</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टेज करें</translation>
     </message>
     <message>
         <location line="-410"/>
         <source>↓ Pull (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>↓ पुल करें (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ Push (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ पुश करें (%1)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>%1 files staged</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 फ़ाइलें स्टेज्ड</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Commit failed</source>
-        <translation type="unfinished"></translation>
+        <translation>कमिट विफल</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Fetch failed</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ेच विफल</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Pull failed</source>
-        <translation type="unfinished"></translation>
+        <translation>पुल विफल</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Push failed</source>
-        <translation type="unfinished"></translation>
+        <translation>पुश विफल</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>New branch…</source>
-        <translation type="unfinished"></translation>
+        <translation>नई ब्रांच…</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+5"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>नई ब्रांच</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>Branch name:</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रांच का नाम:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checkout</source>
-        <translation type="unfinished"></translation>
+        <translation>चेकआउट करें</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+3"/>
         <location line="+7"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टैश करें</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>Optional stash message:</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टैश संदेश (वैकल्पिक):</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Pop</source>
-        <translation type="unfinished"></translation>
+        <translation>पॉप करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stash pop</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टैश पॉप</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stash apply</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टैश लागू करें</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>▾  HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>▾  इतिहास</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव छोड़ें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard local changes for:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>इसके लोकल बदलाव छोड़ें:
+%1</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+156"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>छोड़ें</translation>
     </message>
     <message>
         <location line="-124"/>
         <source>Diff · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ · %1</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>(failed to load diff)
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(डिफ़ लोड नहीं हो सका)
+%1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>(file is empty or unreadable)</source>
-        <translation type="unfinished"></translation>
+        <translation>(फ़ाइल खाली है या पढ़ी नहीं जा सकती)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>STAGED</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टेज्ड</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>CHANGES</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव</translation>
     </message>
     <message>
         <location line="+66"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open diff</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ खोलें</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Git command failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git कमांड विफल।</translation>
     </message>
 </context>
 <context>
@@ -4792,67 +4921,67 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
         <source>Hunk · lines %1–%2</source>
-        <translation type="unfinished"></translation>
+        <translation>हंक · पंक्तियाँ %1–%2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deletion at line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति %1 पर हटाया गया हिस्सा</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hunk · line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>हंक · पंक्ति %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stage Hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>हंक स्टेज करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Revert Hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>हंक वापस करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ कॉपी करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>git apply --cached for this hunk only</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल इस हंक के लिए git apply --cached</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>git apply --reverse — discard this hunk in the working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>git apply --reverse — वर्किंग कॉपी में यह हंक छोड़ दें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy unified-diff text to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>unified-diff टेक्स्ट क्लिपबोर्ड पर कॉपी करें</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>Stage failed (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टेज विफल (%1): %2</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Revert failed (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>वापस करना विफल (%1): %2</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Cannot synthesize patch (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>पैच नहीं बनाया जा सका (%1)।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copied!</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी हो गया!</translation>
     </message>
 </context>
 <context>
@@ -4860,27 +4989,27 @@ Open it anyway?</source>
     <message>
         <location filename="../src/hexeditor.cpp" line="+23"/>
         <source>Hex Editor — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>हेक्स एडिटर — %1</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Error: Cannot open file</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि: फ़ाइल नहीं खुल सकी</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>File: %1 | Size: %2 bytes | Showing: %3 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल: %1 | आकार: %2 बाइट | दिखाए जा रहे: %3 बाइट</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#DCDCAA;&apos;&gt;[Showing first %1 of %2 bytes]&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;span style=&apos;color:#DCDCAA;&apos;&gt;[%2 में से पहले %1 बाइट दिखाए जा रहे हैं]&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -4888,7 +5017,7 @@ Open it anyway?</source>
     <message>
         <location filename="../src/http_editor_support.cpp" line="+98"/>
         <source>Send Request</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुरोध भेजें</translation>
     </message>
 </context>
 <context>
@@ -4896,12 +5025,12 @@ Open it anyway?</source>
     <message>
         <location filename="../src/http_file.cpp" line="+367"/>
         <source>%1 at offset %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑफ़सेट %2 पर %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>top level is not an object</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष स्तर एक ऑब्जेक्ट नहीं है</translation>
     </message>
 </context>
 <context>
@@ -4909,69 +5038,69 @@ Open it anyway?</source>
     <message>
         <location filename="../src/inlineedit.cpp" line="+50"/>
         <source>Inline Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>इनलाइन संपादन</translation>
     </message>
     <message numerus="yes">
         <location line="+20"/>
         <source>%1 · %n line(s)</source>
         <extracomment>%1 = language name, %n = number of selected lines</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · %n पंक्ति</numerusform>
+            <numerusform>%1 · %n पंक्तियाँ</numerusform>
         </translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Tell me what you want… (e.g. &quot;convert to async/await&quot;, &quot;add error handling&quot;, &quot;rewrite as one expression&quot;)</source>
-        <translation type="unfinished"></translation>
+        <translation>बताइए आप क्या चाहते हैं… (जैसे &quot;async/await में बदलें&quot;, &quot;त्रुटि प्रबंधन जोड़ें&quot;, &quot;एक ही एक्सप्रेशन में फिर से लिखें&quot;)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+36"/>
         <location line="+52"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
         <location line="-87"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>भेजें</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+148"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट हो रहा है…</translation>
     </message>
     <message>
         <location line="-89"/>
         <source>&lt;span style=&apos;color:%1&apos;&gt;red&lt;/span&gt; = removed · &lt;span style=&apos;color:%2&apos;&gt;green&lt;/span&gt; = added</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1&apos;&gt;लाल&lt;/span&gt; = हटाया गया · &lt;span style=&apos;color:%2&apos;&gt;हरा&lt;/span&gt; = जोड़ा गया</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू करें</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर से प्रयास करें</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>AI returned an empty response. Try a different instruction or model.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI ने खाली जवाब लौटाया। कोई दूसरा निर्देश या मॉडल आज़माएँ।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI request failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI अनुरोध विफल: %1</translation>
     </message>
 </context>
 <context>
@@ -4979,23 +5108,23 @@ Open it anyway?</source>
     <message>
         <location filename="../src/install_kind.cpp" line="+99"/>
         <source>MSI installer</source>
-        <translation type="unfinished"></translation>
+        <translation>MSI इंस्टॉलर</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>per-user setup</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रति-उपयोगकर्ता सेटअप</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>portable zip</source>
-        <translation type="unfinished"></translation>
+        <translation>पोर्टेबल zip</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>unknown</source>
         <comment>install kind</comment>
-        <translation type="unfinished"></translation>
+        <translation>अज्ञात</translation>
     </message>
 </context>
 <context>
@@ -5006,7 +5135,10 @@ Open it anyway?</source>
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h1&gt;Notepatra सहायता गाइड&lt;/h1&gt;
+&lt;p&gt;जब भी आपको यह समझना हो कि कोई बिल्ट-इन टूल क्या करता है या कोई फ़ीचर कहाँ है, ऊपर के &lt;b&gt;?&lt;/b&gt; मेनू से यह गाइड खोलें। आइकन पंक्ति मुख्य वर्कफ़्लो तुरंत सामने रखती है; बाकी एडिटर मेनू में है।&lt;/p&gt;
+
+</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -5020,7 +5152,16 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;शुरुआत करें&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;फ़ाइलें बनाएँ और खोलें:&lt;/b&gt; &lt;code&gt;Ctrl+N&lt;/code&gt;, &lt;code&gt;Ctrl+O&lt;/code&gt;, ड्रैग-एंड-ड्रॉप या फ़ाइल मेनू इस्तेमाल करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;काम संचित करें और वापस पाएँ:&lt;/b&gt; सत्र की पुनर्स्थापना और क्रैश रिकवरी बिल्ट-इन हैं। संशोधित फ़ाइलें रिकवरी स्टोरेज में अपने-आप संचित होती हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;वर्कस्पेस नेविगेशन:&lt;/b&gt; किसी फ़ोल्डर को वर्कस्पेस के रूप में खोलें और &lt;code&gt;Ctrl+Shift+E&lt;/code&gt; से साइडबार में फ़ाइलें ब्राउज़ करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;स्टेटस बार:&lt;/b&gt; नीचे की पट्टी पंक्ति, स्तंभ, भाषा, एन्कोडिंग, EOL मोड, पंक्तियों की संख्या, लंबाई और शब्दों की गिनती दिखाती है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;फ़ीचर कहाँ हैं:&lt;/b&gt; मुख्य बिल्ट-इन टूल्स के लिए आइकन पंक्ति, बिल्ट-इन टूल्स और फ़ॉर्मेटर पैनलों के लिए &lt;b&gt;टूल्स&lt;/b&gt; मेनू, छोटे सहायक टूल्स के लिए &lt;b&gt;यूटिलिटीज़&lt;/b&gt; मेनू, और आपके इंस्टॉल किए प्लगइन के लिए &lt;b&gt;प्लगइन&lt;/b&gt; मेनू इस्तेमाल करें। macOS पर यूटिलिटीज़ और प्लगइन, टूल्स मेनू के अंत में हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -5034,7 +5175,16 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;मुख्य संपादन&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;सिंटैक्स हाइलाइटिंग:&lt;/b&gt; भाषा मेनू या फ़ाइल एक्सटेंशन की पहचान इस्तेमाल करें। Notepatra कई तरह के लेक्सर सपोर्ट करता है, जिनमें Python, JavaScript, C/C++, Java, SQL, JSON, HTML, CSS, Bash, YAML, Markdown, Lua और कई अन्य शामिल हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;कोड संपादन टूल्स:&lt;/b&gt; पूर्ववत/फिर से करें, कई टैब में संपादन, ब्रैकेट मिलान, बुकमार्क, पंक्ति डुप्लिकेट करना, पंक्ति खिसकाना, टिप्पणी टॉगल करना, रिक्त स्थान की सफ़ाई, EOL रूपांतरण और केस रूपांतरण बिल्ट-इन हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;खोज:&lt;/b&gt; ढूँढें, बदलें, रेगेक्स खोज, फ़ाइलों में ढूँढें, पंक्ति पर जाएँ, बुकमार्क नेविगेशन और परिणाम पैनल नेविगेशन, सब एक साथ जुड़े हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;दृश्य नियंत्रण:&lt;/b&gt; शब्द रैप, फ़ोल्ड/अनफ़ोल्ड, रिक्त स्थान और EOL चिह्न, इंडेंट गाइड, ज़ूम और फ़ुल स्क्रीन, देखें मेनू में उपलब्ध हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;थीम और फ़ॉन्ट:&lt;/b&gt; &lt;b&gt;सेटिंग्स &amp;gt; थीम&lt;/b&gt; से हल्की, गहरी और Monokai थीम के बीच बदलें। एडिटर के डिफ़ॉल्ट फ़ॉन्ट पूरे ऐप में शांत और आँखों के लिए आरामदायक रखे गए हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -5131,7 +5281,99 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;बिल्ट-इन टूल पंक्ति&lt;/h2&gt;
+&lt;h3&gt;AI सहायक&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;एक टैब में खुलता है और लोकल Ollama मॉडलों के साथ काम करता है।&lt;/li&gt;
+&lt;li&gt;इसका इस्तेमाल कोड समझाने, बग ढूँढने, रीफ़ैक्टर करने, टेस्ट जनरेट करने, टिप्पणियाँ जोड़ने, अनुवाद करने, ऑप्टिमाइज़ करने और दस्तावेज़ का मसौदा बनाने के लिए करें।&lt;/li&gt;
+&lt;li&gt;पेपरक्लिप बटन टेक्स्ट फ़ाइलें, छवियाँ, PDF और Office दस्तावेज़ प्रॉम्प्ट के अतिरिक्त संदर्भ के रूप में संलग्न करता है।&lt;/li&gt;
+&lt;li&gt;लोकल रिकॉर्डिंग और &lt;code&gt;whisper&lt;/code&gt; CLI उपलब्ध हों, तो माइक्रोफ़ोन बटन से बोलकर लिखा जा सकता है।&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;रीसेट करें&lt;/code&gt; बटन दिख रही चैट और सहायक के सत्र की स्थिति साफ़ करता है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;AI इंटरैक्शन लॉग:&lt;/b&gt; किसी भी AI बैकएंड को भेजा गया हर अनुरोध और रिस्पॉन्स — लोकल हो या क्लाउड, Noter का Extract भी — 7 दिनों तक &lt;b&gt;फ़ीचर्स &amp;gt; AI इंटरैक्शन लॉग…&lt;/b&gt; में दर्ज रहता है; यह एक ब्राउज़ करने योग्य ऑडिट टेबल है जिसमें से क्रेडेंशियल हटा दिए जाते हैं। यह डिफ़ॉल्ट रूप से चालू है और &lt;b&gt;सेटिंग्स &amp;gt; AI&lt;/b&gt; में बंद किया जा सकता है।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;टर्मिनल&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;एक बिल्ट-इन टर्मिनल टैब खोलता है, जो आमतौर पर वर्तमान फ़ाइल की डायरेक्टरी में शुरू होता है।&lt;/li&gt;
+&lt;li&gt;बिल्ड कमांड, git, पैकेज मैनेजर और शेल के छोटे-मोटे कामों के लिए उपयोगी।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;तुलना&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;तुलना वाली प्रविष्टि से फ़ाइलों या टैब की साथ-साथ तुलना खोलें।&lt;/li&gt;
+&lt;li&gt;नेविगेशन बटन एक अंतर से दूसरे पर ले जाते हैं, और &lt;code&gt;फिर से तुलना करें&lt;/code&gt; बदलावों के बाद डिफ़ की फिर से गणना करता है।&lt;/li&gt;
+&lt;li&gt;बदली गई पंक्तियाँ और वर्ण-स्तर के बदलाव अलग-अलग हाइलाइट होते हैं, ताकि आप बदली पंक्तियाँ और बदले वर्ण, दोनों देख सकें।&lt;/li&gt;
+&lt;li&gt;लॉक टॉगल से पैन अनलॉक करें, तुलना मोड में ही सीधे सुधार करें, फिर &lt;code&gt;फिर से तुलना करें&lt;/code&gt; दबाएँ।&lt;/li&gt;
+&lt;li&gt;ओवरव्यू बार एक नज़र में दिखाता है कि फ़ाइलों की जोड़ी में अंतर कहाँ-कहाँ हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / ब्रैकेट&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;JSON टूल्स:&lt;/b&gt; फ़ॉर्मेट, मिनिफ़ाई, खराब JSON ठीक करना, पहले/बाद के आउटपुट की तुलना, और वैकल्पिक रूप से लोकल AI से सुधार।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML टूल्स:&lt;/b&gt; एक अलग टूल पैनल में HTML वाली सामग्री को फ़ॉर्मेट और साफ़ करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL फ़ॉर्मेटर:&lt;/b&gt; बड़े/छोटे अक्षरों में SQL फ़ॉर्मेटिंग और पहले/बाद की तुलना।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ब्रैकेट टूल्स:&lt;/b&gt; कोड की सफ़ाई के लिए ब्रैकेट मिलान और संरचनात्मक संपादन के सहायक।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST और Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;REST क्लाइंट:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; फ़ाइल में &lt;code&gt;%9&lt;/code&gt; (टूल्स &amp;gt; अनुरोध भेजें) कर्सर के नीचे वाला अनुरोध भेजता है; साथ में &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt; से एनवायरनमेंट, cURL आयात करें / cURL के रूप में कॉपी करें, और अनुरोधों का इतिहास।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git इंटीग्रेशन:&lt;/b&gt; एडिटर छोड़े बिना रिपॉज़िटरी की स्थिति और बदली फ़ाइलें देखें, और रिपॉज़िटरी संदर्भ के साथ काम करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git गटर:&lt;/b&gt; संशोधित फ़ाइलों में बदली पंक्तियों के चिह्न सीधे एडिटर के मार्जिन में दिखते हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (या आइकन पंक्ति, या &lt;b&gt;फ़ीचर्स &amp;gt; Noter — मीटिंग थिंकपैड&lt;/b&gt;) Noter को टॉगल करता है: यह टैब खोलता है, और टैब पर फ़ोकस रहते इसे फिर दबाने से टैब बंद हो जाता है। Noter दो पैन वाला मीटिंग वर्कस्पेस है (बाईं ओर नोट्स की सूची, दाईं ओर एडिटर)। पूरी तरह लोकल — नोट्स &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt; में रहते हैं, न कोई खाता, न कोई बॉट।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (या &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) एक नोट बनाता है। ऊपर का एक छोटा टूलबार &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; सेक्शन हेडर और चेकबॉक्स बुलेट डालता है; किसी चेकबॉक्स पर क्लिक करने से वह पूरा चिह्नित हो जाता है और पंक्ति पर रेखा खिंच जाती है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Extract&lt;/b&gt; (नीचे का बटन या &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) नोट पर आपका कॉन्फ़िगर किया AI बैकएंड चलाता है और एक छोटा &lt;b&gt;सारांश&lt;/b&gt; तथा &lt;b&gt;कार्य-बिंदु, निर्णय, प्रश्न और जोखिम&lt;/b&gt; लौटाता है। जिस कार्य में समय का ज़िक्र हो (&quot;कल सुबह 10 बजे बिल्ड रिलीज़ करना&quot;), वह उस तारीख/समय के साथ पहले से भरा हुआ लौटता है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;रिमाइंडर:&lt;/b&gt; रिमाइंडर सेट करने के लिए किसी नोट पर राइट-क्लिक करें, या Extract से सीधे कार्य-बिंदु शेड्यूल करें (हर एक के लिए कैलेंडर + समय चुनने का विकल्प)। हर रिमाइंडर साइडबार के बीच वाले &lt;b&gt;Reminders&lt;/b&gt; सेक्शन में दिखता है, &lt;i&gt;Overdue / Today / This week / Later&lt;/i&gt; में समूहित — नोट खोलने के लिए क्लिक करें, समय बदलने के लिए पेंसिल, हटाने के लिए ✕। जब भी Notepatra चल रहा हो, नियत समय पर डेस्कटॉप सूचनाएँ आती हैं — Noter टैब खुला होना ज़रूरी नहीं। Notepatra बंद रहते जिन रिमाइंडर का समय आ जाता है, वे अगली बार शुरू करने पर एक ही सूचना में आते हैं। Extract दोबारा चलाने पर पहले से शेड्यूल किए गए आइटम चिह्नित हो जाते हैं, ताकि दोहराव न हो।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Noter शॉर्टकट&lt;/b&gt; (जब Noter टैब पर फ़ोकस हो): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; नया नोट, &lt;code&gt;Ctrl+Alt+J&lt;/code&gt; नोट खोज बॉक्स पर जाएँ (नोट्स के बीच जल्दी बदलें), &lt;code&gt;Ctrl+Alt+E&lt;/code&gt; Extract, &lt;code&gt;Ctrl+Alt+T&lt;/code&gt; साइडबार के Reminders सेक्शन पर जाएँ, &lt;code&gt;Ctrl+Alt+B&lt;/code&gt; साइडबार दिखाएँ/छिपाएँ, &lt;code&gt;Ctrl+Alt+P&lt;/code&gt; वर्तमान नोट को अलग विंडो में खोलें, &lt;code&gt;F4&lt;/code&gt; वर्तमान पंक्ति का चेकबॉक्स टॉगल करें। &lt;code&gt;Ctrl+Alt+N&lt;/code&gt; कहीं से भी Noter टैब को टॉगल करता है।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;पासवर्ड जनरेटर&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;आइकन पंक्ति (&lt;b&gt;AI&lt;/b&gt; के पास) या &lt;b&gt;टूल्स &amp;gt; पासवर्ड जनरेटर — पासवर्ड / पासफ़्रेज़ / SSH कुंजियाँ&lt;/b&gt; इसे टॉगल करता है: टैब पर फ़ोकस रहते इसे फिर दबाने से टैब बंद हो जाता है। यह पूरी तरह ऑफ़लाइन चलता है — न कोई शब्द-सूची डाउनलोड, न कोई नेटवर्क कॉल, न कोई बैकएंड।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;तीन पेज&lt;/b&gt;, जिन्हें बाईं पट्टी से &lt;code&gt;Alt+1&lt;/code&gt;, &lt;code&gt;Alt+2&lt;/code&gt; और &lt;code&gt;Alt+3&lt;/code&gt; से चुना जाता है। &lt;i&gt;पासवर्ड&lt;/i&gt; a-z, A-Z, 0-9 और शेल-सुरक्षित चिह्नों के सेट से एक-एक वर्ण लेता है (कोट, बैकस्लैश, बैकटिक और पाइप छोड़ दिए जाते हैं, ताकि पासवर्ड कमांड लाइन, YAML फ़ाइल या कनेक्शन स्ट्रिंग में पेस्ट होने पर भी सही रहे); आप अपने वर्ण जोड़ सकते हैं, एक जैसे दिखने वाले &lt;code&gt;0 O 1 l I&lt;/code&gt; हटा सकते हैं, और हर सेट से कम से कम एक वर्ण ज़रूरी कर सकते हैं। &lt;i&gt;पासफ़्रेज़&lt;/i&gt; 2,048 शब्दों की बिल्ट-इन सूची से शब्द जोड़ता है, इसलिए हर शब्द ठीक 11 बिट का होता है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SSH कुंजी।&lt;/b&gt; एक OpenSSH जोड़ी जनरेट करता है — Ed25519 (अनुशंसित), ECDSA P-256 / P-384, RSA 3072 / 4096, या RSA 2048 (पुराना) — वैकल्पिक पासफ़्रेज़ के साथ, जो निजी कुंजी को उसी तरह एन्क्रिप्ट करता है जैसे &lt;code&gt;ssh-keygen&lt;/code&gt; करता है। टिप्पणी जानबूझकर &lt;b&gt;खाली&lt;/b&gt; छोड़ी जाती है: &lt;code&gt;ssh-keygen&lt;/code&gt; वहाँ &lt;code&gt;user@host&lt;/code&gt; डालता, जिससे आपका यूज़रनेम और मशीन का नाम हर उस &lt;code&gt;authorized_keys&lt;/code&gt; में पहुँच जाता जिसमें कुंजी पेस्ट की जाती है। सार्वजनिक पंक्ति और उसका SHA256 फ़िंगरप्रिंट तुरंत दिखते हैं; निजी कुंजी तब तक छिपी रहती है जब तक आप &lt;b&gt;निजी कुंजी दिखाएँ&lt;/b&gt; पर टिक नहीं करते। &lt;b&gt;निजी कुंजी संचित करें…&lt;/b&gt; लिखने से पहले फ़ाइल को &lt;code&gt;0600&lt;/code&gt; पर सेट करता है, ओवरराइट करने से मना करता है, और उसके बगल में &lt;code&gt;.pub&lt;/code&gt; लिखता है। जनरेशन UI थ्रेड से अलग होता है, इसलिए RSA-4096 में कुछ सेकंड लगते हैं, पर विंडो अटकती नहीं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;बिट का आँकड़ा असली है।&lt;/b&gt; यह इस बात का आधार-2 लघुगणक है कि वर्तमान सेटिंग्स कितने अलग-अलग मान बना सकती हैं, न कि इसका अंदाज़ा कि परिणाम कितना जटिल दिखता है। &lt;b&gt;हर सेट से कम से कम एक&lt;/b&gt; पर टिक करने से संख्या थोड़ी घटती है — यह सही है, क्योंकि यह शर्त उन सभी पासवर्डों को बाहर कर देती है जिनमें कोई सेट छूट जाता है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;कुछ भी संग्रहीत नहीं होता।&lt;/b&gt; यह टैब एडिटर नहीं है, इसलिए इसमें दिखने वाली कोई भी चीज़ न &lt;code&gt;session.json&lt;/code&gt; में लिखी जाती है, न किसी AI बैकएंड को भेजी जाती है, न किसी कनेक्टेड MCP क्लाइंट द्वारा पढ़ी जा सकती है। जब तक आप &lt;b&gt;निजी कुंजी संचित करें…&lt;/b&gt; नहीं चुनते, डिस्क पर कुछ नहीं पहुँचता। &lt;b&gt;कॉपी करें&lt;/b&gt; मान को सिस्टम क्लिपबोर्ड पर रखता है और 30 सेकंड बाद वापस हटा लेता है, बशर्ते आपने इस बीच कुछ और कॉपी न किया हो — यह सफ़ाई निजी कुंजी पर लागू होती है, सार्वजनिक कुंजी पर नहीं। जब आप इसे सच में किसी फ़ाइल में चाहते हों, तो &lt;b&gt;एडिटर में डालें&lt;/b&gt; या &lt;b&gt;नए टैब में खोलें&lt;/b&gt; इस्तेमाल करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;रैंडमनेस&lt;/b&gt; ऑपरेटिंग सिस्टम के रैंडम स्रोत से Rust कोर के ज़रिए आती है — पासवर्ड, पासफ़्रेज़ और कुंजियों, सभी के लिए।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;पूर्वावलोकन पैन&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;देखें &amp;gt; पूर्वावलोकन पैन&lt;/b&gt; (&lt;code&gt;%7&lt;/code&gt;, या आइकन पंक्ति में &lt;b&gt;पूर्वावलोकन&lt;/b&gt;) एडिटर के बगल में एक पैन खोलता है, जो वर्तमान टैब को रेंडर करता है और टैब बदलने पर आपके साथ चलता है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Markdown&lt;/b&gt; और &lt;b&gt;HTML&lt;/b&gt; टैब टाइप करते ही लाइव रेंडर होते हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML रेंडरिंग:&lt;/b&gt; Lite संस्करण और हर macOS बिल्ड बेसिक रेंडरिंग इस्तेमाल करते हैं (पुराना HTML और CSS का एक छोटा हिस्सा, कोई स्क्रिप्ट नहीं); तब हेडर में &lt;b&gt;HTML पूर्वावलोकन (बेसिक)&lt;/b&gt; लिखा होता है। Linux और Windows पर Full संस्करण एक ब्राउज़र इंजन इस्तेमाल करता है, जिसमें स्क्रिप्ट बंद रहती हैं और नेटवर्क से कुछ लोड नहीं होता, और लगभग 1.5 MB से बड़ी फ़ाइलों के लिए बेसिक रेंडरिंग पर लौट आता है। हेडर के नीचे की एक पंक्ति बताती है कि आप कौन-सा देख रहे हैं।&lt;/li&gt;
+&lt;li&gt;पैन हेडर में &lt;b&gt;ब्राउज़र में खोलें&lt;/b&gt; (केवल HTML टैब) संचित फ़ाइल को आपके डिफ़ॉल्ट ब्राउज़र में खोलता है, जो असली पेज दिखाता है। यह आखिरी संचित संस्करण दिखाता है, इसलिए पहले संचित करें; बिना शीर्षक वाले टैब को खोलने से पहले संचित करना ज़रूरी है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Jupyter नोटबुक&lt;/b&gt; (&lt;code&gt;.ipynb&lt;/code&gt;) केवल-पठन रूप में दिखती हैं: markdown और कोड सेल, उनके संचित आउटपुट के साथ।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL नोटबुक:&lt;/b&gt; &lt;code&gt;-- %%&lt;/code&gt; पंक्तियों पर बँटी SQL फ़ाइल सेल की सूची बन जाती है। कोई संचित कनेक्शन चुनें, फिर किसी सेल पर &lt;b&gt;चलाएँ&lt;/b&gt; या &lt;b&gt;सभी चलाएँ&lt;/b&gt; दबाएँ, या कर्सर वाला सेल चलाने के लिए एडिटर में &lt;code&gt;%8&lt;/code&gt; दबाएँ। सेल एक-एक करके चलते हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;डेटा विश्लेषक&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;AI डॉक का एक मोड: डॉक खोलें (&lt;code&gt;%3&lt;/code&gt;) और &lt;b&gt;डेटा&lt;/b&gt; चुनें। अपने डेटा के बारे में सामान्य शब्दों में पूछें; सहायक CSV फ़ाइलों और आपके संचित डेटाबेस कनेक्शनों पर क्वेरी चलाता है और चैट में ही इनलाइन चार्ट बनाता है।&lt;/li&gt;
+&lt;li&gt;डेटा मोड के लिए कम से कम एक संचित कनेक्शन चाहिए। डेटा पंक्ति में &lt;b&gt;कनेक्शन प्रबंधित करें…&lt;/b&gt; से एक जोड़ें: SQLite, PostgreSQL, MySQL या SQL Server, और Full संस्करण में DuckDB भी।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;डायग्राम&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;टूल्स &amp;gt; डायग्राम — फ़्लो / ER / सिस्टम (.npd)&lt;/b&gt; (या आइकन पंक्ति में &lt;b&gt;डायग्राम&lt;/b&gt;) एक डायग्राम टैब टॉगल करता है: एक ओर &lt;code&gt;.npd&lt;/code&gt; टेक्स्ट, दूसरी ओर लाइव कैनवास।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;नया&lt;/b&gt; फ़्लो चार्ट, ER डायग्राम या सिस्टम डिज़ाइन टेम्पलेट से शुरू करता है। &lt;b&gt;AI से जनरेट करें&lt;/b&gt; किसी विवरण को &lt;code&gt;.npd&lt;/code&gt; में बदलता है, जिसकी आप डालने से पहले समीक्षा करते हैं; &lt;b&gt;Mermaid आयात करें&lt;/b&gt; पेस्ट किए गए Mermaid फ़्लोचार्ट को बदलता है।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;निर्यात करें&lt;/b&gt; PNG, JPEG या PDF लिखता है, और बिल्ड में Qt SVG हो तो SVG और HTML भी।&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;MCP साइडकार (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; एक अलग, वैकल्पिक प्रोग्राम है, जो Claude Desktop, Claude Code और अन्य MCP क्लाइंट को आपके खुले टैब देखने, खोजने, Noter नोट्स पढ़ने और आपकी स्वीकृति से संपादित व संचित करने देता है।&lt;/li&gt;
+&lt;li&gt;इसे &lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; से या रिलीज़ पेज से इंस्टॉल करें, फिर &lt;code&gt;--socket&lt;/code&gt; फ़्लैग के साथ अपने क्लाइंट में पंजीकृत करें, ताकि यह चल रहे एडिटर से बात कर सके।&lt;/li&gt;
+&lt;li&gt;यह केवल लोकल है: क्लाइंट इसे stdio पर शुरू करता है और यह प्रति-उपयोगकर्ता लोकल सॉकेट (Windows पर named pipe) के ज़रिए Notepatra तक पहुँचता है।&lt;/li&gt;
+&lt;li&gt;हर लेखन Notepatra के अंदर एक &lt;b&gt;स्वीकृत करें / अस्वीकार करें&lt;/b&gt; कार्ड दिखाता है, और आप जवाब न दें तो अपने-आप अस्वीकार हो जाता है। क्रेडेंशियल फ़ाइलें (SSH कुंजियाँ, &lt;code&gt;.env&lt;/code&gt;, &lt;code&gt;*.pem&lt;/code&gt; और ऐसी अन्य) इसके ज़रिए कभी पढ़ी नहीं जा सकतीं।&lt;/li&gt;
+&lt;li&gt;हर क्लाइंट के लिए सेटअप स्निपेट: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+93"/>
@@ -5148,7 +5390,19 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;टूल्स, यूटिलिटीज़ और पैनल&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Markdown टूल्स:&lt;/b&gt; चयन को सूची, टेबल, शीर्षक, लिंक और कोड ब्लॉक में बदलें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;हेक्स व्यूअर:&lt;/b&gt; किसी संचित फ़ाइल को हेक्स दृश्य में खोलें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;हैश टूल्स:&lt;/b&gt; MD5, SHA-1, SHA-256 और SHA-512 &lt;b&gt;टूल्स&lt;/b&gt; में उपलब्ध हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Base64 टूल्स:&lt;/b&gt; चयनित टेक्स्ट को सीधे &lt;b&gt;टूल्स&lt;/b&gt; मेनू से एन्कोड या डीकोड करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;माप टूल्स:&lt;/b&gt; &lt;b&gt;टूल्स &amp;gt; माप&lt;/b&gt; से ज़रूरत पड़ने पर दस्तावेज़ रूलर और क्रॉसहेयर पिक्सेल माप चालू या बंद करें।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;एन्कोडिंग टूल्स:&lt;/b&gt; UTF-8, BOM, UTF-16, पुरानी एन्कोडिंग और EOL रूपांतरण मेनू बार में ही उपलब्ध हैं।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;मैक्रो:&lt;/b&gt; &lt;b&gt;मैक्रो&lt;/b&gt; मेनू से एडिटर की क्रियाएँ रिकॉर्ड करें और दोबारा चलाएँ।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;प्लगइन:&lt;/b&gt; बिल्ट-इन फ़ॉर्मेटर पैनल टूल्स मेनू में हैं; प्लगइन मेनू आपके इंस्टॉल किए सभी संगत प्लगइन दिखाता है।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -5160,7 +5414,14 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;भाषा और लेक्सर का व्यवहार&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;भाषा की पहचान जहाँ संभव हो, फ़ाइल एक्सटेंशन से होती है, पर आप इसे कभी भी &lt;b&gt;भाषा&lt;/b&gt; मेनू से बदल सकते हैं।&lt;/li&gt;
+&lt;li&gt;अगर किसी फ़ाइल का एक्सटेंशन असामान्य है, तो एक बार भाषा मैन्युअल रूप से सेट करें और तुरंत सही लेक्सर, फ़ोल्डिंग और कीवर्ड हाइलाइटिंग के साथ काम करें।&lt;/li&gt;
+&lt;li&gt;भाषा और थीम की स्टाइलिंग Linux, Windows, macOS और Linux ARM बिल्ड में एक जैसी रखने का लक्ष्य है।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -5174,69 +5435,80 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;उपयोगी शॉर्टकट&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+N&lt;/code&gt; नई फ़ाइल, &lt;code&gt;Ctrl+O&lt;/code&gt; खोलें, &lt;code&gt;Ctrl+S&lt;/code&gt; संचित करें, &lt;code&gt;Ctrl+W&lt;/code&gt; टैब बंद करें&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+F&lt;/code&gt; ढूँढें, &lt;code&gt;%4&lt;/code&gt; बदलें, &lt;code&gt;Ctrl+Shift+F&lt;/code&gt; फ़ाइलों में ढूँढें, &lt;code&gt;Ctrl+G&lt;/code&gt; पंक्ति पर जाएँ&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;%3&lt;/code&gt; AI सहायक, &lt;code&gt;%5&lt;/code&gt; टर्मिनल, &lt;code&gt;Ctrl+Shift+R&lt;/code&gt; REST क्लाइंट, &lt;code&gt;%9&lt;/code&gt; अनुरोध भेजें (.http), &lt;code&gt;Ctrl+Shift+E&lt;/code&gt; वर्कस्पेस&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; Noter टॉगल करें, &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; Noter में नया नोट (Noter के सभी शॉर्टकट ऊपर Noter सेक्शन में)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;%6&lt;/code&gt; फ़ुल स्क्रीन, &lt;code&gt;Ctrl+=&lt;/code&gt; / &lt;code&gt;Ctrl+-&lt;/code&gt; ज़ूम, &lt;code&gt;Ctrl+0&lt;/code&gt; ज़ूम रीसेट करें&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;h2&gt;Practical Tip&lt;/h2&gt;
 &lt;p&gt;If you are unsure where a feature lives, first check the &lt;b&gt;Help&lt;/b&gt; menu for this guide and the shortcut list. Then use the icon row for the main workflows and the &lt;b&gt;Tools&lt;/b&gt; and &lt;b&gt;Utilities&lt;/b&gt; menus for the deeper editing and utility commands.&lt;/p&gt;
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;व्यावहारिक सुझाव&lt;/h2&gt;
+&lt;p&gt;अगर आपको पक्का नहीं पता कि कोई फ़ीचर कहाँ है, तो पहले इस गाइड और शॉर्टकट सूची के लिए &lt;b&gt;सहायता&lt;/b&gt; मेनू देखें। फिर मुख्य वर्कफ़्लो के लिए आइकन पंक्ति, और गहरे संपादन व यूटिलिटी कमांड के लिए &lt;b&gt;टूल्स&lt;/b&gt; और &lt;b&gt;यूटिलिटीज़&lt;/b&gt; मेनू इस्तेमाल करें।&lt;/p&gt;
+</translation>
     </message>
     <message>
         <location line="+252"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल एक्सप्लोरर टॉगल करें · चालू होने पर AI डॉक के अंदर दिखता है (Ctrl+Shift+E)</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>FILES</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Click to toggle file explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल एक्सप्लोरर टॉगल करने के लिए क्लिक करें</translation>
     </message>
     <message>
         <location line="+95"/>
         <source>Coding Mode — open something to work on</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडिंग मोड — काम करने के लिए कुछ खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;b&gt;Coding Mode&lt;/b&gt; works best with a folder or file open so the AI can read, edit, and run git operations against real workspace files.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;कोडिंग मोड&lt;/b&gt; सबसे अच्छा तब काम करता है जब कोई फ़ोल्डर या फ़ाइल खुली हो, ताकि AI असली वर्कस्पेस फ़ाइलों को पढ़ और संपादित कर सके और उन पर git ऑपरेशन चला सके।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pick one — you can always change later:</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई एक चुनें — आप बाद में कभी भी बदल सकते हैं:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर खोलें…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open File…</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल खोलें…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Skip — continue without a workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>छोड़ें — बिना वर्कस्पेस के जारी रखें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Open Folder as Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर को वर्कस्पेस के रूप में खोलें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open File(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलें खोलें</translation>
     </message>
     <message>
         <location line="+177"/>
@@ -5245,24 +5517,26 @@ Open it anyway?</source>
         <location line="+39"/>
         <location line="+27"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करना विफल</translation>
     </message>
     <message>
         <location line="-2317"/>
         <source>Could not write to:
 
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>इसमें नहीं लिखा जा सका:
+
+%1</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Restoring session...</source>
-        <translation type="unfinished"></translation>
+        <translation>सत्र पुनर्स्थापित हो रहा है...</translation>
     </message>
     <message>
         <location line="+1771"/>
         <source>Could not open: %1 (not found or not a file)</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं खुल सका: %1 (नहीं मिला या फ़ाइल नहीं है)</translation>
     </message>
     <message>
         <location line="+273"/>
@@ -5271,12 +5545,16 @@ Open it anyway?</source>
 %1
 
 The file may be read-only, locked by another application, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसमें नहीं लिखा जा सका:
+
+%1
+
+फ़ाइल केवल-पठन हो सकती है, किसी दूसरे ऐप्लिकेशन ने उसे लॉक किया हो सकता है, या आपके पास लिखने की अनुमति न हो।</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>इस नाम से संचित करें</translation>
     </message>
     <message>
         <location line="+42"/>
@@ -5285,19 +5563,23 @@ The file may be read-only, locked by another application, or you may lack write 
 %1
 
 The path may be invalid, the target drive read-only, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसमें नहीं लिखा जा सका:
+
+%1
+
+पथ अमान्य हो सकता है, लक्ष्य ड्राइव केवल-पठन हो सकती है, या आपके पास लिखने की अनुमति न हो।</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+64"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें</translation>
     </message>
     <message>
         <location line="-63"/>
         <location line="+64"/>
         <source>Save changes to %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में बदलाव संचित करें?</translation>
     </message>
     <message>
         <location line="-57"/>
@@ -5306,12 +5588,16 @@ The path may be invalid, the target drive read-only, or you may lack write permi
 %1
 
 Close cancelled — your edits are still in the tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसमें नहीं लिखा जा सका:
+
+%1
+
+बंद करना रद्द किया गया — आपके बदलाव अभी भी टैब में हैं।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल संचित करें</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -5320,660 +5606,668 @@ Close cancelled — your edits are still in the tab.</source>
 %1
 
 Close cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसमें नहीं लिखा जा सका:
+
+%1
+
+बंद करना रद्द किया गया।</translation>
     </message>
     <message>
         <location line="+156"/>
         <location line="+6"/>
         <location line="+5"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>नाम बदलें</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>New filename:</source>
-        <translation type="unfinished"></translation>
+        <translation>नया फ़ाइल नाम:</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; is not a valid file name. A name cannot contain a path separator.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; मान्य फ़ाइल नाम नहीं है। नाम में पथ विभाजक नहीं हो सकता।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>A file named &quot;%1&quot; already exists in this folder.
 
 Nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस फ़ोल्डर में &quot;%1&quot; नाम की फ़ाइल पहले से मौजूद है।
+
+किसी का नाम नहीं बदला गया।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename failed</source>
-        <translation type="unfinished"></translation>
+        <translation>नाम बदलना विफल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not rename &quot;%1&quot; to &quot;%2&quot;.
 
 %3</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; का नाम बदलकर &quot;%2&quot; नहीं किया जा सका।
+
+%3</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>&amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल (&amp;F)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;New</source>
-        <translation type="unfinished"></translation>
+        <translation>नया (&amp;N)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Open...</source>
-        <translation type="unfinished"></translation>
+        <translation>खोलें (&amp;O)...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>खोलें</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All Files (*)</source>
         <comment>file dialog filter: translate the words only; keep (*) and add no other ASCII parentheses</comment>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Folder as Workspace...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर को वर्कस्पेस के रूप में खोलें...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर खोलें</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Reload from Disk</source>
-        <translation type="unfinished"></translation>
+        <translation>डिस्क से फिर से लोड करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें (&amp;S)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save &amp;As...</source>
-        <translation type="unfinished"></translation>
+        <translation>इस नाम से संचित करें (&amp;A)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a Copy As...</source>
-        <translation type="unfinished"></translation>
+        <translation>एक प्रति इस नाम से संचित करें...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Save a Copy As</source>
-        <translation type="unfinished"></translation>
+        <translation>एक प्रति इस नाम से संचित करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी संचित करें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>नाम बदलें...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें (&amp;C)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All BUT This</source>
-        <translation type="unfinished"></translation>
+        <translation>इसके अलावा सभी बंद करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close All to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>बाईं ओर के सभी बंद करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close All to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>दाईं ओर के सभी बंद करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Print...</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रिंट करें (&amp;P)...</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Recent &amp;Files</source>
-        <translation type="unfinished"></translation>
+        <translation>हाल की फ़ाइलें (&amp;F)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>E&amp;xit</source>
-        <translation type="unfinished"></translation>
+        <translation>बाहर निकलें (&amp;X)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन (&amp;E)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करें (&amp;U)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर से करें (&amp;R)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>कट करें (&amp;T)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करें (&amp;C)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>पेस्ट करें (&amp;P)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ (&amp;D)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुनें (&amp;A)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy to Clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लिपबोर्ड पर कॉपी करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy Full Path</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरा पथ कॉपी करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नाम कॉपी करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>डायरेक्टरी कॉपी करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Convert Case to</source>
-        <translation type="unfinished"></translation>
+        <translation>केस बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;UPPERCASE</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े अक्षर (UPPERCASE) (&amp;U)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;lowercase</source>
-        <translation type="unfinished"></translation>
+        <translation>छोटे अक्षर (lowercase) (&amp;L)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Proper Case</source>
-        <translation type="unfinished"></translation>
+        <translation>हर शब्द का पहला अक्षर बड़ा (Proper Case) (&amp;P)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Sentence case</source>
-        <translation type="unfinished"></translation>
+        <translation>वाक्य केस (Sentence case) (&amp;S)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;iNVERT cASE</source>
-        <translation type="unfinished"></translation>
+        <translation>केस उलटें (iNVERT cASE) (&amp;I)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Line Opera&amp;tions</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति ऑपरेशन (&amp;T)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Duplicate Current Line</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान पंक्ति डुप्लिकेट करें (&amp;D)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>D&amp;elete Current Line</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान पंक्ति हटाएँ (&amp;E)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move Line &amp;Up</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति ऊपर ले जाएँ (&amp;U)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move Line &amp;Down</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति नीचे ले जाएँ (&amp;D)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sort Lexicographically &amp;Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्दकोश क्रम में आरोही क्रमबद्ध करें (&amp;A)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort Lexicographically &amp;Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्दकोश क्रम में अवरोही क्रमबद्ध करें (&amp;D)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort as &amp;Integers Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्णांकों के रूप में आरोही क्रमबद्ध करें (&amp;I)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort as Integers Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्णांकों के रूप में अवरोही क्रमबद्ध करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort by &amp;Length Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई के अनुसार आरोही क्रमबद्ध करें (&amp;L)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort by Length Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई के अनुसार अवरोही क्रमबद्ध करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Remove Duplicate Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>डुप्लिकेट पंक्तियाँ हटाएँ (&amp;R)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Consecutive Duplicate Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>लगातार आने वाली डुप्लिकेट पंक्तियाँ हटाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Empty Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>खाली पंक्तियाँ हटाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Blank Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>खाली और केवल-स्पेस वाली पंक्तियाँ हटाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Join Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्तियाँ जोड़ें (&amp;J)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Reverse Line Order</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्तियों का क्रम उलटें (&amp;R)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Comment/Uncomment</source>
-        <translation type="unfinished"></translation>
+        <translation>टिप्पणी लगाएँ/हटाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Line Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति टिप्पणी टॉगल करें (&amp;L)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Toggle &amp;Block Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक टिप्पणी टॉगल करें (&amp;B)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Comment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति पर टिप्पणी लगाएँ (&amp;C)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Uncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति से टिप्पणी हटाएँ (&amp;U)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Co&amp;mment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक पर टिप्पणी लगाएँ (&amp;M)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Un&amp;comment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्लॉक से टिप्पणी हटाएँ (&amp;C)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Blank Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>रिक्त स्थान ऑपरेशन</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Trim &amp;Trailing Space</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति के अंत के स्पेस हटाएँ (&amp;T)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trim &amp;Leading Space</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति की शुरुआत के स्पेस हटाएँ (&amp;L)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trim &amp;Both</source>
-        <translation type="unfinished"></translation>
+        <translation>दोनों ओर के स्पेस हटाएँ (&amp;B)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>TAB to &amp;Space</source>
-        <translation type="unfinished"></translation>
+        <translation>TAB को स्पेस में बदलें (&amp;S)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Space to TA&amp;B</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस को TAB में बदलें (&amp;B)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>EOL Conversion</source>
-        <translation type="unfinished"></translation>
+        <translation>EOL रूपांतरण</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>डालें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Date &amp;Time (short)  — 2026-04-20 13:45</source>
-        <translation type="unfinished"></translation>
+        <translation>दिनांक और समय (छोटा)  — 2026-04-20 13:45 (&amp;T)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Date (yyyy-MM-dd)</source>
-        <translation type="unfinished"></translation>
+        <translation>दिनांक (yyyy-MM-dd) (&amp;D)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Date (long)  — April 20, 2026</source>
-        <translation type="unfinished"></translation>
+        <translation>दिनांक (लंबा)  — April 20, 2026</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>T&amp;ime (HH:mm:ss)</source>
-        <translation type="unfinished"></translation>
+        <translation>समय (HH:mm:ss) (&amp;I)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>ISO 8601 timestamp</source>
-        <translation type="unfinished"></translation>
+        <translation>ISO 8601 टाइमस्टैम्प</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Search</source>
-        <translation type="unfinished"></translation>
+        <translation>खोजें (&amp;S)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Find...</source>
-        <translation type="unfinished"></translation>
+        <translation>ढूँढें (&amp;F)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find in Files...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलों में ढूँढें...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find &amp;Next</source>
-        <translation type="unfinished"></translation>
+        <translation>अगला ढूँढें (&amp;N)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Find &amp;Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछला ढूँढें (&amp;P)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Replace...</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलें (&amp;R)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Mark...</source>
-        <translation type="unfinished"></translation>
+        <translation>चिह्नित करें (&amp;M)...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Go to Line...</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति पर जाएँ (&amp;G)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to Matching &amp;Brace</source>
-        <translation type="unfinished"></translation>
+        <translation>मिलते ब्रैकेट पर जाएँ (&amp;B)</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>बुकमार्क</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>बुकमार्क टॉगल करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Next Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>अगला बुकमार्क</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Previous Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछला बुकमार्क</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Clear All Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी बुकमार्क हटाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;View</source>
-        <translation type="unfinished"></translation>
+        <translation>देखें (&amp;V)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Always on Top</source>
-        <translation type="unfinished"></translation>
+        <translation>हमेशा ऊपर</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Toggle Full-Screen Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ुल-स्क्रीन मोड टॉगल करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Preview Pane</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन पैन</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Run SQL Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL सेल चलाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run SQL Cell and Advance</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL सेल चलाएँ और आगे बढ़ें</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Show Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>चिह्न दिखाएँ</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Show Space and Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस और टैब दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show End of Line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति का अंत दिखाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show Non-Printing Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>न छपने वाले वर्ण दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reveal invisible Unicode characters such as ZWSP, NBSP and bidirectional controls</source>
-        <translation type="unfinished"></translation>
+        <translation>ZWSP, NBSP और द्विदिश नियंत्रण जैसे अदृश्य Unicode वर्ण दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Control Characters &amp;&amp; Unicode EOL</source>
-        <translation type="unfinished"></translation>
+        <translation>नियंत्रण वर्ण &amp;&amp; Unicode EOL दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reveal C0/C1 control characters and NEL, LS and PS</source>
-        <translation type="unfinished"></translation>
+        <translation>C0/C1 नियंत्रण वर्ण और NEL, LS व PS दिखाएँ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Show Every Other Invisible Character</source>
-        <translation type="unfinished"></translation>
+        <translation>बाकी सभी अदृश्य वर्ण दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Everything Notepad++&apos;s tables miss: variation selectors, tag characters, Hangul fillers and the rest of Unicode&apos;s format category</source>
-        <translation type="unfinished"></translation>
+        <translation>वह सब जो Notepad++ की तालिकाओं में छूट जाता है: वेरिएशन सिलेक्टर, टैग वर्ण, हंगुल फ़िलर और Unicode की फ़ॉर्मेट श्रेणी के बाकी वर्ण</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Show All Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी वर्ण दिखाएँ</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Non-Printing Character Display</source>
-        <translation type="unfinished"></translation>
+        <translation>न छपने वाले वर्णों का प्रदर्शन</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Abbreviation</source>
-        <translation type="unfinished"></translation>
+        <translation>संक्षिप्त नाम</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Draw U+200B as &quot;ZWSP&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>U+200B को &quot;ZWSP&quot; के रूप में दिखाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Codepoint</source>
-        <translation type="unfinished"></translation>
+        <translation>कोडपॉइंट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Draw U+200B as &quot;U+200B&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>U+200B को &quot;U+200B&quot; के रूप में दिखाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show Indent Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>इंडेंट गाइड दिखाएँ</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Show Wrap Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>रैप चिह्न दिखाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़ूम</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़ूम इन</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़ूम आउट</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restore Default Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट ज़ूम पर लौटें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Word Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्द रैप</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+1"/>
         <source>Fold All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ोल्ड करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unfold All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी अनफ़ोल्ड करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Summary...</source>
-        <translation type="unfinished"></translation>
+        <translation>सारांश...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Summary</source>
-        <translation type="unfinished"></translation>
+        <translation>सारांश</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5983,228 +6277,233 @@ Length: %3
 Language: %4
 Encoding: %5
 EOL: %6</source>
-        <translation type="unfinished"></translation>
+        <translation>पथ: %1
+पंक्तियाँ: %2
+लंबाई: %3
+भाषा: %4
+एन्कोडिंग: %5
+EOL: %6</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>(unsaved)</source>
-        <translation type="unfinished"></translation>
+        <translation>(असंचित)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Folder as Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर वर्कस्पेस के रूप में</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Folder as Workspace requires Coding mode in the AI dock.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर को वर्कस्पेस के रूप में खोलने के लिए AI डॉक में कोडिंग मोड चाहिए।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Function List</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ंक्शन सूची</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>टूल्स (&amp;T)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI टूल्स</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक को दाईं ओर डॉक करें    Ctrl+Alt+A</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle the AI Assistant as a right-side panel — 3-column layout with file tree on left, editor in middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक को दाईं ओर के पैनल के रूप में टॉगल करें — 3-स्तंभ लेआउट: बाईं ओर फ़ाइल ट्री, बीच में एडिटर।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Toggle the AI Assistant dock (right side). Persistent chat that sees all your open files + workspace. Configure backends in Settings → Preferences → AI.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक डॉक (दाईं ओर) टॉगल करें। स्थायी चैट, जो आपकी सभी खुली फ़ाइलें + वर्कस्पेस देखती है। बैकएंड सेटिंग्स → प्रेफ़रेंसेज़ → AI सहायक में कॉन्फ़िगर करें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI Interaction Log…</source>
-        <translation type="unfinished"></translation>
+        <translation>AI इंटरैक्शन लॉग…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Audit every request/response sent to cloud or local LLMs in the last 7 days. SQLite-backed, credential-scrubbed, opt-out-able.</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछले 7 दिनों में क्लाउड या लोकल LLM को भेजे गए हर अनुरोध/रिस्पॉन्स का ऑडिट करें। SQLite-आधारित, क्रेडेंशियल हटाकर, चाहें तो बंद किया जा सकता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Project Search      Ctrl+Shift+G</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रोजेक्ट खोज      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recursively search file names AND file contents across a folder tree, streamed to a clickable tree.</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी फ़ोल्डर ट्री में फ़ाइल नाम और फ़ाइल सामग्री, दोनों को रिकर्सिव रूप से खोजें; परिणाम क्लिक करने योग्य ट्री में आते जाते हैं।</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रोजेक्ट खोज</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Workflow</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्कफ़्लो</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+12"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>टर्मिनल</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>Opens a terminal in a new tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>नए टैब में टर्मिनल खोलता है।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Markdown Converter</source>
-        <translation type="unfinished"></translation>
+        <translation>Markdown कनवर्टर</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Selection → Markdown Table</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → Markdown टेबल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Markdown List</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → Markdown सूची</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Markdown Code Block</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → Markdown कोड ब्लॉक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → बोल्ड</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → इटैलिक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Link</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → लिंक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Heading</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन → शीर्षक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML → Markdown (strip tags)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML → Markdown (टैग हटाएँ)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>REST Client (.http)</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट (.http)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Opens REST client in a new tab. Select HTTP request first.</source>
-        <translation type="unfinished"></translation>
+        <translation>नए टैब में REST क्लाइंट खोलता है। पहले HTTP अनुरोध चुनें।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Send Request</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुरोध भेजें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Send the request under the caret in a .http or .rest file to the REST Client.</source>
-        <translation type="unfinished"></translation>
+        <translation>.http या .rest फ़ाइल में कर्सर के नीचे वाला अनुरोध REST क्लाइंट को भेजें।</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter — मीटिंग थिंकपैड (टॉगल)        Ctrl+Alt+N</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Toggle Noter — meeting notes with AI Extract (summary + action items) and reminders that fire while Notepatra is running. New note: Ctrl+Alt+M.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter टॉगल करें — AI Extract (सारांश + कार्य-बिंदु) वाले मीटिंग नोट्स, और ऐसे रिमाइंडर जो Notepatra चलते समय बजते हैं। नया नोट: Ctrl+Alt+M।</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Diagram — Flow / ER / System (.npd)</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम — फ़्लो / ER / सिस्टम (.npd)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Author flow charts, ER diagrams and system designs in .npd text with a live canvas preview, AI generation, and PNG/SVG/PDF/HTML export.</source>
-        <translation type="unfinished"></translation>
+        <translation>.npd टेक्स्ट में फ़्लो चार्ट, ER डायग्राम और सिस्टम डिज़ाइन बनाएँ — लाइव कैनवास पूर्वावलोकन, AI जनरेशन और PNG/SVG/PDF/HTML निर्यात के साथ।</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Password Generator — Passwords / Passphrases / SSH keys</source>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड जनरेटर — पासवर्ड / पासफ़्रेज़ / SSH कुंजियाँ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generate random passwords, word passphrases or SSH key pairs (Ed25519, ECDSA, RSA) from the OS random source, with a live entropy readout. Nothing is written to disk until you save a key, and the clipboard self-clears.</source>
-        <translation type="unfinished"></translation>
+        <translation>OS के रैंडम स्रोत से रैंडम पासवर्ड, शब्दों वाले पासफ़्रेज़ या SSH कुंजी जोड़ियाँ (Ed25519, ECDSA, RSA) जनरेट करें, साथ में एन्ट्रॉपी का लाइव माप। जब तक आप कोई कुंजी संचित नहीं करते, डिस्क पर कुछ नहीं लिखा जाता, और क्लिपबोर्ड अपने-आप साफ़ हो जाता है।</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Hex Editor — View Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>हेक्स एडिटर — बाइनरी देखें</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Hex Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>हेक्स एडिटर</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Save the file first to view in hex mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>हेक्स मोड में देखने के लिए पहले फ़ाइल संचित करें।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>How AI Assistant Works...</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक कैसे काम करता है...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AI Assistant — How It Works</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक — यह कैसे काम करता है</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6234,17 +6533,42 @@ Models: qwen3.5:9b (default), llama3.2:3b, codellama:7b,
         deepseek-coder:6.7b, mistral:7b, phi3:mini
 
 All processing is LOCAL. Nothing leaves your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक (Ollama इंटीग्रेशन)
+
+आवश्यकताएँ:
+  1. Ollama इंस्टॉल करें:  curl -fsSL https://ollama.com/install.sh | sh
+  2. मॉडल पुल करें:    ollama pull qwen3.5:9b
+  3. सर्वर शुरू करें:    ollama serve
+
+इस्तेमाल:
+  1. एडिटर में कोड चुनें
+  2. AI पैनल खोलें:  Ctrl+Shift+A
+  3. किसी क्रिया पर क्लिक करें:
+       समझाएँ     — बताता है कि कोड क्या करता है
+       बग ढूँढें   — समस्याएँ पकड़ता है और सुधार सुझाता है
+       रीफ़ैक्टर करें    — कोड को ज़्यादा साफ़ लिखता है
+       टेस्ट लिखें — यूनिट टेस्ट जनरेट करता है
+       टिप्पणियाँ जोड़ें — कोड पर टिप्पणियाँ लिखता है
+       दस्तावेज़ जनरेट करें — docstrings/JSDoc जोड़ता है
+       ऑप्टिमाइज़ करें    — प्रदर्शन में सुधार
+       अनुवाद करें   — दूसरी भाषा में बदलता है
+  4. या कोई भी अपना प्रॉम्प्ट टाइप करें
+  5. &apos;कर्सर पर डालें&apos; या &apos;चयन बदलें&apos; पर क्लिक करें
+
+मॉडल: qwen3.5:9b (डिफ़ॉल्ट), llama3.2:3b, codellama:7b,
+        deepseek-coder:6.7b, mistral:7b, phi3:mini
+
+सारी प्रोसेसिंग लोकल है। कुछ भी आपकी मशीन से बाहर नहीं जाता।</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>How REST Client Works...</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट कैसे काम करता है...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>REST Client — How It Works</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट — यह कैसे काम करता है</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -6271,277 +6595,301 @@ Usage:
 Variables: @name = value lines, {{name}} anywhere, and
 environments from http-client.env.json next to the file.
 ### separates multiple requests in one file</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट (.http फ़ाइलें)
+
+अपने एडिटर में HTTP अनुरोध लिखें:
+
+  GET https://api.github.com/users/octocat
+  Authorization: Bearer YOUR_TOKEN
+
+  ###
+
+  POST https://api.example.com/data
+  Content-Type: application/json
+
+  {&quot;name&quot;: &quot;test&quot;, &quot;value&quot;: 42}
+
+इस्तेमाल:
+  1. फ़ाइल को .http या .rest के रूप में संचित करें
+  2. कर्सर किसी अनुरोध में रखें और %1 दबाएँ
+     (या हरे चिह्न पर क्लिक करें, या राइट-क्लिक &gt; अनुरोध भेजें)
+  3. REST क्लाइंट टैब स्थिति, बॉडी और हेडर दिखाता है
+
+वेरिएबल: @name = value पंक्तियाँ, कहीं भी {{name}}, और
+फ़ाइल के बगल में http-client.env.json से एनवायरनमेंट।
+### एक फ़ाइल में कई अनुरोधों को अलग करता है</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>F&amp;ormat</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट (&amp;O)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>E&amp;ncoding</source>
-        <translation type="unfinished"></translation>
+        <translation>एन्कोडिंग (&amp;N)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reinterpret bytes as</source>
-        <translation type="unfinished"></translation>
+        <translation>बाइट को इस रूप में फिर से पढ़ें</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Discard unsaved changes?</source>
-        <translation type="unfinished"></translation>
+        <translation>असंचित बदलाव छोड़ें?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reinterpreting bytes as %1 will reload the file from disk and discard your unsaved edits.
 
 Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>बाइट को %1 के रूप में फिर से पढ़ने पर फ़ाइल डिस्क से फिर से लोड होगी और आपके असंचित बदलाव मिट जाएँगे।
+
+जारी रखें?</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Encoding error</source>
-        <translation type="unfinished"></translation>
+        <translation>एन्कोडिंग त्रुटि</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not reload the file as %1. The codec may not be available.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल को %1 के रूप में फिर से लोड नहीं किया जा सका। हो सकता है कोडेक उपलब्ध न हो।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Convert to</source>
-        <translation type="unfinished"></translation>
+        <translation>इसमें बदलें</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Convert to UTF-8 (legacy shortcut)</source>
-        <translation type="unfinished"></translation>
+        <translation>UTF-8 में बदलें (पुराना शॉर्टकट)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>भाषा (&amp;L)</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>SQL Dialects</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL डायलेक्ट</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>More Languages</source>
-        <translation type="unfinished"></translation>
+        <translation>और भाषाएँ</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Settin&amp;gs</source>
-        <translation type="unfinished"></translation>
+        <translation>सेटिंग्स (&amp;G)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Preferences...</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रेफ़रेंसेज़ (&amp;P)...</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Manage &amp;Fonts...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉन्ट प्रबंधित करें (&amp;F)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Download premium open-source fonts (JetBrains Mono, Fira Code, Cascadia Code, IBM Plex, Inter, Source Serif, …) to use as the editor or UI font.</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रीमियम ओपन-सोर्स फ़ॉन्ट (JetBrains Mono, Fira Code, Cascadia Code, IBM Plex, Inter, Source Serif, …) डाउनलोड करें और एडिटर या UI फ़ॉन्ट के रूप में इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&amp;Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>थीम (&amp;T)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>System (follow OS)</source>
-        <translation type="unfinished"></translation>
+        <translation>सिस्टम (OS के अनुसार)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Light</source>
         <comment>theme</comment>
-        <translation type="unfinished"></translation>
+        <translation>हल्की</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Dark</source>
         <comment>theme</comment>
-        <translation type="unfinished"></translation>
+        <translation>गहरी</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Tab Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब सेटिंग्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस इस्तेमाल करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Use Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब इस्तेमाल करें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Tab Width: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब की चौड़ाई: %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Util&amp;ities</source>
-        <translation type="unfinished"></translation>
+        <translation>यूटिलिटीज़ (&amp;I)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Measurement</source>
-        <translation type="unfinished"></translation>
+        <translation>माप</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Document Rulers</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ रूलर</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Crosshair Pixel Measure</source>
-        <translation type="unfinished"></translation>
+        <translation>क्रॉसहेयर पिक्सेल माप</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+7"/>
         <source>Hash</source>
-        <translation type="unfinished"></translation>
+        <translation>हैश</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Base64 Encode</source>
-        <translation type="unfinished"></translation>
+        <translation>Base64 एन्कोड</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Base64 Decode</source>
-        <translation type="unfinished"></translation>
+        <translation>Base64 डीकोड</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>URL Encode</source>
-        <translation type="unfinished"></translation>
+        <translation>URL एन्कोड</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>URL Decode</source>
-        <translation type="unfinished"></translation>
+        <translation>URL डीकोड</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Format SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेट करें</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Format SQL (lowercase)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेट करें (छोटे अक्षर)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Compare with File...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल से तुलना करें...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Select file to compare</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना के लिए फ़ाइल चुनें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Current</source>
         <comment>compare pane: the current tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Compare Two Open Tabs...</source>
-        <translation type="unfinished"></translation>
+        <translation>दो खुले टैब की तुलना करें...</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2495"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना करें</translation>
     </message>
     <message>
         <location line="-2495"/>
         <source>Need at least 2 open tabs to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना के लिए कम से कम 2 खुले टैब चाहिए।</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Formatters</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेटर</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>SQL Formatter (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेटर (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेटर</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Compare (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation type="unfinished"></translation>
+        <translation>साथ-साथ फ़ाइल/टैब तुलना। इसका UX, Notepad++ के लिए Pavel Nedev के ComparePlus प्लगइन (https://github.com/pnedev/comparePlus) से प्रेरित है।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Git Integration (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Git इंटीग्रेशन (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्किंग कॉपी</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Resolve conflicts — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉन्फ़्लिक्ट हल करें — %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>JSON Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON टूल्स (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+249"/>
         <source>JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON टूल्स</translation>
     </message>
     <message>
         <location line="-234"/>
         <location line="+258"/>
         <location line="+215"/>
         <source>Show thinking (slower, may break format)</source>
-        <translation type="unfinished"></translation>
+        <translation>थिंकिंग दिखाएँ (धीमा, फ़ॉर्मेट बिगड़ सकता है)</translation>
     </message>
     <message>
         <location line="-468"/>
@@ -6562,33 +6910,33 @@ Continue?</source>
         <location line="+2"/>
         <location line="+4"/>
         <source>AI Fix (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से ठीक करें (Ollama)</translation>
     </message>
     <message>
         <location line="-618"/>
         <location line="+251"/>
         <location line="+215"/>
         <source>Before</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले</translation>
     </message>
     <message>
         <location line="-466"/>
         <location line="+251"/>
         <location line="+215"/>
         <source>After</source>
-        <translation type="unfinished"></translation>
+        <translation>बाद में</translation>
     </message>
     <message>
         <location line="-441"/>
         <source>Empty input — paste JSON into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट खाली है — पहले नीचे के पैनल में JSON पेस्ट करें</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+239"/>
         <location line="+215"/>
         <source>Ollama not running — start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama नहीं चल रहा — इसे शुरू करें: ollama serve</translation>
     </message>
     <message>
         <location line="-453"/>
@@ -6601,24 +6949,30 @@ Setup:
   2. Pull:     ollama pull qwen2.5:7b
   3. Start:    ollama serve
   4. Click AI Fix again</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama नहीं चल रहा है।
+
+सेटअप:
+  1. इंस्टॉल करें:  curl -fsSL https://ollama.com/install.sh | sh
+  2. पुल करें:     ollama pull qwen2.5:7b
+  3. शुरू करें:    ollama serve
+  4. फिर से AI से ठीक करें पर क्लिक करें</translation>
     </message>
     <message>
         <location line="-438"/>
         <location line="+237"/>
         <location line="+215"/>
         <source>No models installed — run: ollama pull qwen2.5:7b</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मॉडल इंस्टॉल नहीं है — चलाएँ: ollama pull qwen2.5:7b</translation>
     </message>
     <message>
         <location line="-445"/>
         <source>Asking %1 to fix the JSON (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से JSON ठीक करवाया जा रहा है (तर्क के साथ)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix the JSON...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से JSON ठीक करवाया जा रहा है...</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6626,14 +6980,15 @@ Setup:
         <location line="+215"/>
         <source>Asking %1...
 </source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से पूछा जा रहा है...
+</translation>
     </message>
     <message>
         <location line="-390"/>
         <location line="+230"/>
         <location line="+217"/>
         <source>AI Fixing...</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से ठीक किया जा रहा है...</translation>
     </message>
     <message>
         <location line="-407"/>
@@ -6643,38 +6998,41 @@ Setup:
 
 Raw response:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(स्ट्रिप करने के बाद मॉडल ने खाली जवाब लौटाया)
+
+मूल जवाब:
+%1</translation>
     </message>
     <message>
         <location line="-435"/>
         <location line="+221"/>
         <location line="+215"/>
         <source>Failed: AI Fix returned an empty reply — try a different model or enable Show thinking</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: AI से ठीक करें ने खाली जवाब लौटाया — कोई दूसरा मॉडल आज़माएँ या थिंकिंग दिखाएँ चालू करें</translation>
     </message>
     <message>
         <location line="-430"/>
         <source>Failed: AI Fix — the model&apos;s reply is not valid JSON: %1 (the reply is shown below)</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: AI से ठीक करें — मॉडल का जवाब मान्य JSON नहीं है: %1 (जवाब नीचे दिखाया गया है)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reply is not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>जवाब मान्य JSON नहीं है: %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+210"/>
         <location line="+211"/>
         <source>Done: AI Fix — %1 chars, %2 lines (%3). Click Show Diff to see changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>हो गया: AI से ठीक करें — %1 वर्ण, %2 पंक्तियाँ (%3)। बदलाव देखने के लिए डिफ़ दिखाएँ पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="-405"/>
         <location line="+213"/>
         <location line="+202"/>
         <source>Failed: AI Fix — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल: AI से ठीक करें — %1</translation>
     </message>
     <message>
         <location line="-414"/>
@@ -6683,99 +7041,101 @@ Raw response:
         <source>Error: %1
 
 Is Ollama running? Try: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि: %1
+
+क्या Ollama चल रहा है? आज़माएँ: ollama serve</translation>
     </message>
     <message>
         <location line="-402"/>
         <source>HTML Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML टूल्स (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+205"/>
         <source>HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML टूल्स</translation>
     </message>
     <message>
         <location line="-156"/>
         <source>Empty input — paste HTML into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट खाली है — पहले नीचे के पैनल में HTML पेस्ट करें</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Asking %1 to fix the HTML (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से HTML ठीक करवाया जा रहा है (तर्क के साथ)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix the HTML...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से HTML ठीक करवाया जा रहा है...</translation>
     </message>
     <message>
         <location line="+106"/>
         <source>Not formatted: AI Fix — the formatter could not follow the model&apos;s HTML: %1 (the reply is shown below as is)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट नहीं हुआ: AI से ठीक करें — फ़ॉर्मेटर मॉडल के HTML को नहीं समझ सका: %1 (जवाब नीचे जैसा है वैसा दिखाया गया है)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reply not formatted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>जवाब फ़ॉर्मेट नहीं हुआ: %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Bracket Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रैकेट टूल्स (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+189"/>
         <source>Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रैकेट टूल्स</translation>
     </message>
     <message>
         <location line="-143"/>
         <source>Empty input — paste code into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट खाली है — पहले नीचे के पैनल में कोड पेस्ट करें</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Asking %1 to fix brackets (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से ब्रैकेट ठीक करवाए जा रहे हैं (तर्क के साथ)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix brackets...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से ब्रैकेट ठीक करवाए जा रहे हैं...</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Pl&amp;ugins</source>
-        <translation type="unfinished"></translation>
+        <translation>प्लगइन (&amp;U)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>(no user plugins installed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कोई यूज़र प्लगइन इंस्टॉल नहीं है)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Run: %1 v%2</source>
-        <translation type="unfinished"></translation>
+        <translation>चलाएँ: %1 v%2</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Open Plugins Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>प्लगइन फ़ोल्डर खोलें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>How to Write a Plugin...</source>
-        <translation type="unfinished"></translation>
+        <translation>प्लगइन कैसे लिखें...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Write a Plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>प्लगइन लिखें</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6794,240 +7154,253 @@ Compile:  %1
 Drop in:  %2/
 Restart Notepatra.</source>
         <extracomment>%1 = compiler command line, %2 = the plugins folder path.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra प्लगइन API
+
+myplugin.cpp बनाएँ:
+
+  extern &quot;C&quot; {
+    const char* notepatra_plugin_name() { return &quot;Name&quot;; }
+    char* notepatra_plugin_run(const char* text, int len) {
+      // transform text, return malloc&apos;d result
+    }
+  }
+
+कंपाइल करें:  %1
+यहाँ रखें:  %2/
+Notepatra को फिर से शुरू करें।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&amp;Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो (&amp;M)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start &amp;Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>रिकॉर्डिंग शुरू करें (&amp;R)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Macro recording started...</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो रिकॉर्डिंग शुरू हुई...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>S&amp;top Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>रिकॉर्डिंग रोकें (&amp;T)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Macro recording stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो रिकॉर्डिंग रुकी।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Playback</source>
-        <translation type="unfinished"></translation>
+        <translation>प्लेबैक (&amp;P)</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+13"/>
         <source>No macro recorded.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मैक्रो रिकॉर्ड नहीं है।</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Macro played.</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो चलाया गया।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Run &amp;Multiple Times...</source>
-        <translation type="unfinished"></translation>
+        <translation>कई बार चलाएँ (&amp;M)...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Run Macro Multiple Times</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो कई बार चलाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Number of times to run:</source>
-        <translation type="unfinished"></translation>
+        <translation>कितनी बार चलाना है:</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Macro played %1 time(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो %1 बार चलाया गया।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Save Current Macro...</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान मैक्रो संचित करें (&amp;S)...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>No macro to save.</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करने के लिए कोई मैक्रो नहीं है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+9"/>
         <source>Save Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो संचित करें</translation>
     </message>
     <message>
         <location line="-9"/>
         <location line="+16"/>
         <source>Macro Files (*.macro);;All Files (*)</source>
         <comment>file dialog filters: translate the words only; keep the (*.macro) and (*) patterns, the ;; separator, and add no other ASCII parentheses</comment>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो फ़ाइलें (*.macro);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>Macro saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो %1 में संचित किया गया</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Could not write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में नहीं लिखा जा सका</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Load Macro...</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो लोड करें (&amp;L)...</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+4"/>
         <location line="+13"/>
         <source>Load Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो लोड करें</translation>
     </message>
     <message>
         <location line="-13"/>
         <source>Could not read %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 नहीं पढ़ा जा सका</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Macro loaded from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>मैक्रो %1 से लोड किया गया</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Invalid macro file.</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य मैक्रो फ़ाइल।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&amp;Run</source>
-        <translation type="unfinished"></translation>
+        <translation>चलाएँ (&amp;R)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run...</source>
-        <translation type="unfinished"></translation>
+        <translation>चलाएँ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>चलाएँ</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Command:</source>
-        <translation type="unfinished"></translation>
+        <translation>कमांड:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Open Containing Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल वाला फ़ोल्डर खोलें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open in Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>टर्मिनल में खोलें</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>&amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>विंडो (&amp;W)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Windows...</source>
-        <translation type="unfinished"></translation>
+        <translation>विंडो...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Windows</source>
         <comment>dialog title: list of open tabs</comment>
-        <translation type="unfinished"></translation>
+        <translation>विंडो</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>सहायता (&amp;H)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Feature and Tool Guide...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ीचर और टूल गाइड...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notepatra Help Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra सहायता गाइड</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the built-in help guide to Notepatra&apos;s features and tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra के फ़ीचर और टूल्स की बिल्ट-इन सहायता गाइड खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Documentation</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ीकरण</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open the online documentation at notepatra.org/docs.html</source>
-        <translation type="unfinished"></translation>
+        <translation>notepatra.org/docs.html पर ऑनलाइन दस्तावेज़ीकरण खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show Welcome Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वागत टैब दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the Welcome tab (or switch to it if it is already open)</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वागत टैब खोलें (या अगर यह पहले से खुला है, तो उस पर जाएँ)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>How the AI Assistant works…</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक कैसे काम करता है…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>How the AI Assistant works</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक कैसे काम करता है</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;h3&gt;Notepatra AI is local-first&lt;/h3&gt;&lt;p&gt;By default, your code &lt;b&gt;never leaves your machine&lt;/b&gt;. No mandatory API key, no telemetry. The default backend is local (Ollama / llama.cpp).&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px;&apos;&gt;You can &lt;em&gt;opt in&lt;/em&gt; to cloud LLMs (OpenAI, OpenRouter, Anthropic-via-proxy, Gemini-via-OpenRouter, etc.) via the OpenAI-compatible backend — those requests leave your machine if you choose them.&lt;/p&gt;&lt;p&gt;Pick a backend in &lt;b&gt;Settings → Preferences → AI&lt;/b&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ollama&lt;/b&gt; (easiest) — install from &lt;a href=&apos;https://ollama.com&apos;&gt;ollama.com&lt;/a&gt;, run &lt;code&gt;ollama serve&lt;/code&gt;, pull a small model: &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;llama.cpp&lt;/b&gt; (most control) — grab any &lt;code&gt;.gguf&lt;/code&gt; from &lt;a href=&apos;https://huggingface.co&apos;&gt;huggingface.co&lt;/a&gt; and run &lt;code&gt;llama-server -m model.gguf --port 8080&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;OpenAI-compat&lt;/b&gt; — works with LM Studio, Jan, vLLM, KoboldCpp, llamafile, text-generation-webui, OpenRouter, or OpenAI itself. Paste the base URL (and API key if needed).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Once a backend is reachable, the AI panel model dropdown auto-populates and you can click &lt;b&gt;Explain / Find Bugs / Refactor / Write Tests&lt;/b&gt; or type a custom prompt.&lt;/p&gt;&lt;p&gt;For CPU-only / 16 GB laptops, Notepatra auto-picks the smallest installed model: qwen2.5-coder:3b → qwen2.5:3b → gemma2:2b → gemma3:4b → llama3.2:3b.&lt;/p&gt;&lt;p&gt;Shortcut: &lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Full docs: &lt;a href=&apos;https://notepatra.org/docs.html#ai-overview&apos;&gt;notepatra.org/docs.html#ai-overview&lt;/a&gt;&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Notepatra AI सबसे पहले लोकल है&lt;/h3&gt;&lt;p&gt;डिफ़ॉल्ट रूप से आपका कोड &lt;b&gt;कभी आपकी मशीन से बाहर नहीं जाता&lt;/b&gt;। कोई अनिवार्य API कुंजी नहीं, कोई टेलीमेट्री नहीं। डिफ़ॉल्ट बैकएंड लोकल है (Ollama / llama.cpp)।&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px;&apos;&gt;आप चाहें तो OpenAI-संगत बैकएंड के ज़रिए क्लाउड LLM (OpenAI, OpenRouter, प्रॉक्सी के ज़रिए Anthropic, OpenRouter के ज़रिए Gemini, आदि) &lt;em&gt;चुन&lt;/em&gt; सकते हैं — इन्हें चुनने पर वे अनुरोध आपकी मशीन से बाहर जाते हैं।&lt;/p&gt;&lt;p&gt;&lt;b&gt;सेटिंग्स → प्रेफ़रेंसेज़ → AI&lt;/b&gt; में कोई बैकएंड चुनें:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ollama&lt;/b&gt; (सबसे आसान) — &lt;a href=&apos;https://ollama.com&apos;&gt;ollama.com&lt;/a&gt; से इंस्टॉल करें, &lt;code&gt;ollama serve&lt;/code&gt; चलाएँ, और कोई छोटा मॉडल पुल करें: &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt;।&lt;/li&gt;&lt;li&gt;&lt;b&gt;llama.cpp&lt;/b&gt; (सबसे ज़्यादा नियंत्रण) — &lt;a href=&apos;https://huggingface.co&apos;&gt;huggingface.co&lt;/a&gt; से कोई भी &lt;code&gt;.gguf&lt;/code&gt; लें और &lt;code&gt;llama-server -m model.gguf --port 8080&lt;/code&gt; चलाएँ।&lt;/li&gt;&lt;li&gt;&lt;b&gt;OpenAI-संगत&lt;/b&gt; — LM Studio, Jan, vLLM, KoboldCpp, llamafile, text-generation-webui, OpenRouter या खुद OpenAI के साथ काम करता है। बेस URL (और ज़रूरत हो तो API कुंजी) पेस्ट करें।&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;बैकएंड तक पहुँच होते ही AI पैनल का मॉडल ड्रॉपडाउन अपने-आप भर जाता है, और आप &lt;b&gt;समझाएँ / बग ढूँढें / रीफ़ैक्टर करें / टेस्ट लिखें&lt;/b&gt; पर क्लिक कर सकते हैं या अपना प्रॉम्प्ट टाइप कर सकते हैं।&lt;/p&gt;&lt;p&gt;केवल-CPU / 16 GB वाले लैपटॉप के लिए Notepatra सबसे छोटा इंस्टॉल किया मॉडल अपने-आप चुनता है: qwen2.5-coder:3b → qwen2.5:3b → gemma2:2b → gemma3:4b → llama3.2:3b।&lt;/p&gt;&lt;p&gt;शॉर्टकट: &lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;पूरा दस्तावेज़ीकरण: &lt;a href=&apos;https://notepatra.org/docs.html#ai-overview&apos;&gt;notepatra.org/docs.html#ai-overview&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Explains Notepatra&apos;s three AI backends: Ollama, llama.cpp, OpenAI-compat.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra के तीन AI बैकएंड समझाता है: Ollama, llama.cpp, OpenAI-संगत।</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+4"/>
         <source>Keyboard Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>कीबोर्ड शॉर्टकट</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -7082,214 +7455,265 @@ TABS
   Ctrl+Shift+Tab  Previous Tab
   Middle-click    Close Tab
   Double-click    New Tab (on empty area)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल
+  Ctrl+N          नई
+  Ctrl+O          खोलें
+  Ctrl+S          संचित करें
+  Ctrl+Shift+S    इस नाम से संचित करें
+  Ctrl+W          बंद करें
+  Ctrl+P          प्रिंट करें
+
+संपादन
+  Ctrl+Z          पूर्ववत करें
+  Ctrl+Y          फिर से करें
+  Ctrl+D          पंक्ति डुप्लिकेट करें
+  Ctrl+Shift+K    पंक्ति हटाएँ
+  Ctrl+Shift+Up   पंक्ति ऊपर ले जाएँ
+  Ctrl+Shift+Down पंक्ति नीचे ले जाएँ
+  Ctrl+/          टिप्पणी टॉगल करें
+  Ctrl+Shift+U    बड़े अक्षर
+  Ctrl+U          छोटे अक्षर
+
+खोज
+  Ctrl+F          ढूँढें
+  %1बदलें
+  Ctrl+Shift+F    फ़ाइलों में ढूँढें
+  F3              अगला ढूँढें
+  Shift+F3        पिछला ढूँढें
+  Ctrl+G          पंक्ति पर जाएँ
+  Ctrl+B          मिलते ब्रैकेट पर जाएँ
+  Ctrl+F2         बुकमार्क टॉगल करें
+  F2              अगला बुकमार्क
+
+देखें
+  %2फ़ुल स्क्रीन
+  Ctrl+=          ज़ूम इन
+  Ctrl+-          ज़ूम आउट
+  Ctrl+0          ज़ूम रीसेट करें
+  Alt+0           सभी फ़ोल्ड करें
+  Alt+Shift+0     सभी अनफ़ोल्ड करें
+
+पैनल
+  %3टर्मिनल
+  %4AI सहायक
+  Ctrl+Shift+R    REST क्लाइंट
+  %5अनुरोध भेजें (.http)
+  Ctrl+Shift+E    फ़ाइल एक्सप्लोरर
+  Ctrl+Shift+M    मैक्रो रिकॉर्ड करें (मैक्रो मेनू)
+
+टैब
+  Ctrl+Tab        अगला टैब
+  Ctrl+Shift+Tab  पिछला टैब
+  मिडिल-क्लिक    टैब बंद करें
+  डबल-क्लिक    नया टैब (खाली जगह पर)</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Check for Updates...</source>
-        <translation type="unfinished"></translation>
+        <translation>अपडेट जाँचें...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Notepatra on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub पर Notepatra</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Latest Release...</source>
-        <translation type="unfinished"></translation>
+        <translation>नवीनतम रिलीज़...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Report an Issue...</source>
-        <translation type="unfinished"></translation>
+        <translation>समस्या रिपोर्ट करें...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>About Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra के बारे में</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>About %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 के बारे में</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;238 file extensions · 82 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;🌐 Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI युग के लिए बना पहला एडिटर।&lt;/p&gt;&lt;p&gt;Linux, macOS और Windows के लिए बेहद तेज़ नेटिव कोड एडिटर।&lt;br&gt;नेटिव C++ + Rust। कोई Electron नहीं।&lt;br&gt;238 फ़ाइल एक्सटेंशन · 82 भाषा लेक्सर। प्लगइन सिस्टम। 2 GB फ़ाइलें।&lt;br&gt;6 AI बैकएंड — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI। शून्य टेलीमेट्री।&lt;/p&gt;&lt;p&gt;🌐 वेबसाइट: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 सोर्स: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;परिकल्पना: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;। Claude के साथ बनाया गया।&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>Noter reminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter रिमाइंडर</translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>Noter — %n reminder(s) fired while you were away</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Noter — आपकी अनुपस्थिति में %n रिमाइंडर बजा</numerusform>
+            <numerusform>Noter — आपकी अनुपस्थिति में %n रिमाइंडर बजे</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>
 …and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>
+…और %1 बाकी</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>No editor tab to insert into — open a file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>डालने के लिए कोई एडिटर टैब नहीं है — पहले कोई फ़ाइल खोलें।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Inserted into &quot;%1&quot;. It is an editor buffer now — it will be written to the session file if you leave it open.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; में डाला गया। अब यह एक एडिटर बफ़र है — अगर आप इसे खुला छोड़ते हैं, तो यह सत्र फ़ाइल में लिखा जाएगा।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Opened as an editor tab. This is no longer covered by the generator&apos;s guarantees — an unsaved buffer is written to the session file and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>एडिटर टैब के रूप में खोला गया। अब इस पर जनरेटर की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Password Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड जनरेटर</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Built-in Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन टूल्स</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Search</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>खोजें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Recursively search file names + contents (Ctrl+Shift+G)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नाम + सामग्री को रिकर्सिव रूप से खोजें (Ctrl+Shift+G)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle AI Assistant dock (%1) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक डॉक टॉगल करें (%1) — चालू / बंद</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Password</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Password Generator — passwords, passphrases and SSH keys, offline — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड जनरेटर टॉगल करें — पासवर्ड, पासफ़्रेज़ और SSH कुंजियाँ, ऑफ़लाइन — चालू / बंद</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Terminal</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>टर्मिनल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open the built-in terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन टर्मिनल खोलें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>तुलना</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON टूल्स खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML टूल्स खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेटर खोलें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Brackets</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>ब्रैकेट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रैकेट टूल्स खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle Noter — meeting thinkpad (Ctrl+Alt+N) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter टॉगल करें — मीटिंग थिंकपैड (Ctrl+Alt+N) — चालू / बंद</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Diagram</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Diagram — flow / ER / system (.npd) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम टॉगल करें — फ़्लो / ER / सिस्टम (.npd) — चालू / बंद</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Preview</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Preview — Markdown / HTML / .ipynb / SQL cells (%1) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन टॉगल करें — Markdown / HTML / .ipynb / SQL सेल (%1) — चालू / बंद</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Open a file first</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कोई फ़ाइल खोलें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select code first, then press Ctrl+I</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कोड चुनें, फिर Ctrl+I दबाएँ</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>Another Notepatra window is restoring your saved session — this window opened separately and won&apos;t auto-save the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra की दूसरी विंडो आपका संचित सत्र पुनर्स्थापित कर रही है — यह विंडो अलग से खुली है और सत्र को अपने-आप संचित नहीं करेगी।</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -7297,45 +7721,50 @@ TABS
 Your tab list is preserved at:
 %1
 To retry, remove the problematic entry from that file, then rename it back to session.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछला Notepatra सत्र पूरी तरह पुनर्स्थापित नहीं हुआ — शायद आपकी टैब सूची की कोई फ़ाइल खुलते समय अटक गई।
+आपकी टैब सूची यहाँ सुरक्षित है:
+%1
+फिर से प्रयास करने के लिए उस फ़ाइल से समस्या वाली प्रविष्टि हटाएँ, फिर उसका नाम वापस session.json कर दें।</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Session tab dropped — file could not be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>सत्र का टैब हटाया गया — फ़ाइल पढ़ी नहीं जा सकी: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+72"/>
         <source>Session tab dropped — file no longer exists: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>सत्र का टैब हटाया गया — फ़ाइल अब मौजूद नहीं है: %1</translation>
     </message>
     <message>
         <location line="+120"/>
         <source>…and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>…और %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Notepatra — startup notices</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — शुरुआत की सूचनाएँ</translation>
     </message>
     <message>
         <location line="+100"/>
         <source>File Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल हटाई गई</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The file &quot;%1&quot; has been deleted by another program.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल &quot;%1&quot; किसी दूसरे प्रोग्राम ने हटा दी है।
+
+इस फ़ाइल को एडिटर में रखें?</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>File Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल बदली गई</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7345,97 +7774,102 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल &quot;%1&quot; किसी दूसरे प्रोग्राम ने बदल दी है।
+
+क्या आप इसे फिर से लोड करना चाहते हैं?
+
+  हाँ (Yes) = डिस्क से फिर से लोड करें (आपके बदलाव मिट जाएँगे)
+  नहीं (No) = अपना संस्करण रखें</translation>
     </message>
     <message>
         <location line="+165"/>
         <source>Clear Recent Files</source>
-        <translation type="unfinished"></translation>
+        <translation>हाल की फ़ाइलें साफ़ करें</translation>
     </message>
     <message>
         <location line="+65"/>
         <location line="+404"/>
         <source>Open file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलें खोलें</translation>
     </message>
     <message>
         <location line="-400"/>
         <location line="+404"/>
         <source>Open folder</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर खोलें</translation>
     </message>
     <message>
         <location line="-393"/>
         <location line="+404"/>
         <source>Workspace: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्कस्पेस: %1</translation>
     </message>
     <message>
         <location line="-401"/>
         <location line="+404"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्कस्पेस %1 पर सेट किया गया — इसे ब्राउज़ करने के लिए AI डॉक (%2) में कोडिंग मोड चालू करें।</translation>
     </message>
     <message>
         <location line="-333"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>टैब %1: %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tab %1: %2 ● untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब %1: %2 ● बिना शीर्षक</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tab %1: %2 ● unsaved</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब %1: %2 ● असंचित</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Open at least 1 file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कम से कम 1 फ़ाइल खोलें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Browse file from disk...</source>
-        <translation type="unfinished"></translation>
+        <translation>डिस्क से फ़ाइल ब्राउज़ करें...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 — Select LEFT file</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — बाईं फ़ाइल चुनें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Left side:</source>
-        <translation type="unfinished"></translation>
+        <translation>बायाँ पक्ष:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 — Select RIGHT file</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — दाईं फ़ाइल चुनें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Right side:</source>
-        <translation type="unfinished"></translation>
+        <translation>दायाँ पक्ष:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Select LEFT file</source>
-        <translation type="unfinished"></translation>
+        <translation>बाईं फ़ाइल चुनें</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Select RIGHT file</source>
-        <translation type="unfinished"></translation>
+        <translation>दाईं फ़ाइल चुनें</translation>
     </message>
     <message>
         <location line="+255"/>
         <source>Welcome</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वागत</translation>
     </message>
     <message>
         <location line="+132"/>
@@ -7444,82 +7878,84 @@ Do you want to reload it?
         <location line="+15"/>
         <location line="+18"/>
         <source>Check for Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>अपडेट जाँचें</translation>
     </message>
     <message>
         <location line="-107"/>
         <source>&lt;b&gt;Secure connection unavailable on this system.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra can&apos;t reach GitHub over HTTPS because the OpenSSL runtime isn&apos;t present. Open the release page in your browser to download the latest version manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;इस सिस्टम पर सुरक्षित कनेक्शन उपलब्ध नहीं है।&lt;/b&gt;&lt;br&gt;&lt;br&gt;OpenSSL रनटाइम मौजूद न होने के कारण Notepatra, HTTPS पर GitHub तक नहीं पहुँच सकता। नवीनतम संस्करण मैन्युअल रूप से डाउनलोड करने के लिए ब्राउज़र में रिलीज़ पेज खोलें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+54"/>
         <source>Open Releases Page</source>
-        <translation type="unfinished"></translation>
+        <translation>Releases पेज खोलें</translation>
     </message>
     <message>
         <location line="-53"/>
         <location line="+54"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>&lt;b&gt;Could not reach GitHub.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Reason: &lt;code&gt;%1&lt;/code&gt;&lt;br&gt;&lt;br&gt;%2</source>
         <extracomment>%1 = the network error, %2 = a one-sentence hint.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;GitHub तक नहीं पहुँचा जा सका।&lt;/b&gt;&lt;br&gt;&lt;br&gt;कारण: &lt;code&gt;%1&lt;/code&gt;&lt;br&gt;&lt;br&gt;%2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This looks like a TLS/SSL problem — the OpenSSL runtime may be missing. Open the Releases page in your browser to download manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह TLS/SSL की समस्या लगती है — शायद OpenSSL रनटाइम मौजूद नहीं है। मैन्युअल रूप से डाउनलोड करने के लिए ब्राउज़र में Releases पेज खोलें।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>GitHub returned an unexpected response. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub ने अनपेक्षित रिस्पॉन्स लौटाया। बाद में फिर से प्रयास करें।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>GitHub returned a response with no release tag.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub के रिस्पॉन्स में कोई रिलीज़ टैग नहीं था।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>You&apos;re on the latest version.
 
 Notepatra v%1</source>
-        <translation type="unfinished"></translation>
+        <translation>आप नवीनतम संस्करण पर हैं।
+
+Notepatra v%1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;A new version of Notepatra is available.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Installed: &lt;code&gt;v%1&lt;/code&gt;&lt;br&gt;Latest:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Click &lt;b&gt;Download&lt;/b&gt; to open the release page in your browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Notepatra का नया संस्करण उपलब्ध है।&lt;/b&gt;&lt;br&gt;&lt;br&gt;इंस्टॉल है: &lt;code&gt;v%1&lt;/code&gt;&lt;br&gt;नवीनतम:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;ब्राउज़र में रिलीज़ पेज खोलने के लिए &lt;b&gt;डाउनलोड करें&lt;/b&gt; पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Update Available</source>
-        <translation type="unfinished"></translation>
+        <translation>अपडेट उपलब्ध</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Release Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>रिलीज़ नोट्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>बाद में</translation>
     </message>
 </context>
 <context>
@@ -7527,66 +7963,70 @@ Notepatra v%1</source>
     <message>
         <location filename="../src/mcp_bridge.cpp" line="+575"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्स्ट %1 वर्ण लंबा है; पूर्वावलोकन में बीच के %2 वर्ण छोड़ दिए गए हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>
 [... %1 characters not shown ...]
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+[... %1 वर्ण नहीं दिखाए गए ...]
+</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The text is %1 lines (%2 characters) long; the preview leaves out %3 lines in the middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्स्ट %1 पंक्तियों (%2 वर्ण) का है; पूर्वावलोकन में बीच की %3 पंक्तियाँ छोड़ दी गई हैं।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>
 [... %1 lines not shown ...]
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+[... %1 पंक्तियाँ नहीं दिखाई गईं ...]
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>... and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>... और %1</translation>
     </message>
     <message>
         <location line="+1676"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; में पंक्ति %3, स्तंभ %4 पर %1 वर्ण डालें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>insert %1 chars into &apos;%2&apos; at the cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; में कर्सर पर %1 वर्ण डालें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(empty text)</source>
-        <translation type="unfinished"></translation>
+        <translation>(खाली टेक्स्ट)</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>replace the selection in &apos;%1&apos; with %2 chars</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में चयन को %2 वर्णों से बदलें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(delete the selection)</source>
-        <translation type="unfinished"></translation>
+        <translation>(चयन हटाएँ)</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>replace every &apos;%1&apos; with &apos;%2&apos; in &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%3&apos; में हर &apos;%1&apos; को &apos;%2&apos; से बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>replace the first &apos;%1&apos; with &apos;%2&apos; in &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%3&apos; में पहले &apos;%1&apos; को &apos;%2&apos; से बदलें</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -7594,7 +8034,8 @@ Notepatra v%1</source>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ढूँढें:
+</translation>
     </message>
     <message>
         <location line="-1847"/>
@@ -7604,42 +8045,45 @@ Notepatra v%1</source>
 Replace with:
 </source>
         <extracomment>Card preview heading; the replacement text follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>
+
+इससे बदलें:
+</translation>
     </message>
     <message>
         <location line="-1848"/>
         <source>(nothing: the match is deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कुछ नहीं: मिलान हटा दिया जाता है)</translation>
     </message>
     <message>
         <location line="+106"/>
         <source>OVERWRITE — save &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ओवरराइट — &apos;%1&apos; को %2 में संचित करें</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>save &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; को %2 में संचित करें</translation>
     </message>
     <message>
         <location line="+316"/>
         <source>create note &apos;%1&apos; (%2 chars)</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; बनाएँ (%2 वर्ण)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(empty body)</source>
-        <translation type="unfinished"></translation>
+        <translation>(खाली सामग्री)</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>append %1 chars to &apos;%2&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; में %1 वर्ण जोड़ें</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>set reminder on &apos;%1&apos; for %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; पर %2 के लिए रिमाइंडर सेट करें</translation>
     </message>
     <message>
         <location line="+82"/>
@@ -7647,185 +8091,185 @@ Replace with:
         <location line="+85"/>
         <location line="+1873"/>
         <source>OVERWRITE existing file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा फ़ाइल ओवरराइट करें: %1</translation>
     </message>
     <message>
         <location line="-2324"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; को %2 के रूप में %3 में निर्यात करें</translation>
     </message>
     <message>
         <location line="+131"/>
         <source>REPLACE the diagram source of &apos;%1&apos; with %2 chars (the canvas re-renders)</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; का डायग्राम सोर्स %2 वर्णों से बदलें (कैनवास फिर से रेंडर होता है)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(empty source)</source>
-        <translation type="unfinished"></translation>
+        <translation>(खाली सोर्स)</translation>
     </message>
     <message>
         <location line="+232"/>
         <source>export query results from &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; से क्वेरी के परिणाम %2 में निर्यात करें</translation>
     </message>
     <message>
         <location line="+84"/>
         <source>export a chart as %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट को %1 के रूप में %2 में निर्यात करें</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>close_tab: close &apos;%1&apos; and DISCARD its unsaved changes (they will be lost)</source>
-        <translation type="unfinished"></translation>
+        <translation>close_tab: &apos;%1&apos; बंद करें और उसके असंचित बदलाव छोड़ दें (वे खो जाएँगे)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>close_tab: close &apos;%1&apos;. This kind of tab cannot report whether it holds unsaved work; anything typed or running in it is lost</source>
-        <translation type="unfinished"></translation>
+        <translation>close_tab: &apos;%1&apos; बंद करें। इस प्रकार का टैब यह नहीं बता सकता कि उसमें असंचित काम है या नहीं; उसमें टाइप किया गया या चल रहा सब कुछ खो जाएगा</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>save_all: save %1 modified file(s) to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>save_all: %1 संशोधित फ़ाइलें डिस्क पर संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>save_all: save %1 modified file(s) to disk (%2 untitled tab(s) skipped)</source>
-        <translation type="unfinished"></translation>
+        <translation>save_all: %1 संशोधित फ़ाइलें डिस्क पर संचित करें (%2 बिना शीर्षक वाले टैब छोड़े गए)</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>%1 in &apos;%2&apos;: %1 the last %3 edit(s)</source>
         <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; में %1: आखिरी %3 बदलावों पर %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the selection</source>
         <extracomment>%2 is a line operation name (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में transform_lines: चयन पर %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the whole document</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में transform_lines: पूरे दस्तावेज़ पर %2</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>convert_case in &apos;%1&apos;: %2 case on the selection</source>
         <extracomment>%2 is a case mode name: upper, lower, proper, sentence or invert (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में convert_case: चयन पर %2 केस</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>convert_case in &apos;%1&apos;: %2 case on the whole document</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में convert_case: पूरे दस्तावेज़ पर %2 केस</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>comment_lines in &apos;%1&apos;: %2 %3 comments on lines %4-%5</source>
         <extracomment>%2 is toggle, comment or uncomment; %3 is line or block (both kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में comment_lines: पंक्ति %4-%5 पर %2 %3 टिप्पणियाँ</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>line_edit in &apos;%1&apos;: %2 line %3</source>
         <extracomment>%2 is duplicate, delete, move_up or move_down (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में line_edit: पंक्ति %3 पर %2</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>set_eol in &apos;%1&apos;: line endings to %2, converting every existing line ending</source>
         <extracomment>%2 is CRLF, LF or CR.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में set_eol: पंक्ति-अंत %2 पर, हर मौजूदा पंक्ति-अंत को बदलते हुए</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set_eol in &apos;%1&apos;: line endings to %2, for new lines only</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में set_eol: पंक्ति-अंत %2 पर, केवल नई पंक्तियों के लिए</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>set_encoding in &apos;%1&apos;: save as %2 from now on (the text is unchanged; the tab becomes modified)</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में set_encoding: अब से %2 के रूप में संचित करें (टेक्स्ट नहीं बदलता; टैब संशोधित हो जाता है)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>set_encoding in &apos;%1&apos;: RELOAD from disk decoded as %2 (UNSAVED CHANGES WILL BE LOST)</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में set_encoding: डिस्क से %2 के रूप में डीकोड करके फिर से लोड करें (असंचित बदलाव खो जाएँगे)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set_encoding in &apos;%1&apos;: RELOAD from disk decoded as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में set_encoding: डिस्क से %2 के रूप में डीकोड करके फिर से लोड करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reload_tab: reload &apos;%1&apos; from disk (UNSAVED CHANGES WILL BE LOST)</source>
-        <translation type="unfinished"></translation>
+        <translation>reload_tab: &apos;%1&apos; को डिस्क से फिर से लोड करें (असंचित बदलाव खो जाएँगे)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>rename_file: rename %1 to &apos;%2&apos; in the same folder (its unsaved changes are saved first)</source>
-        <translation type="unfinished"></translation>
+        <translation>rename_file: उसी फ़ोल्डर में %1 का नाम बदलकर &apos;%2&apos; करें (पहले उसके असंचित बदलाव संचित किए जाते हैं)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>rename_file: rename %1 to &apos;%2&apos; in the same folder</source>
-        <translation type="unfinished"></translation>
+        <translation>rename_file: उसी फ़ोल्डर में %1 का नाम बदलकर &apos;%2&apos; करें</translation>
     </message>
     <message>
         <location line="+321"/>
         <source>regex</source>
         <extracomment>Search-mode flag on an approval card, listed with commas before &quot;match&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>रेगेक्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>literal</source>
-        <translation type="unfinished"></translation>
+        <translation>शाब्दिक</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>case-sensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>केस-संवेदी</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>case-insensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>केस-असंवेदी</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरा शब्द</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>replace every %1 match of &apos;%2&apos; with &apos;%3&apos;</source>
         <extracomment>%1 is a comma-separated list of search flags (regex, case-sensitive, ...).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; के हर %1 मिलान को &apos;%3&apos; से बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>replace the first %1 match of &apos;%2&apos; with &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; के पहले %1 मिलान को &apos;%3&apos; से बदलें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>apply_edit in %1 open tab(s): %2 (%3 match(es) in total)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 खुले टैब में apply_edit: %2 (कुल %3 मिलान)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%3 match(es))</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; में apply_edit: %2 (%3 मिलान)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>(nothing: each match is deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(कुछ नहीं: हर मिलान हटा दिया जाता है)</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7833,58 +8277,61 @@ Replace with:
 
 Matches per tab:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+हर टैब में मिलान:
+</translation>
     </message>
     <message>
         <location line="+202"/>
         <source>AI tool (MCP) requests: %1</source>
         <extracomment>Approval card heading; %1 describes the requested change.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>AI टूल (MCP) का अनुरोध: %1</translation>
     </message>
     <message>
         <location line="+50"/>
         <source>Approve</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वीकृत करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deny</source>
-        <translation type="unfinished"></translation>
+        <translation>अस्वीकार करें</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Auto-deny in %1:%2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1:%2 में अपने-आप अस्वीकार</translation>
     </message>
     <message>
         <location line="+251"/>
         <source>git add in %1: stage %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git add: %2 फ़ाइलें स्टेज करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git reset in %1: unstage %2 file(s) (the working copy is kept)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git reset: %2 फ़ाइलें अनस्टेज करें (वर्किंग कॉपी बनी रहती है)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git checkout --: %2 फ़ाइलों के अनकमिटेड बदलाव छोड़ें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा हानि: इन फ़ाइलों के वर्किंग-ट्री बदलाव मिटा दिए जाते हैं और वापस नहीं पाए जा सकते। हर फ़ाइल अपनी स्टेज्ड (या आखिरी कमिट की गई) सामग्री पर लौट जाती है; स्टेज्ड बदलाव बने रहते हैं और अनट्रैक्ड फ़ाइलों को कभी नहीं छुआ जाता।</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Staged files on the credential deny-list: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>क्रेडेंशियल निषेध-सूची में शामिल स्टेज्ड फ़ाइलें: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में ब्रांच &apos;%1&apos; पर git commit: %3 स्टेज्ड फ़ाइलें; hooks चलेंगे</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7893,295 +8340,300 @@ Matches per tab:
 
 Staged files:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>संदेश:
+%1
+
+स्टेज्ड फ़ाइलें:
+%2</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%2&apos; के वर्तमान कमिट पर ब्रांच &apos;%1&apos; बनाएँ और उस पर जाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%2&apos; के वर्तमान कमिट पर ब्रांच &apos;%1&apos; बनाएँ</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में ब्रांच बदलें: &apos;%2&apos; -&gt; &apos;%3&apos; (अगर इससे लोकल बदलाव ओवरराइट होंगे तो git मना कर देता है; खुली फ़ाइलें डिस्क से फिर से लोड होती हैं)</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git stash push -u: %2 फ़ाइलों के बदलाव अलग रखें, अनट्रैक्ड फ़ाइलों सहित</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included (&apos;%3&apos;)</source>
         <extracomment>%3 is the stash message the client supplied.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git stash push -u: %2 फ़ाइलों के बदलाव अलग रखें, अनट्रैक्ड फ़ाइलों सहित (&apos;%3&apos;)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git stash %1: नवीनतम स्टैश (stash@{0}) फिर से लागू करें और ठीक से लागू हो जाए तो उसे हटा दें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git stash %1: नवीनतम स्टैश (stash@{0}) फिर से लागू करें और उसे रखें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Message:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>संदेश:
+</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>git fetch from remote &apos;%1&apos; in %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में रिमोट &apos;%1&apos; से git fetch (नेटवर्क)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git pull --ff-only: fast-forward &apos;%1&apos; to &apos;%2&apos; in %3 (network; refused if the branches diverged)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull --ff-only: %3 में &apos;%1&apos; को &apos;%2&apos; तक फ़ास्ट-फ़ॉरवर्ड करें (नेटवर्क; ब्रांचें अलग हो गई हों तो मना)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>git push: send &apos;%1&apos; to &apos;%2&apos; in %3 (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push: %3 में &apos;%1&apos; को &apos;%2&apos; पर भेजें (नेटवर्क; कभी force नहीं)</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>stage hunk %1 of %2 (%3) into the git index</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 (%3) का हंक %1 git इंडेक्स में स्टेज करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>revert hunk %1 of %2 (%3) in the working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्किंग कॉपी में %2 (%3) का हंक %1 वापस करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss: the lines this hunk added or changed are removed from the file and cannot be recovered.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा हानि: इस हंक ने जो पंक्तियाँ जोड़ी या बदलीं, वे फ़ाइल से हटा दी जाती हैं और वापस नहीं पाई जा सकतीं।</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>resolve conflict %1 in %2 (lines %3-%4) taking both sides (ours, then theirs), then save the file</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में कॉन्फ़्लिक्ट %1 (पंक्तियाँ %3-%4) दोनों पक्ष लेकर हल करें (पहले ours, फिर theirs), फिर फ़ाइल संचित करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>resolve conflict %1 in %2 (lines %3-%4) taking %5, then save the file</source>
         <extracomment>%5 is ours or theirs (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 में कॉन्फ़्लिक्ट %1 (पंक्तियाँ %3-%4) %5 लेकर हल करें, फिर फ़ाइल संचित करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(the region becomes empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>(यह हिस्सा खाली हो जाता है)</translation>
     </message>
     <message>
         <location line="+74"/>
         <source>unknown</source>
         <extracomment>Shown on an approval card when a reminder&apos;s due time is unknown.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>अज्ञात</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>delete the reminder on note &apos;%1&apos; (due %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; का रिमाइंडर हटाएँ (नियत समय %2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>dismiss the reminder on note &apos;%1&apos; (due %2); it will not fire again</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; का रिमाइंडर खारिज करें (नियत समय %2); यह फिर नहीं बजेगा</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>snooze the reminder on note &apos;%1&apos; for %2 minute(s), until %3</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; का रिमाइंडर %2 मिनट के लिए, %3 तक स्नूज़ करें</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>rename note &apos;%1&apos; to &apos;%2&apos; (the file is renamed to match)</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; का नाम बदलकर &apos;%2&apos; करें (फ़ाइल का नाम भी उसी के अनुसार बदलता है)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>move note &apos;%1&apos; to the Noter Trash (restore_note brings it back)</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; को Noter Trash में ले जाएँ (restore_note उसे वापस लाता है)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>restore note &apos;%1&apos; from the Noter Trash to the Inbox</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; को Noter Trash से Inbox में वापस लाएँ</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This cannot be undone: the note and its backup copies are deleted from disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसे पूर्ववत नहीं किया जा सकता: नोट और उसकी बैकअप प्रतियाँ डिस्क से हटा दी जाती हैं।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>permanently delete note &apos;%1&apos; from the Noter Trash</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; को Noter Trash से स्थायी रूप से हटाएँ</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>export note &apos;%1&apos; as %2 to %3 (images go to a .assets folder next to it)</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; को %2 के रूप में %3 में निर्यात करें (छवियाँ उसके बगल के .assets फ़ोल्डर में जाती हैं)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>export note &apos;%1&apos; as %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>नोट &apos;%1&apos; को %2 के रूप में %3 में निर्यात करें</translation>
     </message>
     <message>
         <location line="+243"/>
         <source>change preference %1: %2 -&gt; %3 (applied to every open editor and saved)</source>
         <extracomment>%1 is a preference key (kept in English); %2 and %3 the old and new values.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>प्रेफ़रेंस %1 बदलें: %2 -&gt; %3 (हर खुले एडिटर पर लागू और संचित)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>set the workspace folder to %1 (was: %2). Read tools such as search_project and the git tools then see the files under it.</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्कस्पेस फ़ोल्डर %1 पर सेट करें (पहले: %2)। इसके बाद search_project और git टूल जैसे पढ़ने वाले टूल उसके अंदर की फ़ाइलें देखते हैं।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>none</source>
         <comment>no previous workspace folder</comment>
-        <translation type="unfinished"></translation>
+        <translation>कोई नहीं</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>driver %1, database %2</source>
         <extracomment>Approval card: a saved database connection. %1 is a Qt SQL driver name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ड्राइवर %1, डेटाबेस %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>driver %1, database %2, host %3</source>
         <extracomment>Approval card: a saved database connection. %3 is host or host:port.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ड्राइवर %1, डेटाबेस %2, होस्ट %3</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>This changes data in the database. Notepatra cannot undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह डेटाबेस में डेटा बदलता है। Notepatra इसे पूर्ववत नहीं कर सकता।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>run SQL on connection &apos;%1&apos; (%2): 1 statement</source>
-        <translation type="unfinished"></translation>
+        <translation>कनेक्शन &apos;%1&apos; (%2) पर SQL चलाएँ: 1 स्टेटमेंट</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित डेटाबेस कनेक्शन &apos;%1&apos; (%2) हटाएँ। डेटाबेस को खुद छुआ नहीं जाता।</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>The saved password and connection options are cleared because the server or account changes; the user re-enters them in Manage Connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर या खाता बदलने के कारण संचित पासवर्ड और कनेक्शन विकल्प साफ़ कर दिए जाते हैं; उपयोगकर्ता उन्हें &quot;कनेक्शन प्रबंधित करें&quot; में फिर से डालता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>add the database connection &apos;%1&apos; (no password is stored; the user enters it in Manage Connections)</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस कनेक्शन &apos;%1&apos; जोड़ें (कोई पासवर्ड संग्रहीत नहीं होता; उपयोगकर्ता उसे &quot;कनेक्शन प्रबंधित करें&quot; में डालता है)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>update the database connection &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस कनेक्शन &apos;%1&apos; अपडेट करें</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+4"/>
         <source>loopback: this machine</source>
-        <translation type="unfinished"></translation>
+        <translation>लूपबैक: यही मशीन</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>resolved by DNS when sent</source>
-        <translation type="unfinished"></translation>
+        <translation>भेजते समय DNS से हल किया जाएगा</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>link-local network address</source>
-        <translation type="unfinished"></translation>
+        <translation>लिंक-लोकल नेटवर्क पता</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>private network address</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी नेटवर्क पता</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>public address</source>
-        <translation type="unfinished"></translation>
+        <translation>सार्वजनिक पता</translation>
     </message>
     <message>
         <location line="+150"/>
         <source>send HTTP %1 to %2://%3%4%5</source>
         <extracomment>%1 is the HTTP method; %2://%3%4%5 together form the URL (scheme, host, :port, path).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2://%3%4%5 पर HTTP %1 भेजें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Host: %1 (%2)</source>
         <extracomment>%2 says what kind of address the host is (loopback, private network, ...).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>होस्ट: %1 (%2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Query string: %1 characters (not shown)</source>
-        <translation type="unfinished"></translation>
+        <translation>क्वेरी स्ट्रिंग: %1 वर्ण (नहीं दिखाई गई)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Headers: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>हेडर: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>none</source>
         <comment>no HTTP headers</comment>
-        <translation type="unfinished"></translation>
+        <translation>कोई नहीं</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Body: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>बॉडी: %1 बाइट</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Variables from: the .http file only (no environment)</source>
-        <translation type="unfinished"></translation>
+        <translation>वेरिएबल का स्रोत: केवल .http फ़ाइल (कोई एनवायरनमेंट नहीं)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Variables from: environment &apos;%1&apos; and the .http file</source>
-        <translation type="unfinished"></translation>
+        <translation>वेरिएबल का स्रोत: एनवायरनमेंट &apos;%1&apos; और .http फ़ाइल</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Exactly this request is sent: variables were resolved for this card and are not resolved again. Redirects are not followed; 30 s timeout. The REST Client tab shows the response; its own request fields are left as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक यही अनुरोध भेजा जाता है: वेरिएबल इस कार्ड के लिए हल किए गए थे और दोबारा हल नहीं किए जाते। रीडायरेक्ट का पालन नहीं होता; 30 सेकंड का टाइमआउट। REST क्लाइंट टैब रिस्पॉन्स दिखाता है; उसके अपने अनुरोध फ़ील्ड जैसे हैं वैसे ही रहते हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>History keeps the request as written ({{variables}} unexpanded) with secrets as &lt;redacted&gt;: secret headers (Authorization, Cookie, any *key* header), URL user-info and token-like query values, and secret-named fields of a JSON or form body; any other body is kept only if it is under 4 KB of text.</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास में अनुरोध वैसा ही रखा जाता है जैसा लिखा गया था ({{variables}} बिना विस्तार के), और सीक्रेट &lt;redacted&gt; के रूप में: सीक्रेट हेडर (Authorization, Cookie, कोई भी *key* हेडर), URL की user-info और टोकन जैसे क्वेरी मान, और JSON या फ़ॉर्म बॉडी के सीक्रेट-नाम वाले फ़ील्ड; कोई अन्य बॉडी तभी रखी जाती है जब वह 4 KB से कम टेक्स्ट हो।</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>clear the recent files list (%1 entries; the files themselves are not touched)</source>
-        <translation type="unfinished"></translation>
+        <translation>हाल की फ़ाइलों की सूची साफ़ करें (%1 प्रविष्टियाँ; फ़ाइलों को खुद नहीं छुआ जाता)</translation>
     </message>
 </context>
 <context>
@@ -8190,68 +8642,68 @@ Staged files:
         <location filename="../src/merge_helper_widget.cpp" line="+122"/>
         <source>ours</source>
         <comment>git merge: our side of a conflict</comment>
-        <translation type="unfinished"></translation>
+        <translation>हमारा</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>theirs</source>
         <comment>git merge: their side of a conflict</comment>
-        <translation type="unfinished"></translation>
+        <translation>उनका</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Conflict %1/%2 — %3 ↔ %4 (line %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉन्फ़्लिक्ट %1/%2 — %3 ↔ %4 (पंक्ति %5)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Take ours</source>
-        <translation type="unfinished"></translation>
+        <translation>हमारा लें</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Take theirs</source>
-        <translation type="unfinished"></translation>
+        <translation>उनका लें</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Take both</source>
-        <translation type="unfinished"></translation>
+        <translation>दोनों लें</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Jump →</source>
-        <translation type="unfinished"></translation>
+        <translation>जाएँ →</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>▼ Conflict %1/%2  —  ours: %3   theirs: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>▼ कॉन्फ़्लिक्ट %1/%2  —  हमारा: %3   उनका: %4</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>incoming</source>
-        <translation type="unfinished"></translation>
+        <translation>आने वाला</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Merge helper — no editor attached.</source>
-        <translation type="unfinished"></translation>
+        <translation>मर्ज सहायक — कोई एडिटर जुड़ा नहीं है।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(unsaved buffer)</source>
-        <translation type="unfinished"></translation>
+        <translation>(असंचित बफ़र)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ %1 — no remaining conflicts</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 — कोई कॉन्फ़्लिक्ट बाकी नहीं</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Resolve conflicts in %1 — %2 remaining</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में कॉन्फ़्लिक्ट हल करें — %2 बाकी</translation>
     </message>
 </context>
 <context>
@@ -8259,22 +8711,22 @@ Staged files:
     <message>
         <location filename="../src/notebook_render.cpp" line="+180"/>
         <source>invalid notebook JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य नोटबुक JSON: %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>invalid notebook JSON: top level is not an object</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य नोटबुक JSON: शीर्ष स्तर एक ऑब्जेक्ट नहीं है</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>unsupported nbformat %1 (only nbformat 4 is supported)</source>
-        <translation type="unfinished"></translation>
+        <translation>असमर्थित nbformat %1 (केवल nbformat 4 समर्थित है)</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>(empty notebook)</source>
-        <translation type="unfinished"></translation>
+        <translation>(खाली नोटबुक)</translation>
     </message>
 </context>
 <context>
@@ -8282,32 +8734,32 @@ Staged files:
     <message>
         <location filename="../src/fontpack.cpp" line="+229"/>
         <source>blocked by cloud-free policy — copy the font file into %1 manually</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लाउड-मुक्त नीति के कारण रोका गया — फ़ॉन्ट फ़ाइल को मैन्युअल रूप से %1 में कॉपी करें</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द किया गया</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>payload too small (%1 bytes) — upstream may have returned an error page</source>
-        <translation type="unfinished"></translation>
+        <translation>पेलोड बहुत छोटा है (%1 बाइट) — हो सकता है स्रोत ने त्रुटि पेज लौटाया हो</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>SHA-256 mismatch — expected %1, got %2</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA-256 मेल नहीं खाता — अपेक्षित %1, मिला %2</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 नहीं लिखा जा सका: %2</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Qt rejected the font file (corrupt or unsupported format)</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt ने फ़ॉन्ट फ़ाइल अस्वीकार की (खराब या असमर्थित फ़ॉर्मेट)</translation>
     </message>
 </context>
 <context>
@@ -8315,7 +8767,7 @@ Staged files:
     <message>
         <location filename="../src/plugin_loader.cpp" line="+45"/>
         <source>Renders Vega-Lite charts (bar / line / scatter / area / composite) inline in the chat transcript. Powered by QtWebEngine + vega-embed — Linux &amp; Windows Full builds only (macOS Full is DuckDB-only, no inline Vega rendering).</source>
-        <translation type="unfinished"></translation>
+        <translation>Vega-Lite चार्ट (bar / line / scatter / area / composite) चैट में इनलाइन रेंडर करता है। QtWebEngine + vega-embed पर आधारित — केवल Linux और Windows के Full बिल्ड (macOS Full में केवल DuckDB है, इनलाइन Vega रेंडरिंग नहीं)।</translation>
     </message>
 </context>
 <context>
@@ -8324,91 +8776,91 @@ Staged files:
         <location filename="../src/statusbar.cpp" line="+39"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई : %1   पंक्तियाँ : %2   शब्द : %3</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>length : %1   lines : %2</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई : %1   पंक्तियाँ : %2</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Windows (CR LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows शैली (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Unix शैली (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR)</source>
-        <translation type="unfinished"></translation>
+        <translation>Macintosh शैली (CR)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plain Text</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य टेक्स्ट</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Normal text</source>
         <comment>status bar: language of a new tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य टेक्स्ट</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+83"/>
         <source>Click to change language</source>
-        <translation type="unfinished"></translation>
+        <translation>भाषा बदलने के लिए क्लिक करें</translation>
     </message>
     <message>
         <location line="-64"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
-        <translation type="unfinished"></translation>
+        <translation>संशोधित (असंचित) पंक्तियाँ · इस सत्र में संचित पंक्तियाँ</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Click to change line endings</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति-अंत बदलने के लिए क्लिक करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Click to change encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>एन्कोडिंग बदलने के लिए क्लिक करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+100"/>
         <source>INS</source>
         <comment>status bar: insert mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>इंस</translation>
     </message>
     <message>
         <location line="-48"/>
         <source>Ln : %1   Col : %2   Pos : %3</source>
         <extracomment>Status bar: cursor line, column and character position.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति : %1   स्तंभ : %2   स्थान : %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>%1   |   Sel : %2 | %3</source>
         <extracomment>Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1   |   चयन : %2 | %3</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>%1 modified  ·  %2 saved</source>
         <extracomment>Status bar: lines modified and not saved, lines saved this session.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 संशोधित  ·  %2 संचित</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>OVR</source>
         <comment>status bar: overwrite mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>ओवर</translation>
     </message>
 </context>
 <context>
@@ -8416,54 +8868,54 @@ Staged files:
     <message>
         <location filename="../src/ollama.cpp" line="+33"/>
         <source>Cloud-free build refused %1 — only localhost / private-network LLM endpoints are allowed in this flavor (notepatra-local-ai).</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लाउड-मुक्त बिल्ड ने %1 को अस्वीकार किया — इस संस्करण (notepatra-local-ai) में केवल localhost / निजी नेटवर्क वाले LLM एंडपॉइंट की अनुमति है।</translation>
     </message>
     <message>
         <location line="+163"/>
         <source>Authentication failed (HTTP %1) — your API key is invalid, expired, or lacks access to this model. Open the AI panel ⚙ and paste a valid key.</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रमाणीकरण विफल (HTTP %1) — आपकी API कुंजी अमान्य है, समाप्त हो चुकी है, या उसे इस मॉडल तक पहुँच नहीं है। AI पैनल में ⚙ खोलें और मान्य कुंजी पेस्ट करें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Payment required (HTTP 402) — your account is out of credits. Top up at your provider, or pick a free model.</source>
-        <translation type="unfinished"></translation>
+        <translation>भुगतान आवश्यक (HTTP 402) — आपके खाते में क्रेडिट खत्म हो गए हैं। अपने प्रदाता के यहाँ रिचार्ज करें, या कोई मुफ़्त मॉडल चुनें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Not found (HTTP 404) — check the model name and backend URL in the AI panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं मिला (HTTP 404) — AI पैनल में मॉडल का नाम और बैकएंड URL जाँचें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Rate limited (HTTP 429) — too many requests; wait a moment and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुरोधों की सीमा पार (HTTP 429) — बहुत ज़्यादा अनुरोध; थोड़ी देर रुककर फिर से प्रयास करें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Provider server error (HTTP %1) — the AI service failed; try again shortly.</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रदाता के सर्वर की त्रुटि (HTTP %1) — AI सेवा विफल रही; थोड़ी देर में फिर से प्रयास करें।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Request failed (HTTP %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुरोध विफल (HTTP %1)।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>अनुरोध विफल।</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Failed to re-send OpenAI-compat request</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI-संगत अनुरोध फिर से नहीं भेजा जा सका</translation>
     </message>
     <message>
         <location line="+40"/>
         <location line="+179"/>
         <location line="+312"/>
         <source>Network manager unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>नेटवर्क मैनेजर उपलब्ध नहीं</translation>
     </message>
     <message>
         <location line="-479"/>
@@ -8473,78 +8925,78 @@ Staged files:
         <location line="+140"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य बैकएंड URL: %1</translation>
     </message>
     <message>
         <location line="-597"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लाउड-मुक्त बिल्ड ने %1 को अस्वीकार किया — कोई लोकल बैकएंड (Ollama / llama.cpp) चुनें।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Failed to start network request</source>
-        <translation type="unfinished"></translation>
+        <translation>नेटवर्क अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Ollama not running. Start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama नहीं चल रहा। इसे शुरू करें: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>llama-server not running on %1. Start it: llama-server -m &lt;model.gguf&gt; --port 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पर llama-server नहीं चल रहा। इसे शुरू करें: llama-server -m &lt;model.gguf&gt; --port 8080</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1111"/>
         <source>No local-AI server reachable at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पर कोई लोकल-AI सर्वर उपलब्ध नहीं</translation>
     </message>
     <message>
         <location line="-1100"/>
         <source>Backend returned malformed JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>बैकएंड ने गलत JSON लौटाया: %1</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>Failed to start chat request</source>
-        <translation type="unfinished"></translation>
+        <translation>चैट अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Failed to start generate request</source>
-        <translation type="unfinished"></translation>
+        <translation>generate अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>Failed to start OpenAI-compat request</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI-संगत अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+134"/>
         <source>Failed to start tool-result continuation</source>
-        <translation type="unfinished"></translation>
+        <translation>टूल-परिणाम के बाद का अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Failed to start OpenAI-compat continuation</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI-संगत अनुरोध आगे नहीं बढ़ाया जा सका</translation>
     </message>
     <message>
         <location line="+527"/>
         <source>Connection failed</source>
-        <translation type="unfinished"></translation>
+        <translation>कनेक्शन विफल</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama not running. Start it with: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama नहीं चल रहा। इसे इससे शुरू करें: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>llama-server not running. Start it: llama-server -m &lt;model.gguf&gt; --port 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server नहीं चल रहा। इसे शुरू करें: llama-server -m &lt;model.gguf&gt; --port 8080</translation>
     </message>
 </context>
 <context>
@@ -8552,25 +9004,25 @@ Staged files:
     <message>
         <location filename="../src/ollamastatus.h" line="+32"/>
         <source>Checking Ollama...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama की जाँच हो रही है...</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल:</translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>Ollama running (%n model(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ollama चल रहा है (%n मॉडल)</numerusform>
+            <numerusform>Ollama चल रहा है (%n मॉडल)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Ollama not running</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama नहीं चल रहा</translation>
     </message>
 </context>
 <context>
@@ -8578,72 +9030,72 @@ Staged files:
     <message>
         <location filename="../src/passwordgen_core.cpp" line="+198"/>
         <source>Very weak</source>
-        <translation type="unfinished"></translation>
+        <translation>बहुत कमज़ोर</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Weak</source>
-        <translation type="unfinished"></translation>
+        <translation>कमज़ोर</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fair</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक-ठाक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Strong</source>
-        <translation type="unfinished"></translation>
+        <translation>मज़बूत</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Excellent</source>
-        <translation type="unfinished"></translation>
+        <translation>उत्कृष्ट</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Use at least %1 words.</source>
-        <translation type="unfinished"></translation>
+        <translation>कम से कम %1 शब्द इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use at most %1 words.</source>
-        <translation type="unfinished"></translation>
+        <translation>अधिकतम %1 शब्द इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The built-in wordlist is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन शब्द-सूची उपलब्ध नहीं है।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Length must be at least %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई कम से कम %1 होनी चाहिए।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Length must be at most %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई अधिकतम %1 हो सकती है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pick at least one character set.</source>
-        <translation type="unfinished"></translation>
+        <translation>कम से कम एक वर्ण-सेट चुनें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The selected character set has only one character.</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने गए वर्ण-सेट में केवल एक वर्ण है।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Length must be at least %1 — one character for each of the %1 sets in use (your custom characters count as one).</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई कम से कम %1 होनी चाहिए — इस्तेमाल हो रहे %1 सेटों में से हर एक के लिए एक वर्ण (आपके कस्टम वर्ण एक सेट गिने जाते हैं)।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Length %1 is too short to reliably include one character from each of the %2 selected sets — raise the length or untick &quot;At least one from each set&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई %1 इतनी छोटी है कि चुने गए %2 सेटों में से हर एक का एक वर्ण भरोसे से शामिल नहीं हो सकता — लंबाई बढ़ाएँ या &quot;हर सेट से कम से कम एक&quot; से टिक हटाएँ।</translation>
     </message>
 </context>
 <context>
@@ -8651,24 +9103,26 @@ Staged files:
     <message>
         <location filename="../src/passwordgen.cpp" line="+188"/>
         <source>Press Generate.</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट करें दबाएँ।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The generated value or values, one per line.
 
 Read-only. Values never wrap: a wrapped password is ambiguous about whether the break is a character, so a long one scrolls sideways instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट किया गया मान या मान, हर पंक्ति में एक।
+
+केवल-पठन। मान कभी रैप नहीं होते: रैप किए गए पासवर्ड में यह साफ़ नहीं रहता कि पंक्ति-विराम कोई वर्ण है या नहीं, इसलिए लंबा पासवर्ड इसके बजाय बगल में स्क्रॉल होता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy to the clipboard. It is cleared again after 30 seconds unless you copy something else first.</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लिपबोर्ड पर कॉपी करें। 30 सेकंड बाद इसे फिर साफ़ कर दिया जाता है, जब तक आप उससे पहले कुछ और कॉपी न करें।</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -8677,60 +9131,70 @@ Read-only. Values never wrap: a wrapped password is ambiguous about whether the 
 This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
 
 Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112+ excellent.</source>
-        <translation type="unfinished"></translation>
+        <translation>ये सेटिंग्स कितने बिट की एन्ट्रॉपी देती हैं — यानी ये जितने अलग-अलग मान बना सकती हैं, उस संख्या का आधार-2 लघुगणक।
+
+यह गिनती है, स्कोर नहीं। यह स्क्रीन पर दिख रहे पासवर्ड को देखकर अंदाज़ा नहीं लगाती कि वह कितना जटिल लगता है; यह उस दायरे का आकार मापती है जिससे पासवर्ड चुना गया।
+
+श्रेणियाँ: 40 से कम बहुत कमज़ोर · 40-59 कमज़ोर · 60-79 ठीक-ठाक · 80-111 मज़बूत · 112+ उत्कृष्ट।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Generate this many independent passwords at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक साथ इतने स्वतंत्र पासवर्ड जनरेट करें।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>How many:</source>
-        <translation type="unfinished"></translation>
+        <translation>कितने:</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generate a fresh value with the current settings.
 
 Changing any setting also regenerates automatically, so what is on screen always matches the bits figure above.</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान सेटिंग्स से नया मान जनरेट करें।
+
+कोई भी सेटिंग बदलने पर भी अपने-आप नया मान बनता है, ताकि स्क्रीन पर दिख रहा मान हमेशा ऊपर के बिट वाले आँकड़े से मेल खाए।</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+785"/>
         <source>Insert into editor</source>
-        <translation type="unfinished"></translation>
+        <translation>एडिटर में डालें</translation>
     </message>
     <message>
         <location line="-784"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>जिस एडिटर टैब में आप आखिरी बार थे, उसके कर्सर पर डालें।
+
+एडिटर बफ़र में पहुँचने के बाद इस पर इस पैनल की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है, और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+784"/>
         <source>Open in new tab</source>
-        <translation type="unfinished"></translation>
+        <translation>नए टैब में खोलें</translation>
     </message>
     <message>
         <location line="-783"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरे बैच को एक नए, बिना शीर्षक वाले एडिटर टैब में खोलें।
+
+एडिटर बफ़र में पहुँचने के बाद इस पर इस पैनल की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है, और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8738,14 +9202,17 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 Highest entropy per character; hardest to type by hand.
 
 Alt+1</source>
-        <translation type="unfinished"></translation>
+        <translation>जिन सेटों पर आप टिक करते हैं, उनसे एक-एक वर्ण लें।
+हर वर्ण पर सबसे ज़्यादा एन्ट्रॉपी; हाथ से टाइप करना सबसे कठिन।
+
+Alt+1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+179"/>
         <location line="+460"/>
         <source>Passphrase</source>
-        <translation type="unfinished"></translation>
+        <translation>पासफ़्रेज़</translation>
     </message>
     <message>
         <location line="-638"/>
@@ -8753,13 +9220,16 @@ Alt+1</source>
 Lower entropy per character but far easier to type, read aloud and remember.
 
 Alt+2</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन शब्द-सूची से पूरे शब्द जोड़ें।
+हर वर्ण पर कम एन्ट्रॉपी, पर टाइप करना, बोलकर पढ़ना और याद रखना कहीं आसान।
+
+Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+597"/>
         <source>SSH key</source>
-        <translation type="unfinished"></translation>
+        <translation>SSH कुंजी</translation>
     </message>
     <message>
         <location line="-596"/>
@@ -8767,568 +9237,597 @@ Alt+2</source>
 Nothing reaches the disk until you choose Save.
 
 Alt+3</source>
-        <translation type="unfinished"></translation>
+        <translation>authorized_keys में डालने के लिए OpenSSH कुंजी जोड़ी जनरेट करें।
+जब तक आप संचित करें नहीं चुनते, डिस्क पर कुछ नहीं पहुँचता।
+
+Alt+3</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्ण</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Settings for the random-characters mode: how long the password is, and which characters it may be built from.</source>
-        <translation type="unfinished"></translation>
+        <translation>रैंडम-वर्ण मोड की सेटिंग्स: पासवर्ड कितना लंबा हो, और वह किन वर्णों से बन सकता है।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How many characters to generate, from %1 to %2.
 
 Length buys entropy faster than adding character sets does: one extra character is worth about 6.5 bits at the default alphabet.</source>
-        <translation type="unfinished"></translation>
+        <translation>कितने वर्ण जनरेट करने हैं, %1 से %2 तक।
+
+वर्ण-सेट जोड़ने की तुलना में लंबाई बढ़ाने से एन्ट्रॉपी तेज़ी से बढ़ती है: डिफ़ॉल्ट वर्णमाला में एक अतिरिक्त वर्ण लगभग 6.5 बिट का होता है।</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>a-z</source>
-        <translation type="unfinished"></translation>
+        <translation>a-z (छोटे)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A-Z</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Z (बड़े)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>0-9</source>
-        <translation type="unfinished"></translation>
+        <translation>0-9</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>चिह्न</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 26 lowercase letters a-z.</source>
-        <translation type="unfinished"></translation>
+        <translation>26 छोटे अक्षर a-z शामिल करें।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 26 uppercase letters A-Z.</source>
-        <translation type="unfinished"></translation>
+        <translation>26 बड़े अक्षर A-Z शामिल करें।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 10 digits 0-9.</source>
-        <translation type="unfinished"></translation>
+        <translation>10 अंक 0-9 शामिल करें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1
 
 Quotes, backslash, backtick and pipe are left out so a password survives being pasted into a shell command, a YAML file or a connection string.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+कोट, बैकस्लैश, बैकटिक और पाइप छोड़ दिए जाते हैं, ताकि पासवर्ड शेल कमांड, YAML फ़ाइल या कनेक्शन स्ट्रिंग में पेस्ट होने पर भी सही रहे।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Also:</source>
-        <translation type="unfinished"></translation>
+        <translation>साथ में:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Extra characters to draw from, beyond the sets above.</source>
-        <translation type="unfinished"></translation>
+        <translation>ऊपर के सेटों के अलावा और वर्ण, जिनसे चुना जाए।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>extra characters</source>
-        <translation type="unfinished"></translation>
+        <translation>अतिरिक्त वर्ण</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Any additional characters to draw from. Whitespace, control and invisible formatting characters are ignored, as is anything outside the Basic Multilingual Plane.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई भी अतिरिक्त वर्ण, जिनसे चुना जाए। रिक्त स्थान, नियंत्रण और अदृश्य फ़ॉर्मेटिंग वर्ण अनदेखे किए जाते हैं, और Basic Multilingual Plane से बाहर का कुछ भी।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Exclude look-alikes (0 O 1 l I)</source>
-        <translation type="unfinished"></translation>
+        <translation>एक जैसे दिखने वाले वर्ण हटाएँ (0 O 1 l I)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Leave out the five glyphs that get misread off a screen or a printout: zero, capital O, one, lowercase L and capital i.
 
 Costs a little entropy — the alphabet shrinks — but worth it for anything you will read aloud or type from paper.</source>
-        <translation type="unfinished"></translation>
+        <translation>वे पाँच ग्लिफ़ छोड़ दें जो स्क्रीन या प्रिंटआउट पर गलत पढ़े जाते हैं: शून्य, बड़ा O, एक, छोटा L और बड़ा i।
+
+इससे थोड़ी एन्ट्रॉपी घटती है — वर्णमाला छोटी हो जाती है — पर जो कुछ आप बोलकर पढ़ेंगे या कागज़ से टाइप करेंगे, उसके लिए यह फ़ायदेमंद है।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>At least one from each set</source>
-        <translation type="unfinished"></translation>
+        <translation>हर सेट से कम से कम एक</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Guarantees every selected set appears. This narrows the set of possible passwords, so the entropy shown above drops slightly when it is on — that is correct, not a display bug.</source>
-        <translation type="unfinished"></translation>
+        <translation>पक्का करता है कि हर चुना गया सेट दिखे। इससे संभावित पासवर्डों का दायरा छोटा होता है, इसलिए यह चालू होने पर ऊपर दिखाई गई एन्ट्रॉपी थोड़ी घटती है — यह सही है, दिखावट की कोई गड़बड़ी नहीं।</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Settings for the passphrase mode: how many words to join, and how to join them.</source>
-        <translation type="unfinished"></translation>
+        <translation>पासफ़्रेज़ मोड की सेटिंग्स: कितने शब्द जोड़ने हैं, और उन्हें कैसे जोड़ना है।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Words</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्द</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How many words to join, from %1 to %2.
 
 Each word is worth exactly %3 bits, so the total is simply words × %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>कितने शब्द जोड़ने हैं, %1 से %2 तक।
+
+हर शब्द ठीक %3 बिट का होता है, इसलिए कुल मान बस शब्द × %3 है।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Separator</source>
-        <translation type="unfinished"></translation>
+        <translation>विभाजक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What to put between the words.
 
 The separator adds no entropy — it is fixed, not chosen at random — but it makes the phrase far easier to read and to type correctly.</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्दों के बीच क्या रखना है।
+
+विभाजक से कोई एन्ट्रॉपी नहीं बढ़ती — यह तय होता है, रैंडम नहीं चुना जाता — पर इससे वाक्यांश पढ़ना और सही टाइप करना कहीं आसान हो जाता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>hyphen  -</source>
-        <translation type="unfinished"></translation>
+        <translation>हाइफ़न  -</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>period  .</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ण विराम  .</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>underscore  _</source>
-        <translation type="unfinished"></translation>
+        <translation>अंडरस्कोर  _</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>space</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>none</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई नहीं</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Capitalise each word</source>
-        <translation type="unfinished"></translation>
+        <translation>हर शब्द का पहला अक्षर बड़ा करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upper-case the first letter of every word.
 
 Adds no entropy — the change is applied to every word, so it is not a random choice — but some sites demand a capital letter.</source>
-        <translation type="unfinished"></translation>
+        <translation>हर शब्द का पहला अक्षर बड़ा करें।
+
+इससे कोई एन्ट्रॉपी नहीं बढ़ती — यह बदलाव हर शब्द पर लागू होता है, इसलिए यह रैंडम चुनाव नहीं है — पर कुछ साइटें बड़ा अक्षर माँगती हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Append two digits</source>
-        <translation type="unfinished"></translation>
+        <translation>दो अंक जोड़ें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add a random two-digit group on the end.
 
 Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</source>
-        <translation type="unfinished"></translation>
+        <translation>अंत में दो अंकों का एक रैंडम समूह जोड़ें।
+
+इसका मान log2(100) ≈ 6.6 बिट है, और यह उन साइटों की शर्त पूरी करता है जो अंक ज़रूरी मानती हैं।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1 words in the built-in list — %2 bits per word. The list ships with Notepatra; no dictionary file is read at runtime.</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन सूची में %1 शब्द — हर शब्द %2 बिट। सूची Notepatra के साथ आती है; चलते समय कोई शब्दकोश फ़ाइल नहीं पढ़ी जाती।</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>%1 bits · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 बिट · %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Drawing from %1 characters. This panel writes nothing to disk; a copied password is taken back off the clipboard after %2 seconds, though a clipboard-history tool may still keep its own copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 वर्णों में से चुना जा रहा है। यह पैनल डिस्क पर कुछ नहीं लिखता; कॉपी किया गया पासवर्ड %2 सेकंड बाद क्लिपबोर्ड से वापस हटा लिया जाता है, हालाँकि कोई क्लिपबोर्ड-इतिहास टूल अपनी प्रति रख सकता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This panel writes nothing to disk; a copied passphrase is taken back off the clipboard after %1 seconds, though a clipboard-history tool may still keep its own copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह पैनल डिस्क पर कुछ नहीं लिखता; कॉपी किया गया पासफ़्रेज़ %1 सेकंड बाद क्लिपबोर्ड से वापस हटा लिया जाता है, हालाँकि कोई क्लिपबोर्ड-इतिहास टूल अपनी प्रति रख सकता है।</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Could not generate with these settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>इन सेटिंग्स से जनरेट नहीं किया जा सका।</translation>
     </message>
     <message>
         <location line="+174"/>
         <source>Copied — clipboard clears in %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी किया गया — क्लिपबोर्ड %1 सेकंड में साफ़ होगा।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Ed25519 — recommended</source>
-        <translation type="unfinished"></translation>
+        <translation>Ed25519 — अनुशंसित</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>256-bit key, ~128-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>256-बिट कुंजी, ~128-बिट सुरक्षा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The default for new keys. Small (one short line in authorized_keys), fast to sign with, and constant-time by construction. Supported by OpenSSH 6.5 and newer, which is everything shipped since 2014.</source>
-        <translation type="unfinished"></translation>
+        <translation>नई कुंजियों के लिए डिफ़ॉल्ट। छोटी (authorized_keys में एक छोटी पंक्ति), हस्ताक्षर करने में तेज़, और अपनी बनावट से ही constant-time। OpenSSH 6.5 और नए संस्करण इसे सपोर्ट करते हैं, यानी 2014 के बाद से आया सब कुछ।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>ECDSA P-256</source>
-        <translation type="unfinished"></translation>
+        <translation>ECDSA P-256 — NIST वक्र</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+11"/>
         <source>~128-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>~128-बिट सुरक्षा</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>Pick this only when a policy names a NIST curve — a FIPS-constrained environment, or a smartcard that offers nothing else. Ed25519 is the better key everywhere else.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसे तभी चुनें जब कोई नीति NIST वक्र की माँग करे — FIPS की पाबंदी वाला वातावरण, या ऐसा स्मार्टकार्ड जो और कुछ नहीं देता। बाकी हर जगह Ed25519 बेहतर कुंजी है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ECDSA P-384</source>
-        <translation type="unfinished"></translation>
+        <translation>ECDSA P-384 — NIST वक्र</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~192-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>~192-बिट सुरक्षा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The larger NIST curve, for the same FIPS-constrained case as P-256 when a policy asks for more than 128-bit strength.</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ा NIST वक्र, P-256 वाली उसी FIPS-पाबंदी की स्थिति के लिए, जब नीति 128-बिट से ज़्यादा मज़बूती माँगे।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>RSA 3072</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 3072 बिट</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use RSA only for an old server or a hardware token that cannot do Ed25519. 3072 bits is the size that matches Ed25519&apos;s strength. Generating it takes a moment.</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA केवल किसी पुराने सर्वर या हार्डवेयर टोकन के लिए इस्तेमाल करें जो Ed25519 नहीं कर सकता। 3072 बिट वह आकार है जो Ed25519 की मज़बूती के बराबर है। इसे जनरेट होने में थोड़ा समय लगता है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>RSA 4096</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 4096 बिट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~140-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>~140-बिट सुरक्षा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Larger RSA, for the same old-server case. The extra bits buy little over 3072 and cost noticeably more time to generate and to verify on every connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ा RSA, उसी पुराने-सर्वर वाली स्थिति के लिए। अतिरिक्त बिट 3072 की तुलना में थोड़ा ही फ़ायदा देते हैं, और जनरेट करने तथा हर कनेक्शन पर सत्यापित करने में साफ़ तौर पर ज़्यादा समय लेते हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>RSA 2048 — legacy</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 2048 बिट — पुराना</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~112-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>~112-बिट सुरक्षा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA का सबसे छोटा आकार जो अब भी जारी करने लायक है, और वह भी केवल ऐसे हार्डवेयर के लिए जो इससे बड़ा कुछ स्वीकार नहीं करता। 112-बिट से कम मज़बूती; जिस कुंजी को आप लंबे समय तक रखेंगे, उसके लिए इसे न चुनें।</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
-        <translation type="unfinished"></translation>
+        <translation>नई OpenSSH कुंजी जोड़ी की सेटिंग्स: कौन-सा एल्गोरिदम, उस पर कौन-सी टिप्पणी लगानी है, और क्या निजी कुंजी पासफ़्रेज़ से एन्क्रिप्ट हो।</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Which signature algorithm the key uses. Hover an entry in the list for when to pick it.
 
 Ed25519 unless something forces your hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>कुंजी कौन-सा हस्ताक्षर एल्गोरिदम इस्तेमाल करती है। कब कौन-सा चुनें, यह जानने के लिए सूची की किसी प्रविष्टि पर होवर करें।
+
+जब तक कोई मजबूरी न हो, Ed25519 चुनें।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Key type</source>
-        <translation type="unfinished"></translation>
+        <translation>कुंजी का प्रकार</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>optional — e.g. work-laptop</source>
-        <translation type="unfinished"></translation>
+        <translation>वैकल्पिक — जैसे work-laptop</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A label stored in the public key, and in every authorized_keys file you paste it into.
 
 ssh-keygen defaults this to user@host. This panel deliberately does not, so your username and machine name are not copied onto every server you use.</source>
-        <translation type="unfinished"></translation>
+        <translation>सार्वजनिक कुंजी में, और हर उस authorized_keys फ़ाइल में जिसमें आप इसे पेस्ट करते हैं, संग्रहीत एक लेबल।
+
+ssh-keygen इसे डिफ़ॉल्ट रूप से user@host रखता है। यह पैनल जानबूझकर ऐसा नहीं करता, ताकि आपका यूज़रनेम और मशीन का नाम आपके इस्तेमाल किए हर सर्वर पर कॉपी न हो।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>टिप्पणी</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Encrypts the private key on disk (aes256-ctr with bcrypt-pbkdf, the same as ssh-keygen).
 
 Without one, anyone who can read the file can log in as you.</source>
-        <translation type="unfinished"></translation>
+        <translation>डिस्क पर निजी कुंजी को एन्क्रिप्ट करता है (bcrypt-pbkdf के साथ aes256-ctr, ssh-keygen जैसा ही)।
+
+इसके बिना, जो कोई भी फ़ाइल पढ़ सकता है, वह आपके रूप में लॉग इन कर सकता है।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Type the passphrase again. A key you cannot unlock is a key you have lost, so Generate stays off until these two match.</source>
-        <translation type="unfinished"></translation>
+        <translation>पासफ़्रेज़ फिर से टाइप करें। जिस कुंजी को आप अनलॉक नहीं कर सकते, वह खोई हुई कुंजी है, इसलिए जब तक ये दोनों मेल नहीं खाते, जनरेट बंद रहता है।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Confirm</source>
-        <translation type="unfinished"></translation>
+        <translation>पुष्टि करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>दिखाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reveal both passphrase fields so you can check what you typed.</source>
-        <translation type="unfinished"></translation>
+        <translation>दोनों पासफ़्रेज़ फ़ील्ड दिखाएँ, ताकि आप देख सकें कि आपने क्या टाइप किया।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Leave empty for an unencrypted key — fine for automation, not for a laptop.</source>
-        <translation type="unfinished"></translation>
+        <translation>बिना एन्क्रिप्शन वाली कुंजी के लिए खाली छोड़ें — ऑटोमेशन के लिए ठीक, लैपटॉप के लिए नहीं।</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+209"/>
         <source>Generate key</source>
-        <translation type="unfinished"></translation>
+        <translation>कुंजी जनरेट करें</translation>
     </message>
     <message>
         <location line="-206"/>
         <source>Generate a fresh key pair with the settings above.
 
 Unlike the password pages this never runs on its own: changing a setting clears the result instead, so a key you are still using cannot be replaced under you.</source>
-        <translation type="unfinished"></translation>
+        <translation>ऊपर की सेटिंग्स से नई कुंजी जोड़ी जनरेट करें।
+
+पासवर्ड वाले पेजों के विपरीत यह कभी अपने-आप नहीं चलता: सेटिंग बदलने पर परिणाम साफ़ हो जाता है, ताकि जो कुंजी आप अभी इस्तेमाल कर रहे हैं, वह आपके अनजाने में बदल न जाए।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Public key</source>
-        <translation type="unfinished"></translation>
+        <translation>सार्वजनिक कुंजी</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The authorized_keys line. This half is meant to be handed out — paste it into a server, a Git host or a colleague&apos;s message.</source>
-        <translation type="unfinished"></translation>
+        <translation>authorized_keys वाली पंक्ति। यह हिस्सा बाँटने के लिए ही है — इसे किसी सर्वर, Git होस्ट या सहकर्मी के संदेश में पेस्ट करें।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Copy public key</source>
-        <translation type="unfinished"></translation>
+        <translation>सार्वजनिक कुंजी कॉपी करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy the authorized_keys line. This one is not taken back off the clipboard — a public key is meant to be pasted.</source>
-        <translation type="unfinished"></translation>
+        <translation>authorized_keys वाली पंक्ति कॉपी करें। यह क्लिपबोर्ड से वापस नहीं हटाई जाती — सार्वजनिक कुंजी पेस्ट करने के लिए ही होती है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Insert the PUBLIC key at the caret of the editor tab you were last in. The private key is never handed to an editor buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>जिस एडिटर टैब में आप आखिरी बार थे, उसके कर्सर पर सार्वजनिक कुंजी डालें। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Open the PUBLIC key as a new untitled editor tab. The private key is never handed to an editor buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>सार्वजनिक कुंजी को नए, बिना शीर्षक वाले एडिटर टैब में खोलें। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Fingerprint</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़िंगरप्रिंट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The SHA256 fingerprint, in the same form ssh-keygen -l prints. Compare it against what the server shows to be sure you installed the key you meant to.</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA256 फ़िंगरप्रिंट, उसी रूप में जैसा ssh-keygen -l छापता है। सर्वर जो दिखाता है, उससे इसकी तुलना करें, ताकि पक्का हो कि आपने वही कुंजी इंस्टॉल की जो आप चाहते थे।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save private key…</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी संचित करें…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Write the private key and its .pub companion to disk. Nothing has reached the disk before this.
 
 An existing file is never overwritten — pick another name instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी और उसकी .pub साथी फ़ाइल डिस्क पर लिखें। इससे पहले डिस्क पर कुछ नहीं पहुँचा है।
+
+मौजूदा फ़ाइल कभी ओवरराइट नहीं होती — इसके बजाय कोई दूसरा नाम चुनें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show private key</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी दिखाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reveal the private key text. It stays hidden by default so it cannot end up in a screenshot or a screen share by accident.</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी का टेक्स्ट दिखाएँ। यह डिफ़ॉल्ट रूप से छिपा रहता है, ताकि गलती से किसी स्क्रीनशॉट या स्क्रीन शेयर में न आ जाए।</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Anyone who can read this can log in as you.</source>
-        <translation type="unfinished"></translation>
+        <translation>जो कोई भी इसे पढ़ सकता है, वह आपके रूप में लॉग इन कर सकता है।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>The private key, in OpenSSH format. Treat it the way you would treat a password.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenSSH फ़ॉर्मेट में निजी कुंजी। इसे वैसे ही सँभालें जैसे पासवर्ड को सँभालते हैं।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy private key</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी कॉपी करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy the private key. It is taken back off the clipboard after %1 seconds unless you copy something else first.</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी कॉपी करें। %1 सेकंड बाद इसे क्लिपबोर्ड से वापस हटा लिया जाता है, जब तक आप उससे पहले कुछ और कॉपी न करें।</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Public key copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>सार्वजनिक कुंजी कॉपी की गई।</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Private key copied — clipboard clears in %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी कॉपी की गई — क्लिपबोर्ड %1 सेकंड में साफ़ होगा।</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+36"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>जनरेट हो रहा है…</translation>
     </message>
     <message>
         <location line="-24"/>
         <source>Generated in Rust from the OS random source (getrandom). Nothing is written to disk until you choose Save. An unencrypted private key is only as secret as the file it lives in.
 
 %1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>OS के रैंडम स्रोत (getrandom) से Rust में जनरेट किया गया। जब तक आप संचित करें नहीं चुनते, डिस्क पर कुछ नहीं लिखा जाता। बिना एन्क्रिप्शन वाली निजी कुंजी उतनी ही गोपनीय है जितनी वह फ़ाइल जिसमें वह रहती है।
+
+%1: %2।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The passphrase and its confirmation do not match — Generate stays off until they do.</source>
-        <translation type="unfinished"></translation>
+        <translation>पासफ़्रेज़ और उसकी पुष्टि मेल नहीं खाते — जब तक ये मेल नहीं खाते, जनरेट बंद रहता है।</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Key generation failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>कुंजी जनरेट करना विफल रहा।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Key ready. Nothing has been written to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>कुंजी तैयार है। डिस्क पर कुछ नहीं लिखा गया है।</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+81"/>
         <source>Generate a key first.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कोई कुंजी जनरेट करें।</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>%1 already exists. Pick another name — a key file is never overwritten.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पहले से मौजूद है। कोई दूसरा नाम चुनें — कुंजी फ़ाइल कभी ओवरराइट नहीं होती।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Could not create %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 नहीं बनाई जा सकी: %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Could not restrict the permissions on %1, so nothing was written.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 की अनुमतियाँ सीमित नहीं की जा सकीं, इसलिए कुछ नहीं लिखा गया।</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+8"/>
         <source>Could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 नहीं लिखी जा सकी: %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Wrote %1 but could not create %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 लिखी गई, पर %2 नहीं बनाई जा सकी: %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Wrote %1 but could not write %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 लिखी गई, पर %2 नहीं लिखी जा सकी: %3</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Saved %1 and %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 और %2 संचित की गईं।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Check the file&apos;s permissions — OpenSSH refuses a private key other users can read.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल की अनुमतियाँ जाँचें — OpenSSH ऐसी निजी कुंजी स्वीकार नहीं करता जिसे दूसरे उपयोगकर्ता पढ़ सकें।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Save private key</source>
-        <translation type="unfinished"></translation>
+        <translation>निजी कुंजी संचित करें</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Clipboard cleared.</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लिपबोर्ड साफ़ किया गया।</translation>
     </message>
 </context>
 <context>
@@ -9356,315 +9855,315 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+3"/>
         <source>Toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>टूलबार</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hide toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>टूलबार छिपाएँ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tab Bar</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब बार</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Double-click to close tab</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब बंद करने के लिए डबल-क्लिक करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show close button on each tab</source>
-        <translation type="unfinished"></translation>
+        <translation>हर टैब पर बंद करें बटन दिखाएँ</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Startup</source>
-        <translation type="unfinished"></translation>
+        <translation>शुरुआत</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Welcome tab on startup (when no session files to restore)</source>
-        <translation type="unfinished"></translation>
+        <translation>शुरुआत में स्वागत टैब दिखाएँ (जब पुनर्स्थापित करने के लिए सत्र में कोई फ़ाइल न हो)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉन्ट</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Family:</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉन्ट परिवार:</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Show all fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ॉन्ट दिखाएँ</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>आकार:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Anti-aliased (smooth) font rendering</source>
-        <translation type="unfinished"></translation>
+        <translation>एंटी-एलियास्ड (स्मूथ) फ़ॉन्ट रेंडरिंग</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Caret</source>
-        <translation type="unfinished"></translation>
+        <translation>कर्सर</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>चौड़ाई:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Highlight current line</source>
-        <translation type="unfinished"></translation>
+        <translation>वर्तमान पंक्ति हाइलाइट करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Word wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>शब्द रैप</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Auto-indent</source>
-        <translation type="unfinished"></translation>
+        <translation>अपने-आप इंडेंट</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Right-margin guide</source>
-        <translation type="unfinished"></translation>
+        <translation>दाएँ मार्जिन की गाइड</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show vertical line at column</source>
-        <translation type="unfinished"></translation>
+        <translation>इस स्तंभ पर खड़ी रेखा दिखाएँ</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Large files</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ी फ़ाइलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Memory limit for opening a file:</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल खोलने के लिए मेमोरी सीमा:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source> GB</source>
         <extracomment>unit after the memory-limit number (gigabytes); keep the leading space</extracomment>
-        <translation type="unfinished"></translation>
+        <translation> जीबी</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Default is 2 GB. Notepatra can still open files larger than this — it just asks you to confirm first, because the load needs that much free RAM. Raise the limit if your machine has the memory to spare.</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट 2 GB है। Notepatra इससे बड़ी फ़ाइलें भी खोल सकता है — बस पहले आपसे पुष्टि माँगता है, क्योंकि लोड करने के लिए उतनी खाली RAM चाहिए। अगर आपकी मशीन में पर्याप्त मेमोरी है, तो सीमा बढ़ाएँ।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Fold margin style</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्ड मार्जिन शैली</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Boxed tree (default)</source>
         <extracomment>one of the fold-margin marker styles listed in this combo box</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>बॉक्स वाला ट्री (डिफ़ॉल्ट)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circle tree</source>
-        <translation type="unfinished"></translation>
+        <translation>गोले वाला ट्री</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plain</source>
-        <translation type="unfinished"></translation>
+        <translation>सादा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Boxed</source>
-        <translation type="unfinished"></translation>
+        <translation>बॉक्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circle</source>
-        <translation type="unfinished"></translation>
+        <translation>गोला</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>None (no folding)</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई नहीं (फ़ोल्डिंग नहीं)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Display line numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति संख्याएँ दिखाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display bookmark margin</source>
-        <translation type="unfinished"></translation>
+        <translation>बुकमार्क मार्जिन दिखाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display indent guides</source>
-        <translation type="unfinished"></translation>
+        <translation>इंडेंट गाइड दिखाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display document rulers (horizontal + vertical)</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ रूलर दिखाएँ (क्षैतिज + ऊर्ध्वाधर)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show crosshair overlay (caret guide)</source>
-        <translation type="unfinished"></translation>
+        <translation>क्रॉसहेयर ओवरले दिखाएँ (कर्सर गाइड)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Margins</source>
-        <translation type="unfinished"></translation>
+        <translation>मार्जिन</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Tab settings</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब सेटिंग्स</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tab size (columns):</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब का आकार (स्तंभ):</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Replace tabs with spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब को स्पेस से बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use tab character</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब वर्ण इस्तेमाल करें</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Tab Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब सेटिंग्स</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Enable auto-completion</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वतः-पूर्णता सक्षम करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Trigger after N characters:</source>
         <extracomment>N stands for the number chosen in the spin box next to this label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>N वर्णों के बाद शुरू करें:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Auto-Completion</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वतः-पूर्णता</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Default line ending for new documents</source>
-        <translation type="unfinished"></translation>
+        <translation>नए दस्तावेज़ों के लिए डिफ़ॉल्ट पंक्ति-अंत</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Windows (CR LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows शैली (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Unix शैली (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR — classic Mac OS)</source>
-        <translation type="unfinished"></translation>
+        <translation>Macintosh शैली (CR — पुराना Mac OS)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>New Document</source>
-        <translation type="unfinished"></translation>
+        <translation>नया दस्तावेज़</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>AI Backend</source>
-        <translation type="unfinished"></translation>
+        <translation>AI बैकएंड</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama — ollama serve (default, auto-detect)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama — ollama serve (डिफ़ॉल्ट, अपने-आप पहचान)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>llama.cpp — llama-server --port 8080 (loads GGUF directly)</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp — llama-server --port 8080 (GGUF सीधे लोड करता है)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Custom OpenAI-compatible endpoint — set Base URL + key below</source>
-        <translation type="unfinished"></translation>
+        <translation>कस्टम OpenAI-संगत एंडपॉइंट — नीचे बेस URL + कुंजी सेट करें</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Base URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>बेस URL:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Leave empty to use the default for the chosen backend</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने गए बैकएंड का डिफ़ॉल्ट इस्तेमाल करने के लिए खाली छोड़ें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>API Key:</source>
-        <translation type="unfinished"></translation>
+        <translation>API कुंजी:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Optional — only needed for OpenAI / OpenRouter / authed endpoints</source>
-        <translation type="unfinished"></translation>
+        <translation>वैकल्पिक — केवल OpenAI / OpenRouter / प्रमाणीकरण वाले एंडपॉइंट के लिए ज़रूरी</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Looking for OpenRouter, OpenAI, Azure, or Ollama Cloud? Add those in the AI panel — open it and use its Settings (gear) button to enter the API key. Cloud backends are configured there so your keys stay in one place.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter, OpenAI, Azure या Ollama Cloud चाहिए? इन्हें AI पैनल में जोड़ें — पैनल खोलें और API कुंजी डालने के लिए उसका सेटिंग्स (गियर) बटन इस्तेमाल करें। क्लाउड बैकएंड वहीं कॉन्फ़िगर होते हैं, ताकि आपकी कुंजियाँ एक ही जगह रहें।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Invalid Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य बेस URL</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9672,24 +10171,29 @@ An existing file is never overwritten — pick another name instead.</source>
 
 Example: https://api.openai.com/v1
 Or leave empty to use the default for the chosen backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>बेस URL मान्य http(s) URL जैसा नहीं दिखता।
+
+उदाहरण: https://api.openai.com/v1
+या चुने गए बैकएंड का डिफ़ॉल्ट इस्तेमाल करने के लिए खाली छोड़ें।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Insecure Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>असुरक्षित बेस URL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The Base URL uses http:// to a public host. Your API key would be sent in plaintext and visible to anyone on the network path.
 
 Use https:// or leave the Base URL empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>बेस URL किसी सार्वजनिक होस्ट के लिए http:// इस्तेमाल करता है। आपकी API कुंजी सादे टेक्स्ट में भेजी जाएगी और नेटवर्क के रास्ते में कोई भी उसे देख सकेगा।
+
+https:// इस्तेमाल करें या बेस URL खाली छोड़ें।</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Non-vendor Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>गैर-विक्रेता बेस URL</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9700,7 +10204,13 @@ Use https:// or leave the Base URL empty.</source>
 Only continue if you explicitly trust this host. A malicious &quot;faster mirror&quot; URL is a known way to harvest API keys.
 
 Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>आप अपनी API कुंजी और चैट प्रॉम्प्ट एक गैर-विक्रेता होस्ट को भेजने वाले हैं:
+
+    %1
+
+केवल तभी जारी रखें जब आप इस होस्ट पर स्पष्ट रूप से भरोसा करते हों। दुर्भावनापूर्ण &quot;तेज़ मिरर&quot; URL, API कुंजियाँ चुराने का एक जाना-माना तरीका है।
+
+जारी रखें?</translation>
     </message>
 </context>
 <context>
@@ -9708,88 +10218,88 @@ Continue?</source>
     <message>
         <location filename="../src/preview_pane.cpp" line="+80"/>
         <source>Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks (cells separated by -- %%).</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन Markdown, HTML, Jupyter नोटबुक (.ipynb) और SQL नोटबुक (-- %% से अलग किए गए सेल) दिखाता है।</translation>
     </message>
     <message>
         <location line="+57"/>
         <location line="+239"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन</translation>
     </message>
     <message>
         <location line="-232"/>
         <source>Open in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्राउज़र में खोलें</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>Save the file to open it in a browser</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्राउज़र में खोलने के लिए फ़ाइल संचित करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the saved file in your default browser. It shows the last saved version; unsaved edits are not included.</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित फ़ाइल को अपने डिफ़ॉल्ट ब्राउज़र में खोलें। यह आखिरी संचित संस्करण दिखाता है; असंचित बदलाव शामिल नहीं होते।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open the saved file in your default browser</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित फ़ाइल को अपने डिफ़ॉल्ट ब्राउज़र में खोलें</translation>
     </message>
     <message>
         <location line="+127"/>
         <source>untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>बिना शीर्षक</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Markdown preview — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Markdown पूर्वावलोकन — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML preview — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML पूर्वावलोकन — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notebook — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>नोटबुक — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL notebook — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL नोटबुक — %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>This file is too large to preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह फ़ाइल पूर्वावलोकन के लिए बहुत बड़ी है।</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Scripts are off and nothing is loaded from the network. Use Open in browser to run the page.</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रिप्ट बंद हैं और नेटवर्क से कुछ लोड नहीं होता। पेज चलाने के लिए &quot;ब्राउज़र में खोलें&quot; इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This file is too large for the full preview, so basic rendering is shown. Use Open in browser for the real page.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह फ़ाइल पूरे पूर्वावलोकन के लिए बहुत बड़ी है, इसलिए बेसिक रेंडरिंग दिखाई गई है। असली पेज के लिए &quot;ब्राउज़र में खोलें&quot; इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Basic rendering: modern CSS and scripts are not shown. Use Open in browser for the real page.</source>
-        <translation type="unfinished"></translation>
+        <translation>बेसिक रेंडरिंग: आधुनिक CSS और स्क्रिप्ट नहीं दिखाए जाते। असली पेज के लिए &quot;ब्राउज़र में खोलें&quot; इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Cannot render this notebook: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>यह नोटबुक रेंडर नहीं हो सकती: %1</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>HTML preview (basic) — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML पूर्वावलोकन (बेसिक) — %1</translation>
     </message>
 </context>
 <context>
@@ -9797,69 +10307,70 @@ Continue?</source>
     <message>
         <location filename="../src/projectsearch.cpp" line="+788"/>
         <source>🔍 Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>🔍 प्रोजेक्ट खोज</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Close Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रोजेक्ट खोज बंद करें</translation>
     </message>
     <message>
         <location line="+16"/>
         <location line="+16"/>
         <source>Stream search across file names + contents. Double-click a match to jump to that line.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नाम + सामग्री में स्ट्रीमिंग खोज। उस पंक्ति पर जाने के लिए किसी मिलान पर डबल-क्लिक करें।</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Stream search across file names + contents. Double-click a match to jump to that line.  ·  Each row shows match=N% — 100% means your full phrase is on that line; lower % means some of your words are missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नाम + सामग्री में स्ट्रीमिंग खोज। उस पंक्ति पर जाने के लिए किसी मिलान पर डबल-क्लिक करें।  ·  हर पंक्ति में मिलान=N% दिखता है — 100% का मतलब है आपका पूरा वाक्यांश उस पंक्ति में है; कम % का मतलब है आपके कुछ शब्द नहीं मिले।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Search any text — words, phrases like &quot;import os&quot;, or regex patterns…</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई भी टेक्स्ट खोजें — शब्द, &quot;import os&quot; जैसे वाक्यांश, या regex पैटर्न…</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर:</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Browse…</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्राउज़ करें…</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Search in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर में खोजें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Files:</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइलें:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>*.py, *.js, *.cpp  (empty = all files)</source>
-        <translation type="unfinished"></translation>
+        <translation>*.py, *.js, *.cpp  (खाली = सभी फ़ाइलें)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Match case</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े/छोटे अक्षर मिलाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Tick to make the search case-sensitive (Apple ≠ apple).
 Default OFF — most casual searches don&apos;t care about case.</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज को केस-संवेदी बनाने के लिए टिक करें (Apple ≠ apple)।
+डिफ़ॉल्ट बंद — ज़्यादातर सामान्य खोजों में केस से फ़र्क नहीं पड़ता।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरा शब्द</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9867,12 +10378,15 @@ Default OFF — most casual searches don&apos;t care about case.</source>
 by non-word characters (or start/end of line).
 
 Example: &apos;log&apos; will match &apos;log(x)&apos; but NOT &apos;logger&apos; or &apos;catalog&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>क्वेरी तभी मिलाएँ जब वह पूरे शब्द के रूप में आए — यानी उसके दोनों ओर
+शब्द के अलावा कोई वर्ण हो (या पंक्ति की शुरुआत/अंत)।
+
+उदाहरण: &apos;log&apos; से &apos;log(x)&apos; मिलेगा, पर &apos;logger&apos; या &apos;catalog&apos; नहीं।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Regex</source>
-        <translation type="unfinished"></translation>
+        <translation>रेगेक्स</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9885,12 +10399,20 @@ Examples:
 
 When Regex is on, Whole word and Match all words are ignored —
 the regex pattern is used verbatim.</source>
-        <translation type="unfinished"></translation>
+        <translation>क्वेरी को रेगुलर एक्सप्रेशन (PCRE-शैली) के रूप में समझें।
+
+उदाहरण:
+   \bclass\s+\w+   — class कीवर्ड के बाद कोई आइडेंटिफ़ायर
+   TODO|FIXME|XXX    — तीन में से कोई भी चिह्न
+   ^\s*import\s     — पंक्ति की शुरुआत में import स्टेटमेंट
+
+रेगेक्स चालू होने पर &quot;पूरा शब्द&quot; और &quot;सभी शब्द मिलाएँ&quot; अनदेखे होते हैं —
+रेगेक्स पैटर्न जैसा है वैसा ही इस्तेमाल होता है।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Match all words</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी शब्द मिलाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9907,12 +10429,24 @@ of the results; files with the words scattered separately appear
 lower.
 
 Ignored when Regex is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट बंद — आपकी क्वेरी को एक सटीक वाक्यांश के रूप में खोजा जाता है।
+
+इसे टिक करने पर क्वेरी स्पेस पर बँटती है और वे फ़ाइलें मिलती हैं जिनमें
+हर शब्द हो, किसी भी क्रम में, किसी भी पंक्ति पर।
+
+उदाहरण: यह चालू होने पर &apos;Create abcd&apos; से &apos;CREATE OR ALTER
+PROCEDURE sp_abcd&apos; मिलता है।
+
+जिन फ़ाइलों में आपका टाइप किया हुआ पूरा वाक्यांश है, वे परिणामों में सबसे ऊपर
+आती हैं; जिनमें शब्द अलग-अलग बिखरे हैं, वे
+नीचे आती हैं।
+
+रेगेक्स चालू होने पर अनदेखा।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Also match file names</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नामों से भी मिलाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9922,12 +10456,17 @@ by filename or by file body.
 
 Example: &apos;utils&apos; will find utils.py (name match) AND any file that
 mentions the word &apos;utils&apos; inside (content match).</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई फ़ाइल परिणामों में तब आती है जब उसका नाम या उसकी सामग्री,
+कोई भी क्वेरी से मेल खाए। जब पक्का न हो कि फ़ाइल नाम से खोजें
+या फ़ाइल की सामग्री से, तब इसे टिक करें।
+
+उदाहरण: &apos;utils&apos; से utils.py (नाम का मिलान) और ऐसी हर फ़ाइल मिलेगी
+जिसके अंदर &apos;utils&apos; शब्द है (सामग्री का मिलान)।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Include binary files</source>
-        <translation type="unfinished"></translation>
+        <translation>बाइनरी फ़ाइलें शामिल करें</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9935,238 +10474,242 @@ mentions the word &apos;utils&apos; inside (content match).</source>
 PDFs) are skipped for speed — they contain bytes that aren&apos;t
 human-readable text. Tick to force-search them too (slow on
 large media folders).</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट रूप से बाइनरी फ़ाइलें (छवियाँ, आर्काइव, कंपाइल किए गए ऑब्जेक्ट,
+PDF) गति के लिए छोड़ दी जाती हैं — उनमें ऐसे बाइट होते हैं जो इंसान के
+पढ़ने लायक टेक्स्ट नहीं हैं। इन्हें भी ज़बरदस्ती खोजने के लिए टिक करें (बड़े मीडिया
+फ़ोल्डरों पर धीमा)।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>खोजें</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+498"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
         <location line="-486"/>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास साफ़ करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove every stacked search session</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी जमा खोज सत्र हटाएँ</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Enter a query to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>शुरू करने के लिए क्वेरी डालें।</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Copy location (path:line:col)</source>
-        <translation type="unfinished"></translation>
+        <translation>स्थान कॉपी करें (path:line:col)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy full path</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरा पथ कॉपी करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Copy match line text</source>
-        <translation type="unfinished"></translation>
+        <translation>मिलान वाली पंक्ति का टेक्स्ट कॉपी करें</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>⚠ Enter something to search for.</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ खोजने के लिए कुछ डालें।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>⚠ Folder does not exist: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ फ़ोल्डर मौजूद नहीं है: %1</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot;  %2 — खोज जारी है… · %3 · %4</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर ट्री देखा जा रहा है — 0 फ़ाइलें मिलीं (0%)…</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Cancelling… (stopping worker threads)</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द किया जा रहा है… (वर्कर थ्रेड रोके जा रहे हैं)</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ %1+ मिलान मिले — खोज बहुत व्यापक है। कभी भी रद्द करें दबाएँ या अपनी क्वेरी सीमित करें।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Project Search — large result set</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रोजेक्ट खोज — बहुत सारे परिणाम</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;b&gt;Found %1 matches across %2 file(s).&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%2 फ़ाइलों में %1 मिलान मिले।&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Scanned %1 of %2 files (%3%). %4 file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में से %1 फ़ाइलें स्कैन हुईं (%3%)। %4 फ़ाइलें बाकी हैं।&lt;br&gt;&lt;br&gt;जारी रखने पर 500&amp;nbsp;MB+ RAM लग सकती है और ज़्यादा समय लग सकता है। आप क्या करना चाहते हैं?</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Continue (find more)</source>
-        <translation type="unfinished"></translation>
+        <translation>जारी रखें (और खोजें)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show me these</source>
-        <translation type="unfinished"></translation>
+        <translation>ये दिखाएँ</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>▶ Continuing past %1 matches — full scan in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>▶ %1 मिलानों के बाद भी जारी — पूरा स्कैन चल रहा है।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>⏸ Stopping at your request — wrapping up worker threads… (%1 matches kept)</source>
-        <translation type="unfinished"></translation>
+        <translation>⏸ आपके अनुरोध पर रोका जा रहा है — वर्कर थ्रेड समेटे जा रहे हैं… (%1 मिलान रखे गए)</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>filename matches query</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नाम क्वेरी से मेल खाता है</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>match=%1%</source>
         <extracomment>Relevance badge on a search result row; %1 = percentage, right-aligned</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>मिलान=%1%</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>%1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 मि.से.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 सेकंड</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 min %2 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 मिनट %2 सेकंड</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 h %2 min %3 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 घंटे %2 मिनट %3 सेकंड</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मिलान नहीं — %3 में %1 फ़ाइलें, %2 पंक्तियाँ स्कैन कीं।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
-        <translation type="unfinished"></translation>
+        <translation>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — %2 फ़ाइलों में %1 मिलान दिखाए जा रहे हैं · %3 पंक्तियाँ स्कैन हुईं · %4। और परिणाम देखने के लिए फिर से खोजें।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %2 फ़ाइलों में %1 मिलान · %5 में %3 फ़ाइलें, %4 पंक्तियाँ स्कैन कीं।</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Notepatra — Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — प्रोजेक्ट खोज</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मिलान नहीं · %2 में %1 फ़ाइलें स्कैन कीं।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Notepatra — Project Search (partial)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — प्रोजेक्ट खोज (आंशिक)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>आपके अनुरोध पर रोका गया · %2 फ़ाइलों में %1 मिलान रखे गए · %3।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra — Project Search done</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — प्रोजेक्ट खोज पूरी हुई</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में, %2 फ़ाइलों में %1 मिलान मिले।</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>no hits</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मिलान नहीं</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 in %2</source>
         <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>%2 में %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n मिलान</numerusform>
+            <numerusform>%n मिलान</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n फ़ाइल</numerusform>
+            <numerusform>%n फ़ाइलों</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Walking folder tree — %1 files discovered · %2 elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ोल्डर ट्री देखा जा रहा है — %1 फ़ाइलें मिलीं · %2 बीते</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज जारी — %1 / %2 फ़ाइलें (%3%) · %4 पंक्तियाँ · %5 मिलान · %6 बीते</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>
 · current: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>
+· वर्तमान: %1</translation>
     </message>
 </context>
 <context>
@@ -10174,7 +10717,7 @@ large media folders).</source>
     <message>
         <location line="-1757"/>
         <source>Invalid regex: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>अमान्य रेगेक्स: %1</translation>
     </message>
 </context>
 <context>
@@ -10182,50 +10725,50 @@ large media folders).</source>
     <message>
         <location filename="../src/restclient.cpp" line="+103"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Environment:</source>
-        <translation type="unfinished"></translation>
+        <translation>एनवायरनमेंट:</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+407"/>
         <source>No environment</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई एनवायरनमेंट नहीं</translation>
     </message>
     <message>
         <location line="-406"/>
         <location line="+412"/>
         <source>Environments come from http-client.env.json, and http-client.private.env.json for secrets, next to the .http file.</source>
-        <translation type="unfinished"></translation>
+        <translation>एनवायरनमेंट .http फ़ाइल के बगल की http-client.env.json से आते हैं, और सीक्रेट के लिए http-client.private.env.json से।</translation>
     </message>
     <message>
         <location line="-392"/>
         <source>https://api.example.com/users  or  {{baseUrl}}/users</source>
-        <translation type="unfinished"></translation>
+        <translation>https://api.example.com/users  या  {{baseUrl}}/users</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>भेजें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stop the request that is running</source>
-        <translation type="unfinished"></translation>
+        <translation>चल रहा अनुरोध रोकें</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+41"/>
         <source>Headers</source>
-        <translation type="unfinished"></translation>
+        <translation>हेडर</translation>
     </message>
     <message>
         <location line="-37"/>
@@ -10235,369 +10778,375 @@ large media folders).</source>
 }
 
 For POST/PUT/PATCH requests. {{variables}} work here too.</source>
-        <translation type="unfinished"></translation>
+        <translation>{
+  &quot;name&quot;: &quot;Asha&quot;,
+  &quot;role&quot;: &quot;admin&quot;
+}
+
+POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यहाँ भी काम करते हैं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+34"/>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>बॉडी</translation>
     </message>
     <message>
         <location line="-28"/>
         <location line="+999"/>
         <source>Import cURL</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL आयात करें</translation>
     </message>
     <message>
         <location line="-998"/>
         <source>Fill the request from a pasted curl command</source>
-        <translation type="unfinished"></translation>
+        <translation>पेस्ट की गई curl कमांड से अनुरोध भरें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy as cURL</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL के रूप में कॉपी करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy this request as a curl command. {{variables}} stay unexpanded so tokens are not put on the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस अनुरोध को curl कमांड के रूप में कॉपी करें। {{variables}} विस्तारित नहीं होते, ताकि टोकन क्लिपबोर्ड पर न आएँ।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Response will appear here.</source>
-        <translation type="unfinished"></translation>
+        <translation>रिस्पॉन्स यहाँ दिखेगा।</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Open in tab</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब में खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open the whole response body in a new editor tab</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरी रिस्पॉन्स बॉडी नए एडिटर टैब में खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save…</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save the raw response bytes to a file</source>
-        <translation type="unfinished"></translation>
+        <translation>रिस्पॉन्स के कच्चे बाइट फ़ाइल में संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy the text shown below</source>
-        <translation type="unfinished"></translation>
+        <translation>नीचे दिखाया गया टेक्स्ट कॉपी करें</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Set a method and URL, or press Send Request (%1) in a .http file. The response body shows here; JSON is pretty-printed.</source>
-        <translation type="unfinished"></translation>
+        <translation>मेथड और URL सेट करें, या किसी .http फ़ाइल में अनुरोध भेजें (%1) दबाएँ। रिस्पॉन्स बॉडी यहाँ दिखती है; JSON सुंदर ढंग से फ़ॉर्मेट होकर दिखता है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Status line and response headers.</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टेटस लाइन और रिस्पॉन्स हेडर।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>History</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Double-click to load a request, then press Send. Secret header values are saved as &lt;redacted&gt;; fill them in before re-sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई अनुरोध लोड करने के लिए डबल-क्लिक करें, फिर भेजें दबाएँ। सीक्रेट हेडर मान &lt;redacted&gt; के रूप में संचित होते हैं; दोबारा भेजने से पहले उन्हें भरें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास साफ़ करें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>समय</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Method</source>
-        <translation type="unfinished"></translation>
+        <translation>मेथड</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL पता</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>स्थिति</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>ms</source>
-        <translation type="unfinished"></translation>
+        <translation>मि.से.</translation>
     </message>
     <message>
         <location line="+262"/>
         <source>Environment file problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>एनवायरनमेंट फ़ाइल में समस्या: %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+21"/>
         <location line="+677"/>
         <source>A request is still running. Cancel it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक अनुरोध अभी चल रहा है। पहले उसे रद्द करें।</translation>
     </message>
     <message>
         <location line="-693"/>
         <location line="+22"/>
         <source>Not sent</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया</translation>
     </message>
     <message>
         <location line="-22"/>
         <source>The selection has no request line (METHOD URL).</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन में कोई अनुरोध पंक्ति (METHOD URL) नहीं है।</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>There is no request at line %1. Put the caret inside a request block (between ### lines).</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति %1 पर कोई अनुरोध नहीं है। कर्सर किसी अनुरोध ब्लॉक के अंदर (### पंक्तियों के बीच) रखें।</translation>
     </message>
     <message numerus="yes">
         <location line="+207"/>
         <source>Not sent: undefined variable(s) %1</source>
         <extracomment>%1 = the variable name(s), comma-separated; the count picks the plural form</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>नहीं भेजा गया: अपरिभाषित वेरिएबल %1</numerusform>
+            <numerusform>नहीं भेजा गया: अपरिभाषित वेरिएबल %1</numerusform>
         </translation>
     </message>
     <message>
         <location line="-40"/>
         <source>Enter a URL first.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले कोई URL डालें।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not sent: fill in the &lt;redacted&gt; values</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: &lt;redacted&gt; मान भरें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>History never stores secrets. Replace each &lt;redacted&gt; value in the URL, headers or body (or use a {{variable}}), or paste back a body history did not keep, and press Send again.</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास में सीक्रेट कभी संचित नहीं होते। URL, हेडर या बॉडी में हर &lt;redacted&gt; मान बदलें (या {{variable}} इस्तेमाल करें), या ऐसी बॉडी वापस पेस्ट करें जो इतिहास में नहीं रखी गई थी, और फिर से भेजें दबाएँ।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not sent: body from a file</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: बॉडी फ़ाइल से है</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A body read from a file (%1) is not supported. Paste the body into the Body tab instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल (%1) से पढ़ी गई बॉडी समर्थित नहीं है। इसके बजाय बॉडी को बॉडी टैब में पेस्ट करें।</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Define variables with @name = value in the .http file, or in http-client.env.json / http-client.private.env.json next to it and pick that environment above.</source>
-        <translation type="unfinished"></translation>
+        <translation>वेरिएबल .http फ़ाइल में @name = value से परिभाषित करें, या उसके बगल की http-client.env.json / http-client.private.env.json में, और ऊपर वह एनवायरनमेंट चुनें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 refers back to itself. Define variables with @name = value in the .http file, or in http-client.env.json / http-client.private.env.json next to it and pick that environment above.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 खुद को ही संदर्भित करता है। वेरिएबल .http फ़ाइल में @name = value से परिभाषित करें, या उसके बगल की http-client.env.json / http-client.private.env.json में, और ऊपर वह एनवायरनमेंट चुनें।</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Not sent: unsupported URL</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: असमर्थित URL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only http:// and https:// URLs can be sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल http:// और https:// URL भेजे जा सकते हैं।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Not sent: invalid URL</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: अमान्य URL</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Sending…</source>
-        <translation type="unfinished"></translation>
+        <translation>भेजा जा रहा है…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 %2
 Sending…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2
+भेजा जा रहा है…</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Timed out after %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 सेकंड बाद टाइमआउट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped: response larger than %1</source>
-        <translation type="unfinished"></translation>
+        <translation>रोका गया: रिस्पॉन्स %1 से बड़ा है</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द किया गया</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Redirect not followed. Location: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>रीडायरेक्ट का पालन नहीं किया गया। Location: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+47"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि</translation>
     </message>
     <message>
         <location line="-42"/>
         <source>DNS lookup failed: check the URL or your network.</source>
-        <translation type="unfinished"></translation>
+        <translation>DNS लुकअप विफल: URL या अपना नेटवर्क जाँचें।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connection refused: nothing is listening on that port.</source>
-        <translation type="unfinished"></translation>
+        <translation>कनेक्शन अस्वीकृत: उस पोर्ट पर कुछ भी नहीं सुन रहा।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TLS handshake failed: invalid, expired or self-signed certificate. Certificate errors are never ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>TLS हैंडशेक विफल: अमान्य, समाप्त या सेल्फ़-साइन्ड सर्टिफ़िकेट। सर्टिफ़िकेट त्रुटियाँ कभी अनदेखी नहीं की जातीं।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>TLS: %1</source>
         <extracomment>%1 lists the TLS errors Qt reported, separated by semicolons.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>TLS त्रुटि: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>No response.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई रिस्पॉन्स नहीं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary response, %1 bytes%2. Use Save… to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>बाइनरी रिस्पॉन्स, %1 बाइट%2। इसे रखने के लिए संचित करें… इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Showing the first %1 of %2. Open in tab or Save… gets the whole response.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में से पहले %1 दिखाए जा रहे हैं। पूरा रिस्पॉन्स टैब में खोलें या संचित करें… से मिलेगा।</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Binary response: not shown as text. Use Save… to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>बाइनरी रिस्पॉन्स: टेक्स्ट के रूप में नहीं दिखाया गया। इसे रखने के लिए संचित करें… इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The response has no body.</source>
-        <translation type="unfinished"></translation>
+        <translation>रिस्पॉन्स में कोई बॉडी नहीं है।</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 files (*.%2);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 फ़ाइलें (*.%2);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save Response</source>
-        <translation type="unfinished"></translation>
+        <translation>रिस्पॉन्स संचित करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Saved %1 bytes to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 बाइट %2 में संचित किए गए</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Could not save: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित नहीं हो सका: %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Import failed</source>
-        <translation type="unfinished"></translation>
+        <translation>आयात विफल</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Imported from cURL. Press Send to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL से आयात किया गया। चलाने के लिए भेजें दबाएँ।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Copied as cURL. {{variables}} are left unexpanded so tokens are not put on the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL के रूप में कॉपी किया गया। {{variables}} विस्तारित नहीं किए गए, ताकि टोकन क्लिपबोर्ड पर न आएँ।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copied as cURL.</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL के रूप में कॉपी किया गया।</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Paste a curl command (bash or Windows cmd). Files (-d @file) are never read, and -k does not turn certificate checks off.</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई curl कमांड पेस्ट करें (bash या Windows cmd)। फ़ाइलें (-d @file) कभी नहीं पढ़ी जातीं, और -k सर्टिफ़िकेट जाँच बंद नहीं करता।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>आयात करें</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Loaded from history. Press Send to run it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास से लोड किया गया। फिर से चलाने के लिए भेजें दबाएँ।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Values marked &lt;redacted&gt; were not saved; fill them in before sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;redacted&gt; चिह्नित मान संचित नहीं किए गए थे; भेजने से पहले उन्हें भरें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>History did not keep this body (too large, or not text); paste it in before sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास ने यह बॉडी नहीं रखी (बहुत बड़ी, या टेक्स्ट नहीं); भेजने से पहले इसे पेस्ट करें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ready</source>
-        <translation type="unfinished"></translation>
+        <translation>तैयार</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Could not clear history: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास साफ़ नहीं हो सका: %1</translation>
     </message>
 </context>
 <context>
@@ -10605,7 +11154,7 @@ Sending…</source>
     <message>
         <location filename="../src/rustbridge.cpp" line="+240"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति और स्तंभ संख्याएँ सुधार से पहले के टेक्स्ट की हैं; डिफ़ दिखाएँ दोनों पक्ष दिखाता है।</translation>
     </message>
 </context>
 <context>
@@ -10613,111 +11162,111 @@ Sending…</source>
     <message>
         <location filename="../src/searchresults.cpp" line="+62"/>
         <source>  Search Results</source>
-        <translation type="unfinished"></translation>
+        <translation>  खोज परिणाम</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Close Search Results</source>
-        <translation type="unfinished"></translation>
+        <translation>खोज परिणाम बंद करें</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>साफ़ करें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Clear all stacked search sessions (and on-disk history)</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी जमा खोज सत्र (और डिस्क पर इतिहास) साफ़ करें</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>&amp;Open</source>
-        <translation type="unfinished"></translation>
+        <translation>खोलें (&amp;O)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करें (&amp;C)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy &amp;Path</source>
-        <translation type="unfinished"></translation>
+        <translation>पथ कॉपी करें (&amp;P)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&amp;Expand all</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी विस्तृत करें (&amp;E)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Co&amp;llapse all</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी संक्षिप्त करें (&amp;L)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुनें (&amp;A)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Clear &amp;all sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी सत्र साफ़ करें (&amp;A)</translation>
     </message>
     <message>
         <location line="+167"/>
         <source>🔎  Search &quot;%1&quot; — searching… · %2</source>
         <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot; की खोज — खोज जारी है… · %2</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>no hits</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मिलान नहीं</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 in %2</source>
         <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>%2 में %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n मिलान</numerusform>
+            <numerusform>%n मिलान</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n फ़ाइल</numerusform>
+            <numerusform>%n फ़ाइलों</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>🔎  Search &quot;%1&quot; — %2 · %3</source>
         <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot; की खोज — %2 · %3</translation>
     </message>
     <message numerus="yes">
         <location line="+20"/>
         <source>  %1 (%n hit(s))</source>
         <extracomment>Search results file row: %1 = file name, %n = number of hits.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>  %1 (%n मिलान)</numerusform>
+            <numerusform>  %1 (%n मिलान)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+16"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>  पंक्ति %1:	%2</translation>
     </message>
 </context>
 <context>
@@ -10725,143 +11274,143 @@ Sending…</source>
     <message>
         <location filename="../src/sqlfmtpanel.cpp" line="+29"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेटर</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Dialect:</source>
-        <translation type="unfinished"></translation>
+        <translation>डायलेक्ट:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>UPPERCASE keywords</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े अक्षरों में कीवर्ड</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Indent:</source>
-        <translation type="unfinished"></translation>
+        <translation>इंडेंट:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Claude-style expanded formatting — one column per line, JOINs aligned, WHERE predicates stacked, CASE/WHEN expanded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude-शैली की विस्तृत फ़ॉर्मेटिंग — हर पंक्ति में एक स्तंभ, JOIN संरेखित, WHERE की शर्तें एक के नीचे एक, CASE/WHEN विस्तृत।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Compact</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉम्पैक्ट</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Compact / one-line-where-possible. Short queries stay on a single line; long ones break only at major clauses (SELECT / FROM / WHERE / GROUP BY).</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉम्पैक्ट / जहाँ संभव हो एक पंक्ति में। छोटी क्वेरी एक ही पंक्ति में रहती हैं; लंबी क्वेरी केवल मुख्य क्लॉज़ (SELECT / FROM / WHERE / GROUP BY) पर टूटती हैं।</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+433"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से ठीक करें (Ollama)</translation>
     </message>
     <message>
         <location line="-467"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL सिंटैक्स त्रुटियाँ ठीक करने के लिए लोकल LLM से कहें (मंशा बनी रहती है)।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट कॉपी करें</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>💡 Paste SQL into the panel below, choose dialect, click Format</source>
-        <translation type="unfinished"></translation>
+        <translation>💡 नीचे के पैनल में SQL पेस्ट करें, डायलेक्ट चुनें, फ़ॉर्मेट करें पर क्लिक करें</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Dialect: %1 — keyword set updated</source>
-        <translation type="unfinished"></translation>
+        <translation>डायलेक्ट: %1 — कीवर्ड सेट अपडेट हुआ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Nothing to copy — panel is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉपी करने के लिए कुछ नहीं — पैनल खाली है</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>✓ Copied %1 chars to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 वर्ण क्लिपबोर्ड पर कॉपी किए गए</translation>
     </message>
     <message>
         <location line="+123"/>
         <location line="+37"/>
         <location line="+137"/>
         <source>Empty input — paste SQL into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट खाली है — पहले नीचे के पैनल में SQL पेस्ट करें</translation>
     </message>
     <message>
         <location line="-169"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 वर्ण फ़ॉर्मेट हो रहे हैं (%2)...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ Format failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ फ़ॉर्मेट विफल: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ Format failed (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ फ़ॉर्मेट विफल (अज्ञात त्रुटि)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ Formatter returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ फ़ॉर्मेटर ने खाली आउटपुट लौटाया</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ फ़ॉर्मेट हुआ — %1 वर्ण, %2 पंक्तियाँ</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Compacting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 वर्ण कॉम्पैक्ट हो रहे हैं (%2)...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ Compact failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ कॉम्पैक्ट विफल: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ Compact failed (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ कॉम्पैक्ट विफल (अज्ञात त्रुटि)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ Compact formatter returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ कॉम्पैक्ट फ़ॉर्मेटर ने खाली आउटपुट लौटाया</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ कॉम्पैक्ट — %1 वर्ण, %2 पंक्तियाँ</translation>
     </message>
     <message>
         <location line="+121"/>
         <source>Ollama not running — start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama नहीं चल रहा — इसे शुरू करें: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -10873,46 +11422,52 @@ Sending…</source>
 --   4. Click AI Fix again
 </source>
         <extracomment>Shown as SQL comments in the output pane; keep the leading &quot;--&quot; on every line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>-- Ollama नहीं चल रहा है।
+-- सेटअप:
+--   1. इंस्टॉल करें:  curl -fsSL https://ollama.com/install.sh | sh
+--   2. पुल करें:     ollama pull qwen2.5-coder:7b
+--   3. शुरू करें:    ollama serve
+--   4. फिर से AI से ठीक करें पर क्लिक करें
+</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>No models installed — run: ollama pull qwen2.5-coder:7b</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई मॉडल इंस्टॉल नहीं है — चलाएँ: ollama pull qwen2.5-coder:7b</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Calling Ollama (%1)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama (%1) को कॉल किया जा रहा है…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Fixing…</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से ठीक किया जा रहा है…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI Fixing… (%1 chars)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI से ठीक किया जा रहा है… (%1 वर्ण)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI fix returned empty output — try a different model</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सुधार ने खाली आउटपुट लौटाया — कोई दूसरा मॉडल आज़माएँ</translation>
     </message>
     <message numerus="yes">
         <location line="+25"/>
         <source>Fixed in %1 s with %2 char(s) changed</source>
         <extracomment>%1 is seconds, %2 a signed character delta such as +12 or -3.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 सेकंड में ठीक किया गया, %2 वर्ण बदला</numerusform>
+            <numerusform>%1 सेकंड में ठीक किया गया, %2 वर्ण बदले</numerusform>
         </translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI fix failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सुधार विफल: %1</translation>
     </message>
 </context>
 <context>
@@ -10921,158 +11476,158 @@ Sending…</source>
         <location filename="../src/sql_notebook.cpp" line="+49"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... (%n पंक्ति और)</numerusform>
+            <numerusform>... (%n पंक्तियाँ और)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+109"/>
         <source>Connection the cells run against</source>
-        <translation type="unfinished"></translation>
+        <translation>वह कनेक्शन जिस पर सेल चलते हैं</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Allow writes</source>
-        <translation type="unfinished"></translation>
+        <translation>लेखन की अनुमति दें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Let cells run statements that change data. Always on for the temporary scratch databases.</source>
-        <translation type="unfinished"></translation>
+        <translation>सेल को डेटा बदलने वाले स्टेटमेंट चलाने दें। अस्थायी स्क्रैच डेटाबेस के लिए हमेशा चालू।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Run All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चलाएँ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>रोकें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Tip: add -- %% lines to split this file into cells</source>
-        <translation type="unfinished"></translation>
+        <translation>सुझाव: इस फ़ाइल को सेल में बाँटने के लिए -- %% पंक्तियाँ जोड़ें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
-        <translation type="unfinished"></translation>
+        <translation>-- %% पंक्तियों के बिना, %1 कर्सर के नीचे वाला स्टेटमेंट चलाता है।</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
-        <translation type="unfinished"></translation>
+        <translation>अभी कोई SQL सेल नहीं है। -- %% वाली पंक्तियों से फ़ाइल को सेल में बाँटें</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Timed out after %1 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 सेकंड बाद टाइमआउट।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Timed out after %1 ms.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 मि.से. बाद टाइमआउट।</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Scratch (SQLite, temporary)</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रैच (SQLite, अस्थायी)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Scratch (DuckDB, temporary)</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रैच (DuckDB, अस्थायी)</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>The selected connection no longer exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>चुना गया कनेक्शन अब मौजूद नहीं है।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Could not create a temporary folder for the scratch database.</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रैच डेटाबेस के लिए अस्थायी फ़ोल्डर नहीं बनाया जा सका।</translation>
     </message>
     <message>
         <location line="+119"/>
         <source>[%1] Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>[%1] नोट्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>[%1] SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>[%1] SQL सेल</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>चलाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run this cell (%1 in the editor; %2 runs and moves to the next cell)</source>
-        <translation type="unfinished"></translation>
+        <translation>यह सेल चलाएँ (एडिटर में %1; %2 चलाकर अगले सेल पर ले जाता है)</translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Running...</source>
-        <translation type="unfinished"></translation>
+        <translation>चल रहा है...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(stale: the cell changed since this run) %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(पुराना: इस रन के बाद सेल बदला है) %1</translation>
     </message>
     <message>
         <location line="+67"/>
         <location line="+86"/>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि: %1</translation>
     </message>
     <message>
         <location line="-43"/>
         <source>The database may still finish the query in the background; its result is discarded.</source>
-        <translation type="unfinished"></translation>
+        <translation>हो सकता है डेटाबेस बैकग्राउंड में क्वेरी पूरी कर दे; उसका परिणाम छोड़ दिया जाता है।</translation>
     </message>
     <message numerus="yes">
         <location line="+28"/>
         <source>%n row(s) in %1 ms (truncated: showing the first %2 rows)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 मि.से. में %n पंक्ति (छोटा किया गया: पहली %2 पंक्तियाँ दिखाई जा रही हैं)</numerusform>
+            <numerusform>%1 मि.से. में %n पंक्तियाँ (छोटा किया गया: पहली %2 पंक्तियाँ दिखाई जा रही हैं)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n row(s) in %1 ms</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 मि.से. में %n पंक्ति</numerusform>
+            <numerusform>%1 मि.से. में %n पंक्तियाँ</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Done in %1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 मि.से. में पूरा हुआ</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+101"/>
         <source>Stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>रोका गया।</translation>
     </message>
     <message>
         <location line="-99"/>
         <source>Error: read-only connection. This statement changes data or is not a single statement; tick &quot;Allow writes&quot; to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>त्रुटि: केवल-पठन कनेक्शन। यह स्टेटमेंट डेटा बदलता है या एक अकेला स्टेटमेंट नहीं है; इसे चलाने के लिए &quot;लेखन की अनुमति दें&quot; पर टिक करें।</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Statement at line %1: </source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति %1 पर स्टेटमेंट: </translation>
     </message>
 </context>
 <context>
@@ -11080,132 +11635,132 @@ Sending…</source>
     <message>
         <location filename="../src/tabmanager.cpp" line="+117"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>बंद करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Close Multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>कई बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All BUT This</source>
-        <translation type="unfinished"></translation>
+        <translation>इसके अलावा सभी बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>बाईं ओर के सभी बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>दाईं ओर के सभी बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी बंद करें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save As...</source>
-        <translation type="unfinished"></translation>
+        <translation>इस नाम से संचित करें...</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>नाम बदलें...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Copy Full Path</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरा पथ कॉपी करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नाम कॉपी करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Directory Path</source>
-        <translation type="unfinished"></translation>
+        <translation>डायरेक्टरी पथ कॉपी करें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Open Containing Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल वाला फ़ोल्डर खोलें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Terminal Here</source>
-        <translation type="unfinished"></translation>
+        <translation>यहाँ टर्मिनल खोलें</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Read-Only</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल-पठन</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Apply Color to Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब पर रंग लगाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Red</source>
-        <translation type="unfinished"></translation>
+        <translation>लाल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Orange</source>
-        <translation type="unfinished"></translation>
+        <translation>नारंगी</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>पीला</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>हरा</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>नीला</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Purple</source>
-        <translation type="unfinished"></translation>
+        <translation>बैंगनी</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>गुलाबी</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Custom Color...</source>
-        <translation type="unfinished"></translation>
+        <translation>कस्टम रंग...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pick Tab Color</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब का रंग चुनें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Color</source>
-        <translation type="unfinished"></translation>
+        <translation>रंग हटाएँ</translation>
     </message>
 </context>
 <context>
@@ -11213,89 +11768,90 @@ Sending…</source>
     <message>
         <location filename="../src/terminal.cpp" line="+310"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>टर्मिनल</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Type a command and press Enter…</source>
-        <translation type="unfinished"></translation>
+        <translation>कमांड टाइप करें और Enter दबाएँ…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>रोकें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Terminate the running command</source>
-        <translation type="unfinished"></translation>
+        <translation>चल रही कमांड बंद करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट कॉपी करें</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[exit %1]&lt;/span&gt;&lt;br&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[निकास कोड %1]&lt;/span&gt;&lt;br&gt;</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Terminal — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>टर्मिनल — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;Notepatra Terminal&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;Notepatra टर्मिनल&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:#808080;&apos;&gt;Shell: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; · &amp;nbsp; %2&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#808080;&apos;&gt;शेल: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; · &amp;nbsp; %2&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;span style=&apos;color:#808080;&apos;&gt;Type commands below. cd, clear, and any %1 syntax work.&lt;/span&gt;
 </source>
         <extracomment>%1 = shell name (bash, zsh, pwsh...); &quot;cd&quot; and &quot;clear&quot; are commands, keep them</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#808080;&apos;&gt;नीचे कमांड टाइप करें। cd, clear और %1 का कोई भी सिंटैक्स काम करता है।&lt;/span&gt;
+</translation>
     </message>
     <message>
         <location line="+117"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: No such directory&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: ऐसी कोई डायरेक्टरी नहीं&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; is interactive — opening in a system console window.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; इंटरैक्टिव है — सिस्टम कंसोल विंडो में खोला जा रहा है।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;Could not start cmd.exe.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;cmd.exe शुरू नहीं हो सका।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` not found — install util-linux to run interactive CLIs inline.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` नहीं मिला — इंटरैक्टिव CLI को इनलाइन चलाने के लिए util-linux इंस्टॉल करें।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 चल रहा है — इनपुट भेजने के लिए नीचे टाइप करें, बंद करने के लिए रोकें दबाएँ&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; is a fullscreen TTY app — opening in your system terminal.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; फ़ुल-स्क्रीन TTY ऐप है — आपके सिस्टम टर्मिनल में खोला जा रहा है।&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;No terminal emulator found on PATH.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;PATH पर कोई टर्मिनल एमुलेटर नहीं मिला।&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -11303,17 +11859,17 @@ Sending…</source>
     <message>
         <location filename="../src/updater.cpp" line="+339"/>
         <source>Downloading — %1 / %2 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड हो रहा है — %1 / %2 MB</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Downloading — %1 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड हो रहा है — %1 MB</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Launch Installer</source>
-        <translation type="unfinished"></translation>
+        <translation>इंस्टॉलर चलाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11321,123 +11877,140 @@ Sending…</source>
 %1
 
 The file has been downloaded and verified. You can run it manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>इंस्टॉलर नहीं चल सका:
+%1
+
+फ़ाइल डाउनलोड और सत्यापित हो चुकी है। आप इसे मैन्युअल रूप से चला सकते हैं।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Open DMG</source>
-        <translation type="unfinished"></translation>
+        <translation>DMG खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not open the disk image.
 It has been downloaded to:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>डिस्क इमेज नहीं खुल सकी।
+यह यहाँ डाउनलोड हुई है:
+%1</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Notepatra could not tell how this copy was installed, so it will not guess which installer to use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra यह पता नहीं लगा सका कि यह प्रति कैसे इंस्टॉल हुई थी, इसलिए वह अंदाज़े से इंस्टॉलर नहीं चुनेगा।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This release has no %1 download, the kind of install this copy came from. Notepatra will not switch it to a different kind of install.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस रिलीज़ में %1 डाउनलोड नहीं है, जो उस प्रकार का इंस्टॉल है जिससे यह प्रति आई थी। Notepatra इसे किसी दूसरे प्रकार के इंस्टॉल पर नहीं बदलेगा।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>No installer matching your platform was found in this release.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस रिलीज़ में आपके प्लैटफ़ॉर्म से मेल खाता कोई इंस्टॉलर नहीं मिला।</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+21"/>
         <location line="+13"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>अपडेट</translation>
     </message>
     <message>
         <location line="-33"/>
         <source>%1 Opening the release page so you can pick a download manually.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 रिलीज़ पेज खोला जा रहा है, ताकि आप मैन्युअल रूप से कोई डाउनलोड चुन सकें।
+
+आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>This release does not publish a SHA256SUMS file, so we cannot verify the download. Opening the release page so you can download + verify manually.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह रिलीज़ SHA256SUMS फ़ाइल प्रकाशित नहीं करती, इसलिए हम डाउनलोड को सत्यापित नहीं कर सकते। रिलीज़ पेज खोला जा रहा है, ताकि आप मैन्युअल रूप से डाउनलोड + सत्यापित कर सकें।
+
+आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Could not locate a writable Downloads folder. Aborting.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>लिखने योग्य Downloads फ़ोल्डर नहीं मिला। रोका जा रहा है।
+
+आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Downloading Notepatra %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra %1 डाउनलोड हो रहा है</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Starting download…</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड शुरू हो रहा है…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Download Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड विफल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The download did not complete. Your current installation is untouched.
 
 You can try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड पूरा नहीं हुआ। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।
+
+आप बाद में फिर से प्रयास कर सकते हैं।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Verifying checksum…</source>
-        <translation type="unfinished"></translation>
+        <translation>चेकसम सत्यापित हो रहा है…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Checksum Unreachable</source>
-        <translation type="unfinished"></translation>
+        <translation>चेकसम तक नहीं पहुँच सका</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not download the SHA256SUMS file. Refusing to install an unverified download.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA256SUMS फ़ाइल डाउनलोड नहीं हो सकी। बिना सत्यापन वाला डाउनलोड इंस्टॉल करने से इनकार।
+
+आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checksum Missing</source>
-        <translation type="unfinished"></translation>
+        <translation>चेकसम मौजूद नहीं</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The SHA256SUMS file does not list %1. Refusing to install an unverified download.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA256SUMS फ़ाइल में %1 सूचीबद्ध नहीं है। बिना सत्यापन वाला डाउनलोड इंस्टॉल करने से इनकार।
+
+आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Checksum Mismatch</source>
-        <translation type="unfinished"></translation>
+        <translation>चेकसम मेल नहीं खाता</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11447,83 +12020,88 @@ Expected: %1
 Actual:&amp;nbsp;&amp;nbsp; %2
 
 The download has been deleted. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड अपेक्षित SHA-256 से मेल नहीं खाता। हो सकता है रास्ते में यह खराब हो गया हो।
+
+अपेक्षित: %1
+वास्तविक:&amp;nbsp;&amp;nbsp; %2
+
+डाउनलोड हटा दिया गया है। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Verifying signature…</source>
-        <translation type="unfinished"></translation>
+        <translation>हस्ताक्षर सत्यापित हो रहा है…</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Signature Verification Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>हस्ताक्षर सत्यापन विफल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;b&gt;Cosign signature verification failed.&lt;/b&gt;&lt;br&gt;&lt;br&gt;The downloaded file (&lt;code&gt;%1&lt;/code&gt;) does not appear to be a legitimate signed build of Notepatra %2. Refusing to install.&lt;br&gt;&lt;br&gt;The download has been deleted. Your current installation is untouched.&lt;br&gt;&lt;br&gt;&lt;small&gt;cosign stderr: %3&lt;/small&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Cosign हस्ताक्षर सत्यापन विफल।&lt;/b&gt;&lt;br&gt;&lt;br&gt;डाउनलोड की गई फ़ाइल (&lt;code&gt;%1&lt;/code&gt;) Notepatra %2 का वैध हस्ताक्षरित बिल्ड नहीं लगती। इंस्टॉल करने से इनकार।&lt;br&gt;&lt;br&gt;डाउनलोड हटा दिया गया है। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।&lt;br&gt;&lt;br&gt;&lt;small&gt;cosign stderr: %3&lt;/small&gt;</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Rename Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>नाम बदलना विफल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not finalize the download file. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>डाउनलोड फ़ाइल को अंतिम रूप नहीं दिया जा सका। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder. Close Notepatra, then unpack the zip over the folder this copy runs from:&lt;br&gt;&lt;code&gt;%3&lt;/code&gt;&lt;br&gt;&lt;br&gt;Your current installation is untouched until you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 आपके Downloads फ़ोल्डर में संचित किया गया है:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;हम फ़ोल्डर खोलेंगे। Notepatra बंद करें, फिर zip को उस फ़ोल्डर के ऊपर अनपैक करें जहाँ से यह प्रति चलती है:&lt;br&gt;&lt;code&gt;%3&lt;/code&gt;&lt;br&gt;&lt;br&gt;जब तक आप ऐसा नहीं करते, आपका मौजूदा इंस्टॉलेशन अपरिवर्तित रहता है।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 is ready to install.&lt;br&gt;&lt;br&gt;&lt;b&gt;This running copy of Notepatra will close now&lt;/b&gt; so the installer can replace it — otherwise Windows will refuse with &amp;ldquo;app already running.&amp;rdquo; Make sure you&apos;ve saved any open files before continuing.&lt;br&gt;&lt;br&gt;The installer launches immediately after; Windows will ask for permission — accept it to complete the install.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 इंस्टॉल के लिए तैयार है।&lt;br&gt;&lt;br&gt;&lt;b&gt;Notepatra की यह चल रही प्रति अब बंद होगी&lt;/b&gt;, ताकि इंस्टॉलर इसे बदल सके — वरना Windows &amp;ldquo;app already running&amp;rdquo; कहकर मना कर देगा। आगे बढ़ने से पहले पक्का कर लें कि आपने सभी खुली फ़ाइलें संचित कर ली हैं।&lt;br&gt;&lt;br&gt;इसके तुरंत बाद इंस्टॉलर शुरू होता है; Windows अनुमति माँगेगा — इंस्टॉल पूरा करने के लिए उसे स्वीकार करें।</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;The Notepatra %1 disk image will open in Finder. Drag Notepatra.app into your Applications folder to replace the current version.&lt;br&gt;&lt;br&gt;Your current installation is untouched until you drop the new one in.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 की डिस्क इमेज Finder में खुलेगी। मौजूदा संस्करण को बदलने के लिए Notepatra.app को अपने Applications फ़ोल्डर में खींचें।&lt;br&gt;&lt;br&gt;जब तक आप नया संस्करण वहाँ नहीं डालते, आपका मौजूदा इंस्टॉलेशन अपरिवर्तित रहता है।</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can move the new AppImage into place (e.g. replace your existing &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or wherever you keep it). Don&apos;t forget &lt;code&gt;chmod +x&lt;/code&gt; if your file manager strips the executable bit. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 आपके Downloads फ़ोल्डर में संचित किया गया है:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;हम फ़ोल्डर खोलेंगे, ताकि आप नया AppImage उसकी जगह पर रख सकें (जैसे अपनी मौजूदा &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; फ़ाइल बदलें, या जहाँ भी आप इसे रखते हैं)। अगर आपका फ़ाइल मैनेजर executable बिट हटा देता है, तो &lt;code&gt;chmod +x&lt;/code&gt; चलाना न भूलें। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can extract the tarball and replace the existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; if you used the install script, or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt; for a system-wide install). Example: &lt;code&gt;tar xzf %3 &amp;amp;&amp;amp; mv notepatra ~/.local/bin/&lt;/code&gt;. Your current installation is untouched.</source>
         <extracomment>%1 = version tag, %2 = downloaded file path, %3 = downloaded file name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 आपके Downloads फ़ोल्डर में संचित किया गया है:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;हम फ़ोल्डर खोलेंगे, ताकि आप tarball निकालकर मौजूदा &lt;code&gt;notepatra&lt;/code&gt; बाइनरी बदल सकें (आम तौर पर &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt;, अगर आपने इंस्टॉल स्क्रिप्ट इस्तेमाल की थी, या सिस्टम-व्यापी इंस्टॉल के लिए &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;)। उदाहरण: &lt;code&gt;tar xzf %3 &amp;amp;&amp;amp; mv notepatra ~/.local/bin/&lt;/code&gt;। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can open the downloaded file and replace your current Notepatra installation with its contents. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 आपके Downloads फ़ोल्डर में संचित किया गया है:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;हम फ़ोल्डर खोलेंगे, ताकि आप डाउनलोड की गई फ़ाइल खोलकर अपने मौजूदा Notepatra इंस्टॉलेशन को उसकी सामग्री से बदल सकें। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Ready to Install</source>
-        <translation type="unfinished"></translation>
+        <translation>इंस्टॉल के लिए तैयार</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Close Notepatra &amp;&amp; Install</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra बंद करें &amp;&amp; इंस्टॉल करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>जारी रखें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep file, do it later</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल रखें, बाद में करें</translation>
     </message>
 </context>
 <context>
@@ -11531,47 +12109,47 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/charts/vega_chart_renderer.cpp" line="+235"/>
         <source>WebEngine page failed to load</source>
-        <translation type="unfinished"></translation>
+        <translation>WebEngine पेज लोड नहीं हो सका</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Web view not initialised</source>
-        <translation type="unfinished"></translation>
+        <translation>वेब व्यू आरंभ नहीं हुआ</translation>
     </message>
     <message>
         <location line="+217"/>
         <source>Inline Vega-Lite charts aren&apos;t available in the macOS build</source>
-        <translation type="unfinished"></translation>
+        <translation>इनलाइन Vega-Lite चार्ट macOS बिल्ड में उपलब्ध नहीं हैं</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Inline Vega-Lite charts need the Full build (Linux / Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>इनलाइन Vega-Lite चार्ट के लिए Full बिल्ड चाहिए (Linux / Windows)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>इनलाइन Vega-Lite चार्ट macOS पर उपलब्ध नहीं हैं (Apple-Silicon के लिए Qt5 WebEngine नहीं है)। JSON देखें इस्तेमाल करें, या नेटिव ```chart ब्लॉक — वे हर प्लैटफ़ॉर्म पर रेंडर होते हैं।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Available in the Full build (Linux &amp; Windows) — swap your Lite binary for the Full download to render charts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Full बिल्ड में उपलब्ध (Linux और Windows) — चार्ट रेंडर करने के लिए अपनी Lite बाइनरी की जगह Full डाउनलोड इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Install charts pack</source>
-        <translation type="unfinished"></translation>
+        <translation>चार्ट पैक इंस्टॉल करें</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>View JSON instead</source>
-        <translation type="unfinished"></translation>
+        <translation>इसके बजाय JSON देखें</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>JSON shown below</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON नीचे दिखाया गया है</translation>
     </message>
 </context>
 <context>
@@ -11579,275 +12157,275 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/welcome.cpp" line="+223"/>
         <source>Welcome to Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra में आपका स्वागत है</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A native C++/Rust code editor with local-first AI (cloud-optional). Built for the AI era — free forever, no telemetry, no mandatory API key*.</source>
-        <translation type="unfinished"></translation>
+        <translation>लोकल-फ़र्स्ट AI (क्लाउड वैकल्पिक) वाला नेटिव C++/Rust कोड एडिटर। AI युग के लिए बना — हमेशा मुफ़्त, कोई टेलीमेट्री नहीं, कोई अनिवार्य API कुंजी नहीं*।</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via Settings → AI; those requests leave your machine if you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>* आप सेटिंग्स → AI सहायक से क्लाउड LLM (OpenAI / OpenRouter / आदि) चुन सकते हैं; ऐसा करने पर वे अनुरोध आपकी मशीन से बाहर जाते हैं।</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>  New file</source>
-        <translation type="unfinished"></translation>
+        <translation>  नई फ़ाइल</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>  Open file…</source>
-        <translation type="unfinished"></translation>
+        <translation>  फ़ाइल खोलें…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>  Open folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>  फ़ोल्डर खोलें…</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Recent files</source>
-        <translation type="unfinished"></translation>
+        <translation>हाल की फ़ाइलें</translation>
     </message>
     <message>
         <location line="+107"/>
         <source>Everything built-in — no plugins to install</source>
-        <translation type="unfinished"></translation>
+        <translation>सब कुछ बिल्ट-इन — कोई प्लगइन इंस्टॉल नहीं करना</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Project Search (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रोजेक्ट खोज (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Lightning-fast recursive search across file names AND contents. Any size, any language. Exact line:col coordinates — double-click a match to jump the caret to the exact character.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल नामों और सामग्री, दोनों में बिजली-सी तेज़ रिकर्सिव खोज। कोई भी आकार, कोई भी भाषा। सटीक line:col निर्देशांक — कर्सर को ठीक उसी वर्ण पर ले जाने के लिए किसी मिलान पर डबल-क्लिक करें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+117"/>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक</translation>
     </message>
     <message>
         <location line="-116"/>
         <source>Local-first AI — Ollama · llama.cpp (GGUF) · LM Studio · any OpenAI-compatible server. Cloud backends optional: OpenRouter, OpenAI, Azure, Ollama Cloud. Explain · Find Bugs · Refactor · Tests. Zero telemetry.</source>
-        <translation type="unfinished"></translation>
+        <translation>लोकल-फ़र्स्ट AI — Ollama · llama.cpp (GGUF) · LM Studio · कोई भी OpenAI-संगत सर्वर। क्लाउड बैकएंड वैकल्पिक: OpenRouter, OpenAI, Azure, Ollama Cloud। समझाएँ · बग ढूँढें · रीफ़ैक्टर करें · टेस्ट। शून्य टेलीमेट्री।</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+115"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>टर्मिनल</translation>
     </message>
     <message>
         <location line="-114"/>
         <source>Built-in shell tab. Run git, npm, make, cargo — without leaving the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन शेल टैब। git, npm, make, cargo चलाएँ — एडिटर छोड़े बिना।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>तुलना</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Word-level diff with red/green intra-line highlighting. Pick any two tabs or any file on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>लाल/हरी इंट्रा-लाइन हाइलाइटिंग के साथ शब्द-स्तर का डिफ़। कोई भी दो टैब या डिस्क की कोई भी फ़ाइल चुनें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON टूल्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format · Minify · Fix + Format · AI Fix. Fixes trailing commas, unquoted keys, single quotes; says where anything else is wrong.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट करें · मिनिफ़ाई करें · ठीक करें + फ़ॉर्मेट करें · AI से ठीक करें। आखिरी कॉमा, बिना कोट वाली कुंजियाँ और सिंगल कोट ठीक करता है; बाकी कोई गड़बड़ी हो तो बताता है कि कहाँ है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML टूल्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format with configurable indent, minify, check structure, AI Fix suggestions.</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉन्फ़िगर करने लायक इंडेंट के साथ फ़ॉर्मेट करें, मिनिफ़ाई करें, संरचना जाँचें, AI से सुधार के सुझाव।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL फ़ॉर्मेटर</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite. UPPERCASE/lowercase keywords, custom indent.</source>
-        <translation type="unfinished"></translation>
+        <translation>T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite। बड़े/छोटे अक्षरों में कीवर्ड, कस्टम इंडेंट।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रैकेट टूल्स</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checks for mismatched brackets / braces / parens. Auto-fix + AI Fix for anything the parser can&apos;t repair.</source>
-        <translation type="unfinished"></translation>
+        <translation>बेमेल ब्रैकेट / कर्ली ब्रेस / कोष्ठक जाँचता है। अपने-आप ठीक करें + AI से ठीक करें, उन गड़बड़ियों के लिए जिन्हें पार्सर ठीक नहीं कर सकता।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>REST क्लाइंट</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Built-in HTTP request tester. Pretty-prints JSON responses. Import curl commands.</source>
-        <translation type="unfinished"></translation>
+        <translation>बिल्ट-इन HTTP अनुरोध टेस्टर। JSON रिस्पॉन्स सुंदर ढंग से फ़ॉर्मेट करता है। curl कमांड आयात करें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Noter (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter मीटिंग नोट्स (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Meeting notes. AI Extract pulls a summary + action items; reminders fire while Notepatra runs (Noter tab not required), all in a central Reminders list. Local-first, no bots.</source>
-        <translation type="unfinished"></translation>
+        <translation>मीटिंग नोट्स। AI Extract सारांश + कार्य-बिंदु निकालता है; Notepatra चलते समय रिमाइंडर बजते हैं (Noter टैब खुला होना ज़रूरी नहीं), सब एक केंद्रीय Reminders सूची में। लोकल-फ़र्स्ट, कोई बॉट नहीं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Password Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>पासवर्ड जनरेटर</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Random passwords, word passphrases and SSH key pairs (Ed25519 / ECDSA / RSA) from the OS random source, with a real entropy readout. Fully offline · nothing written to disk unless you save a key · the clipboard clears itself after 30 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>OS के रैंडम स्रोत से रैंडम पासवर्ड, शब्दों वाले पासफ़्रेज़ और SSH कुंजी जोड़ियाँ (Ed25519 / ECDSA / RSA), असली एन्ट्रॉपी माप के साथ। पूरी तरह ऑफ़लाइन · जब तक आप कोई कुंजी संचित नहीं करते, डिस्क पर कुछ नहीं लिखा जाता · 30 सेकंड बाद क्लिपबोर्ड अपने-आप साफ़ हो जाता है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Preview Pane (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्वावलोकन पैन (%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Live Markdown and HTML preview beside the editor, a read-only Jupyter .ipynb viewer, and SQL notebook cells (split on &quot;-- %%&quot; lines) you run one at a time with %1.</source>
         <extracomment>%1 = a keyboard shortcut; &quot;-- %%&quot; is literal SQL notebook cell syntax, keep it.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>एडिटर के बगल में Markdown और HTML का लाइव पूर्वावलोकन, केवल-पठन Jupyter .ipynb व्यूअर, और SQL नोटबुक सेल (&quot;-- %%&quot; पंक्तियों पर बँटे), जिन्हें आप %1 से एक-एक करके चलाते हैं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data Analyst</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा विश्लेषक</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The Data mode of the AI dock: ask about your CSV files and saved database connections in plain words and get answers with charts inline. Add sources with Manage Connections…</source>
-        <translation type="unfinished"></translation>
+        <translation>AI डॉक का डेटा मोड: अपनी CSV फ़ाइलों और संचित डेटाबेस कनेक्शनों के बारे में सीधी भाषा में पूछें और चार्ट के साथ जवाब पाएँ। स्रोत कनेक्शन प्रबंधित करें… से जोड़ें।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>डायग्राम</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write flow charts, ER diagrams and system designs as .npd text with a live canvas beside it. AI Generate, Mermaid import, PNG and PDF export. Tools › Diagram.</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़्लो चार्ट, ER डायग्राम और सिस्टम डिज़ाइन .npd टेक्स्ट के रूप में लिखें, बगल में लाइव कैनवस के साथ। AI से जनरेट करें, Mermaid आयात, PNG और PDF निर्यात। टूल्स › डायग्राम।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The notepatra-mcp sidecar lets Claude Desktop and other MCP clients read and edit your open tabs, local only. Every write waits for your Approve in this window. Click for the setup guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>notepatra-mcp साइडकार Claude Desktop और दूसरे MCP क्लाइंट को आपके खुले टैब पढ़ने और संपादित करने देता है, केवल लोकल। हर लेखन इस विंडो में आपकी स्वीकृति (स्वीकृत करें) का इंतज़ार करता है। सेटअप गाइड के लिए क्लिक करें।</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>Essential keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़रूरी कीबोर्ड शॉर्टकट</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New file</source>
-        <translation type="unfinished"></translation>
+        <translation>नई फ़ाइल</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल खोलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>इस नाम से संचित करें…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी संचित करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close tab</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब बंद करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>ढूँढें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति पर जाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Duplicate line</source>
-        <translation type="unfinished"></translation>
+        <translation>पंक्ति डुप्लिकेट करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle comment</source>
-        <translation type="unfinished"></translation>
+        <translation>टिप्पणी टॉगल करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Jump to matching brace</source>
-        <translation type="unfinished"></translation>
+        <translation>मिलते ब्रैकेट पर जाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find next / previous</source>
-        <translation type="unfinished"></translation>
+        <translation>अगला / पिछला ढूँढें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Fold all</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी फ़ोल्ड करें</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Tip: run &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; for a local AI Assistant. With Ollama, your code stays on your machine. Cloud backends (OpenAI, OpenRouter, Azure, Ollama Cloud) are available too — opt-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>सुझाव: लोकल AI सहायक के लिए &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; चलाएँ। Ollama के साथ आपका कोड आपकी मशीन पर ही रहता है। क्लाउड बैकएंड (OpenAI, OpenRouter, Azure, Ollama Cloud) भी उपलब्ध हैं — आपकी मर्ज़ी से।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Don&apos;t show this tab on startup</source>
-        <translation type="unfinished"></translation>
+        <translation>शुरुआत में यह टैब न दिखाएँ</translation>
     </message>
 </context>
 <context>
@@ -11855,18 +12433,18 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/main.cpp" line="+547"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक और Notepatra चल रहा है पर जवाब नहीं दे रहा — एक अस्थायी विंडो खोली गई; आपका संचित सत्र अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Notepatra closed unexpectedly last time.</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछली बार Notepatra अचानक बंद हो गया था।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <extracomment>%1 is a comma-separated list of the file paths given on the command line</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>नहीं खुल सका: %1 (नहीं मिला या फ़ाइल नहीं है)</translation>
     </message>
 </context>
 </TS>
