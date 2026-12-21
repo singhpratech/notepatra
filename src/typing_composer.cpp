@@ -73,14 +73,6 @@ bool isProseLexer(const QString &lang) {
 
 bool has(const QString &d, const char *word) { return d.contains(QLatin1String(word)); }
 
-QString editorLineBeforeCaret(QsciScintilla *ed) {
-    const long len = ed->SendScintilla(QsciScintillaBase::SCI_GETCURLINE, 0UL, static_cast<char *>(nullptr));
-    QByteArray line(int(len) + 1, '\0');
-    const long caret =
-        ed->SendScintilla(QsciScintillaBase::SCI_GETCURLINE, static_cast<unsigned long>(len + 1), line.data());
-    return QString::fromUtf8(line.constData(), int(qBound(0L, caret, len)));
-}
-
 // A TeX comment: an unescaped % earlier on the line.
 bool inTexComment(const QString &line) {
     for (int i = 0; i < line.size(); ++i)
@@ -368,6 +360,18 @@ void TypingComposer::commitPending() {
     commit(m_candidates.value(m_selected, m_buffer), nullptr);
 }
 
+QString TypingComposer::editorTextBeforeCaret(QsciScintilla *ed) {
+    const long caret = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+    const long line = ed->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, caret);
+    long from = qMax(ed->SendScintilla(QsciScintillaBase::SCI_POSITIONFROMLINE, line), caret - 4000);
+    const auto *p = reinterpret_cast<const char *>(
+        ed->SendScintilla(QsciScintillaBase::SCI_GETRANGEPOINTER, from, caret - from));
+    if (!p || caret <= from) return QString();
+    int skip = 0;  // start on a whole UTF-8 character
+    while (skip < caret - from && (uchar(p[skip]) & 0xC0) == 0x80) ++skip;
+    return QString::fromUtf8(p + skip, int(caret - from) - skip);
+}
+
 bool TypingComposer::composeAllowedAt(QsciScintilla *ed) {
     QsciLexer *lexer = ed ? ed->lexer() : nullptr;
     if (!lexer || isProseLexer(QString::fromLatin1(lexer->language()))) return true;
@@ -388,7 +392,7 @@ bool TypingComposer::composeAllowedAt(QsciScintilla *ed) {
     if ((lang == QLatin1String("Jinja") || lang == QLatin1String("Twig") || lang == QLatin1String("Liquid")) &&
         inTemplateTag(ed, caret))
         return false;
-    if (lang == QLatin1String("TeX") && inTexComment(editorLineBeforeCaret(ed))) return true;
+    if (lang == QLatin1String("TeX") && inTexComment(editorTextBeforeCaret(ed))) return true;
     // Letters after a backslash are a command or an escape (\section, \n), never a word.
     long run = caret;
     auto charAt = [ed](long p) { return char(ed->SendScintilla(QsciScintillaBase::SCI_GETCHARAT, p)); };
@@ -561,7 +565,7 @@ void TypingComposer::startOrAppend(QWidget *w, const QString &text) {
 
 QString TypingComposer::lineBeforeCaret() const {
     QWidget *w = m_target;
-    if (auto *ed = qobject_cast<QsciScintilla *>(w)) return editorLineBeforeCaret(ed);
+    if (auto *ed = qobject_cast<QsciScintilla *>(w)) return editorTextBeforeCaret(ed);
     if (auto *le = qobject_cast<QLineEdit *>(w)) return le->text().left(le->cursorPosition());
     if (auto *pe = qobject_cast<QPlainTextEdit *>(w))
         return pe->textCursor().block().text().left(pe->textCursor().positionInBlock());

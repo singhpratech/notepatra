@@ -59,7 +59,6 @@
 #include <QJsonObject>
 #include <QDesktopServices>
 #include <QEventLoop>
-#include <QSet>
 #include <QSettings>
 #include <QTimer>
 #include <QUrl>
@@ -3513,19 +3512,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
             return r;
         };
         installMcpControlHost(host); // v0.1.133 Phase 3 verbs
-        // Before a verb reads positions or text, a pending phonetic word lands (reads excepted).
-        host.beforeVerb = [](const QString &verb) {
-            static const QSet<QString> reads = {
-                QStringLiteral("list_open_tabs"), QStringLiteral("read_tab"), QStringLiteral("get_selection"),
-                QStringLiteral("search_project"), QStringLiteral("get_status"), QStringLiteral("app_info"),
-                QStringLiteral("list_recent_files"), QStringLiteral("find_in_tab"), QStringLiteral("list_notes"),
-                QStringLiteral("read_note"), QStringLiteral("list_reminders"), QStringLiteral("git_status"),
-                QStringLiteral("git_diff"), QStringLiteral("git_log"), QStringLiteral("git_show"),
-                QStringLiteral("git_branch"), QStringLiteral("validate_npd"), QStringLiteral("list_languages"),
-                QStringLiteral("get_capabilities"), QStringLiteral("get_diagram_source"),
-                QStringLiteral("list_connections"), QStringLiteral("run_query"), QStringLiteral("list_tables")};
-            if (!reads.contains(verb)) NpTypingFlush::before(nullptr);
-        };
+        // Before a verb reads positions or text, a pending phonetic word lands.
+        host.beforeVerb = [](const QString &) { NpTypingFlush::before(nullptr); };
         new McpBridge(std::move(host), this);
     }
 }

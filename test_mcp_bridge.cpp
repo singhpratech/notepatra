@@ -1835,6 +1835,78 @@ private slots:
                  false);
     }
 
+    // A word still being typed lands before any verb that may read positions or change text.
+    // Only McpBridge::readOnlyVerbs() skip that; each must be a real verb whose handler never
+    // asks for approval, and the hook must run before the dispatch so a new verb flushes too.
+    void every_verb_but_the_reads_lands_typing_first() {
+        QFile f(QStringLiteral(NOTEPATRA_SOURCE_DIR "/src/mcp_bridge.cpp"));
+        QVERIFY2(f.open(QIODevice::ReadOnly | QIODevice::Text), "cannot read mcp_bridge.cpp");
+        const QString src = QString::fromUtf8(f.readAll());
+        const int start = src.indexOf(QLatin1String("void McpBridge::handleLine("));
+        QVERIFY(start >= 0);
+        const int end = src.indexOf(QRegularExpression(QStringLiteral("\\n\\S[^\\n]*McpBridge::")), start + 1);
+        const QString dispatch = src.mid(start, end - start);
+        const int hook = dispatch.indexOf(QLatin1String("m_host.beforeVerb("));
+        const int firstVerb = dispatch.indexOf(QLatin1String("verb == QLatin1String("));
+        QVERIFY2(hook >= 0 && firstVerb > hook, "beforeVerb must run before the first verb is dispatched");
+
+        QHash<QString, QString> handlerOf;
+        const QRegularExpression verbRe(QStringLiteral("verb == QLatin1String\\(\"(\\w+)\"\\)"));
+        const QRegularExpression callRe(QStringLiteral("\\b(verb[A-Z]\\w*)\\("));
+        for (auto it = verbRe.globalMatch(dispatch); it.hasNext();) {
+            const QRegularExpressionMatch m = it.next();
+            handlerOf.insert(m.captured(1), callRe.match(dispatch, m.capturedEnd()).captured(1));
+        }
+        // Families dispatched by set: else if (kGitVerbs().contains(verb)) verbGitWrite(...).
+        const QRegularExpression familyRe(QStringLiteral("(k\\w+Verbs)\\(\\)\\.contains\\(verb\\)"));
+        for (auto it = familyRe.globalMatch(dispatch); it.hasNext();) {
+            const QRegularExpressionMatch m = it.next();
+            const QString fn = callRe.match(dispatch, m.capturedEnd()).captured(1);
+            const int def = src.indexOf(QStringLiteral("const QSet<QString> &%1() {").arg(m.captured(1)));
+            QVERIFY2(def >= 0, qPrintable(m.captured(1) + QStringLiteral(" not found")));
+            const QString body = src.mid(def, src.indexOf(QLatin1String("return s;"), def) - def);
+            const QRegularExpression nameRe(QStringLiteral("QStringLiteral\\(\"(\\w+)\"\\)"));
+            for (auto n = nameRe.globalMatch(body); n.hasNext();) handlerOf.insert(n.next().captured(1), fn);
+        }
+        QVERIFY2(handlerOf.size() >= 100, qPrintable(QStringLiteral("parsed only %1 verbs").arg(handlerOf.size())));
+
+        const QStringList reads = McpBridge::readOnlyVerbs();
+        QVERIFY(!reads.isEmpty());
+        for (const QString &v : reads) {
+            QVERIFY2(handlerOf.contains(v), qPrintable(v + QStringLiteral(" is not a verb")));
+            const QString fn = handlerOf.value(v);
+            const int at = src.indexOf(QStringLiteral("void McpBridge::%1(").arg(fn));
+            QVERIFY2(!fn.isEmpty() && at >= 0, qPrintable(v + QStringLiteral(": handler not found")));
+            const int next = src.indexOf(QRegularExpression(QStringLiteral("\\n\\S[^\\n]*McpBridge::")), at + 1);
+            QVERIFY2(!src.mid(at, next - at).contains(QLatin1String("enqueue")),
+                     qPrintable(v + QStringLiteral(" asks for approval, so it writes: it must not skip beforeVerb")));
+        }
+
+        // Live: reads do not call the hook, a write calls it on arrival and again on Approve.
+        QStringList calls;
+        McpEditorHost host = makeHost();
+        host.beforeVerb = [&calls](const QString &verb) { calls << verb; };
+        delete m_bridge;
+        m_bridge = new McpBridge(std::move(host), this, m_name);
+        QVERIFY(m_bridge->isListening());
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        call(s, 1, QStringLiteral("list_open_tabs"));
+        call(s, 2, QStringLiteral("read_tab"), {{"tab_index", 0}});
+        QCOMPARE(calls, QStringList());
+        call(s, 3, QStringLiteral("goto_line"), {{"tab_index", 0}, {"line", 1}});
+        QCOMPARE(calls, QStringList{QStringLiteral("goto_line")});
+        calls.clear();
+        sendRequest(s, 4, QStringLiteral("insert_text"), {{"tab_index", 0}, {"text", "Q"}, {"line", 1}, {"col", 1}});
+        QFrame *card = waitForCard();
+        QVERIFY(card);
+        QCOMPARE(calls, QStringList{QStringLiteral("insert_text")});
+        card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+        QVERIFY(readObj(s).value(QLatin1String("ok")).toBool());
+        QCOMPARE(calls, (QStringList{QStringLiteral("insert_text"), QStringLiteral("insert_text")}));
+    }
+
     // ── v0.1.118 expansive wave ──────────────────────────────────────
 
     void get_status_shape() {
