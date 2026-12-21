@@ -6420,7 +6420,7 @@ Nothing was renamed.</source>
         <translation>ISO 8601 时间戳</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>搜索(&amp;S)</translation>
     </message>
@@ -6941,7 +6941,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7281,13 +7281,14 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>此字段为只读。</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>切换 Unicode 代码/字符(&amp;U)</translation>
     </message>
     <message>
@@ -9793,7 +9794,7 @@ Staged files:
         <translation>长度：%1   行数：%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows（CR LF）</translation>

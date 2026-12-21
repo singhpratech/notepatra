@@ -339,7 +339,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6749"/>
+        <location filename="../src/mainwindow.cpp" line="+6750"/>
         <source>Macro played %n time(s).</source>
         <translation>
             <numerusform>Macro played %n time.</numerusform>

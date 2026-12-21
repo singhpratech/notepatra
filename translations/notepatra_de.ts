@@ -6489,7 +6489,7 @@ Es wurde nichts umbenannt.</translation>
         <translation>ISO-8601-Zeitstempel</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>&amp;Suchen</translation>
     </message>
@@ -7012,7 +7012,7 @@ Modelle: qwen3.5:9b (Standard), llama3.2:3b, codellama:7b,
 Die gesamte Verarbeitung ist LOKAL. Nichts verlässt Ihren Rechner.</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7352,13 +7352,14 @@ Die gesamte Verarbeitung ist LOKAL. Nichts verlässt Ihren Rechner.</translation
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>Dieses Feld ist schreibgeschützt.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>Unicode-&amp;Code / Zeichen umschalten</translation>
     </message>
     <message>
@@ -9886,7 +9887,7 @@ Bereitgestellte Dateien:
         <translation>Länge : %1   Zeilen : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows-Format (CR LF)</translation>

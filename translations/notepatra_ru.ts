@@ -6494,7 +6494,7 @@ Nothing was renamed.</source>
         <translation>Метка времени ISO 8601</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>П&amp;оиск</translation>
     </message>
@@ -7015,7 +7015,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 Вся обработка ЛОКАЛЬНАЯ. Ничего не покидает ваш компьютер.</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7355,13 +7355,14 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>Это поле доступно только для чтения.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>&amp;Переключить код Unicode / символ</translation>
     </message>
     <message>
@@ -9901,7 +9902,7 @@ Staged files:
         <translation>длина : %1   строк : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>CR LF (Windows)</translation>

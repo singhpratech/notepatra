@@ -6478,7 +6478,7 @@ Rien n&apos;a été renommé.</translation>
         <translation>Horodatage ISO 8601</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>&amp;Rechercher</translation>
     </message>
@@ -7001,7 +7001,7 @@ Modèles&#xa0;: qwen3.5:9b (par défaut), llama3.2:3b, codellama:7b,
 Tout le traitement est LOCAL. Rien ne quitte votre machine.</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7341,13 +7341,14 @@ Tout le traitement est LOCAL. Rien ne quitte votre machine.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>Ce champ est en lecture seule.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>Basculer code &amp;Unicode / caractère</translation>
     </message>
     <message>
@@ -9873,7 +9874,7 @@ Fichiers indexés&#xa0;:
         <translation>longueur&#xa0;: %1   lignes&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>

@@ -6479,7 +6479,7 @@ No se cambió el nombre.</translation>
         <translation>Marca de tiempo ISO 8601</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+73"/>
         <source>&amp;Search</source>
         <translation>Bu&amp;scar</translation>
     </message>
@@ -7002,7 +7002,7 @@ Modelos: qwen3.5:9b (predeterminado), llama3.2:3b, codellama:7b,
 Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     </message>
     <message>
-        <location line="-4432"/>
+        <location line="-4433"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7342,13 +7342,14 @@ Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>This field is read-only.</source>
         <translation>Este campo es de solo lectura.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Toggle &amp;Unicode Code / Character</source>
+        <extracomment>Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.</extracomment>
         <translation>Alternar código &amp;Unicode / carácter</translation>
     </message>
     <message>
@@ -9874,7 +9875,7 @@ Archivos preparados:
         <translation>longitud : %1   líneas : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/mainwindow.cpp" line="-4368"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
