@@ -560,6 +560,15 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_ansi.cpp"
     message(STATUS "Regression test enabled — target: test_terminal_ansi")
 endif()
 
+# Terminal output split across reads (UTF-8 + ANSI escapes) and cd paths.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_unicode.cpp")
+    add_executable(test_terminal_unicode test_terminal_unicode.cpp src/terminal.cpp src/terminal.h)
+    target_include_directories(test_terminal_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_terminal_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_terminal_unicode)
+    set_tests_properties(test_terminal_unicode PROPERTIES LABELS "unit;terminal;unicode" TIMEOUT 60)
+endif()
+
 # ── Non-printing character display (Notepad++ "Show Symbol" parity) ─────────
 # Links only editor_symbols.cpp, not the app: the assertions measure real
 # laid-out pixel widths in a live QsciScintilla, and pulling in the Rust core

@@ -8,6 +8,7 @@
 #include <QTextEdit>
 #include <QLineEdit>
 #include <QLabel>
+#include "terminal_stream.h"
 
 class QPushButton;
 
@@ -39,6 +40,9 @@ private:
     QPushButton *m_copyBtn = nullptr;
     QPushButton *m_stopBtn = nullptr;
     QProcess *m_process;
+    // One decoder per command: keeps a UTF-8 character or an ANSI escape
+    // split across two reads together (see terminal_stream.h).
+    TerminalStreamDecoder m_stream;
     QString m_cwd;
     QString m_prompt;
     // Interactive (line-based) CLI running via a PTY wrapper — input box
