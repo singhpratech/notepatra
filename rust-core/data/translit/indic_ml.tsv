@@ -1,0 +1,48 @@
+# Malayalam (Mozhi-like): t is ട, th is ത, R/rr is റ, nt is ന്റ, final
+# n r l L N take the chillu (atomic code points), final m is ം.
+n>S	न	ं:2
+nt	नऱ	न्त:2
+nth	न्त
+nd	णट	नद:2
+ng	ङङ	ङ:2
+nj	ञञ	ञ:2
+^nj	ञ
+t	ट	त:2
+th	त	थ:2
+d	द	ड:2	ट:3
+# Between vowels d is mostly ട in native words (kada, adachu, evide, veedu);
+# ദ stays the first alternative (nadi, vedana).
+<Vd	ट	द:1	ड:3
+tt	टट	ऱऱ:2	तत:3
+R	ऱ
+rr	ऱ
+zh	ऴ
+<Vn$	-
+n$	न{chillu}	न्:2
+N$	ण{chillu}	ण्:2
+r$	र{chillu}	र्:2
+# Plural -kal/-gal ends in ൾ: offer it right after ൽ.
+l$	ल{chillu}	ळ{chillu}:1	ल्:3
+L$	ळ{chillu}	ळ्:2
+m$	ं	म्:2
+# Intervocalic n is often ണ (mani, venam, kaanaam).
+n	न	ण:2
+# Final -u after a consonant: ു, with samvruthokaram ് (aanu, undu) next.
+<Cu$	उ	्:1	ऊ:3
+# Dative -kku is written ക്ക് (enikku, ninakku, jolikku).
+kku	ककउ
+kku$	कक्	ककउ:1
+kkuu	ककऊ
+kkU	ककऊ
+nn	नन	णण:2
+^n	न
+# Between vowels r is often the trill റ (paranju, ariyam); ര stays first.
+<Vr	र	ऱ:2
+# dd is ദ്ദ (addeham); d between a vowel and a consonant is ദ (sadya, chodyam).
+dd	दद	टट:2	डड:3
+<Vd>C	द	ट:2
+# The copula -aanu is ആണ് (nallathaanu, evideyaanu, aaraanu).
+aanu	आनउ	आणउ:2
+aanu$	आण्	आनउ:1	आणउ:2
+aanuu	आनऊ
+aanU	आनऊ

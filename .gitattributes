@@ -1,0 +1,5 @@
+# Generated and hand-edited phonetic-typing data: LF everywhere, so
+# scripts/translit/hi_lexicon/gen.py --check compares the same bytes on Windows.
+rust-core/data/translit/**/*.txt text eol=lf
+rust-core/data/translit/**/*.tsv text eol=lf
+scripts/translit/**/*.tsv text eol=lf

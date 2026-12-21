@@ -1,0 +1,80 @@
+# French accents corpus
+cafe'	café
+cafe'	cafe'	in
+e'te'	été
+e'cole	école
+cafe's	cafés
+ide'e	idée
+pe`re	père
+me`re	mère
+tre`s	très
+a`	à
+de'ja`	déjà
+ou`	où
+fe^te	fête
+fore^t	forêt
+ho^tel	hôtel
+i^le	île
+co^te'	côté
+du^	dû
+ma^le	mâle
+noe"l	noël
+nai"f	naïf
+mai"s	maïs
+c,a	ça
+garc,on	garçon
+franc,ais	français
+lec,on	leçon
+rec,u	reçu
+C,a	Ça
+E'te'	Été
+E'cole	École
+A`	À
+<<	«
+>>	»
+<<bonjour	«bonjour
+bonjour>>	bonjour»
+hôtel	hôtel
+# must not compose
+bonjour	bonjour
+ecole	ecole
+l'eau	l'eau
+j'ai	j'ai
+qu'il	qu'il
+qu'elle	qu'elle
+qu'	qu'
+presqu'ile	presqu'ile
+lorsqu'il	lorsqu'il
+qu'il	qúil	none
+d'accord	d'accord
+c'est	c'est
+n'est	n'est
+s'il	s'il
+t'aime	t'aime
+m'appelle	m'appelle
+aujourd'hui	aujourd'hui
+don't	don't
+it's	it's
+we're	we're
+they're	they're
+we'll	we'll
+we'll	wéll	in
+e''	e'
+cafe''	cafe'
+c,,a	c,a
+donc,	donc,
+avec,	avec,
+donc,	donç	in
+<<<	<<<
+a'	a'
+o'	o'
+n~	n~
+strasse	strasse
+strasse	straße	none
+# review 2026-12: a closing quote is a quote ("Bonne", 'chose')
+"Bonne"	"Bonne"
+"merci"	"merci"
+"oui"	"oui"
+'chose'	'chose'
+"Bonne"	"Bonnë	in
+he'd	he'd

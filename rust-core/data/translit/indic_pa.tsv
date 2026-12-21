@@ -1,0 +1,15 @@
+# Punjabi (Gurmukhi): tippi/bindi, addak and the few subjoined letters come
+# from the renderer; R is ੜ.
+R	ड़	ऋ:3
+# 2026-12 review.
+# Word-final -on is nasal (ton ਤੋਂ, kithon ਕਿੱਥੋਂ, kadon ਕਦੋਂ, jadon ਜਦੋਂ),
+# as is -on before a consonant (rondi ਰੋਂਦੀ); before a vowel it is ਨ (sona ਸੋਨਾ).
+on	ओन
+on$	ओं	ओन:1
+on>C	ओं	ओन:2
+# -iya- is written with ਆ, not ਯ: piyar ਪਿਆਰ, tiyar ਤਿਆਰ, and at the end of a
+# word with ੀ: vadhiya ਵਧੀਆ, duniya ਦੁਨੀਆ.
+iya	इआ	ईआ:1	इयआ:3
+iya$	ईआ	इआ:1	इयआ:3
+# Ce h C is written C ਹਿ C: pehla ਪਹਿਲਾ, kehnde ਕਹਿੰਦੇ, mehnga ਮਹਿੰਗਾ.
+<Ceh>C	अहइ	एह:1

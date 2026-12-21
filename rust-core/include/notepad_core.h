@@ -179,6 +179,32 @@ TextResult npc_fix_brackets(const char *text, size_t len);
 TextResult npc_fix_brackets_report(const char *text, size_t len);
 TextResult npc_check_brackets(const char *text, size_t len);
 
+/* ═══════════ Phonetic typing (translit/) ═══════════ */
+
+/* JSON array, priority order:
+ *   [{"id":"hi","name":"Hindi","native":"हिन्दी","script":"Deva",
+ *     "kind":"phonetic","native_digits":true,"word_chars":".=^_|~0123456789"}, ...]
+ * kind: "phonetic", "keyboard" (key positions, ko-2set), "accents" or "tones".
+ * word_chars: non-alphanumeric characters the scheme reads inside a word
+ * (keep them in the pending buffer). Free with npc_free_string. */
+char *npc_translit_schemes(void);
+
+/* Candidates for the whole pending Latin word (stateless; call again on every
+ * keystroke with the full buffer):
+ *   {"candidates":["काम","कम",...],"exact":"काम"}
+ * At most 8, best first. "exact" is the rule-only reading (ITRANS-strict for
+ * Indic, no word table) and is always one of the candidates. flags bit 0:
+ * native digits (Hindi only; ignored elsewhere). Unknown scheme, empty input,
+ * input over 256 characters or holding anything but printable ASCII and Latin
+ * letters U+00C0..U+024F: {"candidates":[],"exact":""}. Output is NFC.
+ * Never panics. Free with npc_free_string. */
+char *npc_translit_convert(const char *scheme_id, const char *input_utf8, uint32_t flags);
+
+/* Reserved: load a dictionary pack (kanji, hanzi, lexicon) for a scheme from
+ * `path`. Returns 1 when loaded, 0 when not available. No packs exist yet,
+ * so this always returns 0. */
+int npc_translit_load_pack(const char *scheme_id, const char *path);
+
 /* ═══════════ Memory management ═══════════ */
 
 void npc_free_string(char *s);
