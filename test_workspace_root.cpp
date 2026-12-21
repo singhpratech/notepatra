@@ -146,12 +146,19 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // ── 5. The tree really moves: Open Folder, ↑, double-click ────────────
+    // ── 5. Browsing moves the tree, never the workspace ──────────────────
     //
-    // After the path box stopped navigating on every text change, setRoot(),
-    // the ↑ button and double-clicking a folder still only set the box's
-    // text, so the TREE never re-rooted: Open Folder showed the old folder.
+    // Open Folder, ↑ and double-click once set only the path box text, so the
+    // tree never moved. Then they moved the tree AND the workspace, so four
+    // clicks on ↑ widened the MCP file sandbox and search_project to "/" and
+    // swapped the AI chat history. Now: a commit (Open Folder, Enter, a
+    // dropdown pick) sets both; browsing moves only the tree and the box.
     // Checked with an ASCII and a Hindi folder name.
+    auto upButton = [](FileExplorer &ex) -> QPushButton * {
+        for (QPushButton *b : ex.findChildren<QPushButton *>())
+            if (b->text() == QString::fromUtf8("↑")) return b;
+        return nullptr;
+    };
     for (const QString &name : {QStringLiteral("plain-folder"), QString::fromUtf8("नया फ़ोल्डर")}) {
         const QByteArray tag = name.toUtf8();
         const QString top = workspace.path() + "/" + name;
@@ -159,10 +166,15 @@ int main(int argc, char *argv[]) {
         QDir().mkpath(sub);
         FileExplorer ex;
         auto *tree = ex.findChild<QTreeView *>();
-        if (!tree) { EXPECT("precondition: the explorer has a tree", false); break; }
+        auto *combo = ex.findChild<QComboBox *>();
+        QPushButton *up = upButton(ex);
+        if (!tree || !combo || !up) { EXPECT("precondition: tree, path box and up button", false); break; }
         auto treeRoot = [tree] {
             return QDir(tree->rootIndex().data(QFileSystemModel::FilePathRole).toString())
                 .absolutePath();
+        };
+        auto boxPath = [combo] {
+            return QDir(QDir::fromNativeSeparators(combo->currentText())).absolutePath();
         };
         const QString canonTop = QDir(top).absolutePath();
         ex.setRoot(top);
@@ -170,7 +182,6 @@ int main(int argc, char *argv[]) {
         EXPECT(("Open Folder sets the workspace: " + tag).constData(),
                QDir(ex.workspaceRoot()).absolutePath() == canonTop);
 
-        // Double-click the sub folder once the model has listed it.
         QModelIndex subIdx;
         QTest::qWaitFor([&] {
             for (int r = 0; r < tree->model()->rowCount(tree->rootIndex()); ++r) {
@@ -182,32 +193,45 @@ int main(int argc, char *argv[]) {
         }, 5000);
         EXPECT(("precondition: the sub folder is listed: " + tag).constData(), subIdx.isValid());
         if (subIdx.isValid()) emit tree->doubleClicked(subIdx);
-        EXPECT(("double-click on a folder re-roots the tree: " + tag).constData(),
-               treeRoot() == QDir(sub).absolutePath());
-        EXPECT(("rootPath follows the double-click: " + tag).constData(),
-               QDir(ex.rootPath()).absolutePath() == QDir(sub).absolutePath());
+        EXPECT(("double-click re-roots the tree: " + tag).constData(), treeRoot() == QDir(sub).absolutePath());
+        EXPECT(("double-click updates the path box: " + tag).constData(), boxPath() == QDir(sub).absolutePath());
+        EXPECT(("double-click leaves the workspace alone: " + tag).constData(),
+               QDir(ex.workspaceRoot()).absolutePath() == canonTop);
 
-        QPushButton *up = nullptr;
-        for (QPushButton *b : ex.findChildren<QPushButton *>())
-            if (b->text() == QString::fromUtf8("↑")) up = b;
-        EXPECT("precondition: the up button exists", up != nullptr);
-        if (up) up->click();
-        EXPECT(("the up button re-roots the tree: " + tag).constData(), treeRoot() == canonTop);
-        auto *combo = ex.findChild<QComboBox *>();
-        EXPECT(("the path box shows where the tree is: " + tag).constData(),
-               combo && QDir(QDir::fromNativeSeparators(combo->currentText())).absolutePath() == canonTop);
+        up->click();
+        EXPECT(("↑ re-roots the tree: " + tag).constData(), treeRoot() == canonTop);
+        up->click();
+        EXPECT(("↑ above the workspace moves the tree: " + tag).constData(),
+               treeRoot() == QDir(workspace.path()).absolutePath());
+        EXPECT(("↑ above the workspace leaves the workspace alone: " + tag).constData(),
+               QDir(ex.workspaceRoot()).absolutePath() == canonTop);
+        // All the way up to the filesystem root: the view goes, the workspace stays.
+        for (int i = 0; i < 64 && treeRoot() != QDir::rootPath() &&
+                        QDir(treeRoot()).absolutePath() != QDir(QDir::rootPath()).absolutePath(); ++i)
+            up->click();
+        EXPECT(("↑ reaches the filesystem root (vacuity guard): " + tag).constData(),
+               QDir(ex.rootPath()).isRoot());
+        EXPECT(("at the filesystem root the workspace is still the opened folder: " + tag).constData(),
+               QDir(ex.workspaceRoot()).absolutePath() == canonTop);
+
+        // A commit moves the workspace: Enter in the path box.
+        if (combo->lineEdit()) {
+            combo->lineEdit()->setText(QDir::toNativeSeparators(sub));
+            QTest::keyClick(combo->lineEdit(), Qt::Key_Return);
+        }
+        EXPECT(("Enter commits a new workspace: " + tag).constData(),
+               QDir(ex.workspaceRoot()).absolutePath() == QDir(sub).absolutePath() &&
+                   treeRoot() == QDir(sub).absolutePath());
     }
 
     // ↑ from the home placeholder browses, but must not invent a workspace.
     {
         FileExplorer ex;
-        QPushButton *up = nullptr;
-        for (QPushButton *b : ex.findChildren<QPushButton *>())
-            if (b->text() == QString::fromUtf8("↑")) up = b;
+        QPushButton *up = upButton(ex);
         const QString before = ex.rootPath();
         if (up) up->click();
         EXPECT("up from the placeholder moves the view (vacuity guard)",
-               QDir::homePath() == QDir::rootPath() || ex.rootPath() != before);
+               QDir(QDir::homePath()).isRoot() || ex.rootPath() != before);
         EXPECT("up from the placeholder does not set a workspace", ex.workspaceRoot().isEmpty());
     }
 
