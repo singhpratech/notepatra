@@ -74,18 +74,30 @@ bool looksLikeChartSpec(const QJsonObject &spec) {
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
-// Numbers written the Indian way, which QString::toDouble() reads as text:
-// lakh/crore grouping (1,23,456 / 12,34,56,789), a ₹ sign, a U+2212 minus,
-// Devanagari digits (१२,३४५). Only consulted after toDouble() has failed,
-// so nothing that parsed before parses differently. Western 3-3 grouping
-// (123,456 / 1,234,567) is not read here: below 1,00,000 the two styles
-// agree, above it a 3-3 group is ambiguous with a decimal comma.
-static bool parseIndianNumber(const QString &in, double *out) {
+// ── Grouped numbers, decided once per column ─────────────────────────
+// QString::toDouble() reads "1,23,456", "123,456", "₹500" and "१२३" as text,
+// so those rows used to drop out of the chart. A column is converted to
+// numbers only when EVERY non-empty cell reads under ONE grouping style —
+// western (1,234,567), Indian lakh/crore (12,34,567) or none — with an
+// optional sign (- or U+2212), ₹ sign and Devanagari digits, AND the column
+// shows which style it is: a cell with two or more group separators, a
+// decimal point next to a comma, a ₹ sign or Devanagari digits. "1,250" on
+// its own could be a European 1.25, so a column of such cells stays text,
+// exactly as before. Any column that does not qualify is left untouched.
+
+enum NumStyle { kPlain = 1, kWestern = 2, kIndian = 4 };
+
+// Styles `cell` can be read under (0 = not a number), its value, and
+// whether it says by itself which style it is in.
+static int groupedNumberStyles(const QString &in, double *out, bool *evidence) {
     QString t = in.trimmed();
-    if (t.isEmpty()) return false;
+    if (t.isEmpty()) return 0;
+    bool ev = false;
     for (QChar &c : t)
-        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F)
+        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F) {
             c = QChar(ushort('0' + (c.unicode() - 0x0966)));
+            ev = true;
+        }
     bool neg = false;
     auto takeSign = [&]() {
         if (!t.isEmpty() && (t.at(0) == QLatin1Char('-') || t.at(0).unicode() == 0x2212)) {
@@ -96,16 +108,68 @@ static bool parseIndianNumber(const QString &in, double *out) {
     takeSign();
     if (!t.isEmpty() && t.at(0).unicode() == 0x20B9) {  // ₹
         t = t.mid(1).trimmed();
+        ev = true;
         if (!neg) takeSign();
     }
-    static const QRegularExpression re(
-        QStringLiteral("^(?:[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3}|[0-9]+)(?:\\.[0-9]+)?$"));
-    if (!re.match(t).hasMatch()) return false;
+    static const QRegularExpression plain(QStringLiteral("^[0-9]+(?:\\.[0-9]+)?$"));
+    static const QRegularExpression western(
+        QStringLiteral("^[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]+)?$"));
+    static const QRegularExpression indian(
+        QStringLiteral("^[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3}(?:\\.[0-9]+)?$"));
+    int styles = 0;
+    if (plain.match(t).hasMatch()) styles |= kPlain | kWestern | kIndian;
+    if (western.match(t).hasMatch()) styles |= kWestern;
+    if (indian.match(t).hasMatch()) styles |= kIndian;
+    if (!styles) return 0;
+    if (t.count(QLatin1Char(',')) >= 2 || (t.contains(QLatin1Char(',')) && t.contains(QLatin1Char('.'))))
+        ev = true;
     bool ok = false;
     const double d = QString(t).remove(QLatin1Char(',')).toDouble(&ok);
-    if (!ok) return false;
+    if (!ok) return 0;
     *out = neg ? -d : d;
-    return true;
+    *evidence = ev;
+    return styles;
+}
+
+// `data` with every qualifying column's string cells replaced by numbers.
+static QJsonArray normalizeGroupedNumberColumns(const QJsonArray &data) {
+    QStringList keys;
+    for (const QJsonValue &r : data)
+        for (const QString &k : r.toObject().keys())
+            if (!keys.contains(k)) keys << k;
+    QJsonArray out = data;
+    for (const QString &k : keys) {
+        int common = kPlain | kWestern | kIndian;
+        bool evidence = false, needed = false, numeric = true;
+        QVector<int> rowsToSet;
+        QVector<double> values;
+        for (int i = 0; i < data.size() && numeric; ++i) {
+            const QJsonValue v = data.at(i).toObject().value(k);
+            if (v.isUndefined() || v.isNull() || v.isDouble() || v.isBool()) continue;
+            if (!v.isString()) { numeric = false; break; }
+            const QString str = v.toString();
+            if (str.trimmed().isEmpty()) continue;
+            bool plainOk = false;
+            str.toDouble(&plainOk);
+            if (plainOk) continue;  // already a number to toDouble()
+            double d = 0;
+            bool ev = false;
+            const int st = groupedNumberStyles(str, &d, &ev);
+            common &= st;
+            if (!common) { numeric = false; break; }
+            evidence = evidence || ev;
+            needed = true;
+            rowsToSet << i;
+            values << d;
+        }
+        if (!numeric || !needed || !evidence) continue;
+        for (int n = 0; n < rowsToSet.size(); ++n) {
+            QJsonObject o = out.at(rowsToSet[n]).toObject();
+            o[k] = values[n];
+            out[rowsToSet[n]] = o;
+        }
+    }
+    return out;
 }
 
 static bool toDouble(const QJsonValue &v, double *out) {
@@ -114,7 +178,6 @@ static bool toDouble(const QJsonValue &v, double *out) {
         bool ok = false;
         double d = v.toString().toDouble(&ok);
         if (ok) { *out = d; return true; }
-        if (parseIndianNumber(v.toString(), out)) return true;
     }
     if (v.isBool()) { *out = v.toBool() ? 1.0 : 0.0; return true; }
     return false;
@@ -1088,10 +1151,13 @@ static QWidget *buildVegaWrap(const QJsonObject &vegaSpec,
 }
 #endif  // NOTEPATRA_WITH_WEBENGINE
 
-QWidget *renderFromObject(const QJsonObject &spec,
+QWidget *renderFromObject(const QJsonObject &specIn,
                           QWidget *parent,
                           QString *outError,
                           bool withExpandButton) {
+    QJsonObject spec = specIn;
+    if (spec.value("data").isArray())
+        spec["data"] = normalizeGroupedNumberColumns(spec.value("data").toArray());
     const QString type = spec.value("type").toString().toLower();
 
 #ifdef NOTEPATRA_WITH_WEBENGINE

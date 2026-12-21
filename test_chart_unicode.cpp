@@ -85,8 +85,31 @@ static void testAsciiUnchanged() {
     check(v == (QVector<double>{42, 7, 1000, -2.5, 12}),
           QString("only the five plain numbers plot (got %1)").arg(v.size()));
     check(cats == (QStringList{"c0", "c1", "c2", "c3", "c4"}), "text rows stay dropped: " + cats.join(','));
-    const QVector<double> small = plotted(QJsonArray{"1,234", "12,345"});
-    check(small == (QVector<double>{1234, 12345}), "below a lakh, Indian = Western grouping");
+}
+
+// One decision per column: numeric only when every non-empty cell reads
+// under one grouping style AND the column shows which style it is.
+static void testColumnDecision() {
+    std::printf("=== grouped numbers: decided once per column ===\n");
+    QStringList cats;
+    QVector<double> v = plotted(QJsonArray{"1,234", "100,000", "123,456", "1,234,567", "42", "2,500.75"}, &cats);
+    check(v == (QVector<double>{1234, 100000, 123456, 1234567, 42, 2500.75}),
+          QString("US column: every row plotted (got %1)").arg(v.size()));
+    v = plotted(QJsonArray{"1,234", "12,345", "1,00,000", "12,34,567", QString::fromUtf8("₹500")});
+    check(v == (QVector<double>{1234, 12345, 100000, 1234567, 500}),
+          QString("Indian column: every row plotted (got %1)").arg(v.size()));
+    v = plotted(QJsonArray{"1,250", "2,500", "12,750"}, &cats);
+    check(v.isEmpty(), QString("European-ambiguous column (1,250 may be 1.25) stays text, as before (got %1)")
+                           .arg(v.size()));
+    v = plotted(QJsonArray{"1,5", "2,25", "3"}, &cats);
+    check(v == (QVector<double>{3}), "European decimal commas stay text; the plain row still plots");
+    v = plotted(QJsonArray{"1,23,456", "123,456", "7"}, &cats);
+    check(v == (QVector<double>{7}) && cats == QStringList{"c2"},
+          "mixed Indian and US grouping: column left exactly as before (only the plain row)");
+    v = plotted(QJsonArray{"10", "20", "30"});
+    check(v == (QVector<double>{10, 20, 30}), "plain column unchanged");
+    v = plotted(QJsonArray{"1,234", "12,345"});
+    check(v.isEmpty(), "one-comma column with no other evidence stays text, as before");
 }
 
 static QValueAxis *yAxisOf(QChart *c) {
@@ -128,6 +151,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     testIndianNumbers();
     testAsciiUnchanged();
+    testColumnDecision();
     testMultiColourAxisRange();
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
