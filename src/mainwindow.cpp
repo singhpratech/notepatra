@@ -5363,7 +5363,7 @@ void MainWindow::buildMenus() {
     }
 
     // ═══ SETTINGS ═══
-    auto *settings = mb->addMenu(tr("&Settings"));
+    auto *settings = mb->addMenu(tr("Settin&gs"));
     auto *prefsAct = settings->addAction(tr("&Preferences..."), this, [this]() {
         PreferencesDialog dlg(this);
         // v0.1.42 — when the user clicks OK / Apply, propagate Config

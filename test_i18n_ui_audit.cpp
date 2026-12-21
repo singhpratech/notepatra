@@ -53,9 +53,9 @@ int g_fail = 0;
 QStringList g_report;
 
 // Top-level mnemonic clashes the English menu bar has today, by menu titles.
-// Search and Settings both use &S on main (v0.1.138); Alt+S opens Search.
-// The fix belongs in mainwindow.cpp; drop the entry with it.
-const QStringList kKnownEnglishMenuBarClashes{QStringLiteral("Search / Settings")};
+// None: Search/Settings (both &S through v0.1.138) was fixed in mainwindow.cpp
+// (Settin&gs). A new English clash fails; list it here only with a fix pending.
+const QStringList kKnownEnglishMenuBarClashes{};
 QSet<QString> g_englishClashes;  // "letter@first,last" of the known ones
 
 void line(const QString &s) {
