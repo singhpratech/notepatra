@@ -2399,11 +2399,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             int idx = m_modelCombo->findText(prev);
             if (idx < 0) idx = pickPreferred();
             m_modelCombo->setCurrentIndex(idx);
-            //: %1 = number of models, %2 = selected model
-            setStatus((models.size() == 1 ? tr("Ollama: %1 model detected · using %2")
-                                          : tr("Ollama: %1 models detected · using %2"))
-                      .arg(models.size())
-                      .arg(m_modelCombo->currentText()), false);
+            //: %n = number of models, %1 = selected model
+            setStatus(tr("Ollama: %n model(s) detected · using %1", nullptr, int(models.size()))
+                          .arg(m_modelCombo->currentText()), false);
         }
         decorateModelsByMode();
     });
@@ -3807,10 +3805,8 @@ void AIPanel::sendPrompt(const QString &action) {
     // they see; setStatus is overwritten by streaming-stats milliseconds
     // later, but it persists long enough for the warning to register.
     if (redactionCount > 0) {
-        setStatus((redactionCount == 1
-                       ? tr("⚠ Redacted %1 credential from outgoing prompt — rotate any real secrets")
-                       : tr("⚠ Redacted %1 credentials from outgoing prompt — rotate any real secrets"))
-                      .arg(redactionCount), true);
+        setStatus(tr("⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets",
+                     nullptr, int(redactionCount)), true);
     }
 
     // Opt-in debug sink for end-to-end verification of the context pipeline.
@@ -4950,12 +4946,9 @@ void AIPanel::renderDataWelcomeCard() {
         ? tr(
             "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <i>no connections</i>")
-        : (connCount == 1 ? tr(
+        : tr(
             "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>"
-            "  <b>%1 conn</b>") : tr(
-            "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>"
-            "  <b>%1 conns</b>"))
-              .arg(connCount));
+            "  <b>%n conn(s)</b>", nullptr, int(connCount)));
     connLabel->setTextFormat(Qt::RichText);
     connLabel->setStyleSheet(QString("color: %1; font-size: 11px;").arg(pal.muted));
     statusRow->addWidget(connLabel);

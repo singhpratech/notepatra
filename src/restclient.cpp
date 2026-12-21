@@ -767,9 +767,9 @@ void RestClient::send() {
         QStringList names;
         for (const QString &n : undefined) names << QStringLiteral("{{%1}}").arg(n);
         for (const QString &n : cycles) names << QStringLiteral("{{%1}}").arg(n);
-        const QString badge = names.size() == 1
-                                  ? tr("Not sent: undefined variable %1").arg(names.first())
-                                  : tr("Not sent: undefined variables %1").arg(names.join(QStringLiteral(", ")));
+        //: %1 = the variable name(s), comma-separated; the count picks the plural form
+        const QString badge = tr("Not sent: undefined variable(s) %1", nullptr, int(names.size()))
+                                  .arg(names.join(QStringLiteral(", ")));
         const QString detail =
             cycles.isEmpty()
                 ? tr("Define variables with @name = value in the .http file, or in "

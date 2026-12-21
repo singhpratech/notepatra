@@ -539,10 +539,9 @@ void SqlFmtPanel::onAiFinished(const QString &full) {
     m_output->setText(formatted);
     m_inputText = formatted;
 
-    // One whole sentence per count form, so the English text is unchanged.
+    // The size of the delta picks the plural form.
     //: %1 is seconds, %2 a signed character delta such as +12 or -3.
-    setStatus((std::abs(delta) == 1 ? tr("Fixed in %1 s with %2 char changed")
-                                    : tr("Fixed in %1 s with %2 chars changed"))
+    setStatus(tr("Fixed in %1 s with %2 char(s) changed", nullptr, int(std::abs(delta)))
                   .arg(secs, 0, 'f', 1)
                   .arg(delta >= 0 ? QString("+%1").arg(delta) : QString::number(delta)),
               false);

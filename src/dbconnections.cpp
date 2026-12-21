@@ -2823,23 +2823,16 @@ void DbConnectionsDialog::onAccept() {
     // abort entirely).
     if (m_records.size() < m_originalCount) {
         const int deleted = m_originalCount - m_records.size();
-        // One whole sentence per count form (no "s" suffix fragment), so the
-        // English text stays exactly as before and translators get sentences.
+        // One %n sentence each, so every language gets its own plural forms
+        // (notepatra_en.ts keeps the English text exactly as before).
         const QString detail = m_records.isEmpty()
-            ? (m_originalCount == 1
-                   ? tr("You are about to delete <b>all %1</b> saved database "
-                        "connection. The saved-connections file will be wiped.")
-                   : tr("You are about to delete <b>all %1</b> saved database "
-                        "connections. The saved-connections file will be wiped."))
-                  .arg(m_originalCount)
-            : (deleted == 1
-                   ? tr("You are about to remove <b>%1</b> saved database "
-                        "connection (was %2, now %3). The change writes "
-                        "immediately to disk.")
-                   : tr("You are about to remove <b>%1</b> saved database "
-                        "connections (was %2, now %3). The change writes "
-                        "immediately to disk."))
-                  .arg(deleted)
+            ? tr("You are about to delete <b>all %n</b> saved database "
+                 "connection(s). The saved-connections file will be wiped.",
+                 nullptr, int(m_originalCount))
+            //: %n = connections removed, %1 = count before, %2 = count after
+            : tr("You are about to remove <b>%n</b> saved database "
+                 "connection(s) (was %1, now %2). The change writes "
+                 "immediately to disk.", nullptr, int(deleted))
                   .arg(m_originalCount)
                   .arg(m_records.size());
         const auto reply = QMessageBox::warning(this,

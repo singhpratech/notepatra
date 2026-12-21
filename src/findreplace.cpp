@@ -841,9 +841,7 @@ void FindReplaceDialog::doReplaceAll() {
                                            isRegex, m_rMatchCase->isChecked());
     e->selectAll();
     e->replaceSelectedText(result);
-    setDialogStatus((count == 1 ? tr("Replace All: %1 occurrence replaced")
-                                : tr("Replace All: %1 occurrences replaced"))
-                        .arg(count));
+    setDialogStatus(tr("Replace All: %n occurrence(s) replaced", nullptr, int(count)));
 }
 
 void FindReplaceDialog::doReplaceAllOpened() {

@@ -1896,9 +1896,8 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
             .arg(m_regexChk->isChecked() ? ".*"  : "");
         const QString hitsText = totalMatches == 0
             ? tr("no hits")
-            : (filesWithMatches == 1 ? tr("%1 hits in %2 file") : tr("%1 hits in %2 files"))
-                  .arg(totalMatches)
-                  .arg(filesWithMatches);
+            //: %1 = number of hits, %n = number of files
+            : tr("%1 hits in %n file(s)", nullptr, int(filesWithMatches)).arg(totalMatches);
         m_currentSession->setText(0,
             //: Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder
             tr("🔎  \"%1\"  %2 — %3 · %4 · %5")

@@ -4588,7 +4588,17 @@ if(NOTEPATRA_BUILD_TESTS)
     target_link_libraries(test_i18n_render PRIVATE Qt5::Widgets Qt5::Test)
     notepatra_add_qt_test(test_i18n_render)
     set_tests_properties(test_i18n_render PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
-    message(STATUS "Regression tests enabled — targets: test_i18n, test_i18n_render")
+
+    # The singular/plural string pairs that became one %n message render the
+    # old English exactly (notepatra_en.ts), for counts 0, 1, 2, 5.
+    add_executable(test_i18n_plurals test_i18n_plurals.cpp src/ui_language.cpp)
+    target_include_directories(test_i18n_plurals PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_compile_definitions(test_i18n_plurals PRIVATE
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_link_libraries(test_i18n_plurals PRIVATE notepatra_i18n Qt5::Core Qt5::Test)
+    notepatra_add_qt_test(test_i18n_plurals)
+    set_tests_properties(test_i18n_plurals PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
+    message(STATUS "Regression tests enabled — targets: test_i18n, test_i18n_render, test_i18n_plurals")
 endif()
 
 # v0.1.139 — every bundled language (and the pseudo-locale) on the real UI:

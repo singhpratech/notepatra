@@ -405,19 +405,15 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
         beginSession(searchTerm);
     }
     const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
-    // Whole phrases per singular/plural case: the English stays exactly
-    // "1 hit in 1 file" / "3 hits in 2 files" with no translator loaded.
+    // Each count is its own %n message: English "1 hit in 1 file" /
+    // "3 hits in 2 files".
     QString hits;
     if (totalHits == 0)
         hits = tr("no hits");
-    else if (totalHits == 1 && fileCount == 1)
-        hits = tr("%1 hit in %2 file").arg(totalHits).arg(fileCount);
-    else if (totalHits == 1)
-        hits = tr("%1 hit in %2 files").arg(totalHits).arg(fileCount);
-    else if (fileCount == 1)
-        hits = tr("%1 hits in %2 file").arg(totalHits).arg(fileCount);
     else
-        hits = tr("%1 hits in %2 files").arg(totalHits).arg(fileCount);
+        hits = tr("%1 in %2", "search hit summary: %1 = N hit(s), %2 = M file(s)")
+                   .arg(tr("%n hit(s)", nullptr, int(totalHits)),
+                        tr("%n file(s)", nullptr, int(fileCount)));
     //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
     m_currentSession->setText(0, tr("🔎  Search \"%1\" — %2 · %3")
                                      .arg(searchTerm, hits, stamp));
@@ -438,10 +434,8 @@ void SearchResultsPanel::addFileSection(const QString &filePath, int hitCount,
     m_currentFile = filePath;
     const QString shown = displayName.isEmpty() ? filePath : displayName;
     m_currentFileItem = new QTreeWidgetItem(m_currentSession);
-    //: Search results file row: %1 = file name, %2 = number of hits.
-    m_currentFileItem->setText(0, hitCount == 1
-                                      ? tr("  %1 (%2 hit)").arg(shown).arg(hitCount)
-                                      : tr("  %1 (%2 hits)").arg(shown).arg(hitCount));
+    //: Search results file row: %1 = file name, %n = number of hits.
+    m_currentFileItem->setText(0, tr("  %1 (%n hit(s))", nullptr, int(hitCount)).arg(shown));
     m_currentFileItem->setExpanded(true);
 
     QFont bold = m_currentFileItem->font(0);

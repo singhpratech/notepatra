@@ -463,31 +463,29 @@ QString FormatterPanel::describeChanges(const QString &before, const QString &af
     int dLines        = (after.count('\n') + 1) - (before.count('\n') + 1);
 
     QStringList parts;
-    // Each entry is one whole translatable phrase per count form: %1 is the
-    // sign (+ or −), %2 the count. The English text is unchanged.
-    auto add = [&](int delta, const QString &singular, const QString &plural) {
-        if (delta == 0) return;
-        QString sign = delta > 0 ? "+" : "−";
-        int abs = delta > 0 ? delta : -delta;
-        parts << ((abs == 1) ? singular : plural).arg(sign).arg(abs);
-    };
+    // Each entry is the sign (+ or −) and one %n phrase. The sign is not in
+    // the message: "%1%n" would read as the placeholder %11 once %n is "1".
+    auto sign = [](int delta) -> QString { return delta > 0 ? "+" : "−"; };
 
-    //: Change summary; %1 is + or −, %2 a count.
-    add(dCommas, tr("%1%2 comma"), tr("%1%2 commas"));
+    //: Change summary; a + or − sign is put directly before it.
+    if (dCommas) parts << sign(dCommas) + tr("%n comma(s)", nullptr, qAbs(dCommas));
     int dBraces = dOpenBrace + dCloseBrace;
-    add(dBraces, tr("%1%2 brace"), tr("%1%2 braces"));
+    //: Change summary; a + or − sign is put directly before it.
+    if (dBraces) parts << sign(dBraces) + tr("%n brace(s)", nullptr, qAbs(dBraces));
     int dBrackets = dOpenBracket + dCloseBracket;
-    add(dBrackets, tr("%1%2 bracket"), tr("%1%2 brackets"));
-    add(dDoubleQuotes, tr("%1%2 quote"), tr("%1%2 quotes"));
+    //: Change summary; a + or − sign is put directly before it.
+    if (dBrackets) parts << sign(dBrackets) + tr("%n bracket(s)", nullptr, qAbs(dBrackets));
+    //: Change summary; a + or − sign is put directly before it.
+    if (dDoubleQuotes) parts << sign(dDoubleQuotes) + tr("%n quote(s)", nullptr, qAbs(dDoubleQuotes));
     if (dSingleQuotes < 0) {
         // Single quotes removed → likely converted to double quotes
         //: %1 is a count of single quotes turned into double quotes.
         parts << tr("−%1 single→double").arg(-dSingleQuotes);
     } else if (dSingleQuotes > 0) {
-        parts << (dSingleQuotes == 1 ? tr("+%1 single quote") : tr("+%1 single quotes"))
-                     .arg(dSingleQuotes);
+        parts << tr("+%n single quote(s)", nullptr, dSingleQuotes);
     }
-    add(dColons, tr("%1%2 colon"), tr("%1%2 colons"));
+    //: Change summary; a + or − sign is put directly before it.
+    if (dColons) parts << sign(dColons) + tr("%n colon(s)", nullptr, qAbs(dColons));
 
     if (parts.isEmpty()) {
         // No char-class delta. Maybe just whitespace or content reordering.

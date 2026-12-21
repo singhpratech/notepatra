@@ -1,0 +1,298 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_i18n_plurals — the singular/plural string pairs that became one %n
+// message (v0.1.139) still render exactly the old English.
+//
+// Each case below holds the OLD expression (two strings chosen by the count,
+// as the code had it) and the NEW one (one tr("... %n ...", nullptr, n)
+// message), and compares them under English for counts 0, 1, 2 and 5 (both
+// counts for the two-count messages, signed deltas where the code has them).
+// English plural forms come from notepatra_en.qm, which UiLanguage::install
+// puts under every language: without it the new text would read "1 file(s)"
+// and every case fails. The source check makes sure each new message is the
+// one in the code and the old pair is gone, so the table cannot drift from
+// src/ unnoticed.
+
+#include "ui_language.h"
+
+#include <QCoreApplication>
+#include <QFile>
+#include <QStringList>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <cstdlib>
+#include <functional>
+
+namespace {
+
+QString t(const char *ctx, const char *src, int n, const char *disambiguation = nullptr) {
+    return QCoreApplication::translate(ctx, src, disambiguation, n);
+}
+QString t(const char *ctx, const char *src) { return QCoreApplication::translate(ctx, src); }
+QString pick(int n, const char *one, const char *many) {
+    return QString::fromUtf8(n == 1 ? one : many);
+}
+
+const QList<int> kCounts{0, 1, 2, 5};
+const QList<int> kDeltas{1, 2, 5, -1, -2, -5};
+
+struct Case {
+    const char *name;
+    const char *file;               // src/... that must hold the new message
+    QStringList present;            // literal fragments of the new code
+    QStringList absent;             // literal fragments of the old pair
+    std::function<QStringList()> oldText, newText;
+};
+
+QString readSource(const char *rel) {
+    QFile f(QStringLiteral(NOTEPATRA_SOURCE_DIR "/") + QLatin1String(rel));
+    if (!f.open(QIODevice::ReadOnly)) return QString();
+    return QString::fromUtf8(f.readAll());
+}
+
+QList<Case> cases() {
+    QList<Case> out;
+    auto overCounts = [](std::function<QString(int)> f) {
+        return [f]() { QStringList r; for (int n : kCounts) r << f(n); return r; };
+    };
+    auto overGrid = [](std::function<QString(int, int)> f) {
+        return [f]() {
+            QStringList r;
+            for (int a : kCounts) for (int b : kCounts) r << f(a, b);
+            return r;
+        };
+    };
+
+    out << Case{"aipanel models", "src/aipanel.cpp",
+                {"Ollama: %n model(s) detected · using %1"}, {"Ollama: %1 models detected"},
+                overCounts([](int n) {
+                    return pick(n, "Ollama: %1 model detected · using %2",
+                                "Ollama: %1 models detected · using %2").arg(n).arg("llama3:8b");
+                }),
+                overCounts([](int n) {
+                    return t("AIPanel", "Ollama: %n model(s) detected · using %1", n).arg("llama3:8b");
+                })};
+    out << Case{"aipanel redacted", "src/aipanel.cpp",
+                {"⚠ Redacted %n credential(s) from outgoing prompt"}, {"⚠ Redacted %1 credentials"},
+                overCounts([](int n) {
+                    return pick(n, "⚠ Redacted %1 credential from outgoing prompt — rotate any real secrets",
+                                "⚠ Redacted %1 credentials from outgoing prompt — rotate any real secrets").arg(n);
+                }),
+                overCounts([](int n) {
+                    return t("AIPanel", "⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets", n);
+                })};
+    out << Case{"aipanel connections", "src/aipanel.cpp",
+                {"  <b>%n conn(s)</b>"}, {"  <b>%1 conns</b>"},
+                overCounts([](int n) {
+                    return pick(n, "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>  <b>%1 conn</b>",
+                                "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>  <b>%1 conns</b>").arg(n);
+                }),
+                overCounts([](int n) {
+                    return t("AIPanel", "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>  <b>%n conn(s)</b>", n);
+                })};
+    out << Case{"dbconnections delete all", "src/dbconnections.cpp",
+                {"You are about to delete <b>all %n</b> saved database "}, {"\"connections. The saved-connections"},
+                overCounts([](int n) {
+                    return pick(n, "You are about to delete <b>all %1</b> saved database connection. The saved-connections file will be wiped.",
+                                "You are about to delete <b>all %1</b> saved database connections. The saved-connections file will be wiped.").arg(n);
+                }),
+                overCounts([](int n) {
+                    return t("DbConnectionsDialog", "You are about to delete <b>all %n</b> saved database connection(s). The saved-connections file will be wiped.", n);
+                })};
+    out << Case{"dbconnections remove", "src/dbconnections.cpp",
+                {"You are about to remove <b>%n</b> saved database "}, {"\"connections (was %2, now %3)"},
+                overCounts([](int n) {
+                    return pick(n, "You are about to remove <b>%1</b> saved database connection (was %2, now %3). The change writes immediately to disk.",
+                                "You are about to remove <b>%1</b> saved database connections (was %2, now %3). The change writes immediately to disk.")
+                        .arg(n).arg(n + 4).arg(4);
+                }),
+                overCounts([](int n) {
+                    return t("DbConnectionsDialog", "You are about to remove <b>%n</b> saved database connection(s) (was %1, now %2). The change writes immediately to disk.", n)
+                        .arg(n + 4).arg(4);
+                })};
+    out << Case{"diagram parsed clean", "src/diagram/diagram_editor.cpp",
+                {"%1 · %2 · parsed clean", "%n node(s)", "%n edge(s)"}, {"%1 nodes · %2 edges"},
+                overGrid([](int nodes, int edges) {
+                    const char *f = nodes == 1 ? (edges == 1 ? "%1 node · %2 edge · parsed clean" : "%1 node · %2 edges · parsed clean")
+                                               : (edges == 1 ? "%1 nodes · %2 edge · parsed clean" : "%1 nodes · %2 edges · parsed clean");
+                    return QString::fromUtf8(f).arg(nodes).arg(edges);
+                }),
+                overGrid([](int nodes, int edges) {
+                    return t("DiagramEditor", "%1 · %2 · parsed clean")
+                        .arg(t("DiagramEditor", "%n node(s)", nodes), t("DiagramEditor", "%n edge(s)", edges));
+                })};
+    out << Case{"diagram parse error", "src/diagram/diagram_editor.cpp",
+                {"%1 · (%n node(s))"}, {"%1 · (%2 nodes)"},
+                overCounts([](int n) {
+                    return pick(n, "%1 · (%2 node)", "%1 · (%2 nodes)").arg("line 3: unknown shape 'blob'").arg(n);
+                }),
+                overCounts([](int n) {
+                    return t("DiagramEditor", "%1 · (%n node(s))", n).arg("line 3: unknown shape 'blob'");
+                })};
+    out << Case{"find/replace all", "src/findreplace.cpp",
+                {"Replace All: %n occurrence(s) replaced"}, {"Replace All: %1 occurrences replaced"},
+                overCounts([](int n) {
+                    return pick(n, "Replace All: %1 occurrence replaced", "Replace All: %1 occurrences replaced").arg(n);
+                }),
+                overCounts([](int n) { return t("FindReplaceDialog", "Replace All: %n occurrence(s) replaced", n); })};
+    struct Fmt { const char *one, *many, *now; };
+    for (const Fmt &f : {Fmt{"%1%2 comma", "%1%2 commas", "%n comma(s)"},
+                         Fmt{"%1%2 brace", "%1%2 braces", "%n brace(s)"},
+                         Fmt{"%1%2 bracket", "%1%2 brackets", "%n bracket(s)"},
+                         Fmt{"%1%2 quote", "%1%2 quotes", "%n quote(s)"},
+                         Fmt{"%1%2 colon", "%1%2 colons", "%n colon(s)"}}) {
+        out << Case{f.now, "src/fmtpanel.cpp", {QStringLiteral("tr(\"") + QString::fromUtf8(f.now)},
+                    {QString::fromUtf8(f.many)},
+                    [f]() {
+                        QStringList r;
+                        for (int d : kDeltas) {
+                            const QString sign = d > 0 ? "+" : "−";
+                            r << pick(qAbs(d), f.one, f.many).arg(sign).arg(qAbs(d));
+                        }
+                        return r;
+                    },
+                    [f]() {
+                        QStringList r;
+                        for (int d : kDeltas)
+                            r << QString(d > 0 ? "+" : "−") + t("FormatterPanel", f.now, qAbs(d));
+                        return r;
+                    }};
+    }
+    out << Case{"fmtpanel single quotes", "src/fmtpanel.cpp",
+                {"+%n single quote(s)"}, {"+%1 single quotes"},
+                overCounts([](int n) { return pick(n, "+%1 single quote", "+%1 single quotes").arg(n); }),
+                overCounts([](int n) { return t("FormatterPanel", "+%n single quote(s)", n); })};
+    out << Case{"inline edit lines", "src/inlineedit.cpp",
+                {"%1 · %n line(s)"}, {"%1 · %2 lines"},
+                overCounts([](int n) { return pick(n, "%1 · %2 line", "%1 · %2 lines").arg("Python").arg(n); }),
+                overCounts([](int n) { return t("InlineEditDialog", "%1 · %n line(s)", n).arg("Python"); })};
+    out << Case{"project search summary", "src/projectsearch.cpp",
+                {"%1 hits in %n file(s)"}, {"%1 hits in %2 files"},
+                overGrid([](int hits, int files) {
+                    return pick(files, "%1 hits in %2 file", "%1 hits in %2 files").arg(hits).arg(files);
+                }),
+                overGrid([](int hits, int files) {
+                    return t("ProjectSearch", "%1 hits in %n file(s)", files).arg(hits);
+                })};
+    out << Case{"rest undefined variables", "src/restclient.cpp",
+                {"Not sent: undefined variable(s) %1"}, {"Not sent: undefined variables %1"},
+                []() {
+                    QStringList r;
+                    for (int n : {1, 2, 3}) {
+                        QStringList names;
+                        for (int i = 0; i < n; ++i) names << QStringLiteral("{{v%1}}").arg(i);
+                        r << (n == 1 ? QString("Not sent: undefined variable %1").arg(names.first())
+                                     : QString("Not sent: undefined variables %1").arg(names.join(", ")));
+                    }
+                    return r;
+                },
+                []() {
+                    QStringList r;
+                    for (int n : {1, 2, 3}) {
+                        QStringList names;
+                        for (int i = 0; i < n; ++i) names << QStringLiteral("{{v%1}}").arg(i);
+                        r << t("RestClient", "Not sent: undefined variable(s) %1", n).arg(names.join(", "));
+                    }
+                    return r;
+                }};
+    out << Case{"search results summary", "src/searchresults.cpp",
+                {"\"%1 in %2\"", "%n hit(s)", "%n file(s)"}, {"%1 hit in %2 files", "%1 hits in %2 file\""},
+                overGrid([](int hits, int files) {
+                    if (hits == 0) return QString("no hits");
+                    const char *f = hits == 1 && files == 1 ? "%1 hit in %2 file"
+                                  : hits == 1               ? "%1 hit in %2 files"
+                                  : files == 1              ? "%1 hits in %2 file"
+                                                            : "%1 hits in %2 files";
+                    return QString(f).arg(hits).arg(files);
+                }),
+                overGrid([](int hits, int files) {
+                    if (hits == 0) return t("SearchResultsPanel", "no hits");
+                    return t("SearchResultsPanel", "%1 in %2", 0, "search hit summary: %1 = N hit(s), %2 = M file(s)")
+                        .arg(t("SearchResultsPanel", "%n hit(s)", hits), t("SearchResultsPanel", "%n file(s)", files));
+                })};
+    out << Case{"search results file row", "src/searchresults.cpp",
+                {"  %1 (%n hit(s))"}, {"  %1 (%2 hits)"},
+                overCounts([](int n) { return pick(n, "  %1 (%2 hit)", "  %1 (%2 hits)").arg("src/main.cpp").arg(n); }),
+                overCounts([](int n) { return t("SearchResultsPanel", "  %1 (%n hit(s))", n).arg("src/main.cpp"); })};
+    out << Case{"sql formatter fixed", "src/sqlfmtpanel.cpp",
+                {"Fixed in %1 s with %2 char(s) changed"}, {"Fixed in %1 s with %2 chars changed"},
+                []() {
+                    QStringList r;
+                    for (int d : {0, 1, -1, 2, -5, 12}) {
+                        r << pick(std::abs(d), "Fixed in %1 s with %2 char changed", "Fixed in %1 s with %2 chars changed")
+                                 .arg(0.4, 0, 'f', 1).arg(d >= 0 ? QString("+%1").arg(d) : QString::number(d));
+                    }
+                    return r;
+                },
+                []() {
+                    QStringList r;
+                    for (int d : {0, 1, -1, 2, -5, 12}) {
+                        r << t("SqlFmtPanel", "Fixed in %1 s with %2 char(s) changed", std::abs(d))
+                                 .arg(0.4, 0, 'f', 1).arg(d >= 0 ? QString("+%1").arg(d) : QString::number(d));
+                    }
+                    return r;
+                }};
+    return out;
+}
+
+}  // namespace
+
+class TestI18nPlurals : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() {
+        QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("en")), QStringLiteral("en"));
+        QVERIFY2(QFile::exists(QStringLiteral(":/i18n/notepatra_en.qm")),
+                 "notepatra_en.qm (English plural forms) is not in the resource");
+    }
+
+    void englishMatchesTheOldPair_data() {
+        QTest::addColumn<int>("index");
+        const QList<Case> all = cases();
+        for (int i = 0; i < all.size(); ++i) QTest::newRow(all.at(i).name) << i;
+    }
+    void englishMatchesTheOldPair() {
+        QFETCH(int, index);
+        const Case c = cases().at(index);
+        const QStringList before = c.oldText(), after = c.newText();
+        QCOMPARE(after.size(), before.size());
+        for (int i = 0; i < before.size(); ++i) QCOMPARE(after.at(i), before.at(i));
+    }
+
+    void codeHasTheNewMessageOnly_data() { englishMatchesTheOldPair_data(); }
+    void codeHasTheNewMessageOnly() {
+        QFETCH(int, index);
+        const Case c = cases().at(index);
+        const QString src = readSource(c.file);
+        QVERIFY2(!src.isEmpty(), c.file);
+        for (const QString &p : c.present)
+            QVERIFY2(src.contains(p), qPrintable(QStringLiteral("%1 lacks %2").arg(c.file, p)));
+        for (const QString &a : c.absent)
+            QVERIFY2(!src.contains(a), qPrintable(QStringLiteral("%1 still has %2").arg(c.file, a)));
+    }
+
+    // Under another language the English plural catalogue is the fallback
+    // for a %n message that language has not translated yet.
+    void englishFormsAreTheFallback() {
+        QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("ru")), QStringLiteral("ru"));
+        QCOMPARE(t("FindReplaceDialog", "Replace All: %n occurrence(s) replaced", 1),
+                 QStringLiteral("Replace All: 1 occurrence replaced"));
+        QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("en")), QStringLiteral("en"));
+    }
+};
+
+int main(int argc, char **argv) {
+    QTemporaryDir home;
+    const QByteArray h = home.path().toUtf8();
+    qputenv("HOME", h);
+    qputenv("USERPROFILE", h);
+    qputenv("APPDATA", h);
+    qputenv("XDG_CONFIG_HOME", h);
+    qunsetenv("NOTEPATRA_UI_LANGUAGE");
+    QCoreApplication app(argc, argv);
+    TestI18nPlurals t;
+    return QTest::qExec(&t, argc, argv);
+}
+
+#include "test_i18n_plurals.moc"

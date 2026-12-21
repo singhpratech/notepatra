@@ -66,10 +66,8 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         basename = (slash >= 0) ? m_filePath.mid(slash + 1) : m_filePath;
     }
     const QString langLabel = m_language.isEmpty() ? QStringLiteral("Plain Text") : m_language;
-    //: %1 = language name, %2 = number of selected lines
-    QString summary = (lineCount == 1 ? tr("%1 · %2 line") : tr("%1 · %2 lines"))
-        .arg(langLabel)
-        .arg(lineCount);
+    //: %1 = language name, %n = number of selected lines
+    QString summary = tr("%1 · %n line(s)", nullptr, int(lineCount)).arg(langLabel);
     if (!basename.isEmpty()) summary += " · " + basename;
 
     m_descLabel = new QLabel(summary, this);

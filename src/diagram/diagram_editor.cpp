@@ -191,19 +191,17 @@ void DiagramEditor::renderNow() {
     m_preview->setSource(src);
     const Npd::Diagram d = Npd::parse(src);
     if (d.ok()) {
-        // One whole sentence per singular/plural combination (English output
-        // unchanged: "1 node · 2 edges · parsed clean").
-        const bool oneNode = d.nodes.size() == 1, oneEdge = d.edges.size() == 1;
-        const QString fmt = oneNode ? (oneEdge ? tr("%1 node · %2 edge · parsed clean")
-                                               : tr("%1 node · %2 edges · parsed clean"))
-                                    : (oneEdge ? tr("%1 nodes · %2 edge · parsed clean")
-                                               : tr("%1 nodes · %2 edges · parsed clean"));
-        m_status->setText(fmt.arg(d.nodes.size()).arg(d.edges.size()));
+        // Each count is its own %n message (English: "1 node · 2 edges ·
+        // parsed clean").
+        //: %1 = "N node(s)", %2 = "N edge(s)"
+        m_status->setText(tr("%1 · %2 · parsed clean")
+                              .arg(tr("%n node(s)", nullptr, int(d.nodes.size())),
+                                   tr("%n edge(s)", nullptr, int(d.edges.size()))));
         m_status->setStyleSheet("color:#2e7d32;");
     } else {
         //: %1 is a .npd parse error (English; it is shared with the AI and MCP tools).
-        const QString fmt = d.nodes.size() == 1 ? tr("%1 · (%2 node)") : tr("%1 · (%2 nodes)");
-        m_status->setText(fmt.arg(d.errors.first()).arg(d.nodes.size()));
+        m_status->setText(tr("%1 · (%n node(s))", nullptr, int(d.nodes.size()))
+                              .arg(d.errors.first()));
         m_status->setStyleSheet("color:#b35900;");
     }
 }
