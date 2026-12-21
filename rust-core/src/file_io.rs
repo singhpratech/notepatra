@@ -299,8 +299,16 @@ fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
 /// * in the chosen byte order it decodes with no U+0000, no unpaired
 ///   surrogate (one cut by the sample's end aside), no C0/C1 control but
 ///   tab, LF, FF and CR, and no noncharacter;
+/// * it is at least 32 bytes;
 /// * at least a quarter of its NULs are the high byte of an ASCII unit in
-///   that order (spaces, digits, newlines of real UTF-16 text);
+///   that order (spaces, digits, newlines of real UTF-16 text) or the low
+///   byte of a common character ending in 00 (U+3000 ideographic space,
+///   U+4E00, U+AC00, a low surrogate);
+/// * under 1% of its non-ASCII characters are unassigned or private use
+///   (decoded random bytes have many);
+/// * a whole file under 128 bytes has no unit ending in a 00 byte but the
+///   common U+3000, U+4E00, U+AC00 and low surrogates (ASCII with stray NULs
+///   has them);
 /// * when it holds a 0x0A byte, at least one unit is a real line break
 ///   (8-bit text has its 0x0A bytes paired with letters);
 /// * under 60% of its units are two printable ASCII bytes (8-bit text is
@@ -309,11 +317,19 @@ fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
 ///
 /// When both orders pass, the one with more line breaks, then more ASCII
 /// units, wins.
+fn unassigned_re() -> &'static regex::Regex {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    RE.get_or_init(|| regex::Regex::new(r"[\p{Cn}\p{Co}]").expect("valid class"))
+}
+
 fn sniff_utf16_by_decoding(sample: &[u8], following: &[u8]) -> Option<DetectedEnc> {
-    if sample.len() < 4 {
+    // Under 32 bytes there is too little to tell (and the column-of-nulls
+    // check above never looked at so little either).
+    if sample.len() < 32 {
         return None;
     }
-    if following.is_empty() && sample.len() < 4096 && sample.len() % 2 == 1 {
+    let whole_file = following.is_empty() && sample.len() < 4096;
+    if whole_file && sample.len() % 2 == 1 {
         return None; // the whole file, odd length: not UTF-16
     }
     let units = sample.len() / 2;
@@ -336,6 +352,11 @@ fn sniff_utf16_by_decoding(sample: &[u8], following: &[u8]) -> Option<DetectedEn
             }
         };
         let (mut ascii, mut breaks, mut printable_pairs) = (0usize, 0usize, 0usize);
+        // Units ending in a 00 byte that are not one of the common such
+        // characters (ideographic space, 一, 가, a low surrogate).
+        let (mut odd_nul_units, mut common_nul_units) = (0usize, 0usize);
+        // The non-ASCII characters, to look for unassigned code points.
+        let mut non_ascii = String::new();
         let mut i = 0;
         while i < units {
             let u = unit(i);
@@ -343,14 +364,27 @@ fn sniff_utf16_by_decoding(sample: &[u8], following: &[u8]) -> Option<DetectedEn
             if (0x20..=0x7E).contains(&lo) && (0x20..=0x7E).contains(&hi) {
                 printable_pairs += 1;
             }
+            if hi != 0 && lo == 0 {
+                if matches!(
+                    u,
+                    0x3000 | 0x4E00 | 0xAC00 | 0xDC00 | 0xDD00 | 0xDE00 | 0xDF00
+                ) {
+                    common_nul_units += 1;
+                } else {
+                    odd_nul_units += 1;
+                }
+            }
             match u {
                 0xD800..=0xDBFF => {
                     if i + 1 == units {
                         break; // pair cut by the sample's end
                     }
-                    if !(0xDC00..=0xDFFF).contains(&unit(i + 1)) {
+                    let low = unit(i + 1);
+                    if !(0xDC00..=0xDFFF).contains(&low) {
                         return None;
                     }
+                    let cp = 0x10000 + ((u32::from(u) - 0xD800) << 10) + (u32::from(low) - 0xDC00);
+                    non_ascii.extend(char::from_u32(cp));
                     i += 2;
                     continue;
                 }
@@ -362,11 +396,22 @@ fn sniff_utf16_by_decoding(sample: &[u8], following: &[u8]) -> Option<DetectedEn
                 0x09 | 0x0C => ascii += 1,
                 0x00..=0x1F | 0x7F..=0x9F => return None,
                 0x20..=0x7E => ascii += 1,
-                _ => {}
+                _ => non_ascii.extend(char::from_u32(u32::from(u))),
             }
             i += 1;
         }
-        if ascii * 4 < nuls || (has_lf_byte && breaks == 0) || printable_pairs * 10 >= units * 6 {
+        if (ascii + common_nul_units) * 4 < nuls
+            || (has_lf_byte && breaks == 0)
+            || printable_pairs * 10 >= units * 6
+            || (whole_file && sample.len() < 128 && odd_nul_units > 0)
+        {
+            return None;
+        }
+        // Random bytes decode to unassigned and private-use code points;
+        // text does not (none in any real sample measured).
+        let chars = non_ascii.chars().count();
+        let unassigned = unassigned_re().find_iter(&non_ascii).count();
+        if unassigned > 0 && unassigned * 100 >= chars {
             return None;
         }
         Some((breaks, ascii))
@@ -723,6 +768,36 @@ mod tests {
         ] {
             let label = label_of(&bytes);
             assert!(!label.starts_with("UTF-16"), "{name} opened as {label}");
+        }
+    }
+
+    // Small fuzz blobs and ASCII with dense NULs decoded as plausible UTF-16
+    // (mostly CJK-range units); they keep the label they had before the
+    // decoding sniff existed.
+    #[test]
+    fn small_blobs_and_nul_dense_ascii_are_not_utf16() {
+        let cases: [(&[u8], &str); 5] = [
+            (b"1\x002 the \x002024\x00-01-0\x001\x0d\x0aWARN \x0012 \x00] 12\x0d\x00\x0a\x22 \x22\x0a\x22 \x00INF\x00O qu\x00ick\x00 value [ ;\x0d\x00\x0a\x00", "BINARY"),
+            (b":\x0d\x0a\x22 345\x0aINF\x00O\x0a[ ] [ 12\x0d\x0a{ name t\x00he ;\x00 0\x00.5 { name ]\x0d\x0a\x00", "UTF-8"),
+            (b"\x04\x00\x00$", "BINARY"),
+            (b"J\xd4\x1f\x00=\xe5\x08\x0a=\x00\x0a\x08\x08=\x00\x0a\xbb=\x1f\x08", "BINARY"),
+            (b"d\x1bmred\x1b\x00s\x00\x00G5m", "BINARY"),
+        ];
+        for (bytes, want) in cases {
+            assert_eq!(label_of(bytes), want, "{bytes:?}");
+        }
+        // Real UTF-16 whose NULs are not all from ASCII: ideographic spaces,
+        // 一, 가, and emoji whose low surrogate ends in 00.
+        for text in [
+            "\u{3000}これは\u{3000}テスト\u{3000}です\u{3000}\n",
+            "一一 一二三\n",
+            "가가 가나다\n",
+            "😀😀 😀\n",
+        ] {
+            let text = text.repeat(3);
+            let le: Vec<u8> = text.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+            assert_eq!(label_of(&le), "UTF-16 LE", "{text}");
+            assert_eq!(text_of(&le), text);
         }
     }
 
