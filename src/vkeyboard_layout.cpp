@@ -484,11 +484,13 @@ QString Engine::label(const KeyOut &o) const {
     if (o.text == QStringLiteral("\u200D")) return QStringLiteral("ZWJ");
     if (o.text == QStringLiteral("\u200C")) return QStringLiteral("ZWNJ");
     const QString t = digits(o.text);
+    // A lone mark gets a dotted circle; Indic shaping draws its own.
     const QChar::Category cat = t.at(0).category();
-    if (cat == QChar::Mark_NonSpacing || cat == QChar::Mark_SpacingCombining ||
-        cat == QChar::Mark_Enclosing)
-        return QStringLiteral("\u25CC") + t;
-    return t;
+    const bool mark = cat == QChar::Mark_NonSpacing || cat == QChar::Mark_SpacingCombining ||
+                      cat == QChar::Mark_Enclosing;
+    const ushort c = t.at(0).unicode();
+    const bool indic = c >= 0x0900 && c <= 0x0D7F;
+    return mark && !indic ? QStringLiteral("\u25CC") + t : t;
 }
 
 }  // namespace Vk

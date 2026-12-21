@@ -28,6 +28,7 @@
 #include <QSlider>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QImage>
 #include <QScreen>
 
 #include <Qsci/qsciscintillabase.h>
@@ -230,8 +231,8 @@ static void testEngine() {
     e.setAsciiDigits(true);
     EXPECT("Hindi digits: 2 with English numerals", e.press("AE02", false, false).text == u("2"));
     EXPECT("Hindi key face follows: 2", e.label(Vk::layout("hi-inscript").out("AE02", false, false)) == u("2"));
-    EXPECT("a vowel sign shows on a dotted circle",
-           e.label(Vk::layout("hi-inscript").out("AD03", false, false)) == u("◌ा"));
+    EXPECT("an Indic vowel sign is left to the shaper's dotted circle",
+           e.label(Vk::layout("hi-inscript").out("AD03", false, false)) == u("ा"));
     e.setLayout(&Vk::layout("mr-inscript"));
     EXPECT("Marathi types 2 (only Hindi follows the setting)",
            e.press("AE02", false, false).text == u("2"));
@@ -352,6 +353,7 @@ static void testClicks(MainWindow &mw, VirtualKeyboard *kb) {
         Editor *ed = freshTab(mw);
         kb->setLayoutId("zh-pinyin");
         clicks(kb, {"AB06", "AD08"});
+        EXPECT("Pinyin: the letters go to the composer", kb->composer()->isComposing());
         click(kb, "quick:2");  // ˇ3
         click(kb, "space");
         settle();
@@ -453,9 +455,10 @@ static void testPhysical(MainWindow &mw, VirtualKeyboard *kb) {
     EXPECT("Ctrl+A selects all instead of typing (" + q(ed->selectedText()) + ")",
            ed->selectedText() == u("कौकख"));
     ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    const QString beforeAlt = ed->text();
     physical(ed, 45, Qt::Key_K, "k", Qt::AltModifier);
     EXPECT("Alt+K is not typed through the layout (" + q(ed->text()) + ")",
-           !ed->text().endsWith(u("कौकखक")));
+           ed->text() != beforeAlt + u("क"));
     const QString before = ed->text();
 
     // An OS input method's commit passes through untouched.
@@ -563,6 +566,32 @@ static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
     settle();
 }
 
+// The chosen mode is drawn in the brand accent, so the theme reached the header.
+static bool modeDrawnInAccent(VirtualKeyboard *kb) {
+    QToolButton *b = kb->findChild<QToolButton *>("vkbClickMode");
+    if (!b || !b->isChecked()) return false;
+    const QImage img = b->grab().toImage();
+    const QColor c = img.pixelColor(img.width() / 2, 3 * img.height() / 4);
+    const QColor want(0xCC, 0x78, 0x5C);
+    std::printf("    mode button pixel %s\n", qPrintable(c.name()));
+    return qAbs(c.red() - want.red()) < 40 && qAbs(c.green() - want.green()) < 40 &&
+           qAbs(c.blue() - want.blue()) < 40;
+}
+
+static void testTheme(VirtualKeyboard *kb) {
+    std::printf("-- the header is themed, floating and docked\n");
+    kb->setMode(VirtualKeyboard::ClickMode);
+    kb->setDocked(false);
+    settle();
+    EXPECT("floating: the chosen mode is drawn in the accent", modeDrawnInAccent(kb));
+    kb->setDocked(true);
+    settle();
+    EXPECT("docked: the chosen mode is drawn in the accent", modeDrawnInAccent(kb));
+    kb->setDocked(false);
+    settle();
+    EXPECT("floating again: the chosen mode is drawn in the accent", modeDrawnInAccent(kb));
+}
+
 static void testLegends(VirtualKeyboard *kb) {
     std::printf("-- legends fit their keys\n");
     const QSize sizes[] = {QSize(980, 420), QSize(700, 320)};
@@ -619,6 +648,7 @@ int main(int argc, char *argv[]) {
                                                 act->isChecked());
     if (!kb) return 1;
 
+    testTheme(kb);
     testClicks(mw, kb);
     testNumerals(mw, kb);
     testFocus(mw, kb);

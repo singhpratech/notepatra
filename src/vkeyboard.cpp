@@ -325,11 +325,11 @@ public:
             check(placeLegend(p, corner, legendFont(l->script, h * 0.26), cornerBox, Place::TopLeft,
                               col.shiftText, 6),
                   QStringLiteral("shift"));
-            const QRectF latinBox(inner.right() - inner.width() * 0.5, inner.bottom() - h * 0.24,
-                                  inner.width() * 0.5 - pad * 0.6, h * 0.24 - pad * 0.4);
+            const QRectF latinBox(inner.right() - inner.width() * 0.5, inner.bottom() - h * 0.27,
+                                  inner.width() * 0.5 - pad * 0.6, h * 0.27 - pad * 0.4);
             QString latin = Vk::usLabel(c.id);
             if (latin == main.toUpper() || latin == corner) latin.clear();
-            check(placeLegend(p, latin, legendFont(QString(), h * 0.19), latinBox,
+            check(placeLegend(p, latin, legendFont(QString(), h * 0.22), latinBox,
                               Place::BottomRight, col.latin, 6),
                   QStringLiteral("latin"));
             return clipped;
@@ -653,6 +653,7 @@ void VirtualKeyboard::open() {
         m_shell->raise();
     }
     show();
+    applyTheme();  // re-polish after the move; a first float kept the default look
     applyOpacity();
     syncHeader();
     updateFilter();
