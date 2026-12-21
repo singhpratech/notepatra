@@ -560,6 +560,15 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_ansi.cpp"
     message(STATUS "Regression test enabled — target: test_terminal_ansi")
 endif()
 
+# Name scanners vs Hindi vowel signs (combining marks), @-mention token.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_names.cpp")
+    add_executable(test_unicode_names test_unicode_names.cpp)
+    target_include_directories(test_unicode_names PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_unicode_names PRIVATE Qt5::Core)
+    notepatra_add_qt_test(test_unicode_names)
+    set_tests_properties(test_unicode_names PROPERTIES LABELS "unit;unicode" TIMEOUT 60)
+endif()
+
 # Terminal output split across reads (UTF-8 + ANSI escapes) and cd paths.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_unicode.cpp")
     add_executable(test_terminal_unicode test_terminal_unicode.cpp src/terminal.cpp src/terminal.h)

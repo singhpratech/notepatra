@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aipanel.h"
+#include "ai_mention.h"
 
 #include "atomic_write.h"
 #include "ai_context.h"
@@ -1847,28 +1848,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         auto mentionTokenAtCursor = [this]() -> QString {
             QTextCursor cur = m_customInput->textCursor();
             if (cur.hasSelection()) return QString();
-            const QString block = cur.block().text();
-            const int pos = cur.positionInBlock();
-            // Walk backwards from the caret to find the most recent `@`,
-            // bailing if we hit whitespace or a path-illegal char first.
-            int i = pos - 1;
-            while (i >= 0) {
-                const QChar c = block.at(i);
-                if (c == QLatin1Char('@')) {
-                    // Word-boundary check: char before `@` must be SOL or
-                    // a non-alnum / non-`_` char. Otherwise this is
-                    // something like "user@host" — not a mention.
-                    if (i == 0) return block.mid(i + 1, pos - i - 1);
-                    const QChar prev = block.at(i - 1);
-                    if (!prev.isLetterOrNumber() && prev != QLatin1Char('_')) {
-                        return block.mid(i + 1, pos - i - 1);
-                    }
-                    return QString();
-                }
-                if (c.isSpace()) return QString();
-                --i;
-            }
-            return QString();
+            return aiMentionTokenAt(cur.block().text(), cur.positionInBlock());
         };
 
         // Open / refresh the completer popup when a mention token is

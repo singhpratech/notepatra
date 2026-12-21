@@ -141,6 +141,7 @@
 // read_tab and find_in_tab, and skipped by both legs of search_project.
 // ═══════════════════════════════════════════════════════════════════════
 #include "mcp_bridge.h"
+#include "unicode_text.h"
 #include "build_flavor.h"
 #include "config.h"
 #include "diagram/npd_parser.h"
@@ -345,8 +346,9 @@ struct LineMatcher {
         }
         const Qt::CaseSensitivity cs =
             matchCase ? Qt::CaseSensitive : Qt::CaseInsensitive;
+        // A vowel sign or other mark continues the word before it.
         const auto isWord = [](QChar c) {
-            return c.isLetterOrNumber() || c == QLatin1Char('_');
+            return NpText::isNameChar(c) || NpText::isJoiner(c) || c == QLatin1Char('_');
         };
         for (int at = line.indexOf(query, 0, cs); at >= 0;
              at = line.indexOf(query, at + 1, cs)) {

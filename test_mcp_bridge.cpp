@@ -5110,6 +5110,28 @@ private slots:
         QCOMPARE(res.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
     }
 
+    // whole_word with Hindi: a vowel sign (a combining mark) is part of the
+    // word it follows, so "कम" is not a whole word inside "कमा" or "माकम".
+    void unicode_whole_word_marks() {
+        m_fakeTabs[0].text = QString::fromUtf8("कमा माकम कम\n");
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        const QJsonArray m = call(s, 1, QStringLiteral("find_in_tab"),
+                                  {{"index", 0}, {"query", QString::fromUtf8("कम")},
+                                   {"whole_word", true}})
+                                 .value(QLatin1String("result")).toObject()
+                                 .value(QLatin1String("matches")).toArray();
+        QCOMPARE(m.size(), 1);
+        QCOMPARE(m.at(0).toObject().value(QLatin1String("column")).toInt(), 10);
+        // Without whole_word the first hit is inside "कमा".
+        const QJsonArray any = call(s, 2, QStringLiteral("find_in_tab"),
+                                    {{"index", 0}, {"query", QString::fromUtf8("कम")}})
+                                   .value(QLatin1String("result")).toObject()
+                                   .value(QLatin1String("matches")).toArray();
+        QCOMPARE(any.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
+    }
+
     // apply_edit options: literal default unchanged; options go to the host
     // engine; all_open shows one card with every tab and its count.
     void v0133_apply_edit_options_and_all_open() {

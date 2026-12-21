@@ -2,6 +2,8 @@
 
 #include "mermaid_import.h"
 
+#include "../unicode_text.h"
+
 #include <QHash>
 #include <QRegularExpression>
 #include <QVector>
@@ -18,7 +20,12 @@ QString unquote(QString s) {
     return s;
 }
 
-bool isIdChar(QChar c) { return c.isLetterOrNumber() || c == '_' || c == '-'; }
+// Marks (vowel signs, virama, nukta) and ZWJ/ZWNJ belong to the letter before
+// them: "राम" is one id, not "र" followed by junk. .npd ids are any non-space
+// run, so every such id is valid there.
+bool isIdChar(QChar c) {
+    return NpText::isNameChar(c) || NpText::isJoiner(c) || c == '_' || c == '-';
+}
 
 // The statement keywords Npd::parse reads from the first word of a line.
 bool isNpdKeyword(const QString &w) {
@@ -102,7 +109,7 @@ QString headerKeyword(const QString &mermaid) {
             t.contains(QLatin1Char('(')) || t.contains(QLatin1Char('{')))
             return QString();
         int k = 0;
-        while (k < t.size() && (t.at(k).isLetterOrNumber() || t.at(k) == QLatin1Char('-') ||
+        while (k < t.size() && (NpText::isNameChar(t.at(k)) || t.at(k) == QLatin1Char('-') ||
                                 t.at(k) == QLatin1Char('_')))
             ++k;
         return t.left(k);

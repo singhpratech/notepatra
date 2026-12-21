@@ -224,6 +224,12 @@ int main(int argc, char *argv[]) {
                     splitSqlStatements(QStringLiteral("select 'it''s;'; select 2;")).size() == 2);
         EXPECT_TRUE("$1 parameter is not a dollar quote",
                     splitSqlStatements(QStringLiteral("select $1; select 2;")).size() == 2);
+        // A '$' right after a vowel sign is inside a name (Postgres names take
+        // '$'), not the start of a $tag$ quote that swallows the rest.
+        EXPECT_TRUE("$ after a Hindi vowel sign is part of the name",
+                    splitSqlStatements(QString::fromUtf8("select की$x$ from t; select 2;")).size() == 2);
+        EXPECT_TRUE("ASCII: $x$ after a space is still a dollar quote",
+                    splitSqlStatements(QStringLiteral("select $x$ a; b $x$; select 2;")).size() == 2);
         EXPECT_TRUE("empty -> none", splitSqlStatements(QString()).isEmpty() &&
                                          statementIndexAt({}, 0) == -1);
         // A -- comment ends at any line terminator, not only \n (CR-only files).
