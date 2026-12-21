@@ -44,6 +44,8 @@
 #include "duckdb_client.h"
 #endif
 #include "sql_ident.h"
+#include "projectsearch.h"
+#include <QAction>
 #include "rest_history.h"
 
 #include <QTextEdit>
@@ -958,6 +960,25 @@ int main(int argc, char *argv[]) {
             while (got.endsWith('\n') || got.endsWith('\r')) got.chop(1);
             EXPECT(("cols: insert_text at the find column lands before the hit, line " + tag).constData(),
                    ok(r) && got == want.at(line - 1));
+        }
+        // Project Search hands over a UTF-16 column; the cursor must land on
+        // the match, not past it (QScintilla's index counts code points).
+        writeFile(g_repo + "/ps-cols.txt", QString::fromUtf8("a😀😀needle\n").toUtf8());
+        ProjectSearch *ps = nullptr;
+        for (QAction *act : g_mw->findChildren<QAction *>())
+            if (act->text().startsWith("Project Search")) { act->trigger(); break; }
+        pump(100);
+        ps = g_mw->findChild<ProjectSearch *>();
+        EXPECT("cols: Project Search opened (vacuity guard)", ps != nullptr);
+        if (ps) {
+            emit ps->openFileAtLineCol(g_repo + "/ps-cols.txt", 1, 6);  // 'n' is UTF-16 column 6
+            pump(100);
+            auto *tm = g_mw->findChild<TabManager *>();
+            Editor *pe = tm ? tm->editorAt(tm->currentIndex()) : nullptr;
+            int l = -1, idx = -1;
+            if (pe) pe->getCursorPosition(&l, &idx);
+            EXPECT("cols: a Project Search hit after emoji puts the cursor on the match",
+                   pe && l == 0 && idx == 3);
         }
         // A column inside a surrogate pair never splits the emoji.
         if (ed) {

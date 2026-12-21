@@ -227,6 +227,15 @@ int main(int argc, char *argv[]) {
                                    {"action", "comment"}}, true);
     EXPECT("comment_lines uses the language's line comment",
            ok(r) && pye->text() == "# x = 1\n# y = 2\n");
+    // Emoji on the last line: the selection end is a code-point index, and
+    // a UTF-16 length used to reach into the next line and comment it too.
+    writeFile(d + "/emoji.py", QString::fromUtf8("x = '😀😀'\ny = 2\nz = 3\n").toUtf8());
+    const qint64 em = openFile(d + "/emoji.py");
+    Editor *eme = editorById(em);
+    r = callCard("comment_lines", {{"tab_id", em}, {"start_line", 1}, {"end_line", 1},
+                                   {"action", "comment"}}, true);
+    EXPECT("comment_lines on an emoji line comments that line only",
+           ok(r) && eme && eme->text() == QString::fromUtf8("# x = '😀😀'\ny = 2\nz = 3\n"));
     r = callCard("line_edit", {{"tab_id", py}, {"line", 1}, {"op", "duplicate"}}, true);
     EXPECT("line_edit duplicate", ok(r) && pye->lines() >= 4 && pye->text().startsWith("# x = 1\n# x = 1\n"));
     r = callCard("set_eol", {{"tab_id", py}, {"eol", "crlf"}}, true);

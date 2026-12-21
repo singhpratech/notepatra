@@ -3068,7 +3068,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 while (last.endsWith(QLatin1Char('\n')) || last.endsWith(QLatin1Char('\r')))
                     last.chop(1);
                 const QString before = ed->text();
-                ed->setSelection(from, 0, to, last.size());
+                // The end index counts code points (QScintilla), not UTF-16
+                // units: with emoji on the last line, last.size() reached
+                // into the next line and commented it too.
+                ed->setSelection(from, 0, to,
+                                 NpText::utf16ToCodePointIndex(last, last.size()));
                 const QString action = a.value(QLatin1String("action")).toString();
                 if (action == QLatin1String("comment")) block ? ed->commentBlock() : ed->commentLine();
                 else if (action == QLatin1String("uncomment")) block ? ed->uncommentBlock() : ed->uncommentLine();
@@ -4924,8 +4928,11 @@ void MainWindow::buildMenus() {
                 [this](const QString &path, int line, int col) {
             openFile(path);
             if (auto *ed = currentEditor()) {
-                // setCursorPosition is 0-based; gotoLine is 1-based
-                ed->setCursorPosition(line - 1, col - 1);
+                // setCursorPosition is 0-based; gotoLine is 1-based. The
+                // search column counts UTF-16 units; QScintilla's index
+                // counts code points.
+                ed->setCursorPosition(line - 1, NpText::utf16ToCodePointIndex(
+                                                    ed->text(line - 1), col - 1));
                 ed->ensureLineVisible(line - 1);
             }
         });
