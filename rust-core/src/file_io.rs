@@ -288,6 +288,61 @@ fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
     }
 }
 
+/// BOM-less UTF-16 by decoding: only for a sample that holds NUL bytes (no
+/// UTF-8 text does) and decodes, in one byte order, to text with no U+0000,
+/// no unpaired surrogate (one cut at the sample's end aside), no C0/C1
+/// control but tab, line feed, form feed and carriage return, and no
+/// noncharacter. When both orders pass, the one with more ASCII wins (LE
+/// "A" is 41 00; read as BE it is U+4100). Binary data fails on its 00 00
+/// pairs and control bytes, so it is still reported as binary.
+fn sniff_utf16_by_decoding(sample: &[u8]) -> Option<DetectedEnc> {
+    if sample.len() < 4 || !sample.contains(&0) {
+        return None;
+    }
+    let units = sample.len() / 2;
+    let score = |le: bool| -> Option<usize> {
+        let unit = |i: usize| {
+            let (a, b) = (sample[2 * i], sample[2 * i + 1]);
+            if le {
+                u16::from_le_bytes([a, b])
+            } else {
+                u16::from_be_bytes([a, b])
+            }
+        };
+        let mut ascii = 0usize;
+        let mut i = 0;
+        while i < units {
+            let u = unit(i);
+            match u {
+                0xD800..=0xDBFF => {
+                    if i + 1 == units {
+                        break; // pair cut by the sample's end
+                    }
+                    if !(0xDC00..=0xDFFF).contains(&unit(i + 1)) {
+                        return None;
+                    }
+                    i += 2;
+                    continue;
+                }
+                0xDC00..=0xDFFF | 0xFFFE | 0xFFFF => return None,
+                0x09 | 0x0A | 0x0C | 0x0D => ascii += 1,
+                0x00..=0x1F | 0x7F..=0x9F => return None,
+                0x20..=0x7E => ascii += 1,
+                _ => {}
+            }
+            i += 1;
+        }
+        Some(ascii)
+    };
+    match (score(true), score(false)) {
+        (Some(le), Some(be)) if le >= be => Some(DetectedEnc::Utf16LeNoBom),
+        (Some(_), Some(_)) => Some(DetectedEnc::Utf16BeNoBom),
+        (Some(_), None) => Some(DetectedEnc::Utf16LeNoBom),
+        (None, Some(_)) => Some(DetectedEnc::Utf16BeNoBom),
+        (None, None) => None,
+    }
+}
+
 fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
     // UTF-32 BOMs are 4 bytes — must be checked FIRST because UTF-32 LE BOM
     // (FF FE 00 00) shares its first 2 bytes with UTF-16 LE BOM (FF FE).
@@ -342,6 +397,13 @@ fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
         }
     }
 
+    // BOM-less UTF-16 whose text is not mostly ASCII (Hindi, CJK, emoji):
+    // the column-of-nulls ratio above misses it, and the NUL bytes of its
+    // spaces and newlines then flagged the file as binary.
+    if let Some(det) = sniff_utf16_by_decoding(sample) {
+        return det;
+    }
+
     // Pure UTF-8 (no BOM). Runs AFTER the UTF-16 sniff so that UTF-16 LE
     // ASCII bytes (which happen to satisfy from_utf8) don't get mis-claimed.
     if sample_is_utf8(sample, following) {
@@ -366,12 +428,22 @@ fn decode_with(det: DetectedEnc, data: &[u8]) -> String {
             let (text, _, _) = UTF_8.decode(data);
             text.into_owned()
         }
-        DetectedEnc::Utf16LeBom | DetectedEnc::Utf16LeNoBom => {
+        DetectedEnc::Utf16LeBom => {
             let (text, _, _) = UTF_16LE.decode(data);
             text.into_owned()
         }
-        DetectedEnc::Utf16BeBom | DetectedEnc::Utf16BeNoBom => {
+        DetectedEnc::Utf16BeBom => {
             let (text, _, _) = UTF_16BE.decode(data);
+            text.into_owned()
+        }
+        // No BOM: decode() would still sniff one, and a file whose text
+        // starts with U+FEFF / U+FFFE bytes would switch byte order or lose it.
+        DetectedEnc::Utf16LeNoBom => {
+            let (text, _) = UTF_16LE.decode_without_bom_handling(data);
+            text.into_owned()
+        }
+        DetectedEnc::Utf16BeNoBom => {
+            let (text, _) = UTF_16BE.decode_without_bom_handling(data);
             text.into_owned()
         }
         DetectedEnc::Utf32LeBom => decode_utf32_le(&data[4..]),
@@ -512,6 +584,28 @@ mod tests {
         bytes.extend_from_slice(b"USE [master]\nGO\n");
         assert_eq!(label_of(&bytes), "UTF-8 BOM");
         assert_eq!(text_of(&bytes), "USE [master]\nGO\n");
+    }
+
+    #[test]
+    fn utf16_without_bom_non_ascii_is_text_not_binary() {
+        let samples = [
+            "A😀B🇮🇳C❤️D👍🏽E hello there friend\n",
+            "नमस्ते दुनिया यह हिन्दी पाठ है और लंबा है\n",
+            "文件名 和 文件夹\r\n第二行\r\n",
+        ];
+        for text in samples {
+            let le: Vec<u8> = text.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+            let be: Vec<u8> = text.encode_utf16().flat_map(|u| u.to_be_bytes()).collect();
+            assert_eq!(label_of(&le), "UTF-16 LE", "{text}");
+            assert_eq!(text_of(&le), text);
+            assert_eq!(status_of(&le), 0);
+            assert_eq!(label_of(&be), "UTF-16 BE", "{text}");
+            assert_eq!(text_of(&be), text);
+        }
+        // Binary data with NUL pairs and control bytes is still binary.
+        let mut bin = vec![0u8; 64];
+        bin.extend_from_slice(&[1, 2, 3, 4, 0x7F, 0x80, 0xFF, 0x10]);
+        assert_eq!(label_of(&bin), "BINARY");
     }
 
     #[test]

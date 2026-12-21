@@ -1110,6 +1110,39 @@ static void testInputMethodQuery() {
            ed.text(1) == u("😀ab cd\n"));
 }
 
+// ── E8: BOM-less UTF-16 round-trips; a leading U+FEFF survives a save ────────
+static void testUtf16NoBomRoundTrip(const QString &dir) {
+    std::printf("-- BOM-less UTF-16 and a leading U+FEFF\n");
+    const QString text = u("A😀B🇮🇳C❤️D👍🏽E नमस्ते दुनिया\nline two\n");
+    for (int be = 0; be < 2; ++be) {
+        QByteArray raw;
+        for (const QChar c : text) {
+            const ushort v = c.unicode();
+            if (be) { raw.append(char(v >> 8)); raw.append(char(v & 0xFF)); }
+            else { raw.append(char(v & 0xFF)); raw.append(char(v >> 8)); }
+        }
+        const QString path = dir + (be ? "/nobom_be.txt" : "/nobom_le.txt");
+        writeFile(path, raw);
+        Editor ed;
+        EXPECT(be ? "BOM-less UTF-16 BE opens" : "BOM-less UTF-16 LE opens", ed.loadFile(path));
+        const QString want = be ? "UTF-16 BE" : "UTF-16 LE";
+        EXPECT(QString("labelled %1 (got %2)").arg(want, ed.encoding()).toUtf8().constData(),
+               ed.encoding() == want);
+        EXPECT("text decoded", ed.text() == text);
+        EXPECT("saves", ed.saveFile(path));
+        EXPECT(QString("%1 file is byte-identical after save (no BOM added)").arg(want)
+                   .toUtf8().constData(),
+               readAll(path) == raw);
+    }
+    const QString path = dir + "/zwnbsp.txt";
+    writeFile(path, "seed\n");
+    Editor ed;
+    ed.loadFile(path);
+    ed.SendScintilla(QsciScintilla::SCI_SETTEXT, 0UL, "\xEF\xBB\xBF" "abc\n");
+    EXPECT("UTF-8 document starting with U+FEFF saves", ed.saveFile(path));
+    EXPECT("the leading U+FEFF is kept", readAll(path) == QByteArray("\xEF\xBB\xBF" "abc\n"));
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1150,6 +1183,7 @@ int main(int argc, char *argv[]) {
     testGraphemeCaret();
     testWidgetFontFallbacks(wd.path());
     testInputMethodQuery();
+    testUtf16NoBomRoundTrip(wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

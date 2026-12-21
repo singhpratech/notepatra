@@ -1423,7 +1423,15 @@ bool Editor::saveFile(const QString &path) {
     // centric). Now we encode the QString through the right QTextCodec
     // for the chosen encoding and write the bytes directly via QFile.
     // BOM bytes are prepended for UTF-8 BOM / UTF-16 LE / UTF-16 BE.
-    const QString textOut = text();
+    // The document's own bytes, decoded keeping a leading U+FEFF: text()
+    // decodes with QString::fromUtf8, which drops it as if it were a BOM, so
+    // a document starting with U+FEFF (a ZWNBSP, or a file with two BOMs)
+    // lost it on every save.
+    const int docLen = int(SendScintilla(SCI_GETLENGTH));
+    const QByteArray docBytes = rangeBytes(this, 0, docLen);
+    QScopedPointer<QTextDecoder> utf8Decoder(
+        QTextCodec::codecForName("UTF-8")->makeDecoder(QTextCodec::IgnoreHeader));
+    const QString textOut = utf8Decoder->toUnicode(docBytes);
     QByteArray bytes;
     const QString enc = m_encoding;
 
