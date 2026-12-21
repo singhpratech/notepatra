@@ -165,7 +165,7 @@
           "name": "Qu’est-ce qui distingue Notepatra des autres éditeurs de code ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra est un éditeur à part entière : une application native Qt5 + QScintilla dotée d’un cœur original en C++17/Rust. Il tourne en natif sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code, avec un exécutable nu de ~14 MB (~14.9 MB sous Linux x64). L’IA locale d’abord est intégrée : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Le mode Analyste de données fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire ; le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes (Lite se limite à CSV + SQLite). L’onglet Composer ajoute un plan de modifications multifichier, les mentions `@file`, l’édition en ligne avec Ctrl+I, des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show) et l’édition multicurseur. Pas de runtime Electron, pas de télémétrie, pas de compte obligatoire."
+            "text": "Notepatra est un éditeur à part entière : une application native Qt5 + QScintilla dotée d’un cœur original en C++17/Rust. Il tourne en natif sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code, avec un exécutable nu de ~14 MB (~14.9 MB sous Linux x64). Une IA intégrée, locale d’abord : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Le mode Analyste de données fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire ; le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes (Lite se limite à CSV + SQLite). L’onglet Composer ajoute un plan de modifications multifichier, les mentions `@file`, l’édition en ligne avec Ctrl+I, des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show) et l’édition multicurseur. Pas de runtime Electron, pas de télémétrie, pas de compte obligatoire."
           }
         },
         {
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>L’éditeur de code conçu pour l’ère de l’IA</h1>
-        <p>Un binaire natif minuscule (~14 MB nu, ~5.3 MB compressé sous Linux). Du C++ et du Rust. 238 types de fichiers · 82 lexers de langages. Des formateurs JSON / HTML / SQL ; les réparations du JSON et des crochets ne s’appliquent que lorsque la correction est sans ambiguïté, avec l’IA locale en renfort. <strong>L’IA locale par défaut, les LLM dans le cloud sur demande.</strong> Ou choisissez la <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">version Local AI</a> : un binaire qui refuse physiquement de contacter les points d’accès d’IA publics. <strong>Nouveau dans la v0.1.138 :</strong> les noms de bases de données sont toujours entre guillemets, et la vérification du SQL venant de l’assistant IA et des clients MCP suit les règles propres à chaque base de données. <strong>MCP :</strong> les 119 outils du <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">serveur MCP</a> (édition, onglets, Git, SQL, Noter, REST ; chaque écriture approuvée par vous) relient Claude, Codex ou tout client MCP directement à votre éditeur.</p>
+        <p>Un binaire natif minuscule (~14 MB nu, ~5.3 MB compressé sous Linux). Du C++ et du Rust. 238 types de fichiers · 82 lexers de langages. Des formateurs JSON / HTML / SQL ; les réparations du JSON et des crochets ne s’appliquent que lorsque la correction est sans ambiguïté, avec l’IA locale en renfort. <strong>L’IA locale par défaut, les LLM dans le cloud en option.</strong> Ou choisissez la <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">version Local AI</a> : un binaire qui refuse physiquement de contacter les points d’accès d’IA publics. <strong>Nouveau dans la v0.1.138 :</strong> les noms de bases de données sont toujours entre guillemets, et la vérification du SQL venant de l’assistant IA et des clients MCP suit les règles propres à chaque base de données. <strong>MCP :</strong> les 119 outils du <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">serveur MCP</a> (édition, onglets, Git, SQL, Noter, REST ; chaque écriture approuvée par vous) relient Claude, Codex ou tout client MCP directement à votre éditeur.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Commande d’installation selon le système d’exploitation">
@@ -372,7 +372,7 @@
             <div class="pillar">
                 <div class="pillar-glyph">🛡</div>
                 <h3>La confidentialité dès la conception.</h3>
-                <p>L’IA locale d’abord. Les moteurs par défaut sont Ollama / llama.cpp, sur votre propre machine. Ni télémétrie, ni statistiques d’usage, ni clé d’API obligatoire. Les LLM dans le cloud (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) sont <em>sur demande</em>, dans la liste des moteurs du panneau IA : saisissez la clé sous ⚙ Paramètres, dans le panneau. Votre code reste sur votre machine, sauf si vous activez un moteur dans le cloud ou cliquez sur « git push ».</p>
+                <p>L’IA locale d’abord. Les moteurs par défaut sont Ollama / llama.cpp, sur votre propre machine. Ni télémétrie, ni statistiques d’usage, ni clé d’API obligatoire. Les LLM dans le cloud (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) s’activent <em>uniquement si vous le choisissez</em>, dans la liste des moteurs du panneau IA : saisissez la clé sous ⚙ Paramètres, dans le panneau. Votre code reste sur votre machine, sauf si vous activez un moteur dans le cloud ou cliquez sur « git push ».</p>
             </div>
             <div class="pillar">
                 <div class="pillar-glyph">✦</div>
@@ -424,7 +424,7 @@
                              font-weight: 600; letter-spacing: 0.4px;">PAR DÉFAUT</span>
               </div>
               <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
-                <strong>L’IA locale prête à l’emploi · les LLM dans le cloud sur demande.</strong>
+                <strong>L’IA locale prête à l’emploi · les LLM dans le cloud en option.</strong>
                 Par défaut, dialoguez avec Ollama ou llama.cpp en local, ou avec tout serveur compatible OpenAI grâce à l’URL personnalisée de l’entrée llama.cpp.
                 Si vous voulez le cloud, choisissez OpenRouter / OpenAI / Azure OpenAI / Ollama Cloud dans le panneau IA et collez votre clé sous ⚙ Paramètres : c’est entièrement facultatif, aucune clé n’est requise en local.
               </p>
@@ -595,7 +595,7 @@
             <div>
                 <div class="section-label">Propulsé par l’IA · Local d’abord, cloud en option</div>
                 <div class="section-title">Votre IA. Votre machine. Votre choix.</div>
-                <p style="color: var(--text-dim); margin-bottom: 16px;">Par défaut, l’IA de Notepatra tourne en local : choisissez <strong>Ollama</strong>, <strong>llama.cpp</strong> (qui charge n’importe quel GGUF) ou tout serveur compatible OpenAI. Si vous préférez un modèle de pointe, quatre moteurs dans le cloud sont aussi intégrés : <strong>Ollama Cloud</strong>, <strong>OpenRouter</strong>, <strong>OpenAI</strong>, <strong>Azure OpenAI</strong>, soit six moteurs au total dans la liste déroulante, avec les entrées locales Ollama et llama.cpp. Pas de clé d’API obligatoire. Pas d’abonnement. Pas de télémétrie.</p>
+                <p style="color: var(--text-dim); margin-bottom: 16px;">Par défaut, l’IA de Notepatra tourne en local : choisissez <strong>Ollama</strong>, <strong>llama.cpp</strong> (qui charge n’importe quel GGUF) ou tout serveur compatible OpenAI. Si vous préférez un modèle de pointe, quatre moteurs dans le cloud sont aussi intégrés : <strong>Ollama Cloud</strong>, <strong>OpenRouter</strong>, <strong>OpenAI</strong>, <strong>Azure OpenAI</strong>, soit six moteurs au total dans la liste déroulante, entrées locales Ollama et llama.cpp comprises. Pas de clé d’API obligatoire. Pas d’abonnement. Pas de télémétrie.</p>
                 <p style="color: var(--text-dim); margin-bottom: 24px;">Quand le correcteur à base de regex ne parvient pas à réparer votre JSON cassé, l’IA prend le relais. Une approche hybride : la vitesse des regex, l’intelligence de l’IA.</p>
                 <div class="ai-actions">
                     <span class="ai-tag">Expliquer le code</span>
@@ -683,7 +683,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🤖</div>
                 <h3>Assistant IA (Ctrl+Shift+A)</h3>
-                <p>L’IA locale d’abord. Deux moteurs locaux dans la liste déroulante : <strong>Ollama</strong> et <strong>llama.cpp</strong> (n’importe quel GGUF). L’entrée llama.cpp accepte une URL personnalisée : elle peut donc joindre tout ce qui parle le protocole <code>/v1/chat/completions</code> d’OpenAI, c’est-à-dire tout serveur compatible OpenAI (des programmes distincts que vous installez vous-même, non fournis). Expliquer · Trouver les bogues · Refactoriser · Écrire des tests · Corriger le JSON · Ajouter des commentaires · Optimiser · Traduire. <strong>Pas de clé d’API obligatoire, pas de télémétrie.</strong> Le local est le choix par défaut : votre code reste sur votre machine. Les LLM dans le cloud (OpenAI, OpenRouter, Ollama Cloud, Azure OpenAI) sont <em>sur demande</em>, dans la liste déroulante.</p>
+                <p>L’IA locale d’abord. Deux moteurs locaux dans la liste déroulante : <strong>Ollama</strong> et <strong>llama.cpp</strong> (n’importe quel GGUF). L’entrée llama.cpp accepte une URL personnalisée : elle peut donc joindre tout ce qui parle le protocole <code>/v1/chat/completions</code> d’OpenAI, c’est-à-dire tout serveur compatible OpenAI (des programmes distincts que vous installez vous-même, non fournis). Expliquer · Trouver les bogues · Refactoriser · Écrire des tests · Corriger le JSON · Ajouter des commentaires · Optimiser · Traduire. <strong>Pas de clé d’API obligatoire, pas de télémétrie.</strong> Le local est le choix par défaut : votre code reste sur votre machine. Les LLM dans le cloud (OpenAI, OpenRouter, Ollama Cloud, Azure OpenAI) s’activent <em>uniquement si vous le choisissez</em>, dans la liste déroulante.</p>
             </div>
             <!-- Project Search at slot 2 — the second star feature.
                  Magnifying-glass icon = look ACROSS the project tree.
@@ -701,7 +701,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🗒️</div>
                 <h3>Noter : notes de réunion</h3>
-                <p>Un espace de notes local d’abord, en deux volets : la liste des notes à gauche, l’éditeur à droite. <strong>Ni compte, ni bot</strong> ; les notes sont de simples fichiers dans <code>~/Documents/Notepatra/Noter/</code>. La commande IA <strong>Extraire</strong> (<code>Ctrl+Alt+E</code>) produit un résumé ainsi que les actions, décisions, questions et risques. Ajoutez des rappels à n’importe quelle note, ou directement depuis Extraire : ils sont tous réunis dans une liste centrale, <strong>Rappels</strong> (En retard · Aujourd’hui · Cette semaine · Plus tard), avec une notification sur le bureau à l’échéance tant que Notepatra est ouvert.</p>
+                <p>Un espace de notes local d’abord, en deux volets : la liste des notes à gauche, l’éditeur à droite. <strong>Ni compte, ni bot</strong> ; les notes sont de simples fichiers dans <code>~/Documents/Notepatra/Noter/</code>. La commande IA <strong>Extract</strong> (<code>Ctrl+Alt+E</code>) produit un résumé ainsi que les actions, décisions, questions et risques. Ajoutez des rappels à n’importe quelle note, ou directement depuis Extract : ils sont tous réunis dans une liste centrale, <strong>Reminders</strong> (Overdue · Today · This week · Later), avec une notification sur le bureau à l’échéance tant que Notepatra est ouvert.</p>
             </div>
             <!-- Diagram tool — the v0.1.102 flagship. Same Clay-orange star
                  halo + NEW pill as the other headline features. -->
@@ -715,7 +715,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🔍</div>
                 <h3>Journal des interactions IA</h3>
-                <p><strong>Vérifiez précisément ce qu’a fait votre IA : de la transparence, pas une simple promesse.</strong> Chaque requête <em>et</em> chaque réponse échangée avec un moteur, local (Ollama / llama.cpp) ou dans le cloud (OpenRouter / OpenAI / Azure / Ollama Cloud), y compris la commande Extraire de Noter, est enregistrée dans un <strong>journal SQLite local</strong> que vous pouvez ouvrir et lire : horodatage, moteur, modèle, invite et réponse complètes, jetons, latence. Les entrées sont purgées automatiquement au bout de 7 jours ; un filtre d’identifiants masque les clés d’API, les jetons et les clés PEM avant l’écriture. La visionneuse propose des filtres, l’export en JSON et la purge immédiate. Activé par défaut ; pour le désactiver, ouvrez la fenêtre Outils → Journal des interactions IA… et décochez « Journaliser les interactions IA ». <strong>Aucune donnée ne sort : tout reste en local.</strong> Ouvrez-le depuis <strong>Outils → Journal des interactions IA…</strong></p>
+                <p><strong>Vérifiez précisément ce qu’a fait votre IA : de la transparence, pas une simple promesse.</strong> Chaque requête <em>et</em> chaque réponse échangée avec un moteur, local (Ollama / llama.cpp) ou dans le cloud (OpenRouter / OpenAI / Azure / Ollama Cloud), y compris la commande Extract de Noter, est enregistrée dans un <strong>journal SQLite local</strong> que vous pouvez ouvrir et lire : horodatage, moteur, modèle, invite et réponse complètes, jetons, latence. Les entrées sont purgées automatiquement au bout de 7 jours ; un filtre d’identifiants masque les clés d’API, les jetons et les clés PEM avant l’écriture. La visionneuse propose des filtres, l’export en JSON et la purge immédiate. Activé par défaut ; pour le désactiver, ouvrez la fenêtre Outils → Journal des interactions IA… et décochez « Journaliser les interactions IA ». <strong>Aucune donnée ne sort : tout reste en local.</strong> Ouvrez-le depuis <strong>Outils → Journal des interactions IA…</strong></p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-blue">⚡</div>
@@ -890,7 +890,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-blue">✍️</div>
                 <h3>Signatures cosign (Sigstore)</h3>
-                <p>Chaque fichier publié est signé par une signature OIDC sans clé, liée au workflow officiel GitHub Actions. Le certificat est inscrit dans le journal de transparence public Rekor : nul besoin de faire confiance à une clé unique.</p>
+                <p>Chaque fichier publié reçoit une signature OIDC sans clé (keyless), liée au workflow officiel GitHub Actions. Le certificat est inscrit dans le journal de transparence public Rekor : nul besoin de faire confiance à une clé unique.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-purple">📜</div>
@@ -935,7 +935,7 @@
                     <div class="version-section">
                         <h5>Sécurité : les noms venant d’une base de données sont toujours entre guillemets</h5>
                         <ul>
-                            <li>Une version de renforcement pour les fonctionnalités de base de données. Mettez à jour si vous ouvrez des fichiers de base de données que vous n’avez pas créés, ou si vous laissez l’assistant IA ou un client MCP exécuter du SQL.</li>
+                            <li>Une version de durcissement de la sécurité des fonctionnalités de base de données. Mettez à jour si vous ouvrez des fichiers de base de données que vous n’avez pas créés, ou si vous laissez l’assistant IA ou un client MCP exécuter du SQL.</li>
                             <li>Les noms de tables, de schémas et de colonnes lus dans une base de données sont mis entre guillemets partout où l’application construit du SQL à partir d’eux : l’arborescence des bases de données, le SELECT qu’elle copie ou envoie à l’assistant IA, le texte du schéma transmis à l’assistant IA et l’outil MCP <code>describe_table</code>. Guillemets doubles pour DuckDB, SQLite, PostgreSQL et ODBC, accents graves pour MySQL.</li>
                             <li>Les noms contenant des guillemets, des points-virgules ou d’autres caractères inhabituels sont affichés et décrits tels quels.</li>
                         </ul>
@@ -1044,7 +1044,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Qu’est-ce que Notepatra ?</h3>
-                <p>Notepatra est un éditeur de code natif Qt5 + QScintilla doté d’un cœur original en C++17/Rust pour les chemins critiques (entrées-sorties par projection en mémoire, recherche Aho-Corasick, diff de Myers, formateurs). Il fonctionne sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code. Un exécutable nu de ~14 MB, sans runtime Electron, sans télémétrie, sans compte obligatoire. L’IA locale d’abord est intégrée : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Depuis la v0.1.138 : 238 types de fichiers · 82 lexers de langages, un mode Analyste de données qui fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire (le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes), un mode Code agentique avec les outils read / list / search / write / apply_diff, un Composer multifichier + l’édition en ligne avec Ctrl+I, le multicurseur et des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show).</p>
+                <p>Notepatra est un éditeur de code natif Qt5 + QScintilla doté d’un cœur original en C++17/Rust pour les chemins critiques (entrées-sorties par projection en mémoire, recherche Aho-Corasick, diff de Myers, formateurs). Il fonctionne sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code. Un exécutable nu de ~14 MB, sans runtime Electron, sans télémétrie, sans compte obligatoire. Une IA intégrée, locale d’abord : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Depuis la v0.1.138 : 238 types de fichiers · 82 lexers de langages, un mode Analyste de données qui fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire (le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes), un mode Code agentique avec les outils read / list / search / write / apply_diff, un Composer multifichier + l’édition en ligne avec Ctrl+I, le multicurseur et des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card">
                 <h3>Est-ce vraiment gratuit ? Où est le piège ?</h3>
@@ -1064,7 +1064,7 @@
             </div>
             <div class="feature-card">
                 <h3>Mon code part-il dans le cloud ?</h3>
-                <p>Par défaut, non : Notepatra privilégie le local. Choisissez un moteur d’IA local (Ollama sur <code>localhost:11434</code> ou llama-server de llama.cpp sur <code>localhost:8080</code>) et rien ne quitte votre machine. L’entrée llama.cpp accepte aussi une URL personnalisée : vous pouvez donc la diriger vers n’importe quel serveur compatible OpenAI que vous avez installé (des programmes distincts, que vous installez et dont vous gérez la licence). Les moteurs dans le cloud (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) sont <strong>sur demande</strong>, dans la liste déroulante du panneau IA. Même dans ce cas, le filtre d’identifiants introduit dans la v0.1.55 retire les clés d’API, les jetons et les blocs de clés privées de tout code ou message avant qu’il ne quitte la machine, et l’option « Joindre auto. le fichier ouvert » (désactivée par défaut, en mode Code uniquement) détermine si le fichier actif de l’éditeur est même visible par le modèle. Vérifiable avec <code style="color:var(--green);font-size:12px;">strace</code>.</p>
+                <p>Par défaut, non : Notepatra privilégie le local. Choisissez un moteur d’IA local (Ollama sur <code>localhost:11434</code> ou llama-server de llama.cpp sur <code>localhost:8080</code>) et rien ne quitte votre machine. L’entrée llama.cpp accepte aussi une URL personnalisée : vous pouvez donc la diriger vers n’importe quel serveur compatible OpenAI que vous avez installé (des programmes distincts, que vous installez et dont vous gérez la licence). Les moteurs dans le cloud (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) s’activent <strong>uniquement si vous le choisissez</strong>, dans la liste déroulante du panneau IA. Même dans ce cas, le filtre d’identifiants introduit dans la v0.1.55 retire les clés d’API, les jetons et les blocs de clés privées de tout code ou message avant qu’il ne quitte la machine, et l’option « Joindre auto. le fichier ouvert » (désactivée par défaut, en mode Code uniquement) détermine si le fichier actif de l’éditeur est même visible par le modèle. Vérifiable avec <code style="color:var(--green);font-size:12px;">strace</code>.</p>
             </div>
             <div class="feature-card">
                 <h3>Quels langages Notepatra colore-t-il ?</h3>
@@ -1072,7 +1072,7 @@
             </div>
             <div class="feature-card">
                 <h3>Quels encodages de fichiers sont pris en charge ?</h3>
-                <p>UTF-8 (avec ou sans BOM), UTF-16 LE/BE et UTF-32 LE/BE sont détectés automatiquement, y compris l’UTF-16 sans BOM des exports PowerShell et SQL Server, reconnu grâce à la répartition des octets nuls, avec Latin-1 / Windows-1252 comme solution de repli héritée. Le BOM est conservé à l’enregistrement, et le menu Encodage permet de réinterpréter les octets ou de convertir le format d’enregistrement.</p>
+                <p>UTF-8 (avec ou sans BOM), UTF-16 LE/BE et UTF-32 LE/BE sont détectés automatiquement, y compris l’UTF-16 sans BOM des exports PowerShell et SQL Server, reconnu grâce à la répartition des octets nuls, avec Latin-1 / Windows-1252 en repli pour les fichiers anciens. Le BOM est conservé à l’enregistrement, et le menu Encodage permet de réinterpréter les octets ou de convertir le format d’enregistrement.</p>
             </div>
             <div class="feature-card">
                 <h3>Comment vérifier qu’un téléchargement est authentique ?</h3>
@@ -1104,7 +1104,7 @@
 
     <!-- CTA -->
     <div class="cta">
-        <h2>Prêt à l’essayer ?</h2>
+        <h2>Envie de l’essayer ?</h2>
         <p>Une seule commande. Pas d’installateur. Rien de superflu. Juste un éditeur qui fonctionne.</p>
         <div class="hero-buttons">
             <a href="#download" class="btn btn-primary">Obtenir Notepatra</a>
@@ -1141,7 +1141,7 @@
         <p><strong>Notepatra</strong></p>
         <p>Imaginé par <a href="https://theaivibe.org/about">Prateek Singh</a>.</p>
         <p>Gratuit pour toujours · GPL-3.0 · <a href="/fr/" aria-current="page">Accueil</a> · <a href="/docs.html">Docs</a> · <a href="/mcp.html">MCP</a> · <a href="/enterprise.html">Entreprises</a> · <a href="/fr/languages.html">Langues</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Journal des modifications</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">Sécurité</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">Licence</a></p>
-        <p class="quote">« Je n’ai pas créé Notepatra parce que le monde avait besoin d’un éditeur de texte de plus.<br>Je l’ai créé parce que chaque développeur mérite un éditeur rapide, gratuit et ami de l’IA. »</p>
+        <p class="quote">« Je n’ai pas créé Notepatra parce que le monde avait besoin d’un éditeur de texte de plus.<br>Je l’ai créé parce que chaque développeur mérite un éditeur rapide, gratuit et pensé pour l’IA. »</p>
 
         <div style="max-width: 720px; margin: 32px auto 0; padding: 20px 24px; background: var(--c-accent-soft); border: 1px solid var(--c-accent); border-radius: 12px; text-align: left;">
             <p style="font-size: 12px; color: var(--c-accent-hover); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px;">Exclusion de garantie et limitation de responsabilité</p>
