@@ -17,6 +17,7 @@
 #include <QScreen>
 #include <QTextBlock>
 #include <QTextCursor>
+#include <QTextDocument>
 #include <QTextEdit>
 #include <QTimer>
 
@@ -558,9 +559,35 @@ void TypingComposer::startOrAppend(QWidget *w, const QString &text) {
         if (auto *ed = qobject_cast<QsciScintilla *>(w))
             if (ed->SendScintilla(QsciScintillaBase::SCI_AUTOCACTIVE))
                 ed->SendScintilla(QsciScintillaBase::SCI_AUTOCCANCEL);
+        watchTarget(w);
     }
     m_buffer += text;
     refresh();
+}
+
+// The letters wait outside the widget; anything else that changes its text
+// (clear, setText, undo, an edit by code or by an AI tool) ends the word unwritten.
+void TypingComposer::watchTarget(QWidget *w) {
+    auto dropped = [this]() {
+        if (!m_reentry && isComposing()) cancel();
+    };
+    if (auto *le = qobject_cast<QLineEdit *>(w)) {
+        m_watch << connect(le, &QLineEdit::textChanged, this, dropped);
+    } else if (auto *ed = qobject_cast<QsciScintilla *>(w)) {
+        m_watch << connect(ed, &QsciScintilla::textChanged, this, dropped);
+    } else {
+        QTextDocument *doc = nullptr;
+        if (auto *pe = qobject_cast<QPlainTextEdit *>(w)) doc = pe->document();
+        else if (auto *te = qobject_cast<QTextEdit *>(w)) doc = te->document();
+        if (doc) {
+            // contentsChanged also fires for formatting (a highlighter): compare the text.
+            m_snapshot = doc->toPlainText();
+            m_watch << connect(doc, &QTextDocument::contentsChanged, this, [this, doc, dropped]() {
+                if (doc->toPlainText() != m_snapshot) dropped();
+            });
+        }
+    }
+    m_watch << connect(w, &QObject::destroyed, this, [this]() { cancel(); });
 }
 
 QString TypingComposer::lineBeforeCaret() const {
@@ -654,6 +681,9 @@ void TypingComposer::placePopup() {
 }
 
 void TypingComposer::cancel() {
+    for (const QMetaObject::Connection &c : qAsConst(m_watch)) disconnect(c);
+    m_watch.clear();
+    m_snapshot.clear();
     m_buffer.clear();
     m_candidates.clear();
     m_selected = 0;

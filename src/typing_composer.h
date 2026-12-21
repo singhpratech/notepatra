@@ -84,6 +84,7 @@ private:
     QString best(const QString &input) const;
     QString lineBeforeCaret() const;
     void startOrAppend(QWidget *w, const QString &text);
+    void watchTarget(QWidget *w);
     void refresh();
     void commit(QString word, QKeyEvent *trailing);
     void cancel();
@@ -100,6 +101,9 @@ private:
     QStringList m_candidates;
     int m_selected = 0;
     QPointer<QWidget> m_target;
+    // While composing: the target's text-change signals, and its plain text at the start.
+    QList<QMetaObject::Connection> m_watch;
+    QString m_snapshot;
     QSet<QWidget *> m_attached;
     TypingPopup *m_popup = nullptr;
 };

@@ -42,6 +42,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QTextEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QTemporaryDir>
@@ -570,6 +571,82 @@ static void testPopupNoFocus(MainWindow &mw) {
     key(ed, Qt::Key_Escape);
 }
 
+// Text changed by code while a word is pending (clear, setText, undo, an
+// insert): the word is dropped with its popup, and the next one starts fresh.
+static void testChangedElsewhere(MainWindow &mw) {
+    std::printf("-- a pending word ends when code changes the field\n");
+    TypingComposer *tc = mw.typingComposer();
+    struct Step {
+        const char *name;
+        std::function<void()> change;
+        std::function<QString()> text;
+    };
+    auto run = [&](QWidget *keysTo, const Step &st) {
+        keysTo->setFocus();
+        type(keysTo, "kaam");
+        const bool composing = tc->isComposing() && tc->popup() && tc->popup()->isVisible();
+        st.change();
+        const QString after = st.text();
+        EXPECT(QByteArray(st.name) + ": composing (setup)", composing);
+        EXPECT(QByteArray(st.name) + ": the word and its popup are gone",
+               !tc->isComposing() && !tc->popup()->isVisible());
+        type(keysTo, "namaste ");
+        EXPECT(shown((QByteArray(st.name) + ": the next word starts fresh").constData(), st.text()),
+               st.text() == after + u("नमस्ते "));
+    };
+
+    QLineEdit le;
+    tc->attach(&le);
+    le.show();
+    QApplication::setActiveWindow(&le);
+    // Clearing an empty field changes nothing: the word stays pending.
+    le.setFocus();
+    type(&le, "kaam");
+    le.clear();
+    EXPECT("clearing an empty field keeps the word", tc->isComposing());
+    key(&le, Qt::Key_Return);
+    EXPECT(shown("which lands as usual", le.text()), le.text() == u("काम"));
+    run(&le, {"line edit clear()", [&] { le.clear(); }, [&] { return le.text(); }});
+    run(&le, {"line edit setText()", [&] { le.setText("abc "); }, [&] { return le.text(); }});
+    run(&le, {"line edit undo()", [&] { le.undo(); }, [&] { return le.text(); }});
+
+    QComboBox combo;
+    combo.setEditable(true);
+    combo.addItems({"one", "two"});
+    tc->attach(combo.lineEdit());
+    combo.show();
+    QApplication::setActiveWindow(&combo);
+    combo.clearEditText();
+    run(&combo, {"combo setEditText()", [&] { combo.setEditText("x "); }, [&] { return combo.currentText(); }});
+    run(&combo, {"combo setCurrentIndex()", [&] { combo.setCurrentIndex(1); },
+                 [&] { return combo.currentText(); }});
+
+    QPlainTextEdit pe;
+    tc->attach(&pe);
+    pe.show();
+    QApplication::setActiveWindow(&pe);
+    pe.setPlainText("seed ");
+    pe.moveCursor(QTextCursor::End);
+    run(&pe, {"plain text edit clear()", [&] { pe.clear(); }, [&] { return pe.toPlainText(); }});
+    run(&pe, {"plain text edit setPlainText()", [&] { pe.setPlainText("p "); pe.moveCursor(QTextCursor::End); },
+              [&] { return pe.toPlainText(); }});
+
+    QTextEdit te;
+    tc->attach(&te);
+    te.show();
+    QApplication::setActiveWindow(&te);
+    run(&te, {"text edit setPlainText()", [&] { te.setPlainText("t "); te.moveCursor(QTextCursor::End); },
+              [&] { return te.toPlainText(); }});
+
+    QApplication::setActiveWindow(&mw);
+    Editor *ed = freshTab(mw);
+    run(ed, {"editor setText()", [&] { ed->setText("e "); ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND); },
+             [&] { return ed->text(); }});
+    run(ed, {"editor insert by code", [&] { ed->insertAt("I", 0, 0); }, [&] { return ed->text(); }});
+    run(ed, {"editor undo()", [&] { ed->undo(); }, [&] { return ed->text(); }});
+    ed->setModified(false);
+}
+
 static void testTextFields(MainWindow &mw) {
     std::printf("-- text fields: Find, Go To, the AI prompt, a password field\n");
     TypingComposer *tc = mw.typingComposer();
@@ -662,12 +739,19 @@ static void testTextFields(MainWindow &mw) {
         if (tc->isAttached(p)) prompt = p;
     EXPECT("the AI prompt box is filtered", prompt != nullptr);
     if (prompt) {
-        // Offline there is no model, so the box starts disabled.
+        // The box is enabled only while a model answers: set both states here.
         const bool wasEnabled = prompt->isEnabled();
+        prompt->setEnabled(false);
         type(prompt, "kaam");
-        EXPECT("a disabled box never composes", wasEnabled || !tc->isComposing());
+        EXPECT("a disabled box never composes", !tc->isComposing());
         prompt->setEnabled(true);
-        prompt->clear();
+        prompt->setFocus();
+        prompt->setPlainText("hello ");
+        prompt->moveCursor(QTextCursor::End);
+        type(prompt, "kaam");
+        EXPECT("an enabled box composes", tc->isComposing() && tc->target() == prompt);
+        prompt->clear();  // as Send does
+        EXPECT("clearing the box ends the pending word", !tc->isComposing() && !tc->popup()->isVisible());
         type(prompt, "namaste kaam");
         key(prompt, Qt::Key_Return);
         EXPECT(shown("words commit into the prompt; Enter does not send", prompt->toPlainText()),
@@ -1146,6 +1230,8 @@ int main(int argc, char *argv[]) {
     });
     EXPECT("Hindi is listed first", npTypingSchemes().first().id == "hi");
 
+    // Never a real model: the AI panel's server is a closed local port.
+    Config::instance().aiBaseUrl = QStringLiteral("http://127.0.0.1:9");
     QTemporaryDir wd;
     {
         MainWindow mw;
@@ -1175,6 +1261,7 @@ int main(int argc, char *argv[]) {
         testThemes(mw);
         testPopupNoFocus(mw);
         testTextFields(mw);
+        testChangedElsewhere(mw);
 
         std::printf("-- on at quit is remembered\n");
         EXPECT("typing is on before closing", mw.typingEnabled());
