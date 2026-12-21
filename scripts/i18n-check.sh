@@ -9,7 +9,8 @@
 # when a FINISHED translation (the only kind lrelease -nounfinished ships), in
 # any language:
 #   - is empty, or identical to a source longer than 3 characters (allowed
-#     when the source has nothing to translate: brands, placeholders, symbols)
+#     when the source has nothing to translate: brands, placeholders, symbols,
+#     and in the English plural catalogue)
 #   - has a different set of placeholders (%1..%99, %L1, %n)
 #   - has different HTML tags
 #   - has a different number of & mnemonics (0 or exactly 1, CJK style
@@ -26,6 +27,20 @@
 # plus, for zh/ja/ko/hi, a mnemonic letter that is not ASCII, and for Hindi
 # (language "hi"): a mnemonic that is not a trailing "(&X)", or no Devanagari
 # letter at all (unless the source has nothing to translate).
+#
+# Plurals: a %n message (tr("%n file(s)", nullptr, n)) must have every plural
+# form Qt uses for the language filled in (zh_CN/ja/ko 1, ru 3, the others 2),
+# each passing the checks above. translations/notepatra_en.ts holds only the
+# %n messages with their English forms ("%n file" / "%n files"); it is
+# installed under every UI language, so an unfinished entry there fails in
+# every mode. And the code in src/ (Noter excluded) must not choose between
+# two translated strings that differ only by a plural ending, as in
+#     n == 1 ? tr("%1 file") : tr("%1 files")
+# (a ternary, if/else, or a helper taking both): that cannot be translated
+# into a language with other plural rules (Russian has three forms). Write
+# one tr("%n file(s)", nullptr, n) instead. A deliberate pair that is not a
+# count can carry the comment "i18n: not a plural" on the line of the first
+# string or the line above. --src DIR scans DIR instead of src/.
 #
 # --require-complete (release-check.sh) also fails on any unfinished entry
 # and on a catalogue that is out of date with the code: it runs Qt's lupdate
@@ -44,7 +59,15 @@ import xml.etree.ElementTree as ET
 root = sys.argv[1]
 args = sys.argv[2:]
 require_complete = "--require-complete" in args
-files = [a for a in args if a != "--require-complete"]
+src_override = None
+if "--src" in args:
+    i = args.index("--src")
+    if i + 1 >= len(args):
+        sys.exit("i18n-check: --src needs a directory")
+    src_override = os.path.abspath(args[i + 1])
+    args = args[:i] + args[i + 2:]
+explicit_files = [a for a in args if a != "--require-complete"]
+files = list(explicit_files)
 unknown = [a for a in files if a.startswith("-")]
 if unknown:
     sys.exit(f"i18n-check: unknown option {unknown[0]}")
@@ -118,11 +141,13 @@ def check(src, tr, lang):
     errs = []
     if tr == "":
         return ["empty translation"]
-    if tr == src and len(src) > 3 and not nothing_to_translate(src):
+    if tr == src and len(src) > 3 and not nothing_to_translate(src) and base != "en":
         errs.append("identical to the source")
     if set(PLACEHOLDER.findall(src)) != set(PLACEHOLDER.findall(tr)):
         errs.append("placeholders %s vs %s" % (sorted(set(PLACEHOLDER.findall(src))),
                                                sorted(set(PLACEHOLDER.findall(tr)))))
+    if re.search(r"%L?[0-9]%L?n", tr):
+        errs.append("a %N placeholder right before %n: once %n is filled in it reads as a two-digit placeholder (%11)")
     if tags(src) != tags(tr):
         errs.append("HTML tags %s vs %s" % (tags(src), tags(tr)))
     ms, mt = mnemonics(src), mnemonics(tr)
@@ -168,6 +193,74 @@ def check(src, tr, lang):
             errs.append("Hindi: no Devanagari letter")
     return errs
 
+# Plural forms Qt 5.15 uses per language (what lupdate writes as empty
+# <numerusform> slots); a language not listed is not count-checked.
+NUMERUS_FORMS = {"zh": 1, "ja": 1, "ko": 1, "ru": 3, "en": 2, "hi": 2, "fr": 2,
+                 "es": 2, "de": 2, "pt": 2}
+
+WORD = re.compile(r"[A-Za-z]+|[^A-Za-z]+")
+TR_CALL = re.compile(r'(?:\btr|\btranslate|QT_TR_NOOP|QT_TRANSLATE_NOOP|QT_TR_N_NOOP|QT_TRANSLATE_N_NOOP)'
+                     r'\s*\(\s*(?:"[^"]*"\s*,\s*)?((?:"(?:[^"\\]|\\.)*"\s*)+)')
+NOT_A_PLURAL = "i18n: not a plural"
+
+def plural_of(a, b):
+    return b in (a + "s", a + "es") or (a.endswith("y") and b == a[:-1] + "ies")
+
+def plural_pair(x, y):
+    """True when y is x with some words in the other grammatical number."""
+    x = re.sub(r'"\s*"', "", x)
+    y = re.sub(r'"\s*"', "", y)
+    if x == y:
+        return False
+    tx, ty = WORD.findall(x), WORD.findall(y)
+    if len(tx) != len(ty):
+        return False
+    return all(plural_of(a, b) or plural_of(b, a) for a, b in zip(tx, ty) if a != b)
+
+def plural_pairs_in_code(src_dir):
+    """file:line findings for two nearby translated strings forming a plural pair."""
+    out = []
+    paths = []
+    for pat in ("**/*.cpp", "**/*.h"):
+        paths += glob.glob(os.path.join(src_dir, pat), recursive=True)
+    for path in sorted(set(paths)):
+        if re.search(r"[/\\]notes[^/\\]*$", path):
+            continue
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        lines = text.split("\n")
+        calls = list(TR_CALL.finditer(text))
+        for i, a in enumerate(calls):
+            ln = text.count("\n", 0, a.start())
+            if any(NOT_A_PLURAL in lines[k] for k in (ln - 1, ln) if 0 <= k < len(lines)):
+                continue
+            for b in calls[i + 1:i + 4]:
+                if b.start() - a.end() > 400:
+                    break
+                if plural_pair(a.group(1), b.group(1)):
+                    rel = os.path.relpath(path, os.path.dirname(src_dir))
+                    out.append("%s:%d: %s / %s: count-conditional plural pair; use one "
+                               "tr(\"... %%n ...\", nullptr, n) message"
+                               % (rel, ln + 1, " ".join(a.group(1).split())[:50],
+                                  " ".join(b.group(1).split())[:50]))
+                    break
+    return out
+
+def numerus_problems(msg, tr_el, lang):
+    """Plural-form count and emptiness for a finished %n message."""
+    forms = tr_el.findall("numerusform")
+    if not forms:
+        return ["plural (%n) message translated without <numerusform> entries"]
+    errs = []
+    want = NUMERUS_FORMS.get(lang.split("_")[0])
+    if want is not None and len(forms) != want:
+        errs.append("%d plural forms, the language needs %d" % (len(forms), want))
+    empty = [i for i, f in enumerate(forms) if not (f.text or "").strip()]
+    if empty:
+        errs.append("plural form%s %s empty" % ("" if len(empty) == 1 else "s",
+                                               ", ".join(str(i) for i in empty)))
+    return errs
+
 def key(ctx, msg):
     return (ctx, msg.findtext("source") or "", msg.findtext("comment") or "")
 
@@ -210,14 +303,15 @@ def lupdate_sources():
         out += glob.glob(os.path.join(root, p))
     return sorted(f for f in out if not re.search(r"[/\\]src[/\\]notes[^/\\]*$", f))
 
-def freshness(path, lupdate, tmp):
+def freshness(path, lupdate, tmp, plural_only=False):
     """Problems if lupdate over the sources would change the active message set."""
     copy = os.path.join(tmp, os.path.basename(path))
     shutil.copyfile(path, copy)
     lst = os.path.join(tmp, "sources.lst")
     with open(lst, "w", encoding="utf-8") as f:
         f.write("\n".join(lupdate_sources()) + "\n")
-    r = subprocess.run([lupdate, "-silent", "-locations", "relative", "-source-language", "en",
+    r = subprocess.run([lupdate, "-silent"] + (["-pluralonly"] if plural_only else []) +
+                       ["-locations", "relative", "-source-language", "en",
                         "@" + lst, "-ts", copy], capture_output=True, text=True, cwd=root,
                        env=dict(os.environ, QT_SELECT="qt5"), timeout=600)
     if r.returncode != 0:
@@ -250,6 +344,7 @@ try:
         lang = ts.get("language", "") or re.sub(r"^notepatra_|\.ts$", "", name)
         total = finished = unfinished = obsolete = 0
         problems = []
+        english = lang.split("_")[0] == "en"
         for ctx in ts.findall("context"):
             cname = ctx.findtext("name") or ""
             for msg in ctx.findall("message"):
@@ -264,6 +359,11 @@ try:
                     continue
                 finished += 1
                 src = msg.findtext("source") or ""
+                if msg.get("numerus") == "yes":
+                    for e in numerus_problems(msg, tr_el, lang):
+                        problems.append(f"{cname}: {src[:60]!r}: {e}")
+                elif english:
+                    problems.append(f"{cname}: {src[:60]!r}: notepatra_en.ts holds only %n (plural) messages")
                 forms = tr_el.findall("numerusform") if msg.get("numerus") == "yes" else []
                 texts = [f.text or "" for f in forms] if forms else [tr_el.text or ""]
                 for t in texts:
@@ -274,6 +374,10 @@ try:
             print(f"    FAIL {p}")
         if problems:
             failed = True
+        if english and unfinished and not require_complete:
+            print(f"    FAIL {unfinished} unfinished English plural entr{'y' if unfinished == 1 else 'ies'} "
+                  "(the UI would show \"(s)\"; fill both forms)")
+            failed = True
         if require_complete:
             if unfinished:
                 print(f"    FAIL {unfinished} unfinished entr{'y' if unfinished == 1 else 'ies'} (--require-complete)")
@@ -283,13 +387,21 @@ try:
                       "(Debian/Ubuntu: qttools5-dev-tools; or set LUPDATE=<path>)")
                 failed = True
             else:
-                stale = freshness(path, lupdate, tmpdir)
+                stale = freshness(path, lupdate, tmpdir, plural_only=english)
                 for p in stale:
                     print(f"    FAIL {p}")
                 failed = failed or bool(stale)
 finally:
     if tmpdir:
         shutil.rmtree(tmpdir, ignore_errors=True)
+
+if src_override or not explicit_files:
+    scan_dir = src_override or os.path.join(root, "src")
+    pairs = plural_pairs_in_code(scan_dir)
+    print("plural pairs in %s: %d" % (os.path.relpath(scan_dir, root) if not src_override else scan_dir, len(pairs)))
+    for p in pairs:
+        print(f"    FAIL {p}")
+    failed = failed or bool(pairs)
 
 if failed:
     print("i18n-check: FAIL")
