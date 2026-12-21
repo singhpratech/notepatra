@@ -18,7 +18,7 @@ build/quality/CodeQL workflows or the release scripts reads it;
 |---|---|
 | `../docs/site-counter.js` | The page script (included once on every `docs/*.html` page) |
 | `counters.mjs` | The fixed allow-list of counter names (single source of truth) |
-| `generate.mjs`, `assets/` | Generator and the 30 counter files to upload |
+| `generate.mjs`, `assets/` | Generator and the 31 counter files to upload |
 | `release-notes.md` | Body text for the `site-stats` pre-release |
 | `collect.mjs` | Daily collector: deltas, CSV, job summary, dashboard |
 | `../.github/workflows/site-stats.yml` | Runs the collector once a day |
@@ -30,9 +30,10 @@ build/quality/CodeQL workflows or the release scripts reads it;
 Per page view (only on `notepatra.org` itself, only after the page has
 loaded, and only if the page is actually shown, not prerendered):
 
-- **Page**: one of `index`, `docs`, `mcp`, `enterprise`, `notfound` (the 404
-  page). Derived from the path; a test fails if a page is added to `docs/`
-  without a counter.
+- **Page**: one of `index`, `docs`, `mcp`, `enterprise`, `languages`,
+  `notfound` (the 404 page). Derived from the path; the translated copies
+  (`/hi/`, `/hi/languages.html`, ...) count as `index` and `languages`. A test
+  fails if a page is added to `docs/` without a counter.
 - **Referring-site class**: decided in the browser from the host of
   `document.referrer` against a fixed list: `direct` (no referrer),
   `internal` (another notepatra.org page), `search`, `hackernews`, `reddit`,
@@ -265,7 +266,7 @@ and not part of this change.
   that day. The raw `delta` column is kept next to `estimate` for exactly
   this reason.
 - **Not** write anything else: the only thing a request can change is one
-  of 30 existing counts. No free text, paths or referrers are stored
+  of 31 existing counts. No free text, paths or referrers are stored
   anywhere, so the data cannot be filled with junk or used to carry
   messages, and there is no endpoint of ours to attack.
 - **Not** reach the repository: the workflow only reads release metadata

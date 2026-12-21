@@ -19,6 +19,9 @@
          no noindex. 404.html is intentionally excluded.
          mcp.html and enterprise.html were live and indexable for several
          releases before anyone added them here — if you add a page, add it.
+      4. Since v0.1.139 the home page and languages.html also exist in nine
+         translations (/hi/ /ja/ /ko/ /fr/ /es/ /de/ /pt/ /zh/ /ru/), each
+         canonical to itself; the pages carry the hreflang links.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -44,5 +47,11 @@
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://notepatra.org/languages.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

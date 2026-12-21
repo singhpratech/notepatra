@@ -1,0 +1,272 @@
+/* Language bar, per-script system font stacks, and the Languages page.
+   Linked from every page. No web fonts: each script uses fonts the OS ships. */
+
+/* ── Per-script font stacks (system fonts only) ───────────────────────── */
+html[lang|="hi"] body, [lang|="hi"]:not(html) {
+    font-family: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+                 "Segoe UI", Roboto, "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari",
+                 "Devanagari Sangam MN", "Mangal", "Lohit Devanagari", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji;
+}
+html[lang|="ja"] body, [lang|="ja"]:not(html) {
+    font-family: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+                 "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+                 "Yu Gothic", YuGothic, Meiryo, "Noto Sans CJK JP", "Noto Sans JP", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji;
+}
+html[lang|="ko"] body, [lang|="ko"]:not(html) {
+    font-family: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+                 "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR",
+                 "Noto Sans KR", "Nanum Gothic", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji;
+}
+html[lang|="zh"] body, [lang|="zh"]:not(html) {
+    font-family: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+                 "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                 "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji;
+}
+html[lang|="ru"] body, [lang|="ru"]:not(html) {
+    font-family: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+                 "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji;
+}
+/* Line breaking: CJK keeps punctuation rules; Korean breaks between words;
+   long German / Russian / French compounds may hyphenate or wrap. */
+html[lang|="ja"] body, html[lang|="zh"] body { line-break: strict; }
+html[lang|="ko"] body { word-break: keep-all; overflow-wrap: anywhere; }
+html[lang|="de"] body, html[lang|="ru"] body, html[lang|="fr"] body,
+html[lang|="es"] body, html[lang|="pt"] body { hyphens: auto; -webkit-hyphens: auto; }
+html:not([lang="en"]) h1, html:not([lang="en"]) h2, html:not([lang="en"]) h3,
+html:not([lang="en"]) h4, html:not([lang="en"]) .section-title,
+html:not([lang="en"]) .feature-card p, html:not([lang="en"]) td { overflow-wrap: break-word; }
+/* Devanagari sits lower and taller than Latin: give it room to breathe. */
+html[lang|="hi"] body { line-height: 1.7; }
+
+/* ── Language bar (top of every page) ─────────────────────────────────── */
+.lang-bar {
+    font-size: 12.5px;
+    line-height: 1;
+    font-family: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+                 "Segoe UI", Roboto, sans-serif;
+}
+.lang-bar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 2px;
+}
+.lang-bar a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 26px;
+    padding: 0 5px;
+    border-radius: 6px;
+    color: #6B6A65;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+.lang-bar a:hover { color: #141413; background: rgba(204,120,92,0.10); }
+.lang-bar a:focus-visible { outline: 2px solid #CC785C; outline-offset: 1px; }
+.lang-bar a[aria-current] {
+    color: #141413;
+    box-shadow: inset 0 -2px 0 #CC785C;
+    border-radius: 0;
+}
+/* Home pages: the bar is the first row of the fixed nav. */
+nav > .lang-bar { margin: -8px 0 6px; }
+/* Other pages: a plain strip above the page header. */
+body > .lang-bar {
+    padding: 3px 0;
+    background: #F5F4EE;
+    border-bottom: 1px solid #E8E6DC;
+}
+@media (max-width: 1180px) {
+    nav > .lang-bar { margin: -4px 0 4px; }
+}
+@media (max-width: 480px) {
+    .lang-bar-inner { justify-content: center; padding: 0 8px; gap: 0; }
+    .lang-bar a { min-width: 32px; min-height: 30px; padding: 0 3px; }
+}
+
+/* ── "This page is in your language" hint (English pages, dismissible) ── */
+.lang-hint {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 250;
+    max-width: min(420px, calc(100vw - 32px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 16px;
+    background: #FAF9F5;
+    border: 1px solid #D4D1C4;
+    border-left: 3px solid #CC785C;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px -12px rgba(20,20,19,0.25);
+    font-size: 14px;
+    color: #141413;
+}
+.lang-hint a { color: #B8684F; font-weight: 600; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.lang-hint a:hover { text-decoration: underline; }
+.lang-hint button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #6B6A65;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.lang-hint button:hover { background: rgba(20,20,19,0.06); color: #141413; }
+
+/* ── "Notepatra speaks your language" (home pages) ────────────────────── */
+.speaks {
+    max-width: 1120px;
+    margin: 0 auto 24px;
+    padding: 0 24px;
+}
+.speaks-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+    padding: 32px;
+    background: #FAF9F5;
+    border: 1px solid rgba(204,120,92,0.35);
+    border-radius: 18px;
+    box-shadow: 0 12px 36px rgba(204,120,92,0.10);
+}
+.speaks h2 { font-size: 30px; line-height: 1.25; margin-bottom: 12px; color: #141413; }
+.speaks p { color: #6B6A65; font-size: 16px; margin-bottom: 16px; }
+.speaks-langs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.speaks-langs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid #D4D1C4;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #141413;
+    text-decoration: none;
+    font-size: 15px;
+}
+.speaks-langs a:hover { border-color: #CC785C; }
+.speaks-langs a.first { border-color: #CC785C; background: #F5E6DE; font-weight: 600; }
+.speaks-more { color: #B8684F; font-weight: 600; text-decoration: none; }
+.speaks-more:hover { text-decoration: underline; }
+.speaks-demo { min-width: 0; }
+.statusbar-demo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 18px;
+    padding: 12px 16px;
+    background: #1E1E1E;
+    color: #E8E6DC;
+    border-radius: 10px;
+    font-size: 20px;
+    line-height: 1.5;
+    box-shadow: 0 16px 36px -18px rgba(20,20,19,0.45);
+}
+.statusbar-demo span { white-space: nowrap; }
+.speaks-demo figcaption { margin-top: 10px; font-size: 13px; color: #6B6A65; line-height: 1.55; }
+@media (max-width: 860px) {
+    .speaks-card { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
+    .speaks h2 { font-size: 24px; }
+    .statusbar-demo { justify-content: flex-start; font-size: 18px; }
+}
+
+/* ── Languages page ───────────────────────────────────────────────────── */
+.lp-hero { padding-bottom: 20px; }
+.lp-hero p { max-width: 760px; margin: 0 auto 14px; font-size: 18px; }
+.lp-steps {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 18px 22px 18px 40px;
+    text-align: left;
+    background: #FAF9F5;
+    border: 1px solid #E8E6DC;
+    border-radius: 14px;
+    color: #3D3D3A;
+    font-size: 15.5px;
+}
+.lp-steps li { margin: 4px 0; }
+.lp-steps kbd, .lp-page kbd {
+    font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 0.85em;
+    padding: 1px 6px;
+    border: 1px solid #D4D1C4;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: #141413;
+    white-space: nowrap;
+}
+.lp-page section { padding-top: 56px; padding-bottom: 32px; }
+.lp-page .feature-card h3 { font-size: 18px; margin-bottom: 8px; }
+.lp-page .feature-card p { color: #3D3D3A; font-size: 15px; }
+.lp-page .feature-card ul { margin: 8px 0 0 18px; color: #3D3D3A; font-size: 15px; }
+.lp-page .feature-card li { margin: 4px 0; }
+.lp-soon {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #F5E6DE;
+    color: #B8684F;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.lp-big { font-size: 1.35em; }
+.lp-table { min-width: 860px; }
+.lp-table th, .lp-table td { padding: 12px 14px; vertical-align: top; }
+.lp-table td:first-child { white-space: nowrap; }
+.lp-table .note { font-weight: 400; color: #6B6A65; font-size: 12.5px; }
+.lp-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 22px;
+}
+.lp-shots figure { margin: 0; min-width: 0; }
+.lp-shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1440 / 900;
+    border-radius: 12px;
+    box-shadow: 0 20px 44px -22px rgba(20,20,19,0.35), 0 0 0 1px rgba(20,20,19,0.06);
+    background: #1E1E1E;
+}
+.lp-shots figcaption { margin-top: 10px; font-size: 13.5px; color: #6B6A65; line-height: 1.5; }
+.lp-shots figcaption strong { color: #141413; }
+.lp-shots.lp-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); }
+
+/* Visually hidden, still read by screen readers. */
+.vh {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Two-line section titles (Languages page, longer translations) stay compact. */
+.lp-page .section-title, html:not([lang="en"]) .section-title { line-height: 1.25; }
+.lp-page .features-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
