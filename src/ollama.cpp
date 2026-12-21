@@ -380,29 +380,30 @@ bool OllamaClient::windowLimitedBySettings() const {
     return reported.trained > 0 && reported.trained > contextWindow(m_lastFitGenerate);
 }
 
-// Which limit sets `window`, in words: the user's own Context limit, the
-// app's default (a local model whose trained length is larger, or not known
-// yet), or the model's own window.
+// Which limit sets `window`, as one sentence: the user's own Context limit,
+// the app's default (a local model whose trained length is larger, or not
+// known yet), or the model's own window.
 QString OllamaClient::windowDescription(int window) const {
     const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
     const int cap = Config::instance().aiContextCap;
     if (m_backend == Ollama) {
         if (cap > 0 && window == qBound(AiContextBudget::kMinWindow, cap, AiContextBudget::kMaxWindow)
             && (reported.trained <= 0 || reported.trained > window))
-            return tr("your Context limit of %1 tokens").arg(window);
+            return tr("The window is your Context limit of %1 tokens.").arg(window);
         if (reported.trained <= 0 || reported.trained > window)
-            return tr("the app's default %1-token window for local models").arg(window);
+            return tr("The window is the app's default of %1 tokens for local models.").arg(window);
     }
-    return tr("the model's %1-token context window").arg(window);
+    return tr("The window is the model's own, %1 tokens.").arg(window);
 }
 
-// How the window could be made larger, as remedies for a refusal.
+// How the window could be made larger: remedies for a refusal, one sentence
+// each.
 QStringList OllamaClient::windowRemedy() const {
     QStringList out;
     if (windowLimitedBySettings())
-        out << tr("raise the Context limit in AI Settings (the model is trained on %1 tokens)")
+        out << tr("Raise the Context limit in AI Settings: the model is trained on %1 tokens.")
                    .arg(reportedWindow(m_model).trained);
-    out << tr("pick a model with a larger context window");
+    out << tr("Pick a model with a larger context window.");
     return out;
 }
 
@@ -492,42 +493,47 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
     if (p.refused) {
         const int userTokens = (m_currentUserIndex >= 0 && m_currentUserIndex < m_messages.size())
             ? messageTokens(m_messages.at(m_currentUserIndex).toObject()) : 0;
+        // Whole sentences only (translators reorder words within them).
         QStringList remedies;
         if (p.toolTokens > 0)
-            remedies << tr("switch to Chat mode (not Coding or Data), which sends no tool "
-                           "definitions");
+            remedies << tr("Switch to Chat mode (not Coding or Data), which sends no tool definitions.");
         if (userTokens > window / 4)
-            remedies << tr("send less with your message (a shorter question, or a smaller "
-                           "selection or file)");
+            remedies << tr("Send less with your message: a shorter question, or a smaller selection or "
+                           "file.");
         remedies << windowRemedy();
         // The estimate was raised by what the server counted for earlier
         // requests, which may have carried other text. A factor that rounds
         // to 1 is not worth a remedy.
         if (factor >= 1.05)
-            remedies << tr("press Refresh next to the model list to start again from the "
-                           "plain estimate (it was multiplied by %1 after the server counted "
-                           "an earlier request higher)").arg(factor, 0, 'f', 2);
-        const QString what = mayForceFinal
-            ? (p.toolTokens > 0
-                   ? tr("the system prompt, the tool definitions, your message and this turn's "
-                        "steps, shortened as far as they go,")
-                   : tr("the system prompt, your message and this turn's steps, shortened as far "
-                        "as they go,"))
-            : p.toolTokens > 0 ? tr("the system prompt, the tool definitions and your message")
-                               : tr("the system prompt and your message");
+            remedies << tr("Press Refresh next to the model list to start again from the plain "
+                           "estimate: it was multiplied by %1 after the server counted an earlier "
+                           "request higher.").arg(factor, 0, 'f', 2);
+        const int need = int(std::ceil(factor * (p.essentials + p.toolTokens)));
         // Mid-turn (the server counted more than estimated): say so, and
         // that the turn ends here.
-        const QString lead = mayForceFinal
-            ? tr("This turn was stopped before its next request: the server counts this "
-                 "model's prompts higher than estimated, and now ")
-            : tr("This request was not sent: ");
+        QString what;
+        if (mayForceFinal)
+            what = p.toolTokens > 0
+                ? tr("This turn was stopped before its next request: the server counts this model's "
+                     "prompts higher than estimated, and now the system prompt, the tool "
+                     "definitions, your message and this turn's steps, shortened as far as they go, "
+                     "need about %1 tokens, more than the window leaves after room for the reply.")
+                : tr("This turn was stopped before its next request: the server counts this model's "
+                     "prompts higher than estimated, and now the system prompt, your message and "
+                     "this turn's steps, shortened as far as they go, need about %1 tokens, more "
+                     "than the window leaves after room for the reply.");
+        else
+            what = p.toolTokens > 0
+                ? tr("This request was not sent: the system prompt, the tool definitions and your "
+                     "message need about %1 tokens, more than the window leaves after room for the "
+                     "reply.")
+                : tr("This request was not sent: the system prompt and your message need about %1 "
+                     "tokens, more than the window leaves after room for the reply.");
         m_done = true;
-        emit error(lead + tr("%1 need about %2 tokens, more than %3 "
-                             "leaves after room for the reply. To fix it, %4.")
-                       .arg(what)
-                       .arg(int(std::ceil(factor * (p.essentials + p.toolTokens))))
-                       .arg(windowDescription(window))
-                       .arg(remedies.join(tr(", or "))));
+        emit error(QStringList{what.arg(need), windowDescription(window),
+                               tr("To fix it, do one of these:")}
+                       .join(QLatin1Char(' '))
+                   + QLatin1Char('\n') + remedies.join(QLatin1Char('\n')));
         return -1;
     }
     offerTools = p.offerTools;
@@ -729,6 +735,8 @@ void OllamaClient::showModel(const QString &name) {
         emit modelCapabilitiesError(name, QStringLiteral("Cloud-free build refused %1").arg(url.host()), key);
         return;
     }
+    // Asked already and not answered yet: that answer serves this ask too.
+    if (m_showsInFlight.contains(key)) return;
     QNetworkRequest req(url);
     req.setTransferTimeout(5000);  // hardening: 5 s budget for capabilities probe
     req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
@@ -739,8 +747,10 @@ void OllamaClient::showModel(const QString &name) {
         emit modelCapabilitiesError(name, "Failed to start /api/show request", key);
         return;
     }
+    m_showsInFlight.insert(key);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply, name, key]() {
+        m_showsInFlight.remove(key);
         if (reply->error() != QNetworkReply::NoError) {
             emit modelCapabilitiesError(name, reply->errorString(), key);
             reply->deleteLater();
@@ -938,7 +948,12 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
         // The same essentials check as /api/chat, against this endpoint's
         // own window (num_ctx below is unchanged). A single prompt has no
         // history to trim: one that cannot fit is not sent, with the reason.
-        {
+        // Only when the model's window is known: a client that never asked
+        // the server (AI Fix, inline edit, the SQL formatter, Noter) sends as
+        // before, and the server fits the prompt.
+        m_replyTokens = AiContextBudget::kMaxReply;
+        m_lastEstimate = 0;  // nothing estimated: a reported count teaches nothing
+        if (reportedWindow(m_model).trained > 0) {
             QJsonObject sys{{"role", "system"}, {"content", body.value("system").toString()}};
             QJsonObject user{{"role", "user"}, {"content", prompt}};
             if (body.contains("images")) user["images"] = body.value("images");
@@ -1332,7 +1347,12 @@ QList<QByteArray> OllamaClient::takeNdjsonLines(QByteArray &carry, const QByteAr
     const int lastNl = incoming.lastIndexOf('\n');
     if (lastNl > firstNl) lines += incoming.mid(firstNl + 1, lastNl - firstNl - 1).split('\n');
     carry = incoming.mid(lastNl + 1);
-    if (tooLong && carry.size() > kMaxStreamLine) *tooLong = true;
+    // A whole line inside one read counts too, not only a partial one.
+    if (tooLong) {
+        if (carry.size() > kMaxStreamLine) *tooLong = true;
+        for (const QByteArray &l : qAsConst(lines))
+            if (l.size() > kMaxStreamLine) *tooLong = true;
+    }
     return lines;
 }
 

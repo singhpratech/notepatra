@@ -13,6 +13,7 @@
 #include <QObject>
 #include <QJsonValue>
 #include <QPointer>
+#include <QSet>
 #include <QString>
 
 #include "ai_context_budget.h"
@@ -327,6 +328,7 @@ private:
     // for every model of the server, when the user refreshes the model list
     // (forgetEstimateFactors); asking the model's details again keeps it.
     QHash<QString, double> m_estimateFactors;
+    QSet<QString> m_showsInFlight;  // /api/show asked and not answered yet, by windowKey
     // Ollama /api/tags: digest + modified_at per model key, to notice a model
     // replaced under the same name.
     QHash<QString, QString> m_modelStamps;
