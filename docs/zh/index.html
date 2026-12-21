@@ -157,7 +157,7 @@
           "name": "Notepatra 免费吗？有付费版吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra 永久免费，采用 GPL-3.0 许可证。没有付费版，没有订阅，没有企业版加价销售，也没有遥测。源代码在 GitHub 上公开。"
+            "text": "Notepatra 永久免费，采用 GPL-3.0 许可证。没有付费版，没有订阅，不推销企业版，也没有遥测。源代码在 GitHub 上公开。"
           }
         },
         {
@@ -202,7 +202,7 @@
         },
         {
           "@type": "Question",
-          "name": "如何确认下载的 Notepatra 程序是正版？",
+          "name": "如何验证下载的 Notepatra 程序是官方原版？",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "每个版本都附带三项相互独立的完整性校验：SHA-256 校验和（sha256sum -c SHA256SUMS --ignore-missing）、Sigstore cosign 签名（无密钥 OIDC，记录在公开的 Rekor 透明日志中），以及 SLSA 构建来源证明（可用 gh attestation verify 验证）。完整说明见 SECURITY.md。"
@@ -296,7 +296,7 @@
                 下载程序
             </a>
             <a href="/mcp.html" class="btn btn-secondary">
-                为 AI 助手提供 MCP
+                面向 AI 助手的 MCP
             </a>
             <a href="https://github.com/singhpratech/notepatra" class="btn btn-secondary">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.41-4.03-1.41-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016.02 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 011.23 3.22c0 4.61-2.81 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.18.7.8.58A12.01 12.01 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -310,7 +310,7 @@
         <div class="speaks-card">
             <div>
                 <div class="section-label">10 种语言</div>
-                <h2 id="speaks-title">Notepatra，说你的语言</h2>
+                <h2 id="speaks-title">Notepatra 会说你的语言</h2>
                 <p>菜单、对话框、AI 面板和首选项，除英语外还支持另外九种语言。在<strong>设置 › 首选项 › 常规 › 语言</strong>中选择你的语言，下次启动 Notepatra 时生效。</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
@@ -424,9 +424,7 @@
                              font-weight: 600; letter-spacing: 0.4px;">默认</span>
               </div>
               <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
-                <strong>开箱即用本地 AI · 云端大模型按需开启。</strong>
-                默认在本地连接 Ollama 或 llama.cpp，也可以通过 llama.cpp 选项中的自定义 URL 连接任何兼容 OpenAI 的服务器。
-                如需使用云端，在 AI 面板中选择 OpenRouter / OpenAI / Azure OpenAI / Ollama Cloud，并在 ⚙ 设置中粘贴你的密钥——完全可选，本地使用无需任何密钥。
+                <strong>开箱即用本地 AI · 云端大模型按需开启。</strong>默认在本地连接 Ollama 或 llama.cpp，也可以通过 llama.cpp 选项中的自定义 URL 连接任何兼容 OpenAI 的服务器。如需使用云端，在 AI 面板中选择 OpenRouter / OpenAI / Azure OpenAI / Ollama Cloud，并在 ⚙ 设置中粘贴你的密钥——完全可选，本地使用无需任何密钥。
               </p>
               <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
                 想要最大灵活性，就选这个——以本地为主，遇到难题需要旗舰模型时也能用上云端。适合大多数用户。
@@ -483,11 +481,10 @@
                              font-weight: 600; letter-spacing: 0.4px;">无云端</span>
               </div>
               <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
-                <strong>从程序层面就无法连接任何公共大模型服务端点。</strong>
-                <code style="color: #a87bc4; font-size: 12.5px;">api.openai.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.anthropic.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">openrouter.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.mistral.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.groq.com</code> · 以及其他所有公共端点——都会在网络层被拒绝。Ollama / llama.cpp / 局域网内部署的大模型照常可用。
+                <strong>从程序层面就无法连接任何公共大模型服务端点。</strong><code style="color: #a87bc4; font-size: 12.5px;">api.openai.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.anthropic.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">openrouter.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.mistral.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.groq.com</code> · 以及其他所有公共端点——都会在网络层被拒绝。Ollama / llama.cpp / 局域网内部署的大模型照常可用。
               </p>
               <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
-                适用于受监管行业（金融、医疗、法律、政府）、有数据主权要求的地区（欧盟 GDPR、印度 RBI、中国），以及物理隔离的工程网络。通过 <code style="color:#a87bc4; font-size:12px;">-DNOTEPATRA_NO_CLOUD=ON</code> 构建——可审计，没有任何可以被改掉的设置项。
+                适用于受监管行业（金融、医疗、法律、政府）、有数据主权要求的地区（欧盟 GDPR、印度 RBI、中国），以及物理隔离的工程网络。通过 <code style="color:#a87bc4; font-size:12px;">-DNOTEPATRA_NO_CLOUD=ON</code> 构建——可审计，也不存在可以切换的设置项。
               </p>
               <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
                 <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
@@ -552,14 +549,10 @@
                     border-radius: 14px;
                     color: var(--text-dim);
                     font-size: 14px; line-height: 1.6;">
-            <strong style="color: var(--c-text); font-size: 15px;">💼 便携版 .zip = 下载量最高的格式。</strong>
-            解压到任何地方都能用——U 盘、权限受限的办公电脑、云同步文件夹。
-            不写注册表，不要管理员权限。附带两个一键辅助脚本：
+            <strong style="color: var(--c-text); font-size: 15px;">💼 便携版 .zip = 下载量最高的格式。</strong>解压到任何地方都能用——U 盘、权限受限的办公电脑、云同步文件夹。不写注册表，不要管理员权限。附带两个一键辅助脚本：
             <code style="color:var(--green); font-size: 12px;">register-associations.bat</code>
-            会把 Notepatra 加入 Windows“打开方式”菜单，覆盖 27 种文件扩展名
-            （<code>.txt .md .json .py .cpp .js .rs .go .sql .html .css</code> 等），
-            <code style="color:var(--green); font-size: 12px;">unregister-associations.bat</code> 则撤销这些关联。
-            只写入 HKCU——从不请求管理员权限。
+            会把 Notepatra 加入 Windows“打开方式”菜单，覆盖 27 种文件扩展名（<code>.txt .md .json .py .cpp .js .rs .go .sql .html .css</code> 等），
+            <code style="color:var(--green); font-size: 12px;">unregister-associations.bat</code> 则撤销这些关联。只写入 HKCU——从不请求管理员权限。
         </div>
     </section>
 
@@ -574,7 +567,7 @@
     <section id="see-it-in-action" style="max-width: 1120px; margin: 0 auto 60px; padding: 0 24px; text-align: center;">
         <div class="section-label">实际效果</div>
         <div class="section-title" style="margin-bottom: 12px;">欢迎页 → 编辑器 → 搜索。</div>
-        <p class="section-desc" style="margin: 0 auto 28px; max-width: 720px;">欢迎页 · 完整语法高亮的 C++ 源代码 · 项目搜索逐步流式显示结果。录制自在 Linux + Windows 上运行的 Notepatra。</p>
+        <p class="section-desc" style="margin: 0 auto 28px; max-width: 720px;">欢迎页 · 完整语法高亮的 C++ 源代码 · 项目搜索逐步流式显示结果。录制自在 Linux 和 Windows 上实际运行的 Notepatra。</p>
         <div style="position: relative; max-width: 960px; margin: 28px auto 0; background: var(--c-surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(20,20,19,0.18);">
             <img src="/screenshots/tour-clean.gif" width="900" height="454"
                  alt="Notepatra 功能导览——先是欢迎页，然后是带语法高亮的 editor.cpp 源代码，最后是实时流式显示结果的项目搜索"
@@ -668,7 +661,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
                 <h3>密码生成器——密码、口令、SSH 密钥 </h3>
-                <p>一个标签页，左侧导航栏上三个页面——<strong>密码</strong>、<strong>口令</strong>、<strong>SSH 密钥</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。密码取自对 shell 安全的符号集；口令取自编译进程序的 2,048 词的词表（每个词 11 位）。<strong>SSH 密钥</strong>页面生成真正的 OpenSSH 密钥对——<strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096——可选的口令按 <code>ssh-keygen</code> 的方式加密，注释默认为空（不会泄露 <code>user@host</code>），私钥在你要求查看之前保持隐藏，<strong>保存</strong>时先设置 <code>0600</code> 权限再写入，并且从不覆盖已有文件。显示的位数是真实的熵值计算，不是打分。所有随机数都通过 Rust 内核取自操作系统的随机源；不存储任何内容，不发送给 AI 后端，MCP 也看不到。离线运行，所有版本（包括 Lite）都有。</p>
+                <p>一个标签页，左侧导航栏上三个页面——<strong>密码</strong>、<strong>口令</strong>、<strong>SSH 密钥</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。密码取自对 shell 安全的符号集；口令取自编译进程序的 2048 词词表（每个词 11 位）。<strong>SSH 密钥</strong>页面生成真正的 OpenSSH 密钥对——<strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096——可选的口令按 <code>ssh-keygen</code> 的方式加密，注释默认为空（不会泄露 <code>user@host</code>），私钥在你要求查看之前保持隐藏，<strong>保存</strong>时先设置 <code>0600</code> 权限再写入，并且从不覆盖已有文件。显示的位数是真实的熵值计算，不是打分。所有随机数都通过 Rust 内核取自操作系统的随机源；不存储任何内容，不发送给 AI 后端，MCP 也看不到。离线运行，所有版本（包括 Lite）都有。</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
                  grid leads with it. Same Clay-orange halo as the other
@@ -701,7 +694,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🗒️</div>
                 <h3>Noter——会议笔记</h3>
-                <p>本地优先的双栏笔记工作区——左侧是笔记列表，右侧是编辑器。<strong>无需账号，没有机器人</strong>；笔记以普通文件形式保存在 <code>~/Documents/Notepatra/Noter/</code> 下。AI <strong>Extract</strong>（<code>Ctrl+Alt+E</code>）可提取摘要，以及待办事项、决定、问题和风险。可以为任何笔记设置提醒——也可以直接在 Extract 结果中设置——所有提醒都集中在一个 <strong>Reminders</strong> 列表中（已逾期 · 今天 · 本周 · 以后），Notepatra 运行期间会在到期时发出桌面通知。</p>
+                <p>本地优先的双栏笔记工作区——左侧是笔记列表，右侧是编辑器。<strong>无需账号，没有机器人</strong>；笔记以普通文件形式保存在 <code>~/Documents/Notepatra/Noter/</code> 下。AI <strong>Extract</strong>（<code>Ctrl+Alt+E</code>）可提取摘要，以及待办事项、决策、问题和风险。可以为任何笔记设置提醒——也可以直接在 Extract 结果中设置——所有提醒都集中在一个 <strong>Reminders</strong> 列表中（已逾期 · 今天 · 本周 · 以后），Notepatra 运行期间会在到期时发出桌面通知。</p>
             </div>
             <!-- Diagram tool — the v0.1.102 flagship. Same Clay-orange star
                  halo + NEW pill as the other headline features. -->
@@ -715,7 +708,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🔍</div>
                 <h3>AI 交互日志</h3>
-                <p><strong>准确审查 AI 做了什么——是真正的透明，而不只是一句承诺。</strong>发往任何后端的每一个请求<em>和</em>响应——无论是本地（Ollama / llama.cpp）还是云端（OpenRouter / OpenAI / Azure / Ollama Cloud），包括 Noter 的 Extract——都会记录到一个你可以打开查看的<strong>本地 SQLite 日志</strong>中：时间戳、后端、模型、完整的提示词和响应、token 数、延迟。记录 7 天后自动清理；写入前，凭据清除器会遮盖 API 密钥 / token / PEM 密钥。查看器提供筛选、导出 JSON 和立即清理。默认开启；如需关闭，在“工具 → AI 交互日志…”窗口中取消勾选“记录 AI 交互”。<strong>零网络外发——完全在本地。</strong>从<strong>工具 → AI 交互日志…</strong>打开。</p>
+                <p><strong>AI 究竟做了什么，你都能逐条审查——这是真正的透明，而不只是一句承诺。</strong>发往任何后端的每一个请求<em>和</em>响应——无论是本地（Ollama / llama.cpp）还是云端（OpenRouter / OpenAI / Azure / Ollama Cloud），包括 Noter 的 Extract——都会记录到一个你可以打开查看的<strong>本地 SQLite 日志</strong>中：时间戳、后端、模型、完整的提示词和响应、token 数、延迟。记录 7 天后自动清理；写入前，凭据清除器会遮盖 API 密钥 / token / PEM 密钥。查看器提供筛选、导出 JSON 和立即清理。默认开启；如需关闭，在“工具 → AI 交互日志…”窗口中取消勾选“记录 AI 交互”。<strong>零网络外发——完全在本地。</strong>从<strong>工具 → AI 交互日志…</strong>打开。</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-blue">⚡</div>
@@ -735,7 +728,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-blue">🖱</div>
                 <h3>可点击的状态栏</h3>
-                <p>点击状态栏中的<em>语言</em>、<em>编码</em>或<em>行尾符</em>指示，就会在点击处弹出相应的切换菜单。</p>
+                <p>点击状态栏中的<em>语言</em>、<em>编码</em>或<em>行尾符</em>指示器，就会在点击处弹出相应的切换菜单。</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-teal">📂</div>
@@ -796,7 +789,7 @@
     <section id="plugins">
         <div class="section-label">内置插件</div>
         <div class="section-title">开箱即用，一应俱全</div>
-        <div class="section-desc">每个插件都在独立的标签页中打开。格式化、修复 + 格式化（JSON）、检查 + 格式化（HTML），或 AI 修复。全部带有 Ollama 状态指示。</div>
+        <div class="section-desc">每个插件都在独立的标签页中打开。格式化、修复 + 格式化（JSON）、检查 + 格式化（HTML），或 AI 修复。全部带有 Ollama 状态指示器。</div>
 
         <div class="plugins-grid">
             <div class="plugin-card">
@@ -869,7 +862,7 @@
                 <div class="plugin-icon">***</div>
                 <div>
                     <h4>密码生成器</h4>
-                    <p>随机字符、取自内置 2048 词的词表的口令，或 OpenSSH 密钥对，全部来自操作系统的 CSPRNG。显示的位数统计的是在当前设置下可能生成多少种结果，所以当你要求每类字符至少出现一个时，这个数会下降。</p>
+                    <p>随机字符、取自内置 2048 词词表的口令，或 OpenSSH 密钥对，全部来自操作系统的 CSPRNG。显示的位数统计的是在当前设置下可能生成多少种结果，所以当你要求每类字符至少出现一个时，这个数会下降。</p>
                 </div>
             </div>
         </div>
@@ -935,7 +928,7 @@
                     <div class="version-section">
                         <h5>安全——来自数据库的名称一律加引号</h5>
                         <ul>
-                            <li>这是一个针对数据库功能的加固版本。如果你会打开并非自己创建的数据库文件，或者让 AI 助手或 MCP 客户端运行 SQL，请务必更新。</li>
+                            <li>这是一个针对数据库功能的加固版本。如果你会打开并非自己创建的数据库文件，或者让 AI 助手或 MCP 客户端运行 SQL，请更新。</li>
                             <li>从数据库读取的表名、架构名和列名，在应用用它们拼接 SQL 的所有地方都会加上引号：数据库树、它复制或发送给 AI 助手的 SELECT 语句、提供给 AI 助手的架构文本，以及 MCP 的 <code>describe_table</code>。DuckDB、SQLite、PostgreSQL 和 ODBC 使用双引号，MySQL 使用反引号。</li>
                             <li>含有引号、分号或其他特殊字符的名称会按原样显示和描述。</li>
                         </ul>
@@ -1048,7 +1041,7 @@
             </div>
             <div class="feature-card">
                 <h3>真的免费吗？有什么附加条件？</h3>
-                <p>没有附加条件。GPL-3.0 许可，应用内没有遥测或统计分析，不需要 API 密钥，没有企业版档位，也没有订阅。源代码在 GitHub 上。要说有什么“条件”，那就是这是一个人维护的开源项目——没有 SLA，没有担保，没有支持合同。请参阅页脚中的免责声明。</p>
+                <p>没有附加条件。GPL-3.0 许可，应用内没有遥测或统计分析，不需要 API 密钥，没有收费的企业版，也没有订阅。源代码在 GitHub 上。要说有什么“条件”，那就是这是一个人维护的开源项目——没有 SLA，没有担保，没有支持合同。请参阅页脚中的免责声明。</p>
             </div>
             <div class="feature-card" id="website-privacy" data-site-counter="off">
                 <h3>这个网站会追踪我吗？</h3>
@@ -1060,7 +1053,7 @@
             </div>
             <div class="feature-card">
                 <h3>程序有多大？</h3>
-                <p>各平台的裸可执行文件都在 <strong>~14 MB</strong> 左右（Linux x64 上为 14.9 MB）。v0.1.138 的下载大小：Linux x64 tar.gz <strong>5.3 MB</strong> · Linux ARM64 tar.gz <strong>5.0 MB</strong> · macOS DMG <strong>28.8 MB</strong> · Windows MSI <strong>45.5 MB</strong> / NSIS <strong>33.5 MB</strong> / 便携版 zip <strong>38.3 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 14 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
+                <p>各平台的裸可执行文件都是 <strong>~14 MB</strong>（Linux x64 上为 14.9 MB）。v0.1.138 的下载大小：Linux x64 tar.gz <strong>5.3 MB</strong> · Linux ARM64 tar.gz <strong>5.0 MB</strong> · macOS DMG <strong>28.8 MB</strong> · Windows MSI <strong>45.5 MB</strong> / NSIS <strong>33.5 MB</strong> / 便携版 zip <strong>38.3 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 14 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
             </div>
             <div class="feature-card">
                 <h3>我的代码会上传到云端吗？</h3>
@@ -1075,7 +1068,7 @@
                 <p>可自动识别 UTF-8（带或不带 BOM）、UTF-16 LE/BE 和 UTF-32 LE/BE——包括 PowerShell 和 SQL Server 导出的无 BOM UTF-16，通过空字节模式来判断——并以 Latin-1 / Windows-1252 作为旧式编码的兜底。保存后 BOM 会原样保留，“编码”菜单可以按其他编码重新解读字节，或转换保存格式。</p>
             </div>
             <div class="feature-card">
-                <h3>如何确认下载的文件是正版？</h3>
+                <h3>如何验证下载的文件是官方原版？</h3>
                 <p>每个版本都附带 SHA-256 校验和、cosign 签名（Sigstore + Rekor）和 SLSA 构建来源证明。安装脚本会自动校验 SHA-256，不匹配就拒绝安装。完整指南见 <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a>。</p>
             </div>
             <div class="feature-card">
@@ -1141,7 +1134,7 @@
         <p><strong>Notepatra</strong></p>
         <p>由 <a href="https://theaivibe.org/about">Prateek Singh</a> 构想。</p>
         <p>永久免费 · GPL-3.0 · <a href="/zh/" aria-current="page">首页</a> · <a href="/docs.html">文档</a> · <a href="/mcp.html">MCP</a> · <a href="/enterprise.html">企业</a> · <a href="/zh/languages.html">语言</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">更新日志</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">安全</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">许可证</a></p>
-        <p class="quote">“我做 Notepatra，不是因为世界还需要再多一款文本编辑器。<br>而是因为每个开发者都值得拥有一款快速、免费、对 AI 友好的编辑器。”</p>
+        <p class="quote">“我做 Notepatra，不是因为世界还缺一款文本编辑器，<br>而是因为每个开发者都值得拥有一款快速、免费、对 AI 友好的编辑器。”</p>
 
         <div style="max-width: 720px; margin: 32px auto 0; padding: 20px 24px; background: var(--c-accent-soft); border: 1px solid var(--c-accent); border-radius: 12px; text-align: left;">
             <p style="font-size: 12px; color: var(--c-accent-hover); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px;">免责声明与责任限制</p>
@@ -1153,7 +1146,7 @@
             </p>
         </div>
 
-        <p style="margin-top: 24px; font-size: 13px; color: var(--c-text-muted);">© 2026 Prateek Singh. 保留所有权利。源代码依据 <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">GNU General Public License v3.0</a> 授权。</p>
+        <p style="margin-top: 24px; font-size: 13px; color: var(--c-text-muted);">© 2026 Prateek Singh。保留所有权利。源代码依据 <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">GNU General Public License v3.0</a> 授权。</p>
     </footer>
 
     <script type="application/json" id="page-strings">
