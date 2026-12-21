@@ -80,6 +80,14 @@ pub const SCHEMES: &[SchemeInfo] = &[
         "phonetic",
         false,
     ),
+    s(
+        "zh-pinyin",
+        "Chinese (pinyin tones)",
+        "汉语拼音",
+        "Latn",
+        "tones",
+        false,
+    ),
 ];
 
 const fn s(
