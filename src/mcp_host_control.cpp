@@ -28,6 +28,7 @@
 #include "restclient.h"
 #include "tabmanager.h"
 #include "atomic_write.h"
+#include "save_report.h"
 
 #include <QAction>
 #include <QCryptographicHash>
@@ -391,7 +392,9 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             ed->setFirstVisibleLine(first);
             // Editor::saveFile keeps the file's encoding, BOM and EOL; atomic.
             if (!ed->saveFile()) {
-                *err = QStringLiteral("resolved in the editor but could not save %1").arg(rel);
+                // Same reason as save_tab: a refused encoding names it.
+                *err = QStringLiteral("resolved in the editor but ") +
+                       SaveReport::wireError(rel, ed->lastSaveError());
                 return out;
             }
             updateTabTitle(t);
