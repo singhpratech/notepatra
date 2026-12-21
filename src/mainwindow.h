@@ -44,6 +44,7 @@ class PreviewPane;
 class VirtualKeyboard;
 class TypingComposer;
 class QActionGroup;
+class EmojiPicker;
 struct McpEditorHost;
 
 class MainWindow : public QMainWindow {
@@ -238,6 +239,7 @@ private:
     FileExplorer *m_explorer;
     FunctionList *m_funcList;
     FindReplaceDialog *m_findDialog = nullptr;
+    EmojiPicker *m_emojiPicker = nullptr;  // Edit > Insert > Emoji & Symbols, made on first use
     QSplitter *m_splitter;
     // v0.1.70 — internal horizontal splitter inside m_aiDockHost holding
     // [m_explorer | m_aiDockPanel]. Lets the file tree live inside the

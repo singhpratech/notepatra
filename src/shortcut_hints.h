@@ -74,6 +74,21 @@ inline QKeySequence phoneticTyping() {
     return QKeySequence(QStringLiteral("Ctrl+Shift+Space"));
 }
 
+// Edit > Insert > Toggle Unicode Code (Word's Alt+X). Option+X types a
+// character on macOS keyboards, so there it is Cmd+Option+X.
+inline QKeySequence unicodeToggle() {
+#ifdef Q_OS_MACOS
+    return QKeySequence(QStringLiteral("Ctrl+Alt+X"));
+#else
+    return QKeySequence(QStringLiteral("Alt+X"));
+#endif
+}
+
+// Edit > Insert > Emoji & Symbols. Not Ctrl+; (Fcitx5 clipboard, older IBus emoji).
+inline QKeySequence emojiPicker() {
+    return QKeySequence(QStringLiteral("Ctrl+Shift+;"));
+}
+
 inline QString nativeText(const QKeySequence &k) {
     return k.toString(QKeySequence::NativeText);
 }

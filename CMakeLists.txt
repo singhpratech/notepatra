@@ -245,9 +245,15 @@ list(APPEND SOURCES resources/icons.qrc)
 # On-screen keyboard layouts (one small text table per layout).
 list(APPEND SOURCES resources/keyboards.qrc)
 
+# v0.1.139 — Emoji & Symbols table (scripts/gen_emoji_table.py), zlib in the binary.
+list(APPEND SOURCES resources/emoji.qrc)
+
 set(HEADERS
     src/mainwindow.h
     src/editor.h
+    src/emoji_picker.h
+    src/emoji_data.h
+    src/text_field.h
     src/lexerutils.h
     src/lexer_go.h
     src/lexer_kotlin.h
@@ -5202,6 +5208,48 @@ if(NOTEPATRA_BUILD_TESTS)
     notepatra_add_qt_test(test_numerals)
     set_tests_properties(test_numerals PROPERTIES LABELS "integration;i18n;mainwindow" TIMEOUT 180)
     message(STATUS "Regression test enabled — target: test_numerals")
+endif()
+
+# v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,
+# src/emoji_data.*, src/unicode_hex.h, resources/emoji/emoji_table.txt):
+# table integrity, search and the Characters pack interface, every cell draws
+# a glyph, Alt+X both ways with refusals and undo, the picker by mouse and by
+# keyboard, every caret, skin tones, Recent. Real MainWindow.
+if(NOTEPATRA_BUILD_TESTS)
+    set(EMOJI_PICKER_SOURCES ${SOURCES})
+    list(FILTER EMOJI_PICKER_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_emoji_picker test_emoji_picker.cpp ${EMOJI_PICKER_SOURCES} ${HEADERS})
+    add_dependencies(test_emoji_picker rust_core)
+    target_compile_definitions(test_emoji_picker PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_emoji_picker PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_emoji_picker PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::Test Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_emoji_picker PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_emoji_picker PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_emoji_picker PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_emoji_picker PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_emoji_picker PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_emoji_picker PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_emoji_picker PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_emoji_picker PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_emoji_picker PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_emoji_picker)
+    set_tests_properties(test_emoji_picker PROPERTIES LABELS "integration;unicode;mainwindow" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_emoji_picker")
 endif()
 
 # v0.1.139 — every Qt test binary can run under a UI language: one that does
