@@ -99,17 +99,15 @@ inline Result toggle(const QString &before, bool toHex = false, Known known = nu
     }
     // A bare run: its last six, five or four digits, the longest that is a
     // character ("data1F525" is data + U+1F525, "data2603" is data + U+2603).
-    const int longest = qMin(digits, 6);
-    for (int n = longest; n >= qMin(digits, 4); --n) {
+    // Private use counts only for the whole run; a refusal names the shortest try.
+    for (int n = qMin(digits, 6); n >= qMin(digits, 4); --n) {
         const uint cp = before.right(n).toUInt(nullptr, 16);
         const Error e = checkCodePoint(cp, known);
-        if (n == longest) {
-            r.codePoint = cp;
-            r.error = e;
-        }
+        const bool privateUse = (cp >= 0xE000 && cp <= 0xF8FF) || cp >= 0xF0000;
+        if (e == Error::None && n < digits && privateUse) continue;
+        r.codePoint = cp;
+        r.error = e;
         if (e == Error::None) {
-            r.codePoint = cp;
-            r.error = e;
             r.remove = n;
             r.insert = QString::fromUcs4(&cp, 1);
             return r;

@@ -498,6 +498,26 @@ void testAltX(MainWindow *mw, Editor *e) {
     reset(e, "data1F525");
     act->trigger();
     EXPECT("bare run: a1F525 is too big, 1F525 is fire", e->text() == "data" + kFire);
+    reset(e, "#FF5733");
+    act->trigger();
+    EXPECT("part of a run never becomes private use: #FF5733 is #FF + U+5733, not #F + U+F5733",
+           e->text() == "#FF" + cps({0x5733}));
+    reset(e, "sha 3f2a9c");
+    act->trigger();
+    EXPECT("sha 3f2a9c: U+F2A9C is private use, so U+2A9C", e->text() == "sha 3f" + cps({0x2A9C}));
+    reset(e, "F5733");
+    act->trigger();
+    EXPECT("a whole run may be private use", e->text() == cps({0xF5733}));
+    reset(e, "U+E000");
+    act->trigger();
+    EXPECT("U+ input may be private use", e->text() == cps({0xE000}));
+    reset(e, "rgb ffffff");
+    mw->statusBar()->clearMessage();
+    act->trigger();
+    EXPECT("all tries refused: the message is about the shortest (U+FFFF, a noncharacter)",
+           e->text() == "rgb ffffff" &&
+               mw->statusBar()->currentMessage().contains("noncharacter") &&
+               !mw->statusBar()->currentMessage().contains("10FFFF"));
     reset(e, "U+A2603");
     mw->statusBar()->clearMessage();
     act->trigger();
