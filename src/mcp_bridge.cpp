@@ -4285,8 +4285,7 @@ void McpBridge::applyEditEx(QLocalSocket *client, int id,
     } else {
         desc = tr("apply_edit in '%1': %2 (%n match(es))", nullptr, int(targets.first().count))
                    .arg(elideForCard(targets.first().title, kApprovalDescChars),
-                        what)
-                   .arg(targets.first().count);
+                        what);
     }
     // R17: the whole pattern and replacement, scrollable (the line above
     // only names them).
