@@ -4300,7 +4300,11 @@ void MainWindow::buildMenus() {
     };
     auto E = [this]() -> Editor* { return currentEditor(); };
     auto FD = [this]() -> FindReplaceDialog* {
-        if (!m_findDialog) m_findDialog = new FindReplaceDialog(this);
+        if (!m_findDialog) {
+            m_findDialog = new FindReplaceDialog(this);
+            if (m_typingAct) m_findDialog->addAction(m_typingAct);  // the key works there too
+            if (m_typing) attachTypingTargets();
+        }
         return m_findDialog;
     };
 
@@ -8806,13 +8810,21 @@ bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabled(
 void MainWindow::ensureTypingComposer() {
     if (m_typing) return;
     m_typing = new TypingComposer(&typingConvert, this);
-    for (int i = 0; i < m_tabs->count(); ++i)
-        if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
+    attachTypingTargets();
     connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) {
         if (m_typingAct) m_typingAct->setChecked(typingEnabled());
         updateTypingIndicator();
     });
     applyTypingSettings();
+}
+
+// Every editor tab and the Find dialog's text fields.
+void MainWindow::attachTypingTargets() {
+    if (!m_typing) return;
+    for (int i = 0; i < m_tabs->count(); ++i)
+        if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
+    if (m_findDialog)
+        for (QWidget *w : m_findDialog->typingFields()) m_typing->attach(w);
 }
 
 void MainWindow::setTypingEnabled(bool on) {

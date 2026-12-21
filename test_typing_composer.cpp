@@ -28,6 +28,7 @@
 #include <QInputMethodEvent>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QTemporaryDir>
@@ -533,6 +534,78 @@ static void testPopupNoFocus(MainWindow &mw) {
     key(ed, Qt::Key_Escape);
 }
 
+static void testTextFields(MainWindow &mw) {
+    std::printf("-- text fields: Find, Go To, a password field\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    ed->setText(u("one\nकाम two\n"));
+    ed->setCursorPosition(0, 0);
+    key(ed, Qt::Key_F, Qt::ControlModifier);
+    settle();
+    auto *fd = mw.findChild<FindReplaceDialog *>();
+    QWidget *field = fd ? fd->findInput()->lineEdit() : nullptr;
+    EXPECT("the Find field is filtered", field && tc->isAttached(field));
+    if (!field) return;
+    QApplication::setActiveWindow(fd);
+    fd->findInput()->setCurrentText(QString());
+    field->setFocus();
+    type(field, "kaam");
+    EXPECT("typing in the Find field composes", tc->isComposing() && tc->target() == field);
+    EXPECT("the field holds nothing yet", fd->findInput()->currentText().isEmpty());
+    key(field, Qt::Key_Return);
+    EXPECT(shown("Enter puts the word in the field", fd->findInput()->currentText()),
+           fd->findInput()->currentText() == u("काम"));
+    EXPECT("and does not search yet", !ed->hasSelectedText());
+    key(field, Qt::Key_Return);
+    EXPECT(shown("the next Enter finds it", ed->selectedText()), ed->selectedText() == u("काम"));
+    toggleKey(field);
+    settle();
+    EXPECT("the toggle key works inside the Find dialog", !mw.typingEnabled());
+    type(field, "x");
+    EXPECT("off: the field takes Latin keys", fd->findInput()->currentText() == u("कामx"));
+    toggleKey(field);
+    settle();
+    EXPECT("and turns it back on", mw.typingEnabled());
+
+    fd->showGoto();
+    settle();
+    QLineEdit *go = nullptr;
+    for (QWidget *w : fd->typingFields())
+        if (auto *le = qobject_cast<QLineEdit *>(w))
+            if (le->placeholderText().contains("line number")) go = le;
+    EXPECT("the Go To field is filtered", go && tc->isAttached(go));
+    if (go) {
+        go->clear();
+        go->setFocus();
+        type(go, "2");
+        key(go, Qt::Key_Return);
+        EXPECT(shown("a line number is typed in Hindi digits", go->text()), go->text() == u("२"));
+        key(go, Qt::Key_Return);
+        settle();
+        int line = -1, col = -1;
+        ed->getCursorPosition(&line, &col);
+        EXPECT("Go To reads them: the caret is on line 2", line == 1);
+    }
+    fd->hide();
+    QApplication::setActiveWindow(&mw);
+    settle();
+
+    QLineEdit secret;
+    secret.setEchoMode(QLineEdit::Password);
+    tc->attach(&secret);
+    secret.show();
+    type(&secret, "kaam");
+    EXPECT("a password field never composes", !tc->isComposing() && secret.text() == "kaam");
+    QLineEdit plain;
+    tc->attach(&plain);
+    plain.show();
+    type(&plain, "kaam kiya");
+    tc->commitPending();
+    EXPECT(shown("a plain line edit composes too", plain.text()), plain.text() == u("काम किया"));
+    QApplication::setActiveWindow(&mw);
+    ed->setModified(false);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -577,6 +650,7 @@ int main(int argc, char *argv[]) {
         testOtherSchemes(mw);
         testThemes(mw);
         testPopupNoFocus(mw);
+        testTextFields(mw);
 
         std::printf("-- on at quit is remembered\n");
         EXPECT("typing is on before closing", mw.typingEnabled());

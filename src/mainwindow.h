@@ -278,6 +278,7 @@ private:
     QAction *m_typingAct = nullptr;
     QActionGroup *m_typingLangGroup = nullptr;
     void ensureTypingComposer();
+    void attachTypingTargets();
     void applyTypingSettings();
     void updateTypingIndicator();
     PluginManager m_pluginManager;

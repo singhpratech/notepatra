@@ -28,6 +28,8 @@ public:
     void findPrevious();
 
     QComboBox *findInput() { return m_findInput; }
+    // The text fields phonetic typing may compose into (not paths or filters).
+    QList<QWidget *> typingFields() const;
 
 private:
     void buildFindTab(QWidget *tab);
