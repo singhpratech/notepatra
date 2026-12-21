@@ -199,10 +199,17 @@ static QString ansiToHtml(const QString &raw) {
     while (i < n) {
         QChar c = raw[i];
         if (c == QChar(0x1B) && i + 1 < n && raw[i+1] == '[') {
-            // Read up to the final byte (a letter)
+            // ECMA-48 CSI: parameter bytes 0x30-0x3F and intermediates
+            // 0x20-0x2F, then ONE final byte 0x40-0x7E ('~' ends ESC[2~,
+            // '@' ends ESC[1@). Reading on to the next letter ate the text
+            // after such a sequence ("123\nabc" lost everything up to 'a').
             int j = i + 2;
-            while (j < n && !(raw[j].isLetter())) ++j;
+            while (j < n && raw[j].unicode() >= 0x20 && raw[j].unicode() <= 0x3F) ++j;
             if (j >= n) break;
+            if (raw[j].unicode() < 0x40 || raw[j].unicode() > 0x7E) {
+                i = j;  // not a CSI after all: drop ESC [ params, keep the rest
+                continue;
+            }
             const QChar finalByte = raw[j];
             const QString params = raw.mid(i + 2, j - i - 2);
             i = j + 1;

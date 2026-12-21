@@ -120,6 +120,23 @@ static void testWidgetSplitReads() {
           "the split colour code is applied");
     if (g_fail) std::fprintf(stderr, "output was: %s\n", qPrintable(text));
 }
+
+// A CSI ends at its final byte (0x40-0x7E), not at the next letter: the
+// text after ESC[2~ or ESC[1@ is shown, not swallowed.
+static void testWidgetNonLetterCsiFinal() {
+    TerminalWidget term;
+    auto *out = term.findChild<QTextEdit *>();
+    if (!out) return;
+    term.runCommand("printf 'x\\033[2~123\\nabc\\n'; printf 'y\\033[1@456\\n'; "
+                    "printf '\\033[1\\nkeep\\n'");
+    CHECK(waitForExit(out, 15000), "CSI command finished");
+    const QStringList lines = out->toPlainText().split('\n');
+    CHECK(lines.contains("x123"), "ESC[2~: the digits after it are shown");
+    CHECK(lines.contains("abc"), "ESC[2~: the next line is whole");
+    CHECK(lines.contains("y456"), "ESC[1@: the text after it is shown");
+    CHECK(lines.contains("keep"), "a broken CSI (newline in params) does not eat the next line");
+    if (g_fail) std::fprintf(stderr, "output was: %s\n", qPrintable(out->toPlainText()));
+}
 #endif
 
 // The terminal runs `cd` itself, so it must strip the quoting a shell would.
@@ -182,6 +199,7 @@ int main(int argc, char **argv) {
     testWidgetCdIntoQuotedFolder();
 #ifndef Q_OS_WIN
     testWidgetSplitReads();
+    testWidgetNonLetterCsiFinal();
 #endif
 
     std::printf("test_terminal_unicode: %d passed, %d failed\n", g_pass, g_fail);
