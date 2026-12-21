@@ -73,9 +73,9 @@ inline QKeySequence unicodeToggle() {
 #endif
 }
 
-// Edit > Insert > Emoji & Symbols.
+// Edit > Insert > Emoji & Symbols. Not Ctrl+; (Fcitx5 clipboard, older IBus emoji).
 inline QKeySequence emojiPicker() {
-    return QKeySequence(QStringLiteral("Ctrl+;"));
+    return QKeySequence(QStringLiteral("Ctrl+Shift+;"));
 }
 
 inline QString nativeText(const QKeySequence &k) {

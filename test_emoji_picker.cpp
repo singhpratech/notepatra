@@ -15,12 +15,14 @@
 //       a hex run longer than six digits, selection, refusals with a status
 //       message (surrogate, noncharacter, NUL, out of range), one undo step
 //       each, the real key through the window shortcut.
-//   E5  picker: opens from the menu and from Ctrl+; near the caret, search +
+//   E5  picker: opens from the menu and from Ctrl+Shift+; near the caret, search +
 //       Enter inserts and closes, one undo step, every caret gets it,
 //       Shift+Enter and Shift+click keep it open, a plain click closes it,
 //       categories (list and Ctrl+PgDown), Characters subsets, skin tone
 //       (display, insert, saved), Recent (newest first, bounded, saved and
 //       reloaded), keyboard only, Esc, read-only refusal, theme colours.
+//   E6  editor right-click menu: Emoji & Symbols after Paste, unique
+//       mnemonic, opens the picker, disabled when read-only.
 //
 // Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
 // Windows), no network, no model.
@@ -40,6 +42,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
+#include <QContextMenuEvent>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -50,6 +53,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QPainter>
+#include <QRegularExpression>
 #include <QScreen>
 #include <QSet>
 #include <QStandardPaths>
@@ -57,11 +61,13 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
+#include <QTimer>
 #include <QToolButton>
 
 #include <Qsci/qsciscintilla.h>
 
 #include <cstdio>
+#include <functional>
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond) \
@@ -427,7 +433,11 @@ void testPicker(MainWindow *mw, Editor *e) {
     QAction *act = actionNamed(mw, "actionEmojiPicker");
     EXPECT("Edit > Insert has Emoji & Symbols", act != nullptr);
     if (!act) return;
-    EXPECT("its shortcut is Ctrl+;", act->shortcut() == QKeySequence("Ctrl+;"));
+    EXPECT("its shortcut is Ctrl+Shift+;", act->shortcut() == QKeySequence("Ctrl+Shift+;"));
+    bool ctrlSemicolonFree = true;
+    for (QAction *a : mw->findChildren<QAction *>())
+        ctrlSemicolonFree = ctrlSemicolonFree && !a->shortcuts().contains(QKeySequence("Ctrl+;"));
+    EXPECT("Ctrl+; stays free for the input method", ctrlSemicolonFree);
     QAction *menuOwner = nullptr;
     for (QAction *a : mw->findChildren<QAction *>())
         if (a->menu() && a->menu()->actions().contains(act)) menuOwner = a;
@@ -619,15 +629,15 @@ void testPicker(MainWindow *mw, Editor *e) {
     QTest::keyClick(p->searchBox(), Qt::Key_Escape);
     EXPECT("Esc again closes", !p->isVisible());
 
-    // Keyboard only: Ctrl+; from the editor, type, Down, arrows, Enter.
+    // Keyboard only: Ctrl+Shift+; from the editor, type, Down, arrows, Enter.
     reset(e, "");
     QApplication::setActiveWindow(mw);
     e->setFocus();
     pump(30);
-    QTest::keyClick(e, Qt::Key_Semicolon, Qt::ControlModifier);
+    QTest::keyClick(e, Qt::Key_Semicolon, Qt::ControlModifier | Qt::ShiftModifier);
     pump(50);
     p = visiblePicker(mw);
-    EXPECT("Ctrl+; opens the picker", p != nullptr);
+    EXPECT("Ctrl+Shift+; opens the picker", p != nullptr);
     if (!p) return;
     QTest::keyClicks(QApplication::focusWidget(), "om");
     pump(20);
@@ -687,6 +697,71 @@ void testPicker(MainWindow *mw, Editor *e) {
     Config::instance().theme = "Light";
 }
 
+
+// ── E6 ────────────────────────────────────────────────────────────────
+// Right-click the editor, run `inspect` on the open menu, then close it.
+void withContextMenu(Editor *e, const std::function<void(QMenu *)> &inspect) {
+    bool ran = false;
+    QTimer::singleShot(50, [&]() {
+        auto *m = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        ran = m != nullptr;
+        if (m) inspect(m);
+        if (m && m->isVisible()) m->close();
+    });
+    const QPoint at(20, 10);
+    QContextMenuEvent ev(QContextMenuEvent::Mouse, at, e->viewport()->mapToGlobal(at));
+    QApplication::sendEvent(e->viewport(), &ev);
+    pump(30);
+    EXPECT("the right-click menu opened (setup)", ran);
+}
+
+void testContextMenu(MainWindow *mw, Editor *e) {
+    std::printf("\nE6 editor right-click menu\n");
+    reset(e, "");
+    e->setFocus();
+    pump(20);
+    QAction *ctx = nullptr;
+    QString before;
+    int sameLetter = 0;
+    bool enabled = false;
+    QKeySequence key;
+    withContextMenu(e, [&](QMenu *m) {
+        ctx = m->findChild<QAction *>(QStringLiteral("ctxEmojiPicker"));
+        if (!ctx) return;
+        enabled = ctx->isEnabled();
+        key = ctx->shortcut();
+        const QList<QAction *> acts = m->actions();
+        const int at = acts.indexOf(ctx);
+        if (at > 0) before = acts.at(at - 1)->text();
+        static const QRegularExpression mnemonic(QStringLiteral("&([^&])"));
+        const QString mine = mnemonic.match(ctx->text()).captured(1).toLower();
+        for (QAction *a : acts)
+            if (!a->isSeparator() && mnemonic.match(a->text()).captured(1).toLower() == mine) ++sameLetter;
+        QTest::keyClick(m, Qt::Key_E);
+    });
+    EXPECT("right-click menu has Emoji & Symbols", ctx != nullptr);
+    EXPECT("it sits right after Paste", before == QCoreApplication::translate("Editor", "&Paste"));
+    EXPECT("its mnemonic is unique in that menu", sameLetter == 1);
+    EXPECT("it shows the picker shortcut", key == Shortcuts::emojiPicker());
+    EXPECT("it is enabled in a writable document", enabled);
+    pump(30);
+    EmojiPicker *p = visiblePicker(mw);
+    EXPECT("its mnemonic opens the picker", p != nullptr);
+    if (p) {
+        p->searchBox()->setText("fire");
+        QTest::keyClick(p->searchBox(), Qt::Key_Return);
+        pump(30);
+        EXPECT("the picker opened from the menu inserts into the editor", e->text() == kFire);
+    }
+    e->setReadOnly(true);
+    withContextMenu(e, [&](QMenu *m) {
+        ctx = m->findChild<QAction *>(QStringLiteral("ctxEmojiPicker"));
+        enabled = ctx && ctx->isEnabled();
+    });
+    EXPECT("it is disabled in a read-only document", ctx && !enabled);
+    e->setReadOnly(false);
+}
+
 }  // namespace
 
 int main(int argc, char *argv[]) {
@@ -736,6 +811,7 @@ int main(int argc, char *argv[]) {
     if (e) {
         testAltX(mw, e);
         testPicker(mw, e);
+        testContextMenu(mw, e);
         e->setModified(false);
     }
 

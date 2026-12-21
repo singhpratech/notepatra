@@ -2484,6 +2484,14 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     auto *pasteAct = menu.addAction(tr("&Paste"), this, [this]() { paste(); });
     pasteAct->setShortcut(QKeySequence::Paste);
 
+    // The window owns the picker; a bare Editor (tests, tools) has none.
+    if (QAction *picker = window()->findChild<QAction *>(QStringLiteral("actionEmojiPicker"))) {
+        auto *emojiAct = menu.addAction(tr("&Emoji && Symbols..."), picker, &QAction::trigger);
+        emojiAct->setObjectName(QStringLiteral("ctxEmojiPicker"));
+        emojiAct->setShortcut(picker->shortcut());
+        emojiAct->setEnabled(!isReadOnly());
+    }
+
     menu.addSeparator();
     menu.addAction(tr("Select &All"), this, [this]() { selectAll(); })
         ->setShortcut(QKeySequence::SelectAll);
