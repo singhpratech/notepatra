@@ -2,6 +2,7 @@
 
 #include "curl_convert.h"
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QRegularExpression>
 #include <QUrl>
@@ -9,6 +10,26 @@
 namespace CurlConvert {
 
 namespace {
+
+// Every message twice from one source text: English in error/notes (the
+// MCP curl_to_request tool returns those) and in the UI language in
+// errorLocalized/notesLocalized (the REST panel shows those).
+QString uiText(const char *src) { return QCoreApplication::translate("CurlConvert", src); }
+
+void addNote(ImportResult &r, const char *src) {
+    r.notes << QString::fromUtf8(src);
+    r.notesLocalized << uiText(src);
+}
+
+void addNote(ImportResult &r, const char *src, const QString &arg) {
+    r.notes << QString::fromUtf8(src).arg(arg);
+    r.notesLocalized << uiText(src).arg(arg);
+}
+
+void setError(ImportResult &r, const char *src, const QString &arg = QString()) {
+    r.error = arg.isNull() ? QString::fromUtf8(src) : QString::fromUtf8(src).arg(arg);
+    r.errorLocalized = arg.isNull() ? uiText(src) : uiText(src).arg(arg);
+}
 
 bool isBlank(QChar c) {
     return c == QLatin1Char(' ') || c == QLatin1Char('\t') || c == QLatin1Char('\n') ||
@@ -101,7 +122,7 @@ QStringList tokenizePosix(const QString &s, QString *error) {
         }
         if (c == QLatin1Char('\'')) {
             const int close = s.indexOf(QLatin1Char('\''), i + 1);
-            if (close < 0) { if (error) *error = QStringLiteral("Unterminated ' quote."); return {}; }
+            if (close < 0) { if (error) *error = QString::fromUtf8(QT_TRANSLATE_NOOP("CurlConvert", "Unterminated ' quote.")); return {}; }
             cur += s.midRef(i + 1, close - i - 1);
             i = close;
             inArg = true;
@@ -109,7 +130,7 @@ QStringList tokenizePosix(const QString &s, QString *error) {
         }
         if (c == QLatin1Char('$') && i + 1 < n && s.at(i + 1) == QLatin1Char('\'')) {
             const int close = readAnsiC(s, i + 2, &cur);
-            if (close < 0) { if (error) *error = QStringLiteral("Unterminated $' quote."); return {}; }
+            if (close < 0) { if (error) *error = QString::fromUtf8(QT_TRANSLATE_NOOP("CurlConvert", "Unterminated $' quote.")); return {}; }
             i = close;
             inArg = true;
             continue;
@@ -132,7 +153,7 @@ QStringList tokenizePosix(const QString &s, QString *error) {
                 }
                 cur += d;
             }
-            if (!closed) { if (error) *error = QStringLiteral("Unterminated \" quote."); return {}; }
+            if (!closed) { if (error) *error = QString::fromUtf8(QT_TRANSLATE_NOOP("CurlConvert", "Unterminated \" quote.")); return {}; }
             i = j;
             inArg = true;
             continue;
@@ -237,14 +258,15 @@ ImportResult fromCurl(const QString &command) {
     QString err;
     const QStringList t = tokenize(command.trimmed(), &err);
     if (!err.isEmpty()) {
-        r.error = err;
+        r.error = err;  // a tokenizer message: a fixed QT_TRANSLATE_NOOP text
+        r.errorLocalized = uiText(err.toUtf8().constData());
         return r;
     }
     const QString prog = t.value(0).toLower();
     if (t.isEmpty() || !(prog == QLatin1String("curl") || prog == QLatin1String("curl.exe") ||
                          prog.endsWith(QLatin1String("/curl")) ||
                          prog.endsWith(QLatin1String("\\curl.exe")))) {
-        r.error = QStringLiteral("Not a curl command (it must start with curl).");
+        setError(r, QT_TRANSLATE_NOOP("CurlConvert", "Not a curl command (it must start with curl)."));
         return r;
     }
 
@@ -270,16 +292,16 @@ ImportResult fromCurl(const QString &command) {
             const int colon = val.indexOf(QLatin1Char(':'));
             if (colon > 0) {
                 const QString v = val.mid(colon + 1).trimmed();
-                if (v.isEmpty()) r.notes << QStringLiteral("Ignored -H '%1' (curl uses it to remove a header).").arg(val);
+                if (v.isEmpty()) addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "Ignored -H '%1' (curl uses it to remove a header)."), val);
                 else headers.append({val.left(colon).trimmed(), v});
             } else if (val.endsWith(QLatin1Char(';'))) {
                 headers.append({val.left(val.size() - 1).trimmed(), QString()});
             } else {
-                r.notes << QStringLiteral("Ignored malformed header: %1").arg(val);
+                addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "Ignored malformed header: %1"), val);
             }
         } else if (opt == "data" || opt == "data-binary") {
             if (val.startsWith(QLatin1Char('@'))) {
-                r.notes << QStringLiteral("Body from file %1 was not read; paste the body into the Body tab.").arg(val);
+                addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "Body from file %1 was not read; paste the body into the Body tab."), val);
             } else {
                 data << val;
             }
@@ -289,7 +311,7 @@ ImportResult fromCurl(const QString &command) {
             int p = val.indexOf(QLatin1Char('='));
             if (p < 0) p = val.indexOf(QLatin1Char('@'));
             if (p >= 0 && val.at(p) == QLatin1Char('@')) {
-                r.notes << QStringLiteral("--data-urlencode %1 reads a file; it was not read.").arg(val);
+                addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "--data-urlencode %1 reads a file; it was not read."), val);
             } else if (p < 0) {
                 data << QString::fromLatin1(QUrl::toPercentEncoding(val));
             } else {
@@ -299,7 +321,7 @@ ImportResult fromCurl(const QString &command) {
             }
         } else if (opt == "json") {
             if (val.startsWith(QLatin1Char('@'))) {
-                r.notes << QStringLiteral("--json %1 reads a file; it was not read.").arg(val);
+                addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "--json %1 reads a file; it was not read."), val);
             } else {
                 json = true;
                 r.request.body += val;
@@ -307,7 +329,7 @@ ImportResult fromCurl(const QString &command) {
         } else if (opt == "user") {
             QString cred = val;
             if (!cred.contains(QLatin1Char(':'))) {
-                r.notes << QStringLiteral("-u without a password: the Authorization header uses an empty password.");
+                addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "-u without a password: the Authorization header uses an empty password."));
                 cred += QLatin1Char(':');
             }
             headers.append({QStringLiteral("Authorization"),
@@ -316,7 +338,7 @@ ImportResult fromCurl(const QString &command) {
             headers.append({QStringLiteral("Authorization"), QStringLiteral("Bearer ") + val});
         } else if (opt == "cookie") {
             if (val.contains(QLatin1Char('='))) cookies << val;
-            else r.notes << QStringLiteral("Cookie file %1 was not read.").arg(val);
+            else addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "Cookie file %1 was not read."), val);
         } else if (opt == "user-agent") {
             headers.append({QStringLiteral("User-Agent"), val});
         } else if (opt == "referer") {
@@ -330,11 +352,11 @@ ImportResult fromCurl(const QString &command) {
         } else if (opt == "head") {
             head = true;
         } else if (opt == "insecure") {
-            r.notes << QStringLiteral("-k ignored: TLS certificate checks stay on.");
+            addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "-k ignored: TLS certificate checks stay on."));
         } else if (opt == "location") {
-            r.notes << QStringLiteral("-L noted: the REST client shows redirects instead of following them.");
+            addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "-L noted: the REST client shows redirects instead of following them."));
         } else if (opt == "form" || opt == "form-string") {
-            r.notes << QStringLiteral("-F (multipart form) is not supported; that part was skipped.");
+            addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "-F (multipart form) is not supported; that part was skipped."));
         }
         // Everything else (--compressed, -s, -v, -o, ...) is ignored on purpose.
     };
@@ -355,7 +377,7 @@ ImportResult fromCurl(const QString &command) {
         if (!endOfOptions && a == QLatin1String("--")) { endOfOptions = true; continue; }
         if (endOfOptions || !a.startsWith(QLatin1Char('-')) || a == QLatin1String("-")) {
             if (url.isEmpty()) url = a;
-            else r.notes << QStringLiteral("Ignored extra URL: %1").arg(a);
+            else addNote(r, QT_TRANSLATE_NOOP("CurlConvert", "Ignored extra URL: %1"), a);
             continue;
         }
         if (a.startsWith(QLatin1String("--"))) {
@@ -363,7 +385,7 @@ ImportResult fromCurl(const QString &command) {
             name = longAlias.value(name, name);
             if (longWithValue.contains(name) || longWithArg.contains(name)) {
                 if (i + 1 >= t.size()) {
-                    r.error = QStringLiteral("Option %1 needs a value.").arg(a);
+                    setError(r, QT_TRANSLATE_NOOP("CurlConvert", "Option %1 needs a value."), a);
                     return r;
                 }
                 handle(name, t.at(++i));
@@ -378,7 +400,8 @@ ImportResult fromCurl(const QString &command) {
                 QString val = a.mid(j + 1);
                 if (val.isEmpty()) {
                     if (i + 1 >= t.size()) {
-                        r.error = QStringLiteral("Option -%1 needs a value.").arg(ch);
+                        setError(r, QT_TRANSLATE_NOOP("CurlConvert", "Option -%1 needs a value."),
+                                 ch);
                         return r;
                     }
                     val = t.at(++i);
@@ -391,7 +414,7 @@ ImportResult fromCurl(const QString &command) {
     }
 
     if (url.isEmpty()) {
-        r.error = QStringLiteral("No URL found in the curl command.");
+        setError(r, QT_TRANSLATE_NOOP("CurlConvert", "No URL found in the curl command."));
         return r;
     }
     if (!cookies.isEmpty()) headers.append({QStringLiteral("Cookie"), cookies.join(QStringLiteral("; "))});

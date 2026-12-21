@@ -192,6 +192,8 @@ private:
     // Last outcome for lastResponseJson / sendForMcp.
     int m_respStatus = 0;
     qint64 m_respMs = 0;
+    // m_respOutcome and m_respNotes hold ENGLISH text: lastResponseJson
+    // returns them to MCP clients. The panel shows the translated twins.
     QString m_respReason, m_respOutcome, m_lastRefusal;
     QStringList m_respHeaderLines, m_respNotes;
 

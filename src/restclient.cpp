@@ -591,8 +591,8 @@ RestClient::Resolved RestClient::resolve(const QString &fileText, int line,
         const HttpFile::Document doc = HttpFile::parse(fileText);
         const int idx = doc.requestAtLine(line);
         if (idx < 0) {
-            out.error = tr("There is no request at line %1 (put the line inside a request "
-                           "block between ### lines)").arg(line + 1);
+            out.error = QStringLiteral("There is no request at line %1 (put the line inside a "
+                                       "request block between ### lines)").arg(line + 1);
             return out;
         }
         const HttpFile::Request &r = doc.requests[idx];
@@ -605,17 +605,17 @@ RestClient::Resolved RestClient::resolve(const QString &fileText, int line,
     }
     out.method = rawMethod.trimmed().toUpper();
     if (rawUrl.isEmpty()) {
-        out.error = tr("The request has no URL");
+        out.error = QStringLiteral("The request has no URL");
         return out;
     }
     if (RestHistory::containsRedacted(rawUrl) || RestHistory::containsRedacted(rawHeaders) ||
         RestHistory::bodyBlocksSend(rawBody)) {
-        out.error = tr("The URL, headers or body still contain <redacted> values (or a body "
-                       "history did not keep)");
+        out.error = QStringLiteral("The URL, headers or body still contain <redacted> values "
+                                   "(or a body history did not keep)");
         return out;
     }
     if (rawBody.startsWith(QLatin1String("< "))) {
-        out.error = tr("A body read from a file is not supported");
+        out.error = QStringLiteral("A body read from a file is not supported");
         return out;
     }
     // The environment Send would pick: the one remembered for this folder.
@@ -649,8 +649,8 @@ RestClient::Resolved RestClient::resolve(const QString &fileText, int line,
     if (!undefined.isEmpty()) {
         QStringList names;
         for (const QString &n : undefined) names << QStringLiteral("{{%1}}").arg(n);
-        out.error = tr("Undefined variable(s) %1: define them with @name = value in the .http "
-                       "file or in http-client.env.json next to it")
+        out.error = QStringLiteral("Undefined variable(s) %1: define them with @name = value "
+                                   "in the .http file or in http-client.env.json next to it")
                         .arg(names.join(QStringLiteral(", ")));
         return out;
     }
@@ -661,7 +661,7 @@ RestClient::Resolved RestClient::resolve(const QString &fileText, int line,
 
 bool RestClient::sendResolvedForMcp(const Resolved &r, QString *err) {
     if (isBusy()) {
-        if (err) *err = tr("the REST client is already sending a request");
+        if (err) *err = QStringLiteral("the REST client is already sending a request");
         return false;
     }
     if (!r.error.isEmpty()) {
@@ -674,8 +674,9 @@ bool RestClient::sendResolvedForMcp(const Resolved &r, QString *err) {
     if (!startRequest(r.method.trimmed().toUpper(), r.url, r.headers, r.body, r.rawUrl,
                       r.rawHeaders, r.rawBody, r.name, r.filePath)) {
         if (err)
-            *err = m_lastRefusal.isEmpty() ? tr("the REST client did not send the request")
-                                           : m_lastRefusal;
+            *err = m_lastRefusal.isEmpty()
+                       ? QStringLiteral("the REST client did not send the request")
+                       : m_lastRefusal;
         return false;
     }
     return true;
@@ -687,7 +688,9 @@ QJsonObject RestClient::lastResponseJson(int bodyCap) const {
     o[QStringLiteral("time_ms")] = double(m_respMs);
     o[QStringLiteral("url")] = m_respUrl;
     if (m_respStatus == 0) {
-        o[QStringLiteral("error")] = m_respOutcome.isEmpty() ? tr("No response") : m_respOutcome;
+        // Wire text (MCP rest_request): English, never tr().
+        o[QStringLiteral("error")] =
+            m_respOutcome.isEmpty() ? QStringLiteral("No response") : m_respOutcome;
     } else {
         o[QStringLiteral("reason")] = m_respReason;
         QJsonArray headers;
@@ -698,7 +701,8 @@ QJsonObject RestClient::lastResponseJson(int bodyCap) const {
         if (isBinaryResponse(m_respContentType, m_respBytes)) {
             o[QStringLiteral("binary")] = true;
             o[QStringLiteral("body")] =
-                tr("(binary response, %1 bytes; not returned)").arg(m_respBytes.size());
+                QStringLiteral("(binary response, %1 bytes; not returned)")
+                    .arg(m_respBytes.size());
             o[QStringLiteral("truncated")] = false;
         } else {
             o[QStringLiteral("binary")] = false;
@@ -766,12 +770,16 @@ void RestClient::send() {
         const QString badge = names.size() == 1
                                   ? tr("Not sent: undefined variable %1").arg(names.first())
                                   : tr("Not sent: undefined variables %1").arg(names.join(QStringLiteral(", ")));
-        QString detail;
-        if (!cycles.isEmpty())
-            detail = tr("%1 refers back to itself. ").arg(cycles.join(QStringLiteral(", ")));
-        detail += tr("Define variables with @name = value in the .http file, or in "
+        const QString detail =
+            cycles.isEmpty()
+                ? tr("Define variables with @name = value in the .http file, or in "
                      "http-client.env.json / http-client.private.env.json next to it and pick "
-                     "that environment above.");
+                     "that environment above.")
+                //: %1 lists the variables whose definitions refer back to themselves.
+                : tr("%1 refers back to itself. Define variables with @name = value in the "
+                     ".http file, or in http-client.env.json / http-client.private.env.json "
+                     "next to it and pick that environment above.")
+                      .arg(cycles.join(QStringLiteral(", ")));
         refuse(badge, detail);
         return;
     }
@@ -791,11 +799,18 @@ bool RestClient::startRequest(const QString &method, QString url,
     const QUrl qurl(url, QUrl::TolerantMode);
     const QString scheme = qurl.scheme().toLower();
     if (scheme != QLatin1String("http") && scheme != QLatin1String("https")) {
-        refuse(tr("Not sent: unsupported URL"), tr("Only http:// and https:// URLs can be sent."));
+        // MCP rest_request can reach these two: m_lastRefusal stays English.
+        static const char *const kUnsupported = QT_TR_NOOP("Not sent: unsupported URL");
+        static const char *const kOnlyHttp = QT_TR_NOOP("Only http:// and https:// URLs can be sent.");
+        refuse(tr(kUnsupported), tr(kOnlyHttp));
+        m_lastRefusal = QString::fromUtf8(kUnsupported) + QStringLiteral(": ") +
+                        QString::fromUtf8(kOnlyHttp);
         return false;
     }
     if (!qurl.isValid() || qurl.host().isEmpty()) {
-        refuse(tr("Not sent: invalid URL"), url);
+        static const char *const kInvalid = QT_TR_NOOP("Not sent: invalid URL");
+        refuse(tr(kInvalid), url);
+        m_lastRefusal = QString::fromUtf8(kInvalid) + QStringLiteral(": ") + url;
         return false;
     }
 
@@ -874,13 +889,25 @@ void RestClient::onReplyFinished(QNetworkReply *reply) {
     m_respBytes = aborted ? QByteArray() : reply->readAll();
     m_respContentType = QString::fromUtf8(reply->rawHeader("Content-Type"));
 
-    QString outcome;
+    // Each message is built twice from one source text: translated for the
+    // panel, English for lastResponseJson (the MCP rest_request result).
+    static const char *const kTimedOut = QT_TR_NOOP("Timed out after %1 s");
+    static const char *const kTooLarge = QT_TR_NOOP("Stopped: response larger than %1");
+    static const char *const kCancelled = QT_TR_NOOP("Cancelled");
+    QString outcome, outcomeEn;
     if (aborted) {
-        outcome = m_timedOut ? tr("Timed out after %1 s").arg(m_timeoutMs / 1000.0)
-                : m_tooLarge ? tr("Stopped: response larger than %1").arg(sizeText(kMaxResponse))
-                             : tr("Cancelled");
+        if (m_timedOut) {
+            outcome = tr(kTimedOut).arg(m_timeoutMs / 1000.0);
+            outcomeEn = QString::fromUtf8(kTimedOut).arg(m_timeoutMs / 1000.0);
+        } else if (m_tooLarge) {
+            outcome = tr(kTooLarge).arg(sizeText(kMaxResponse));
+            outcomeEn = QString::fromUtf8(kTooLarge).arg(sizeText(kMaxResponse));
+        } else {
+            outcome = tr(kCancelled);
+            outcomeEn = QString::fromUtf8(kCancelled);
+        }
     } else if (status == 0 && err != QNetworkReply::NoError) {
-        outcome = reply->errorString();
+        outcome = outcomeEn = reply->errorString();
     }
 
     QStringList headerLines;
@@ -901,9 +928,14 @@ void RestClient::onReplyFinished(QNetworkReply *reply) {
     m_respStatus = status;
     m_respReason = reason;
     m_respMs = ms;
-    m_respOutcome = outcome;
+    m_respOutcome = outcomeEn;
     m_respHeaderLines = headerLines;
-    QStringList notes;
+    QStringList notes, notesEn;
+    // A note with at most one argument, in both languages.
+    auto addNote = [&](const char *src, const QString &arg = QString()) {
+        notes << (arg.isNull() ? tr(src) : tr(src).arg(arg));
+        notesEn << (arg.isNull() ? QString::fromUtf8(src) : QString::fromUtf8(src).arg(arg));
+    };
     if (status > 0) {
         const QString role = status < 300 ? QStringLiteral("success")
                            : status < 400 ? QStringLiteral("accent")
@@ -913,35 +945,44 @@ void RestClient::onReplyFinished(QNetworkReply *reply) {
                      .arg(sizeText(bytes)), role);
         const QByteArray location = reply->rawHeader("Location");
         if (status >= 300 && status < 400 && !location.isEmpty())
-            notes << tr("Redirect not followed. Location: %1").arg(QString::fromUtf8(location));
+            addNote(QT_TR_NOOP("Redirect not followed. Location: %1"),
+                    QString::fromUtf8(location));
     } else {
         setBadge(QStringLiteral("%1  ·  %2 ms").arg(outcome.isEmpty() ? tr("Error") : outcome).arg(ms),
                  err == QNetworkReply::OperationCanceledError ? QStringLiteral("warning")
                                                               : QStringLiteral("error"));
         if (err != QNetworkReply::OperationCanceledError) {
-            const QString hint =
-                err == QNetworkReply::HostNotFoundError ? tr("DNS lookup failed: check the URL or your network.")
-              : err == QNetworkReply::ConnectionRefusedError ? tr("Connection refused: nothing is listening on that port.")
-              : err == QNetworkReply::SslHandshakeFailedError ? tr("TLS handshake failed: invalid, expired or self-signed certificate. Certificate errors are never ignored.")
-              : QString();
-            if (!hint.isEmpty()) notes << hint;
+            const char *const hint =
+                err == QNetworkReply::HostNotFoundError ? QT_TR_NOOP("DNS lookup failed: check the URL or your network.")
+              : err == QNetworkReply::ConnectionRefusedError ? QT_TR_NOOP("Connection refused: nothing is listening on that port.")
+              : err == QNetworkReply::SslHandshakeFailedError ? QT_TR_NOOP("TLS handshake failed: invalid, expired or self-signed certificate. Certificate errors are never ignored.")
+              : nullptr;
+            if (hint) addNote(hint);
         }
     }
-    if (!m_sslErrors.isEmpty()) notes << tr("TLS: %1").arg(m_sslErrors.join(QStringLiteral("; ")));
+    if (!m_sslErrors.isEmpty())
+        //: %1 lists the TLS errors Qt reported, separated by semicolons.
+        addNote(QT_TR_NOOP("TLS: %1"), m_sslErrors.join(QStringLiteral("; ")));
     renderResponse();
     if (status == 0) {
         m_respBody->setPlainText(outcome.isEmpty() ? tr("No response.") : outcome);
     } else if (m_respBinary) {
-        notes << tr("Binary response, %1 bytes%2. Use Save… to keep it.")
-                     .arg(QLocale().toString(bytes))
-                     .arg(m_respContentType.isEmpty() ? QString()
-                                                      : QStringLiteral(" (%1)").arg(mainType(m_respContentType)));
+        static const char *const kBinary = QT_TR_NOOP("Binary response, %1 bytes%2. Use Save… to keep it.");
+        const QString count = QLocale().toString(bytes);
+        const QString type = m_respContentType.isEmpty()
+                                 ? QString()
+                                 : QStringLiteral(" (%1)").arg(mainType(m_respContentType));
+        //: %1 is a byte count; %2 is empty or " (content type)".
+        notes << tr(kBinary).arg(count).arg(type);
+        notesEn << QString::fromUtf8(kBinary).arg(count).arg(type);
     } else if (bytes > kRenderCap) {
-        notes << tr("Showing the first %1 of %2. Open in tab or Save… gets the whole response.")
-                     .arg(sizeText(kRenderCap), sizeText(bytes));
+        static const char *const kShowing =
+            QT_TR_NOOP("Showing the first %1 of %2. Open in tab or Save… gets the whole response.");
+        notes << tr(kShowing).arg(sizeText(kRenderCap), sizeText(bytes));
+        notesEn << QString::fromUtf8(kShowing).arg(sizeText(kRenderCap), sizeText(bytes));
     }
     setNote(notes.join(QLatin1Char('\n')), !notes.isEmpty() && status == 0);
-    m_respNotes = notes;
+    m_respNotes = notesEn;
 
     m_sendBtn->setEnabled(true);
     m_cancelBtn->setEnabled(false);
@@ -1094,14 +1135,14 @@ void RestClient::saveResponse() {
 bool RestClient::importCurl(const QString &command) {
     const CurlConvert::ImportResult r = CurlConvert::fromCurl(command);
     if (!r.ok) {
-        refuse(tr("Import failed"), r.error);
+        refuse(tr("Import failed"), r.errorLocalized);
         return false;
     }
     fillFromRequest(r.request.method, r.request.url, HttpFile::headersToText(r.request.headers),
                     r.request.body);
     m_ctx.requestName.clear();  // no longer the .http request it came after
     setBadge(tr("Imported from cURL. Press Send to run it."), QStringLiteral("muted"));
-    setNote(r.notes.join(QLatin1Char('\n')), !r.notes.isEmpty());
+    setNote(r.notesLocalized.join(QLatin1Char('\n')), !r.notesLocalized.isEmpty());
     return true;
 }
 
