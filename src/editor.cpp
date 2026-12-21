@@ -139,6 +139,7 @@
 #include <QToolTip>
 #include <QVector>
 #include "gitgutter.h"
+#include "theme_detect.h"
 #include "git_hunk_apply.h"
 #include "gutter_hunk_popup.h"
 
@@ -541,7 +542,7 @@ static QTextCodec *legacyCodecFor(const QString &enc) {
     return codec;
 }
 
-QString Editor::unencodableReport(const QString &encoding, const QString &text) {
+QString Editor::unencodableReport(const QString &encoding, const QString &text, bool localized) {
     QTextCodec *codec = legacyCodecFor(encoding);
     if (!codec || codec->canEncode(text)) return QString();
     // Slow path only when something is lost: walk whole characters (a flag,
@@ -573,6 +574,15 @@ QString Editor::unencodableReport(const QString &encoding, const QString &text) 
                          QString::number(cp, 16).toUpper().rightJustified(4, QLatin1Char('0'));
         shown << QStringLiteral("\"%1\" (%2)").arg(cl, codes.join(QLatin1Char(' ')));
     }
+    if (localized)
+        //: %1 = encoding name, %2 = line number, %3 = the characters with their code points.
+        return tr("%1 cannot store %n character(s) in this document, starting on "
+                  "line %2: %3. Saving in %1 would replace them with '?'. "
+                  "Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).",
+                  nullptr, count)
+            .arg(encoding)
+            .arg(firstLine)
+            .arg(shown.join(QStringLiteral(", ")) + (more ? QStringLiteral(", ...") : QString()));
     return QStringLiteral("%1 cannot store %2 character(s) in this document, starting on "
                           "line %3: %4%5. Saving in %1 would replace them with '?'. "
                           "Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).")
@@ -585,7 +595,7 @@ bool Editor::saveAsUtf8Instead(const QString &path) {
     return saveFile(path);
 }
 
-bool Editor::convertEncoding(const QString &name, QString *problem) {
+bool Editor::convertEncoding(const QString &name, QString *problem, QString *problemLocalized) {
     // Keep the current QString text in memory (Qt strings are unicode);
     // only the LABEL changes. Next saveFile() writes bytes in the new
     // encoding. Marks the buffer dirty so the user is prompted to save.
@@ -593,6 +603,7 @@ bool Editor::convertEncoding(const QString &name, QString *problem) {
     const QString report = unencodableReport(name, text());
     if (!report.isEmpty()) {
         if (problem) *problem = report;
+        if (problemLocalized) *problemLocalized = unencodableReport(name, text(), true);
         return false;
     }
     m_encoding = name;
@@ -1685,7 +1696,11 @@ bool Editor::saveFile(const QString &path) {
     // would turn every such character into '?' and the user would find out
     // only after reopening the file.
     m_lastSaveError = unencodableReport(enc, textOut);
-    if (!m_lastSaveError.isEmpty()) return false;
+    m_lastSaveErrorLocalized.clear();
+    if (!m_lastSaveError.isEmpty()) {
+        m_lastSaveErrorLocalized = unencodableReport(enc, textOut, true);
+        return false;
+    }
 
     // v0.1.78 — full BOM round-trip. Pre-v0.1.78, opening a UTF-16 LE BOM
     // file (e.g. SQL Server Generate-Scripts output) and saving it would
@@ -1862,10 +1877,12 @@ void Editor::applyNotepadPlusPalette(QsciLexer *lexer, const QFont &baseFont) {
     ::applyNotepadPlusPalette(lexer, baseFont, themeName);
 }
 
-void Editor::applyTheme(const QString &themeName) {
+void Editor::applyTheme(const QString &name) {
+    // Callers may pass Config::theme as is: "System" resolves here, so the
+    // paper and the lexer palette always come from the same concrete theme.
+    const Theme theme = resolveTheme(name);
+    const QString themeName = theme.name;
     m_themeName = themeName;
-    const QMap<QString, Theme> themes = allThemes();
-    const Theme theme = themes.contains(themeName) ? themes[themeName] : darkTheme();
 
     setPaper(theme.editorBg);
     setColor(theme.editorFg);
@@ -1911,7 +1928,7 @@ void Editor::setCrosshairVisible(bool visible) {
 }
 
 void Editor::updateMeasurementTheme() {
-    const QString themeName = m_themeName.isEmpty() ? Config::instance().theme : m_themeName;
+    const QString themeName = m_themeName.isEmpty() ? npResolvedThemeName() : m_themeName;
     const MeasurementTheme theme = measurementThemeFor(themeName);
 
     if (m_horizontalRuler) m_horizontalRuler->setThemeName(themeName);
@@ -2579,12 +2596,12 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     // ── v0.1.45 — explicit Comment / Uncomment, NPP-style ───────────
     menu.addSeparator();
 
-    auto *cmtLineAct = menu.addAction(tr("&Comment Line"), this,
+    auto *cmtLineAct = menu.addAction(tr("Comm&ent Line"), this,
         [this]() { commentLine(); });
     cmtLineAct->setShortcut(QKeySequence("Ctrl+K"));
     cmtLineAct->setEnabled(!cs.line.isEmpty());
 
-    auto *uncmtLineAct = menu.addAction(tr("&Uncomment Line"), this,
+    auto *uncmtLineAct = menu.addAction(tr("U&ncomment Line"), this,
         [this]() { uncommentLine(); });
     // Ctrl+Alt+U — Ctrl+Shift+K is reserved for Delete Current Line (v0.1.107).
     uncmtLineAct->setShortcut(QKeySequence("Ctrl+Alt+U"));
@@ -2594,7 +2611,7 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
         [this]() { commentBlock(); });
     cmtBlockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 
-    auto *uncmtBlockAct = menu.addAction(tr("Un&comment Block"), this,
+    auto *uncmtBlockAct = menu.addAction(tr("Uncomment Bl&ock"), this,
         [this]() { uncommentBlock(); });
     uncmtBlockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 

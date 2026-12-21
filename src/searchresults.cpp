@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "searchresults.h"
+#include "theme_detect.h"
 #include "fonts.h"
 #include "config.h"
 #include "numerals.h"
@@ -28,11 +29,7 @@ struct SRPalette {
     QString treeBg, treeFg, selBg, selFg;
     QString fileTone, lineTone, sessionTone;
 };
-static bool srIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool srIsDark() { return npIsDarkTheme(); }  // "System" resolved
 static SRPalette srPalette() {
     if (srIsDark()) {
         return {"#252526", "#D4D4D4", "#1E1E1E",
@@ -246,7 +243,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
             m_tree->selectAll();
         });
         menu.addSeparator();
-        menu.addAction(tr("Clear &all sessions"), this, [this]() { clear(); });
+        menu.addAction(tr("Clea&r all sessions"), this, [this]() { clear(); });
         menu.exec(m_tree->viewport()->mapToGlobal(pos));
     });
 
@@ -417,7 +414,7 @@ void SearchResultsPanel::beginSession(const QString &searchTerm) {
     const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
     setTwinText(m_currentSession, twinOf([&](bool native) {
         //: Search results session row: %1 = search term, %2 = time of day.
-        return tmplFor(tr("🔎  Search \"%1\" — searching… · %2"), native)
+        return tmplFor(tr("Search \"%1\" — searching… · %2"), native)
             .arg(searchTerm, digitsFor(stamp, native));
     }));
     QFont sf = m_tree->font();
@@ -462,7 +459,7 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
                        .arg(tmplFor(tr("%n hit(s)", nullptr, int(totalHits)), native),
                             tmplFor(tr("%n file(s)", nullptr, int(fileCount)), native));
         //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
-        return tmplFor(tr("🔎  Search \"%1\" — %2 · %3"), native)
+        return tmplFor(tr("Search \"%1\" — %2 · %3"), native)
             .arg(searchTerm, hits, digitsFor(stamp, native));
     }));
     scheduleSave();

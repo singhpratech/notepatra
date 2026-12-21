@@ -80,10 +80,26 @@ echo "  canonical: $LEXER_COUNT lexers · $FILE_EXT_COUNT file extensions · $BA
 echo
 
 echo "── App About dialog body (src/mainwindow.cpp) ──"
-assert_contains "About body: file extension count" \
-    src/mainwindow.cpp "$FILE_EXT_COUNT file extensions"
-assert_contains "About body: lexer count" \
-    src/mainwindow.cpp "$LEXER_COUNT language lexers"
+# The About box fills both counts in at build time from scripts/about-counts.cmake,
+# which derives them from src/lexerutils.cpp; it must agree with the derive-gates below.
+assert_contains "About body: file extension count is derived" \
+    src/mainwindow.cpp "QString::number(NOTEPATRA_FILE_EXT_COUNT)"
+assert_contains "About body: lexer count is derived" \
+    src/mainwindow.cpp "QString::number(NOTEPATRA_LEXER_COUNT)"
+if command -v cmake >/dev/null 2>&1; then
+    about_counts="$(cmake -DNP_ROOT="$PWD" -P scripts/about-counts.cmake 2>&1)"
+    if [[ "$about_counts" == "lexers=$LEXER_COUNT extensions=$FILE_EXT_COUNT" ]]; then
+        printf "  ✓ about-counts.cmake gives %s\n" "$about_counts"
+        PASS=$((PASS + 1))
+    else
+        printf "  ✗ about-counts.cmake gives '%s', expected lexers=%s extensions=%s\n" \
+               "$about_counts" "$LEXER_COUNT" "$FILE_EXT_COUNT"
+        FAIL=$((FAIL + 1))
+    fi
+else
+    printf "  ✗ cmake not found: cannot check scripts/about-counts.cmake\n"
+    FAIL=$((FAIL + 1))
+fi
 assert_contains "About body: backend count" \
     src/mainwindow.cpp "$BACKEND_COUNT AI backends"
 assert_contains "About body: full backend list" \

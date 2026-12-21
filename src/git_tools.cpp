@@ -100,6 +100,11 @@ GitRunResult runGit(const QStringList &argv, const QString &workspaceRoot) {
     GitRunResult res;
     QProcess proc;
     proc.setWorkingDirectory(workspaceRoot);
+    // A path argument names one path: "*" or ".e*" must not reach the files
+    // the deny-list refuses by name.
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("GIT_LITERAL_PATHSPECS"), QStringLiteral("1"));
+    proc.setProcessEnvironment(env);
     // core.quotePath=false: print non-ASCII file names as UTF-8, not as
     // "\340\244\260..." octal escapes (diff headers, --name-only, status).
     proc.start("git", QStringList{"-c", "core.quotePath=false"} + argv);

@@ -201,13 +201,13 @@ int main(int argc, char *argv[]) {
         Editor *e = tm->editorAt(idx);
         if (e) e->setText(QStringLiteral("UNSAVED\n"));
         EXPECT("taken name: TargetExists",
-               mw->renameTabFile(idx, QStringLiteral("taken.txt"), nullptr, true) ==
+               mw->renameTabFile(idx, QStringLiteral("taken.txt"), nullptr, nullptr, true) ==
                    MainWindow::RenameResult::TargetExists);
         EXPECT("invalid name: InvalidName",
-               mw->renameTabFile(idx, QStringLiteral("a/b"), nullptr, true) ==
+               mw->renameTabFile(idx, QStringLiteral("a/b"), nullptr, nullptr, true) ==
                    MainWindow::RenameResult::InvalidName);
         EXPECT("free name: would rename",
-               mw->renameTabFile(idx, QStringLiteral("free.txt"), nullptr, true) ==
+               mw->renameTabFile(idx, QStringLiteral("free.txt"), nullptr, nullptr, true) ==
                    MainWindow::RenameResult::Renamed);
         EXPECT("nothing saved", readFile(c) == QByteArray("ON DISK\n"));
         EXPECT("nothing moved", !QFileInfo::exists(d + QStringLiteral("/free.txt")) &&

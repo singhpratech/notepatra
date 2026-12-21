@@ -4,6 +4,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonArray>
 #include <QPointer>
 #include <QProcess>
@@ -12,6 +13,11 @@
 
 namespace GitWrite {
 namespace {
+// runAsync processes still running, with the call that answers them.
+QHash<QProcess *, std::function<void(Result)>> &pendingRuns() {
+    static QHash<QProcess *, std::function<void(Result)>> runs;
+    return runs;
+}
 
 QProcessEnvironment gitEnv() {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -44,6 +50,7 @@ QStringList withQuotePathOff(const QStringList &args) {
 QString Result::message(const QString &what) const {
     if (!started) return QStringLiteral("%1 failed: git could not be started").arg(what);
     if (timedOut) return QStringLiteral("%1 timed out").arg(what);
+    if (cancelled) return QStringLiteral("%1 cancelled: Notepatra is closing").arg(what);
     const QString text = (err.trimmed().isEmpty() ? out : err).trimmed();
     return text.isEmpty() ? QStringLiteral("%1 failed (exit code %2)").arg(what).arg(exitCode)
                           : QStringLiteral("%1 failed: %2").arg(what, text.left(4000));
@@ -82,9 +89,12 @@ void runAsync(QObject *context, const QString &dir, const QStringList &args, int
     auto finish = [p, done, finished](Result r) {
         if (*finished) return;
         *finished = true;
+        pendingRuns().remove(p);
         done(r);
         p->deleteLater();
     };
+    pendingRuns().insert(p, finish);
+    QObject::connect(p, &QObject::destroyed, [p]() { pendingRuns().remove(p); });
     QObject::connect(timer, &QTimer::timeout, p, [p, finish]() {
         Result r;
         r.started = true;
@@ -111,6 +121,20 @@ void runAsync(QObject *context, const QString &dir, const QStringList &args, int
     p->start();
     p->closeWriteChannel();
     timer->start(timeoutMs);
+}
+
+void cancelAsync(QObject *context) {
+    for (QProcess *p : pendingRuns().keys()) {
+        if (p->parent() != context) continue;
+        const auto finish = pendingRuns().value(p);
+        p->disconnect();
+        p->kill();
+        p->waitForFinished(2000);
+        Result r;
+        r.started = true;
+        r.cancelled = true;
+        finish(r);
+    }
 }
 
 QString repoRoot(const QString &dir, QString *err) {

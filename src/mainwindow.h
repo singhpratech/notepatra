@@ -50,6 +50,7 @@ public:
     // reads or writes session/recovery state — can't clobber the primary's
     // session.json or destroy its crash evidence.
     explicit MainWindow(bool standaloneNoSession = false);
+    ~MainWindow() override;
     Editor *currentEditor();
 
     // ── Workspace roots ──────────────────────────────────────────────────
@@ -118,11 +119,12 @@ public:
     QStringList pendingStartupNotices() const { return m_startupNotices; }
 
     // Rename the file behind tab `idx` in place; never overwrites an existing file.
+    // errorOut is English (MCP), errorLocalized the same text for the dialog.
     // `checkOnly`: validate the name and touch nothing (Renamed = it would go ahead).
     enum class RenameResult { Renamed, Unchanged, NoFile, InvalidName, TargetExists,
                               SaveFailed, RenameFailed };
     RenameResult renameTabFile(int idx, const QString &newName, QString *errorOut = nullptr,
-                               bool checkOnly = false);
+                               QString *errorLocalized = nullptr, bool checkOnly = false);
 
     // Tools > Markdown Converter transform (op: table, list, code_block, bold,
     // italic, link, heading, html_to_markdown); null = nothing to replace.

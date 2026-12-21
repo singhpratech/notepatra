@@ -166,10 +166,10 @@ static void testHistorySubjectElided(GitPanel *panel) {
     put("history.txt", "h\n");
     git({"add", "history.txt"});
     git({"commit", "-q", "-m", subject});
-    QPushButton *toggle = nullptr;
-    for (QPushButton *b : panel->findChildren<QPushButton *>())
-        if (b->text().contains("HISTORY")) toggle = b;
-    if (toggle) toggle->click();
+    auto *toggle = panel->findChild<QPushButton *>(QStringLiteral("gitHistoryToggle"));
+    check("the History toggle exists", toggle != nullptr);
+    if (!toggle) return;
+    toggle->click();
     QTreeWidgetItem *row = nullptr;
     waitFor([&] {
         for (QTreeWidget *t : panel->findChildren<QTreeWidget *>())

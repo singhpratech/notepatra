@@ -41,7 +41,8 @@ inline Next afterUtf8Offer(bool accepted, bool written) {
 // The message box text for a write error at `path`; `consequence` says what
 // happened to the user's action ("Close cancelled.").
 inline QString writeFailedText(const QString &path, const QString &consequence) {
-    QString text = QCoreApplication::translate("SaveReport", "Could not write to:\n\n%1").arg(QDir::toNativeSeparators(path));
+    QString text = QCoreApplication::translate("MainWindow", "Could not write to:\n\n%1")
+                       .arg(QDir::toNativeSeparators(path));
     if (!consequence.isEmpty()) text += QStringLiteral("\n\n") + consequence;
     return text;
 }

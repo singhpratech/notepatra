@@ -35,7 +35,10 @@ int main(int argc, char **argv) {
         asciiSame = asciiSame && NpText::isNameChar(QChar(u)) == QChar(u).isLetterOrNumber();
     check("ASCII: isNameChar == isLetterOrNumber for every code point", asciiSame);
     bool word = true;
-    for (const QChar c : QString::fromUtf8("नाम क्षत्रिय ज़मीन हिंदी माँ दुःख").remove(' '))
+    // A named copy: remove() returns a reference into the temporary, which a
+    // range-for would read after it is freed.
+    const QString words = QString::fromUtf8("नाम क्षत्रिय ज़मीन हिंदी माँ दुःख").remove(' ');
+    for (const QChar c : words)
         word = word && NpText::isNameChar(c);
     check("every code point of Hindi words is a name char", word);
     check("ZWJ / ZWNJ are joiners", NpText::isJoiner(QChar(0x200D)) && NpText::isJoiner(QChar(0x200C)));

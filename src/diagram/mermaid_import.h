@@ -54,7 +54,10 @@ namespace Npd {
 //   - another Mermaid diagram type (sequenceDiagram, classDiagram, ...): the
 //     message names the type and what is supported,
 //   - text that yields no nodes or edges.
-QString mermaidToNpd(const QString &mermaid, QString *error = nullptr);
+// *errorLocalized gets the same message in the UI language (for dialogs);
+// *error stays English (MCP replies).
+QString mermaidToNpd(const QString &mermaid, QString *error = nullptr,
+                     QString *errorLocalized = nullptr);
 
 // "Supported: ..." sentence the errors above end with.
 QString mermaidSupportedTypes();

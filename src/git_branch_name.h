@@ -182,6 +182,7 @@ inline bool isValid(const QString &n) {
 
 // For the approval card: a name with any non-ASCII code point also shows
 // every one as U+XXXX, so look-alike letters cannot pass for each other.
+// "U+0915 U+094D ..." (empty for an ASCII name); the card adds the label.
 inline QString codePointList(const QString &n) {
     bool ascii = true;
     for (const QChar c : n)
@@ -192,7 +193,7 @@ inline QString codePointList(const QString &n) {
     for (int k = 0; k < cps.size() && k < 80; ++k)
         parts << QStringLiteral("U+%1").arg(cps.at(k), 4, 16, QLatin1Char('0')).toUpper();
     if (cps.size() > 80) parts << QStringLiteral("…");
-    return QStringLiteral(" [code points: %1]").arg(parts.join(QLatin1Char(' ')));
+    return parts.join(QLatin1Char(' '));
 }
 
 }  // namespace GitBranchName

@@ -369,7 +369,7 @@ void DbTreeDialog::rebuildTree() {
     m_tree->clear();
     auto records = DbConnections::loadAll();
     if (records.isEmpty()) {
-        m_status->setText(tr("No DB connections saved. Add one in Tools → Database Connections."));
+        m_status->setText(tr("No DB connections saved. Add one with Manage Connections… in the AI panel's Data row."));
         return;
     }
     m_status->setText(tr("Click a connection to load its schema."));

@@ -978,7 +978,10 @@ int main(int argc, char *argv[]) {
         writeFile(g_repo + "/ps-cols.txt", QString::fromUtf8("a😀😀needle\n").toUtf8());
         ProjectSearch *ps = nullptr;
         for (QAction *act : g_mw->findChildren<QAction *>())
-            if (act->text().startsWith("Project Search")) { act->trigger(); break; }
+            if (act->property("npFeatureAction").toString() == QLatin1String("ProjectSearch")) {
+                act->trigger();
+                break;
+            }
         pump(100);
         ps = g_mw->findChild<ProjectSearch *>();
         EXPECT("cols: Project Search opened (vacuity guard)", ps != nullptr);
@@ -1041,6 +1044,88 @@ int main(int argc, char *argv[]) {
             EXPECT("compare_with_file reads a UTF-16LE CRLF file intact", ok(r) && intact);
         }
         QTextCodec::setCodecForLocale(oldLocale);
+    }
+
+    // ── closing the window while approved requests are still running ──
+    // A git wrapper first on PATH makes fetch sleep, a recursive CTE keeps
+    // SQLite busy, a local server never answers. Deleting the window must
+    // answer each request in English, not leave it unanswered.
+    {
+        auto approveNext = [](const QString &verb, const QJsonObject &args) {
+            send(verb, args);
+            QFrame *card = liveCard();
+            if (card) card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+            pump(50);
+            return card != nullptr;
+        };
+        QTemporaryDir bin;
+        const QByteArray oldPath = qgetenv("PATH");
+        bool gitRunning = false;
+#ifndef Q_OS_WIN
+        if (haveGit) {
+            const QString realGit = QStandardPaths::findExecutable("git");
+            QFile wrapper(bin.path() + "/git");
+            wrapper.open(QIODevice::WriteOnly);
+            wrapper.write(QStringLiteral("#!/bin/sh\n"
+                                         "for a in \"$@\"; do [ \"$a\" = fetch ] && exec sleep 30; done\n"
+                                         "exec '%1' \"$@\"\n").arg(realGit).toUtf8());
+            wrapper.close();
+            wrapper.setPermissions(wrapper.permissions() | QFileDevice::ExeOwner);
+            qputenv("PATH", bin.path().toUtf8() + ":" + oldPath);
+            if (approveNext("git_fetch", {})) {
+                QElapsedTimer w;
+                w.start();
+                while (!gitRunning && w.elapsed() < 5000) {
+                    pump(20);
+                    for (QProcess *p : g_mw->findChildren<QProcess *>())
+                        if (p->state() == QProcess::Running && p->arguments().contains("fetch"))
+                            gitRunning = true;
+                }
+            }
+            EXPECT("an approved git_fetch is running when the window is deleted", gitRunning);
+        }
+#endif
+        callCard("add_connection", {{"name", "closing"}, {"driver", "QSQLITE"},
+                                    {"database", work.path() + "/closing.db"}}, true);
+        callCard("execute_sql", {{"connection_name", "closing"},
+                                 {"sql", "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"}}, true);
+        const bool sqlCard = approveNext(
+            "execute_sql", {{"connection_name", "closing"},
+                            {"sql", "INSERT INTO t (name) WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL "
+                                    "SELECT x + 1 FROM c WHERE x < 20000000) SELECT count(*) FROM c"}});
+        EXPECT("a slow execute_sql was approved", sqlCard);
+        QTcpServer silent;
+        silent.listen(QHostAddress::LocalHost, 0);
+        const bool restCard = approveNext(
+            "rest_request", {{"method", "GET"},
+                             {"url", QStringLiteral("http://127.0.0.1:%1/hang").arg(silent.serverPort())}});
+        QElapsedTimer w;
+        w.start();
+        while (!silent.hasPendingConnections() && w.elapsed() < 5000) pump(20);
+        EXPECT("a rest_request to a server that never answers was sent",
+               restCard && silent.hasPendingConnections());
+
+        QElapsedTimer t;
+        t.start();
+        delete g_mw;
+        g_mw = nullptr;
+        const qint64 ms = t.elapsed();
+        EXPECT("deleting the window returns promptly", ms < 5000);
+        QStringList answers;
+        for (int k = 0; k < 3; ++k) {
+            const QJsonObject r2 = readObj(1500);
+            if (r2.contains("timeout")) break;
+            answers << (ok(r2) ? res(r2).value("error").toString() : errOf(r2));
+        }
+        const QString all = answers.join(QStringLiteral(" | "));
+        if (gitRunning)
+            EXPECT("the pending git_fetch is told Notepatra is closing",
+                   answers.contains("git fetch cancelled: Notepatra is closing"));
+        EXPECT(qPrintable("the pending execute_sql is told Notepatra is closing (" + all + ")"),
+               all.contains("execute_sql cancelled: Notepatra is closing"));
+        EXPECT("the pending rest_request is told Notepatra is closing",
+               answers.contains("rest_request cancelled: Notepatra is closing"));
+        qputenv("PATH", oldPath);
     }
 
     delete g_mw;

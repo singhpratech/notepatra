@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aipanel.h"
+#include "theme_detect.h"
 #include "ai_mention.h"
 #include "unicode_text.h"
 
@@ -110,12 +111,7 @@ struct AiPalette {
     QString accent, muted, linkFg;
 };
 
-static bool aiIsDark() {
-    const QString &t = Config::instance().theme;
-    if (t.compare("System", Qt::CaseInsensitive) == 0) return false; // treat System-unknown as Light
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool aiIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 static AiPalette aiPalette() {
     AiPalette p;
@@ -1134,7 +1130,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             m_thinkingCheck->setEnabled(!coding);
             m_thinkingCheck->setToolTip(coding
                 ? tr("Disabled while Coding Mode is on — Coding Mode forces code-only output, "
-                  "so reasoning blocks would interfere with the [Apply] button paste. "
+                  "so reasoning blocks would interfere with Insert at Cursor / Replace Selection. "
                   "Switch to Chat or Data to use thinking mode.")
                 : tr("Show the model's reasoning blocks (Qwen3, DeepSeek-R1). "
                   "Off = faster, cleaner answers. On = see how the model thinks."));
@@ -3267,7 +3263,7 @@ void AIPanel::showContextPopover() {
                      "mode the AI reads your workspace files on demand via the "
                      "read_file / search tools (the Include toggles below apply when a "
                      "block IS prepended, e.g. for Explain / Refactor actions).")
-                : tr("Nothing is prepended — the privacy gate is off, or this message "
+                : tr("Nothing is prepended — Auto-attach open file is off, or this message "
                      "doesn't trigger workspace context.");
         } else {
             h = tr("~%1 KB · ~%2 tokens%3 prepended to your message.")
@@ -5274,7 +5270,7 @@ void AIPanel::renderCodingWelcomeCard() {
     // Tips footer — compact one-liner replacing the old Quick start chips.
     auto *tipsFooter = new QLabel(tr(
         "<i>Tips: <b>Ctrl+I</b> in editor · <b>@path/to/file.py</b> · "
-        "<b>Composer</b> tab for multi-file edits</i>"));
+        "<b>Compose</b> (Coding mode) for multi-file edits</i>"));
     tipsFooter->setTextFormat(Qt::RichText);
     tipsFooter->setWordWrap(true);
     tipsFooter->setStyleSheet(QString("color: %1; font-size: 11px;").arg(pal.muted));
@@ -7922,7 +7918,7 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
 
     // Any failures get a single grouped error message.
     if (!failures.isEmpty()) {
-        QString msg = tr("Composer Apply: %1 wrote, %2 failed:")
+        QString msg = tr("Compose Apply: %1 wrote, %2 failed:")
                         .arg(wrote).arg(failures.size());
         for (const QString &f : failures) msg += "\n  • " + f;
         appendErrorBubble(msg);

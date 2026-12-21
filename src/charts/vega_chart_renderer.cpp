@@ -495,7 +495,7 @@ void VegaChartRenderer::buildLiteStubCard() {
 #if defined(Q_OS_MACOS)
     auto *meta = new QLabel(
         tr("Inline Vega-Lite charts aren't available on macOS "
-           "(no Apple-Silicon Qt5 WebEngine). Use View JSON, or a "
+           "(no Apple-Silicon Qt5 WebEngine). Use the View JSON instead button, or a "
            "native ```chart block — those render on every platform."),
         card);
 #else

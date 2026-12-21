@@ -25,7 +25,7 @@ OPEN, CLOSE, PAD = "\u27e6", "\u27e7", "\u00b7"
 ACCENT = dict(zip(
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
     "àƀçðéƒĝĥîĵķļɱñôþǫŕšţûṽŵẋýžÀƁÇÐÉƑĜĤÎĴĶĻṀÑÔÞǪŔŠŢÛṼŴẊÝŽ"))
-BRANDS = ["Notepatra", "Ollama", "DuckDB", "MCP", "GitHub", "Git", "SQLite",
+BRANDS = ["Notepatra", "notepatra-mcp", "Ollama", "DuckDB", "MCP", "GitHub", "Git", "SQLite",
           "PostgreSQL", "MySQL"]
 PROTECT = re.compile("|".join([
     r"\t.*$",                                        # shortcut column of a menu item

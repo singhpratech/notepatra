@@ -227,6 +227,12 @@ list(APPEND SOURCES ${CHART_SOURCES})
 # diagram_render.cpp + diagram_view.cpp render natively with QPainter (no
 # WebEngine) so the diagram works in BOTH flavors on every platform.
 file(GLOB DIAGRAM_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/diagram/*.cpp")
+
+# About box counts, derived from src/lexerutils.cpp the way stale-text-check.sh does.
+# Set on mainwindow.cpp only, so a new extension rebuilds one file per target.
+include("${CMAKE_SOURCE_DIR}/scripts/about-counts.cmake")
+set_source_files_properties("${CMAKE_SOURCE_DIR}/src/mainwindow.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "NOTEPATRA_LEXER_COUNT=${NOTEPATRA_LEXER_COUNT};NOTEPATRA_FILE_EXT_COUNT=${NOTEPATRA_FILE_EXT_COUNT}")
 list(APPEND SOURCES ${DIAGRAM_SOURCES})
 
 # v0.1.70 — bundle 14 monochrome SVG icons used by AIPanel welcome cards,
@@ -2309,6 +2315,104 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menubar_layout.cpp
     message(STATUS "Regression test enabled — target: test_menubar_layout")
 endif()
 
+# No two items of one menu or one Find-dialog page share an Alt letter.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menu_mnemonics.cpp")
+    set(MENU_MNEMONICS_SOURCES ${SOURCES})
+    list(FILTER MENU_MNEMONICS_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_menu_mnemonics
+        test_menu_mnemonics.cpp
+        ${MENU_MNEMONICS_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_menu_mnemonics rust_core)
+    target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_menu_mnemonics PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_menu_mnemonics PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_menu_mnemonics PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_menu_mnemonics PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_menu_mnemonics PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_menu_mnemonics PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_menu_mnemonics PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_menu_mnemonics PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_menu_mnemonics PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_menu_mnemonics COMMAND $<TARGET_FILE:test_menu_mnemonics>)
+    set_tests_properties(test_menu_mnemonics PROPERTIES
+        LABELS "integration;mainwindow;menus;i18n"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_menu_mnemonics")
+endif()
+
+# Files opened at startup or with File > New take the theme, System included.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_theme_startup.cpp")
+    set(THEME_STARTUP_SOURCES ${SOURCES})
+    list(FILTER THEME_STARTUP_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_editor_theme_startup
+        test_editor_theme_startup.cpp
+        ${THEME_STARTUP_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_editor_theme_startup rust_core)
+    target_compile_definitions(test_editor_theme_startup PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_editor_theme_startup PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_editor_theme_startup PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_editor_theme_startup PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_editor_theme_startup PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_editor_theme_startup PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_editor_theme_startup PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_editor_theme_startup PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_editor_theme_startup PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_editor_theme_startup PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_editor_theme_startup PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_editor_theme_startup PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_editor_theme_startup COMMAND $<TARGET_FILE:test_editor_theme_startup>)
+    set_tests_properties(test_editor_theme_startup PROPERTIES
+        LABELS "integration;mainwindow;theme"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_editor_theme_startup")
+endif()
+
 # D3 (win-open-ghost) — status-bar word count: cached + debounced + capped.
 # Sections 6/7 are QElapsedTimer ceilings that fail on the old regex path.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_statusbar_wordcount_perf.cpp")
@@ -3792,6 +3896,24 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_unicode.c
     target_link_libraries(test_gitpanel_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
     notepatra_add_qt_test(test_gitpanel_unicode)
     set_tests_properties(test_gitpanel_unicode PROPERTIES LABELS "unit;git;panel;unicode" TIMEOUT 120)
+endif()
+
+# Discard on an untracked path says the files are deleted, and lists them.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.cpp")
+    add_executable(test_gitpanel_discard test_gitpanel_discard.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_discard PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_discard PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_discard)
+    set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+endif()
+
+# Deleting the Git panel while a git command runs: no hang, no error box.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_teardown.cpp")
+    add_executable(test_gitpanel_teardown test_gitpanel_teardown.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_teardown PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_teardown PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_teardown)
+    set_tests_properties(test_gitpanel_teardown PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
 endif()
 
 # ── MCP bridge protocol test (v0.1.118) ──

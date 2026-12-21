@@ -5,6 +5,7 @@
 
 // Platform shortcut SSOT (Qt maps "Ctrl" to Cmd on macOS) + NativeText hints.
 
+#include <QCoreApplication>
 #include <QKeySequence>
 #include <QList>
 #include <QString>
@@ -68,9 +69,12 @@ inline QString nativeText(const QKeySequence &k) {
 }
 
 inline QString hint(const QList<QKeySequence> &keys) {
-    QStringList parts;
-    for (const QKeySequence &k : keys) parts << nativeText(k);
-    return parts.join(QStringLiteral(" or "));
+    QString out;
+    for (const QKeySequence &k : keys)
+        out = out.isEmpty() ? nativeText(k)
+                            //: Two keyboard shortcuts that do the same thing, e.g. "Ctrl+Q or Ctrl+Shift+A".
+                            : QCoreApplication::translate("Shortcuts", "%1 or %2").arg(out, nativeText(k));
+    return out;
 }
 
 inline QString aiAssistantHint() { return hint(aiAssistant()); }

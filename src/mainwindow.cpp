@@ -350,6 +350,15 @@ static const char kFeatureActionProp[] = "npFeatureAction";
 // is the English title, so every tool keeps exactly the colour it had.
 static const char kToolKeyProp[] = "npToolKey";
 
+// A tab titled from data ("Diff · a.txt"): MCP reads the English title while
+// the tab still shows the localized one it was opened with.
+static const char kWireTitleProp[] = "npWireTitle";
+static const char kShownTitleProp[] = "npShownTitle";
+static void setWireTitle(QWidget *w, const QString &wire, const QString &shown) {
+    w->setProperty(kWireTitleProp, wire);
+    w->setProperty(kShownTitleProp, shown);
+}
+
 static QAction *findFeatureAction(QObject *root, const QString &key) {
     for (QAction *action : root->findChildren<QAction *>()) {
         if (action && action->property(kFeatureActionProp).toString() == key) return action;
@@ -1005,12 +1014,12 @@ ul { margin-top: 4px; }
             "<h2>Built-In Tool Row</h2>\n"
             "<h3>AI Assistant</h3>\n"
             "<ul>\n"
-            "<li>Opens in a tab and works with local Ollama models.</li>\n"
+            "<li>Opens as a panel on the right and works with local models (Ollama, llama.cpp) or a cloud backend you add in the AI panel.</li>\n"
             "<li>Use it to explain code, find bugs, refactor, generate tests, add comments, translate, optimize, and draft docs.</li>\n"
             "<li>The paperclip button attaches text files, images, PDFs, and Office documents as extra prompt context.</li>\n"
             "<li>The microphone button supports speech-to-text when local recording and <code>whisper</code> CLI are available.</li>\n"
             "<li>The <code>Reset</code> button clears the visible chat and the assistant session state.</li>\n"
-            "<li><b>AI Interaction Log:</b> every request and response to any AI backend — local or cloud, including Noter's Extract — is recorded for 7 days in <b>Features &gt; AI Interaction Log…</b>, a browsable, credential-scrubbed audit table. It is on by default and can be turned off in <b>Settings &gt; AI</b>.</li>\n"
+            "<li><b>AI Interaction Log:</b> every request and response to any AI backend — local or cloud, including Noter's Extract — is recorded for 7 days in <b>Tools &gt; AI Interaction Log…</b>, a browsable, credential-scrubbed audit table. It is on by default and can be turned off with <b>Log AI interactions</b> in that window.</li>\n"
             "</ul>\n"
             "\n"
             "<h3>Terminal</h3>\n"
@@ -1045,7 +1054,7 @@ ul { margin-top: 4px; }
             "\n"
             "<h3>Noter</h3>\n"
             "<ul>\n"
-            "<li><code>Ctrl+Alt+N</code> (or the icon row, or <b>Features &gt; Noter — Meeting Thinkpad</b>) toggles Noter: it opens the tab, and pressing it again while the tab is focused closes it. Noter is a two-pane meeting workspace (notes list on the left, editor on the right). Fully local — notes live under <code>~/Documents/Notepatra/Noter/</code>, with no accounts and no bots.</li>\n"
+            "<li><code>Ctrl+Alt+N</code> (or the icon row, or <b>Tools &gt; Noter — Meeting Thinkpad</b>) toggles Noter: it opens the tab, and pressing it again while the tab is focused closes it. Noter is a two-pane meeting workspace (notes list on the left, editor on the right). Fully local — notes live under <code>~/Documents/Notepatra/Noter/</code>, with no accounts and no bots.</li>\n"
             "<li><b>+ Noter</b> (or <code>Ctrl+Alt+M</code>) creates a note. A small top toolbar inserts <b>Action Items</b> / <b>What I plan</b> / <b>To-dos</b> section headers and checkbox bullets; click a checkbox to mark it done and strike the line through.</li>\n"
             "<li><b>Extract</b> (footer button or <code>Ctrl+Alt+E</code>) runs your configured AI backend over the note and returns a short <b>summary</b> plus <b>action items, decisions, questions and risks</b>. An action that mentions a time (\"ship the build 10am tomorrow\") comes back with that date/time pre-filled.</li>\n"
             "<li><b>Reminders:</b> right-click a note to set a reminder, or schedule action items straight from Extract (each with a calendar + time picker). Every reminder appears in the central <b>Reminders</b> section of the sidebar, grouped <i>Overdue / Today / This week / Later</i> — click to open the note, the pencil to change the time, the ✕ to delete. Desktop notifications fire at the due time whenever Notepatra is running — the Noter tab does not need to be open. Reminders that come due while Notepatra is closed arrive as a single catch-up notification on the next launch. Re-running Extract flags items already scheduled so you don't get duplicates.</li>\n"
@@ -1099,9 +1108,9 @@ ul { margin-top: 4px; }
             "<ul>\n"
             "<li><b>Markdown tools:</b> convert selections into lists, tables, headings, links, and code blocks.</li>\n"
             "<li><b>Hex viewer:</b> open a saved file in hex view.</li>\n"
-            "<li><b>Hash tools:</b> MD5, SHA-1, SHA-256, and SHA-512 are available under <b>Tools</b>.</li>\n"
-            "<li><b>Base64 tools:</b> encode or decode selected text directly from the <b>Tools</b> menu.</li>\n"
-            "<li><b>Measurement tools:</b> <b>Tools &gt; Measurement</b> lets you turn document rulers and a crosshair pixel measure on or off when you need them.</li>\n"
+            "<li><b>Hash tools:</b> MD5, SHA-1, SHA-256, and SHA-512 are available under <b>Utilities</b>.</li>\n"
+            "<li><b>Base64 tools:</b> encode or decode selected text directly from the <b>Utilities</b> menu.</li>\n"
+            "<li><b>Measurement tools:</b> <b>Utilities &gt; Measurement</b> lets you turn document rulers and a crosshair pixel measure on or off when you need them.</li>\n"
             "<li><b>Encoding tools:</b> UTF-8, BOM, UTF-16, legacy encodings, and EOL conversion are built into the menu bar workflow.</li>\n"
             "<li><b>Macros:</b> record and replay editor actions from the <b>Macro</b> menu.</li>\n"
             "<li><b>Plugins:</b> the built-in formatter panels are in the Tools menu; the Plugins menu lists any compatible plugins you install.</li>\n"
@@ -1908,7 +1917,19 @@ MainWindow::MainWindow(bool standaloneNoSession)
         m_startupCwd = QDir::currentPath();
         McpEditorHost host;
         host.tabCount = [this] { return m_tabs->count(); };
-        host.tabTitle = [this](int i) { return m_tabs->tabText(i); };
+        // A tool tab is named in English over MCP, whatever the UI language:
+        // its key is the English title while the tab still shows that title.
+        host.tabTitle = [this](int i) {
+            const QString shown = m_tabs->tabText(i);
+            const QWidget *w = m_tabs->widget(i);
+            const QString key = w ? w->property(kToolKeyProp).toString() : QString();
+            if (!key.isEmpty() &&
+                shown == QCoreApplication::translate("MainWindow", key.toUtf8().constData()))
+                return key;
+            const QString wire = w ? w->property(kWireTitleProp).toString() : QString();
+            if (!wire.isEmpty() && shown == w->property(kShownTitleProp).toString()) return wire;
+            return shown;
+        };
         host.tabPath = [this](int i) {
             auto *ed = m_tabs->editorAt(i);
             return ed ? ed->filePath() : QString();
@@ -3889,7 +3910,7 @@ void configureSaveDialogUx(QFileDialog &dialog) {
 bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path, bool *written) {
     if (written) *written = false;
     if (!e || e->lastSaveError().isEmpty()) return false;
-    QMessageBox box(QMessageBox::Warning, tr("Save failed"), e->lastSaveError(),
+    QMessageBox box(QMessageBox::Warning, tr("Save failed"), e->lastSaveErrorLocalized(),
                     QMessageBox::Cancel, this);
     QPushButton *utf8 = box.addButton(tr("Save as UTF-8"), QMessageBox::AcceptRole);
     box.setDefaultButton(utf8);
@@ -4179,8 +4200,29 @@ void MainWindow::updateStatusBar() {
     m_statusBar->updateChangeHistory(e->modifiedLineCount(), e->savedLineCount());
 }
 
+// English wire text for a failed QFile operation: errorString() follows the
+// UI language, a client reading the reply does not.
+static QString fileErrorWire(const QFile &f) {
+    // Qt's own words for the usual rename failures, with their contexts.
+    static const char *const known[][2] = {
+        {"QFile", "Source file does not exist."},
+        {"QFile", "Destination file exists"},
+        {"QFile", "Destination file is the same file."},
+        {"QIODevice", "Permission denied"},
+        {"QIODevice", "No such file or directory"},
+        {"QIODevice", "No space left on device"},
+        {"QIODevice", "Too many open files"},
+    };
+    const QString shown = f.errorString();
+    for (const auto &k : known)
+        if (shown == QLatin1String(k[1]) || shown == QCoreApplication::translate(k[0], k[1]))
+            return QStringLiteral("could not rename the file: %1").arg(QLatin1String(k[1]));
+    return QStringLiteral("could not rename the file (file error %1)").arg(int(f.error()));
+}
+
 MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newName,
-                                                   QString *errorOut, bool checkOnly) {
+                                                   QString *errorOut, QString *errorLocalized,
+                                                   bool checkOnly) {
     auto *ed = m_tabs->editorAt(idx);
     if (!ed || ed->filePath().isEmpty()) return RenameResult::NoFile;
     const QString oldPath = ed->filePath();
@@ -4206,12 +4248,20 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
                 ? QStringLiteral("Could not save the current changes first.")
                 : QStringLiteral("Could not save the current changes first: %1")
                       .arg(ed->lastSaveError());
+        if (errorLocalized)
+            *errorLocalized = ed->lastSaveErrorLocalized().isEmpty()
+                ? tr("Could not save the current changes first.")
+                : tr("Could not save the current changes first: %1")
+                      .arg(ed->lastSaveErrorLocalized());
         return RenameResult::SaveFailed;
     }
     if (m_fileWatcher) m_fileTimestamps[oldPath] = QFileInfo(oldPath).lastModified();
     QFile f(oldPath);
     if (!f.rename(newPath)) {
-        if (errorOut) *errorOut = f.errorString();
+        // errorString() is translated once Qt's catalogue is loaded: MCP
+        // gets fixed English, the dialog keeps the system's words.
+        if (errorOut) *errorOut = fileErrorWire(f);
+        if (errorLocalized) *errorLocalized = f.errorString();
         return RenameResult::RenameFailed;
     }
     ed->retargetPath(newPath);  // the bytes already moved; rewriting would clobber external edits
@@ -4238,12 +4288,12 @@ void MainWindow::promptRenameTab(int idx) {
     // Then unsaved changes are saved, reported like any other save (a
     // document its encoding cannot hold is offered as UTF-8).
     QString err;
-    RenameResult result = renameTabFile(idx, name, &err, /*checkOnly=*/true);
+    RenameResult result = renameTabFile(idx, name, nullptr, &err, /*checkOnly=*/true);
     if (result == RenameResult::Renamed) {
         if (ed->isModified() &&
             !saveEditorOrReport(ed, QString(), tr("Nothing was renamed.")))
             return;
-        result = renameTabFile(idx, name, &err);
+        result = renameTabFile(idx, name, nullptr, &err);
     }
     switch (result) {
     case RenameResult::InvalidName:
@@ -4465,12 +4515,19 @@ void MainWindow::buildMenus() {
     lineOps->addAction(tr("Remove Consecutive Duplicate Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeDuplicates(e->text(), 1)); }
     });
-    lineOps->addAction(tr("Remove Empty Lines"), this, [E]() {
+    auto *removeEmptyAct = lineOps->addAction(tr("Remove Empty Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeEmptyLines(e->text(), 0)); }
     });
-    lineOps->addAction(tr("Remove Blank Lines"), this, [E]() {
+    removeEmptyAct->setStatusTip(tr("Delete lines that have no characters at all. "
+                                    "Lines with only spaces or tabs stay."));
+    removeEmptyAct->setToolTip(removeEmptyAct->statusTip());
+    auto *removeBlankAct = lineOps->addAction(tr("Remove Blank Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeEmptyLines(e->text(), 1)); }
     });
+    removeBlankAct->setStatusTip(tr("Delete empty lines and lines that have only "
+                                    "whitespace (spaces, tabs)."));
+    removeBlankAct->setToolTip(removeBlankAct->statusTip());
+    lineOps->setToolTipsVisible(true);
     lineOps->addSeparator();
     lineOps->addAction(tr("&Join Lines"), this, [E]() {
         if (auto *e = E(); e && e->hasSelectedText()) e->replaceSelectedText(RustCore::joinLines(e->selectedText(), " "));
@@ -4535,15 +4592,15 @@ void MainWindow::buildMenus() {
     // QsciScintilla but not Editor::m_eolName).
     auto *eolMenu = edit->addMenu(tr("EOL Conversion"));
     eolMenu->setObjectName(QStringLiteral("menuEolConversion"));  // status-bar EOL click
-    eolMenu->addAction("Windows (CR LF)", this, [this, E]() {
-        if (auto *e = E()) { e->setEolModeByName("Windows (CR LF)", true); m_statusBar->updateEol("Windows (CR LF)"); }
-    });
-    eolMenu->addAction("Unix (LF)", this, [this, E]() {
-        if (auto *e = E()) { e->setEolModeByName("Unix (LF)", true); m_statusBar->updateEol("Unix (LF)"); }
-    });
-    eolMenu->addAction("Macintosh (CR)", this, [this, E]() {
-        if (auto *e = E()) { e->setEolModeByName("Macintosh (CR)", true); m_statusBar->updateEol("Macintosh (CR)"); }
-    });
+    // The id (English) drives the editor; the text is the status bar's translation.
+    for (const char *eolId : {QT_TRANSLATE_NOOP("NppStatusBar", "Windows (CR LF)"),
+                              QT_TRANSLATE_NOOP("NppStatusBar", "Unix (LF)"),
+                              QT_TRANSLATE_NOOP("NppStatusBar", "Macintosh (CR)")}) {
+        const QString id = QString::fromLatin1(eolId);
+        eolMenu->addAction(QCoreApplication::translate("NppStatusBar", eolId), this, [this, E, id]() {
+            if (auto *e = E()) { e->setEolModeByName(id, true); m_statusBar->updateEol(id); }
+        });
+    }
 
     // ── Insert Date / Time (Notepad++ parity) ──
     // Notepad++ has these under Edit → Insert. Users reach for them often
@@ -4556,7 +4613,9 @@ void MainWindow::buildMenus() {
     insertMenu->addAction(tr("&Date (yyyy-MM-dd)"), this, [E]() {
         if (auto *e = E()) e->insert(QDate::currentDate().toString("yyyy-MM-dd"));
     });
-    insertMenu->addAction(tr("Date (long)  — April 20, 2026"), this, [E]() {
+    // The month name comes from the system locale; the example shows it the same way.
+    //: %1 = an example long date (20 April 2026) as it will be inserted.
+    insertMenu->addAction(tr("Date (long)  — %1").arg(QDate(2026, 4, 20).toString("MMMM d, yyyy")), this, [E]() {
         if (auto *e = E()) e->insert(QDate::currentDate().toString("MMMM d, yyyy"));
     });
     insertMenu->addAction(tr("T&ime (HH:mm:ss)"), this, [E]() {
@@ -4879,7 +4938,7 @@ void MainWindow::buildMenus() {
     foldMenu->addAction(tr("Unfold All"), this, [E]() { if (auto *e = E()) e->clearFolds(); }, QKeySequence("Alt+Shift+0"));
 
     view->addSeparator();
-    view->addAction(tr("Summary..."), this, [E, this]() {
+    QAction *summaryAct = view->addAction(tr("Summary..."), this, [E, this]() {
         auto *e = E(); if (!e) return;
         // Native digits at full size: rich text only when there are any.
         QMessageBox::information(this, tr("Summary"), npRichDigits(
@@ -4889,6 +4948,7 @@ void MainWindow::buildMenus() {
             .arg(e->language()).arg(e->encoding()).arg(e->eolModeName()),
             QApplication::font("QMessageBox")));
     });
+    summaryAct->setObjectName(QStringLiteral("actSummary"));
     view->addSeparator();
 
     auto *explorerAct = view->addAction(tr("Folder as Workspace"));
@@ -5282,7 +5342,7 @@ void MainWindow::buildMenus() {
             tr("AI ASSISTANT (Ollama Integration)\n\n"
             "Prerequisites:\n"
             "  1. Install Ollama:  curl -fsSL https://ollama.com/install.sh | sh\n"
-            "  2. Pull a model:    ollama pull qwen3.5:9b\n"
+            "  2. Pull a model:    ollama pull qwen2.5-coder:3b\n"
             "  3. Start server:    ollama serve\n\n"
             "Usage:\n"
             "  1. Select code in the editor\n"
@@ -5298,9 +5358,9 @@ void MainWindow::buildMenus() {
             "       Translate   — converts to another language\n"
             "  4. Or type any custom prompt\n"
             "  5. Click 'Insert at Cursor' or 'Replace Selection'\n\n"
-            "Models: qwen3.5:9b (default), llama3.2:3b, codellama:7b,\n"
+            "Models: qwen2.5-coder:3b (default), llama3.2:3b, codellama:7b,\n"
             "        deepseek-coder:6.7b, mistral:7b, phi3:mini\n\n"
-            "All processing is LOCAL. Nothing leaves your machine."));
+            "With Ollama, all processing is local. Nothing leaves your machine."));
     });
 
     feat->addAction(tr("How REST Client Works..."), this, [this]() {
@@ -5378,8 +5438,8 @@ void MainWindow::buildMenus() {
         encConvertMenu->addAction(encName, this, [this, E, encName]() {
             auto *e = E(); if (!e) return;
             QString problem;
-            if (!e->convertEncoding(encName, &problem)) {
-                QMessageBox::warning(this, QStringLiteral("Cannot convert"), problem);
+            if (!e->convertEncoding(encName, nullptr, &problem)) {
+                QMessageBox::warning(this, tr("Cannot convert"), problem);
                 return;
             }
             m_statusBar->updateEncoding(encName);
@@ -5691,7 +5751,7 @@ void MainWindow::buildMenus() {
                            "(https://github.com/pnedev/comparePlus)."));
 
     // Git Integration (inbuilt) — opens Git panel in a new tab
-    pluginsMenu->addAction(tr("Git Integration (inbuilt)"), this, [this, E]() {
+    QAction *gitAct = pluginsMenu->addAction(tr("Git Integration (inbuilt)"), this, [this, E]() {
         auto *panel = new GitPanel;
         // Theme propagation — SCM chrome + changes tree rows restyle on flip.
         connect(this, &MainWindow::themeChanged, panel, &GitPanel::onThemeChanged);
@@ -5718,6 +5778,8 @@ void MainWindow::buildMenus() {
             auto *cmp = new CompareWidget;
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, QStringLiteral("Diff · %1").arg(QFileInfo(relPath).fileName()),
+                         title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -5776,6 +5838,7 @@ void MainWindow::buildMenus() {
         int idx = m_tabs->addTab(panel, "Git");
         m_tabs->setCurrentIndex(idx);
     });
+    gitAct->setObjectName(QStringLiteral("actGitIntegration"));
 
     // JSON Tools (inbuilt) — opens as tab
     pluginsMenu->addAction(tr("JSON Tools (inbuilt)"), this, [this, E]() {
@@ -5812,12 +5875,14 @@ void MainWindow::buildMenus() {
         // pre-formatting — that was over-engineering and made things
         // worse by changing content the user didn't want changed.
         connect(p, &FormatterPanel::showDiffRequested, this,
-                [this](const QString &before, const QString &after, const QString &title) {
+                [this](const QString &before, const QString &after, const QString &title,
+                       const QString &wireTitle) {
             auto *cmp = new CompareWidget;
             // Theme propagation — diff markers re-render on theme flip.
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             cmp->compare(before, tr("Before"), after, tr("After"));
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, wireTitle, title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -6016,7 +6081,8 @@ void MainWindow::buildMenus() {
             // CompareWidget tab — same code path as Format/Minify/Fix.
             fixState->fixedOutput = result;
             fixState->hasResult = true;
-            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"));
+            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"),
+                         QStringLiteral("AI Fix (Ollama)"));
         });
         connect(ollama, &OllamaClient::error, p, [p, aiBtn, firstToken](const QString &msg) {
             aiBtn->setText(tr("AI Fix (Ollama)"));
@@ -6064,11 +6130,13 @@ void MainWindow::buildMenus() {
 
         // v0.1.48 — wire Show Diff (was missing for HTML Tools)
         connect(p, &FormatterPanel::showDiffRequested, this,
-                [this](const QString &before, const QString &after, const QString &title) {
+                [this](const QString &before, const QString &after, const QString &title,
+                       const QString &wireTitle) {
             auto *cmp = new CompareWidget;
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             cmp->compare(before, tr("Before"), after, tr("After"));
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, wireTitle, title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -6229,7 +6297,8 @@ void MainWindow::buildMenus() {
                              tr("reply not formatted: %1").arg(reply.error));
             }
             fixState->hasResult = true;
-            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"));
+            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"),
+                         QStringLiteral("AI Fix (Ollama)"));
         });
         connect(ollama, &OllamaClient::error, p, [p, aiBtn, firstToken](const QString &msg) {
             aiBtn->setText(tr("AI Fix (Ollama)"));
@@ -6279,11 +6348,13 @@ void MainWindow::buildMenus() {
 
         // v0.1.48 — wire Show Diff (was missing for Bracket Tools)
         connect(p, &FormatterPanel::showDiffRequested, this,
-                [this](const QString &before, const QString &after, const QString &title) {
+                [this](const QString &before, const QString &after, const QString &title,
+                       const QString &wireTitle) {
             auto *cmp = new CompareWidget;
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             cmp->compare(before, tr("Before"), after, tr("After"));
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, wireTitle, title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -6430,7 +6501,8 @@ void MainWindow::buildMenus() {
                              .arg(newChars).arg(newLines).arg(desc), false);
                 p->logAction(tr("AI Fix (Ollama)"), origChars, newChars, desc);
                 fixState->hasResult = true;
-                p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"));
+                p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"),
+                             QStringLiteral("AI Fix (Ollama)"));
             }
         });
         connect(ollama, &OllamaClient::error, p, [p, aiBtn, firstToken](const QString &msg) {
@@ -6561,8 +6633,12 @@ void MainWindow::buildMenus() {
         macroEnsureObject();
         for (int i = 0; i < times; i++)
             m_macro->play();
-        npShowStatusMessage(statusBar(), tr("Macro played %1 time(s).").arg(npDisplayNumber(times)), 3000);
+        npShowStatusMessage(statusBar(), npDisplayTemplate(tr("Macro played %n time(s).", nullptr, times)), 3000);
     });
+    m_macroRunMultiAct->setObjectName(QStringLiteral("actMacroRunMulti"));
+    m_macroPlayAct->setObjectName(QStringLiteral("actMacroPlay"));
+    m_macroStopAct->setObjectName(QStringLiteral("actMacroStop"));
+    m_macroStartAct->setObjectName(QStringLiteral("actMacroStart"));
 
     macro->addSeparator();
 
@@ -6819,22 +6895,23 @@ void MainWindow::buildMenus() {
         box.setIconPixmap(windowIcon().pixmap(64, 64));
         box.setTextFormat(Qt::RichText);
         box.setTextInteractionFlags(Qt::TextBrowserInteraction);
-        //: %1 = product name, %2 = version number.
+        //: %1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.
         box.setText(tr(
             "<h2 style='margin:0 0 6px 0;'>%1 v%2</h2>"
             "<p style='color:#888; margin:0 0 14px 0;'>The first editor built for the AI era.</p>"
             "<p>A blazing-fast native code editor for Linux, macOS, and Windows.<br>"
             "Native C++ + Rust. No Electron.<br>"
-            "238 file extensions · 82 language lexers. Plugin system. 2 GB files.<br>"
+            "%3 file extensions · %4 language lexers. Plugin system. 2 GB files.<br>"
             "6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.</p>"
             "<p>"
-            "🌐 Website: <a href='https://notepatra.org'>notepatra.org</a><br>"
-            "💻 Source: <a href='https://github.com/singhpratech/notepatra'>github.com/singhpratech/notepatra</a>"
+            "Website: <a href='https://notepatra.org'>notepatra.org</a><br>"
+            "Source: <a href='https://github.com/singhpratech/notepatra'>github.com/singhpratech/notepatra</a>"
             "</p>"
             "<p style='color:#888; font-size:11px; margin-top:14px;'>"
             "Envisioned by <a href='https://theaivibe.org/about'>Prateek Singh</a>. Built with Claude."
             "</p>")
-            .arg(QStringLiteral(NOTEPATRA_FLAVOR_NAME), version));
+            .arg(QStringLiteral(NOTEPATRA_FLAVOR_NAME), version,
+                 QString::number(NOTEPATRA_FILE_EXT_COUNT), QString::number(NOTEPATRA_LEXER_COUNT)));
         box.exec();
     });
     aboutAct->setMenuRole(QAction::AboutRole);

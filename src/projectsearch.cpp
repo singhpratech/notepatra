@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "projectsearch.h"
+#include "theme_detect.h"
 #include "config.h"
 #include "fonts.h"
 #include "numerals.h"
@@ -685,11 +686,7 @@ void ProjectSearchWorker::search(const Params &p) {
 
 namespace {
 
-static bool psearchIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool psearchIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct PSearchPalette {
     QString bg, cardBg, inputBg, inputBorder, accent, textPrimary, textSecondary, textMuted, highlight;
@@ -783,7 +780,7 @@ ProjectSearch::ProjectSearch(QWidget *parent) : QWidget(parent) {
     }, Qt::QueuedConnection);
     connect(m_worker, &ProjectSearchWorker::errorOccurred,
             this, [this](const QString &msg) {
-        npSetDigitText(m_statusLabel, "❌ " + msg);
+        npSetDigitText(m_statusLabel, tr("Error: %1").arg(msg));
     }, Qt::QueuedConnection);
 }
 
@@ -835,7 +832,7 @@ void ProjectSearch::buildUi() {
     titleRow->setContentsMargins(0, 0, 0, 0);
     titleRow->setSpacing(8);
 
-    m_title = new QLabel(tr("🔍 Project Search"));
+    m_title = new QLabel(tr("Project Search"));
     QFont tf = notepatraUiFont();
     tf.setPointSize(18);
     tf.setWeight(QFont::DemiBold);
@@ -1402,7 +1399,7 @@ void ProjectSearch::startSearch() {
     // Insert at the TOP of the tree so the most recent session is
     // visible without scrolling.
     m_results->insertTopLevelItem(0, m_currentSession);
-    m_currentSession->setText(0, tr("🔎  \"%1\"  %2 — searching… · %3 · %4")
+    m_currentSession->setText(0, tr("\"%1\"  %2 — searching… · %3 · %4")
                                      .arg(queryText, flagsLabel, folderText, stamp));
     QFont sf = m_results->font();
     sf.setBold(true);
@@ -1535,15 +1532,15 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
     box.setIcon(QMessageBox::Warning);
     box.setWindowTitle(tr("Project Search — large result set"));
     box.setText(npRichDigits(
-        tr("<b>Found %1 matches across %2 file(s).</b>")
-            .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches)),
+        npDisplayTemplate(tr("<b>Found %1 matches across %n file(s).</b>", nullptr,
+                             int(filesWithMatches)))
+            .arg(npDisplayNumber(totalMatches)),
         box.font(), /*html=*/true));
     box.setInformativeText(npRichDigits(
-        tr("Scanned %1 of %2 files (%3%). %4 file(s) still to go.<br><br>"
-                "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
-                "What do you want to do?")
-            .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct),
-                 npDisplayNumber(remaining)),
+        npDisplayTemplate(tr("Scanned %1 of %2 files (%3%). %n file(s) still to go.<br><br>"
+                             "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
+                             "What do you want to do?", nullptr, int(remaining)))
+            .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct)),
         box.font(), /*html=*/true));
 
     // QMessageBox button labels — text only; the role decides which is
@@ -1873,14 +1870,15 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         // Different status text so they know they're looking at a partial
         // (but their own choice).
         npSetDigitText(m_statusLabel, 
-            tr("⏸ Stopped at user request — showing %1 matches across "
-                    "%2 file(s) · %3 lines scanned · %4. Search again to "
-                    "see more results.")
-                .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), lines, elapsed));
+            npDisplayTemplate(tr("⏸ Stopped at user request — showing %1 matches across "
+                                 "%n file(s) · %2 lines scanned · %3. Search again to "
+                                 "see more results.", nullptr, int(filesWithMatches)))
+                .arg(npDisplayNumber(totalMatches), lines, elapsed));
     } else {
         npSetDigitText(m_statusLabel, 
-            tr("✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.")
-                .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), npDisplayNumber(totalFiles), lines, elapsed));
+            npDisplayTemplate(tr("✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.",
+                                 nullptr, int(filesWithMatches)))
+                .arg(npDisplayNumber(totalMatches), npDisplayNumber(totalFiles), lines, elapsed));
     }
 
     // v0.1.93 — desktop notification when a long search completes while
@@ -1969,7 +1967,7 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
                        npDisplayTemplate(tr("%n file(s)", nullptr, int(filesWithMatches))));
         m_currentSession->setText(0,
             //: Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder
-            tr("🔎  \"%1\"  %2 — %3 · %4 · %5")
+            tr("\"%1\"  %2 — %3 · %4 · %5")
                 .arg(queryText, flagsLabel, hitsText,
                      npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss")),
                      folderText));

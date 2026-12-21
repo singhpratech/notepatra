@@ -314,14 +314,14 @@ void FindReplaceDialog::buildFindTab(QWidget *tab) {
     // Search mode
     auto *modeGroup = new QGroupBox(tr("Search Mode"));
     auto *modeLay = new QVBoxLayout(modeGroup);
-    m_modeNormal = new QRadioButton(tr("&Normal"));
+    m_modeNormal = new QRadioButton(tr("No&rmal"));
     m_modeNormal->setChecked(true);
     m_modeExtended = new QRadioButton(tr("E&xtended (\\n, \\r, \\t, \\0, \\x...)"));
     m_modeRegex = new QRadioButton(tr("Regular &expression"));
     modeLay->addWidget(m_modeNormal);
     modeLay->addWidget(m_modeExtended);
     modeLay->addWidget(m_modeRegex);
-    m_dotMatchesNewline = new QCheckBox(tr(". matches &newline"));
+    m_dotMatchesNewline = new QCheckBox(tr(". matches newl&ine"));
     m_dotMatchesNewline->setEnabled(false);
     modeLay->addWidget(m_dotMatchesNewline);
     layout->addWidget(modeGroup, 2, 0, 1, 2);
@@ -799,7 +799,7 @@ void FindReplaceDialog::doCount() {
     const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
     const int count = dialogSpans(e, spec).size();
-    setDialogStatus(tr("Count: %1 match(es) for \"%2\"").arg(npDisplayNumber(qint64(count)), needle));
+    setDialogStatus(npDisplayTemplate(tr("Count: %n match(es) for \"%1\"", nullptr, count)).arg(needle));
 }
 
 void FindReplaceDialog::doFindAllCurrent() {
@@ -980,8 +980,8 @@ void FindReplaceDialog::doReplace() {
                                              true, matchCase));
                     didReplace = true;
                 } else {
-                    problem = QStringLiteral("This match depends on the text around it and "
-                                             "cannot be replaced on its own; use Replace All");
+                    problem = tr("This match depends on the text around it and "
+                                 "cannot be replaced on its own; use Replace All");
                 }
                 }
             }
@@ -996,13 +996,13 @@ void FindReplaceDialog::doReplace() {
             found = selectRustMatch(e, spec, true);
         }
         if (didReplace && found)
-            setDialogStatus(QString("Replaced 1 occurrence — next match selected"));
+            setDialogStatus(tr("Replaced 1 occurrence — next match selected"));
         else if (didReplace)
-            setDialogStatus(QString("Replaced 1 occurrence — no further matches"));
+            setDialogStatus(tr("Replaced 1 occurrence — no further matches"));
         else if (found)
-            setDialogStatus(QString("Next match selected — press Replace again to replace it"));
+            setDialogStatus(tr("Next match selected — press Replace again to replace it"));
         else
-            setDialogStatus(QString("Not found: \"%1\"").arg(text), true);
+            setDialogStatus(tr("Not found: \"%1\"").arg(text), true);
         return;
     }
     if (e->hasSelectedText()) {
@@ -1256,10 +1256,11 @@ void FindReplaceDialog::doMarkAll() {
 
     if (largeFile && positions.size() > cap) {
         setDialogStatus(
-            tr("Marked first %1 of %2 occurrence(s) — capped for performance on large files")
-                .arg(npDisplayNumber(qint64(drawCount)), npDisplayNumber(qint64(positions.size()))));
+            npDisplayTemplate(tr("Marked first %1 of %n occurrence(s) — capped for performance on large files",
+                                 nullptr, int(positions.size())))
+                .arg(npDisplayNumber(qint64(drawCount))));
     } else {
-        setDialogStatus(tr("Marked %1 occurrence(s)").arg(npDisplayNumber(qint64(positions.size()))));
+        setDialogStatus(npDisplayTemplate(tr("Marked %n occurrence(s)", nullptr, int(positions.size()))));
     }
 }
 

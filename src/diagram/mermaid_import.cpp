@@ -4,6 +4,7 @@
 
 #include "../unicode_text.h"
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QRegularExpression>
 #include <QVector>
@@ -163,24 +164,41 @@ bool isOtherMermaidType(const QString &kw) {
 
 }  // namespace
 
-QString mermaidSupportedTypes() {
-    return QStringLiteral("Supported: Mermaid flowcharts, i.e. text that starts with "
-                          "\"flowchart\" or \"graph\" (TD, TB, BT, LR or RL).");
-}
+namespace {
+const char kSupported[] = QT_TRANSLATE_NOOP("MermaidImport",
+    "Supported: Mermaid flowcharts, i.e. text that starts with "
+    "\"flowchart\" or \"graph\" (TD, TB, BT, LR or RL).");
+}  // namespace
 
-QString mermaidToNpd(const QString &mermaid, QString *error) {
-    auto fail = [error](const QString &msg) {
-        if (error) *error = msg;
+QString mermaidSupportedTypes() { return QString::fromUtf8(kSupported); }
+
+QString mermaidToNpd(const QString &mermaid, QString *error, QString *errorLocalized) {
+    // Each message in English (MCP mermaid_to_npd replies) and in the UI language.
+    // Placeholders in order: the diagram type `kw` (when given), then the
+    // "Supported: ..." sentence (when `supported`).
+    auto fail = [error, errorLocalized](const char *msg, bool supported,
+                                        const QString &kw = QString()) {
+        auto fill = [&](QString t, const QString &sup) {
+            if (!kw.isNull()) t = supported ? t.arg(kw, sup) : t.arg(kw);
+            else if (supported) t = t.arg(sup);
+            return t;
+        };
+        if (error) *error = fill(QString::fromUtf8(msg), QString::fromUtf8(kSupported));
+        if (errorLocalized)
+            *errorLocalized = fill(QCoreApplication::translate("MermaidImport", msg),
+                                   QCoreApplication::translate("MermaidImport", kSupported));
         return QString();
     };
     if (error) error->clear();
-    if (mermaid.trimmed().isEmpty()) return fail(QStringLiteral("there is no Mermaid text to import"));
+    if (errorLocalized) errorLocalized->clear();
+    if (mermaid.trimmed().isEmpty())
+        return fail(QT_TRANSLATE_NOOP("MermaidImport", "there is no Mermaid text to import"), false);
     const QString kw = headerKeyword(mermaid);
     const bool flowHeader = kw.compare(QLatin1String("graph"), Qt::CaseInsensitive) == 0 ||
                             kw.compare(QLatin1String("flowchart"), Qt::CaseInsensitive) == 0;
     if (isOtherMermaidType(kw))
-        return fail(QStringLiteral("Mermaid \"%1\" diagrams cannot be imported. %2")
-                        .arg(kw, mermaidSupportedTypes()));
+        //: %1 = a Mermaid diagram type (sequenceDiagram, ...), %2 = the "Supported: ..." sentence.
+        return fail(QT_TRANSLATE_NOOP("MermaidImport", "Mermaid \"%1\" diagrams cannot be imported. %2"), true, kw);
 
     QStringList nodeDecls;             // ordered "node <id> <shape>"
     QHash<QString, int> declIndex;     // id → index in nodeDecls
@@ -327,10 +345,10 @@ QString mermaidToNpd(const QString &mermaid, QString *error) {
     }
 
     if (nodeDecls.isEmpty() && edgeLines.isEmpty())
-        return fail(flowHeader
-                        ? QStringLiteral("the Mermaid flowchart has no nodes or edges to import")
-                        : QStringLiteral("found no Mermaid flowchart nodes or edges to import. %1")
-                              .arg(mermaidSupportedTypes()));
+        //: %1 = the "Supported: ..." sentence.
+        return flowHeader
+                   ? fail(QT_TRANSLATE_NOOP("MermaidImport", "the Mermaid flowchart has no nodes or edges to import"), false)
+                   : fail(QT_TRANSLATE_NOOP("MermaidImport", "found no Mermaid flowchart nodes or edges to import. %1"), true);
 
     QStringList out;
     out << "# imported from Mermaid";

@@ -952,8 +952,9 @@ const SshType kSshTypes[] = {
       QT_TRANSLATE_NOOP("PasswordGenPanel", "~112-bit security"),
       QT_TRANSLATE_NOOP("PasswordGenPanel",
                         "The smallest RSA size still worth issuing, and only for "
-                        "hardware that refuses anything bigger. Below 112-bit "
-                        "strength; do not pick it for a key you will keep.") },
+                        "hardware that refuses anything bigger. At about 112-bit "
+                        "strength it is weaker than the 128 bits of the other "
+                        "choices; do not pick it for a key you will keep.") },
 };
 constexpr int kSshTypeCount = int(sizeof(kSshTypes) / sizeof(kSshTypes[0]));
 

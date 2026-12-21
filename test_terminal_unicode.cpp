@@ -8,6 +8,7 @@
 //    between the two halves so the split happens in the running app.
 
 #include "terminal.h"
+#include <QTextDocument>
 #include "terminal_cd.h"
 #include "terminal_stream.h"
 
@@ -87,12 +88,24 @@ static void testDecoderHoldsOnlyWhatItMust() {
 }
 
 #ifndef Q_OS_WIN
+// The terminal's own lines in the running UI language, as plain text.
+static const char kExitLine[] = "<br><span style='color:#808080;'>[exit %1]</span><br>";
+static const char kNoDirLine[] = "<span style='color:#F44747;'>cd: %1: No such directory</span>";
+// The text before (or after) where its %1 goes: "[exit ", ": No such directory".
+static QString shownText(const char *source, bool after = false) {
+    QTextDocument doc;
+    doc.setHtml(QCoreApplication::translate("TerminalWidget", source).arg(QChar(0xE000)));
+    const QString t = doc.toPlainText().trimmed();
+    const int at = t.indexOf(QChar(0xE000));
+    return after ? t.mid(at + 1) : t.left(at);
+}
+
 static bool waitForExit(QTextEdit *out, int ms) {
     QElapsedTimer t;
     t.start();
     while (t.elapsed() < ms) {
         QApplication::processEvents(QEventLoop::AllEvents, 50);
-        if (out->toPlainText().contains("[exit ")) return true;
+        if (out->toPlainText().contains(shownText(kExitLine))) return true;
     }
     return false;
 }
@@ -184,7 +197,8 @@ static void testWidgetCdIntoQuotedFolder() {
     term.setWorkingDirectory(tmp.path());
     out->clear();
     term.runCommand(QString::fromUtf8("cd \"नहीं है\""));
-    CHECK(out->toPlainText().contains("No such directory"), "a missing folder is still an error");
+    CHECK(out->toPlainText().contains(shownText(kNoDirLine, true)),
+          "a missing folder is still an error");
 }
 
 int main(int argc, char **argv) {
