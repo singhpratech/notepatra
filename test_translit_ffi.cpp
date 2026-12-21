@@ -46,7 +46,8 @@ int main(int argc, char **argv) {
               hi.wordChars.contains(QLatin1Char('|')) && hi.wordChars.contains(QLatin1Char('_')),
               hi.wordChars);
     }
-    for (const char *id : {"hi"}) {
+    for (const char *id : {"hi", "mr", "bn", "gu", "pa", "ta", "te", "kn", "ml", "fr", "es", "de",
+                           "pt", "ko-2set", "ko-rr", "ja-kana", "zh-pinyin"}) {
         bool found = false;
         for (const auto &s : schemes) found |= s.id == QLatin1String(id);
         check(id, found);
@@ -68,11 +69,47 @@ int main(int argc, char **argv) {
     c = RustCore::translitConvert(QStringLiteral("hi"), QStringLiteral("hain"), false);
     check("hi hain -> हैं", !c.isEmpty() && c.first() == QStringLiteral("हैं"), show(c));
 
+    // Korean: 2-set key positions and romanization.
+    c = RustCore::translitConvert(QStringLiteral("ko-2set"), QStringLiteral("dkssudgktpdy"), false,
+                                  &exact);
+    check("ko-2set dkssudgktpdy -> 안녕하세요",
+          !c.isEmpty() && c.first() == QStringLiteral("안녕하세요"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("ko-2set"), QStringLiteral("rkqtl"), false);
+    check("ko-2set moves the final consonant: rkqtl -> 갑시",
+          !c.isEmpty() && c.first() == QStringLiteral("갑시"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("ko-rr"), QStringLiteral("hangugeo"), false);
+    check("ko-rr hangugeo -> 한국어 first, 한구거 offered",
+          !c.isEmpty() && c.first() == QStringLiteral("한국어") &&
+              c.contains(QStringLiteral("한구거")),
+          show(c));
+
+    // Japanese kana: hiragana first, katakana second.
+    c = RustCore::translitConvert(QStringLiteral("ja-kana"), QStringLiteral("konnichiha"), false,
+                                  &exact);
+    check("ja-kana konnichiha -> こんにちは",
+          !c.isEmpty() && c.first() == QStringLiteral("こんにちは"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("ja-kana"), QStringLiteral("ko-hi-"), false);
+    check("ja-kana ko-hi- -> こーひー then コーヒー",
+          c.size() >= 2 && c.at(0) == QStringLiteral("こーひー") &&
+              c.at(1) == QStringLiteral("コーヒー"),
+          show(c));
+
+    // Accents and pinyin tones.
+    c = RustCore::translitConvert(QStringLiteral("fr"), QStringLiteral("e'te'"), false);
+    check("fr e'te' -> été", !c.isEmpty() && c.first() == QStringLiteral("été"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("fr"), QStringLiteral("qu'il"), false);
+    check("fr qu'il stays", !c.isEmpty() && c.first() == QStringLiteral("qu'il"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("zh-pinyin"), QStringLiteral("lv4"), false);
+    check("zh-pinyin lv4 -> lǜ", !c.isEmpty() && c.first() == QStringLiteral("lǜ"), show(c));
+
     // Digits flag.
     c = RustCore::translitConvert(QStringLiteral("hi"), QStringLiteral("2024"), true);
     check("hi digits on -> २०२४", !c.isEmpty() && c.first() == QStringLiteral("२०२४"), show(c));
     c = RustCore::translitConvert(QStringLiteral("hi"), QStringLiteral("2024"), false);
     check("hi digits off -> 2024", !c.isEmpty() && c.first() == QStringLiteral("2024"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("mr"), QStringLiteral("2024"), true);
+    check("digits flag ignored outside Hindi",
+          !c.isEmpty() && c.first() == QStringLiteral("2024"), show(c));
 
     // Empty / unknown / non-Latin.
     exact = QStringLiteral("stale");
