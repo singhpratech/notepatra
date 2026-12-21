@@ -1,0 +1,739 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Phonetic typing (TypingComposer) in a real MainWindow, with a test
+// converter in place of the engine: the toggle and its status indicator, the
+// popup, every key rule, undo per word, macros, overtype, code files
+// (comments and strings only), shortcuts while composing, OS input methods,
+// theme colours and the on-at-quit restore.
+
+#include "mainwindow.h"
+#include "config.h"
+#include "editor.h"
+#include "findreplace.h"
+#include "preferences.h"
+#include "typing_composer.h"
+#include "typing_schemes.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QTimer>
+#include <QDir>
+#include <QFile>
+#include <QHash>
+#include <QImage>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QMenu>
+#include <QMenuBar>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <Qsci/qsciscintillabase.h>
+
+#include <cstdio>
+#include <functional>
+
+static int g_pass = 0, g_fail = 0;
+#define EXPECT(label, cond)                                                                        \
+    do {                                                                                           \
+        if (cond) {                                                                                \
+            ++g_pass;                                                                              \
+            std::printf("  [PASS] %s\n", QByteArray(label).constData());                           \
+        } else {                                                                                   \
+            ++g_fail;                                                                              \
+            std::printf("  [FAIL] %s\n", QByteArray(label).constData());                           \
+        }                                                                                          \
+    } while (0)
+
+static QString u(const char *s) { return QString::fromUtf8(s); }
+
+static QByteArray shown(const char *what, const QString &s) {
+    QString out = s;
+    out.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    return (QString::fromUtf8(what) + QStringLiteral(" \"") + out + QLatin1Char('"')).toUtf8();
+}
+
+// ── Test converter ───────────────────────────────────────────────────────
+// "hi": a few whole words with alternatives, otherwise one Devanagari letter
+// per Latin letter; digits native on request; '.' is a danda. "fr": postfix
+// accents. "ascii": everything unchanged.
+static int g_convertCalls = 0;
+
+static QString hiLetters(const QString &run) {
+    static const QHash<QChar, QString> letters = {
+        {'k', u("क")}, {'a', u("ा")}, {'m', u("म")}, {'i', u("ि")}, {'y', u("य")},
+        {'h', u("ह")}, {'n', u("न")}, {'s', u("स")}, {'t', u("त")}, {'e', u("े")},
+        {'x', u("क्ष")}};
+    QString out;
+    for (QChar c : run) out += letters.value(c.toLower(), QString(c));
+    return out;
+}
+
+static QStringList testConvert(const QString &scheme, const QString &in, bool nativeDigits) {
+    ++g_convertCalls;
+    if (scheme == QLatin1String("ascii")) return {in};
+    if (scheme == QLatin1String("fr")) {
+        QString out = in;
+        out.replace(QStringLiteral("e'"), u("é"));
+        return {out};
+    }
+    static const QHash<QString, QStringList> words = {
+        {"kaam", {u("काम"), u("कम"), u("कामा")}},
+        {"kiya", {u("किया")}},
+        {"hai", {u("है"), u("हैं")}},
+        {"namaste", {u("नमस्ते")}},
+    };
+    if (words.contains(in)) return words.value(in);
+    QString out, run;
+    auto flush = [&]() {
+        out += words.contains(run) ? words.value(run).first() : hiLetters(run);
+        run.clear();
+    };
+    for (QChar c : in) {
+        if (c.isLetter()) {
+            run += c;
+            continue;
+        }
+        flush();
+        if (c.isDigit())
+            out += nativeDigits ? QString(QChar(0x0966 + c.digitValue())) : QString(c);
+        else if (c == QLatin1Char('.'))
+            out += u("।");
+        else
+            out += c;
+    }
+    flush();
+    return {out};
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────
+static void settle() {
+    for (int i = 0; i < 3; ++i) QApplication::processEvents();
+}
+
+static QAction *actionNamed(QMenu *menu, const QString &plain) {
+    for (QAction *a : menu->actions()) {
+        if (QString(a->text()).remove(QLatin1Char('&')) == plain) return a;
+        if (a->menu())
+            if (QAction *found = actionNamed(a->menu(), plain)) return found;
+    }
+    return nullptr;
+}
+
+static QAction *actionNamed(MainWindow &mw, const QString &plain) {
+    for (QAction *top : mw.menuBar()->actions())
+        if (top->menu())
+            if (QAction *a = actionNamed(top->menu(), plain)) return a;
+    return nullptr;
+}
+
+static Editor *freshTab(MainWindow &mw) {
+    actionNamed(mw, "New")->trigger();
+    QApplication::setActiveWindow(&mw);
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    settle();
+    return ed;
+}
+
+static void type(QWidget *w, const QString &text) { QTest::keyClicks(w, text); }
+static void key(QWidget *w, Qt::Key k, Qt::KeyboardModifiers m = Qt::NoModifier) {
+    QTest::keyClick(w, k, m);
+}
+static void toggleKey(QWidget *w) { key(w, Qt::Key_Space, Qt::ControlModifier | Qt::ShiftModifier); }
+
+static QLabel *indicator(MainWindow &mw) { return mw.findChild<QLabel *>(QStringLiteral("statusTyping")); }
+
+static void useScheme(MainWindow &mw, const QString &id) {
+    Config::instance().typingScheme = id;
+    auto *menu = mw.findChild<QMenu *>(QStringLiteral("menuPhoneticTyping"));
+    for (QAction *a : menu->actions())
+        if (a->data().toString() == id) a->trigger();
+    settle();
+}
+
+// ── Checks ───────────────────────────────────────────────────────────────
+static void testOffByDefault(MainWindow &mw) {
+    std::printf("-- off by default\n");
+    EXPECT("no composer until typing is first turned on", mw.typingComposer() == nullptr);
+    EXPECT("typing is off", !mw.typingEnabled());
+    EXPECT("the status indicator is hidden", indicator(mw) && !indicator(mw)->isVisible());
+    Editor *ed = freshTab(mw);
+    type(ed, "kaam ");
+    EXPECT(shown("keys type Latin while off", ed->text()), ed->text() == "kaam ");
+}
+
+static void testToggle(MainWindow &mw) {
+    std::printf("-- Ctrl+Shift+Space toggles\n");
+    Editor *ed = freshTab(mw);
+    toggleKey(ed);
+    settle();
+    EXPECT("Ctrl+Shift+Space turns typing on", mw.typingEnabled());
+    EXPECT("the composer exists and filters this editor",
+           mw.typingComposer() && mw.typingComposer()->isAttached(ed));
+    if (!mw.typingComposer()) return;
+    mw.typingComposer()->setConverter(&testConvert);
+    EXPECT(shown("the status indicator names the language", indicator(mw)->text()),
+           indicator(mw)->isVisible() && indicator(mw)->text().contains(u("हिन्दी")));
+    QAction *act = mw.findChild<QAction *>(QStringLiteral("actionPhoneticTyping"));
+    EXPECT("the menu action is checked", act && act->isChecked());
+    toggleKey(ed);
+    settle();
+    EXPECT("pressing it again turns typing off", !mw.typingEnabled());
+    EXPECT("the indicator hides again", !indicator(mw)->isVisible());
+    type(ed, "kaam");
+    EXPECT(shown("while off, keys pass through untouched", ed->text()), ed->text() == "kaam");
+    toggleKey(ed);
+    settle();
+    EXPECT("and on again", mw.typingEnabled());
+}
+
+static void testKeyRules(MainWindow &mw) {
+    std::printf("-- composing: Space, Enter, Esc, arrows, Backspace, punctuation\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    EXPECT("a new tab is filtered too", tc->isAttached(ed));
+    type(ed, "kaam");
+    EXPECT("the letters are held, not typed", ed->text().isEmpty());
+    EXPECT(shown("the buffer holds them", tc->buffer()), tc->buffer() == "kaam");
+    EXPECT("the popup shows at the caret", tc->popup() && tc->popup()->isVisible());
+    EXPECT(shown("candidate 1 is the best conversion", tc->candidates().value(0)),
+           tc->candidates().value(0) == u("काम") && tc->candidates().size() == 3);
+    key(ed, Qt::Key_Space);
+    EXPECT(shown("Space commits candidate 1 and the space", ed->text()), ed->text() == u("काम "));
+    EXPECT("the popup hides", !tc->popup()->isVisible() && !tc->isComposing());
+
+    type(ed, "kiya");
+    key(ed, Qt::Key_Return);
+    EXPECT(shown("Enter commits without a new line", ed->text()), ed->text() == u("काम किया"));
+    key(ed, Qt::Key_Return);
+    EXPECT(shown("Enter with nothing pending is a new line", ed->text()),
+           ed->text() == u("काम किया\n"));
+
+    type(ed, "hai");
+    key(ed, Qt::Key_Escape);
+    EXPECT(shown("Esc commits the Latin letters", ed->text()), ed->text() == u("काम किया\nhai"));
+
+    type(ed, " kaam");
+    key(ed, Qt::Key_Down);
+    EXPECT("Down selects candidate 2", tc->selectedIndex() == 1);
+    key(ed, Qt::Key_Down);
+    key(ed, Qt::Key_Up);
+    key(ed, Qt::Key_Space);
+    EXPECT(shown("Space commits the selected one", ed->text()), ed->text().endsWith(u(" कम ")));
+
+    Editor *ed2 = freshTab(mw);
+    type(ed2, "kaamx");
+    key(ed2, Qt::Key_Backspace);
+    EXPECT(shown("Backspace edits the buffer", tc->buffer()), tc->buffer() == "kaam");
+    key(ed2, Qt::Key_Space);
+    EXPECT(shown("the edited word commits", ed2->text()), ed2->text() == u("काम "));
+    key(ed2, Qt::Key_Backspace);
+    EXPECT(shown("Backspace with nothing pending deletes", ed2->text()), ed2->text() == u("काम"));
+    type(ed2, "ka");
+    key(ed2, Qt::Key_Backspace);
+    key(ed2, Qt::Key_Backspace);
+    EXPECT("emptying the buffer ends the composition",
+           !tc->isComposing() && !tc->popup()->isVisible() && ed2->text() == u("काम"));
+    type(ed2, " kaam,");
+    EXPECT(shown("a comma commits the word and itself", ed2->text()), ed2->text() == u("काम काम,"));
+    type(ed2, " kaam. ");
+    EXPECT(shown("a sign the scheme converts joins the word (danda)", ed2->text()),
+           ed2->text() == u("काम काम, काम। "));
+    type(ed2, "(");
+    EXPECT(shown("a sign the scheme keeps passes straight through", ed2->text()),
+           ed2->text().endsWith(u("। (")) && !tc->isComposing());
+}
+
+// Opens Settings > Preferences, lets `edit` change it, then presses OK.
+static void viaPreferences(MainWindow &mw, const std::function<void(QDialog *)> &edit) {
+    bool ran = false;
+    QTimer::singleShot(0, [&]() {
+        for (QWidget *w : QApplication::topLevelWidgets()) {
+            auto *dlg = qobject_cast<PreferencesDialog *>(w);
+            if (!dlg || !dlg->isVisible()) continue;
+            ran = true;
+            edit(dlg);
+            dlg->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+        }
+    });
+    actionNamed(mw, "Preferences...")->trigger();
+    QApplication::setActiveWindow(&mw);
+    settle();
+    EXPECT("the Preferences dialog opened", ran);
+}
+
+static void testDigits(MainWindow &mw) {
+    std::printf("-- digits follow the numerals setting\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    EXPECT("Hindi with native numerals types native digits", tc->nativeDigits());
+    type(ed, "kaam2 ");
+    EXPECT(shown("a digit inside a word", ed->text()), ed->text() == u("काम२ "));
+    type(ed, "42 ");
+    EXPECT(shown("a number alone", ed->text()), ed->text() == u("काम२ ४२ "));
+    viaPreferences(mw, [](QDialog *dlg) {
+        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("typingLanguageCombo"));
+        EXPECT("Preferences lists the typing languages, Hindi first",
+               combo && combo->count() == 3 && combo->itemData(0).toString() == "hi");
+        EXPECT(shown("as native name (English name)", combo ? combo->itemText(0) : QString()),
+               combo && combo->itemText(0) == u("हिन्दी (Hindi)"));
+        EXPECT("it shows the current language", combo && combo->currentData().toString() == "hi");
+        auto *row = dlg->findChild<QWidget *>(QStringLiteral("uiNumeralsRow"));
+        EXPECT("the numbers choice shows for Hindi typing in the English UI", row && !row->isHidden());
+        dlg->findChild<QRadioButton *>(QStringLiteral("uiNumeralsLatin"))->setChecked(true);
+    });
+    settle();
+    ed->setFocus();
+    EXPECT("English numerals: no native digits", !tc->nativeDigits());
+    type(ed, "7");
+    EXPECT(shown("a digit passes straight through", ed->text()),
+           ed->text() == u("काम२ ४२ 7") && !tc->isComposing());
+    type(ed, " kaam3 ");
+    EXPECT(shown("and ends a word", ed->text()), ed->text() == u("काम२ ४२ 7 काम3 "));
+    viaPreferences(mw, [](QDialog *dlg) {
+        dlg->findChild<QRadioButton *>(QStringLiteral("uiNumeralsNative"))->setChecked(true);
+        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("typingLanguageCombo"));
+        combo->setCurrentIndex(combo->findData(QStringLiteral("fr")));
+        auto *row = dlg->findChild<QWidget *>(QStringLiteral("uiNumeralsRow"));
+        EXPECT("the numbers choice hides for French typing", row && row->isHidden());
+    });
+    EXPECT("the typing language comes from Preferences", tc->scheme() == "fr");
+    EXPECT("and is stored", Config::instance().typingScheme == "fr");
+    useScheme(mw, "hi");
+    EXPECT("native digits again", tc->nativeDigits());
+    ed->setModified(false);
+}
+
+static void testMouse(MainWindow &mw) {
+    std::printf("-- mouse: pick a candidate, click elsewhere\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    type(ed, "kaam");
+    const QRect third = tc->candidateRect(2);
+    EXPECT("candidate 3 has a row", third.isValid());
+    QTest::mouseClick(tc->popup(), Qt::LeftButton, Qt::NoModifier, third.center());
+    EXPECT(shown("a click on a row commits that candidate", ed->text()), ed->text() == u("कामा"));
+    EXPECT("nothing is left pending", !tc->isComposing() && !tc->popup()->isVisible());
+    type(ed, " hai");
+    QTest::mouseClick(ed->viewport(), Qt::LeftButton, Qt::NoModifier, QPoint(2, 2));
+    EXPECT(shown("a click in the text commits the pending word", ed->text()),
+           ed->text() == u("कामा है") && !tc->isComposing());
+}
+
+static void testUndo(MainWindow &mw) {
+    std::printf("-- undo: one step per committed word\n");
+    Editor *ed = freshTab(mw);
+    type(ed, "kaam kiya ");
+    EXPECT(shown("two words", ed->text()), ed->text() == u("काम किया "));
+    ed->undo();
+    EXPECT(shown("undo removes the last word and its space", ed->text()), ed->text() == u("काम "));
+    ed->undo();
+    EXPECT(shown("undo again removes the first", ed->text()), ed->text().isEmpty());
+    ed->redo();
+    ed->redo();
+    EXPECT(shown("redo restores both", ed->text()), ed->text() == u("काम किया "));
+}
+
+static void testMacro(MainWindow &mw) {
+    std::printf("-- macros record the committed text\n");
+    Editor *ed = freshTab(mw);
+    actionNamed(mw, "Start Recording")->trigger();
+    type(ed, "kaam kiya ");
+    actionNamed(mw, "Stop Recording")->trigger();
+    actionNamed(mw, "Playback")->trigger();
+    settle();
+    EXPECT(shown("playback types the Hindi words again", ed->text()),
+           ed->text() == u("काम किया काम किया "));
+}
+
+static void testOvertype(MainWindow &mw) {
+    std::printf("-- overtype\n");
+    Editor *ed = freshTab(mw);
+    ed->setText("abcdefgh");
+    ed->setCursorPosition(0, 0);
+    key(ed, Qt::Key_Insert);
+    type(ed, "kaam ");
+    // काम is three code points and the space a fourth: four characters replaced.
+    EXPECT(shown("each committed code point overwrites one character", ed->text()),
+           ed->text() == u("काम efgh"));
+    ed->undo();
+    EXPECT(shown("one undo restores the overwritten text", ed->text()), ed->text() == "abcdefgh");
+    key(ed, Qt::Key_Insert);
+}
+
+static void testCodeFile(MainWindow &mw, const QString &dir) {
+    std::printf("-- code files: comments and strings only\n");
+    TypingComposer *tc = mw.typingComposer();
+    const QString path = dir + "/sample.py";
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.write("x = 1  # \ny = \"\"\nz = \n");
+    f.close();
+    mw.openFile(path);
+    QApplication::setActiveWindow(&mw);
+    settle();
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    EXPECT("the file has a lexer", ed->lexer() != nullptr);
+    ed->setCursorPosition(0, 9);
+    type(ed, "kaam ");
+    EXPECT(shown("in a comment the word is converted", ed->text().section('\n', 0, 0)),
+           ed->text().section('\n', 0, 0) == u("x = 1  # काम "));
+    ed->setCursorPosition(1, 5);
+    type(ed, "kaam");
+    EXPECT("inside a string a composition starts", tc->isComposing());
+    key(ed, Qt::Key_Return);
+    EXPECT(shown("and commits into the string", ed->text().section('\n', 1, 1)),
+           ed->text().section('\n', 1, 1) == u("y = \"काम\""));
+    ed->setCursorPosition(2, 4);
+    type(ed, "kaam");
+    EXPECT("in code no composition starts", !tc->isComposing());
+    EXPECT(shown("and the keys type Latin", ed->text().section('\n', 2, 2)),
+           ed->text().section('\n', 2, 2) == "z = kaam");
+    ed->setCursorPosition(1, 0);
+    key(ed, Qt::Key_End);
+    type(ed, "kaam");
+    EXPECT(shown("after the closing quote is code again", ed->text().section('\n', 1, 1)),
+           !tc->isComposing() && ed->text().section('\n', 1, 1) == u("y = \"काम\"kaam"));
+    ed->setModified(false);
+}
+
+static void testShortcutsWhileComposing(MainWindow &mw, const QString &dir) {
+    std::printf("-- shortcuts commit the pending word first\n");
+    TypingComposer *tc = mw.typingComposer();
+    const QString path = dir + "/notes.txt";
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.close();
+    mw.openFile(path);
+    QApplication::setActiveWindow(&mw);
+    settle();
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    type(ed, "kaam");
+    key(ed, Qt::Key_S, Qt::ControlModifier);
+    settle();
+    f.open(QIODevice::ReadOnly);
+    const QString disk = QString::fromUtf8(f.readAll());
+    f.close();
+    EXPECT(shown("Ctrl+S saves the committed word", disk), disk == u("काम"));
+    EXPECT("nothing is left pending", !tc->isComposing());
+
+    type(ed, " kiya");
+    key(ed, Qt::Key_F, Qt::ControlModifier);
+    settle();
+    auto *fd = mw.findChild<FindReplaceDialog *>();
+    EXPECT("Ctrl+F still opens Find", fd && fd->isVisible());
+    EXPECT(shown("after committing the word", ed->text()), ed->text() == u("काम किया"));
+    if (fd) fd->hide();
+    QApplication::setActiveWindow(&mw);
+    ed->setFocus();
+    settle();
+
+    type(ed, " hai");
+    toggleKey(ed);
+    settle();
+    EXPECT("the toggle key turns typing off", !mw.typingEnabled());
+    EXPECT(shown("after committing the word", ed->text()), ed->text() == u("काम किया है"));
+    toggleKey(ed);
+    settle();
+    EXPECT("and on again", mw.typingEnabled());
+    ed->setModified(false);
+}
+
+static void testInputMethod(MainWindow &mw) {
+    std::printf("-- OS input methods bypass the composer\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    {
+        QInputMethodEvent pre(u("न"), {});
+        QApplication::sendEvent(ed, &pre);
+        QInputMethodEvent commit;
+        commit.setCommitString(u("नमस्ते"));
+        QApplication::sendEvent(ed, &commit);
+    }
+    settle();
+    EXPECT(shown("an IME commit lands as sent", ed->text()), ed->text() == u("नमस्ते"));
+    EXPECT("and starts no composition", !tc->isComposing());
+    type(ed, " hai");
+    {
+        QInputMethodEvent commit;
+        commit.setCommitString(u("!"));
+        QApplication::sendEvent(ed, &commit);
+    }
+    settle();
+    EXPECT(shown("an IME commit while composing commits the word first", ed->text()),
+           ed->text() == u("नमस्ते है!"));
+}
+
+static void testOtherSchemes(MainWindow &mw) {
+    std::printf("-- other schemes: postfix accents, ASCII passthrough\n");
+    TypingComposer *tc = mw.typingComposer();
+    useScheme(mw, "fr");
+    EXPECT("the composer follows the language menu", tc->scheme() == "fr");
+    EXPECT(shown("the indicator follows too", indicator(mw)->text()),
+           indicator(mw)->text().contains(u("Français")));
+    Editor *ed = freshTab(mw);
+    type(ed, "cafe' l'eau ");
+    EXPECT(shown("e' becomes é, l' stays", ed->text()), ed->text() == u("café l'eau "));
+    useScheme(mw, "ascii");
+    Editor *ed2 = freshTab(mw);
+    type(ed2, "plain words. ");
+    EXPECT(shown("an unchanged conversion types the same text", ed2->text()),
+           ed2->text() == "plain words. ");
+    useScheme(mw, "hi");
+}
+
+static QColor pixel(QWidget *w, int x, int y) { return w->grab().toImage().pixelColor(x, y); }
+
+static void testThemes(MainWindow &mw) {
+    std::printf("-- the popup follows the editor's theme\n");
+    TypingComposer *tc = mw.typingComposer();
+    for (const char *theme : {"themeLight", "themeDark", "themeMonokai"}) {
+        if (auto *a = mw.findChild<QAction *>(QString::fromLatin1(theme))) a->trigger();
+        settle();
+        Editor *ed = freshTab(mw);
+        type(ed, "kaam");
+        settle();
+        const long back = ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETBACK, 32L);
+        const QColor paper(int(back & 0xFF), int((back >> 8) & 0xFF), int((back >> 16) & 0xFF));
+        // A spot in the last candidate row, right of its text: plain background.
+        QWidget *pop = tc->popup();
+        const QColor got = pixel(pop, pop->width() - 6, pop->height() * 2 / 3);
+        EXPECT(QByteArray(theme) + ": popup background " + got.name().toUtf8() + " is the editor paper " +
+                   paper.name().toUtf8(),
+               qAbs(got.red() - paper.red()) < 8 && qAbs(got.green() - paper.green()) < 8 &&
+                   qAbs(got.blue() - paper.blue()) < 8);
+        // The second candidate's text must stand out from the paper.
+        const QImage img = pop->grab().toImage();
+        const QRect row = tc->candidateRect(1).intersected(img.rect());
+        qreal far = 0;
+        for (int y = row.top(); y <= row.bottom(); ++y)
+            for (int x = row.left(); x <= row.right(); ++x)
+                far = qMax(far, qAbs(img.pixelColor(x, y).lightnessF() - got.lightnessF()));
+        EXPECT(QByteArray(theme) + ": candidate text contrasts with the paper (" +
+                   QByteArray::number(far, 'f', 2) + ")",
+               !row.isEmpty() && far > 0.45);
+        key(ed, Qt::Key_Escape);
+        ed->setModified(false);
+    }
+    if (auto *a = mw.findChild<QAction *>(QStringLiteral("themeLight"))) a->trigger();
+    settle();
+}
+
+static void testPopupNoFocus(MainWindow &mw) {
+    std::printf("-- the popup never takes focus\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    type(ed, "kaam");
+    QWidget *pop = tc->popup();
+    EXPECT("a tool-tip window", pop->windowFlags().testFlag(Qt::ToolTip));
+    EXPECT("that does not accept focus", pop->windowFlags().testFlag(Qt::WindowDoesNotAcceptFocus) &&
+                                             pop->focusPolicy() == Qt::NoFocus);
+    EXPECT("the editor keeps focus", QApplication::focusWidget() == ed);
+    const QRect caret(ed->viewport()->mapToGlobal(QPoint(0, 0)), ed->viewport()->size());
+    EXPECT("it sits over the editor, below the caret line",
+           caret.contains(pop->geometry().topLeft()) && pop->geometry().top() > caret.top());
+    key(ed, Qt::Key_Escape);
+}
+
+static void testTextFields(MainWindow &mw) {
+    std::printf("-- text fields: Find, Go To, the AI prompt, a password field\n");
+    TypingComposer *tc = mw.typingComposer();
+    Editor *ed = freshTab(mw);
+    ed->setText(u("one\nकाम two\n"));
+    ed->setCursorPosition(0, 0);
+    key(ed, Qt::Key_F, Qt::ControlModifier);
+    settle();
+    auto *fd = mw.findChild<FindReplaceDialog *>();
+    QWidget *field = fd ? fd->findInput()->lineEdit() : nullptr;
+    EXPECT("the Find field is filtered", field && tc->isAttached(field));
+    if (!field) return;
+    QApplication::setActiveWindow(fd);
+    fd->findInput()->setCurrentText(QString());
+    field->setFocus();
+    type(field, "kaam");
+    EXPECT("typing in the Find field composes", tc->isComposing() && tc->target() == field);
+    EXPECT("the field holds nothing yet", fd->findInput()->currentText().isEmpty());
+    key(field, Qt::Key_Return);
+    EXPECT(shown("Enter puts the word in the field", fd->findInput()->currentText()),
+           fd->findInput()->currentText() == u("काम"));
+    EXPECT("and does not search yet", !ed->hasSelectedText());
+    key(field, Qt::Key_Return);
+    EXPECT(shown("the next Enter finds it", ed->selectedText()), ed->selectedText() == u("काम"));
+    toggleKey(field);
+    settle();
+    EXPECT("the toggle key works inside the Find dialog", !mw.typingEnabled());
+    type(field, "x");
+    EXPECT("off: the field takes Latin keys", fd->findInput()->currentText() == u("कामx"));
+    toggleKey(field);
+    settle();
+    EXPECT("and turns it back on", mw.typingEnabled());
+
+    fd->showGoto();
+    settle();
+    QLineEdit *go = nullptr;
+    for (QWidget *w : fd->typingFields())
+        if (auto *le = qobject_cast<QLineEdit *>(w))
+            if (le->placeholderText().contains("line number")) go = le;
+    EXPECT("the Go To field is filtered", go && tc->isAttached(go));
+    if (go) {
+        go->clear();
+        go->setFocus();
+        type(go, "2");
+        key(go, Qt::Key_Return);
+        EXPECT(shown("a line number is typed in Hindi digits", go->text()), go->text() == u("२"));
+        key(go, Qt::Key_Return);
+        settle();
+        int line = -1, col = -1;
+        ed->getCursorPosition(&line, &col);
+        EXPECT("Go To reads them: the caret is on line 2", line == 1);
+    }
+    fd->hide();
+    QApplication::setActiveWindow(&mw);
+    settle();
+
+    QPlainTextEdit *prompt = nullptr;
+    for (QPlainTextEdit *p : mw.findChildren<QPlainTextEdit *>())
+        if (tc->isAttached(p)) prompt = p;
+    EXPECT("the AI prompt box is filtered", prompt != nullptr);
+    if (prompt) {
+        // Offline there is no model, so the box starts disabled.
+        const bool wasEnabled = prompt->isEnabled();
+        type(prompt, "kaam");
+        EXPECT("a disabled box never composes", wasEnabled || !tc->isComposing());
+        prompt->setEnabled(true);
+        prompt->clear();
+        type(prompt, "namaste kaam");
+        key(prompt, Qt::Key_Return);
+        EXPECT(shown("words commit into the prompt; Enter does not send", prompt->toPlainText()),
+               prompt->toPlainText() == u("नमस्ते काम"));
+        prompt->clear();
+        prompt->setEnabled(wasEnabled);
+    }
+
+    QLineEdit secret;
+    secret.setEchoMode(QLineEdit::Password);
+    tc->attach(&secret);
+    secret.show();
+    type(&secret, "kaam");
+    EXPECT("a password field never composes", !tc->isComposing() && secret.text() == "kaam");
+    QLineEdit plain;
+    tc->attach(&plain);
+    plain.show();
+    type(&plain, "kaam kiya");
+    tc->commitPending();
+    EXPECT(shown("a plain line edit composes too", plain.text()), plain.text() == u("काम किया"));
+    QApplication::setActiveWindow(&mw);
+    ed->setModified(false);
+}
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir cfg;
+    qputenv("HOME", cfg.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
+    qputenv("XDG_DATA_HOME", cfg.path().toUtf8());
+    qputenv("XDG_CACHE_HOME", cfg.path().toUtf8());
+#ifdef Q_OS_WIN
+    qputenv("APPDATA", cfg.path().toUtf8());
+    qputenv("USERPROFILE", cfg.path().toUtf8());
+#endif
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
+    qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    QApplication app(argc, argv);
+
+    npSetTypingSchemes({
+        {"fr", "French", u("Français"), "Latn", "accents", false},
+        {"ascii", "ASCII", "ASCII", "Latn", "test", false},
+        {"hi", "Hindi", u("हिन्दी"), "Deva", "indic", true},
+    });
+    EXPECT("Hindi is listed first", npTypingSchemes().first().id == "hi");
+
+    QTemporaryDir wd;
+    {
+        MainWindow mw;
+        mw.show();
+        QApplication::setActiveWindow(&mw);
+        settle();
+
+        testOffByDefault(mw);
+        testToggle(mw);
+        if (!mw.typingComposer()) return 1;
+        testKeyRules(mw);
+        testDigits(mw);
+        testMouse(mw);
+        testUndo(mw);
+        testMacro(mw);
+        testOvertype(mw);
+        testCodeFile(mw, wd.path());
+        testShortcutsWhileComposing(mw, wd.path());
+        testInputMethod(mw);
+        testOtherSchemes(mw);
+        testThemes(mw);
+        testPopupNoFocus(mw);
+        testTextFields(mw);
+
+        std::printf("-- on at quit is remembered\n");
+        EXPECT("typing is on before closing", mw.typingEnabled());
+        mw.close();
+        EXPECT("closing records it", Config::instance().typingOn);
+    }
+    {
+        MainWindow mw2;
+        mw2.show();
+        settle();
+        EXPECT("the next start turns typing back on", mw2.typingEnabled());
+        MainWindow standalone(true);
+        standalone.show();
+        settle();
+        EXPECT("the toggle is per window", !standalone.typingEnabled());
+        mw2.setTypingEnabled(false);
+        mw2.close();
+        EXPECT("off at quit is recorded", !Config::instance().typingOn);
+        standalone.close();
+    }
+    {
+        MainWindow mw3;
+        mw3.show();
+        settle();
+        EXPECT("so the next start stays off", !mw3.typingEnabled() && mw3.typingComposer() == nullptr);
+        mw3.close();
+    }
+
+    {
+        // End to end: the schemes and conversions come from the Rust engine.
+        std::printf("-- the real engine: kaam + Space\n");
+        npSetTypingSchemes({});
+        Config::instance().typingScheme = QStringLiteral("hi");
+        Config::instance().uiNumerals = QStringLiteral("native");
+        MainWindow mw4;
+        mw4.show();
+        QApplication::setActiveWindow(&mw4);
+        settle();
+        EXPECT("the engine lists Hindi first", !npTypingSchemes().isEmpty() &&
+                                                   npTypingSchemes().first().id == "hi");
+        Editor *ed = freshTab(mw4);
+        toggleKey(ed);
+        settle();
+        EXPECT("typing turns on", mw4.typingEnabled());
+        type(ed, "kaam ");
+        EXPECT(shown("kaam + Space types काम", ed->text()), ed->text() == u("काम "));
+        type(ed, "kya 2 ");
+        EXPECT(shown("kya and a Hindi digit", ed->text()), ed->text() == u("काम क्या २ "));
+        ed->setModified(false);
+        mw4.setTypingEnabled(false);
+        mw4.close();
+    }
+
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

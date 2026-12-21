@@ -41,6 +41,8 @@ class NotesPanel;
 class NotesReminderEngine;
 class PreviewPane;
 class VirtualKeyboard;
+class TypingComposer;
+class QActionGroup;
 struct McpEditorHost;
 
 class MainWindow : public QMainWindow {
@@ -51,6 +53,12 @@ public:
     // session.json or destroy its crash evidence.
     explicit MainWindow(bool standaloneNoSession = false);
     Editor *currentEditor();
+
+    // Phonetic typing in this window (the language is global, in Config).
+    // The composer exists only once typing was first turned on.
+    TypingComposer *typingComposer() const { return m_typing; }
+    bool typingEnabled() const;
+    void setTypingEnabled(bool on);
 
     // ── Workspace roots ──────────────────────────────────────────────────
     //
@@ -270,6 +278,14 @@ private:
     // Top-level menus, or under Format in the compact (macOS) menu bar.
     QMenu *m_encodingMenu = nullptr;
     QMenu *m_languageMenu = nullptr;
+    TypingComposer *m_typing = nullptr;
+    QMenu *m_typingMenu = nullptr;
+    QAction *m_typingAct = nullptr;
+    QActionGroup *m_typingLangGroup = nullptr;
+    void ensureTypingComposer();
+    void attachTypingTargets();
+    void applyTypingSettings();
+    void updateTypingIndicator();
     PluginManager m_pluginManager;
     QTimer *m_autoSaveTimer = nullptr;
     QTimer *m_wordCountTimer = nullptr;

@@ -4,6 +4,8 @@
 #include "config.h"
 #include "network_policy.h"
 #include "numerals.h"
+#include "shortcut_hints.h"
+#include "typing_schemes.h"
 #include "ui_language.h"
 
 #include <QButtonGroup>
@@ -85,14 +87,42 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     numeralsLay->addWidget(rbNumeralsNative);
     numeralsLay->addWidget(rbNumeralsLatin);
     numeralsLay->addStretch(1);
+    langLay->addWidget(new QLabel(tr("Takes effect the next time Notepatra starts.")));
+    // Phonetic typing language (global; turned on per window with the key).
+    auto *typingRow = new QWidget;
+    typingRow->setObjectName(QStringLiteral("typingLanguageRow"));
+    auto *typingLay = new QHBoxLayout(typingRow);
+    typingLay->setContentsMargins(0, 0, 0, 0);
+    auto *typingLabel = new QLabel(tr("Typing language:"));
+    auto *typingCombo = new QComboBox;
+    typingCombo->setObjectName(QStringLiteral("typingLanguageCombo"));
+    for (const TypingScheme &sc : npTypingSchemes()) typingCombo->addItem(npTypingSchemeLabel(sc), sc.id);
+    {
+        const int idx = typingCombo->findData(npTypingScheme(cfg.typingScheme).id);
+        typingCombo->setCurrentIndex(idx < 0 ? 0 : idx);
+    }
+    typingLabel->setBuddy(typingCombo);
+    typingLay->addWidget(typingLabel);
+    typingLay->addWidget(typingCombo, 1);
+    langLay->addWidget(typingRow);
+    //: Preferences > General > Language: %1 = the key that turns phonetic typing on and off.
+    auto *typingHint = new QLabel(tr("%1 turns phonetic typing on and off.")
+                                      .arg(Shortcuts::nativeText(Shortcuts::phoneticTyping())));
+    langLay->addWidget(typingHint);
+    typingRow->setVisible(typingCombo->count() > 0);
+    typingHint->setVisible(typingCombo->count() > 0);
+    // Digits for the UI (Hindi interface) and for Hindi typing.
     langLay->addWidget(numeralsRow);
-    auto syncNumeralsRow = [numeralsRow, langCombo]() {
-        numeralsRow->setVisible(npLanguageHasNativeDigits(langCombo->currentData().toString()));
+    auto syncNumeralsRow = [numeralsRow, langCombo, typingCombo]() {
+        numeralsRow->setVisible(
+            npLanguageHasNativeDigits(langCombo->currentData().toString()) ||
+            npTypingScheme(typingCombo->currentData().toString()).nativeDigits);
     };
     syncNumeralsRow();
     connect(langCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), numeralsRow,
             [syncNumeralsRow](int) { syncNumeralsRow(); });
-    langLay->addWidget(new QLabel(tr("Takes effect the next time Notepatra starts.")));
+    connect(typingCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), numeralsRow,
+            [syncNumeralsRow](int) { syncNumeralsRow(); });
     gLayout->addWidget(langGroup);
 
     auto *tbGroup = new QGroupBox(tr("Toolbar"));
@@ -482,6 +512,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         cfg2.uiLanguage            = langCombo->currentData().toString();
         cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
                                                                   : npNumeralsNative();
+        if (typingCombo->count() > 0)
+            cfg2.typingScheme      = typingCombo->currentData().toString();
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
         cfg2.tabsClosable          = cbTabsClosable->isChecked();

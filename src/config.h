@@ -104,6 +104,10 @@ public:
     // "native" (default; Devanagari for Hindi) or "latin" (0-9). Read once at
     // startup, see numerals.h. Ignored for languages without native digits.
     QString uiNumerals = "native";
+    // v0.1.139 — phonetic typing: the language (an engine scheme id, shared
+    // by every window) and whether typing was on when the app last quit.
+    QString typingScheme = "hi";
+    bool typingOn = false;
 
     // AI backend selection. One of "Ollama" (default), "llama.cpp",
     // "OpenAI-compat" (LM Studio / Jan / vLLM / anything speaking the
@@ -337,6 +341,8 @@ public:
         showWelcomeOnStartup = o.value("showWelcomeOnStartup").toBool(showWelcomeOnStartup);
         uiLanguage = o.value("uiLanguage").toString(uiLanguage);
         uiNumerals = o.value("uiNumerals").toString(uiNumerals);
+        typingScheme = o.value("typingScheme").toString(typingScheme);
+        typingOn = o.value("typingOn").toBool(typingOn);
         aiBackend = o.value("aiBackend").toString(aiBackend);
         aiNoterModel = o.value("aiNoterModel").toString(aiNoterModel);
         aiBaseUrl = o.value("aiBaseUrl").toString(aiBaseUrl);
@@ -446,6 +452,8 @@ public:
         o["showWelcomeOnStartup"] = showWelcomeOnStartup;
         o["uiLanguage"] = uiLanguage;
         o["uiNumerals"] = uiNumerals;
+        o["typingScheme"] = typingScheme;
+        o["typingOn"] = typingOn;
         o["aiBackend"] = aiBackend;
         o["aiNoterModel"] = aiNoterModel;
         o["aiBaseUrl"] = aiBaseUrl;

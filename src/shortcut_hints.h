@@ -68,6 +68,11 @@ inline QKeySequence onScreenKeyboard() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+K"));
 }
 
+// Phonetic typing on/off (Cmd+Shift+Space on macOS).
+inline QKeySequence phoneticTyping() {
+    return QKeySequence(QStringLiteral("Ctrl+Shift+Space"));
+}
+
 inline QString nativeText(const QKeySequence &k) {
     return k.toString(QKeySequence::NativeText);
 }

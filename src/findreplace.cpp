@@ -1308,3 +1308,8 @@ void FindReplaceDialog::showGoto() {
     m_gotoInput->selectAll();
     show(); raise();
 }
+
+QList<QWidget *> FindReplaceDialog::typingFields() const {
+    return {m_findInput->lineEdit(), m_replFindInput->lineEdit(), m_replInput->lineEdit(),
+            m_fifFindInput->lineEdit(), m_markFindInput->lineEdit(), m_gotoInput};
+}
