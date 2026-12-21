@@ -98,7 +98,7 @@ private slots:
         QCOMPARE(sorted, expected);
         QVERIFY(!got.contains(QStringLiteral("en")));
         // Display names and order as in the approved Preferences layout,
-        // all derived from QLocale.
+        // derived from QLocale (es overridden: CLDR says "español de España").
         QStringList names;
         for (const UiLanguage::Language &l : langs) names << UiLanguage::displayName(l);
         QCOMPARE(names.mid(0, 9), QStringList({QStringLiteral("简体中文 (Chinese)"),
@@ -106,7 +106,7 @@ private slots:
                                      QStringLiteral("한국어 (Korean)"),
                                      QStringLiteral("हिन्दी (Hindi)"),
                                      QStringLiteral("français (French)"),
-                                     QStringLiteral("español de España (Spanish)"),
+                                     QStringLiteral("español (Spanish)"),
                                      QStringLiteral("Deutsch (German)"),
                                      QStringLiteral("português (Brasil) (Portuguese)"),
                                      QStringLiteral("русский (Russian)")}));

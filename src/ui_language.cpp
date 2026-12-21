@@ -105,6 +105,9 @@ QList<Language> availableLanguages() {
         if (!validCode(code) || code == englishCode()) continue;
         const QLocale locale(code);
         QString native = locale.nativeLanguageName();
+        // CLDR names plain "es" after Spain ("español de España"); the catalogue
+        // is generic Spanish, so it is listed as "español".
+        if (code == QLatin1String("es")) native = QStringLiteral("español");
         // A regional code whose language name does not say the region
         // ("português" for pt_BR) gets the region's own name: "português
         // (Brasil)". Chinese names its variants by script instead (简体中文).
