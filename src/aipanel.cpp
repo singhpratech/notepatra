@@ -311,7 +311,7 @@ QString markdownBodyHtml(const QString &text, int messageIndex = -1) {
         const auto match = it.next();
         out += body.mid(cursor, match.capturedStart() - cursor);
         out += match.captured(0);
-        out += QString(
+        out += QCoreApplication::translate("AIPanel",
             "<div style='float:right;'>"
             "<a href='copy-code://message/%1/block/%2' "
             "style='color:#4EC9B0;font-size:10px;font-weight:600;"
@@ -626,7 +626,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     closeBtn->setFixedSize(36, 28);
     closeBtn->setCursor(Qt::PointingHandCursor);
     closeBtn->setFlat(true);
-    closeBtn->setToolTip("Close the AI dock (session stays — press Reset to clear chat)");
+    closeBtn->setToolTip(tr("Close the AI dock (session stays — press Reset to clear chat)"));
     closeBtn->setStyleSheet(
         "QPushButton { background: transparent; border: none; "
         "color: #E81123; font-weight: 700; padding: 0 0 2px 0; } "
@@ -696,27 +696,27 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto *backendCombo = new QComboBox;
     backendCombo->addItem("Ollama",             "Ollama");
     backendCombo->setItemData(backendCombo->count() - 1,
-        "Local Ollama daemon · 11434", Qt::ToolTipRole);
+        tr("Local Ollama daemon · 11434"), Qt::ToolTipRole);
 #ifndef NOTEPATRA_NO_CLOUD
     backendCombo->addItem("Ollama Cloud",       "Ollama Cloud");
     backendCombo->setItemData(backendCombo->count() - 1,
-        "Hosted Ollama models · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b",
+        tr("Hosted Ollama models · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b"),
         Qt::ToolTipRole);
 #endif
     backendCombo->addItem("llama.cpp (GGUF)",   "llama.cpp");
     backendCombo->setItemData(backendCombo->count() - 1,
-        "Self-hosted GGUF · llama-server on 8080", Qt::ToolTipRole);
+        tr("Self-hosted GGUF · llama-server on 8080"), Qt::ToolTipRole);
 #ifndef NOTEPATRA_NO_CLOUD
     backendCombo->addItem("OpenRouter",         "OpenRouter");
     backendCombo->setItemData(backendCombo->count() - 1,
-        "367 models routed across providers · paste OpenRouter key in Settings",
+        tr("367 models routed across providers · paste OpenRouter key in Settings"),
         Qt::ToolTipRole);
     backendCombo->addItem("OpenAI",             "OpenAI");
     backendCombo->setItemData(backendCombo->count() - 1,
-        "OpenAI direct · GPT-4o / GPT-5 / o-series", Qt::ToolTipRole);
+        tr("OpenAI direct · GPT-4o / GPT-5 / o-series"), Qt::ToolTipRole);
     backendCombo->addItem("Azure OpenAI",       "Azure OpenAI");
     backendCombo->setItemData(backendCombo->count() - 1,
-        "Azure OpenAI · enterprise Azure resource + deployment", Qt::ToolTipRole);
+        tr("Azure OpenAI · enterprise Azure resource + deployment"), Qt::ToolTipRole);
 #endif
     backendCombo->setFixedWidth(170);
 
@@ -841,7 +841,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 "QLabel { background: %1; color: %2; border: 1px solid %3; "
                 "border-radius: 4px; padding: 6px 10px; font-size: 12px; }")
                 .arg(warnBg, warnFg, warnBorder));
-            cloudConfigBanner->setText(QString(
+            //: %1 = AI provider name (OpenRouter, OpenAI, ...)
+            cloudConfigBanner->setText(tr(
                 "⚠ No %1 API key saved. Click <b>⚙ Settings</b> next to the "
                 "model dropdown to add one — both OpenRouter and OpenAI keys "
                 "can be saved side by side.")
@@ -863,7 +864,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             QString masked = key.length() > 12
                 ? key.left(8) + "…" + key.right(4)
                 : QString("•").repeated(key.length());
-            cloudConfigBanner->setText(QString(
+            //: %1 = AI provider name, %2 = masked API key
+            cloudConfigBanner->setText(tr(
                 "✓ %1 connected · key %2 · click <b>⚙</b> to change or remove")
                 .arg(backend).arg(masked));
         }
@@ -910,12 +912,12 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         completer->setCompletionMode(QCompleter::PopupCompletion);
         completer->setCompletionRole(Qt::EditRole);  // search the blob
         m_modelCombo->setCompleter(completer);
-        le->setPlaceholderText("type to search (e.g. claude · xai · gpt · gemini)");
+        le->setPlaceholderText(tr("type to search (e.g. claude · xai · gpt · gemini)"));
     }
     modelRow->addWidget(m_modelCombo, 1);
     m_refreshBtn = new QPushButton("↻");
     m_refreshBtn->setFixedWidth(28);
-    m_refreshBtn->setToolTip("Refresh model list from the selected backend");
+    m_refreshBtn->setToolTip(tr("Refresh model list from the selected backend"));
     modelRow->addWidget(m_refreshBtn);
 
     // Gear ⚙ — opens a guided AI Settings dialog. The dialog lets users
@@ -926,9 +928,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // now it owns the whole cloud-config story.
 #ifndef NOTEPATRA_NO_CLOUD
     // The dialog is cloud-provider only (keys + live Test request).
-    auto *gearBtn = new QPushButton("⚙ Settings");
+    auto *gearBtn = new QPushButton(tr("⚙ Settings"));
     gearBtn->setFixedHeight(26);
-    gearBtn->setToolTip("AI Settings — manage OpenRouter / OpenAI keys");
+    gearBtn->setToolTip(tr("AI Settings — manage OpenRouter / OpenAI keys"));
     gearBtn->setStyleSheet(QString(
         "QPushButton { background: %1; color: %2; border: 1px solid %3; "
         "border-radius: 4px; font-size: 11px; padding: 0 8px; }"
@@ -945,11 +947,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // Reset session — moved here in v0.1.48 from the bottom of the row so
     // the top-bar shape is just [backend | model ↻ ⚙ Reset]. Mode toggles
     // (Chat/Coding/Data + Think) live on a dedicated second row below.
-    m_clearBtn = new QPushButton("Reset");
+    m_clearBtn = new QPushButton(tr("Reset"));
     m_clearBtn->setObjectName("aiResetSessionButton");
     m_clearBtn->setFixedWidth(56);
     m_clearBtn->setStyleSheet("font-size: 11px;");
-    m_clearBtn->setToolTip("Reset the AI Assistant session");
+    m_clearBtn->setToolTip(tr("Reset the AI Assistant session"));
     modelRow->addWidget(m_clearBtn);
     layout->addLayout(modelRow);
     layout->addWidget(cloudConfigBanner);
@@ -1006,15 +1008,15 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         return btn;
     };
 
-    auto *chatBtn   = makeModeBtn("Chat",   pal.accent,
-        "General chat assistant — explain code, brainstorm, ask anything. "
-        "Default mode. No agentic file edits, no DB tools.");
-    auto *codingBtn = makeModeBtn("Coding", QStringLiteral("#4EC9B0"),
-        "Coding Agent — full agentic mode: read/write files, search workspace, "
-        "apply diffs, run shell commands. Returns code, applies changes.");
-    auto *dataBtn   = makeModeBtn("Data",   QStringLiteral("#FF9F43"),
-        "Data Analyst — query CSVs and saved DB connections, generate charts "
-        "inline. Best with capable models (banner appears if a smaller model is loaded).");
+    auto *chatBtn   = makeModeBtn(tr("Chat", "AI mode"),   pal.accent,
+        tr("General chat assistant — explain code, brainstorm, ask anything. "
+        "Default mode. No agentic file edits, no DB tools."));
+    auto *codingBtn = makeModeBtn(tr("Coding", "AI mode"), QStringLiteral("#4EC9B0"),
+        tr("Coding Agent — full agentic mode: read/write files, search workspace, "
+        "apply diffs, run shell commands. Returns code, applies changes."));
+    auto *dataBtn   = makeModeBtn(tr("Data", "AI mode"),   QStringLiteral("#FF9F43"),
+        tr("Data Analyst — query CSVs and saved DB connections, generate charts "
+        "inline. Best with capable models (banner appears if a smaller model is loaded)."));
 
     auto *modeGroup = new QButtonGroup(this);
     modeGroup->setExclusive(true);
@@ -1033,12 +1035,12 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     modeRow->addWidget(modeFrame);
     modeRow->addStretch();
 
-    m_thinkingCheck = new QCheckBox("Think");
+    m_thinkingCheck = new QCheckBox(tr("Think", "checkbox: show the model's reasoning"));
     m_thinkingCheck->setChecked(false);
     m_thinkingCheck->setStyleSheet(QString(
         "font-size: 11px; color: %1; margin-left: 8px;").arg(pal.muted));
-    m_thinkingCheck->setToolTip("Show the model's reasoning blocks (Qwen3, DeepSeek-R1). "
-                                "Off = faster, cleaner answers. On = see how the model thinks.");
+    m_thinkingCheck->setToolTip(tr("Show the model's reasoning blocks (Qwen3, DeepSeek-R1). "
+                                "Off = faster, cleaner answers. On = see how the model thinks."));
     modeRow->addWidget(m_thinkingCheck);
 
     // v0.1.55 — privacy / safety toggle. Default off so the AI cannot see
@@ -1046,7 +1048,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // glyph + colored state make the toggle's privacy posture obvious at
     // a glance (red lock = AI is blind, green key = AI can see). Tooltip
     // explains the surface so users know what it controls.
-    m_shareFileCheck = new QCheckBox(QStringLiteral("Auto-attach open file"));
+    m_shareFileCheck = new QCheckBox(tr("Auto-attach open file"));
     m_shareFileCheck->setChecked(Config::instance().aiShareOpenFile);
     m_shareFileCheck->setCursor(Qt::PointingHandCursor);
     auto applyShareCheckStyle = [this, pal]() {
@@ -1057,16 +1059,16 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             "border-radius: 4px; }")
             .arg(on ? (aiIsDark() ? "#9BD9A0" : "#1B5E20")    // green = AI can see
                     : (aiIsDark() ? "#F48771" : "#B92E1B"))); // red = AI blind
-        m_shareFileCheck->setText(on ? QStringLiteral("Auto-attaching open file")
-                                     : QStringLiteral("Auto-attach open file"));
+        m_shareFileCheck->setText(on ? tr("Auto-attaching open file")
+                                     : tr("Auto-attach open file"));
         m_shareFileCheck->setToolTip(on
-            ? "ON — the AI can see your currently-open file (path, language, "
-              "and content) and any other open editor tabs. Click to revoke."
-            : "OFF — your open file is not attached to your messages, and the "
+            ? tr("ON — the AI can see your currently-open file (path, language, "
+              "and content) and any other open editor tabs. Click to revoke.")
+            : tr("OFF — your open file is not attached to your messages, and the "
               "AI is not told which file is open. With a workspace folder open "
               "and a model that supports tools, it can still read files in "
               "that folder with its read tools when it needs to. Click to "
-              "attach the open file automatically.");
+              "attach the open file automatically."));
     };
     applyShareCheckStyle();
     connect(m_shareFileCheck, &QCheckBox::toggled, this,
@@ -1075,8 +1077,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             Config::instance().save();
             applyShareCheckStyle();
             setStatus(on
-                ? "Open file is now attached to AI messages"
-                : "Open file is no longer attached to AI messages",
+                ? tr("Open file is now attached to AI messages")
+                : tr("Open file is no longer attached to AI messages"),
                 false);
         });
     modeRow->addWidget(m_shareFileCheck);
@@ -1117,19 +1119,19 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
 
         if (m_customInput) {
             m_customInput->setPlaceholderText(
-                coding ? "Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript"
-              : data   ? "Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month"
-                       : "Type a message and press Enter to send…");
+                coding ? tr("Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript")
+              : data   ? tr("Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month")
+                       : tr("Type a message and press Enter to send…"));
         }
 
         if (m_thinkingCheck) {
             m_thinkingCheck->setEnabled(!coding);
             m_thinkingCheck->setToolTip(coding
-                ? "Disabled while Coding Mode is on — Coding Mode forces code-only output, "
+                ? tr("Disabled while Coding Mode is on — Coding Mode forces code-only output, "
                   "so reasoning blocks would interfere with the [Apply] button paste. "
-                  "Switch to Chat or Data to use thinking mode."
-                : "Show the model's reasoning blocks (Qwen3, DeepSeek-R1). "
-                  "Off = faster, cleaner answers. On = see how the model thinks.");
+                  "Switch to Chat or Data to use thinking mode.")
+                : tr("Show the model's reasoning blocks (Qwen3, DeepSeek-R1). "
+                  "Off = faster, cleaner answers. On = see how the model thinks."));
         }
 
         // v0.1.55 — collapse quick actions on every mode change. User
@@ -1569,7 +1571,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto *actionsToggleRow = new QHBoxLayout;
     actionsToggleRow->setContentsMargins(8, 2, 8, 0);
     actionsToggleRow->setSpacing(0);
-    auto *actionsToggle = new QPushButton("▸ Quick actions");
+    auto *actionsToggle = new QPushButton(tr("▸ Quick actions"));
     actionsToggle->setObjectName("aiQuickActionsToggle");
     actionsToggle->setCheckable(true);
     actionsToggle->setCursor(Qt::PointingHandCursor);
@@ -1578,8 +1580,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         "padding: 2px 4px; font-size: 11px; text-align: left; }"
         "QPushButton:hover { color: %2; }"
         "QPushButton:checked { color: %2; }").arg(pal.muted, pal.accent));
-    actionsToggle->setToolTip("Show/hide the 8 one-click prompt buttons (Explain · Find Bugs · Refactor · …) "
-                              "and the Insert / Replace / Copy apply row.");
+    actionsToggle->setToolTip(tr("Show/hide the 8 one-click prompt buttons (Explain · Find Bugs · Refactor · …) "
+                              "and the Insert / Replace / Copy apply row."));
     actionsToggleRow->addWidget(actionsToggle);
     actionsToggleRow->addStretch();
     layout->addLayout(actionsToggleRow);
@@ -1605,10 +1607,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto *actionsRow1 = new QHBoxLayout;
     actionsRow1->setContentsMargins(8, 4, 8, 4);
     actionsRow1->setSpacing(6);
-    auto *explainBtn = new QPushButton("Explain");
-    auto *fixBugsBtn = new QPushButton("Find Bugs");
-    auto *refactorBtn = new QPushButton("Refactor");
-    auto *testsBtn = new QPushButton("Write Tests");
+    auto *explainBtn = new QPushButton(tr("Explain"));
+    auto *fixBugsBtn = new QPushButton(tr("Find Bugs"));
+    auto *refactorBtn = new QPushButton(tr("Refactor"));
+    auto *testsBtn = new QPushButton(tr("Write Tests"));
     for (auto *b : {explainBtn, fixBugsBtn, refactorBtn, testsBtn}) {
         b->setFixedHeight(32);
         b->setStyleSheet(quickActionStyle);
@@ -1624,10 +1626,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto *actionsRow2 = new QHBoxLayout;
     actionsRow2->setContentsMargins(8, 0, 8, 4);
     actionsRow2->setSpacing(6);
-    auto *commentBtn = new QPushButton("Add Comments");
-    auto *docBtn = new QPushButton("Generate Docs");
-    auto *optimizeBtn = new QPushButton("Optimize");
-    auto *translateBtn = new QPushButton("Translate");
+    auto *commentBtn = new QPushButton(tr("Add Comments"));
+    auto *docBtn = new QPushButton(tr("Generate Docs"));
+    auto *optimizeBtn = new QPushButton(tr("Optimize"));
+    auto *translateBtn = new QPushButton(tr("Translate", "quick action: translate code to another language"));
     for (auto *b : {commentBtn, docBtn, optimizeBtn, translateBtn}) {
         b->setFixedHeight(32);
         b->setStyleSheet(quickActionStyle);
@@ -1644,16 +1646,16 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto *actionsRow3 = new QHBoxLayout;
     actionsRow3->setContentsMargins(8, 0, 8, 4);
     actionsRow3->setSpacing(4);
-    auto *fixJsonBtn = new QPushButton("Fix JSON");
-    auto *fixHtmlBtn = new QPushButton("Fix HTML");
-    auto *fixSqlBtn  = new QPushButton("Fix SQL");
+    auto *fixJsonBtn = new QPushButton(tr("Fix JSON"));
+    auto *fixHtmlBtn = new QPushButton(tr("Fix HTML"));
+    auto *fixSqlBtn  = new QPushButton(tr("Fix SQL"));
     for (auto *b : {fixJsonBtn, fixHtmlBtn, fixSqlBtn}) {
         b->setFixedHeight(32);
         b->setStyleSheet(quickActionStyle);
         b->setCursor(Qt::PointingHandCursor);
         b->setMinimumWidth(b->fontMetrics().horizontalAdvance(b->text()) + 28);
-        b->setToolTip("Strict minimal-change fix for the selection (or current file). "
-                      "Won't add fields, won't reformat, won't restructure.");
+        b->setToolTip(tr("Strict minimal-change fix for the selection (or current file). "
+                      "Won't add fields, won't reformat, won't restructure."));
         actionsRow3->addWidget(b);
     }
     actionsRow3->addStretch();
@@ -1664,9 +1666,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // text-dim palette colour so it's visible without competing with the
     // buttons. Wraps to two lines on narrow docks.
     auto *fixTip = new QLabel(
-        "Tip: For larger or repeated fixes, open Tools → JSON Tools "
+        tr("Tip: For larger or repeated fixes, open Tools → JSON Tools "
         "(or HTML / SQL) — dedicated panel with side-by-side diff, "
-        "regex-first repair, AI fallback.");
+        "regex-first repair, AI fallback."));
     fixTip->setWordWrap(true);
     fixTip->setStyleSheet(QString(
         "color: %1; font-size: 10px; padding: 2px 10px 4px;")
@@ -1681,9 +1683,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     auto *resultRow = new QHBoxLayout(m_resultActionsWrap);
     resultRow->setContentsMargins(8, 0, 8, 2);
     resultRow->setSpacing(4);
-    auto *insertBtn = new QPushButton("Insert at Cursor");
-    auto *replaceBtn = new QPushButton("Replace Selection");
-    auto *copyBtn = new QPushButton("Copy");
+    auto *insertBtn = new QPushButton(tr("Insert at Cursor"));
+    auto *replaceBtn = new QPushButton(tr("Replace Selection"));
+    auto *copyBtn = new QPushButton(tr("Copy"));
     for (auto *b : {insertBtn, replaceBtn, copyBtn}) {
         b->setFixedHeight(22);
         b->setStyleSheet("font-size: 10px; color: #888; padding: 0 8px;");
@@ -1697,7 +1699,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // Coding Mode's own handler still force-hides them; this toggle is
     // the user-controlled reveal when Coding Mode is off.
     connect(actionsToggle, &QPushButton::toggled, this, [this, actionsToggle](bool open) {
-        actionsToggle->setText(open ? "▾ Quick actions" : "▸ Quick actions");
+        actionsToggle->setText(open ? tr("▾ Quick actions") : tr("▸ Quick actions"));
         // Never unhide these when Coding Mode is on — Coding's whole point
         // is the minimal chat view. The chevron becomes a no-op visual
         // cue in that case.
@@ -1753,13 +1755,13 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     m_attachBtn->setIconSize(QSize(20, 20));
     m_attachBtn->setText("");
     m_attachBtn->setStyleSheet(aiIconButtonStyle(QColor("#4EC9B0")));
-    m_attachBtn->setToolTip("Attach image, PDF, DOCX, PPTX, code, or any text file as context");
-    m_attachBtn->setAccessibleName("Attach file");
+    m_attachBtn->setToolTip(tr("Attach image, PDF, DOCX, PPTX, code, or any text file as context"));
+    m_attachBtn->setAccessibleName(tr("Attach file"));
     customRow->addWidget(m_attachBtn);
 
     m_voiceBtn = new QPushButton;
     m_voiceBtn->setFixedSize(36, 36);
-    m_voiceBtn->setAccessibleName("Speech to text");
+    m_voiceBtn->setAccessibleName(tr("Speech to text"));
     updateVoiceButtonVisual(false);
 #ifdef Q_OS_LINUX
     // STT pipeline is arecord + whisper CLI — hide the button unless both exist.
@@ -1775,7 +1777,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // scrolls after that. Enter sends, Shift+Enter inserts a newline
     // (standard chat-app semantics; handled in eventFilter below).
     m_customInput = new QPlainTextEdit;
-    m_customInput->setPlaceholderText("Ask anything about your code, or paste a snippet…");
+    m_customInput->setPlaceholderText(tr("Ask anything about your code, or paste a snippet…"));
     m_customInput->setStyleSheet(QString(
         "QPlainTextEdit { background: %1; color: %2; border: 1px solid %3; "
         "border-radius: 12px; padding: 8px 14px; font-size: 13px; }"
@@ -1934,7 +1936,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         });
     }
 
-    m_sendBtn = new QPushButton("Send");
+    m_sendBtn = new QPushButton(tr("Send"));
     m_sendBtn->setFixedSize(72, 36);
     m_sendBtn->setStyleSheet(QString(
         "QPushButton { background: %1; color: white; border: none; "
@@ -1946,7 +1948,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
              aiIsDark() ? "#0A4F7C" : "#A55B40"));
     customRow->addWidget(m_sendBtn);
 
-    m_stopBtn = new QPushButton("Stop");
+    m_stopBtn = new QPushButton(tr("Stop"));
     m_stopBtn->setFixedSize(56, 36);
     m_stopBtn->setEnabled(false);
     m_stopBtn->setStyleSheet(QString(
@@ -2011,20 +2013,20 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             return btn;
         };
 
-        m_chatSegBtn = makeSegBtn("Ask", pal.accent,
-            "Ask — read-only. The AI can read workspace files on demand "
+        m_chatSegBtn = makeSegBtn(tr("Ask", "AI segment: read-only"), pal.accent,
+            tr("Ask — read-only. The AI can read workspace files on demand "
             "but never writes to disk. Picks how the CURRENT conversation "
-            "behaves; the Chat / Coding / Data buttons above pick the AI INTENT.",
+            "behaves; the Chat / Coding / Data buttons above pick the AI INTENT."),
             "border-top-left-radius: 6px; border-bottom-left-radius: 6px;");
-        m_composeSegBtn = makeSegBtn("Compose", QStringLiteral("#4EC9B0"),
-            "Compose — tools enabled but write_file / apply_diff are "
+        m_composeSegBtn = makeSegBtn(tr("Compose", "AI segment: review edits"), QStringLiteral("#4EC9B0"),
+            tr("Compose — tools enabled but write_file / apply_diff are "
             "forced to dry_run. Proposed edits land in the Edit Plan "
-            "list (inline below the chat) for you to review + Apply.",
+            "list (inline below the chat) for you to review + Apply."),
             "border-radius: 0;");
-        m_agentSegBtn = makeSegBtn("Agent", QStringLiteral("#E07B5A"),
-            "Agent — the model runs tools in a loop. Reads run on "
+        m_agentSegBtn = makeSegBtn(tr("Agent", "AI segment: autonomous"), QStringLiteral("#E07B5A"),
+            tr("Agent — the model runs tools in a loop. Reads run on "
             "their own; each write shows an Approve card before it "
-            "touches disk.",
+            "touches disk."),
             "border-top-right-radius: 6px; border-bottom-right-radius: 6px;");
 
         auto *segGroup = new QButtonGroup(this);
@@ -2180,7 +2182,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         endAssistantBubble();
         // hardening: surface even an empty error string with a generic notice
         // so a silent backend failure never becomes an invisible failure.
-        appendErrorBubble(msg.isEmpty() ? QStringLiteral("AI request failed.") : msg);
+        appendErrorBubble(msg.isEmpty() ? tr("AI request failed.") : msg);
         if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn
     });
     connect(m_clearBtn, &QPushButton::clicked, this, &AIPanel::clearChat);
@@ -2213,15 +2215,16 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 serverDown && (!QStandardPaths::findExecutable("llama-server").isEmpty() ||
                                !QStandardPaths::findExecutable("llamafile").isEmpty());
             if (!serverDown) {
-                m_modelCombo->addItem(QString("● Loaded: %1").arg(models.first()));
+                //: %1 = model name currently loaded in llama-server
+                m_modelCombo->addItem(tr("● Loaded: %1").arg(models.first()));
                 m_modelCombo->setItemData(0, models.first(), Qt::UserRole);
                 m_modelCombo->insertSeparator(m_modelCombo->count());
             } else {
                 // Disabled header reflects whether llama-server is on PATH
                 // ("installed but not running") vs absent entirely.
                 const QString header = serverInstalledHere
-                    ? QStringLiteral("— llama-server installed but not running · pick a GGUF below —")
-                    : QStringLiteral("— llama.cpp not installed · pick one to download a GGUF —");
+                    ? tr("— llama-server installed but not running · pick a GGUF below —")
+                    : tr("— llama.cpp not installed · pick one to download a GGUF —");
                 m_modelCombo->addItem(header);
                 if (auto *m = qobject_cast<QStandardItemModel*>(m_modelCombo->model())) {
                     if (auto *it = m->item(0)) {
@@ -2240,40 +2243,40 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             static const GgufEntry CATALOG[] = {
                 {"Qwen2.5-Coder 1.5B (Q4_K_M)", "1.5B", "Qwen — code",
                     "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
-                    "Tiny code model — fast on CPU. ~1 GB. Great default."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Tiny code model — fast on CPU. ~1 GB. Great default.")},
                 {"Qwen2.5-Coder 7B (Q4_K_M)", "7B", "Qwen — code",
                     "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
-                    "Best small-model coding choice. ~4.7 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Best small-model coding choice. ~4.7 GB.")},
                 {"Qwen2.5-Coder 14B (Q4_K_M)", "14B", "Qwen — code",
                     "https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF/resolve/main/qwen2.5-coder-14b-instruct-q4_k_m.gguf",
-                    "Excellent code model — needs 16 GB+ RAM. ~8.4 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Excellent code model — needs 16 GB+ RAM. ~8.4 GB.")},
                 {"Qwen2.5 7B (Q4_K_M)", "7B", "Qwen — chat",
                     "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/main/qwen2.5-7b-instruct-q4_k_m.gguf",
-                    "General-purpose chat model from Alibaba."},
+                    QT_TRANSLATE_NOOP("AIPanel", "General-purpose chat model from Alibaba.")},
                 {"Llama 3.2 3B (Q4_K_M)", "3B", "Meta — small",
                     "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
-                    "Small, fast Meta model. ~2 GB. Good for short chats."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Small, fast Meta model. ~2 GB. Good for short chats.")},
                 {"Llama 3.1 8B (Q4_K_M)", "8B", "Meta — chat",
                     "https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/resolve/main/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
-                    "Capable mid-size Meta model. ~4.9 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Capable mid-size Meta model. ~4.9 GB.")},
                 {"Phi-4 14B (Q4_K_M)", "14B", "Microsoft",
                     "https://huggingface.co/bartowski/phi-4-GGUF/resolve/main/phi-4-Q4_K_M.gguf",
-                    "Microsoft's smart compact model. ~9 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Microsoft's smart compact model. ~9 GB.")},
                 {"Gemma 2 2B (Q4_K_M)", "2B", "Google",
                     "https://huggingface.co/bartowski/gemma-2-2b-it-GGUF/resolve/main/gemma-2-2b-it-Q4_K_M.gguf",
-                    "Google's smallest Gemma — great on weak hardware. ~1.6 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Google's smallest Gemma — great on weak hardware. ~1.6 GB.")},
                 {"Gemma 2 9B (Q4_K_M)", "9B", "Google",
                     "https://huggingface.co/bartowski/gemma-2-9b-it-GGUF/resolve/main/gemma-2-9b-it-Q4_K_M.gguf",
-                    "Google's mid-size Gemma. ~5.8 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Google's mid-size Gemma. ~5.8 GB.")},
                 {"Mistral 7B Instruct v0.3 (Q4_K_M)", "7B", "Mistral",
                     "https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/resolve/main/Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
-                    "Mistral's classic 7B chat model. ~4.4 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Mistral's classic 7B chat model. ~4.4 GB.")},
                 {"DeepSeek-Coder-V2-Lite (Q4_K_M)", "16B (MoE)", "DeepSeek",
                     "https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/resolve/main/DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf",
-                    "MoE coding model — only 2.4B active params. ~10 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "MoE coding model — only 2.4B active params. ~10 GB.")},
                 {"StarCoder2 3B (Q4_K_M)", "3B", "BigCode — code",
                     "https://huggingface.co/bartowski/starcoder2-3b-GGUF/resolve/main/starcoder2-3b-Q4_K_M.gguf",
-                    "Compact code completion model. ~2 GB."},
+                    QT_TRANSLATE_NOOP("AIPanel", "Compact code completion model. ~2 GB.")},
             };
             QString lastFamily;
             for (const auto &e : CATALOG) {
@@ -2294,14 +2297,15 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 m_modelCombo->setItemData(idx, label, Qt::UserRole);
                 m_modelCombo->setItemData(idx, QString::fromUtf8(e.url), Qt::UserRole + 1);
                 m_modelCombo->setItemData(idx,
-                    QString("%1 · %2 · %3 GB / RAM\n%4\n\nGGUF URL: %5")
+                    //: %1 = model, %2 = parameter count, %3 = RAM range, %4 = description, %5 = download URL
+                    tr("%1 · %2 · %3 GB / RAM\n%4\n\nGGUF URL: %5")
                         .arg(QString::fromUtf8(e.label),
                              QString::fromUtf8(e.params),
                              QString::fromUtf8(e.params).startsWith("1") ? "1-2" :
                              QString::fromUtf8(e.params).startsWith("2") ? "2-3" :
                              QString::fromUtf8(e.params).startsWith("3") ? "3-4" :
                              QString::fromUtf8(e.params).startsWith("7") ? "5-8" : "8+",
-                             QString::fromUtf8(e.useCase),
+                             tr(e.useCase),
                              QString::fromUtf8(e.url)),
                     Qt::ToolTipRole);
             }
@@ -2316,14 +2320,14 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 !QStandardPaths::findExecutable("llamafile").isEmpty();
             QString status;
             if (!models.isEmpty()) {
-                status = QString("llama.cpp · loaded %1 · plus %2 catalog options below")
+                status = tr("llama.cpp · loaded %1 · plus %2 catalog options below")
                             .arg(models.first()).arg(sizeof(CATALOG)/sizeof(CATALOG[0]));
             } else if (serverInstalled) {
-                status = QString("llama-server is installed but not running. "
+                status = tr("llama-server is installed but not running. "
                                  "Pick a GGUF below and run `llama-server -m <file>`, "
                                  "then click ↻.");
             } else {
-                status = QString("llama.cpp not installed. Install it (brew install "
+                status = tr("llama.cpp not installed. Install it (brew install "
                                  "llama.cpp · or build from github.com/ggml-org/llama.cpp), "
                                  "pick a GGUF below, and run `llama-server -m <file>`.");
             }
@@ -2367,8 +2371,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         if (models.isEmpty()) {
             m_modelCombo->addItem("(no models installed)");
             m_modelCombo->setEnabled(false);
-            setStatus("Ollama running but no models. Pull a small one: "
-                      "ollama pull qwen2.5-coder:3b", true);
+            setStatus(tr("Ollama running but no models. Pull a small one: "
+                      "ollama pull qwen2.5-coder:3b"), true);
         } else {
             m_modelCombo->addItems(models);
             m_modelCombo->setEnabled(true);
@@ -2395,9 +2399,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             int idx = m_modelCombo->findText(prev);
             if (idx < 0) idx = pickPreferred();
             m_modelCombo->setCurrentIndex(idx);
-            setStatus(QString("Ollama: %1 model%2 detected · using %3")
+            //: %1 = number of models, %2 = selected model
+            setStatus((models.size() == 1 ? tr("Ollama: %1 model detected · using %2")
+                                          : tr("Ollama: %1 models detected · using %2"))
                       .arg(models.size())
-                      .arg(models.size() == 1 ? "" : "s")
                       .arg(m_modelCombo->currentText()), false);
         }
         decorateModelsByMode();
@@ -2468,7 +2473,8 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 if (!dataArr.isEmpty()) {
                     renderGroupedModelTree(dataArr);
                     const qint64 ageH = (QDateTime::currentSecsSinceEpoch() - fetched) / 3600;
-                    setStatus(QString("Showing cached %1 catalog (%2 models, %3 h old). "
+                    //: %1 = provider, %2 = model count, %3 = age in hours, %4 = API host
+                    setStatus(tr("Showing cached %1 catalog (%2 models, %3 h old). "
                                       "Click ↻ to refresh from %4 API.")
                                   .arg(isOpenRouter ? "OpenRouter" : "OpenAI")
                                   .arg(dataArr.size()).arg(ageH)
@@ -2643,10 +2649,10 @@ void AIPanel::setWorkspaceContext(const QString &selectedText,
 
 void AIPanel::refreshModels() {
     if (!m_ollama) {  // hardening: guard m_ollama (refreshModels can fire from QTimer::singleShot before ctor wires it up)
-        setStatus(QStringLiteral("AI client not ready"), true);
+        setStatus(tr("AI client not ready"), true);
         return;
     }
-    setStatus("Detecting Ollama models...", false);
+    setStatus(tr("Detecting Ollama models..."), false);
     m_ollama->listModels();
 }
 
@@ -2768,7 +2774,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
     reasonOut.clear();
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
-        reasonOut = "could not open file";
+        reasonOut = QCoreApplication::translate("AIPanel", "could not open file");
         return QString();
     }
 
@@ -2776,7 +2782,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
         // Load as QImage, re-encode as PNG (predictable format), base64
         QImage img;
         if (!img.loadFromData(f.readAll())) {
-            reasonOut = "image format not recognised by Qt";
+            reasonOut = QCoreApplication::translate("AIPanel", "image format not recognised by Qt");
             return QString();
         }
         // Downscale very large images so we don't blow Ollama's context
@@ -2795,7 +2801,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
         QByteArray data = f.readAll();
         // Cap at 100 KB to avoid blowing the context window
         if (data.size() > 100 * 1024) {
-            reasonOut = QString("file is %1 KB — truncated to 100 KB").arg(data.size() / 1024);
+            reasonOut = QCoreApplication::translate("AIPanel", "file is %1 KB — truncated to 100 KB").arg(data.size() / 1024);
             data = data.left(100 * 1024);
         }
         return QString::fromUtf8(data);
@@ -2807,13 +2813,13 @@ static QString extractFileContent(const QString &path, const QString &kind,
         QProcess p;
         p.start("pdftotext", {"-layout", path, "-"});
         if (!p.waitForStarted(1500)) {
-            reasonOut = "pdftotext not installed (apt install poppler-utils)";
+            reasonOut = QCoreApplication::translate("AIPanel", "pdftotext not installed (apt install poppler-utils)");
             return QString();
         }
         p.waitForFinished(15000);
         QByteArray text = p.readAllStandardOutput();
         if (text.isEmpty()) {
-            reasonOut = "PDF text extraction returned empty (scanned PDF?)";
+            reasonOut = QCoreApplication::translate("AIPanel", "PDF text extraction returned empty (scanned PDF?)");
             return QString();
         }
         if (text.size() > 100 * 1024) text = text.left(100 * 1024);
@@ -2830,13 +2836,13 @@ static QString extractFileContent(const QString &path, const QString &kind,
         QProcess p;
         p.start("unzip", {"-p", path, innerPath});
         if (!p.waitForStarted(1500)) {
-            reasonOut = "unzip not installed (apt install unzip)";
+            reasonOut = QCoreApplication::translate("AIPanel", "unzip not installed (apt install unzip)");
             return QString();
         }
         p.waitForFinished(15000);
         QByteArray xml = p.readAllStandardOutput();
         if (xml.isEmpty()) {
-            reasonOut = QString("could not extract %1 from %2").arg(innerPath, path);
+            reasonOut = QCoreApplication::translate("AIPanel", "could not extract %1 from %2").arg(innerPath, path);
             return QString();
         }
         // Strip XML tags crudely — good enough for prompt context
@@ -2848,7 +2854,7 @@ static QString extractFileContent(const QString &path, const QString &kind,
         return text;
     }
 
-    reasonOut = "unsupported file kind: " + kind;
+    reasonOut = QCoreApplication::translate("AIPanel", "unsupported file kind: %1").arg(kind);
     return QString();
 }
 
@@ -2868,7 +2874,7 @@ bool AIPanel::eventFilter(QObject *obj, QEvent *evt) {
         m_attachmentChip->setText("");
         m_attachmentChip->setVisible(false);
         m_attachmentChip->setFixedHeight(0);
-        setStatus("Attachment removed", false);
+        setStatus(tr("Attachment removed"), false);
         return true;
     }
     // Cursor / Copilot / ChatGPT semantics for the multi-line input:
@@ -2927,31 +2933,31 @@ bool AIPanel::eventFilter(QObject *obj, QEvent *evt) {
 
 void AIPanel::toggleSpeechToText() {
     if (m_transcribeProcess) {
-        setStatus("Speech-to-text is still transcribing the last recording", true);
+        setStatus(tr("Speech-to-text is still transcribing the last recording"), true);
         return;
     }
 
     if (m_recordProcess) {
-        setStatus("Stopping microphone capture…", false);
+        setStatus(tr("Stopping microphone capture…"), false);
         m_recordProcess->terminate();
         return;
     }
 
     const QString recorder = findFirstExecutable({"arecord"});
     if (recorder.isEmpty()) {
-        setStatus("STT unavailable: arecord not installed on this system", true);
+        setStatus(tr("STT unavailable: arecord not installed on this system"), true);
         return;
     }
 
     const QString whisper = findFirstExecutable({"whisper"});
     if (whisper.isEmpty()) {
-        setStatus("STT unavailable: install local whisper CLI first", true);
+        setStatus(tr("STT unavailable: install local whisper CLI first"), true);
         return;
     }
 
     const QString tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     if (tempDir.isEmpty()) {
-        setStatus("STT unavailable: no writable temp directory", true);
+        setStatus(tr("STT unavailable: no writable temp directory"), true);
         return;
     }
 
@@ -2967,14 +2973,14 @@ void AIPanel::toggleSpeechToText() {
 
     process->start(recorder, {"-q", "-f", "S16_LE", "-r", "16000", "-c", "1", m_recordedAudioPath});
     if (!process->waitForStarted(1500)) {
-        setStatus("STT unavailable: could not start microphone recorder", true);
+        setStatus(tr("STT unavailable: could not start microphone recorder"), true);
         process->deleteLater();
         m_recordProcess = nullptr;
         return;
     }
 
     updateVoiceButtonVisual(true);
-    setStatus("Recording… click Stop to transcribe with local whisper", false);
+    setStatus(tr("Recording… click Stop to transcribe with local whisper"), false);
 }
 
 void AIPanel::handleRecordFinished(int exitCode, QProcess *process) {
@@ -2992,7 +2998,7 @@ void AIPanel::handleRecordFinished(int exitCode, QProcess *process) {
 
     QFileInfo info(m_recordedAudioPath);
     if (!info.exists() || info.size() < 512) {
-        setStatus("STT recording failed or was too short", true);
+        setStatus(tr("STT recording failed or was too short"), true);
         return;
     }
 
@@ -3002,7 +3008,7 @@ void AIPanel::handleRecordFinished(int exitCode, QProcess *process) {
 void AIPanel::startTranscription(const QString &audioPath) {
     const QString whisper = findFirstExecutable({"whisper"});
     if (whisper.isEmpty()) {
-        setStatus("STT unavailable: install local whisper CLI first", true);
+        setStatus(tr("STT unavailable: install local whisper CLI first"), true);
         return;
     }
 
@@ -3012,7 +3018,7 @@ void AIPanel::startTranscription(const QString &audioPath) {
     auto *process = new QProcess(this);
     m_transcribeProcess = process;
     m_voiceBtn->setEnabled(false);
-    setStatus("Transcribing speech locally…", false);
+    setStatus(tr("Transcribing speech locally…"), false);
 
     connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, [this, process, audioPath](int exitCode, QProcess::ExitStatus) {
@@ -3029,7 +3035,7 @@ void AIPanel::startTranscription(const QString &audioPath) {
     });
 
     if (!process->waitForStarted(1500)) {
-        setStatus("STT unavailable: could not start whisper CLI", true);
+        setStatus(tr("STT unavailable: could not start whisper CLI"), true);
         m_voiceBtn->setEnabled(true);
         process->deleteLater();
         m_transcribeProcess = nullptr;
@@ -3050,13 +3056,13 @@ void AIPanel::handleTranscriptionFinished(int exitCode, QProcess *process, const
     const QString transcriptPath = info.absolutePath() + "/" + info.completeBaseName() + ".txt";
     QFile transcriptFile(transcriptPath);
     if (exitCode != 0 || !transcriptFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        setStatus("STT transcription failed — whisper CLI did not return a transcript", true);
+        setStatus(tr("STT transcription failed — whisper CLI did not return a transcript"), true);
         return;
     }
 
     QString transcript = QString::fromUtf8(transcriptFile.readAll()).trimmed();
     if (transcript.isEmpty()) {
-        setStatus("STT transcription returned empty text", true);
+        setStatus(tr("STT transcription returned empty text"), true);
         return;
     }
 
@@ -3071,7 +3077,7 @@ void AIPanel::handleTranscriptionFinished(int exitCode, QProcess *process, const
     QTextCursor c = m_customInput->textCursor();
     c.movePosition(QTextCursor::End);
     m_customInput->setTextCursor(c);
-    setStatus("✓ Speech transcribed into the AI prompt box", false);
+    setStatus(tr("✓ Speech transcribed into the AI prompt box"), false);
 }
 
 // Thin forwarder — the real implementation now lives in ai_context.cpp so
@@ -3343,7 +3349,7 @@ void AIPanel::sendPrompt(const QString &action) {
     // sendPrompt can be reached via QButtonGroup activation that fires before
     // ctor fully wires every member, or after a teardown signal storm.
     if (!m_ollama || !m_customInput || !m_modelCombo) {
-        setStatus(QStringLiteral("AI panel not ready — try again in a moment"), true);
+        setStatus(tr("AI panel not ready — try again in a moment"), true);
         return;
     }
     // Pull the freshest workspace state right before we send. The provider
@@ -3376,8 +3382,8 @@ void AIPanel::sendPrompt(const QString &action) {
             model = typed;
     }
     if (model.startsWith("(") || !m_modelCombo->isEnabled()) {
-        setStatus("No Ollama model selected", true);
-        appendErrorBubble(
+        setStatus(tr("No Ollama model selected"), true);
+        appendErrorBubble(tr(
             "No Ollama model selected.\n\n"
             "1. Install Ollama: https://ollama.com\n"
             "2. Start it: ollama serve\n"
@@ -3388,7 +3394,7 @@ void AIPanel::sendPrompt(const QString &action) {
             "     ollama pull gemma2:2b          (~1.6 GB, smallest)\n"
             "     ollama pull gemma3:4b          (~3 GB, newer)\n"
             "     ollama pull llama3.2:3b        (~2 GB, Meta)\n\n"
-            "4. Click the refresh button above");
+            "4. Click the refresh button above"));
         return;
     }
 
@@ -3413,22 +3419,22 @@ void AIPanel::sendPrompt(const QString &action) {
         // Context gate: Coding needs a workspace root. Data needs at least
         // one saved DB connection. Refuse with a one-click setup pointer.
         if (codingNow && m_workspaceRoot.isEmpty()) {
-            appendErrorBubble(
+            appendErrorBubble(tr(
                 "Coding Mode needs an open folder so I can read/edit your "
                 "files. Open one via File → Open Folder as Workspace... (or "
                 "drag a folder onto the window), then ask again. If you just "
                 "want to chat about code in general (no file ops), switch to "
-                "Chat mode.");
+                "Chat mode."));
             return;
         }
         const bool csvSource = CsvAnalyst::looksLikeCsv(m_pendingFilePath)
                                || !openCsvRel.isEmpty();
         if (dataNow && !csvSource && DbConnections::loadAll().isEmpty()) {
-            appendErrorBubble(
+            appendErrorBubble(tr(
                 "Data Mode needs something to analyse. Open or attach a CSV / "
                 "TSV file (paperclip button next to the input), or click Manage "
                 "Connections… in the Data row above to add a database "
-                "connection, then ask again.");
+                "connection, then ask again."));
             return;
         }
 
@@ -3445,10 +3451,10 @@ void AIPanel::sendPrompt(const QString &action) {
     if (action != QLatin1String("custom") && !m_contextIsSelection
         && !(isCodingMode() && Config::instance().aiShareOpenFile
              && !m_currentFileText.isEmpty())) {
-        appendErrorBubble(
+        appendErrorBubble(tr(
             "Select the code you want this action to work on, then try again. "
             "The AI can't see the rest of your file unless you switch to Coding "
-            "mode and turn on Auto-attach open file.");
+            "mode and turn on Auto-attach open file."));
         return;
     }
 
@@ -3754,7 +3760,7 @@ void AIPanel::sendPrompt(const QString &action) {
                                   ? QStringLiteral("csv") : QStringLiteral("file");
             userBubbleText = QString("[%1: %2]\n%3").arg(tag, fi.fileName(), userBubbleText);
         } else if (!reason.isEmpty()) {
-            setStatus("✗ attachment error: " + reason, true);
+            setStatus(tr("✗ attachment error: %1").arg(reason), true);
         }
 
         // Clear the attachment after sending so the next message is fresh
@@ -3801,9 +3807,10 @@ void AIPanel::sendPrompt(const QString &action) {
     // they see; setStatus is overwritten by streaming-stats milliseconds
     // later, but it persists long enough for the warning to register.
     if (redactionCount > 0) {
-        const QString plural = (redactionCount == 1) ? "credential" : "credentials";
-        setStatus(QString("⚠ Redacted %1 %2 from outgoing prompt — rotate any real secrets")
-                      .arg(redactionCount).arg(plural), true);
+        setStatus((redactionCount == 1
+                       ? tr("⚠ Redacted %1 credential from outgoing prompt — rotate any real secrets")
+                       : tr("⚠ Redacted %1 credentials from outgoing prompt — rotate any real secrets"))
+                      .arg(redactionCount), true);
     }
 
     // Opt-in debug sink for end-to-end verification of the context pipeline.
@@ -4052,7 +4059,7 @@ void AIPanel::clearChat() {
     // the cleared bubbles back.
     activeMessages().clear();
     saveChatHistoryNow();
-    setStatus("AI Assistant session reset (active mode only)", false);
+    setStatus(tr("AI Assistant session reset (active mode only)"), false);
 }
 
 void AIPanel::updateVoiceButtonVisual(bool recording) {
@@ -4061,12 +4068,12 @@ void AIPanel::updateVoiceButtonVisual(bool recording) {
     if (recording) {
         m_voiceBtn->setIcon(makeStopIcon(Qt::white));
         m_voiceBtn->setIconSize(QSize(18, 18));
-        m_voiceBtn->setToolTip("Stop recording and transcribe the captured speech locally");
+        m_voiceBtn->setToolTip(tr("Stop recording and transcribe the captured speech locally"));
         m_voiceBtn->setStyleSheet(aiIconButtonStyle(QColor("#C54A4A"), true));
     } else {
         m_voiceBtn->setIcon(makeMicrophoneIcon(QColor("#F2C14E")));
         m_voiceBtn->setIconSize(QSize(18, 18));
-        m_voiceBtn->setToolTip("Record speech and transcribe it locally with whisper CLI");
+        m_voiceBtn->setToolTip(tr("Record speech and transcribe it locally with whisper CLI"));
         m_voiceBtn->setStyleSheet(aiIconButtonStyle(QColor("#F2C14E")));
     }
     m_voiceBtn->setText("");
@@ -4129,10 +4136,10 @@ static void aiAddUserBubble(QVBoxLayout *target, const QString &text,
     pillLay->addWidget(msg);
     stackLay->addWidget(pill, 0, Qt::AlignRight);
 
-    auto *copyBtn = new QPushButton("⧉ copy");
+    auto *copyBtn = new QPushButton(QCoreApplication::translate("AIPanel", "⧉ copy"));
     copyBtn->setCursor(Qt::PointingHandCursor);
     copyBtn->setFlat(true);
-    copyBtn->setToolTip("Copy this message to the clipboard");
+    copyBtn->setToolTip(QCoreApplication::translate("AIPanel", "Copy this message to the clipboard"));
     copyBtn->setStyleSheet(QString(
         "QPushButton { "
         "  color: %1; font-size: 10px; font-weight: 600; "
@@ -4193,16 +4200,16 @@ static QFrame *aiAddAssistantCard(QVBoxLayout *target,
         QString inlineStats;
         if (msg.evalTokens > 0 && ms > 200) {
             const double tps = msg.evalTokens * 1000.0 / ms;
-            inlineStats = QString("⏱ %1 tok · %2 tok/s · %3 s")
+            inlineStats = QCoreApplication::translate("AIPanel", "⏱ %1 tok · %2 tok/s · %3 s")
                               .arg(msg.evalTokens)
                               .arg(QString::number(tps, 'f', 1))
                               .arg(QString::number(secs, 'f', 1));
         } else if (msg.evalTokens > 0) {
-            inlineStats = QString("⏱ %1 tok · %2 s")
+            inlineStats = QCoreApplication::translate("AIPanel", "⏱ %1 tok · %2 s")
                               .arg(msg.evalTokens)
                               .arg(QString::number(secs, 'f', 1));
         } else {
-            inlineStats = QString("⏱ %1 s").arg(QString::number(secs, 'f', 1));
+            inlineStats = QCoreApplication::translate("AIPanel", "⏱ %1 s").arg(QString::number(secs, 'f', 1));
         }
         auto *inlineStatsLbl = new QLabel(inlineStats);
         inlineStatsLbl->setStyleSheet(QString(
@@ -4212,7 +4219,7 @@ static QFrame *aiAddAssistantCard(QVBoxLayout *target,
         headerRow->addWidget(inlineStatsLbl);
     }
     headerRow->addStretch(1);
-    auto *copyBtn = new QPushButton("⧉ copy");
+    auto *copyBtn = new QPushButton(QCoreApplication::translate("AIPanel", "⧉ copy"));
     copyBtn->setCursor(Qt::PointingHandCursor);
     copyBtn->setFlat(true);
     copyBtn->setStyleSheet(QString(
@@ -4339,7 +4346,7 @@ static QFrame *aiAddAssistantCard(QVBoxLayout *target,
                 afterSpacer->setStyleSheet("background: transparent;");
                 outer->addWidget(afterSpacer);
             } else if (!chartErr.isEmpty()) {
-                auto *errLbl = new QLabel(QStringLiteral("⚠ Chart spec error: ") + chartErr);
+                auto *errLbl = new QLabel(QCoreApplication::translate("AIPanel", "⚠ Chart spec error: %1").arg(chartErr));
                 errLbl->setStyleSheet(
                     "color: #c0392b; font-size: 11px; font-style: italic; "
                     "padding: 10px 0; margin: 6px 0;");
@@ -4378,7 +4385,7 @@ static void aiAddErrorCard(QVBoxLayout *target, const QString &text,
     auto *lay = new QVBoxLayout(card);
     lay->setContentsMargins(14, 12, 14, 12);
     lay->setSpacing(4);
-    auto *lbl = new QLabel("ERROR");
+    auto *lbl = new QLabel(QCoreApplication::translate("AIPanel", "ERROR"));
     lbl->setStyleSheet(QString(
         "color: %1; font-size: 10px; font-weight: 700; letter-spacing: 1.2px;")
         .arg(pal.errBorder));
@@ -4435,7 +4442,7 @@ void AIPanel::renderTranscript() {
         const QVector<ChatMessage> &cbMsgs = activeMessages();
         if (index >= 0 && index < cbMsgs.size()) {
             QApplication::clipboard()->setText(cbMsgs.at(index).text);
-            setStatus("✓ Response copied to clipboard", false);
+            setStatus(tr("✓ Response copied to clipboard"), false);
         }
     };
     for (int i = 0; i < msgs.size(); ++i) {
@@ -4505,7 +4512,7 @@ void AIPanel::appendErrorBubble(const QString &text) {
     ChatMessage message;
     message.role = ChatMessage::Error;
     // hardening: never push a totally empty error — the user must see SOMETHING.
-    message.text = text.isEmpty() ? QStringLiteral("AI request failed.") : text;
+    message.text = text.isEmpty() ? tr("AI request failed.") : text;
     activeMessages().push_back(message);
     scheduleChatSave();
     if (m_chatLayout) renderTranscript();  // hardening: skip render when chat surface not built yet
@@ -4615,14 +4622,16 @@ void AIPanel::dropEvent(QDropEvent *event) {
     else if (kind == QLatin1String("xlsx"))  icon = QStringLiteral("[xls]");
 
     if (m_attachmentChip) {
-        m_attachmentChip->setText(QString("%1 %2 (%3 KB) — will be included as context. Click chip to remove.")
+        //: %1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB
+        m_attachmentChip->setText(tr("%1 %2 (%3 KB) — will be included as context. Click chip to remove.")
                                   .arg(icon).arg(name).arg(sizeKb));
         m_attachmentChip->setVisible(true);
         m_attachmentChip->setFixedHeight(24);
         m_attachmentChip->installEventFilter(this);
     }
 
-    setStatus(QString("✓ Attached (drop): %1 (%2)").arg(name).arg(kind), false);
+    //: %2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)
+    setStatus(tr("✓ Attached (drop): %1 (%2)").arg(name).arg(kind), false);
     event->acceptProposedAction();
 }
 
@@ -4656,10 +4665,10 @@ void AIPanel::refreshAttachedDbsChip() {
         const QStringList tables = DbConnections::listTables(r, &ok);
         const QString safeName = r.name.toHtmlEscaped();
         if (ok) {
-            parts << QStringLiteral("<b>%1</b> (%2 tables)")
+            parts << tr("<b>%1</b> (%2 tables)")
                 .arg(safeName).arg(tables.size());
         } else {
-            parts << QStringLiteral("<b>%1</b> <span style='color:#c0392b'>"
+            parts << tr("<b>%1</b> <span style='color:#c0392b'>"
                 "(can't connect)</span>").arg(safeName);
         }
     }
@@ -4733,11 +4742,12 @@ void AIPanel::renderGroupedModelTree(const QJsonArray &dataArr) {
         const QJsonObject p = obj.value("pricing").toObject();
         const double inP  = p.value("prompt").toString().toDouble();
         const double outP = p.value("completion").toString().toDouble();
-        if (inP == 0.0 && outP == 0.0) return QStringLiteral("free");
+        if (inP == 0.0 && outP == 0.0) return tr("free", "model price");
         // OpenRouter prices are per-token; convert to per-M-tokens.
         const double inM = inP * 1'000'000.0;
         const double outM = outP * 1'000'000.0;
-        return QString("$%1/$%2 per M")
+        //: Price per million tokens: %1 = input, %2 = output
+        return tr("$%1/$%2 per M")
             .arg(inM, 0, 'g', 3).arg(outM, 0, 'g', 3);
     };
 
@@ -4783,7 +4793,7 @@ void AIPanel::renderGroupedModelTree(const QJsonArray &dataArr) {
                                 const QString &headerText) {
         if (!grouped.contains(provKey)) return;
         const QVector<QJsonObject> models = grouped.take(provKey);
-        addHeader(QString("── %1  (%2 models) ──")
+        addHeader(tr("── %1  (%2 models) ──")
                   .arg(headerText).arg(models.size()));
         const QString synonyms = PROVIDER_SYNONYMS.value(provKey);
         for (const QJsonObject &m : models) {
@@ -4819,7 +4829,7 @@ void AIPanel::renderGroupedModelTree(const QJsonArray &dataArr) {
             const QString desc = m.value("description").toString().left(280);
             const qint64 ctx   = m.value("context_length").toVariant().toLongLong();
             m_modelCombo->setItemData(idx,
-                QString("%1\n\n%2\n\nContext: %3 tokens · Pricing: %4")
+                tr("%1\n\n%2\n\nContext: %3 tokens · Pricing: %4")
                     .arg(name.isEmpty() ? id : name, desc)
                     .arg(ctx).arg(priceStr),
                 Qt::ToolTipRole);
@@ -4868,7 +4878,7 @@ void AIPanel::renderGroupedModelTree(const QJsonArray &dataArr) {
     const QString backendName =
         Config::instance().aiBaseUrl.contains("openrouter", Qt::CaseInsensitive)
             ? "OpenRouter" : "OpenAI";
-    setStatus(QString("%1 — %2 models from live API · grouped by provider · "
+    setStatus(tr("%1 — %2 models from live API · grouped by provider · "
                       "type a custom id to override")
                   .arg(backendName).arg(dataArr.size()),
               false);
@@ -4898,7 +4908,7 @@ void AIPanel::renderDataWelcomeCard() {
     // Title row
     auto *titleRow = new QHBoxLayout;
     titleRow->setSpacing(8);
-    auto *title = new QLabel(QStringLiteral("Data Analyst Mode"));
+    auto *title = new QLabel(tr("Data Analyst Mode"));
     {
         QFont f = title->font();
         f.setPointSize(f.pointSize() + 2);
@@ -4907,10 +4917,10 @@ void AIPanel::renderDataWelcomeCard() {
         title->setStyleSheet("color: #FF9F43;");
     }
     titleRow->addWidget(title, 1);
-    auto *hideBtn = new QPushButton(QStringLiteral("Hide"));
+    auto *hideBtn = new QPushButton(tr("Hide"));
     hideBtn->setFlat(true);
     hideBtn->setCursor(Qt::PointingHandCursor);
-    hideBtn->setToolTip("Don't show this card again — you can re-enable it from Preferences");
+    hideBtn->setToolTip(tr("Don't show this card again — you can re-enable it from Preferences"));
     hideBtn->setStyleSheet(QString(
         "QPushButton { color: %1; background: transparent; border: none; "
         "padding: 2px 8px; font-size: 11px; }"
@@ -4937,13 +4947,15 @@ void AIPanel::renderDataWelcomeCard() {
     statusRow->setSpacing(8);
 
     auto *connLabel = new QLabel(connCount == 0
-        ? QStringLiteral(
+        ? tr(
             "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <i>no connections</i>")
-        : QString::fromUtf8(
+        : (connCount == 1 ? tr(
             "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>"
-            "  <b>%1 conn%2</b>")
-              .arg(connCount).arg(connCount == 1 ? "" : "s"));
+            "  <b>%1 conn</b>") : tr(
+            "<img src=':/icons/database.svg' width='13' height='13' style='vertical-align:middle;'>"
+            "  <b>%1 conns</b>"))
+              .arg(connCount));
     connLabel->setTextFormat(Qt::RichText);
     connLabel->setStyleSheet(QString("color: %1; font-size: 11px;").arg(pal.muted));
     statusRow->addWidget(connLabel);
@@ -4957,19 +4969,19 @@ void AIPanel::renderDataWelcomeCard() {
             "<img src=':/icons/bot.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <b>%1</b>  "
             "<img src=':/icons/check.svg' width='13' height='13' style='vertical-align:middle;'>")
-              .arg(modelName.isEmpty() ? QStringLiteral("(no model)") : modelName)
+              .arg(modelName.isEmpty() ? tr("(no model)") : modelName)
         : QString::fromUtf8(
             "<img src=':/icons/bot.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <b>%1</b>  "
             "<img src=':/icons/alert-triangle.svg' width='13' height='13' style='vertical-align:middle;'>")
-              .arg(modelName.isEmpty() ? QStringLiteral("(no model)") : modelName));
+              .arg(modelName.isEmpty() ? tr("(no model)") : modelName));
     modelLabel->setTextFormat(Qt::RichText);
     modelLabel->setStyleSheet(QString("color: %1; font-size: 11px;").arg(pal.muted));
     statusRow->addWidget(modelLabel);
 
     statusRow->addStretch(1);
 
-    auto *manageBtn = new QPushButton(QStringLiteral("Manage…"));
+    auto *manageBtn = new QPushButton(tr("Manage…"));
     manageBtn->setCursor(Qt::PointingHandCursor);
     manageBtn->setStyleSheet(QString(
         "QPushButton { background: #FF9F43; color: white; border: none; "
@@ -4988,7 +5000,7 @@ void AIPanel::renderDataWelcomeCard() {
 
     // Tools-incapable hint only when needed (rare).
     if (!capable) {
-        auto *fix = new QLabel(QStringLiteral(
+        auto *fix = new QLabel(tr(
             "<i>Model too small for multi-table SQL. Try "
             "<code>ollama pull qwen2.5-coder:14b</code> or a cloud model "
             "(Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3).</i>"));
@@ -4999,7 +5011,7 @@ void AIPanel::renderDataWelcomeCard() {
     }
 
     // Tips footer — compact one-liner.
-    auto *tipsFooter = new QLabel(QStringLiteral(
+    auto *tipsFooter = new QLabel(tr(
         "<i>Tips: drop a CSV in editor · ask about saved DBs · charts render inline</i>"));
     tipsFooter->setTextFormat(Qt::RichText);
     tipsFooter->setWordWrap(true);
@@ -5048,7 +5060,7 @@ void AIPanel::renderCodingWelcomeCard() {
     // Title row + Hide button
     auto *titleRow = new QHBoxLayout;
     titleRow->setSpacing(8);
-    auto *title = new QLabel(QStringLiteral("Coding Mode"));
+    auto *title = new QLabel(tr("Coding Mode"));
     {
         QFont f = title->font();
         f.setPointSize(f.pointSize() + 2);
@@ -5057,10 +5069,10 @@ void AIPanel::renderCodingWelcomeCard() {
         title->setStyleSheet("color: #4EC9B0;");
     }
     titleRow->addWidget(title, 1);
-    auto *hideBtn = new QPushButton(QStringLiteral("Hide"));
+    auto *hideBtn = new QPushButton(tr("Hide"));
     hideBtn->setFlat(true);
     hideBtn->setCursor(Qt::PointingHandCursor);
-    hideBtn->setToolTip("Don't show this card again — you can re-enable it from Preferences");
+    hideBtn->setToolTip(tr("Don't show this card again — you can re-enable it from Preferences"));
     hideBtn->setStyleSheet(QString(
         "QPushButton { color: %1; background: transparent; border: none; "
         "padding: 2px 8px; font-size: 11px; }"
@@ -5088,16 +5100,16 @@ void AIPanel::renderCodingWelcomeCard() {
     // ✓ / ⚠ Unicode glyphs with bundled icons that render identically on
     // Linux / macOS / Windows (Qt's runtime SVG plugin decodes them).
     auto *modelLabel = new QLabel(toolsCapable
-        ? QString::fromUtf8(
+        ? tr(
             "<img src=':/icons/bot.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  Model:  <b>%1</b>  "
             "<img src=':/icons/check.svg' width='13' height='13' style='vertical-align:middle;'>")
-              .arg(modelName.isEmpty() ? QStringLiteral("(no model)") : modelName)
-        : QString::fromUtf8(
+              .arg(modelName.isEmpty() ? tr("(no model)") : modelName)
+        : tr(
             "<img src=':/icons/bot.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  Model:  <b>%1</b>  "
             "<img src=':/icons/alert-triangle.svg' width='13' height='13' style='vertical-align:middle;'>")
-              .arg(modelName.isEmpty() ? QStringLiteral("(no model)") : modelName));
+              .arg(modelName.isEmpty() ? tr("(no model)") : modelName));
     modelLabel->setTextFormat(Qt::RichText);
     modelLabel->setStyleSheet(QString("color: %1; font-size: 11px;").arg(pal.muted));
     statusRow->addWidget(modelLabel);
@@ -5166,29 +5178,29 @@ void AIPanel::renderCodingWelcomeCard() {
     }
 
     if (!gitOk) {
-        gitLabel->setText(QStringLiteral(
+        gitLabel->setText(tr(
             "<img src=':/icons/git-branch.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <i>(couldn't read git)</i>"));
     } else if (isRepo) {
         QStringList parts;
         parts << QString("<b>%1</b>").arg(branch.toHtmlEscaped());
         if (modifiedCount > 0)
-            parts << QString("%1 modified").arg(modifiedCount);
+            parts << tr("%1 modified").arg(modifiedCount);
         if (aheadCount > 0)
-            parts << QString("%1 ahead").arg(aheadCount);
+            parts << tr("%1 ahead").arg(aheadCount);
         if (behindCount > 0)
-            parts << QString("%1 behind").arg(behindCount);
+            parts << tr("%1 behind").arg(behindCount);
         if (modifiedCount == 0 && aheadCount == 0 && behindCount == 0)
-            parts << "clean";
+            parts << tr("clean", "git status: no changes");
         gitLabel->setText(QStringLiteral(
             "<img src=':/icons/git-branch.svg' width='13' height='13' style='vertical-align:middle;'>  ")
             + parts.join(" · "));
     } else if (m_workspaceRoot.isEmpty()) {
-        gitLabel->setText(QStringLiteral(
+        gitLabel->setText(tr(
             "<img src=':/icons/git-branch.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <i>no workspace</i>"));
     } else {
-        gitLabel->setText(QStringLiteral(
+        gitLabel->setText(tr(
             "<img src=':/icons/git-branch.svg' width='13' height='13' style='vertical-align:middle;'>"
             "  <i>not a repo</i>"));
     }
@@ -5199,7 +5211,7 @@ void AIPanel::renderCodingWelcomeCard() {
     // Initialize-repo button appears INLINE in the status row only when
     // the workspace exists but is not a git repo.
     if (gitOk && !isRepo && !m_workspaceRoot.isEmpty()) {
-        auto *initBtn = new QPushButton(QStringLiteral("Initialize repo"));
+        auto *initBtn = new QPushButton(tr("Initialize repo"));
         initBtn->setCursor(Qt::PointingHandCursor);
         initBtn->setStyleSheet(QString(
             "QPushButton { background: #4EC9B0; color: white; border: none; "
@@ -5228,7 +5240,7 @@ void AIPanel::renderCodingWelcomeCard() {
                 setStatus(tr("✓ Initialized git repo in %1").arg(m_workspaceRoot), false);
             } else {
                 const QString err = QString::fromUtf8(p.readAllStandardError()).trimmed();
-                setStatus(tr("git init failed: %1").arg(err.isEmpty() ? "unknown error" : err), true);
+                setStatus(tr("git init failed: %1").arg(err.isEmpty() ? tr("unknown error") : err), true);
             }
             // Refresh the card so the pill updates to the new branch state.
             if (m_codingWelcomeFrame) {
@@ -5244,7 +5256,7 @@ void AIPanel::renderCodingWelcomeCard() {
     // Tools-hint only appears when the current model isn't tool-capable
     // (rare but important — the user needs to know AI tools won't work).
     if (!toolsCapable) {
-        auto *toolsHint = new QLabel(QStringLiteral(
+        auto *toolsHint = new QLabel(tr(
             "<i>For agentic git / file edits, use a tool-capable model: "
             "Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder.</i>"));
         toolsHint->setTextFormat(Qt::RichText);
@@ -5254,7 +5266,7 @@ void AIPanel::renderCodingWelcomeCard() {
     }
 
     // Tips footer — compact one-liner replacing the old Quick start chips.
-    auto *tipsFooter = new QLabel(QStringLiteral(
+    auto *tipsFooter = new QLabel(tr(
         "<i>Tips: <b>Ctrl+I</b> in editor · <b>@path/to/file.py</b> · "
         "<b>Composer</b> tab for multi-file edits</i>"));
     tipsFooter->setTextFormat(Qt::RichText);
@@ -5283,7 +5295,7 @@ void AIPanel::handleChatLink(const QUrl &url) {
         const QVector<ChatMessage> &msgs = activeMessages();
         if (ok && index >= 0 && index < msgs.size()) {
             QApplication::clipboard()->setText(msgs.at(index).text);
-            setStatus("Assistant reply copied", false);
+            setStatus(tr("Assistant reply copied"), false);
         }
         return;
     }
@@ -5303,12 +5315,12 @@ void AIPanel::handleChatLink(const QUrl &url) {
                 const QString block = extractFencedBlock(msgs.at(msgIdx).text, blkIdx);
                 if (!block.isEmpty()) {
                     QApplication::clipboard()->setText(block);
-                    setStatus("Code block copied", false);
+                    setStatus(tr("Code block copied"), false);
                     return;
                 }
             }
         }
-        setStatus("Could not copy that code block", true);
+        setStatus(tr("Could not copy that code block"), true);
         return;
     }
 
@@ -5368,7 +5380,7 @@ void AIPanel::beginAssistantBubble() {
             "color: %1; font-size: 10px; font-weight: 500; "
             "letter-spacing: 0.3px; padding: 2px 18px; opacity: 0.8;")
             .arg(pal.linkFg));
-        m_streamingStats->setText(QStringLiteral("⏱ generating…"));
+        m_streamingStats->setText(tr("⏱ generating…"));
         if (auto *cardLayout = qobject_cast<QVBoxLayout*>(m_streamingCard->layout())) {
             // Insert as the second item — right after the card header so
             // the stats sit between header and body.
@@ -5389,16 +5401,16 @@ void AIPanel::beginAssistantBubble() {
             QString text;
             if (m_streamingTokenCount > 0 && elapsedMs > 200) {
                 const double tps = m_streamingTokenCount * 1000.0 / elapsedMs;
-                text = QString("⏱ %1 tok · %2 tok/s · %3 s")
+                text = tr("⏱ %1 tok · %2 tok/s · %3 s")
                            .arg(m_streamingTokenCount)
                            .arg(QString::number(tps, 'f', 1))
                            .arg(QString::number(secs, 'f', 1));
             } else if (m_streamingTokenCount > 0) {
-                text = QString("⏱ %1 tok · %2 s")
+                text = tr("⏱ %1 tok · %2 s")
                            .arg(m_streamingTokenCount)
                            .arg(QString::number(secs, 'f', 1));
             } else {
-                text = QString("⏱ generating… %1 s").arg(QString::number(secs, 'f', 1));
+                text = tr("⏱ generating… %1 s").arg(QString::number(secs, 'f', 1));
             }
             m_streamingStats->setText(text);
         });
@@ -5495,19 +5507,19 @@ static QString humanTruncationReason(const QString &reason) {
     const QString token  = reason.section(':', 0, 0).trimmed();
     const QString detail = reason.section(':', 1).trimmed();
     if (token == QLatin1String("network-drop")) {
-        QString base = QObject::tr("Connection lost mid-response");
+        QString base = QCoreApplication::translate("AIPanel", "Connection lost mid-response");
         if (!detail.isEmpty())
             base += QStringLiteral(" (") + detail + QStringLiteral(")");
         return base;
     }
     if (token == QLatin1String("backend-abort"))
-        return QObject::tr("The model stopped unexpectedly");
+        return QCoreApplication::translate("AIPanel", "The model stopped unexpectedly");
     if (token == QLatin1String("context-limit"))
-        return QObject::tr("Hit the model's output/context limit");
+        return QCoreApplication::translate("AIPanel", "Hit the model's output/context limit");
     if (token == QLatin1String("content-filter"))
-        return QObject::tr("Blocked by the provider's content filter");
+        return QCoreApplication::translate("AIPanel", "Blocked by the provider's content filter");
     // Unknown/future token — show it verbatim rather than an empty notice.
-    return reason.isEmpty() ? QObject::tr("Response cut off") : reason;
+    return reason.isEmpty() ? QCoreApplication::translate("AIPanel", "Response cut off") : reason;
 }
 
 void AIPanel::renderTruncationNotice(const QString &reason) {
@@ -5753,8 +5765,8 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
     // reply.
     if (m_finalAnswerRound) {
         const AiPalette pal = aiPalette();
-        aiAddToolCallCard(m_chatLayout, name, QStringLiteral("(tool budget used up)"),
-                          QStringLiteral("not run"), true, pal);
+        aiAddToolCallCard(m_chatLayout, name, tr("(tool budget used up)"),
+                          tr("not run"), true, pal);
         m_turnToolActions.append(name + QStringLiteral(" — not run (tool budget used up)"));
         return;
     }
@@ -5780,7 +5792,7 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
                      QStringLiteral("Tool-call budget exhausted (%1 calls this turn). "
                                     "Stop and summarise what you've found.").arg(kHardCap));
         const AiPalette pal = aiPalette();
-        aiAddToolCallCard(m_chatLayout, name, "(budget exhausted)", "skipped", true, pal);
+        aiAddToolCallCard(m_chatLayout, name, tr("(budget exhausted)"), tr("skipped"), true, pal);
         m_turnToolActions.append(name + QStringLiteral(" — skipped (budget exhausted)"));
         return;
     }
@@ -5801,7 +5813,7 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
             " — repeated_call: identical call already failed twice; not executed again");
         m_turnToolActions.append(name + QStringLiteral(" — refused (repeated_call)"));
         const AiPalette pal = aiPalette();
-        aiAddToolCallCard(m_chatLayout, name, "(repeated call)", "✗ repeated_call", true, pal);
+        aiAddToolCallCard(m_chatLayout, name, tr("(repeated call)"), "✗ repeated_call", true, pal);
         return;
     }
     // The same call already returned the same output kMaxIdenticalResults
@@ -5812,8 +5824,8 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
                          m_repeatGuard.identicalResultCount(repeatSig)));
         m_turnToolActions.append(name + QStringLiteral(" — refused (same result already returned)"));
         const AiPalette pal = aiPalette();
-        aiAddToolCallCard(m_chatLayout, name, "(repeated call)",
-                          "✗ already returned this output", true, pal);
+        aiAddToolCallCard(m_chatLayout, name, tr("(repeated call)"),
+                          tr("✗ already returned this output"), true, pal);
         return;
     }
 
@@ -5853,7 +5865,7 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
         payload["content"] = r.content;
         m_pendingToolResults.append(payload);
         const AiPalette palErr = aiPalette();
-        aiAddToolCallCard(m_chatLayout, name, "(malformed args)", "✗ malformed_args", true, palErr);
+        aiAddToolCallCard(m_chatLayout, name, tr("(malformed args)"), "✗ malformed_args", true, palErr);
         // v0.1.112 — identical malformed calls are perseveration too: the
         // parse-error marker rides in args, so byte-identical raw args give
         // a byte-identical signature for the repeat guard.
@@ -5906,7 +5918,7 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
             m_pendingToolResults.append(payload);
             const AiPalette palDenied = aiPalette();
             aiAddToolCallCard(m_chatLayout, name, argsSummary,
-                              QStringLiteral("✗ denied (read-only mode)"), true, palDenied);
+                              tr("✗ denied (read-only mode)"), true, palDenied);
             noteToolOutcome(repeatSig, true,
                             name + argsSummary + QStringLiteral(" — denied: write tools off in this mode"));
             m_turnToolActions.append(name + argsSummary + QStringLiteral(" — ✗ denied (read-only mode)"));
@@ -5999,10 +6011,10 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
             // there is no turn-wide grant for SQL.
             QString sqlContext;
             if (name == QLatin1String("query_sql"))
-                sqlContext = tr("connection '%1'")
+                sqlContext = QStringLiteral("connection '%1'")
                                  .arg(sanitized.value(QStringLiteral("connection_name")).toString());
             else
-                sqlContext = tr("CSV file '%1'")
+                sqlContext = QStringLiteral("CSV file '%1'")
                                  .arg(sanitized.value(QStringLiteral("file_path")).toString());
             enqueueSqlApproval(id, name, sanitized, argsSummary, sql, sqlContext);
             return;  // withheld until the user approves the mutation
@@ -6351,7 +6363,8 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     hdr->setTextFormat(Qt::RichText);
     hdr->setWordWrap(true);
     if (sqlKind) {
-        hdr->setText(QString("<b>%1</b> &nbsp; <span style='color:%2;'>%3</span> "
+        //: %1 = tool name, %3 = connection or CSV file; %2/%4 are colours
+        hdr->setText(tr("<b>%1</b> &nbsp; <span style='color:%2;'>%3</span> "
                              "&nbsp; <span style='color:%4;'>modifies data</span>")
                          .arg(pa->name.toHtmlEscaped()).arg(pal.muted)
                          .arg(pa->sqlContext.toHtmlEscaped()).arg(pal.errFg));
@@ -6401,7 +6414,7 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
 
     auto *btnRow = new QHBoxLayout;
     btnRow->setSpacing(6);
-    auto *approveBtn = new QPushButton(sqlKind ? tr("✓ Run query") : QStringLiteral("✓ Approve"), card);
+    auto *approveBtn = new QPushButton(sqlKind ? tr("✓ Run query") : tr("✓ Approve"), card);
     // "Approve all writes this turn" exists for FILE writes only. An SQL card
     // approves exactly the statement it shows; the next one gets its own card.
     QPushButton *allBtn = sqlKind ? nullptr
@@ -6497,12 +6510,12 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
         if (pa->statusLbl) {
             pa->statusLbl->setVisible(true);
             pa->statusLbl->setText(real.isError
-                ? QStringLiteral("<span style='color:%1;'>✗ %2 failed.</span>")
-                      .arg(p.errFg, pa->kind == PendingApproval::Kind::SqlMutation
-                                        ? tr("Query") : tr("Write"))
+                ? (pa->kind == PendingApproval::Kind::SqlMutation
+                      ? tr("<span style='color:%1;'>✗ Query failed.</span>")
+                      : tr("<span style='color:%1;'>✗ Write failed.</span>")).arg(p.errFg)
                 : (pa->kind == PendingApproval::Kind::SqlMutation
-                      ? QStringLiteral("<span style='color:%1;'>✓ Approved — query executed.</span>").arg(okFg)
-                      : QStringLiteral("<span style='color:%1;'>✓ Approved — written to disk.</span>").arg(okFg)));
+                      ? tr("<span style='color:%1;'>✓ Approved — query executed.</span>").arg(okFg)
+                      : tr("<span style='color:%1;'>✓ Approved — written to disk.</span>").arg(okFg)));
         }
         if (pa->kind == PendingApproval::Kind::FileWrite
                 && !real.isError && !realAbsPath.isEmpty())
@@ -6534,7 +6547,7 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
         if (pa->statusLbl) {
             pa->statusLbl->setVisible(true);
             pa->statusLbl->setText(
-                QStringLiteral("<span style='color:%1;'>✗ Rejected — not run.</span>").arg(p.errFg));
+                tr("<span style='color:%1;'>✗ Rejected — not run.</span>").arg(p.errFg));
         }
         const QString what = pa->kind == PendingApproval::Kind::SqlMutation
                                  ? QStringLiteral("mutation") : QStringLiteral("write");
@@ -6614,7 +6627,7 @@ void AIPanel::cancelPendingWriteApprovals(const QString &reason) {
         if (pa->rejectBtn)  pa->rejectBtn->setEnabled(false);
         if (pa->statusLbl) {
             pa->statusLbl->setVisible(true);
-            pa->statusLbl->setText(QStringLiteral("Cancelled."));
+            pa->statusLbl->setText(tr("Cancelled."));
         }
         // Resolve the held tool call so the conversation never hangs.
         QJsonObject payload;
@@ -6753,7 +6766,7 @@ void AIPanel::flushPendingToolResults() {
     if (m_pendingToolResults.isEmpty()) return;
     if (!m_ollama) {  // hardening: guard m_ollama (continueWithToolResults would deref a null nam)
         m_pendingToolResults = QJsonArray();
-        appendErrorBubble(QStringLiteral("AI client unavailable — tool-call results dropped."));
+        appendErrorBubble(tr("AI client unavailable — tool-call results dropped."));
         return;
     }
 
@@ -6794,13 +6807,14 @@ void AIPanel::flushPendingToolResults() {
 // send time so the user can attach a file, type a message, then hit Send.
 void AIPanel::attachFile() {
     QString path = QFileDialog::getOpenFileName(this,
-        "Attach file as context",
+        tr("Attach file as context"),
         QDir::homePath(),
-        "All files (*);;"
+        //: File-dialog filters: translate the names only, keep every (*.ext) pattern and ;; unchanged
+        tr("All files (*);;"
         "Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;"
         "Documents (*.pdf *.docx *.pptx *.xlsx *.odt);;"
         "Text (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;"
-        "Code (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)");
+        "Code (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)"));
     if (path.isEmpty()) return;
 
     QFileInfo fi(path);
@@ -6835,14 +6849,16 @@ void AIPanel::attachFile() {
     else if (kind == "xlsx") icon = "[xls]";
 
     if (m_attachmentChip) {  // hardening: guard m_attachmentChip
-        m_attachmentChip->setText(QString("%1 %2 (%3 KB) — will be included as context. Click chip to remove.")
+        //: %1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB
+        m_attachmentChip->setText(tr("%1 %2 (%3 KB) — will be included as context. Click chip to remove.")
                                   .arg(icon).arg(name).arg(sizeKb));
         m_attachmentChip->setVisible(true);
         m_attachmentChip->setFixedHeight(24);
         m_attachmentChip->installEventFilter(this);  // catch click → clear
     }
 
-    setStatus(QString("✓ Attached: %1 (%2)").arg(name).arg(kind), false);
+    //: %2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)
+    setStatus(tr("✓ Attached: %1 (%2)").arg(name).arg(kind), false);
 }
 
 // v0.1.67 — un-check the ⛶ expand button so its toggled(false) connect
@@ -6903,26 +6919,26 @@ void AIPanel::refreshModeHeader() {
     // teal/orange header already used; a saturated red reads on every chrome.
     QString text, fg, rule, tip;
     if (coding && agent) {
-        text = QStringLiteral("  AI  ·  CODING  ·  AGENT");
+        text = tr("  AI  ·  CODING  ·  AGENT");
         fg = rule = QStringLiteral("#E5534B");   // red — autonomous writes hit disk
-        tip = QStringLiteral("Agent mode — the AI writes files directly to disk.");
+        tip = tr("Agent mode — the AI writes files directly to disk.");
     } else if (coding && compose) {
-        text = QStringLiteral("  AI  ·  CODING  ·  COMPOSE");
+        text = tr("  AI  ·  CODING  ·  COMPOSE");
         fg = rule = QStringLiteral("#4EC9B0");    // teal — review before any write
-        tip = QStringLiteral("Compose mode — edits are proposed for your review before any write.");
+        tip = tr("Compose mode — edits are proposed for your review before any write.");
     } else if (coding) {
-        text = QStringLiteral("  AI  ·  CODING  ·  ASK");
+        text = tr("  AI  ·  CODING  ·  ASK");
         fg = rule = QStringLiteral("#4EC9B0");
-        tip = QStringLiteral("Ask mode — read-only. Reads files on demand; no file edits.");
+        tip = tr("Ask mode — read-only. Reads files on demand; no file edits.");
     } else if (data) {
-        text = QStringLiteral("  AI  ·  DATA");
+        text = tr("  AI  ·  DATA");
         fg = rule = QStringLiteral("#FF9F43");
-        tip = QStringLiteral("Data analyst — queries your CSV files / database connections.");
+        tip = tr("Data analyst — queries your CSV files / database connections.");
     } else {
         text = QStringLiteral("  AI");
         fg   = p.headerFg;
         rule = QStringLiteral("transparent");
-        tip  = QStringLiteral("Chat — plain conversation; no file tools.");
+        tip  = tr("Chat — plain conversation; no file tools.");
     }
     m_headerLabel->setText(text);
     m_headerLabel->setToolTip(tip);
@@ -7282,28 +7298,28 @@ public:
         QString title, keysUrl, prefix, hint;
         switch (provider) {
         case OpenRouter:
-            title   = "OpenRouter  ·  recommended for variety";
+            title   = QCoreApplication::translate("AIPanel", "OpenRouter  ·  recommended for variety");
             keysUrl = "https://openrouter.ai/keys";
             prefix  = "sk-or-v1-…";
-            hint    = "367+ models — Claude, GPT, Gemini, DeepSeek, Llama, Qwen — one key";
+            hint    = QCoreApplication::translate("AIPanel", "367+ models — Claude, GPT, Gemini, DeepSeek, Llama, Qwen — one key");
             break;
         case OpenAI:
             title   = "OpenAI";
             keysUrl = "https://platform.openai.com/api-keys";
             prefix  = "sk-…";
-            hint    = "Direct OpenAI access — GPT-4o, GPT-5, o-series reasoning";
+            hint    = QCoreApplication::translate("AIPanel", "Direct OpenAI access — GPT-4o, GPT-5, o-series reasoning");
             break;
         case OllamaCloud:
-            title   = "Ollama Cloud  ·  hosted big models";
+            title   = QCoreApplication::translate("AIPanel", "Ollama Cloud  ·  hosted big models");
             keysUrl = "https://ollama.com/settings/keys";
-            prefix  = "your Ollama Cloud key";
-            hint    = "gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — subscription based";
+            prefix  = QCoreApplication::translate("AIPanel", "your Ollama Cloud key");
+            hint    = QCoreApplication::translate("AIPanel", "gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — subscription based");
             break;
         case AzureOpenAI:
-            title   = "Azure OpenAI  ·  enterprise";
+            title   = QCoreApplication::translate("AIPanel", "Azure OpenAI  ·  enterprise");
             keysUrl = "https://portal.azure.com";
-            prefix  = "your Azure OpenAI key";
-            hint    = "Resource + deployment routing · uses api-key header (not Bearer)";
+            prefix  = QCoreApplication::translate("AIPanel", "your Azure OpenAI key");
+            hint    = QCoreApplication::translate("AIPanel", "Resource + deployment routing · uses api-key header (not Bearer)");
             break;
         }
         setTitle(title);
@@ -7325,7 +7341,7 @@ public:
         hintLabel->setStyleSheet("font-size: 11px;");
         form->addWidget(hintLabel);
 
-        auto *guide = new QLabel(QString(
+        auto *guide = new QLabel(QCoreApplication::translate("AIPanel",
             "Get a key at "
             "<a href=\"%1\" style=\"color:#0B5BAF; text-decoration:none;\"><b>%1</b></a>"
             ", paste it below, then click <b>Test</b> or <b>Save</b>.")
@@ -7339,12 +7355,12 @@ public:
         if (provider == OllamaCloud) {
             // Smart UX hint: many users will already have run `ollama signin`
             // and don't need the explicit Bearer key path. Make this obvious.
-            auto *signinHint = new QLabel(
+            auto *signinHint = new QLabel(QCoreApplication::translate("AIPanel",
                 "<i style=\"color:#777;\">Already ran "
                 "<code style=\"background:#EFEDE3; padding:1px 4px; border-radius:2px;\">"
                 "ollama signin</code>? Pick the <b>Ollama</b> backend instead — your local "
                 "daemon proxies <code>:cloud</code> models automatically. This section is "
-                "for using Ollama Cloud without the local CLI.</i>");
+                "for using Ollama Cloud without the local CLI.</i>"));
             signinHint->setWordWrap(true);
             signinHint->setStyleSheet("font-size: 11px; padding: 4px 0;");
             form->addWidget(signinHint);
@@ -7360,24 +7376,24 @@ public:
 
             const auto &cfg = Config::instance();
 
-            auto *resLabel = new QLabel("Resource name:");
+            auto *resLabel = new QLabel(QCoreApplication::translate("AIPanel", "Resource name:"));
             m_azureResource = new QLineEdit;
             m_azureResource->setText(cfg.aiAzureResource);
-            m_azureResource->setPlaceholderText("e.g. my-org-gpt");
+            m_azureResource->setPlaceholderText(QCoreApplication::translate("AIPanel", "e.g. my-org-gpt"));
             auto *resSuffix = new QLabel("<span style=\"color:#888;\">.openai.azure.com</span>");
             resSuffix->setTextFormat(Qt::RichText);
             grid->addWidget(resLabel, 0, 0);
             grid->addWidget(m_azureResource, 0, 1);
             grid->addWidget(resSuffix, 0, 2);
 
-            auto *depLabel = new QLabel("Deployment:");
+            auto *depLabel = new QLabel(QCoreApplication::translate("AIPanel", "Deployment:"));
             m_azureDeployment = new QLineEdit;
             m_azureDeployment->setText(cfg.aiAzureDeployment);
-            m_azureDeployment->setPlaceholderText("e.g. gpt-4o-prod");
+            m_azureDeployment->setPlaceholderText(QCoreApplication::translate("AIPanel", "e.g. gpt-4o-prod"));
             grid->addWidget(depLabel, 1, 0);
             grid->addWidget(m_azureDeployment, 1, 1, 1, 2);
 
-            auto *verLabel = new QLabel("API version:");
+            auto *verLabel = new QLabel(QCoreApplication::translate("AIPanel", "API version:"));
             m_azureApiVersion = new QLineEdit;
             m_azureApiVersion->setText(cfg.aiAzureApiVersion.isEmpty()
                                         ? QStringLiteral("2024-10-21")
@@ -7400,7 +7416,7 @@ public:
         // gets squeezed by the buttons next to it.
         m_input = new QLineEdit;
         m_input->setEchoMode(QLineEdit::Password);
-        m_input->setPlaceholderText(QString("Paste your %1 key here").arg(prefix));
+        m_input->setPlaceholderText(QCoreApplication::translate("AIPanel", "Paste your %1 key here").arg(prefix));
         m_input->setMinimumHeight(30);
         m_input->setStyleSheet(
             "QLineEdit { font-size: 12px; padding: 5px 10px; "
@@ -7414,13 +7430,13 @@ public:
         auto *actionRow = new QHBoxLayout;
         actionRow->setSpacing(8);
 
-        m_testBtn = new QPushButton("Test");
-        m_testBtn->setToolTip("Send a /v1/models probe with this key without saving it");
+        m_testBtn = new QPushButton(QCoreApplication::translate("AIPanel", "Test", "verb: test the API key"));
+        m_testBtn->setToolTip(QCoreApplication::translate("AIPanel", "Send a /v1/models probe with this key without saving it"));
         m_testBtn->setMinimumWidth(72);
         m_testBtn->setMinimumHeight(28);
 
-        m_saveBtn = new QPushButton("Save");
-        m_saveBtn->setToolTip("Validate, then save locally");
+        m_saveBtn = new QPushButton(QCoreApplication::translate("AIPanel", "Save"));
+        m_saveBtn->setToolTip(QCoreApplication::translate("AIPanel", "Validate, then save locally"));
         m_saveBtn->setMinimumWidth(72);
         m_saveBtn->setMinimumHeight(28);
         m_saveBtn->setStyleSheet(
@@ -7429,8 +7445,8 @@ public:
             "QPushButton:hover { background: #B86A4E; }"
             "QPushButton:disabled { background: #E0DDD2; color: #999; }");
 
-        m_forgetBtn = new QPushButton("Forget");
-        m_forgetBtn->setToolTip("Remove this key from your local config");
+        m_forgetBtn = new QPushButton(QCoreApplication::translate("AIPanel", "Forget"));
+        m_forgetBtn->setToolTip(QCoreApplication::translate("AIPanel", "Remove this key from your local config"));
         m_forgetBtn->setMinimumWidth(72);
         m_forgetBtn->setMinimumHeight(28);
 
@@ -7444,8 +7460,8 @@ public:
         m_status->setTextInteractionFlags(Qt::TextSelectableByMouse);
         m_status->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
         m_status->setText(currentKey().isEmpty()
-            ? "<i style=\"color:#888;\">No key saved yet.</i>"
-            : QString("<i style=\"color:#666;\">Saved key: <code>%1</code></i>").arg(maskedSavedKey()));
+            ? QCoreApplication::translate("AIPanel", "<i style=\"color:#888;\">No key saved yet.</i>")
+            : QCoreApplication::translate("AIPanel", "<i style=\"color:#666;\">Saved key: <code>%1</code></i>").arg(maskedSavedKey()));
         m_status->setStyleSheet("font-size: 11px; padding-left: 8px;");
         actionRow->addWidget(m_status, 1);
 
@@ -7503,7 +7519,7 @@ public:
         writeKey(QString());
         m_input->clear();
         m_forgetBtn->setEnabled(false);
-        m_status->setText("<i>(no key saved)</i>");
+        m_status->setText(QCoreApplication::translate("AIPanel", "<i>(no key saved)</i>"));
         m_status->setStyleSheet("font-size: 11px; color: #666;");
     }
 
@@ -7517,7 +7533,7 @@ public:
         m_testBtn->setEnabled(false);
         m_saveBtn->setEnabled(false);
         m_status->setStyleSheet("font-size: 11px; color: #666;");
-        m_status->setText("<i>Validating against the provider…</i>");
+        m_status->setText(QCoreApplication::translate("AIPanel", "<i>Validating against the provider…</i>"));
 
         QString endpoint;
         bool azureAuth = false;
@@ -7535,7 +7551,7 @@ public:
                 ? m_azureApiVersion->text().trimmed() : QStringLiteral("2024-10-21");
             if (resource.isEmpty()) {
                 m_status->setStyleSheet("font-size: 11px; color: #B92E1B; font-weight: 600;");
-                m_status->setText("✗ Resource name required");
+                m_status->setText(QCoreApplication::translate("AIPanel", "✗ Resource name required"));
                 m_testBtn->setEnabled(true); m_saveBtn->setEnabled(true);
                 return;
             }
@@ -7582,25 +7598,25 @@ public:
                         m_forgetBtn->setEnabled(true);
                         m_status->setStyleSheet(
                             "font-size: 11px; color: #1B7A3E; font-weight: 600;");
-                        m_status->setText(QString(
+                        m_status->setText(QCoreApplication::translate("AIPanel",
                             "✓ Valid &amp; saved · %1 models reachable").arg(modelCount));
                     } else {
                         m_status->setStyleSheet(
                             "font-size: 11px; color: #1B7A3E; font-weight: 600;");
-                        m_status->setText(QString(
+                        m_status->setText(QCoreApplication::translate("AIPanel",
                             "✓ Test passed · %1 models reachable · click Save to persist")
                             .arg(modelCount));
                     }
                 } else {
                     QString reason;
-                    if (httpCode == 401) reason = "Invalid key (HTTP 401)";
-                    else if (httpCode == 403) reason = "Forbidden (HTTP 403)";
-                    else if (httpCode == 429) reason = "Rate limited (HTTP 429)";
+                    if (httpCode == 401) reason = QCoreApplication::translate("AIPanel", "Invalid key (HTTP 401)");
+                    else if (httpCode == 403) reason = QCoreApplication::translate("AIPanel", "Forbidden (HTTP 403)");
+                    else if (httpCode == 429) reason = QCoreApplication::translate("AIPanel", "Rate limited (HTTP 429)");
                     else if (httpCode > 0)    reason = QString("HTTP %1").arg(httpCode);
                     else                      reason = reply->errorString();
                     m_status->setStyleSheet(
                         "font-size: 11px; color: #B92E1B; font-weight: 600;");
-                    m_status->setText(QString("✗ %1 — key not saved").arg(reason));
+                    m_status->setText(QCoreApplication::translate("AIPanel", "✗ %1 — key not saved").arg(reason));
                 }
             });
     }
@@ -7624,7 +7640,7 @@ private:
 void AIPanel::openAiSettingsDialog() {
 #ifndef NOTEPATRA_NO_CLOUD  // cloud-free build: no cloud keys, no Test request
     QDialog dlg(this);
-    dlg.setWindowTitle("AI Settings — Cloud Providers");
+    dlg.setWindowTitle(tr("AI Settings — Cloud Providers"));
     dlg.setMinimumWidth(640);
     dlg.setMinimumHeight(460);
     dlg.resize(720, 500);
@@ -7633,13 +7649,13 @@ void AIPanel::openAiSettingsDialog() {
     root->setContentsMargins(20, 18, 20, 14);
     root->setSpacing(14);
 
-    auto *intro = new QLabel(
+    auto *intro = new QLabel(tr(
         "<b>Configure cloud AI providers.</b><br>"
         "Both keys can be saved at once — Notepatra picks the right one "
         "based on which backend you select in the panel. Keys are stored "
         "locally only (in <code>~/.config/notepatra/notepatra.conf</code>) "
         "and never synced or transmitted except as the <code>Authorization: "
-        "Bearer</code> header on requests to the provider you chose.");
+        "Bearer</code> header on requests to the provider you chose."));
     intro->setWordWrap(true);
     intro->setStyleSheet("font-size: 12px;");
     root->addWidget(intro);
@@ -7725,15 +7741,15 @@ void AIPanel::chatModeSelectorChanged(int segment) {
         const bool coding = m_codingMode && m_codingMode->isChecked();
         const bool data   = m_dataMode   && m_dataMode->isChecked();
         QString base =
-              coding ? QStringLiteral("Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript")
-            : data   ? QStringLiteral("Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month")
-                     : QStringLiteral("Type a message and press Enter to send…");
+              coding ? tr("Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript")
+            : data   ? tr("Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month")
+                     : tr("Type a message and press Enter to send…");
         switch (m_chatModeSegment) {
             case ChatModeSegment::Compose:
-                base = QStringLiteral("Compose · proposed edits land in the Edit Plan for review");
+                base = tr("Compose · proposed edits land in the Edit Plan for review");
                 break;
             case ChatModeSegment::Agent:
-                if (coding) base = QStringLiteral("Agent · autonomous loop · edits hit disk on the fly");
+                if (coding) base = tr("Agent · autonomous loop · edits hit disk on the fly");
                 break;
             case ChatModeSegment::Chat:
             default:
@@ -7774,7 +7790,7 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
         QString absPath      = pair.first;
         const QString &after = pair.second;
         if (absPath.isEmpty()) {
-            failures << "(empty path)";
+            failures << tr("(empty path)");
             continue;
         }
 
@@ -7790,8 +7806,8 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
                                               &resolved, &errorKind)) {
                 absPath = resolved;
             } else {
-                failures << pair.first + " (refused: non-absolute path, "
-                            + errorKind + ")";
+                failures << tr("%1 (refused: non-absolute path, %2)")
+                                .arg(pair.first, errorKind);
                 continue;
             }
         }
@@ -7805,7 +7821,7 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
                        (AiTools::isHardDenied(p) || PathDenylist::isWriteDangerous(p));
             };
             if (denied(clean) || denied(real)) {
-                failures << pair.first + " (refused: protected path)";
+                failures << tr("%1 (refused: protected path)").arg(pair.first);
                 continue;
             }
         }
@@ -7824,7 +7840,7 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
             }
         }
         if (!beforeRead && QFileInfo::exists(absPath)) {
-            failures << absPath + " (not written: the current file could not be read)";
+            failures << tr("%1 (not written: the current file could not be read)").arg(absPath);
             continue;
         }
 
@@ -7841,9 +7857,10 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
             bool encOk = false;
             const QByteArray encoded = AiTools::encodeWithCodec(fmt.codec, text, &encOk);
             if (!encOk) {
-                failures << absPath + QString(" (not written: the new text has characters %1 "
+                //: %1 = file path, %2 = encoding name
+                failures << tr("%1 (not written: the new text has characters %2 "
                                               "cannot encode; the file was not changed)")
-                                          .arg(fmt.label);
+                                          .arg(absPath, fmt.label);
                 continue;
             }
             bytes = fmt.bom + encoded;
@@ -7894,7 +7911,7 @@ void AIPanel::applyComposerEdits(const QList<QPair<QString, QString>> &edits) {
 
     // Any failures get a single grouped error message.
     if (!failures.isEmpty()) {
-        QString msg = QString("Composer Apply: %1 wrote, %2 failed:")
+        QString msg = tr("Composer Apply: %1 wrote, %2 failed:")
                         .arg(wrote).arg(failures.size());
         for (const QString &f : failures) msg += "\n  • " + f;
         appendErrorBubble(msg);
@@ -8024,8 +8041,9 @@ void AIPanel::undoLastApply() {
     if (toRevert.isEmpty() && alreadyReverted.isEmpty()) {
         ChatMessage note;
         note.role = ChatMessage::Assistant;
-        note.text = tr("↶ Nothing reverted — all %n file(s) changed since they were "
-                       "applied. Undo is still available.", nullptr, drifted.size());
+        // Assistant-role text is sent back to the model as history: keep it English.
+        note.text = QStringLiteral("↶ Nothing reverted — all %1 file(s) changed since they were "
+                       "applied. Undo is still available.").arg(drifted.size());
         activeMessages().push_back(note);
         scheduleChatSave();
         if (m_chatLayout) renderTranscript();
@@ -8043,7 +8061,7 @@ void AIPanel::undoLastApply() {
             // open, its buffer is left intact (content preserved; the user can
             // re-save or close).
             if (QFile::exists(s.absPath) && !QFile::remove(s.absPath)) {
-                failures << s.absPath + " (delete failed)";
+                failures << tr("%1 (delete failed)").arg(s.absPath);
                 continue;
             }
             revertedPaths << s.absPath;
@@ -8102,7 +8120,7 @@ void AIPanel::undoLastApply() {
         if (m_chatLayout) renderTranscript();
     }
     if (!failures.isEmpty()) {
-        QString msg = QStringLiteral("Undo apply: %1 reverted, %2 failed:")
+        QString msg = tr("Undo apply: %1 reverted, %2 failed:")
                           .arg(reverted).arg(failures.size());
         for (const QString &f : failures) msg += "\n  • " + f;
         appendErrorBubble(msg);
@@ -8147,37 +8165,37 @@ void AIPanel::updateInputAvailability() {
             // where to find a model in the first place. Each state gives
             // a concrete next action with the exact command to run.
 #ifndef NOTEPATRA_NO_CLOUD
-            QString why = QStringLiteral(
+            QString why = tr(
                 "Please select a model to start chatting. "
                 "Pick one from the dropdown above — Ollama runs locally on your machine, "
                 "or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.");
 #else
-            QString why = QStringLiteral(
+            QString why = tr(
                 "Please select a model to start chatting. "
                 "Pick one from the dropdown above — Ollama runs locally on your machine.");
 #endif
             if (m_modelCombo) {
                 const QString text = m_modelCombo->currentText().trimmed();
                 if (text.contains("offline", Qt::CaseInsensitive))
-                    why = QStringLiteral(
+                    why = tr(
                         "Ollama is offline. Open a terminal and run `ollama serve`, "
                         "then click ↻ Refresh above. Alternatively, switch the backend "
                         "dropdown to llama.cpp / OpenRouter / OpenAI / Azure to use a "
                         "different runner.");
                 else if (text.contains("no models", Qt::CaseInsensitive))
-                    why = QStringLiteral(
+                    why = tr(
                         "Ollama is running but has no models installed yet. Run "
                         "`ollama pull qwen2.5-coder:7b` for code work (~5 GB), or "
                         "`ollama pull llama3.2:3b` for a lightweight chat model "
                         "(~2 GB). Then click ↻ Refresh above.");
                 else if (text.contains("api key", Qt::CaseInsensitive)
                       || text.contains("key required", Qt::CaseInsensitive))
-                    why = QStringLiteral(
+                    why = tr(
                         "This backend needs an API key. Click ⚙ Settings (top of the AI dock) "
                         "to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, "
                         "save, and pick a model from the dropdown.");
                 else if (text.contains("detecting", Qt::CaseInsensitive))
-                    why = QStringLiteral(
+                    why = tr(
                         "Detecting available models… "
                         "If this hangs, click ↻ Refresh or switch the backend dropdown.");
             }
@@ -8191,7 +8209,7 @@ void AIPanel::updateInputAvailability() {
         m_sendBtn->setEnabled(ready);
         m_sendBtn->setToolTip(ready
             ? QString()
-            : QStringLiteral("Pick a model first — see the dropdown above"));
+            : tr("Pick a model first — see the dropdown above"));
     }
 }
 
@@ -8256,7 +8274,7 @@ VegaChartRenderer *AIPanel::addChartCard(const QJsonObject &vegaLiteSpec,
     cardLay->addWidget(errLbl);
     QObject::connect(renderer, &VegaChartRenderer::renderError, errLbl,
                      [errLbl](const QString &msg) {
-                         errLbl->setText(QStringLiteral("⚠ Chart error: ") + msg);
+                         errLbl->setText(tr("⚠ Chart error: %1").arg(msg));
                          errLbl->setVisible(true);
                      });
 
@@ -8316,12 +8334,12 @@ void AIPanel::openChartsPackInstall() {
     // fenced ```chart fallback. Never promise a macOS download that can't deliver.
     QString platformInstruction;
 #if defined(Q_OS_WIN)
-    platformInstruction = QStringLiteral(
+    platformInstruction = tr(
         "On Windows: download <code>notepatra-windows-x64-full.zip</code> "
         "(or the <code>notepatra-full-*.msi</code>) from the Releases page below "
         "and run it in place of your current install.");
 #elif defined(Q_OS_MACOS)
-    platformInstruction = QStringLiteral(
+    platformInstruction = tr(
         "<b>Inline Vega-Lite charts aren't available on macOS.</b> Homebrew's "
         "<code>qt@5</code> no longer ships QtWebEngine and there is no "
         "Apple-Silicon Qt5 WebEngine, so the macOS Full build is DuckDB-only. "
@@ -8329,7 +8347,7 @@ void AIPanel::openChartsPackInstall() {
         "the model's fenced <code>```chart</code> blocks already render inline "
         "natively (QtCharts) on macOS.");
 #else
-    platformInstruction = QStringLiteral(
+    platformInstruction = tr(
         "On Linux: download the file named "
         "<code>notepatra-linux-x64-full</code> "
         "(or <code>-linux-arm64-full</code> for ARM), make it executable, "
@@ -8339,10 +8357,11 @@ void AIPanel::openChartsPackInstall() {
 #endif
 
     QMessageBox box(this);
-    box.setWindowTitle(QStringLiteral("Install Charts Pack"));
+    box.setWindowTitle(tr("Install Charts Pack"));
     box.setTextFormat(Qt::RichText);
     box.setIcon(QMessageBox::Information);
-    box.setText(QStringLiteral(
+    //: %1 = platform-specific install instruction
+    box.setText(tr(
         "<p><b>Inline Vega-Lite charts ship in the \"full\" build flavor "
         "(Linux and Windows).</b></p>"
         "<p>Notepatra ships two binaries per release:</p>"
@@ -8359,9 +8378,9 @@ void AIPanel::openChartsPackInstall() {
         "you swap binaries — they live in your config folder, not the binary "
         "itself.</p>")
         .arg(platformInstruction));
-    auto *openBtn = box.addButton(QStringLiteral("Open Releases Page"),
+    auto *openBtn = box.addButton(tr("Open Releases Page"),
                                   QMessageBox::AcceptRole);
-    box.addButton(QStringLiteral("Cancel"), QMessageBox::RejectRole);
+    box.addButton(tr("Cancel"), QMessageBox::RejectRole);
     box.setDefaultButton(openBtn);
     box.exec();
     if (box.clickedButton() == openBtn) {

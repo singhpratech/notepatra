@@ -196,10 +196,10 @@ void AiLogDialog::reloadFromDb() {
         m_table->setItem(r, 5, new QTableWidgetItem(preview));
 
         QString stats;
-        if (e.evalTokens > 0)    stats += QString("%1 tok").arg(e.evalTokens);
+        if (e.evalTokens > 0)    stats += tr("%1 tok").arg(e.evalTokens);
         if (e.elapsedMs > 0) {
             if (!stats.isEmpty()) stats += " · ";
-            stats += QString("%1 ms").arg(e.elapsedMs);
+            stats += tr("%1 ms").arg(e.elapsedMs);
         }
         m_table->setItem(r, 6, new QTableWidgetItem(stats));
     }
@@ -224,20 +224,21 @@ void AiLogDialog::onRowChanged() {
         if (e.id != id) continue;
         QString body;
         QTextStream ts(&body);
-        ts << "When        : " << QDateTime::fromSecsSinceEpoch(e.ts).toString(Qt::ISODate) << "\n"
-           << "Session     : " << e.sessionId << "\n"
-           << "Backend     : " << e.backend << "\n"
-           << "Model       : " << e.model << "\n"
-           << "Mode        : " << e.mode << "\n"
-           << "Role        : " << roleLabel(e.role) << "\n";
-        if (e.promptTokens >= 0) ts << "Prompt tok  : " << e.promptTokens << "\n";
-        if (e.evalTokens   >= 0) ts << "Eval tok    : " << e.evalTokens << "\n";
-        if (e.elapsedMs    >= 0) ts << "Elapsed ms  : " << e.elapsedMs << "\n";
-        if (!e.toolName.isEmpty())   ts << "Tool        : " << e.toolName << "\n";
-        if (!e.toolArgs.isEmpty())   ts << "Tool args   :\n" << e.toolArgs << "\n";
-        if (!e.toolResult.isEmpty()) ts << "Tool result :\n" << e.toolResult << "\n";
-        if (!e.content.isEmpty())    ts << "Content     :\n" << e.content << "\n";
-        if (!e.error.isEmpty())      ts << "Error       :\n" << e.error << "\n";
+        //: Field labels in the detail pane, padded so the colons line up.
+        ts << tr("When        : ") << QDateTime::fromSecsSinceEpoch(e.ts).toString(Qt::ISODate) << "\n"
+           << tr("Session     : ") << e.sessionId << "\n"
+           << tr("Backend     : ") << e.backend << "\n"
+           << tr("Model       : ") << e.model << "\n"
+           << tr("Mode        : ") << e.mode << "\n"
+           << tr("Role        : ") << roleLabel(e.role) << "\n";
+        if (e.promptTokens >= 0) ts << tr("Prompt tok  : ") << e.promptTokens << "\n";
+        if (e.evalTokens   >= 0) ts << tr("Eval tok    : ") << e.evalTokens << "\n";
+        if (e.elapsedMs    >= 0) ts << tr("Elapsed ms  : ") << e.elapsedMs << "\n";
+        if (!e.toolName.isEmpty())   ts << tr("Tool        : ") << e.toolName << "\n";
+        if (!e.toolArgs.isEmpty())   ts << tr("Tool args   :\n") << e.toolArgs << "\n";
+        if (!e.toolResult.isEmpty()) ts << tr("Tool result :\n") << e.toolResult << "\n";
+        if (!e.content.isEmpty())    ts << tr("Content     :\n") << e.content << "\n";
+        if (!e.error.isEmpty())      ts << tr("Error       :\n") << e.error << "\n";
         m_detail->setPlainText(body);
         return;
     }

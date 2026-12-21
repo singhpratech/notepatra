@@ -15,6 +15,7 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QDateTime>
+#include <QCoreApplication>
 
 // v0.1.72 — cloud-free build flavor. The macros below are no-ops in the
 // regular build; under NOTEPATRA_NO_CLOUD they interpose at every QNAM
@@ -28,14 +29,17 @@
 //          decides how to bail (typically return false / return empty).
 #ifdef NOTEPATRA_NO_CLOUD
 #include "network_policy.h"
+static QString noCloudRefusedMessage(const QString &host) {
+    return QCoreApplication::translate("OllamaClient",
+        "Cloud-free build refused %1 — only localhost / "
+        "private-network LLM endpoints are allowed in this "
+        "flavor (notepatra-local-ai).").arg(host);
+}
 #define NOTEPATRA_NO_CLOUD_GATE(URL) \
     do { \
         if (!::NotepatraNetworkPolicy::isPrivateNetworkHost((URL))) { \
             qWarning() << "[notepatra:no-cloud] refused" << (URL).host(); \
-            emit error(QStringLiteral( \
-                "Cloud-free build refused %1 — only localhost / " \
-                "private-network LLM endpoints are allowed in this " \
-                "flavor (notepatra-local-ai).").arg((URL).host())); \
+            emit error(noCloudRefusedMessage((URL).host())); \
             return; \
         } \
     } while (0)
@@ -189,30 +193,30 @@ static QString httpErrorMessage(int status, const QByteArray &body,
     switch (status) {
         case 401:
         case 403:
-            head = QStringLiteral("Authentication failed (HTTP %1) — your API key is "
+            head = QCoreApplication::translate("OllamaClient", "Authentication failed (HTTP %1) — your API key is "
                                   "invalid, expired, or lacks access to this model. "
                                   "Open the AI panel ⚙ and paste a valid key.").arg(status);
             break;
         case 402:
-            head = QStringLiteral("Payment required (HTTP 402) — your account is out of "
+            head = QCoreApplication::translate("OllamaClient", "Payment required (HTTP 402) — your account is out of "
                                   "credits. Top up at your provider, or pick a free model.");
             break;
         case 404:
-            head = QStringLiteral("Not found (HTTP 404) — check the model name and backend "
+            head = QCoreApplication::translate("OllamaClient", "Not found (HTTP 404) — check the model name and backend "
                                   "URL in the AI panel.");
             break;
         case 429:
-            head = QStringLiteral("Rate limited (HTTP 429) — too many requests; wait a "
+            head = QCoreApplication::translate("OllamaClient", "Rate limited (HTTP 429) — too many requests; wait a "
                                   "moment and try again.");
             break;
         default:
             if (status >= 500)
-                head = QStringLiteral("Provider server error (HTTP %1) — the AI service "
+                head = QCoreApplication::translate("OllamaClient", "Provider server error (HTTP %1) — the AI service "
                                       "failed; try again shortly.").arg(status);
             else if (status > 0)
-                head = QStringLiteral("Request failed (HTTP %1).").arg(status);
+                head = QCoreApplication::translate("OllamaClient", "Request failed (HTTP %1).").arg(status);
             else
-                head = fallback.isEmpty() ? QStringLiteral("Request failed.") : fallback;
+                head = fallback.isEmpty() ? QCoreApplication::translate("OllamaClient", "Request failed.") : fallback;
             break;
     }
     if (!providerMsg.isEmpty())
@@ -299,7 +303,7 @@ bool OllamaClient::retryWithoutRejectedParam() {
     m_reply = m_nam->post(m_openAiRequest, QJsonDocument(m_openAiBody).toJson());
     if (!m_reply) {
         m_done = true;
-        emit error(QStringLiteral("Failed to re-send OpenAI-compat request"));
+        emit error(tr("Failed to re-send OpenAI-compat request"));
         return true;
     }
     connect(m_reply, &QNetworkReply::readyRead, this, &OllamaClient::onReadyReadOpenAI);
@@ -339,7 +343,7 @@ bool OllamaClient::isAvailable() {
 // OpenAI-compat: GET /v1/models → {"data": [{"id": "..."}, ...]}
 void OllamaClient::listModels() {
     if (!m_nam) {  // hardening: guard NAM
-        emit modelsError(QStringLiteral("Network manager unavailable"));
+        emit modelsError(tr("Network manager unavailable"));
         return;
     }
     QUrl url;
@@ -351,11 +355,11 @@ void OllamaClient::listModels() {
         url = QUrl(openAiV1Base(m_baseUrl) + "/v1/models");
     }
     if (!url.isValid()) {  // hardening: bad base-url short-circuits with explicit error
-        emit modelsError(QStringLiteral("Invalid backend URL: ") + m_baseUrl);
+        emit modelsError(tr("Invalid backend URL: %1").arg(m_baseUrl));
         return;
     }
     if (!NOTEPATRA_NO_CLOUD_OK(url)) {  // v0.1.72 cloud-free refusal
-        emit modelsError(QStringLiteral("Cloud-free build refused %1 — pick a "
+        emit modelsError(tr("Cloud-free build refused %1 — pick a "
                                         "local backend (Ollama / llama.cpp).")
                              .arg(url.host()));
         return;
@@ -372,7 +376,7 @@ void OllamaClient::listModels() {
     }
     auto *reply = m_nam->get(req);
     if (!reply) {  // hardening: NAM->get can theoretically return null
-        emit modelsError(QStringLiteral("Failed to start network request"));
+        emit modelsError(tr("Failed to start network request"));
         return;
     }
 
@@ -384,12 +388,12 @@ void OllamaClient::listModels() {
                 msg.contains("timed out", Qt::CaseInsensitive) ||  // hardening: timeout hint
                 msg.contains("timeout", Qt::CaseInsensitive)) {
                 if (m_backend == Ollama)
-                    msg = "Ollama not running. Start it: ollama serve";
+                    msg = tr("Ollama not running. Start it: ollama serve");
                 else if (m_backend == LlamaCpp)
-                    msg = "llama-server not running on " + m_baseUrl +
-                          ". Start it: llama-server -m <model.gguf> --port 8080";
+                    msg = tr("llama-server not running on %1"
+                             ". Start it: llama-server -m <model.gguf> --port 8080").arg(m_baseUrl);
                 else
-                    msg = "No local-AI server reachable at " + m_baseUrl;
+                    msg = tr("No local-AI server reachable at %1").arg(m_baseUrl);
             }
             emit modelsError(msg);
             reply->deleteLater();  // hardening: ensure deleteLater on every error path
@@ -400,7 +404,7 @@ void OllamaClient::listModels() {
         QJsonParseError perr{};  // hardening: capture parse error explicitly
         QJsonDocument doc = QJsonDocument::fromJson(rawBody, &perr);
         if (perr.error != QJsonParseError::NoError) {  // hardening: surface malformed-JSON to UI
-            emit modelsError(QStringLiteral("Backend returned malformed JSON: ") + perr.errorString());
+            emit modelsError(tr("Backend returned malformed JSON: %1").arg(perr.errorString()));
             reply->deleteLater();
             return;
         }
@@ -518,7 +522,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
                             const QJsonArray &tools,
                             const QJsonArray &priorMessages) {
     if (!m_nam) {  // hardening: guard NAM (defensive — ctor always sets it)
-        emit error(QStringLiteral("Network manager unavailable"));
+        emit error(tr("Network manager unavailable"));
         return;
     }
     cancel();
@@ -628,7 +632,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 
             QUrl url(m_baseUrl + "/api/chat");
             if (!url.isValid()) {  // hardening: invalid base-url short-circuit
-                emit error(QStringLiteral("Invalid backend URL: ") + m_baseUrl);
+                emit error(tr("Invalid backend URL: %1").arg(m_baseUrl));
                 return;
             }
             NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
@@ -637,7 +641,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             req.setTransferTimeout(120000);  // hardening: 120 s chat-stream connect/transfer ceiling
             m_reply = m_nam->post(req, QJsonDocument(body).toJson());
             if (!m_reply) {  // hardening: guard against null reply
-                emit error(QStringLiteral("Failed to start chat request"));
+                emit error(tr("Failed to start chat request"));
                 return;
             }
 
@@ -674,7 +678,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
 
         QUrl url(m_baseUrl + "/api/generate");
         if (!url.isValid()) {  // hardening: invalid base-url short-circuit
-            emit error(QStringLiteral("Invalid backend URL: ") + m_baseUrl);
+            emit error(tr("Invalid backend URL: %1").arg(m_baseUrl));
             return;
         }
         NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
@@ -683,7 +687,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
         req.setTransferTimeout(120000);  // hardening: 120 s generate-stream connect/transfer ceiling
         m_reply = m_nam->post(req, QJsonDocument(body).toJson());
         if (!m_reply) {  // hardening: guard against null reply
-            emit error(QStringLiteral("Failed to start generate request"));
+            emit error(tr("Failed to start generate request"));
             return;
         }
 
@@ -778,7 +782,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
                      ? azureUrl("chat/completions")
                      : QUrl(openAiV1Base(m_baseUrl) + "/v1/chat/completions");
         if (!url.isValid()) {  // hardening: invalid url short-circuit
-            emit error(QStringLiteral("Invalid backend URL: ") + url.toString());
+            emit error(tr("Invalid backend URL: %1").arg(url.toString()));
             return;
         }
         NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
@@ -793,7 +797,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
         m_openAiParamRetries = 0;
         m_reply = m_nam->post(req, QJsonDocument(body).toJson());
         if (!m_reply) {  // hardening: guard against null reply
-            emit error(QStringLiteral("Failed to start OpenAI-compat request"));
+            emit error(tr("Failed to start OpenAI-compat request"));
             return;
         }
 
@@ -830,7 +834,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
                                            const QString &systemNote,
                                            bool offerTools) {
     if (!m_nam) {  // hardening: guard NAM
-        emit error(QStringLiteral("Network manager unavailable"));
+        emit error(tr("Network manager unavailable"));
         return;
     }
     // The text the model streamed alongside its tool calls belongs in the
@@ -918,7 +922,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
 
         QUrl url(m_baseUrl + "/api/chat");
         if (!url.isValid()) {  // hardening: invalid base-url short-circuit
-            emit error(QStringLiteral("Invalid backend URL: ") + m_baseUrl);
+            emit error(tr("Invalid backend URL: %1").arg(m_baseUrl));
             return;
         }
         NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
@@ -927,7 +931,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         req.setTransferTimeout(120000);  // hardening: 120 s ceiling on tool-result continuation
         m_reply = m_nam->post(req, QJsonDocument(body).toJson());
         if (!m_reply) {  // hardening: guard against null reply
-            emit error(QStringLiteral("Failed to start tool-result continuation"));
+            emit error(tr("Failed to start tool-result continuation"));
             return;
         }
         connect(m_reply, &QNetworkReply::readyRead, this, &OllamaClient::onReadyReadOllama);
@@ -952,7 +956,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
                      ? azureUrl("chat/completions")
                      : QUrl(openAiV1Base(m_baseUrl) + "/v1/chat/completions");
         if (!url.isValid()) {  // hardening: invalid url short-circuit
-            emit error(QStringLiteral("Invalid backend URL: ") + url.toString());
+            emit error(tr("Invalid backend URL: %1").arg(url.toString()));
             return;
         }
         NOTEPATRA_NO_CLOUD_GATE(url);   // v0.1.72 cloud-free refusal
@@ -965,7 +969,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
         m_openAiParamRetries = 0;
         m_reply = m_nam->post(req, QJsonDocument(body).toJson());
         if (!m_reply) {  // hardening: guard against null reply
-            emit error(QStringLiteral("Failed to start OpenAI-compat continuation"));
+            emit error(tr("Failed to start OpenAI-compat continuation"));
             return;
         }
         connect(m_reply, &QNetworkReply::readyRead, this, &OllamaClient::onReadyReadOpenAI);
@@ -1492,15 +1496,15 @@ QString OllamaClient::friendlyTransportMessage(const QNetworkReply *reply) const
 }
 
 QString OllamaClient::friendlyTransportMessage(const QString &raw) const {
-    QString msg = raw.isEmpty() ? QStringLiteral("Connection failed") : raw;
+    QString msg = raw.isEmpty() ? tr("Connection failed") : raw;
     if (msg.contains(QLatin1String("Connection refused"), Qt::CaseInsensitive)) {
         if (m_backend == Ollama)
-            msg = QStringLiteral("Ollama not running. Start it with: ollama serve");
+            msg = tr("Ollama not running. Start it with: ollama serve");
         else if (m_backend == LlamaCpp)
-            msg = QStringLiteral("llama-server not running. Start it: "
+            msg = tr("llama-server not running. Start it: "
                                  "llama-server -m <model.gguf> --port 8080");
         else
-            msg = QStringLiteral("No local-AI server reachable at ") + m_baseUrl;
+            msg = tr("No local-AI server reachable at %1").arg(m_baseUrl);
     }
     return msg;
 }

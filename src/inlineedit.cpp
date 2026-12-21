@@ -47,7 +47,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
       m_language(language),
       m_model(model)
 {
-    setWindowTitle("Inline Edit");
+    setWindowTitle(tr("Inline Edit"));
     setWindowModality(Qt::ApplicationModal);
     // Resize sensibly. The diff stage needs more horizontal room than
     // the prompt stage; we pick a compromise that avoids re-layouting
@@ -66,10 +66,10 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         basename = (slash >= 0) ? m_filePath.mid(slash + 1) : m_filePath;
     }
     const QString langLabel = m_language.isEmpty() ? QStringLiteral("Plain Text") : m_language;
-    QString summary = QString("%1 · %2 line%3")
+    //: %1 = language name, %2 = number of selected lines
+    QString summary = (lineCount == 1 ? tr("%1 · %2 line") : tr("%1 · %2 lines"))
         .arg(langLabel)
-        .arg(lineCount)
-        .arg(lineCount == 1 ? "" : "s");
+        .arg(lineCount);
     if (!basename.isEmpty()) summary += " · " + basename;
 
     m_descLabel = new QLabel(summary, this);
@@ -91,14 +91,14 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
 
         m_promptEdit = new QPlainTextEdit(page);
         m_promptEdit->setPlaceholderText(
-            "Tell me what you want… (e.g. \"convert to async/await\", "
-            "\"add error handling\", \"rewrite as one expression\")");
+            tr("Tell me what you want… (e.g. \"convert to async/await\", "
+            "\"add error handling\", \"rewrite as one expression\")"));
         v->addWidget(m_promptEdit, 1);
 
         auto *row = new QHBoxLayout;
         row->addStretch(1);
-        m_cancelBtn = new QPushButton("Cancel", page);
-        m_sendBtn   = new QPushButton("Send", page);
+        m_cancelBtn = new QPushButton(tr("Cancel"), page);
+        m_sendBtn   = new QPushButton(tr("Send"), page);
         m_sendBtn->setDefault(true);
         row->addWidget(m_cancelBtn);
         row->addWidget(m_sendBtn);
@@ -121,7 +121,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         v->setContentsMargins(0, 0, 0, 0);
         v->setSpacing(6);
 
-        m_streamLabel = new QLabel("Generating…", page);
+        m_streamLabel = new QLabel(tr("Generating…"), page);
         v->addWidget(m_streamLabel);
 
         m_streamEdit = new QPlainTextEdit(page);
@@ -133,7 +133,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
 
         auto *row = new QHBoxLayout;
         row->addStretch(1);
-        auto *abortBtn = new QPushButton("Cancel", page);
+        auto *abortBtn = new QPushButton(tr("Cancel"), page);
         row->addWidget(abortBtn);
         v->addLayout(row);
 
@@ -180,13 +180,13 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         const QString legRed   = ldark ? "#e88" : "#a33";
         const QString legGreen = ldark ? "#8d8" : "#2a7";
         auto *legend = new QLabel(
-            QStringLiteral("<span style='color:%1'>red</span> = removed · "
+            tr("<span style='color:%1'>red</span> = removed · "
                            "<span style='color:%2'>green</span> = added")
                 .arg(legRed, legGreen), page);
         row->addWidget(legend);
         row->addStretch(1);
-        m_discardBtn = new QPushButton("Cancel", page);
-        m_applyBtn   = new QPushButton("Apply", page);
+        m_discardBtn = new QPushButton(tr("Cancel"), page);
+        m_applyBtn   = new QPushButton(tr("Apply"), page);
         m_applyBtn->setDefault(true);
         row->addWidget(m_discardBtn);
         row->addWidget(m_applyBtn);
@@ -213,8 +213,8 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
 
         auto *row = new QHBoxLayout;
         row->addStretch(1);
-        auto *closeBtn = new QPushButton("Close", page);
-        m_retryBtn = new QPushButton("Retry", page);
+        auto *closeBtn = new QPushButton(tr("Close"), page);
+        m_retryBtn = new QPushButton(tr("Retry"), page);
         row->addWidget(closeBtn);
         row->addWidget(m_retryBtn);
         v->addLayout(row);
@@ -269,7 +269,7 @@ void InlineEditDialog::onSendClicked() {
 
     m_streamEdit->clear();
     m_lastResult.clear();
-    m_streamLabel->setText("Generating…");
+    m_streamLabel->setText(tr("Generating…"));
     setStage(Stage::Streaming);
 
     // System prompt — keep it tight. Models love to wrap output in
@@ -306,7 +306,7 @@ void InlineEditDialog::onResponseFinished(const QString &full) {
         // Empty response — surface as an error rather than showing a
         // diff that just deletes the entire selection.
         m_errorLabel->setText(
-            "AI returned an empty response. Try a different instruction or model.");
+            tr("AI returned an empty response. Try a different instruction or model."));
         setStage(Stage::ErrorView);
         return;
     }
@@ -315,7 +315,7 @@ void InlineEditDialog::onResponseFinished(const QString &full) {
 }
 
 void InlineEditDialog::onResponseError(const QString &message) {
-    m_errorLabel->setText("AI request failed: " + message);
+    m_errorLabel->setText(tr("AI request failed: %1").arg(message));
     setStage(Stage::ErrorView);
 }
 
