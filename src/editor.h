@@ -7,6 +7,7 @@
 #include <Qsci/qscilexer.h>
 #include <QString>
 #include <QSet>
+#include <QPoint>
 
 #include "editor_symbols.h"
 
@@ -206,6 +207,7 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
     void inputMethodEvent(QInputMethodEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
@@ -241,6 +243,13 @@ private:
     QString m_encoding = "UTF-8";
     QString m_lastSaveError;
     bool showUnicodeWordCompletion(bool fromTyping);
+    bool handleClusterKey(QKeyEvent *event);
+    bool joinerBridgeAt(long pos) const;
+    void fixDoubleClickSelection(int clickPos);
+    // Selection fixDoubleClickSelection() chose; re-applied on the button
+    // release, where Scintilla may reset a word selection it did not make.
+    long m_dblClickSelStart = -1, m_dblClickSelEnd = -1;
+    QPoint m_dblClickPoint;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the

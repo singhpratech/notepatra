@@ -31,6 +31,8 @@
 #include "src/text_search.h"
 #include <QElapsedTimer>
 #include <QKeyEvent>
+#include <QMouseEvent>
+#include <QThread>
 #include <QInputMethodEvent>
 #include <QFontDatabase>
 #include <QGlyphRun>
@@ -759,6 +761,152 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
            h > 0 && hindiMs < 6000);
 }
 
+// ── C/D/E3: caret, Delete, Backspace, Ctrl+arrows, double-click ──────────────
+static void key(Editor &ed, int k, Qt::KeyboardModifiers m = Qt::NoModifier) {
+    QKeyEvent ev(QEvent::KeyPress, k, m);
+    QApplication::sendEvent(&ed, &ev);
+}
+
+static void doubleClickAt(Editor &ed, long pos) {
+    // A press soon after the previous double-click is a triple click
+    // (line selection): let the interval pass first.
+    QThread::msleep(QApplication::doubleClickInterval() + 50);
+    const int x = int(ed.SendScintilla(QsciScintilla::SCI_POINTXFROMPOSITION, 0UL, pos)) + 2;
+    const int y = int(ed.SendScintilla(QsciScintilla::SCI_POINTYFROMPOSITION, 0UL, pos)) +
+                  int(ed.SendScintilla(QsciScintilla::SCI_TEXTHEIGHT, 0UL)) / 2;
+    QWidget *vp = ed.viewport();
+    const QPoint pt(x, y);
+    for (QEvent::Type t : {QEvent::MouseButtonPress, QEvent::MouseButtonRelease,
+                           QEvent::MouseButtonDblClick, QEvent::MouseButtonRelease}) {
+        QMouseEvent me(t, pt, vp->mapToGlobal(pt), Qt::LeftButton,
+                       t == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton,
+                       Qt::NoModifier);
+        QApplication::sendEvent(vp, &me);
+    }
+}
+
+static void testGraphemeCaret() {
+    std::printf("-- caret, Delete and Backspace over grapheme clusters\n");
+    Editor ed;
+    ed.resize(800, 300);
+    ed.show();
+    ed.setFocus();
+    QApplication::processEvents();
+    auto pos = [&]() { return long(ed.SendScintilla(QsciScintilla::SCI_GETCURRENTPOS)); };
+    struct Case { const char *cluster; bool emoji; };
+    const Case cases[] = {
+        {"क्ष", false}, {"कि", false}, {"कृ", false}, {"फ\u093C", false}, {"स्त्री", false},
+        {"😀", true}, {"🇮🇳", true}, {"👨‍👩‍👧", true}, {"👍🏽", true}, {"1️⃣", true},
+        {"❤️", true}, {"🏳️‍🌈", true}, {"🏴󠁧󠁢󠁳󠁣󠁴󠁿", true},
+    };
+    for (const Case &c : cases) {
+        const QString x = u(c.cluster);
+        const long len = x.toUtf8().size();
+        const QString doc = "a" + x + "b\n";
+        auto label = [&](const char *what) {
+            return QString("%1 %2").arg(what, x).toUtf8();
+        };
+        ed.setText(doc);
+        ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 1L);
+        key(ed, Qt::Key_Right);
+        EXPECT(label("Right steps over").constData(), pos() == 1 + len);
+        key(ed, Qt::Key_Left);
+        EXPECT(label("Left steps back over").constData(), pos() == 1);
+        key(ed, Qt::Key_Right, Qt::ShiftModifier);
+        EXPECT(label("Shift+Right selects whole").constData(), ed.selectedText() == x);
+        key(ed, Qt::Key_Left, Qt::ShiftModifier);
+        EXPECT(label("Shift+Left shrinks back").constData(), !ed.hasSelectedText() && pos() == 1);
+        ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 1 + len);
+        key(ed, Qt::Key_Left, Qt::ShiftModifier);
+        EXPECT(label("Shift+Left selects whole").constData(), ed.selectedText() == x);
+        ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 1L);
+        key(ed, Qt::Key_Delete);
+        EXPECT(label("Delete removes whole").constData(), ed.text() == "ab\n");
+        ed.undo();
+        EXPECT(label("one undo restores after Delete").constData(), ed.text() == doc);
+        ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 1 + len);
+        key(ed, Qt::Key_Backspace);
+        if (c.emoji) {
+            EXPECT(label("Backspace removes whole emoji").constData(), ed.text() == "ab\n");
+            ed.undo();
+            EXPECT(label("one undo restores after Backspace").constData(), ed.text() == doc);
+        } else {
+            // Indic: one code point, so a vowel sign or half form can be retyped.
+            QString want = x;
+            want.chop(1);
+            EXPECT(label("Backspace removes one code point of").constData(),
+                   ed.text() == "a" + want + "b\n");
+            ed.undo();
+        }
+        // Caret parked inside a cluster (e.g. by the mouse) still steps out.
+        if (x.size() > 2 && !x.at(0).isHighSurrogate()) {
+            ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 1L + x.left(1).toUtf8().size());
+            key(ed, Qt::Key_Right);
+            EXPECT(label("Right from inside moves to the end of").constData(), pos() == 1 + len);
+        }
+    }
+    // ASCII and precomposed Latin: Scintilla's own steps.
+    ed.setText("abc é\n");
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    key(ed, Qt::Key_Right);
+    EXPECT("ASCII Right steps one byte", pos() == 1);
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 4L);
+    key(ed, Qt::Key_Right);
+    EXPECT("é Right steps one character", pos() == 6);
+    key(ed, Qt::Key_Backspace);
+    EXPECT("é Backspace removes it", ed.text() == "abc \n");
+    // Right at a line end still crosses the line.
+    ed.setText(u("क्ष\nx\n"));
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 9L);
+    key(ed, Qt::Key_Right);
+    EXPECT("Right at line end goes to the next line", pos() == 10);
+
+    std::printf("-- Ctrl+arrows and double-click with joiners and emoji\n");
+    const QString word = u("क्\u200Cषणिक");  // क्‌षणिक with ZWNJ
+    ed.setText(word + " next\n");
+    const long wordLen = word.toUtf8().size();
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    key(ed, Qt::Key_Right, Qt::ControlModifier);
+    EXPECT(QString("Ctrl+Right steps over the whole ZWNJ word (at %1, want %2)")
+               .arg(pos()).arg(wordLen + 1).toUtf8().constData(),
+           pos() == wordLen + 1);
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, wordLen);
+    key(ed, Qt::Key_Left, Qt::ControlModifier);
+    EXPECT(QString("Ctrl+Left steps back over the whole ZWNJ word (at %1)").arg(pos())
+               .toUtf8().constData(),
+           pos() == 0);
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    key(ed, Qt::Key_Right, Qt::ControlModifier | Qt::ShiftModifier);
+    EXPECT("Ctrl+Shift+Right selects the whole ZWNJ word",
+           ed.selectedText() == word + " ");
+    const QString zwjWord = u("क्\u200Dष");
+    ed.setText(u("x ") + zwjWord + u(" y\n"));
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 2L);
+    key(ed, Qt::Key_Right, Qt::ControlModifier);
+    EXPECT("Ctrl+Right steps over the whole ZWJ word", pos() == 2 + zwjWord.toUtf8().size() + 1);
+    ed.setText("alpha beta\n");
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    key(ed, Qt::Key_Right, Qt::ControlModifier);
+    EXPECT("ASCII Ctrl+Right unchanged", pos() == 6);
+
+    ed.setText(word + " next\n");
+    doubleClickAt(ed, u("क्\u200C").toUtf8().size() + 3);  // on ण
+    EXPECT(QString("double-click selects the whole ZWNJ word (got %1)").arg(ed.selectedText())
+               .toUtf8().constData(),
+           ed.selectedText() == word);
+    ed.setText("alpha beta\n");
+    doubleClickAt(ed, 7);
+    EXPECT("ASCII double-click unchanged", ed.selectedText() == "beta");
+    for (const char *emo : {"🇮🇳", "👨‍👩‍👧", "❤️", "1️⃣", "🏳️‍🌈", "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "👍🏽"}) {
+        const QString e = u(emo);
+        ed.setText("x " + e + e + " y\n");
+        doubleClickAt(ed, 2);
+        EXPECT(QString("double-click selects one whole %1 (got %2)").arg(e, ed.selectedText())
+                   .toUtf8().constData(),
+               ed.selectedText() == e);
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -796,6 +944,7 @@ int main(int argc, char *argv[]) {
     testMultiCodePointInput();
     testUnicodeCompletion();
     testCanonicalSearch(mw, ed, wd.path());
+    testGraphemeCaret();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -2,6 +2,7 @@
 
 #include "editor.h"
 #include "unicode_text.h"
+#include "grapheme.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "rustbridge.h"
@@ -129,6 +130,7 @@
 #include <QScrollBar>
 #include <QTextCodec>
 #include <QScopedPointer>
+#include <QApplication>
 #include <QSet>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
@@ -928,8 +930,179 @@ static bool needsCommitPath(const QString &text) {
     return text.size() > 1 || !text.at(0).isPrint();
 }
 
+// Document bytes [start, end). QsciScintilla::bytes() appends a NUL.
+static QByteArray rangeBytes(const Editor *e, int start, int end) {
+    QByteArray b = e->bytes(start, end);
+    b.truncate(qMax(0, end - start));
+    return b;
+}
+
+// Left / Right (with or without Shift), forward Delete and Backspace over
+// user-perceived characters. Scintilla steps one code point, so the caret
+// stopped inside क्ष (after the virama), inside a flag (between its two
+// regional indicators) or inside 👨‍👩‍👧, and Delete removed only part of one.
+// Here a step covers a whole grapheme cluster (grapheme.h). Backspace keeps
+// deleting one code point for Indic text (so a vowel sign can be retyped),
+// but removes a whole emoji cluster, which has no meaningful pieces.
+// Only single, non-rectangular selections are handled; ASCII never gets here
+// past the first byte check, so its behaviour is Scintilla's own.
+bool Editor::handleClusterKey(QKeyEvent *event) {
+    const int key = event->key();
+    if (key != Qt::Key_Left && key != Qt::Key_Right && key != Qt::Key_Delete &&
+        key != Qt::Key_Backspace)
+        return false;
+    const Qt::KeyboardModifiers mods = event->modifiers() &
+        (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+    const bool shift = mods == Qt::ShiftModifier;
+    if (mods != Qt::NoModifier && !shift) return false;
+    const bool edit = key == Qt::Key_Delete || key == Qt::Key_Backspace;
+    if (edit && (shift || isReadOnly())) return false;
+    if (SendScintilla(SCI_GETSELECTIONS) != 1 || SendScintilla(SCI_SELECTIONISRECTANGLE))
+        return false;
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    const long anchor = SendScintilla(SCI_GETANCHOR);
+    if (caret != anchor && !shift) return false;  // collapse / delete selection: Scintilla's
+    const bool forward = key == Qt::Key_Right || key == Qt::Key_Delete;
+    auto byteAt = [this](long p) { return uchar(SendScintilla(SCI_GETCHARAT, p)); };
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    if (forward) {
+        if (caret >= docLen) return false;
+        if (byteAt(caret) < 0x80 && (caret + 1 >= docLen || byteAt(caret + 1) < 0x80)) return false;
+    } else {
+        if (caret <= 0 || byteAt(caret - 1) < 0x80) return false;
+    }
+    const long line = SendScintilla(SCI_LINEFROMPOSITION, caret);
+    const long lineStart = SendScintilla(SCI_POSITIONFROMLINE, line);
+    const long lineEnd = SendScintilla(SCI_GETLINEENDPOSITION, line);
+    if ((forward && caret >= lineEnd) || (!forward && caret <= lineStart)) return false;
+    if (lineEnd - lineStart > (1L << 20)) return false;  // one giant line: keep it cheap
+    const QByteArray lb = rangeBytes(this, int(lineStart), int(lineEnd));
+    const QString ls = QString::fromUtf8(lb.constData(), lb.size());
+    const int idx = QString::fromUtf8(lb.constData(), int(caret - lineStart)).size();
+    if (idx > ls.size()) return false;
+    const int target = forward ? Grapheme::nextBoundary(ls, idx)
+                               : Grapheme::previousBoundary(ls, idx);
+    int oneCodePoint = idx;
+    if (forward) oneCodePoint += (idx + 1 < ls.size() && ls.at(idx).isHighSurrogate()) ? 2 : 1;
+    else oneCodePoint -= (idx >= 2 && ls.at(idx - 1).isLowSurrogate()) ? 2 : 1;
+    if (target == oneCodePoint) return false;  // a one-code-point character: Scintilla's step
+    const long targetByte = lineStart + ls.left(target).toUtf8().size();
+    switch (key) {
+    case Qt::Key_Right:
+    case Qt::Key_Left:
+        SendScintilla(SCI_SETSEL, shift ? anchor : targetByte, targetByte);
+        SendScintilla(SCI_CHOOSECARETX);
+        return true;
+    case Qt::Key_Delete:
+        beginUndoAction();
+        SendScintilla(SCI_DELETERANGE, caret, targetByte - caret);
+        endUndoAction();
+        return true;
+    default:  // Backspace
+        if (!Grapheme::isEmojiCluster(ls, target, idx)) return false;
+        beginUndoAction();
+        SendScintilla(SCI_DELETERANGE, targetByte, caret - targetByte);
+        endUndoAction();
+        return true;
+    }
+}
+
+// Scintilla classes ZWNJ / ZWJ (format characters) as spaces, so Ctrl+Left /
+// Right and double-click split क्‌षणिक (with ZWNJ) into two words. True when
+// `pos` sits right after a joiner that has word characters on both sides.
+// After Scintilla's double-click word selection: an emoji cluster under the
+// click is selected whole (Scintilla classes pictographs as punctuation and
+// ZWJ as a space, so it took a run of several emoji, or half a family), and
+// a word is extended across ZWNJ / ZWJ joiners inside it.
+void Editor::fixDoubleClickSelection(int clickPos) {
+    m_dblClickSelStart = m_dblClickSelEnd = -1;
+    if (clickPos < 0) return;
+    const long line = SendScintilla(SCI_LINEFROMPOSITION, clickPos);
+    const long lineStart = SendScintilla(SCI_POSITIONFROMLINE, line);
+    const long lineEnd = SendScintilla(SCI_GETLINEENDPOSITION, line);
+    if (lineEnd - lineStart > (1L << 20) || clickPos >= lineEnd) return;
+    const QByteArray lb = rangeBytes(this, int(lineStart), int(lineEnd));
+    bool ascii = true;
+    for (char c : lb) ascii = ascii && uchar(c) < 0x80;
+    if (ascii) return;
+    const QString ls = QString::fromUtf8(lb.constData(), lb.size());
+    const int idx = QString::fromUtf8(lb.constData(), int(clickPos - lineStart)).size();
+    const int cs = Grapheme::clusterStartAtOrBefore(ls, idx);
+    const int ce = Grapheme::clusterEnd(ls, cs);
+    if (Grapheme::isEmojiCluster(ls, cs, ce)) {
+        m_dblClickSelStart = lineStart + ls.left(cs).toUtf8().size();
+        m_dblClickSelEnd = lineStart + ls.left(ce).toUtf8().size();
+        SendScintilla(SCI_SETSEL, m_dblClickSelStart, m_dblClickSelEnd);
+        return;
+    }
+    long a = SendScintilla(SCI_GETSELECTIONSTART), b = SendScintilla(SCI_GETSELECTIONEND);
+    if (a == b) return;
+    bool grew = false;
+    for (int guard = 0; guard < 64 && joinerBridgeAt(a); ++guard) {
+        a = SendScintilla(SCI_WORDSTARTPOSITION, a - 3, 1);
+        grew = true;
+    }
+    for (int guard = 0; guard < 64 && joinerBridgeAt(b + 3); ++guard) {
+        b = SendScintilla(SCI_WORDENDPOSITION, b + 3, 1);
+        grew = true;
+    }
+    if (grew) {
+        m_dblClickSelStart = a;
+        m_dblClickSelEnd = b;
+        SendScintilla(SCI_SETSEL, a, b);
+    }
+}
+
+void Editor::mouseReleaseEvent(QMouseEvent *event) {
+    QsciScintilla::mouseReleaseEvent(event);
+    // Not after a double-click-and-drag (Scintilla extends that by words).
+    if (m_dblClickSelStart >= 0 &&
+        (event->pos() - m_dblClickPoint).manhattanLength() < QApplication::startDragDistance()) {
+        SendScintilla(SCI_SETSEL, m_dblClickSelStart, m_dblClickSelEnd);
+    }
+    if (m_dblClickSelStart >= 0) {
+        m_dblClickSelStart = m_dblClickSelEnd = -1;
+    }
+}
+
+bool Editor::joinerBridgeAt(long pos) const {
+    auto *self = const_cast<Editor *>(this);
+    const long len = self->SendScintilla(SCI_GETLENGTH);
+    if (pos < 4 || pos >= len) return false;
+    const QByteArray j = rangeBytes(this, int(pos - 3), int(pos));
+    static const QByteArray zwnj("\xE2\x80\x8C"), zwj("\xE2\x80\x8D");
+    if (j != zwnj && j != zwj) return false;
+    const long before = self->SendScintilla(SCI_POSITIONBEFORE, pos - 3);
+    const QString prev = QString::fromUtf8(rangeBytes(this, int(before), int(pos - 3)));
+    const long after = self->SendScintilla(SCI_POSITIONAFTER, pos);
+    const QString next = QString::fromUtf8(rangeBytes(this, int(pos), int(after)));
+    return prev.size() == 1 && next.size() == 1 && UnicodeText::isWordChar(prev.at(0)) &&
+           !UnicodeText::isJoiner(prev.at(0)) && UnicodeText::isWordChar(next.at(0)) &&
+           !UnicodeText::isJoiner(next.at(0));
+}
+
 void Editor::keyPressEvent(QKeyEvent *event) {
     const Qt::KeyboardModifiers cmd = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
+    if (handleClusterKey(event)) {
+        event->accept();
+        return;
+    }
+    // Ctrl(+Shift)+Left/Right: step over a joiner inside a word (see
+    // joinerBridgeAt) instead of stopping at it.
+    const int key = event->key();
+    if ((key == Qt::Key_Left || key == Qt::Key_Right) &&
+        (event->modifiers() & Qt::ControlModifier) &&
+        !(event->modifiers() & (Qt::AltModifier | Qt::MetaModifier))) {
+        long before = SendScintilla(SCI_GETCURRENTPOS);
+        QsciScintilla::keyPressEvent(event);
+        for (int guard = 0; guard < 64; ++guard) {
+            const long now = SendScintilla(SCI_GETCURRENTPOS);
+            if (now == before || !joinerBridgeAt(now)) break;
+            before = now;
+            QsciScintilla::keyPressEvent(event);
+        }
+        return;
+    }
     if (!(event->modifiers() & cmd) && !isReadOnly() && needsCommitPath(event->text())) {
         QInputMethodEvent commit;
         commit.setCommitString(event->text());
@@ -963,6 +1136,11 @@ void Editor::inputMethodEvent(QInputMethodEvent *event) {
 
 void Editor::mouseDoubleClickEvent(QMouseEvent *event) {
     QsciScintilla::mouseDoubleClickEvent(event);
+    m_dblClickPoint = event->pos();
+    if (event->button() == Qt::LeftButton && !(event->modifiers() & Qt::AltModifier) &&
+        SendScintilla(SCI_GETSELECTIONS) == 1)
+        fixDoubleClickSelection(int(SendScintilla(SCI_CHARPOSITIONFROMPOINTCLOSE,
+                                                  event->pos().x(), event->pos().y())));
     // After default double-click selects the word, highlight all occurrences
     if (hasSelectedText()) {
         QString word = selectedText().trimmed();
