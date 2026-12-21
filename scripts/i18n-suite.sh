@@ -18,9 +18,9 @@
 # one "notepatra-i18n:" line; NOTEPATRA_I18N_DIR=<build>/i18n gives binaries
 # without the compiled-in resource the catalogues. The summary lists which
 # tests ran translated and which never loaded a language (they do not link
-# ui_language.cpp or never create an application). Tests that assert English
-# UI text are expected to fail under a real language; under --leak they must
-# not.
+# ui_language.cpp or never create an application). Every test must pass
+# under every language: a test checks UI text against the translated tr() of
+# the same source, or finds the widget by objectName, never by English text.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -39,10 +39,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 # Wire / model / tool tests only: their output is protocol text, tool results
-# and prompts, which must stay English. Tests that drive the UI and look for
-# English labels (test_rest_client, test_ai_write_gate's error-banner cases,
-# test_ai_fullscreen_exit, test_compose_apply_encoding) are not in the set:
-# under a language they fail by design (tests run in English).
+# and prompts, which must stay English. Tests that drive the UI and print the
+# UI text they check (test_rest_client, test_ai_write_gate's error-banner cases,
+# test_ai_fullscreen_exit, test_compose_apply_encoding, test_preview_pane) are
+# not in the set: their output carries translated text by design. They still
+# have to pass under every language in a normal (non --leak) run.
 LEAK_REGEX='^test_(mcp_|ai_(tools|context|intent|prompt_composition|agent_loop|dataanalyst|chat_history|chat_privacy|search_denylist|write_denylist|list_dir_denylist)$|agent_|git_tools|db_|edit_plan|credscrub|http_file|curl_convert|stream_error|openai|ollama|llamacpp)'
 
 [[ -f "$BUILD/CTestTestfile.cmake" ]] || { echo "i18n-suite: $BUILD has no tests (configure with -DBUILD_TESTING=ON)" >&2; exit 2; }
@@ -87,7 +88,6 @@ bad = 0
 # widget up by its English text, or a test printing UI text it received.
 # (test name, line substring; "" = the whole test.)
 UI_LOOKUPS = [
-    ("test_edit_plan_same_file", ""),  # clicks the "Apply All" button by its text
     # prints the AI panel's error-bubble text (UI only; never sent to a model or over MCP)
     ("test_stream_error", "error after "),
     ("test_stream_error", "error fired after "),
