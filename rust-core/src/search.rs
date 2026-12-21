@@ -77,6 +77,121 @@ pub fn find_all(
     spans_to_result(spans)
 }
 
+/// Matches that start in `from..to` (byte offsets, moved forward onto
+/// character boundaries), at most `limit` of them, in order. The whole
+/// haystack is the context: a regex sees what precedes `from` (`^`, `\b`),
+/// and a match may run past `to`. After each match the search resumes at its
+/// end (one character on for an empty match), so from a caret this finds
+/// what Find Next from that caret finds.
+///
+/// Works on bytes: the editor's buffer is searched in place, without the
+/// cost of validating tens of megabytes of UTF-8 on every Find Next.
+/// Invalid sequences simply match nothing; an empty match never lands
+/// inside a character.
+pub fn find_from(
+    haystack: &[u8],
+    needle: &str,
+    is_regex: bool,
+    case_sensitive: bool,
+    from: usize,
+    to: usize,
+    limit: usize,
+) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    if needle.is_empty() || limit == 0 {
+        return out;
+    }
+    let len = haystack.len();
+    let is_boundary = |p: usize| p >= len || (haystack[p] & 0xC0) != 0x80;
+    let boundary = |mut p: usize| {
+        p = p.min(len);
+        while !is_boundary(p) {
+            p += 1;
+        }
+        p
+    };
+    let (from, to) = (boundary(from), boundary(to));
+    if from > to || (from == to && to < len) {
+        return out;
+    }
+    let in_range = |start: usize| start < to || (start == to && to == len);
+    if !is_regex && case_sensitive {
+        let Ok(ac) = AhoCorasick::new([needle]) else {
+            return out;
+        };
+        let mut pos = from;
+        while pos <= len && out.len() < limit {
+            let input = aho_corasick::Input::new(haystack).span(pos..len);
+            match ac.find(input) {
+                Some(m) if in_range(m.start()) => {
+                    out.push((m.start(), m.end()));
+                    pos = m.end();
+                }
+                _ => break,
+            }
+        }
+        return out;
+    }
+    let pattern = if is_regex {
+        needle.to_string()
+    } else {
+        regex::escape(needle)
+    };
+    let Ok(re) = regex::bytes::RegexBuilder::new(&pattern)
+        .case_insensitive(!case_sensitive)
+        .build()
+    else {
+        return out;
+    };
+    let mut pos = from;
+    while out.len() < limit && pos <= len {
+        let Some(m) = re.find_at(haystack, pos) else {
+            break;
+        };
+        if !in_range(m.start()) {
+            break;
+        }
+        let empty = m.end() == m.start();
+        if !(empty && !is_boundary(m.start())) {
+            out.push((m.start(), m.end()));
+        }
+        pos = if empty {
+            boundary(m.end() + 1)
+        } else {
+            m.end()
+        };
+        if empty && m.end() >= len {
+            break;
+        }
+    }
+    out
+}
+
+/// `find_from` for the FFI. `invalid` is kept for callers that want to know
+/// the bytes are not UTF-8 (they are searched all the same).
+#[allow(clippy::too_many_arguments)]
+pub fn find_from_bytes(
+    bytes: &[u8],
+    needle: &str,
+    is_regex: bool,
+    case_sensitive: bool,
+    from: usize,
+    to: usize,
+    limit: usize,
+    invalid: &mut bool,
+) -> SearchResult {
+    *invalid = false;
+    spans_to_result(find_from(
+        bytes,
+        needle,
+        is_regex,
+        case_sensitive,
+        from,
+        to,
+        limit,
+    ))
+}
+
 /// Hand the spans across the FFI as two parallel arrays. Both are reclaimed by
 /// `npc_free_matches`, which must free exactly as many as this allocates.
 fn spans_to_result(spans: Vec<(usize, usize)>) -> SearchResult {
@@ -210,6 +325,56 @@ mod tests {
         let starts = unsafe { Vec::from_raw_parts(result.positions, result.count, result.count) };
         let lengths = unsafe { Vec::from_raw_parts(result.lengths, result.count, result.count) };
         starts.into_iter().zip(lengths).collect()
+    }
+
+    #[test]
+    fn find_from_searches_on_from_the_offset_with_full_context() {
+        let hay = "aaa needle x needle\nneedle".as_bytes();
+        let all = find_from(hay, "needle", false, true, 0, hay.len(), usize::MAX);
+        assert_eq!(all, vec![(4, 10), (13, 19), (20, 26)]);
+        assert_eq!(
+            find_from(hay, "needle", false, true, 5, hay.len(), 1),
+            vec![(13, 19)]
+        );
+        assert_eq!(
+            find_from(hay, "needle", false, true, 0, 13, usize::MAX),
+            vec![(4, 10)]
+        );
+        assert_eq!(
+            find_from(hay, "needle", false, true, 0, 14, usize::MAX),
+            vec![(4, 10), (13, 19)]
+        );
+        assert_eq!(
+            find_from(hay, "NEEDLE", false, false, 14, hay.len(), 9),
+            vec![(20, 26)]
+        );
+        // A regex sees the text before `from`: ^ does not fire mid-line.
+        assert_eq!(
+            find_from(hay, "(?m)^needle", true, true, 5, hay.len(), 9),
+            vec![(20, 26)]
+        );
+        assert_eq!(
+            find_from(hay, r"\bneedle", true, true, 15, hay.len(), 9),
+            vec![(20, 26)]
+        );
+        // Overlapping start, as Find Next from a caret inside a match.
+        assert_eq!(find_from(b"aaa", "aa", false, true, 1, 3, 9), vec![(1, 3)]);
+        assert_eq!(find_from(b"aaa", "aa", true, true, 1, 3, 9), vec![(1, 3)]);
+        // Empty matches step one character, never splitting UTF-8.
+        assert_eq!(find_from("éé".as_bytes(), "", true, true, 0, 4, 9), vec![]);
+        assert_eq!(
+            find_from("éé".as_bytes(), "x*", true, true, 1, 4, 9),
+            vec![(2, 2), (4, 4)]
+        );
+        // Invalid UTF-8 is searched all the same.
+        assert_eq!(
+            find_from(b"a\xffb", "b", false, true, 0, 3, 9),
+            vec![(2, 3)]
+        );
+        assert_eq!(
+            find_from(b"a\xffb", "B", false, false, 0, 3, 9),
+            vec![(2, 3)]
+        );
     }
 
     #[test]

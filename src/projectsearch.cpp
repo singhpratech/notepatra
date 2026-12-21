@@ -42,6 +42,9 @@ static int s_matchVecId   = qRegisterMetaType<QVector<ProjectSearchMatch>>("QVec
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QTextCodec>
+#include "unicode_text.h"
+#include "text_search.h"
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSystemTrayIcon>
@@ -154,10 +157,21 @@ static void walkSourceTree(const QString &root, const QStringList &globs,
 // .go/.rs/.java/.html/.xml/.yaml/.md/.log) never contain NUL bytes.
 // Binary files (images, compiled objects, PDFs, archives) contain
 // plenty. This matches the heuristic used by grep and ripgrep.
+//
+// A UTF-16 / UTF-32 file is full of NUL bytes and is still text: its byte-
+// order mark is checked first (those files used to be skipped as binary).
+static QTextCodec *utfBomCodec(const QByteArray &head) {
+    if (!head.startsWith("\xFF\xFE") && !head.startsWith("\xFE\xFF") &&
+        !head.startsWith(QByteArray("\x00\x00\xFE\xFF", 4)))
+        return nullptr;
+    return QTextCodec::codecForUtfText(head, nullptr);
+}
+
 static bool looksBinary(const QString &path) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return false;
     QByteArray head = f.read(4096);
+    if (utfBomCodec(head)) return false;
     return head.contains('\0');
 }
 
@@ -185,14 +199,22 @@ void ProjectSearchWorker::search(const Params &p) {
 
     // Build matcher once so we're not recompiling on every line
     QRegularExpression regex;
-    bool useRegex = p.regex || p.wholeWord;
+    // Literal text (whole word or not) is matched by TextSearch, as in the
+    // Find dialog: canonically equivalent spellings match (फ़ as U+095E or
+    // फ + nukta), whole word is a neighbour check that also works next to
+    // emoji, and no match splits an emoji cluster.
+    bool useRegex = p.regex;
     if (useRegex) {
-        QString pat = p.regex ? p.query
-                              : "\\b" + QRegularExpression::escape(p.query) + "\\b";
+        // Unicode-aware: without UseUnicodePropertiesOption \w and \b are
+        // ASCII-only, so a whole-word search for a Hindi word never matched.
+        // Whole word uses the shared word-character class (letters, digits,
+        // combining marks, joiners) rather than \b.
+        QString pat = UnicodeText::widenWordEscapes(p.query);
+        if (p.wholeWord) pat = UnicodeText::wholeWordPattern(pat);
         regex.setPattern(pat);
-        regex.setPatternOptions(p.caseSensitive
-            ? QRegularExpression::NoPatternOption
-            : QRegularExpression::CaseInsensitiveOption);
+        regex.setPatternOptions(QRegularExpression::UseUnicodePropertiesOption |
+            (p.caseSensitive ? QRegularExpression::NoPatternOption
+                             : QRegularExpression::CaseInsensitiveOption));
         if (!regex.isValid()) {
             emit errorOccurred(tr("Invalid regex: %1").arg(regex.errorString()));
             return;
@@ -207,7 +229,7 @@ void ProjectSearchWorker::search(const Params &p) {
     // EVERY token appears somewhere in it.
     QStringList allWordsTokens;
     bool useAllWords = false;
-    if (p.allWords && !useRegex) {
+    if (p.allWords && !useRegex && !p.wholeWord) {
         const auto parts = p.query.split(QRegularExpression("\\s+"),
                                           Qt::SkipEmptyParts);
         for (const QString &t : parts) {
@@ -321,6 +343,9 @@ void ProjectSearchWorker::search(const Params &p) {
                     const QString needle = p.caseSensitive ? tok : tok.toLower();
                     if (!hayName.contains(needle)) { nameHit = false; break; }
                 }
+            } else if (p.wholeWord || !TextSearch::isAscii(p.query)) {
+                nameHit = !TextSearch::findLiteral(fi.fileName(), p.query, p.caseSensitive,
+                                                   p.wholeWord).isEmpty();
             } else if (p.caseSensitive) {
                 nameHit = fi.fileName().contains(literal);
             } else {
@@ -398,8 +423,16 @@ void ProjectSearchWorker::search(const Params &p) {
         //    source. Large files fall through to the streaming path below.
         constexpr qint64 kRustFastCap = 8 * 1024 * 1024;  // 8 MB
         if (!useRegex && fi.size() <= kRustFastCap) {
-            const QByteArray raw = f.readAll();
+            QByteArray raw = f.readAll();
             f.close();
+            // UTF-16 / UTF-32 with a BOM: search its UTF-8 form. Offsets and
+            // lines below are computed on these bytes, so they stay right.
+            if (QTextCodec *bom = utfBomCodec(raw.left(4)))
+                raw = bom->toUnicode(raw).toUtf8();
+            // Search the text WITHOUT its BOM. QString::fromUtf8 below drops
+            // a UTF-8 BOM, so Rust's byte offsets count from after it; using
+            // them on the raw bytes shifted every column by 3.
+            if (raw.startsWith("\xEF\xBB\xBF")) raw.remove(0, 3);
 
             // Pre-build line-start table over the raw UTF-8 bytes. Done
             // UNCONDITIONALLY so files with zero matches still contribute
@@ -454,8 +487,7 @@ void ProjectSearchWorker::search(const Params &p) {
                 }
             } else {
                 const QVector<RustCore::Match> found =
-                    RustCore::findAll(body, p.query, /*isRegex*/ false,
-                                      p.caseSensitive, /*wholeWord*/ false);
+                    TextSearch::findLiteral(body, p.query, p.caseSensitive, p.wholeWord);
                 for (const RustCore::Match &m : found)
                     hits.append({m.start, int(m.length)});
             }
@@ -511,6 +543,8 @@ void ProjectSearchWorker::search(const Params &p) {
         // bucket caps at maxMatchesPerFile/N.
         QTextStream ts(&f);
         ts.setCodec("UTF-8");
+        // Default is UTF-8; a UTF-16/32 BOM switches the stream's codec.
+        ts.setAutoDetectUnicode(true);
         int lineNum = 0;
         // For all-words streaming: one hit bucket per token; final emit
         // happens once we've confirmed every bucket is non-empty.
@@ -562,7 +596,7 @@ void ProjectSearchWorker::search(const Params &p) {
                         from = idx + needle.length();
                     }
                 }
-            } else {
+            } else if (TextSearch::isAscii(line) && !p.wholeWord) {
                 int from = 0;
                 const QString &hayLine = p.caseSensitive ? line : line.toLower();
                 while (true) {
@@ -578,6 +612,20 @@ void ProjectSearchWorker::search(const Params &p) {
                     ++totalMatchesAtomic;
                     if (fileHits.size() >= maxMatchesPerFile) break;
                     from = idx + literal.length();
+                }
+            } else {
+                QVector<TextSearch::Span16> spans16;
+                TextSearch::findLiteral(line, p.query, p.caseSensitive, p.wholeWord, &spans16);
+                for (const TextSearch::Span16 &sp : spans16) {
+                    ProjectSearchMatch pm;
+                    pm.filePath = path;
+                    pm.lineNumber = lineNum;
+                    pm.lineContent = line;
+                    pm.matchStart = sp.start;
+                    pm.matchLength = sp.length;
+                    fileHits.append(std::move(pm));
+                    ++totalMatchesAtomic;
+                    if (fileHits.size() >= maxMatchesPerFile) break;
                 }
             }
             if (fileHits.size() >= maxMatchesPerFile) break;

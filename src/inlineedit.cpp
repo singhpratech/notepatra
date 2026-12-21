@@ -14,6 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────
 
 #include "inlineedit.h"
+#include "fonts.h"
 
 #include "inlineedit_diff.h"
 #include "ollama.h"
@@ -125,7 +126,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         m_streamEdit = new QPlainTextEdit(page);
         m_streamEdit->setReadOnly(true);
         QFont mono = m_streamEdit->font();
-        mono.setFamily("monospace");
+        mono.setFamily(notepatraMonoFamily());
         m_streamEdit->setFont(mono);
         v->addWidget(m_streamEdit, 1);
 
@@ -156,7 +157,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         m_oldView->setReadOnly(true);
         m_oldView->setLineWrapMode(QTextEdit::NoWrap);
         QFont mono = m_oldView->font();
-        mono.setFamily("monospace");
+        mono.setFamily(notepatraMonoFamily());
         m_oldView->setFont(mono);
 
         m_newView = new QTextEdit(page);
@@ -375,7 +376,10 @@ void InlineEditDialog::renderDiff(const QString &oldText, const QString &newText
         return s.toHtmlEscaped().replace(' ', "&nbsp;");
     };
 
-    QString oldHtml = "<pre style='margin:0;padding:0;font-family:monospace;'>";
+    // A real monospace family first: it carries the Devanagari and emoji
+    // fallbacks; the generic name alone does not.
+    QString oldHtml = QStringLiteral("<pre style=\"margin:0;padding:0;font-family:'%1', monospace;\">")
+                          .arg(notepatraMonoFamily());
     QString newHtml = oldHtml;
 
     const QVector<InlineDiff::Row> rows =
