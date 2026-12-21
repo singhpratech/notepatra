@@ -8,6 +8,7 @@
 // MainWindow and walks:
 //   - the menu bar and every menu, recursively;
 //   - the main window's visible labels, buttons, group boxes and tab bars;
+//   - the same in the AI Assistant dock, shown for the walk;
 //   - Preferences, every tab.
 // FAIL: a character with no glyph in the resolved font, Qt's font fallback
 //       included (QTextLayout glyph id 0), when the machine has a font for
@@ -21,6 +22,7 @@
 //       into the overflow. A per-language summary goes to stdout and, when
 //       NOTEPATRA_AUDIT_REPORT=<file> is set, to that file.
 
+#include "aipanel.h"
 #include "mainwindow.h"
 #include "preferences.h"
 #include "ui_language.h"
@@ -38,6 +40,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QSet>
+#include <QStyle>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -161,7 +164,13 @@ struct Audit {
         for (QAbstractButton *b : root->findChildren<QAbstractButton *>()) {
             if (!b->isVisible() || b->text().isEmpty()) continue;
             glyphs(where, b->text(), b->font());
-            clip(where + QStringLiteral(" button"), b->text(), b->sizeHint().width(), b->width());
+            // The size hint, but not the style's minimum push-button width
+            // (~80 px), which a fixed-size glyph button ("↻") never has.
+            const int iconW = b->icon().isNull() ? 0 : b->iconSize().width() + 4;
+            const int textNeed = b->fontMetrics().horizontalAdvance(plain(b->text())) + iconW +
+                                 2 * b->style()->pixelMetric(QStyle::PM_ButtonMargin, nullptr, b) +
+                                 2 * b->style()->pixelMetric(QStyle::PM_DefaultFrameWidth, nullptr, b);
+            clip(where + QStringLiteral(" button"), b->text(), qMin(b->sizeHint().width(), textNeed), b->width());
         }
         for (QGroupBox *g : root->findChildren<QGroupBox *>()) {
             if (!g->isVisible() || g->title().isEmpty()) continue;
@@ -284,6 +293,17 @@ int main(int argc, char *argv[]) {
                 line(QStringLiteral("  FAIL [%1] menu bar: &%2 on %3").arg(code, QString(it.key()), titles));
             }
             a.widgets(&mw, QStringLiteral("main window"));
+
+            // The AI Assistant dock (hidden at startup): its header and input
+            // rows hold buttons sized for English text.
+            mw.setAiDockVisible(true);
+            QApplication::processEvents();
+            if (auto *ai = mw.findChild<AIPanel *>(); ai && ai->isVisible())
+                a.widgets(ai, QStringLiteral("AI panel"));
+            else
+                line(QStringLiteral("  NOTE [%1] AI panel not shown; not audited").arg(code));
+            mw.setAiDockVisible(false);
+            QApplication::processEvents();
 
             PreferencesDialog dlg(&mw);
             dlg.show();
