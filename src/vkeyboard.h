@@ -19,6 +19,7 @@ class QMainWindow;
 class QSlider;
 class QTimer;
 class QToolButton;
+class TypingComposer;
 class VkKeyArea;
 
 // Tools > On-Screen Keyboard. A keyboard for every supported language that
@@ -32,10 +33,6 @@ class VirtualKeyboard : public QWidget {
     Q_OBJECT
 public:
     enum Mode { ClickMode, PhysicalMode };
-    // Gives US Latin keys to the phonetic composer for `scheme`; false when
-    // the composer cannot take them (the key is then typed directly).
-    using ComposeFeed =
-        std::function<bool(QWidget *target, const QString &scheme, const QString &latin)>;
     // The widget to type into when no editable widget has had focus yet.
     using TargetFallback = std::function<QWidget *()>;
 
@@ -58,7 +55,10 @@ public:
     bool isTransparent() const { return m_transparent; }
     void setOpacityPercent(int percent);  // 40..100
     int opacityPercent() const { return m_opacity; }
-    void setComposeFeed(ComposeFeed feed) { m_composeFeed = std::move(feed); }
+    // The phonetic composer the Korean, Japanese romaji, Chinese pinyin and
+    // Hindi phonetic layouts type through (its own instance, so the window's
+    // Phonetic Typing switch is left alone); created on first use.
+    TypingComposer *composer();
     void setTargetFallback(TargetFallback f) { m_fallback = std::move(f); }
     QWidget *target() const;
 
@@ -91,6 +91,7 @@ signals:
 
 protected:
     bool eventFilter(QObject *obj, QEvent *ev) override;
+    void resizeEvent(QResizeEvent *ev) override;
 
 private:
     friend class VkKeyArea;
@@ -99,12 +100,15 @@ private:
     void place();
     void applyOpacity();
     void syncHeader();
+    void fitHeader();
     void updateFilter();
     void handlePosition(const QString &pos, bool shift, bool altgr);
     void run(const Vk::Action &a, const QString &fallback = QString());
     void insertText(const QString &text);
     void joinMark(ushort mark, const QString &spacing);
     void sendKey(int key, const QString &text = QString());
+    bool feedComposer(const QString &latin);
+    void stopComposer();
     void light(const QString &id, int ms = 0);
     void setPressedLabel(const QString &pos, const QString &out);
     bool belongsHere(QWidget *w) const;
@@ -150,7 +154,7 @@ private:
     QRect m_floatRect;
     int m_dockHeight = 0;
     QPointer<QWidget> m_target;
-    ComposeFeed m_composeFeed;
+    TypingComposer *m_composer = nullptr;
     TargetFallback m_fallback;
 };
 

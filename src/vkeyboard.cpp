@@ -5,8 +5,10 @@
 #include "config.h"
 #include "fonts.h"
 #include "numerals.h"
+#include "rustbridge.h"
 #include "text_commit.h"
 #include "themes.h"
+#include "typing_composer.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -487,6 +489,7 @@ void VirtualKeyboard::buildUi() {
     m_grip->setObjectName(QStringLiteral("vkbGrip"));
     m_hint = new QLabel(tr("Drag to move · resize from the corner"), m_dragBar);
     m_hint->setObjectName(QStringLiteral("vkbHint"));
+
     for (QLabel *lab : {m_grip, m_hint}) lab->setAttribute(Qt::WA_TransparentForMouseEvents);
     m_dockBtn = tool(QString());
     m_dockBtn->setObjectName(QStringLiteral("vkbDockButton"));
@@ -525,7 +528,8 @@ void VirtualKeyboard::buildUi() {
     m_layoutCombo->setObjectName(QStringLiteral("vkbLayoutCombo"));
     m_layoutCombo->setFocusPolicy(Qt::NoFocus);
     m_layoutCombo->setAccessibleName(tr("Layout"));
-    m_layoutCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_layoutCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_layoutCombo->setMinimumContentsLength(14);
     for (const QString &id : Vk::layoutIds()) {
         const Vk::Layout &l = Vk::layout(id);
         if (!l.isValid()) continue;
@@ -556,6 +560,7 @@ void VirtualKeyboard::buildUi() {
     m_closeBtn->setToolTip(tr("Close the keyboard"));
     m_closeBtn->setAccessibleName(tr("Close the keyboard"));
     connect(m_closeBtn, &QToolButton::clicked, this, &VirtualKeyboard::dismiss);
+    for (QLabel *lab : {m_hint, m_title, m_pressed}) lab->setMinimumWidth(1);  // fitHeader hides them
     head->addWidget(m_title);
     head->addWidget(m_layoutCombo);
     head->addLayout(seg);
@@ -658,6 +663,7 @@ void VirtualKeyboard::dismiss() {
     if (!m_open) return;
     saveState();
     m_open = false;
+    stopComposer();
     m_shell->hide();
     m_dock->hide();
     m_engine.clearDead();
@@ -670,6 +676,7 @@ void VirtualKeyboard::dismiss() {
 void VirtualKeyboard::setLayoutId(const QString &id) {
     const Vk::Layout &l = Vk::layout(id);
     if (!l.isValid() || id == m_layoutId) return;
+    stopComposer();
     m_layoutId = id;
     m_engine.setLayout(&l);
     m_altgr = false;
@@ -730,6 +737,30 @@ void VirtualKeyboard::syncHeader() {
     m_transBtn->setChecked(m_transparent);
     m_opacitySlider->setVisible(!m_docked && m_transparent);
     m_opacitySlider->setValue(m_opacity);
+    fitHeader();
+}
+
+// Labels that do not fit step aside (last key, hint, title) instead of
+// forcing a wide window; the keys scale down with it.
+void VirtualKeyboard::fitHeader() {
+    const int avail = width() - 24;
+    const auto need = [](std::initializer_list<QWidget *> ws) {
+        int w = 0;
+        for (QWidget *x : ws) w += x->sizeHint().width() + 10;
+        return w;
+    };
+    const int fixed = need({m_layoutCombo, m_clickBtn, m_physBtn, m_closeBtn});
+    m_title->setVisible(fixed + need({m_title}) <= avail);
+    m_pressed->setVisible(fixed + need({m_title, m_pressed}) <= avail);
+    if (!m_docked) {
+        const int bar = need({m_grip, m_dockBtn, m_transBtn}) + (m_transparent ? 120 : 0) + 20;
+        m_hint->setVisible(bar + need({m_hint}) <= width());
+    }
+}
+
+void VirtualKeyboard::resizeEvent(QResizeEvent *ev) {
+    QWidget::resizeEvent(ev);
+    fitHeader();
 }
 
 void VirtualKeyboard::applyTheme() {
@@ -817,6 +848,7 @@ void VirtualKeyboard::light(const QString &id, int ms) {
 void VirtualKeyboard::setPressedLabel(const QString &pos, const QString &out) {
     if (out.isEmpty()) return;
     m_pressed->setText(tr("Key pressed: %1").arg(Vk::usLabel(pos) + QStringLiteral(" → ") + out));
+    fitHeader();
 }
 
 void VirtualKeyboard::pressKey(const QString &id) {
@@ -864,25 +896,15 @@ void VirtualKeyboard::run(const Vk::Action &a, const QString &fallback) {
     case Vk::Action::Commit:
         insertText(a.text);
         return;
-    case Vk::Action::Compose: {
-        QWidget *t = target();
-        if (t && !isReadOnly(t) && m_composeFeed) {
-            const QScopedValueRollback<bool> guard(m_sending, true);
-            if (m_composeFeed(t, l->compose, a.text)) return;
-        }
-        // No composer: the key's own letter (jamo, Latin) is typed as it is.
-        insertText(fallback.isEmpty() ? a.text : fallback);
+    case Vk::Action::Compose:
+        // Where the composer does not compose, the key types its own letter.
+        if (!feedComposer(a.text)) insertText(fallback.isEmpty() ? a.text : fallback);
         return;
-    }
     case Vk::Action::Voice:
         joinMark(a.text == QStringLiteral("゛") ? 0x3099 : 0x309A, a.text);
         return;
     case Vk::Action::Tone: {
-        QWidget *t = target();
-        if (t && l && !l->compose.isEmpty() && m_composeFeed) {
-            const QScopedValueRollback<bool> guard(m_sending, true);
-            if (m_composeFeed(t, l->compose, a.text)) return;
-        }
+        if (l && !l->compose.isEmpty() && composer()->isComposing() && feedComposer(a.text)) return;
         static const ushort marks[] = {0x0304, 0x0301, 0x030C, 0x0300};
         const int n = a.text.at(0).unicode() - '1';
         if (n >= 0 && n < 4) joinMark(marks[n], QString(QChar(marks[n])));
@@ -947,6 +969,59 @@ void VirtualKeyboard::joinMark(ushort mark, const QString &spacing) {
         }
     }
     insertText(spacing);
+}
+
+TypingComposer *VirtualKeyboard::composer() {
+    if (!m_composer) {
+        m_composer = new TypingComposer(
+            [](const QString &scheme, const QString &input, bool nativeDigits) {
+                return RustCore::translitConvert(scheme, input, nativeDigits);
+            },
+            this);
+    }
+    return m_composer;
+}
+
+// Types US Latin `latin` into the target through the composer (as if typed
+// on a US keyboard with phonetic typing on); false when it would not compose.
+bool VirtualKeyboard::feedComposer(const QString &latin) {
+    const Vk::Layout *l = m_engine.layout();
+    QWidget *t = target();
+    if (!l || l->compose.isEmpty() || !t || isReadOnly(t) || latin.isEmpty()) return false;
+    TypingComposer *tc = composer();
+    const bool composing = tc->isComposing() && tc->target() == t;
+    if (!composing) {
+        auto *ed = qobject_cast<QsciScintilla *>(t);
+        if (ed && !TypingComposer::composeAllowedAt(ed)) return false;
+    }
+    if (tc->scheme() != l->compose) {
+        tc->setScheme(l->compose);
+        for (const RustCore::TranslitScheme &sc : RustCore::translitSchemes()) {
+            if (sc.id != l->compose) continue;
+            tc->setWordChars(sc.wordChars);
+            tc->setNativeDigits(sc.nativeDigits &&
+                                Config::instance().uiNumerals != npNumeralsLatin());
+        }
+    }
+    tc->setEnabled(true);
+    tc->attach(t);
+    // First in line on this widget, ahead of the window's own composer.
+    t->removeEventFilter(tc);
+    t->installEventFilter(tc);
+    QString keyText;
+    const int key = NpTextCommit::keyFor(latin, &keyText);
+    const QScopedValueRollback<bool> guard(m_sending, true);
+    QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, keyText);
+    QCoreApplication::sendEvent(t, &press);
+    QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, keyText);
+    QCoreApplication::sendEvent(t, &release);
+    return true;
+}
+
+void VirtualKeyboard::stopComposer() {
+    if (!m_composer) return;
+    m_composer->commitPending();
+    m_composer->setEnabled(false);
 }
 
 void VirtualKeyboard::sendKey(int key, const QString &text) {

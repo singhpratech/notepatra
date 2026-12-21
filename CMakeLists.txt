@@ -3438,6 +3438,50 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_composer.cp
     message(STATUS "Regression test enabled — target: test_typing_composer")
 endif()
 
+# ── On-Screen Keyboard: layouts, clicks and physical keys into a real MainWindow ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard.cpp")
+    set(VKEYBOARD_TEST_SOURCES ${SOURCES})
+    list(FILTER VKEYBOARD_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_vkeyboard test_vkeyboard.cpp ${VKEYBOARD_TEST_SOURCES} ${HEADERS})
+    add_dependencies(test_vkeyboard rust_core)
+    target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_vkeyboard PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_vkeyboard PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_vkeyboard PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_vkeyboard PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_vkeyboard PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_vkeyboard PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_vkeyboard PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_vkeyboard PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_vkeyboard PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_vkeyboard)
+    set_tests_properties(test_vkeyboard PROPERTIES
+        LABELS "regression;keyboard;typing" TIMEOUT 300)
+    # The same run at 150 % scale: legends must still fit their keys.
+    add_test(NAME test_vkeyboard_150 COMMAND test_vkeyboard)
+    set_tests_properties(test_vkeyboard_150 PROPERTIES
+        LABELS "regression;keyboard;typing" TIMEOUT 300
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=1.5")
+    message(STATUS "Regression test enabled — target: test_vkeyboard")
+endif()
+
 # ── Text commit helper: typed text through the keyboard path (text_commit.h) ──
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit

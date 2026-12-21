@@ -345,6 +345,20 @@ int main(int argc, char *argv[]) {
     plain.name = QStringLiteral("plain");
     runAll(mw, plain, wd.path());
 
+    // The On-Screen Keyboard open in click mode leaves typing as it was.
+    QAction *keyboard = actionNamed(mw, "On-Screen Keyboard");
+    EXPECT("Tools > On-Screen Keyboard exists", keyboard != nullptr);
+    if (keyboard) {
+        keyboard->trigger();
+        settle();
+        EXPECT("the On-Screen Keyboard is open", keyboard->isChecked());
+        Run withKeyboard;
+        withKeyboard.name = QStringLiteral("keyboard open");
+        runAll(mw, withKeyboard, wd.path());
+        keyboard->trigger();
+        settle();
+    }
+
     // Phonetic typing installed (first turned on), then off again.
     mw.setTypingEnabled(true);
     mw.setTypingEnabled(false);

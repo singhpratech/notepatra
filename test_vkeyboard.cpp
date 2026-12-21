@@ -1,0 +1,635 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Tools > On-Screen Keyboard: the layout tables (InScript letters at their
+// BIS positions, every table parses, no key twice), the key engine (dead
+// keys, Hindi digits), clicks typed into a real MainWindow editor (Hindi,
+// Tamil, Korean syllables, Japanese voicing, French, German, Portuguese,
+// Russian), physical keys mapped by X11 scan code whatever the OS layout,
+// shortcuts left alone, focus kept in the editor, the floating window
+// clamped to the screens, dock/undock, transparency remembered, and legends
+// that fit their keys.
+
+#include "mainwindow.h"
+#include "numerals.h"
+#include "editor.h"
+#include "typing_composer.h"
+#include "vkeyboard.h"
+#include "vkeyboard_layout.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QDockWidget>
+#include <QFile>
+#include <QKeyEvent>
+#include <QLineEdit>
+#include <QMenu>
+#include <QMenuBar>
+#include <QSlider>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QScreen>
+
+#include <Qsci/qsciscintillabase.h>
+#include <QToolButton>
+
+#include <cstdio>
+
+static int g_pass = 0, g_fail = 0;
+#define EXPECT(label, cond)                                                                        \
+    do {                                                                                           \
+        if (cond) {                                                                                \
+            ++g_pass;                                                                              \
+            std::printf("  [PASS] %s\n", QByteArray(label).constData());                           \
+        } else {                                                                                   \
+            ++g_fail;                                                                              \
+            std::printf("  [FAIL] %s\n", QByteArray(label).constData());                           \
+        }                                                                                          \
+    } while (0)
+
+static QString u(const char *s) { return QString::fromUtf8(s); }
+static QByteArray q(const QString &s) { return s.toUtf8(); }
+
+static void settle() {
+    for (int i = 0; i < 4; ++i) QApplication::processEvents();
+}
+
+static QAction *actionNamed(QMenu *menu, const QString &plain) {
+    for (QAction *a : menu->actions()) {
+        if (QString(a->text()).remove(QLatin1Char('&')) == plain) return a;
+        if (a->menu())
+            if (QAction *found = actionNamed(a->menu(), plain)) return found;
+    }
+    return nullptr;
+}
+
+static QAction *actionNamed(MainWindow &mw, const QString &plain) {
+    for (QAction *top : mw.menuBar()->actions())
+        if (top->menu())
+            if (QAction *a = actionNamed(top->menu(), plain)) return a;
+    return nullptr;
+}
+
+static Editor *freshTab(MainWindow &mw) {
+    actionNamed(mw, "New")->trigger();
+    QApplication::setActiveWindow(&mw);
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    settle();
+    return ed;
+}
+
+static void click(VirtualKeyboard *kb, const QString &id) {
+    const QRect r = kb->keyRect(id);
+    if (!r.isValid()) {
+        std::printf("    (no key %s)\n", qPrintable(id));
+        return;
+    }
+    QTest::mouseClick(kb->keyArea(), Qt::LeftButton, Qt::NoModifier, r.center());
+}
+
+static void clicks(VirtualKeyboard *kb, const QStringList &ids) {
+    for (const QString &id : ids) click(kb, id);
+}
+
+// A physical key as X11 reports it: keycode (evdev + 8), the Qt key and text
+// the OS layout produced.
+static bool physical(QWidget *w, quint32 scan, int key, const QString &text,
+                     Qt::KeyboardModifiers mods = Qt::NoModifier) {
+    QKeyEvent press(QEvent::KeyPress, key, mods, scan, 0, 0, text);
+    QApplication::sendEvent(w, &press);
+    QKeyEvent release(QEvent::KeyRelease, key, mods, scan, 0, 0, text);
+    QApplication::sendEvent(w, &release);
+    return press.isAccepted();
+}
+
+// ── Tables ──────────────────────────────────────────────────────────────────
+
+static void testTables() {
+    std::printf("-- layout tables\n");
+    const QStringList ids = Vk::layoutIds();
+    EXPECT("20 layouts are bundled (" + QByteArray::number(ids.size()) + ")", ids.size() == 20);
+    for (const QString &id : ids) {
+        QFile f(":/keyboards/" + id + ".kbd");
+        EXPECT(q(id + ": the file is bundled"), f.open(QIODevice::ReadOnly));
+        QString err;
+        const Vk::Layout l = Vk::parseLayout(QString::fromUtf8(f.readAll()), &err);
+        EXPECT(q(id + ": parses " + err), l.isValid() && l.id == id && err.isEmpty());
+        EXPECT(q(id + ": has a name and an English name"), !l.name.isEmpty() && !l.english.isEmpty());
+        // The 30 letter keys every layout has.
+        int letters = 0;
+        const QVector<QStringList> rows = Vk::rows(l.geometry);
+        for (int r = 1; r < rows.size(); ++r)
+            for (const QString &p : rows.at(r))
+                if (l.keys.contains(p)) ++letters;
+        EXPECT(q(id + ": letter rows filled (" + QString::number(letters) + ")"), letters >= 30);
+        if (id.endsWith(QLatin1String("-inscript")) && id != QLatin1String("hi-inscript")) {
+            bool ascii = true;
+            for (int d = 1; d <= 9; ++d)
+                ascii = ascii && l.out(QStringLiteral("AE%1").arg(d, 2, 10, QLatin1Char('0')), false, false).text ==
+                                     QString::number(d);
+            EXPECT(q(id + ": the number row types 0-9"), ascii);
+        }
+    }
+
+    // The parser refuses a key given twice and a key not on the geometry.
+    QString err;
+    const QString dup = u("id x\nname X\nenglish X\ngeometry ansi\nAD01 a A\nAD01 b B\n");
+    EXPECT("a key given twice is refused", !Vk::parseLayout(dup, &err).isValid() &&
+                                               err.contains(QLatin1String("duplicate")));
+    const QString off = u("id x\nname X\nenglish X\ngeometry ansi\nLSGT < >\n");
+    EXPECT("an ISO key on an ANSI layout is refused", !Vk::parseLayout(off, &err).isValid());
+    const QString esc = u("id x\nname X\nenglish X\ngeometry ansi\nAE01 \\u{200D} \\s \\# --\n");
+    const Vk::Layout e = Vk::parseLayout(esc, &err);
+    EXPECT("escapes: ZWJ, space, #", e.isValid() && e.out("AE01", false, false).text == u("\u200D") &&
+                                         e.out("AE01", true, false).text == u(" ") &&
+                                         e.out("AE01", false, true).text == u("#") &&
+                                         e.out("AE01", true, true).isEmpty());
+
+    // Reference letters at their InScript (BIS) positions.
+    struct Ref {
+        const char *layout, *pos;
+        bool shift, altgr;
+        const char *text;
+    };
+    const Ref refs[] = {
+        {"hi-inscript", "AC08", false, false, "क"}, {"hi-inscript", "AC08", true, false, "ख"},
+        {"hi-inscript", "AD07", false, false, "ह"}, {"hi-inscript", "AE03", true, false, "्र"},
+        {"hi-inscript", "AE07", true, false, "क्ष"}, {"hi-inscript", "AB06", true, false, "ळ"},
+        {"hi-inscript", "AB09", true, false, "।"}, {"hi-inscript", "AB09", false, true, "॥"},
+        {"hi-inscript", "BKSL", false, false, "ॉ"}, {"hi-inscript", "AD12", false, false, "़"},
+        {"hi-inscript", "AC03", false, false, "्"}, {"hi-inscript", "AE04", false, true, "₹"},
+        {"mr-inscript", "AB06", true, false, "ळ"}, {"mr-inscript", "AE01", true, false, "ॲ"},
+        {"mr-inscript", "AC08", false, false, "क"},
+        {"bn-inscript", "AC09", false, true, "ৎ"}, {"bn-inscript", "AC08", false, false, "ক"},
+        {"bn-inscript", "AB10", false, false, "য়"}, {"bn-inscript", "AD11", false, true, "ড়"},
+        {"gu-inscript", "AC08", false, false, "ક"}, {"gu-inscript", "AB06", true, false, "ળ"},
+        {"pa-inscript", "AB02", false, false, "ੰ"}, {"pa-inscript", "AE04", true, false, "ੱ"},
+        {"pa-inscript", "AB02", true, false, "ਂ"}, {"pa-inscript", "AC08", false, false, "ਕ"},
+        {"ta-inscript", "AC08", false, false, "க"}, {"ta-inscript", "AB05", true, false, "ழ"},
+        {"ta-inscript", "AC07", true, false, "ற"}, {"ta-inscript", "AB06", true, false, "ள"},
+        {"te-inscript", "AC08", false, false, "క"}, {"te-inscript", "AC07", true, false, "ఱ"},
+        {"kn-inscript", "AC08", false, false, "ಕ"}, {"kn-inscript", "AC06", true, true, "ೞ"},
+        {"ml-inscript", "BKSL", false, false, "ർ"}, {"ml-inscript", "AB04", true, false, "ൻ"},
+        {"ml-inscript", "AB06", false, true, "ൽ"}, {"ml-inscript", "AB06", true, true, "ൾ"},
+        {"ml-inscript", "AB02", true, false, "ൺ"}, {"ml-inscript", "AC08", false, false, "ക"},
+        {"fr-azerty", "AD01", false, false, "a"}, {"fr-azerty", "AE02", false, false, "é"},
+        {"fr-azerty", "AE03", false, true, "#"}, {"de-qwertz", "AE11", false, false, "ß"},
+        {"de-qwertz", "AD06", false, false, "z"}, {"de-qwertz", "AD01", false, true, "@"},
+        {"es-es", "AC10", false, false, "ñ"}, {"pt-br", "AC10", false, false, "ç"},
+        {"pt-br", "AB11", false, false, "/"}, {"ru", "AD01", false, false, "й"},
+        {"ru", "TLDE", true, false, "Ё"}, {"ja-kana", "AE01", false, false, "ぬ"},
+        {"ja-kana", "AB11", false, false, "ろ"}, {"ja-kana", "AE13", false, false, "ー"},
+        {"ko-2set", "AD01", false, false, "ㅂ"}, {"ko-2set", "AD01", true, false, "ㅃ"},
+        {"ko-2set", "AC06", false, false, "ㅗ"},
+    };
+    for (const Ref &r : refs) {
+        const Vk::Layout &l = Vk::layout(QString::fromLatin1(r.layout));
+        const QString got = l.out(QString::fromLatin1(r.pos), r.shift, r.altgr)
+                                .text.normalized(QString::NormalizationForm_C);
+        EXPECT(q(QString::fromLatin1(r.layout) + " " + r.pos + (r.shift ? "+Shift" : "") +
+                 (r.altgr ? "+AltGr" : "") + " = " + u(r.text) + " (got " + got + ")"),
+               got == u(r.text).normalized(QString::NormalizationForm_C));
+    }
+    // Tamil InScript has no voiced stops: their keys type nothing.
+    const Vk::Layout &ta = Vk::layout("ta-inscript");
+    EXPECT("Tamil: no ba/ga/da keys (reduced set)",
+           ta.out("AD06", false, false).isEmpty() && ta.out("AD08", false, false).isEmpty() &&
+               ta.out("AD09", false, false).isEmpty());
+    EXPECT("dead keys: FR ^, DE ´, ES ´, PT ~",
+           Vk::layout("fr-azerty").out("AD11", false, false).kind == Vk::KeyOut::Dead &&
+               Vk::layout("de-qwertz").out("AE12", false, false).kind == Vk::KeyOut::Dead &&
+               Vk::layout("es-es").out("AC11", false, false).kind == Vk::KeyOut::Dead &&
+               Vk::layout("pt-br").out("AC11", false, false).kind == Vk::KeyOut::Dead);
+}
+
+// ── Engine ──────────────────────────────────────────────────────────────────
+
+static void testEngine() {
+    std::printf("-- key engine\n");
+    Vk::Engine e;
+    e.setLayout(&Vk::layout("fr-azerty"));
+    Vk::Action a = e.press("AD11", false, false);
+    EXPECT("a dead key types nothing yet", a.type == Vk::Action::None && e.pendingDead() == u("^"));
+    a = e.press("AD03", false, false);
+    EXPECT("^ then e = ê", a.type == Vk::Action::Commit && a.text == u("ê"));
+    e.press("AD11", false, false);
+    a = e.space();
+    EXPECT("^ then Space = ^", a.text == u("^") && e.pendingDead().isEmpty());
+    e.press("AD11", true, false);
+    a = e.press("AB06", false, false);
+    EXPECT("¨ then n (no ñ̈) = ¨n", a.text == u("¨n"));
+    e.setLayout(&Vk::layout("pt-br"));
+    e.press("AD11", false, false);
+    EXPECT("PT ´ then e = é", e.press("AD03", false, false).text == u("é"));
+    e.press("AC11", false, false);
+    EXPECT("PT ~ then a = ã", e.press("AC01", false, false).text == u("ã"));
+    e.setLayout(&Vk::layout("hi-inscript"));
+    e.setAsciiDigits(false);
+    EXPECT("Hindi digits: २ by default", e.press("AE02", false, false).text == u("२"));
+    e.setAsciiDigits(true);
+    EXPECT("Hindi digits: 2 with English numerals", e.press("AE02", false, false).text == u("2"));
+    EXPECT("Hindi key face follows: 2", e.label(Vk::layout("hi-inscript").out("AE02", false, false)) == u("2"));
+    EXPECT("a vowel sign shows on a dotted circle",
+           e.label(Vk::layout("hi-inscript").out("AD03", false, false)) == u("◌ा"));
+    e.setLayout(&Vk::layout("mr-inscript"));
+    EXPECT("Marathi types 2 (only Hindi follows the setting)",
+           e.press("AE02", false, false).text == u("2"));
+    e.setLayout(&Vk::layout("ko-2set"));
+    a = e.press("AC06", true, false);
+    EXPECT("Korean keys go to the composer as US letters", a.type == Vk::Action::Compose && a.text == u("H"));
+}
+
+// ── Scan codes ──────────────────────────────────────────────────────────────
+
+static void testScanCodes() {
+    std::printf("-- scan codes\n");
+    using Vk::ScanTable;
+    EXPECT("X11 24 = AD01 (Q)", Vk::positionForScanCode(24, ScanTable::Linux) == u("AD01"));
+    EXPECT("X11 45 = AC08 (K)", Vk::positionForScanCode(45, ScanTable::Linux) == u("AC08"));
+    EXPECT("X11 49 = TLDE, 51 = BKSL, 94 = LSGT, 97 = AB11, 132 = AE13",
+           Vk::positionForScanCode(49, ScanTable::Linux) == u("TLDE") &&
+               Vk::positionForScanCode(51, ScanTable::Linux) == u("BKSL") &&
+               Vk::positionForScanCode(94, ScanTable::Linux) == u("LSGT") &&
+               Vk::positionForScanCode(97, ScanTable::Linux) == u("AB11") &&
+               Vk::positionForScanCode(132, ScanTable::Linux) == u("AE13"));
+    EXPECT("X11 10 = AE01, 21 = AE12, 61 = AB10",
+           Vk::positionForScanCode(10, ScanTable::Linux) == u("AE01") &&
+               Vk::positionForScanCode(21, ScanTable::Linux) == u("AE12") &&
+               Vk::positionForScanCode(61, ScanTable::Linux) == u("AB10"));
+    EXPECT("X11 36 (Return), 65 (Space), 22 (Backspace) are not character keys",
+           Vk::positionForScanCode(36, ScanTable::Linux).isEmpty() &&
+               Vk::positionForScanCode(65, ScanTable::Linux).isEmpty() &&
+               Vk::positionForScanCode(22, ScanTable::Linux).isEmpty());
+    EXPECT("Windows 0x10 = AD01, 0x25 = AC08, 0x56 = LSGT",
+           Vk::positionForScanCode(0x10, ScanTable::Windows) == u("AD01") &&
+               Vk::positionForScanCode(0x25, ScanTable::Windows) == u("AC08") &&
+               Vk::positionForScanCode(0x56, ScanTable::Windows) == u("LSGT"));
+    EXPECT("macOS kVK 0x0C = AD01, 0x28 = AC08, 0x00 = AC01",
+           Vk::positionForScanCode(0x0C, ScanTable::MacOS) == u("AD01") &&
+               Vk::positionForScanCode(0x28, ScanTable::MacOS) == u("AC08") &&
+               Vk::positionForScanCode(0x00, ScanTable::MacOS) == u("AC01"));
+    // Every position has exactly one code per table.
+    for (ScanTable t : {ScanTable::Linux, ScanTable::Windows, ScanTable::MacOS}) {
+        QHash<QString, int> seen;
+        for (quint32 c = 0; c < 256; ++c) {
+            const QString p = Vk::positionForScanCode(c, t);
+            if (!p.isEmpty()) seen[p]++;
+        }
+        bool once = seen.size() == Vk::allPositions().size();
+        for (int n : seen) once = once && n == 1;
+        EXPECT("each of the " + QByteArray::number(Vk::allPositions().size()) +
+                   " positions has one scan code (table " + QByteArray::number(int(t)) + ")",
+               once);
+    }
+    EXPECT("Qt key fallback: K = AC08, ! = AE01",
+           Vk::positionForQtKey(Qt::Key_K) == u("AC08") && Vk::positionForQtKey(Qt::Key_Exclam) == u("AE01"));
+}
+
+// ── In the window ───────────────────────────────────────────────────────────
+
+static void testClicks(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- clicks type into the editor\n");
+    kb->setMode(VirtualKeyboard::ClickMode);
+    struct Case {
+        const char *layout;
+        QStringList keys;
+        const char *want;
+    } cases[] = {
+        {"hi-inscript", {"AC08", "AD03", "space", "AC08", "AC03", "AB06", "AC04"}, "का क्लि"},
+        {"ta-inscript", {"AC08", "AC03", "AC09", "AD03"}, "க்தா"},
+        {"fr-azerty", {"AE02", "AD11", "AD03", "shift", "AD01"}, "éêA"},
+        {"de-qwertz", {"AE11", "AD06", "AB01"}, "ßzy"},
+        {"pt-br", {"AD11", "AD03", "AC10"}, "éç"},
+        {"ru", {"AD01", "shift", "AD02", "AC07"}, "йЦо"},
+    };
+    for (const Case &c : cases) {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId(QString::fromLatin1(c.layout));
+        clicks(kb, c.keys);
+        settle();
+        EXPECT(q(QString::fromLatin1(c.layout) + ": clicks type \"" + u(c.want) + "\" (got \"" +
+                 ed->text() + "\")"),
+               ed->text() == u(c.want));
+    }
+
+    // One undo step per key.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("hi-inscript");
+        clicks(kb, {"AC08", "AD03"});
+        ed->undo();
+        EXPECT("undo takes back one key (क stays: " + q(ed->text()) + ")", ed->text() == u("क"));
+    }
+
+    // Korean: jamo compose into syllables through the composer.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("ko-2set");
+        clicks(kb, {"AC05", "AC08", "AC02", "AD04", "AB07", "AC04"});  // ㅎㅏㄴ ㄱㅡㄹ
+        EXPECT("Korean: the composer holds the jamo while composing", kb->composer()->isComposing());
+        click(kb, "space");
+        settle();
+        EXPECT("Korean: 한글 then a space (got \"" + q(ed->text()) + "\")", ed->text() == u("한글 "));
+        clicks(kb, {"AC05", "AC08", "AC02", "enter"});
+        settle();
+        EXPECT("Korean: Enter commits 한 (got \"" + q(ed->text()) + "\")", ed->text().startsWith(u("한글 한")));
+        EXPECT("Korean: the window's own Phonetic Typing switch is untouched",
+               !mw.typingComposer() || !mw.typingComposer()->isEnabled());
+    }
+
+    // Japanese kana: ゛ voices the kana before it.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("ja-kana");
+        clicks(kb, {"AD05", "AD11", "AC04", "AD12", "AE01"});  // か゛ は゜ ぬ
+        settle();
+        EXPECT("Japanese: か゛ = が, は゜ = ぱ (got \"" + q(ed->text()) + "\")", ed->text() == u("がぱぬ"));
+    }
+
+    // Pinyin: letters and a tone key through the composer.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("zh-pinyin");
+        clicks(kb, {"AB06", "AD08"});
+        click(kb, "quick:2");  // ˇ3
+        click(kb, "space");
+        settle();
+        EXPECT("Pinyin: n i + third tone = nǐ (got \"" + q(ed->text()) + "\")", ed->text() == u("nǐ "));
+    }
+
+    // Quick-insert row.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("hi-inscript");
+        click(kb, "quick:0");
+        click(kb, "quick:4");
+        EXPECT("quick insert: क्षॐ (got \"" + q(ed->text()) + "\")", ed->text() == u("क्षॐ"));
+    }
+}
+
+static void testNumerals(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- Hindi digits follow Preferences > Numbers\n");
+    Config &cfg = Config::instance();
+    const QString keep = cfg.uiNumerals;
+    kb->setLayoutId("hi-inscript");
+    cfg.uiNumerals = npNumeralsNative();
+    Editor *ed = freshTab(mw);
+    clicks(kb, {"AE01", "AE02"});
+    EXPECT("Devanagari digits on: १२ (got " + q(ed->text()) + ")", ed->text() == u("१२"));
+    cfg.uiNumerals = npNumeralsLatin();
+    ed = freshTab(mw);
+    clicks(kb, {"AE01", "AE02"});
+    EXPECT("English numerals: 12 (got " + q(ed->text()) + ")", ed->text() == u("12"));
+    kb->setLayoutId("ta-inscript");
+    cfg.uiNumerals = npNumeralsNative();
+    ed = freshTab(mw);
+    clicks(kb, {"AE01", "AE02"});
+    EXPECT("Tamil types 12 either way (got " + q(ed->text()) + ")", ed->text() == u("12"));
+    cfg.uiNumerals = keep;
+}
+
+static void testFocus(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- the editor keeps focus\n");
+    Editor *ed = freshTab(mw);
+    kb->setLayoutId("hi-inscript");
+    EXPECT("focus is in the editor before the click", QApplication::focusWidget() == ed);
+    click(kb, "AC08");
+    click(kb, "shift");
+    click(kb, "AC08");
+    QToolButton *mode = kb->findChild<QToolButton *>("vkbClickMode");
+    if (mode) QTest::mouseClick(mode, Qt::LeftButton);
+    settle();
+    EXPECT("the click typed (कख: " + q(ed->text()) + ")", ed->text() == u("कख"));
+    EXPECT("focus is still in the editor", QApplication::focusWidget() == ed);
+    EXPECT("the main window is still the active window", QApplication::activeWindow() == &mw);
+    QWidget *shell = kb->floatingWindow();
+    EXPECT("the floating window never takes focus (Tool, WindowDoesNotAcceptFocus, no activation)",
+           (shell->windowFlags() & Qt::WindowDoesNotAcceptFocus) &&
+               (shell->windowType() == Qt::Tool) &&
+               shell->testAttribute(Qt::WA_ShowWithoutActivating));
+    bool noFocus = true;
+    for (QWidget *w : kb->findChildren<QWidget *>())
+        if (w->isVisible() && w->focusPolicy() != Qt::NoFocus) {
+            noFocus = false;
+            std::printf("    focusable: %s %s\n", w->metaObject()->className(), qPrintable(w->objectName()));
+        }
+    EXPECT("no control in the keyboard can take focus", noFocus);
+
+    // The Find field: clicks insert into the focused line edit.
+    auto *line = new QLineEdit(&mw);
+    line->show();
+    line->setFocus();
+    settle();
+    click(kb, "AC08");
+    EXPECT("a focused text field gets the key (" + q(line->text()) + ")", line->text() == u("क"));
+    delete line;
+    ed->setFocus();
+    settle();
+}
+
+static void testPhysical(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- physical keys by position\n");
+    kb->setLayoutId("hi-inscript");
+    kb->setMode(VirtualKeyboard::PhysicalMode);
+    Editor *ed = freshTab(mw);
+    physical(ed, 45, Qt::Key_K, "k");  // US: K -> क
+    EXPECT("US layout: K types क (" + q(ed->text()) + ")", ed->text() == u("क"));
+    EXPECT("the pressed key is shown", kb->pressedText().contains(u("K → क")));
+    physical(ed, 24, Qt::Key_A, "a");  // AZERTY: A is where US Q is -> ौ
+    EXPECT("French OS layout: the A key (US Q) types ौ (" + q(ed->text()) + ")", ed->text() == u("कौ"));
+    physical(ed, 45, 0x41B, u("л"));  // Russian OS layout: Л is on K
+    EXPECT("Russian OS layout: the Л key types क", ed->text() == u("कौक"));
+    physical(ed, 45, Qt::Key_K, "K", Qt::ShiftModifier);
+    EXPECT("Shift+K types ख", ed->text() == u("कौकख"));
+    physical(ed, 0, Qt::Key_K, "k");
+    EXPECT("unknown scan code: falls back to the US key (क)", ed->text() == u("कौकखक"));
+    physical(ed, 22, Qt::Key_Backspace, QString());
+    EXPECT("Backspace is the OS's (deletes क)", ed->text() == u("कौकख"));
+
+    // Shortcuts are never remapped.
+    physical(ed, 38, Qt::Key_A, "\x01", Qt::ControlModifier);  // Ctrl+A
+    settle();
+    EXPECT("Ctrl+A selects all instead of typing (" + q(ed->selectedText()) + ")",
+           ed->selectedText() == u("कौकख"));
+    ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    physical(ed, 45, Qt::Key_K, "k", Qt::AltModifier);
+    EXPECT("Alt+K is not typed through the layout (" + q(ed->text()) + ")",
+           !ed->text().endsWith(u("कौकखक")));
+    const QString before = ed->text();
+
+    // An OS input method's commit passes through untouched.
+    QInputMethodEvent ime;
+    ime.setCommitString(u("漢"));
+    QApplication::sendEvent(ed, &ime);
+    EXPECT("an input-method commit is untouched", ed->text() == before + u("漢"));
+
+    // Korean by position, whatever the OS layout.
+    ed = freshTab(mw);
+    kb->setLayoutId("ko-2set");
+    for (quint32 sc : {42u, 45u, 39u}) physical(ed, sc, 0, QString());  // ㅎ ㅏ ㄴ
+    kb->composer()->commitPending();
+    EXPECT("Korean from scan codes: 한 (" + q(ed->text()) + ")", ed->text() == u("한"));
+
+    // Off again: keys are the OS's.
+    kb->setMode(VirtualKeyboard::ClickMode);
+    ed = freshTab(mw);
+    kb->setLayoutId("hi-inscript");
+    physical(ed, 45, Qt::Key_K, "k");
+    EXPECT("click mode leaves physical keys alone (k)", ed->text() == u("k"));
+}
+
+static void testWindow(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- window: clamp, dock, opacity\n");
+    const QRect screen(0, 0, 1600, 900);
+    const QRect off = VirtualKeyboard::clampToScreens(QRect(-5000, 3000, 900, 380), {screen}, screen);
+    EXPECT("an off-screen rect comes back visible",
+           screen.intersected(off).width() >= 100 && screen.intersected(off).height() >= 100);
+    const QRect on = VirtualKeyboard::clampToScreens(QRect(100, 120, 900, 380), {screen}, screen);
+    EXPECT("an on-screen rect is kept", on == QRect(100, 120, 900, 380));
+    const QRect edge = VirtualKeyboard::clampToScreens(QRect(1550, 100, 900, 380), {screen}, screen);
+    EXPECT("50 px on screen is not enough", edge != QRect(1550, 100, 900, 380));
+    const QRect second(1600, 0, 1280, 1024);
+    EXPECT("a rect on the second screen is kept",
+           VirtualKeyboard::clampToScreens(QRect(1800, 200, 900, 380), {screen, second}, screen) ==
+               QRect(1800, 200, 900, 380));
+    const QRect none = VirtualKeyboard::clampToScreens(QRect(), {screen}, screen);
+    EXPECT("never placed: low and centred on the primary screen",
+           screen.contains(none) && none.center().x() == screen.center().x());
+
+    // Restored from a saved off-screen position.
+    kb->dismiss();
+    Config &cfg = Config::instance();
+    cfg.vkbX = -9000;
+    cfg.vkbY = -9000;
+    cfg.vkbW = 900;
+    cfg.vkbH = 380;
+    cfg.vkbDocked = false;
+    auto *fresh = new VirtualKeyboard(&mw);
+    fresh->open();
+    settle();
+    const QRect avail = QGuiApplication::primaryScreen()->availableGeometry();
+    const QRect g = fresh->floatingWindow()->geometry();
+    EXPECT("a saved off-screen window opens on screen (" + QByteArray::number(g.x()) + "," +
+               QByteArray::number(g.y()) + ")",
+           avail.intersected(g).width() >= 100 && avail.intersected(g).height() >= 100);
+    fresh->dismiss();
+
+    kb->open();
+    settle();
+    QToolButton *dockBtn = kb->findChild<QToolButton *>("vkbDockButton");
+    QTest::mouseClick(dockBtn, Qt::LeftButton);
+    settle();
+    EXPECT("Dock at bottom: in the dock, the window hidden",
+           kb->isDocked() && kb->dock()->isVisible() && kb->dock()->widget() == kb &&
+               !kb->floatingWindow()->isVisible() && mw.dockWidgetArea(kb->dock()) == Qt::BottomDockWidgetArea);
+    Editor *ed = freshTab(mw);
+    click(kb, "AC08");
+    EXPECT("docked keys type (" + q(ed->text()) + ")", ed->text() == u("क") && QApplication::focusWidget() == ed);
+    QTest::mouseClick(dockBtn, Qt::LeftButton);
+    settle();
+    EXPECT("Float: back in its own window",
+           !kb->isDocked() && !kb->dock()->isVisible() && kb->floatingWindow()->isVisible() &&
+               kb->parentWidget() == kb->floatingWindow());
+    kb->floatingWindow()->setGeometry(140, 160, 980, 420);
+    settle();
+
+    // Transparency, remembered.
+    QToolButton *trans = kb->findChild<QToolButton *>("vkbTransparentButton");
+    QTest::mouseClick(trans, Qt::LeftButton);
+    kb->findChild<QSlider *>("vkbOpacitySlider")->setValue(60);
+    settle();
+    EXPECT("transparent at 60 %", kb->isTransparent() && qAbs(kb->floatingWindow()->windowOpacity() - 0.6) < 0.01);
+    kb->setDocked(true);
+    EXPECT("docked keyboards are opaque", qAbs(kb->floatingWindow()->windowOpacity() - 1.0) < 0.01);
+    kb->setDocked(false);
+    kb->setLayoutId("ta-inscript");
+    kb->dismiss();
+    cfg.vkbOpacity = 0;
+    cfg.vkbTransparent = false;
+    cfg.vkbLayout.clear();
+    cfg.vkbW = 0;
+    cfg.load();
+    std::printf("    saved: opacity %d transparent %d layout %s docked %d rect %d,%d %dx%d\n", cfg.vkbOpacity,
+                cfg.vkbTransparent, qPrintable(cfg.vkbLayout), cfg.vkbDocked, cfg.vkbX, cfg.vkbY, cfg.vkbW,
+                cfg.vkbH);
+    EXPECT("saved: opacity 60, transparent, Tamil, floating, rect",
+           cfg.vkbOpacity == 60 && cfg.vkbTransparent && cfg.vkbLayout == u("ta-inscript") && !cfg.vkbDocked &&
+               cfg.vkbX == 140 && cfg.vkbY == 160 && cfg.vkbW == 980 && cfg.vkbH == 420);
+    auto *again = new VirtualKeyboard(&mw);
+    EXPECT("a new keyboard starts transparent at 60 % with Tamil",
+           again->isTransparent() && again->opacityPercent() == 60 && again->layoutId() == u("ta-inscript"));
+    kb->open();
+    settle();
+}
+
+static void testLegends(VirtualKeyboard *kb) {
+    std::printf("-- legends fit their keys\n");
+    const QSize sizes[] = {QSize(980, 420), QSize(700, 320)};
+    for (const QSize &s : sizes) {
+        kb->floatingWindow()->resize(s);
+        settle();
+        QStringList clipped;
+        for (const QString &id : Vk::layoutIds()) {
+            kb->setLayoutId(id);
+            for (const QString &c : kb->clippedKeys()) clipped << id + ":" + c;
+        }
+        EXPECT("no clipped legend at " + QByteArray::number(s.width()) + "x" + QByteArray::number(s.height()) +
+                   (clipped.isEmpty() ? QByteArray() : " " + q(clipped.mid(0, 6).join(' '))),
+               clipped.isEmpty());
+        if (s.width() == 980)
+            EXPECT("main legends are at least 14 px (" + QByteArray::number(kb->mainFontPixelSize()) + ")",
+                   kb->mainFontPixelSize() >= 14);
+    }
+    kb->setLayoutId("hi-inscript");
+}
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir cfg;
+    qputenv("HOME", cfg.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
+    qputenv("XDG_DATA_HOME", cfg.path().toUtf8());
+    qputenv("XDG_CACHE_HOME", cfg.path().toUtf8());
+#ifdef Q_OS_WIN
+    qputenv("APPDATA", cfg.path().toUtf8());
+    qputenv("USERPROFILE", cfg.path().toUtf8());
+#endif
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
+    qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    QApplication app(argc, argv);
+
+    testTables();
+    testEngine();
+    testScanCodes();
+
+    MainWindow mw;
+    mw.resize(1200, 800);
+    mw.show();
+    QApplication::setActiveWindow(&mw);
+    settle();
+    QAction *act = actionNamed(mw, "On-Screen Keyboard");
+    EXPECT("Tools > On-Screen Keyboard exists, Ctrl+Alt+K", act && act->shortcut() == QKeySequence("Ctrl+Alt+K"));
+    if (!act) return 1;
+    freshTab(mw);
+    act->trigger();
+    settle();
+    VirtualKeyboard *kb = mw.onScreenKeyboard();
+    EXPECT("the action opens the keyboard", kb && kb->isOpen() && kb->floatingWindow()->isVisible() &&
+                                                act->isChecked());
+    if (!kb) return 1;
+
+    testClicks(mw, kb);
+    testNumerals(mw, kb);
+    testFocus(mw, kb);
+    testPhysical(mw, kb);
+    testWindow(mw, kb);
+    testLegends(kb);
+
+    act->trigger();
+    settle();
+    EXPECT("the action closes it again", !kb->isOpen() && !act->isChecked());
+
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

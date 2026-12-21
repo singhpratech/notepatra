@@ -3,7 +3,7 @@
 id ru
 name Русский — ЙЦУКЕН
 english Russian (ЙЦУКЕН)
-geometry ansi
+geometry iso
 script Cyrl
 digits ascii
 quick « » — „ “ № ₽
