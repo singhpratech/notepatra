@@ -533,6 +533,51 @@ public:
     bool isEmpty() const override { return false; }
 };
 
+// The model box's state entries in a made-up language: no brackets and no
+// English word, so only the entry itself can tell the panel what it means.
+class StateTranslator : public QTranslator {
+public:
+    QString translate(const char *context, const char *source, const char *,
+                      int) const override {
+        if (qstrcmp(context, "AIPanel") != 0) return QString();
+        if (qstrcmp(source, "(Ollama offline)") == 0) return QStringLiteral("【Ollama 不在线】");
+        if (qstrcmp(source, "(detecting…)") == 0) return QStringLiteral("【正在查找】");
+        return QString();
+    }
+    bool isEmpty() const override { return false; }
+};
+
+static void testModelStatesAreUiText(Config &cfg) {
+    std::printf("S9: the model box's state entries are UI text\n");
+    StateTranslator states;
+    QCoreApplication::installTranslator(&states);
+    cfg.aiBaseUrl = QStringLiteral("http://127.0.0.1:9");  // a closed port: no server answers
+    {
+        AIPanel panel;
+        QComboBox *c = TA::combo(&panel);
+        QPlainTextEdit *in = TA::input(&panel);
+        std::printf("    model box: %s\n", c->currentText().toUtf8().constData());
+        EXPECT("while detecting, the box says so in the UI language",
+               c->currentText() == QStringLiteral("【正在查找】"));
+        EXPECT("and the prompt explains it", !in->isEnabled() &&
+               in->placeholderText() == QCoreApplication::translate("AIPanel",
+                   "Detecting available models… "
+                   "If this hangs, click ↻ Refresh or switch the backend dropdown."));
+        pumpUntil([&] { return c->currentText() != QStringLiteral("【正在查找】"); }, 8000);
+        std::printf("    model box: %s\n", c->currentText().toUtf8().constData());
+        EXPECT("no server: the box says offline in the UI language",
+               c->currentText() == QStringLiteral("【Ollama 不在线】"));
+        EXPECT("the prompt stays off", !in->isEnabled());
+        EXPECT("and tells how to start Ollama", in->placeholderText() ==
+               QCoreApplication::translate("AIPanel",
+                   "Ollama is offline. Open a terminal and run `ollama serve`, "
+                   "then click ↻ Refresh above. Alternatively, switch the backend "
+                   "dropdown to llama.cpp / OpenRouter / OpenAI / Azure to use a "
+                   "different runner."));
+    }
+    QCoreApplication::removeTranslator(&states);
+}
+
 // The text of the user bubble in the chat. Each render deletes the old
 // bubbles later (deleteLater); flushing those first leaves only live ones
 // (the panel is never shown, so visibility says nothing). Empty unless
@@ -704,6 +749,7 @@ int main(int argc, char *argv[]) {
         testAttachmentEncodingAndCap(&panel, srv, wsPath);
         settle(&panel);
     }
+    testModelStatesAreUiText(cfg);
 
     std::printf("\n=== %d passed · %d failed ===\n", g_passed, g_failed);
     return g_failed == 0 ? 0 : 1;
