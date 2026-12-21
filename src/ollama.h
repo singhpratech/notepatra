@@ -168,6 +168,9 @@ private:
     void onReadyReadOpenAI();
     void onFinishedOllama();
     void onFinishedOpenAI();
+    // One NDJSON frame from Ollama. Returns false once the request is over
+    // (an error frame was emitted): the caller stops reading further lines.
+    bool handleOllamaLine(const QByteArray &line);
     // Single source of the per-backend "how do I start the server" wording
     // ("Ollama not running. Start it with: ollama serve", …). onError and
     // BOTH onFinished* transport-error short-circuits route through it, so
@@ -187,6 +190,7 @@ private:
     QString m_mode;             // v0.1.71 — "chat" / "coding" / "data" tag for the interaction log
     QString m_fullResponse;
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
+    QByteArray m_ndjsonBuffer;  // for Ollama NDJSON — a line can span packets too
     bool m_done = false;
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is

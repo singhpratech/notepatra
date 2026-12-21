@@ -3310,6 +3310,22 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama.cpp")
     message(STATUS "Regression test enabled — target: test_ollama")
 endif()
 
+# Ollama NDJSON frames split across reads (mid-line, mid-UTF-8). Local fake
+# server only: no model, no network.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama_stream.cpp")
+    add_executable(test_ollama_stream
+        test_ollama_stream.cpp
+        src/ollama.cpp
+        src/ai_interaction_log.cpp
+        src/credscrub.cpp
+        src/network_policy.cpp
+    )
+    target_include_directories(test_ollama_stream PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql)
+    notepatra_add_qt_test(test_ollama_stream)
+    set_tests_properties(test_ollama_stream PROPERTIES LABELS "unit;ollama;unicode" TIMEOUT 120)
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_llamacpp.cpp")
     add_executable(test_llamacpp
         test_llamacpp.cpp
