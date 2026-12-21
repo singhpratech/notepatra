@@ -99,7 +99,9 @@ GitRunResult runGit(const QStringList &argv, const QString &workspaceRoot) {
     GitRunResult res;
     QProcess proc;
     proc.setWorkingDirectory(workspaceRoot);
-    proc.start("git", argv);
+    // core.quotePath=false: print non-ASCII file names as UTF-8, not as
+    // "\340\244\260..." octal escapes (diff headers, --name-only, status).
+    proc.start("git", QStringList{"-c", "core.quotePath=false"} + argv);
     if (!proc.waitForStarted(2000)) {
         res.started = false;
         res.stderrBytes = "git executable could not be started";

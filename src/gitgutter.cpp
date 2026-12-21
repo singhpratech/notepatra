@@ -69,7 +69,7 @@ QVector<GitLineStatus> GitGutter::getChangedLines(const QString &filePath, const
 
     QProcess diffProc;
     diffProc.setWorkingDirectory(QFileInfo(filePath).path());
-    diffProc.start("git", {"-c", "core.autocrlf=false",
+    diffProc.start("git", {"-c", "core.autocrlf=false", "-c", "core.quotePath=false",
                            "diff", "--no-color", "--no-index", "--",
                            headFile.fileName(), bufFile.fileName()});
     diffProc.waitForFinished(5000);
@@ -136,6 +136,7 @@ QVector<DiffHunk> GitGutter::hunksForFile(const QString &absPath) {
     // -c color.ui=never      → defense-in-depth over --no-color.
     proc.start("git", {"-c", "core.autocrlf=false",
                        "-c", "color.ui=never",
+                       "-c", "core.quotePath=false",
                        "diff", "--no-color", "--", relPath});
     proc.waitForFinished(5000);
     if (proc.exitCode() != 0 && proc.exitCode() != 1) {

@@ -34,6 +34,11 @@ void prepare(QProcess &p, const QString &dir, bool literalPaths = false) {
     p.setProgram(QStringLiteral("git"));
 }
 
+// Non-ASCII file names as UTF-8 in git's output, not octal escapes.
+QStringList withQuotePathOff(const QStringList &args) {
+    return QStringList{QStringLiteral("-c"), QStringLiteral("core.quotePath=false")} + args;
+}
+
 } // namespace
 
 QString Result::message(const QString &what) const {
@@ -48,7 +53,7 @@ Result run(const QString &dir, const QStringList &args, int timeoutMs, bool lite
     Result r;
     QProcess p;
     prepare(p, dir, literalPaths);
-    p.setArguments(args);
+    p.setArguments(withQuotePathOff(args));
     p.start();
     if (!p.waitForStarted(3000)) return r;
     r.started = true;
@@ -70,7 +75,7 @@ void runAsync(QObject *context, const QString &dir, const QStringList &args, int
               std::function<void(const Result &)> done) {
     auto *p = new QProcess(context);
     prepare(*p, dir);
-    p->setArguments(args);
+    p->setArguments(withQuotePathOff(args));
     auto *timer = new QTimer(p);
     timer->setSingleShot(true);
     auto finished = std::make_shared<bool>(false);

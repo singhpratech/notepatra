@@ -399,6 +399,12 @@ void GitPanel::refresh(const QString &filePath) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Async / sync process runners
 // ─────────────────────────────────────────────────────────────────────────────
+// Every panel git call: non-ASCII file names come out as UTF-8 instead of
+// git's default "\340\244\260..." octal quoting (diff headers, status).
+static QStringList gitArgs(const QStringList &args) {
+    return QStringList{"-c", "core.quotePath=false"} + args;
+}
+
 QProcess *GitPanel::runGitAsync(const QStringList &args,
                                 std::function<void(const QByteArray &, const QByteArray &, bool)> onDone,
                                 const QString &cwd) {
@@ -421,7 +427,7 @@ QProcess *GitPanel::runGitAsync(const QStringList &args,
         proc->deleteLater();
     });
 
-    proc->start("git", args);
+    proc->start("git", gitArgs(args));
     return proc;
 }
 
@@ -430,7 +436,7 @@ bool GitPanel::runGitSync(const QStringList &args, QString *stdoutText, QString 
     QProcess proc;
     const QString runDir = cwd.isEmpty() ? m_repoRoot : cwd;
     if (!runDir.isEmpty()) proc.setWorkingDirectory(runDir);
-    proc.start("git", args);
+    proc.start("git", gitArgs(args));
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished();

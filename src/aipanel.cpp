@@ -5138,7 +5138,8 @@ void AIPanel::renderCodingWelcomeCard() {
 
         if (isRepo) {
             QProcess pStatus;
-            pStatus.start("git", { "-C", m_workspaceRoot, "status",
+            pStatus.start("git", { "-c", "core.quotePath=false",
+                                   "-C", m_workspaceRoot, "status",
                                    "--porcelain=v2", "-b" });
             if (pStatus.waitForStarted(500) && pStatus.waitForFinished(1000)
                 && pStatus.exitCode() == 0) {

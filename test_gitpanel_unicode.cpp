@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_gitpanel_unicode — the Git panel with Hindi file names and content,
+// driven against a real temporary repository.
+//
+// 1. Inline diff: git's default core.quotePath printed the header as
+//    "diff --git "a/\340\244\260..."". The panel now runs git with
+//    core.quotePath=false, so the header names the file.
+
+#include "src/gitpanel.h"
+
+#include <QApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QPlainTextEdit>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTreeWidget>
+#include <cstdio>
+#include <functional>
+
+static int g_pass = 0, g_fail = 0;
+static void check(const QString &what, bool ok, const QString &detail = QString()) {
+    if (ok) {
+        ++g_pass;
+        std::printf("  [PASS] %s\n", qPrintable(what));
+    } else {
+        ++g_fail;
+        std::printf("  [FAIL] %s\n", qPrintable(what));
+        if (!detail.isEmpty()) std::printf("         %s\n", qPrintable(detail.left(1500)));
+    }
+}
+
+static QString g_repo;
+
+static bool git(const QStringList &args) {
+    QProcess p;
+    p.setWorkingDirectory(g_repo);
+    p.start("git", args);
+    const bool ok = p.waitForStarted(5000) && p.waitForFinished(15000) &&
+                    p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    if (!ok) std::printf("  git %s failed: %s\n", qPrintable(args.join(' ')),
+                         p.readAllStandardError().constData());
+    return ok;
+}
+
+static void put(const QString &rel, const QByteArray &bytes) {
+    const QString p = g_repo + "/" + rel;
+    QDir().mkpath(QFileInfo(p).absolutePath());
+    QFile f(p);
+    f.open(QIODevice::WriteOnly);
+    f.write(bytes);
+}
+
+static bool waitFor(const std::function<bool()> &cond, int ms = 10000) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        if (cond()) return true;
+        QApplication::processEvents(QEventLoop::AllEvents, 30);
+    }
+    return cond();
+}
+
+// Same roles as gitpanel.cpp's anonymous enum.
+static const int kKindRole = Qt::UserRole + 1;
+static const int kPathRole = Qt::UserRole + 2;
+static const int kKindFile = 2;
+
+static QTreeWidgetItem *findFileRow(GitPanel *panel, const QString &path, QTreeWidget **treeOut) {
+    for (QTreeWidget *tree : panel->findChildren<QTreeWidget *>()) {
+        QTreeWidgetItemIterator it(tree);
+        for (; *it; ++it) {
+            if ((*it)->data(0, kKindRole).toInt() == kKindFile &&
+                (*it)->data(0, kPathRole).toString() == path) {
+                if (treeOut) *treeOut = tree;
+                return *it;
+            }
+        }
+    }
+    return nullptr;
+}
+
+static QPlainTextEdit *diffViewOf(GitPanel *panel) {
+    for (QPlainTextEdit *e : panel->findChildren<QPlainTextEdit *>())
+        if (e->isReadOnly()) return e;
+    return nullptr;
+}
+
+static const QString kReport = QString::fromUtf8("रिपोर्ट २०२६.txt");
+static const QByteArray kBodyV2 = QString::fromUtf8("नमस्ते दुनिया\nक्षत्रिय श्रम कर्म\n").toUtf8();
+
+static void testInlineDiffHeader(GitPanel *panel) {
+    std::printf("=== inline diff header names the Hindi file ===\n");
+    QTreeWidget *tree = nullptr;
+    QTreeWidgetItem *row = nullptr;
+    check("changed Hindi file is listed",
+          waitFor([&] { return (row = findFileRow(panel, kReport, &tree)) != nullptr; }));
+    QPlainTextEdit *view = diffViewOf(panel);
+    check("diff view exists", view != nullptr);
+    if (!row || !view) return;
+    tree->setCurrentItem(row);
+    waitFor([&] { return view->toPlainText().contains("@@"); });
+    const QString text = view->toPlainText();
+    check("diff header names the file", text.contains("diff --git a/" + kReport + " b/" + kReport),
+          text);
+    check("no octal escapes in the header", !text.contains("\\340"), text);
+    check("Hindi content line shown", text.contains(QString::fromUtf8("+नमस्ते दुनिया")), text);
+}
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir home;
+    qputenv("HOME", home.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", (home.path() + "/.config").toUtf8());
+    qputenv("APPDATA", (home.path() + "/AppData").toUtf8());
+    qputenv("USERPROFILE", home.path().toUtf8());
+    qputenv("GIT_CONFIG_GLOBAL", (home.path() + "/no-gitconfig").toUtf8());
+    qputenv("GIT_CONFIG_NOSYSTEM", "1");
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    setvbuf(stdout, nullptr, _IONBF, 0);
+
+    if (QStandardPaths::findExecutable("git").isEmpty()) {
+        std::printf("  [SKIP] git not found on PATH\n");
+        return 0;
+    }
+    QTemporaryDir repo;
+    g_repo = QDir(repo.path()).canonicalPath();
+    if (!git({"init", "-q"})) return 1;
+    git({"config", "user.email", "test@example.invalid"});
+    git({"config", "user.name", "Notepatra Test"});
+    git({"config", "commit.gpgsign", "false"});
+    git({"config", "core.autocrlf", "false"});
+    put(kReport, "v1\n");
+    git({"add", "-A"});
+    if (!git({"commit", "-q", "-m", "c1"})) return 1;
+    put(kReport, kBodyV2);
+
+    GitPanel *panel = new GitPanel;
+    panel->resize(500, 700);
+    panel->show();
+    panel->refresh(g_repo);
+
+    testInlineDiffHeader(panel);
+
+    delete panel;
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
