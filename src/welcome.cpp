@@ -244,8 +244,8 @@ void WelcomeWidget::buildHeroSection(QVBoxLayout *parent) {
     // of the box nothing leaves the machine — but the asterisk + this
     // line keep the marketing claim aligned with reality.
     auto *taglineNote = new QLabel(
-        tr("* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via "
-           "Settings → AI; those requests leave your machine if you do."));
+        tr("* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) in "
+           "the AI panel; those requests leave your machine if you do."));
     QFont noteFont = notepatraUiFont();
     noteFont.setPointSize(10);
     taglineNote->setFont(noteFont);

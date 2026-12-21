@@ -301,6 +301,6 @@ void AiLogDialog::onLoggingToggled(bool on) {
         QMessageBox::information(this, tr("Logging disabled"),
             tr("AI interaction recording is now OFF. Existing rows are "
                "preserved but no new events will be written until you "
-               "re-enable from this toggle or Settings → Privacy."));
+               "re-enable it with this toggle."));
     }
 }

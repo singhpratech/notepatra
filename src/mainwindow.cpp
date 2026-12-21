@@ -1005,12 +1005,12 @@ ul { margin-top: 4px; }
             "<h2>Built-In Tool Row</h2>\n"
             "<h3>AI Assistant</h3>\n"
             "<ul>\n"
-            "<li>Opens in a tab and works with local Ollama models.</li>\n"
+            "<li>Opens as a panel on the right and works with local models (Ollama, llama.cpp) or a cloud backend you add in the AI panel.</li>\n"
             "<li>Use it to explain code, find bugs, refactor, generate tests, add comments, translate, optimize, and draft docs.</li>\n"
             "<li>The paperclip button attaches text files, images, PDFs, and Office documents as extra prompt context.</li>\n"
             "<li>The microphone button supports speech-to-text when local recording and <code>whisper</code> CLI are available.</li>\n"
             "<li>The <code>Reset</code> button clears the visible chat and the assistant session state.</li>\n"
-            "<li><b>AI Interaction Log:</b> every request and response to any AI backend — local or cloud, including Noter's Extract — is recorded for 7 days in <b>Features &gt; AI Interaction Log…</b>, a browsable, credential-scrubbed audit table. It is on by default and can be turned off in <b>Settings &gt; AI</b>.</li>\n"
+            "<li><b>AI Interaction Log:</b> every request and response to any AI backend — local or cloud, including Noter's Extract — is recorded for 7 days in <b>Tools &gt; AI Interaction Log…</b>, a browsable, credential-scrubbed audit table. It is on by default and can be turned off with <b>Log AI interactions</b> in that window.</li>\n"
             "</ul>\n"
             "\n"
             "<h3>Terminal</h3>\n"
@@ -1045,7 +1045,7 @@ ul { margin-top: 4px; }
             "\n"
             "<h3>Noter</h3>\n"
             "<ul>\n"
-            "<li><code>Ctrl+Alt+N</code> (or the icon row, or <b>Features &gt; Noter — Meeting Thinkpad</b>) toggles Noter: it opens the tab, and pressing it again while the tab is focused closes it. Noter is a two-pane meeting workspace (notes list on the left, editor on the right). Fully local — notes live under <code>~/Documents/Notepatra/Noter/</code>, with no accounts and no bots.</li>\n"
+            "<li><code>Ctrl+Alt+N</code> (or the icon row, or <b>Tools &gt; Noter — Meeting Thinkpad</b>) toggles Noter: it opens the tab, and pressing it again while the tab is focused closes it. Noter is a two-pane meeting workspace (notes list on the left, editor on the right). Fully local — notes live under <code>~/Documents/Notepatra/Noter/</code>, with no accounts and no bots.</li>\n"
             "<li><b>+ Noter</b> (or <code>Ctrl+Alt+M</code>) creates a note. A small top toolbar inserts <b>Action Items</b> / <b>What I plan</b> / <b>To-dos</b> section headers and checkbox bullets; click a checkbox to mark it done and strike the line through.</li>\n"
             "<li><b>Extract</b> (footer button or <code>Ctrl+Alt+E</code>) runs your configured AI backend over the note and returns a short <b>summary</b> plus <b>action items, decisions, questions and risks</b>. An action that mentions a time (\"ship the build 10am tomorrow\") comes back with that date/time pre-filled.</li>\n"
             "<li><b>Reminders:</b> right-click a note to set a reminder, or schedule action items straight from Extract (each with a calendar + time picker). Every reminder appears in the central <b>Reminders</b> section of the sidebar, grouped <i>Overdue / Today / This week / Later</i> — click to open the note, the pencil to change the time, the ✕ to delete. Desktop notifications fire at the due time whenever Notepatra is running — the Noter tab does not need to be open. Reminders that come due while Notepatra is closed arrive as a single catch-up notification on the next launch. Re-running Extract flags items already scheduled so you don't get duplicates.</li>\n"
@@ -1099,9 +1099,9 @@ ul { margin-top: 4px; }
             "<ul>\n"
             "<li><b>Markdown tools:</b> convert selections into lists, tables, headings, links, and code blocks.</li>\n"
             "<li><b>Hex viewer:</b> open a saved file in hex view.</li>\n"
-            "<li><b>Hash tools:</b> MD5, SHA-1, SHA-256, and SHA-512 are available under <b>Tools</b>.</li>\n"
-            "<li><b>Base64 tools:</b> encode or decode selected text directly from the <b>Tools</b> menu.</li>\n"
-            "<li><b>Measurement tools:</b> <b>Tools &gt; Measurement</b> lets you turn document rulers and a crosshair pixel measure on or off when you need them.</li>\n"
+            "<li><b>Hash tools:</b> MD5, SHA-1, SHA-256, and SHA-512 are available under <b>Utilities</b>.</li>\n"
+            "<li><b>Base64 tools:</b> encode or decode selected text directly from the <b>Utilities</b> menu.</li>\n"
+            "<li><b>Measurement tools:</b> <b>Utilities &gt; Measurement</b> lets you turn document rulers and a crosshair pixel measure on or off when you need them.</li>\n"
             "<li><b>Encoding tools:</b> UTF-8, BOM, UTF-16, legacy encodings, and EOL conversion are built into the menu bar workflow.</li>\n"
             "<li><b>Macros:</b> record and replay editor actions from the <b>Macro</b> menu.</li>\n"
             "<li><b>Plugins:</b> the built-in formatter panels are in the Tools menu; the Plugins menu lists any compatible plugins you install.</li>\n"
@@ -3889,7 +3889,7 @@ void configureSaveDialogUx(QFileDialog &dialog) {
 // without a box; the caller reports them.
 bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
     if (!e || e->lastSaveError().isEmpty()) return false;
-    QMessageBox box(QMessageBox::Warning, tr("Save failed"), e->lastSaveError(),
+    QMessageBox box(QMessageBox::Warning, tr("Save failed"), e->lastSaveErrorLocalized(),
                     QMessageBox::Cancel, this);
     QPushButton *utf8 = box.addButton(tr("Save as UTF-8"), QMessageBox::AcceptRole);
     box.setDefaultButton(utf8);
@@ -4399,13 +4399,15 @@ void MainWindow::buildMenus() {
     });
     // Text that looks the same can be stored two ways (फ़ as U+095E or as
     // फ + nukta, é composed or as e + accent). NFC gives one spelling.
-    edit->addAction("Normali&ze Unicode (NFC)", this, [this, E]() {
+    edit->addAction(tr("Normali&ze Unicode (NFC)"), this, [this, E]() {
         auto *e = E();
         if (!e) return;
-        const QString scope = e->hasSelectedText() ? "selection" : "document";
-        statusBar()->showMessage(e->normalizeToNfc()
-                                     ? QString("Unicode in the %1 normalized to NFC").arg(scope)
-                                     : QString("The %1 is already in NFC").arg(scope),
+        const bool sel = e->hasSelectedText();
+        const bool changed = e->normalizeToNfc();
+        statusBar()->showMessage(changed ? (sel ? tr("Unicode in the selection normalized to NFC")
+                                                : tr("Unicode in the document normalized to NFC"))
+                                         : (sel ? tr("The selection is already in NFC")
+                                                : tr("The document is already in NFC")),
                                  4000);
     });
 
@@ -5258,7 +5260,7 @@ void MainWindow::buildMenus() {
             tr("AI ASSISTANT (Ollama Integration)\n\n"
             "Prerequisites:\n"
             "  1. Install Ollama:  curl -fsSL https://ollama.com/install.sh | sh\n"
-            "  2. Pull a model:    ollama pull qwen3.5:9b\n"
+            "  2. Pull a model:    ollama pull qwen2.5-coder:3b\n"
             "  3. Start server:    ollama serve\n\n"
             "Usage:\n"
             "  1. Select code in the editor\n"
@@ -5274,9 +5276,9 @@ void MainWindow::buildMenus() {
             "       Translate   — converts to another language\n"
             "  4. Or type any custom prompt\n"
             "  5. Click 'Insert at Cursor' or 'Replace Selection'\n\n"
-            "Models: qwen3.5:9b (default), llama3.2:3b, codellama:7b,\n"
+            "Models: qwen2.5-coder:3b (default), llama3.2:3b, codellama:7b,\n"
             "        deepseek-coder:6.7b, mistral:7b, phi3:mini\n\n"
-            "All processing is LOCAL. Nothing leaves your machine."));
+            "With Ollama, all processing is local. Nothing leaves your machine."));
     });
 
     feat->addAction(tr("How REST Client Works..."), this, [this]() {
@@ -5354,8 +5356,8 @@ void MainWindow::buildMenus() {
         encConvertMenu->addAction(encName, this, [this, E, encName]() {
             auto *e = E(); if (!e) return;
             QString problem;
-            if (!e->convertEncoding(encName, &problem)) {
-                QMessageBox::warning(this, QStringLiteral("Cannot convert"), problem);
+            if (!e->convertEncoding(encName, nullptr, &problem)) {
+                QMessageBox::warning(this, tr("Cannot convert"), problem);
                 return;
             }
             m_statusBar->updateEncoding(encName);
