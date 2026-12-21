@@ -949,8 +949,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // (Chat/Coding/Data + Think) live on a dedicated second row below.
     m_clearBtn = new QPushButton(tr("Reset"));
     m_clearBtn->setObjectName("aiResetSessionButton");
-    m_clearBtn->setFixedWidth(56);
-    m_clearBtn->setStyleSheet("font-size: 11px;");
+    // At least the English width, wider when a translation needs it
+    // ("Réinitialiser", "Zurücksetzen" were cut off at a fixed 56 px).
+    m_clearBtn->setMinimumWidth(56);
+    m_clearBtn->setStyleSheet("font-size: 11px; padding: 0 6px;");
     m_clearBtn->setToolTip(tr("Reset the AI Assistant session"));
     modelRow->addWidget(m_clearBtn);
     layout->addLayout(modelRow);
@@ -1937,10 +1939,13 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     }
 
     m_sendBtn = new QPushButton(tr("Send"));
-    m_sendBtn->setFixedSize(72, 36);
+    // Send and Stop: the English size at least, wider for a longer
+    // translation ("Отправить", "Остановить" were cut off at fixed widths).
+    m_sendBtn->setMinimumWidth(72);
+    m_sendBtn->setFixedHeight(36);
     m_sendBtn->setStyleSheet(QString(
         "QPushButton { background: %1; color: white; border: none; "
-        "border-radius: 18px; font-weight: bold; font-size: 13px; }"
+        "border-radius: 18px; font-weight: bold; font-size: 13px; padding: 0 12px; }"
         "QPushButton:hover { background: %2; }"
         "QPushButton:pressed { background: %3; }"
         "QPushButton:disabled { background: %1; color: rgba(255,255,255,0.45); }")
@@ -1949,10 +1954,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     customRow->addWidget(m_sendBtn);
 
     m_stopBtn = new QPushButton(tr("Stop"));
-    m_stopBtn->setFixedSize(56, 36);
+    m_stopBtn->setMinimumWidth(56);
+    m_stopBtn->setFixedHeight(36);
     m_stopBtn->setEnabled(false);
     m_stopBtn->setStyleSheet(QString(
-        "QPushButton { background: %1; color: %2; border: 1px solid %3; border-radius: 18px; font-size: 12px; }"
+        "QPushButton { background: %1; color: %2; border: 1px solid %3; border-radius: 18px; font-size: 12px; padding: 0 10px; }"
         "QPushButton:enabled { background: %4; color: white; border: 1px solid %5; }"
         "QPushButton:hover:enabled { background: %5; }")
         .arg(pal.btnBg, pal.muted, pal.btnBorder,
