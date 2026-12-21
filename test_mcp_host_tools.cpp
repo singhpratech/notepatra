@@ -456,6 +456,34 @@ int main(int argc, char *argv[]) {
         EXPECT("a document keeps its file name",
                std::any_of(titles.cbegin(), titles.cend(),
                            [](const QString &t) { return t.startsWith("lines.txt"); }));
+
+        // Rename that cannot save first (Hindi in an ISO-8859-1 tab): MCP gets
+        // the English reason, the Rename dialog the translated one.
+        writeFile(d + "/enc.txt", "plain\n");
+        const qint64 et = openFile(d + "/enc.txt");
+        Editor *ee = editorById(et);
+        if (ee) {
+            ee->setEncoding(QStringLiteral("ISO-8859-1"));
+            ee->setText(QString::fromUtf8("\xe0\xa4\xa8\xe0\xa4\xae\n"));
+        }
+        r = callCard("rename_file", {{"tab_id", et}, {"new_name", "enc2.txt"}}, true);
+        const QString wire = r.value("error").toString();
+        EXPECT("rename_file that cannot save first fails in English",
+               !ok(r) && wire.contains("Could not save the current changes first:") &&
+                   wire.contains("ISO-8859-1 cannot store") && !wire.contains(QChar(0x1E8A)));
+        int ei = -1;
+        for (int i = 0; i < tm->count(); ++i)
+            if (tm->editorAt(i) == ee) ei = i;
+        QString en, shownErr;
+        const auto rr = g_mw->renameTabFile(ei, QStringLiteral("enc3.txt"), &en, &shownErr);
+        EXPECT("the Rename dialog's copy is translated, the MCP copy is not",
+               rr == MainWindow::RenameResult::SaveFailed && en == wire &&
+                   shownErr.startsWith(QStringLiteral("\u1E8A[Could not save the current changes "
+                                                      "first: \u1E8A[ISO-8859-1 cannot store")));
+        EXPECT("nothing was renamed",
+               QFileInfo::exists(d + "/enc.txt") && !QFileInfo::exists(d + "/enc2.txt") &&
+                   !QFileInfo::exists(d + "/enc3.txt"));
+        if (ee) ee->setModified(false);
         QCoreApplication::removeTranslator(&pseudo);
     }
 

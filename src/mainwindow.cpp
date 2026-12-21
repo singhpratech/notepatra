@@ -4176,7 +4176,7 @@ void MainWindow::updateStatusBar() {
 }
 
 MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newName,
-                                                   QString *errorOut) {
+                                                   QString *errorOut, QString *errorLocalized) {
     auto *ed = m_tabs->editorAt(idx);
     if (!ed || ed->filePath().isEmpty()) return RenameResult::NoFile;
     const QString oldPath = ed->filePath();
@@ -4201,11 +4201,18 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
                 ? QStringLiteral("Could not save the current changes first.")
                 : QStringLiteral("Could not save the current changes first: %1")
                       .arg(ed->lastSaveError());
+        if (errorLocalized)
+            *errorLocalized = ed->lastSaveErrorLocalized().isEmpty()
+                ? tr("Could not save the current changes first.")
+                : tr("Could not save the current changes first: %1")
+                      .arg(ed->lastSaveErrorLocalized());
         return RenameResult::SaveFailed;
     }
     QFile f(oldPath);
     if (!f.rename(newPath)) {
+        // Qt's or the system's own text, the same for both copies.
         if (errorOut) *errorOut = f.errorString();
+        if (errorLocalized) *errorLocalized = f.errorString();
         return RenameResult::RenameFailed;
     }
     ed->retargetPath(newPath);  // the bytes already moved; rewriting would clobber external edits
@@ -4234,7 +4241,7 @@ void MainWindow::promptRenameTab(int idx) {
         !saveEditorOrReport(ed, QString(), tr("Nothing was renamed.")))
         return;
     QString err;
-    switch (renameTabFile(idx, name, &err)) {
+    switch (renameTabFile(idx, name, nullptr, &err)) {
     case RenameResult::InvalidName:
         QMessageBox::warning(this, tr("Rename"),
             tr("\"%1\" is not a valid file name. A name cannot contain "
