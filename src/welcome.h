@@ -55,7 +55,7 @@ private:
     QWidget *makeFeatureCard(QStyle::StandardPixmap icon, const QString &title,
                              const QString &description, const QString &actionId,
                              const QString &accentColor);
-    QWidget *makeShortcutRow(const QString &keys, const QString &action);
+    QWidget *makeShortcutRow(const QString &keys, const QString &action, int keyWidth);
 };
 
 #endif // WELCOME_H

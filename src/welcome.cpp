@@ -11,6 +11,7 @@
 #include <QDir>
 #include <QEvent>
 #include <QFileInfo>
+#include <QFontMetrics>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -494,7 +495,7 @@ void WelcomeWidget::buildFeatureCards(QVBoxLayout *parent) {
     parent->addWidget(gridWrap);
 }
 
-QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &action) {
+QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &action, int keyWidth) {
     const auto p = welcomePalette();
 
     auto *row = new QWidget;
@@ -508,8 +509,8 @@ QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &acti
     kb->setFont(kbFont);
     kb->setStyleSheet(QString(
         "background: %1; color: %2; border-radius: 4px; "
-        "padding: 2px 8px; min-width: 216px; max-width: 216px;"
-    ).arg(p.shortcutBg, p.shortcutText));
+        "padding: 2px 8px; min-width: %3px; max-width: %3px;"
+    ).arg(p.shortcutBg, p.shortcutText).arg(keyWidth));
 
     auto *act = new QLabel(action);
     QFont actFont = notepatraUiFont();
@@ -560,14 +561,25 @@ void WelcomeWidget::buildShortcutsSection(QVBoxLayout *parent) {
         {{ks("Alt+0")},               QT_TRANSLATE_NOOP("WelcomeWidget", "Fold all")},
     };
 
-    int col = 0, rowIdx = 0;
+    // Key names are translated by Qt ("Strg+Umschalt+A", "Control+Mayúsculas+A"),
+    // so the key column is as wide as its widest entry, 216 px at least, and
+    // the same in every row.
+    QStringList keyTexts;
+    QFont kbFont = notepatraCodeFont();
+    kbFont.setPointSize(11);
+    const QFontMetrics kbMetrics(kbFont);
+    int keyWidth = 216;
     for (const SC &sc : shortcuts) {
         // Decided on the English source, never on the translated label.
-        const QString keys = QString::fromUtf8(sc.action).contains(QLatin1Char('/'))
-                                 ? Shortcuts::nativeText(sc.keys.value(0)) + " / "
-                                       + Shortcuts::nativeText(sc.keys.value(1))
-                                 : Shortcuts::hint(sc.keys);
-        grid->addWidget(makeShortcutRow(keys, tr(sc.action)), rowIdx, col);
+        keyTexts << (QString::fromUtf8(sc.action).contains(QLatin1Char('/'))
+                         ? Shortcuts::nativeText(sc.keys.value(0)) + " / "
+                               + Shortcuts::nativeText(sc.keys.value(1))
+                         : Shortcuts::hint(sc.keys));
+        keyWidth = qMax(keyWidth, kbMetrics.horizontalAdvance(keyTexts.last()) + 2);
+    }
+    int col = 0, rowIdx = 0;
+    for (int i = 0; i < shortcuts.size(); ++i) {
+        grid->addWidget(makeShortcutRow(keyTexts.at(i), tr(shortcuts.at(i).action), keyWidth), rowIdx, col);
         if (++col >= 2) { col = 0; ++rowIdx; }
     }
 
