@@ -58,7 +58,10 @@ QString markdownToHtml(const QString &md, const Colors *colors) {
     }
     QTextCursor cur(&doc);
     QTextCharFormat mono;
-    mono.setFontFamily(notepatraMonoFamily());  // with Devanagari + emoji fallbacks
+    // A concrete mono family (with Devanagari + emoji fallbacks) first, then
+    // the generic name, which exported HTML needs on machines without it.
+    mono.setFontFamily(notepatraMonoFamily());
+    mono.setFontFamilies(QStringList{notepatraMonoFamily(), QStringLiteral("monospace")});
     mono.setFontFixedPitch(true);
     for (const QTextBlock &b : qAsConst(codeBlocks)) {
         QTextBlockFormat bf;
