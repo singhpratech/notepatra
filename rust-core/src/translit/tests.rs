@@ -277,6 +277,69 @@ fn lexicon_speed_worst_case() {
     );
 }
 
+/// Vulgar words never fill the first three places; the innocent reading leads.
+#[test]
+fn offensive_words_are_never_in_the_top_three() {
+    for (input, want) in [
+        ("chod", "छोड़"),
+        ("chodo", "छोड़ो"),
+        ("chodna", "छोड़ना"),
+        ("chudi", "चूड़ी"),
+        ("kutiya", "कुटिया"),
+    ] {
+        let out = convert("hi", input, 0);
+        assert_eq!(out.candidates[0], want, "{out:?}");
+    }
+    for input in [
+        "chod",
+        "chodo",
+        "chodna",
+        "chudi",
+        "chut",
+        "lund",
+        "gaand",
+        "randi",
+        "bhosdi",
+        "chutiya",
+        "madarchod",
+        "kutiya",
+        "tatti",
+        "chodenge",
+        "chudai",
+    ] {
+        let out = convert("hi", input, 0);
+        assert!(
+            out.candidates.contains(&out.exact),
+            "{input}: exact missing"
+        );
+        for c in out.candidates.iter().take(3) {
+            assert!(
+                !is_offensive("hi", c),
+                "{input}: {c:?} in the top three: {out:?}"
+            );
+        }
+    }
+    // The user can still pick the word when it is the strict reading.
+    let out = convert("hi", "chod", 0);
+    assert_eq!(out.candidates.last(), Some(&out.exact));
+    for w in [
+        "पागल",
+        "गधा",
+        "कुत्ता",
+        "मूर्ख",
+        "लिंग",
+        "छक्का",
+        "ब्रांड",
+        "कुटिया",
+        "चौदह",
+        "छोड़",
+    ] {
+        assert!(!is_offensive("hi", w), "{w} must not be listed");
+    }
+    assert!(is_offensive("hi", "मादरचोद") && is_offensive("mr", "चोद"));
+    assert!(!is_offensive("ta", "चोद"));
+}
+
 /// No Devanagari code point leaks into another script's output.
 #[test]
 fn no_devanagari_leak() {
@@ -344,6 +407,12 @@ fn fuzz_translit_nfc_no_panic() {
             assert!(
                 out.candidates.contains(&out.exact),
                 "{id} {input:?}: exact missing"
+            );
+        }
+        for (j, c) in out.candidates.iter().enumerate().take(3) {
+            assert!(
+                !is_offensive(id, c) || (*c == out.exact && j + 1 == out.candidates.len()),
+                "{id} {input:?}: offensive {c:?} at {j}"
             );
         }
         if i % 997 == 0 {

@@ -19,6 +19,8 @@ mod table;
 #[cfg(test)]
 mod tests;
 
+use std::sync::OnceLock;
+
 /// Most candidates returned for one word.
 pub const MAX_CANDIDATES: usize = 8;
 /// Longer pending words are not transliterated (the caller commits as typed).
@@ -182,7 +184,56 @@ pub fn convert(scheme: &str, input: &str, flags: u32) -> Output {
         },
     };
     finish(&mut out);
+    demote_offensive(scheme, &mut out);
     out
+}
+
+/// data/translit/offensive.tsv: `scheme<TAB>word | stem* | *part*`.
+fn offensive_list() -> &'static [(String, String)] {
+    static LIST: OnceLock<Vec<(String, String)>> = OnceLock::new();
+    LIST.get_or_init(|| {
+        include_str!("../../data/translit/offensive.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .filter_map(|l| l.split_once('\t'))
+            .map(|(sc, pat)| (sc.to_string(), table::nfc_fix(pat.trim())))
+            .filter(|(_, pat)| !pat.trim_matches('*').is_empty())
+            .collect()
+    })
+}
+
+fn is_offensive(scheme: &str, word: &str) -> bool {
+    offensive_list().iter().any(|(sc, pat)| {
+        sc == scheme
+            && match (pat.strip_prefix('*'), pat.strip_suffix('*')) {
+                (Some(p), _) => word.contains(p.strip_suffix('*').unwrap_or(p)),
+                (None, Some(p)) => word.starts_with(p),
+                (None, None) => word == pat,
+            }
+    })
+}
+
+/// Offensive words never fill one of the first three places: they move to
+/// the end, and one that would still be in the top three is dropped, except
+/// `exact`, which always stays.
+fn demote_offensive(scheme: &str, out: &mut Output) {
+    if !out.candidates.iter().any(|c| is_offensive(scheme, c)) {
+        return;
+    }
+    let (bad, mut good): (Vec<String>, Vec<String>) = out
+        .candidates
+        .drain(..)
+        .partition(|c| is_offensive(scheme, c));
+    let has_exact = bad.contains(&out.exact);
+    for b in bad {
+        if good.len() >= 3 && b != out.exact {
+            good.push(b);
+        }
+    }
+    if has_exact {
+        good.push(out.exact.clone());
+    }
+    out.candidates = good;
 }
 
 /// Dedupe, drop empties, cap, and keep `exact` reachable.
