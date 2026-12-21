@@ -3896,7 +3896,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
     <message>
         <location line="+7"/>
         <source>Emoji &amp;&amp; &amp;Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Emojis &amp;&amp; símbolos...</translation>
     </message>
     <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
@@ -9430,17 +9430,17 @@ Archivos preparados:
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>apply_edit en %1: %2 (%n coincidencia en total)</numerusform>
+            <numerusform>apply_edit en %1: %2 (%n coincidencias en total)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n pestaña abierta</numerusform>
+            <numerusform>%n pestañas abiertas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11692,61 +11692,61 @@ carpetas grandes de multimedia).</translation>
         <location line="+142"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;La búsqueda encontró %1 en %n archivo.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;La búsqueda encontró %1 en %n archivos.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+332"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Sin coincidencias: %n archivo y %1 líneas examinados en %2.</numerusform>
+            <numerusform>Sin coincidencias: %n archivos y %1 líneas examinados en %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ Detenido a petición del usuario: mostrando %1 en %n archivo · %2 líneas examinadas · %3. Vuelve a buscar para ver más resultados.</numerusform>
+            <numerusform>⏸ Detenido a petición del usuario: mostrando %1 en %n archivos · %2 líneas examinadas · %3. Vuelve a buscar para ver más resultados.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %1 en %n archivo · %2 y %3 líneas examinados en %4.</numerusform>
+            <numerusform>✓ %1 en %n archivos · %2 y %3 líneas examinados en %4.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Sin coincidencias · %n archivo examinado en %1.</numerusform>
+            <numerusform>Sin coincidencias · %n archivos examinados en %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Detenido a petición tuya · resultados conservados: %1 en %n archivo · %2.</numerusform>
+            <numerusform>Detenido a petición tuya · resultados conservados: %1 en %n archivos · %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La búsqueda encontró %1 en %n archivo en %2.</numerusform>
+            <numerusform>La búsqueda encontró %1 en %n archivos en %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11807,9 +11807,9 @@ carpetas grandes de multimedia).</translation>
     <message numerus="yes">
         <location line="+12"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n coincidencia</numerusform>
+            <numerusform>%n coincidencias</numerusform>
         </translation>
     </message>
     <message>

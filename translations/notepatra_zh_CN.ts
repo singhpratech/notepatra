@@ -3864,7 +3864,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     <message>
         <location line="+7"/>
         <source>Emoji &amp;&amp; &amp;Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>表情符号 &amp;&amp; 符号(&amp;S)...</translation>
     </message>
     <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
@@ -9359,15 +9359,15 @@ Staged files:
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1中执行 apply_edit：%2（共 %n 个匹配项）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个打开的标签页</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11596,54 +11596,54 @@ PDF）以提高速度——它们包含的字节不是
         <location line="+142"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;在 %n 个文件中找到 %1。&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+332"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>未找到匹配项——在 %2 内扫描了 %n 个文件、%1 行。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ 已按用户要求停止——显示 %n 个文件中的 %1 · 已扫描 %2 行 · %3。再次搜索可查看更多结果。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %n 个文件中共 %1 · 在 %4 内扫描了 %2、%3 行。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>未找到匹配项 · 在 %1 内扫描了 %n 个文件。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已按你的要求停止 · 保留了 %n 个文件中的 %1 · %2。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %2 内于 %n 个文件中找到 %1。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11699,8 +11699,8 @@ PDF）以提高速度——它们包含的字节不是
     <message numerus="yes">
         <location line="+12"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个匹配项</numerusform>
         </translation>
     </message>
     <message>

@@ -402,17 +402,17 @@
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>apply_edit in %1: %2 (%n match in total)</numerusform>
+            <numerusform>apply_edit in %1: %2 (%n matches in total)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n open tab</numerusform>
+            <numerusform>%n open tabs</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -511,18 +511,18 @@
     <message numerus="yes">
         <location filename="../src/projectsearch.cpp" line="+1527"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n match</numerusform>
+            <numerusform>%n matches</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+17"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;Found %1 across %n file.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Found %1 across %n files.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -536,53 +536,53 @@
     <message numerus="yes">
         <location line="+327"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>No matches — scanned %n file, %1 lines in %2.</numerusform>
+            <numerusform>No matches — scanned %n files, %1 lines in %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ Stopped at user request — showing %1 across %n file · %2 lines scanned · %3. Search again to see more results.</numerusform>
+            <numerusform>⏸ Stopped at user request — showing %1 across %n files · %2 lines scanned · %3. Search again to see more results.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %1 across %n file · scanned %2, %3 lines in %4.</numerusform>
+            <numerusform>✓ %1 across %n files · scanned %2, %3 lines in %4.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>No matches · scanned %n file in %1.</numerusform>
+            <numerusform>No matches · scanned %n files in %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Stopped at your request · kept %1 across %n file · %2.</numerusform>
+            <numerusform>Stopped at your request · kept %1 across %n files · %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Found %1 across %n file in %2.</numerusform>
+            <numerusform>Found %1 across %n files in %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">

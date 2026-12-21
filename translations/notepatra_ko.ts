@@ -3864,7 +3864,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
     <message>
         <location line="+7"/>
         <source>Emoji &amp;&amp; &amp;Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>이모지 &amp;&amp; 기호(&amp;S)...</translation>
     </message>
     <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
@@ -9359,15 +9359,15 @@ Staged files:
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 apply_edit: %2 (총 %n개 일치)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>열린 탭 %n개</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11596,54 +11596,54 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <location line="+142"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;파일 %n개에서 %1를 찾았습니다.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+332"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>일치 항목 없음 — 파일 %n개, %1줄을 %2 동안 검색했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ 사용자 요청으로 중지됨 — 파일 %n개에서 %1 표시 · %2줄 검색 · %3. 더 많은 결과를 보려면 다시 검색하세요.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ 파일 %n개에서 %1 · %2, %3줄을 %4 동안 검색했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>일치 항목 없음 · 파일 %n개를 %1 동안 검색했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>요청에 따라 중지됨 · 파일 %n개에서 %1 유지 · %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%2 동안 파일 %n개에서 %1를 찾았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11699,8 +11699,8 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
     <message numerus="yes">
         <location line="+12"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>일치 항목 %n개</numerusform>
         </translation>
     </message>
     <message>

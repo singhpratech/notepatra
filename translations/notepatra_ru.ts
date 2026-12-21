@@ -3894,7 +3894,7 @@ Notepatra может его открыть, но для загрузки нуж�
     <message>
         <location line="+7"/>
         <source>Emoji &amp;&amp; &amp;Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Эмодзи &amp;&amp; символы...</translation>
     </message>
     <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
@@ -9447,19 +9447,19 @@ Staged files:
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>apply_edit в %1: %2 (всего %n совпадение)</numerusform>
+            <numerusform>apply_edit в %1: %2 (всего %n совпадения)</numerusform>
+            <numerusform>apply_edit в %1: %2 (всего %n совпадений)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n открытой вкладке</numerusform>
+            <numerusform>%n открытых вкладках</numerusform>
+            <numerusform>%n открытых вкладках</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11706,68 +11706,68 @@ PDF) пропускаются для скорости: в них байты, к�
         <location line="+142"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;Найдено %1 в %n файле.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Найдено %1 в %n файлах.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Найдено %1 в %n файлах.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+332"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Совпадений нет — просканирован %n файл, строк: %1 за %2.</numerusform>
+            <numerusform>Совпадений нет — просканировано %n файла, строк: %1 за %2.</numerusform>
+            <numerusform>Совпадений нет — просканировано %n файлов, строк: %1 за %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано %1 в %n файле · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
+            <numerusform>⏸ Остановлено по запросу пользователя — показано %1 в %n файлах · просканировано строк: %2 · %3. Выполните поиск снова, чтобы увидеть больше результатов.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %1 в %n файле · просканировано строк: %3 в %2 за %4.</numerusform>
+            <numerusform>✓ %1 в %n файлах · просканировано строк: %3 в %2 за %4.</numerusform>
+            <numerusform>✓ %1 в %n файлах · просканировано строк: %3 в %2 за %4.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Совпадений нет · просканирован %n файл за %1.</numerusform>
+            <numerusform>Совпадений нет · просканировано %n файла за %1.</numerusform>
+            <numerusform>Совпадений нет · просканировано %n файлов за %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Остановлено по вашему запросу · сохранено %1 в %n файле · %2.</numerusform>
+            <numerusform>Остановлено по вашему запросу · сохранено %1 в %n файлах · %2.</numerusform>
+            <numerusform>Остановлено по вашему запросу · сохранено %1 в %n файлах · %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Найдено %1 в %n файле за %2.</numerusform>
+            <numerusform>Найдено %1 в %n файлах за %2.</numerusform>
+            <numerusform>Найдено %1 в %n файлах за %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11831,10 +11831,10 @@ PDF) пропускаются для скорости: в них байты, к�
     <message numerus="yes">
         <location line="+12"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n совпадение</numerusform>
+            <numerusform>%n совпадения</numerusform>
+            <numerusform>%n совпадений</numerusform>
         </translation>
     </message>
     <message>

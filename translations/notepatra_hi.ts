@@ -3880,7 +3880,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+7"/>
         <source>Emoji &amp;&amp; &amp;Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>इमोजी &amp;&amp; चिह्न (&amp;S)...</translation>
     </message>
     <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
@@ -9405,17 +9405,17 @@ Staged files:
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में apply_edit: %2 (कुल %n मिलान)</numerusform>
+            <numerusform>%1 में apply_edit: %2 (कुल %n मिलान)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n खुले टैब</numerusform>
+            <numerusform>%n खुले टैब</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11666,61 +11666,61 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <location line="+142"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;खोज परिणाम: %n फ़ाइल में %1।&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;खोज परिणाम: %n फ़ाइलों में %1।&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+332"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>कोई मिलान नहीं — %2 में %n फ़ाइल, %1 पंक्तियाँ स्कैन कीं।</numerusform>
+            <numerusform>कोई मिलान नहीं — %2 में %n फ़ाइलें, %1 पंक्तियाँ स्कैन कीं।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — दिखाए जा रहे परिणाम: %n फ़ाइल में %1 · %2 पंक्तियाँ स्कैन हुईं · %3। और परिणाम देखने के लिए फिर से खोजें।</numerusform>
+            <numerusform>⏸ उपयोगकर्ता के अनुरोध पर रोका गया — दिखाए जा रहे परिणाम: %n फ़ाइलों में %1 · %2 पंक्तियाँ स्कैन हुईं · %3। और परिणाम देखने के लिए फिर से खोजें।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %n फ़ाइल में %1 · %4 में %2 की %3 पंक्तियाँ स्कैन कीं।</numerusform>
+            <numerusform>✓ %n फ़ाइलों में %1 · %4 में %2 की %3 पंक्तियाँ स्कैन कीं।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>कोई मिलान नहीं · %1 में %n फ़ाइल स्कैन की।</numerusform>
+            <numerusform>कोई मिलान नहीं · %1 में %n फ़ाइलें स्कैन कीं।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>आपके अनुरोध पर रोका गया · रखे गए परिणाम: %n फ़ाइल में %1 · %2।</numerusform>
+            <numerusform>आपके अनुरोध पर रोका गया · रखे गए परिणाम: %n फ़ाइलों में %1 · %2।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>खोज परिणाम: %n फ़ाइल में %1 (%2 में)।</numerusform>
+            <numerusform>खोज परिणाम: %n फ़ाइलों में %1 (%2 में)।</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11780,9 +11780,9 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
     <message numerus="yes">
         <location line="+12"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n मिलान</numerusform>
+            <numerusform>%n मिलान</numerusform>
         </translation>
     </message>
     <message>

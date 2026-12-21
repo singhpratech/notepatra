@@ -3896,7 +3896,7 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="+7"/>
         <source>Emoji &amp;&amp; &amp;Symbols...</source>
-        <translation type="unfinished"></translation>
+        <translation>Emoji &amp;&amp; &amp;Symbole...</translation>
     </message>
     <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
@@ -9441,17 +9441,17 @@ Bereitgestellte Dateien:
         <location line="+467"/>
         <source>apply_edit in %1: %2 (%n match(es) in total)</source>
         <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>apply_edit in %1: %2 (insgesamt %n Treffer)</numerusform>
+            <numerusform>apply_edit in %1: %2 (insgesamt %n Treffer)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n open tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n offenen Tab</numerusform>
+            <numerusform>%n offenen Tabs</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11695,61 +11695,61 @@ großen Medienordnern).</translation>
         <location line="+142"/>
         <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;b&gt;%1 in %n Datei gefunden.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;%1 in %n Dateien gefunden.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+332"/>
         <source>No matches — scanned %n file(s), %1 lines in %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Keine Treffer – %n Datei, %1 Zeilen in %2 durchsucht.</numerusform>
+            <numerusform>Keine Treffer – %n Dateien, %1 Zeilen in %2 durchsucht.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⏸ Auf Benutzerwunsch angehalten – angezeigt: %1 in %n Datei · %2 Zeilen durchsucht · %3. Suchen Sie erneut, um mehr Ergebnisse zu sehen.</numerusform>
+            <numerusform>⏸ Auf Benutzerwunsch angehalten – angezeigt: %1 in %n Dateien · %2 Zeilen durchsucht · %3. Suchen Sie erneut, um mehr Ergebnisse zu sehen.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
         <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✓ %1 in %n Datei · %2, %3 Zeilen in %4 durchsucht.</numerusform>
+            <numerusform>✓ %1 in %n Dateien · %2, %3 Zeilen in %4 durchsucht.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>No matches · scanned %n file(s) in %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Keine Treffer · %n Datei in %1 durchsucht.</numerusform>
+            <numerusform>Keine Treffer · %n Dateien in %1 durchsucht.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Auf Ihren Wunsch angehalten · %1 in %n Datei behalten · %2.</numerusform>
+            <numerusform>Auf Ihren Wunsch angehalten · %1 in %n Dateien behalten · %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Found %1 across %n file(s) in %2.</source>
         <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 in %n Datei in %2 gefunden.</numerusform>
+            <numerusform>%1 in %n Dateien in %2 gefunden.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -11809,9 +11809,9 @@ großen Medienordnern).</translation>
     <message numerus="yes">
         <location line="+12"/>
         <source>%n match(es)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Treffer</numerusform>
+            <numerusform>%n Treffer</numerusform>
         </translation>
     </message>
     <message>
