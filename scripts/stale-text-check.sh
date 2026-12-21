@@ -35,6 +35,11 @@ LEXER_COUNT=82
 FILE_EXT_COUNT=238
 BACKEND_COUNT=6
 MCP_TOOL_COUNT=119
+# UI languages: English (the source language) + one per translations/notepatra_*.ts
+# (v0.1.139: zh_CN, ja, ko, hi, fr, es, de, pt_BR, ru). Derived below; no docs
+# surface quotes it yet, so a new docs mention gets an assert_contains next to
+# the derive-gate.
+UI_LANGUAGE_COUNT=10
 BACKEND_LIST="Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI"
 # BARE_BIN_MB removed v0.1.86 — verify-download-sizes.sh now downloads the
 # actual artifact and asserts byte count + stripped-vs-not, which is strictly
@@ -117,6 +122,19 @@ if [[ "$derived_ext_count" == "$FILE_EXT_COUNT" ]]; then
 else
     printf "  ✗ src/lexerutils.cpp extMap has %s distinct extensions but FILE_EXT_COUNT=%s\n      bump FILE_EXT_COUNT and every docs surface to match the code\n" \
            "$derived_ext_count" "$FILE_EXT_COUNT"
+    FAIL=$((FAIL + 1))
+fi
+
+echo
+echo "── UI language count derived from translations/ ──"
+derived_ui_language_count=$(( $(find translations -maxdepth 1 -name 'notepatra_*.ts' 2>/dev/null | wc -l) + 1 ))
+if [[ "$derived_ui_language_count" == "$UI_LANGUAGE_COUNT" ]]; then
+    printf "  ✓ translations/ has English + %s catalogues = %s UI languages (matches UI_LANGUAGE_COUNT)\n" \
+           "$((derived_ui_language_count - 1))" "$derived_ui_language_count"
+    PASS=$((PASS + 1))
+else
+    printf "  ✗ translations/ gives %s UI languages but UI_LANGUAGE_COUNT=%s\n      bump UI_LANGUAGE_COUNT and every docs surface to match\n" \
+           "$derived_ui_language_count" "$UI_LANGUAGE_COUNT"
     FAIL=$((FAIL + 1))
 fi
 

@@ -14,6 +14,8 @@
 #     is manual and silently rotted for 8 releases once already)
 #   • packaging/ (winget, Homebrew, Flatpak draft, AUR) names the latest
 #     published release and matches its SHA256SUMS
+#   • the Qt 5 Linguist tools are installed and every translations/*.ts is
+#     complete and passes scripts/i18n-check.sh
 #   • git working tree is clean
 #   • No vendored binary (vendor/, build/, etc.) is staged
 #
@@ -69,6 +71,21 @@ if bash scripts/stale-text-check.sh >/tmp/stale-text-check.log 2>&1; then
 else
     check "stale-text-check.sh: every surface matches canonical counts" "false"
     sed -n 's/^/    /p' /tmp/stale-text-check.log | tail -40
+fi
+
+echo
+echo "── UI translations ──"
+# The build compiles translations/*.ts with lrelease (CMake fails without the
+# Qt 5 Linguist tools), and a release ships only complete, checked catalogues.
+QT_BINS="$(qmake -query QT_INSTALL_BINS 2>/dev/null || true)"
+QT_LIBS="$(qmake -query QT_INSTALL_LIBS 2>/dev/null || true)"
+check "Qt 5 Linguist tools installed (lrelease + Qt5LinguistTools; Debian/Ubuntu: qttools5-dev qttools5-dev-tools)" \
+    "[[ -n '$QT_BINS' && -x '$QT_BINS/lrelease' && -f '$QT_LIBS/cmake/Qt5LinguistTools/Qt5LinguistToolsConfig.cmake' ]]"
+if bash scripts/i18n-check.sh --require-complete >/tmp/i18n-check.log 2>&1; then
+    check "i18n-check.sh --require-complete: every catalogue finished and consistent" "true"
+else
+    check "i18n-check.sh --require-complete: every catalogue finished and consistent" "false"
+    sed -n 's/^/    /p' /tmp/i18n-check.log | tail -40
 fi
 
 echo
