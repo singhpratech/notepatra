@@ -155,6 +155,36 @@ fn sentence_case(text: &str) -> String {
     result
 }
 
+/// Line value for numeric sort. Devanagari digits (U+0966-U+096F) read as
+/// 0-9, so "१२०" sorts as 120; a line that is not a number sorts last.
 fn parse_int(s: &str) -> i64 {
-    s.trim().parse::<i64>().unwrap_or(i64::MAX)
+    let t = s.trim();
+    if t.is_ascii() {
+        return t.parse::<i64>().unwrap_or(i64::MAX);
+    }
+    let mapped: String = t
+        .chars()
+        .map(|c| match c {
+            '\u{0966}'..='\u{096F}' => char::from(b'0' + (c as u32 - 0x0966) as u8),
+            _ => c,
+        })
+        .collect();
+    mapped.parse::<i64>().unwrap_or(i64::MAX)
+}
+
+#[cfg(test)]
+mod unicode_tests {
+    use super::*;
+
+    // Numeric sort read only ASCII digits: every Devanagari-numbered line
+    // parsed as "not a number" and sank to the end in input order.
+    #[test]
+    fn numeric_sort_reads_devanagari_digits() {
+        let input = "१२०\n९\n३५\n१००२\n";
+        assert_eq!(sort_lines(input, 2), "९\n३५\n१२०\n१००२");
+        assert_eq!(sort_lines(input, 3), "१००२\n१२०\n३५\n९");
+        // Mixed scripts sort by value; ASCII unchanged.
+        assert_eq!(sort_lines("10\n९\n-३\n2\n", 2), "-३\n2\n९\n10");
+        assert_eq!(sort_lines("10\n9\n100\nx\n", 2), "9\n10\n100\nx");
+    }
 }
