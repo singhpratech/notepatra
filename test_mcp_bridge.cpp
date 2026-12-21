@@ -38,6 +38,7 @@
 
 #include "dbconnections.h"
 #include "mcp_bridge.h"
+#include "save_report.h"
 
 namespace {
 constexpr int kWaitMs = 10000;
@@ -99,6 +100,7 @@ private:
     // v0.1.119 depth-wave fake state.
     QJsonArray m_reminders;         // raw reminders the host would return
     bool m_gitFail = false;         // runGit returns an error
+    QString m_saveRefusal;          // non-empty: saves fail with this encoding refusal
     bool m_gitHuge = false;         // runGit returns > 256 KB
     QString m_openedNote;           // last open_note target
     bool m_noterOpened = false;     // open_noter fired
@@ -335,7 +337,7 @@ private:
         };
         h.saveTab = [this](int idx) {
             if (idx < 0 || idx >= m_fakeTabs.size() ||
-                m_fakeTabs[idx].path.isEmpty())
+                m_fakeTabs[idx].path.isEmpty() || !m_saveRefusal.isEmpty())
                 return false;
             m_savedTabs.append(idx);
             m_fakeTabs[idx].modified = false;
@@ -343,8 +345,9 @@ private:
         };
         // v0.1.121 (issue #4): "Save As" — adopt the new path (the bridge has
         // already validated it) and clear modified.
+        h.saveError = [this](int) { return m_saveRefusal; };
         h.saveTabAs = [this](int idx, const QString &path) {
-            if (idx < 0 || idx >= m_fakeTabs.size()) return false;
+            if (idx < 0 || idx >= m_fakeTabs.size() || !m_saveRefusal.isEmpty()) return false;
             m_fakeTabs[idx].path = path;
             m_fakeTabs[idx].modified = false;
             m_savedAsPath = path;
@@ -909,6 +912,7 @@ private slots:
         m_savedAsPath.clear();
         m_reminders = QJsonArray();
         m_gitFail = false;
+        m_saveRefusal.clear();
         m_gitHuge = false;
         m_openedNote.clear();
         m_noterOpened = false;
@@ -4928,6 +4932,42 @@ private slots:
         r = callNoCard(s, 5, QStringLiteral("close_tab"), {{"tab_index", 0}});
         QVERIFY(r.value(QLatin1String("ok")).toBool());
         QVERIFY(m_tabActions.contains(QStringLiteral("close_tab")));
+    }
+
+    // A save refused for its encoding answers with the reason, which names
+    // the encoding, not a bare "could not save" (and never opens a dialog).
+    void save_refused_for_encoding_names_it() {
+        m_saveRefusal = QStringLiteral(
+            "windows-1252 cannot store 1 character(s) in this document, starting on line 1: "
+            "\"\u0915\" (U+0915). Saving in windows-1252 would replace them with '?'.");
+        m_fakeTabs[0].modified = true;
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        sendRequest(s, 301, QStringLiteral("save_tab"), {{"tab_index", 0}});
+        QVERIFY(waitForCard());
+        QVERIFY(clickCard(true));
+        QJsonObject r = readObj(s);
+        QCOMPARE(r.value(QLatin1String("ok")).toBool(), false);
+        QCOMPARE(r.value(QLatin1String("error")).toString(),
+                 QStringLiteral("could not save %1: %2")
+                     .arg(QDir::toNativeSeparators(QStringLiteral("/fake/notes.txt")),
+                          m_saveRefusal));
+        QVERIFY(waitForCardGone());
+        sendRequest(s, 302, QStringLiteral("save_all"));
+        QVERIFY(waitForCard());
+        QVERIFY(clickCard(true));
+        r = readObj(s).value(QLatin1String("result")).toObject();
+        const QJsonArray failed = r.value(QLatin1String("failed")).toArray();
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(failed.first().toObject().value(QLatin1String("error")).toString(),
+                 QStringLiteral("could not save: %1").arg(m_saveRefusal));
+        QVERIFY(waitForCardGone());
+        // A plain write failure keeps its old wording.
+        m_saveRefusal.clear();
+        QCOMPARE(SaveReport::wireError(QStringLiteral("/fake/x.txt"), QString()),
+                 QStringLiteral("could not save: %1")
+                     .arg(QDir::toNativeSeparators(QStringLiteral("/fake/x.txt"))));
     }
 
     void v0133_save_all_one_card_lists_files() {

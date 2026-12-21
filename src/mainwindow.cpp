@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mainwindow.h"
+#include "save_report.h"
 #include "editor.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
@@ -1683,13 +1684,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &TabManager::tabContextSave, this, [this](int idx) {
         auto *ed = m_tabs->editorAt(idx);
         if (ed && !ed->filePath().isEmpty()) {
-            if (!ed->saveFile() && !offerSaveAsUtf8(ed, QString())) {
-                if (ed->lastSaveError().isEmpty())
-                    QMessageBox::warning(this, QStringLiteral("Save failed"),
-                        QStringLiteral("Could not write to:\n\n%1")
-                            .arg(QDir::toNativeSeparators(ed->filePath())));
-                return;
-            }
+            if (!saveEditorOrReport(ed, QString(), QString())) return;
             updateTabTitle(idx);
         } else {
             saveFileAs();
@@ -2220,7 +2215,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
             // Untitled tabs are refused by the bridge before this runs; the
             // re-check keeps a Save As dialog impossible on any path.
             if (!ed || ed->filePath().isEmpty()) return false;
-            if (!ed->saveFile()) return false;
+            if (!ed->saveFile()) return false;  // the bridge reports saveError(i)
             updateTabTitle(i);
             ed->updateGitGutter();
             if (m_fileWatcher) {
@@ -2232,6 +2227,10 @@ MainWindow::MainWindow(bool standaloneNoSession)
         // v0.1.121 (issue #4): "Save As" to an explicit path the bridge has
         // already validated (absolute, parent folder exists). Same headless
         // path as host.saveTab — Editor::saveFile(path) — never a dialog.
+        host.saveError = [this](int i) {
+            auto *ed = m_tabs->editorAt(i);
+            return ed ? ed->lastSaveError() : QString();
+        };
         host.saveTabAs = [this](int i, const QString &path) {
             auto *ed = m_tabs->editorAt(i);
             if (!ed || path.isEmpty()) return false;
@@ -3871,6 +3870,19 @@ bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
     return e->saveAsUtf8Instead(path);
 }
 
+// Saves `e` (to `path`, or its own path when empty) and reports a failure:
+// an encoding refusal offers a UTF-8 save, any other failure names the file
+// and `consequence`. True when the file was saved.
+bool MainWindow::saveEditorOrReport(Editor *e, const QString &path, const QString &consequence) {
+    if (!e) return false;
+    if (path.isEmpty() ? e->saveFile() : e->saveFile(path)) return true;
+    if (SaveReport::isEncodingRefusal(e->lastSaveError())) return offerSaveAsUtf8(e, path);
+    QMessageBox::warning(this, QStringLiteral("Save failed"),
+                         SaveReport::writeFailedText(path.isEmpty() ? e->filePath() : path,
+                                                     consequence));
+    return false;
+}
+
 void MainWindow::saveFile() {
     auto *e = currentEditor();
     if (!e) return;
@@ -3879,15 +3891,10 @@ void MainWindow::saveFile() {
         // so a read-only / AV-locked / perms-denied file silently dropped
         // the user's edits while updateGitGutter + watcher timestamps ran
         // on stale data ("looked saved, wasn't").
-        if (!e->saveFile() && !offerSaveAsUtf8(e, QString())) {
-            if (e->lastSaveError().isEmpty())
-                QMessageBox::warning(this, QStringLiteral("Save failed"),
-                    QStringLiteral("Could not write to:\n\n%1\n\n"
-                                   "The file may be read-only, locked by another "
-                                   "application, or you may lack write permission.")
-                        .arg(QDir::toNativeSeparators(e->filePath())));
+        if (!saveEditorOrReport(e, QString(),
+                                QStringLiteral("The file may be read-only, locked by another "
+                                               "application, or you may lack write permission.")))
             return;
-        }
         updateTabTitle(m_tabs->currentIndex());
         e->updateGitGutter();
         if (m_fileWatcher) {
@@ -3964,15 +3971,10 @@ void MainWindow::saveFileAs() {
 
     // v0.1.94 — surface failures. saveFile returns false on write/permission
     // errors and the user was previously left believing the file had saved.
-    if (!e->saveFile(path) && !offerSaveAsUtf8(e, path)) {
-        if (e->lastSaveError().isEmpty())
-            QMessageBox::warning(this, QStringLiteral("Save failed"),
-                QStringLiteral("Could not write to:\n\n%1\n\n"
-                               "The path may be invalid, the target drive read-only, "
-                               "or you may lack write permission.")
-                    .arg(QDir::toNativeSeparators(path)));
+    if (!saveEditorOrReport(e, path,
+                            QStringLiteral("The path may be invalid, the target drive read-only, "
+                                           "or you may lack write permission.")))
         return;
-    }
     Config::instance().noteLastDir(path);
     m_tabs->setTabText(m_tabs->currentIndex(), QFileInfo(path).fileName());
     m_tabs->setTabToolTip(m_tabs->currentIndex(), QDir::toNativeSeparators(path));
@@ -4004,13 +4006,9 @@ void MainWindow::closeTab(int index) {
 
         if (result == QMessageBox::Save) {
             if (!editor->filePath().isEmpty()) {
-                if (!editor->saveFile()) {
-                    QMessageBox::warning(this, QStringLiteral("Save failed"),
-                        QStringLiteral("Could not write to:\n\n%1\n\n"
-                                       "Close cancelled — your edits are still in the tab.")
-                            .arg(QDir::toNativeSeparators(editor->filePath())));
+                if (!saveEditorOrReport(editor, QString(),
+                        QStringLiteral("Close cancelled — your edits are still in the tab.")))
                     return;
-                }
             }
             else {
                 // v0.1.87 — same filter-list treatment as saveFileAs().
@@ -4031,13 +4029,8 @@ void MainWindow::closeTab(int index) {
                 QString finalPath = chosen.first();
                 if (!defExt.isEmpty() && QFileInfo(finalPath).suffix().isEmpty())
                     finalPath += QLatin1Char('.') + defExt;
-                if (!editor->saveFile(finalPath)) {
-                    QMessageBox::warning(this, QStringLiteral("Save failed"),
-                        QStringLiteral("Could not write to:\n\n%1\n\n"
-                                       "Close cancelled.")
-                            .arg(QDir::toNativeSeparators(finalPath)));
+                if (!saveEditorOrReport(editor, finalPath, QStringLiteral("Close cancelled.")))
                     return;
-                }
                 Config::instance().noteLastDir(finalPath);
             }
         } else if (result != QMessageBox::Discard) {
@@ -4164,7 +4157,11 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
         return RenameResult::TargetExists;
     // Save the buffer to the old path first, so a failed rename loses nothing.
     if (ed->isModified() && !ed->saveFile()) {
-        if (errorOut) *errorOut = QStringLiteral("Could not save the current changes first.");
+        if (errorOut)
+            *errorOut = ed->lastSaveError().isEmpty()
+                ? QStringLiteral("Could not save the current changes first.")
+                : QStringLiteral("Could not save the current changes first: %1")
+                      .arg(ed->lastSaveError());
         return RenameResult::SaveFailed;
     }
     QFile f(oldPath);
@@ -4192,6 +4189,11 @@ void MainWindow::promptRenameTab(int idx) {
     const QString name = QInputDialog::getText(this, QStringLiteral("Rename"),
         QStringLiteral("New filename:"), QLineEdit::Normal, oldName, &ok);
     if (!ok || name.isEmpty()) return;
+    // Unsaved changes are saved first, reported like any other save (a
+    // document its encoding cannot hold is offered as UTF-8).
+    if (ed->isModified() &&
+        !saveEditorOrReport(ed, QString(), QStringLiteral("Nothing was renamed.")))
+        return;
     QString err;
     switch (renameTabFile(idx, name, &err)) {
     case RenameResult::InvalidName:
@@ -4286,7 +4288,9 @@ void MainWindow::buildMenus() {
     file->addAction("Save All", this, [this]() {
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
-            if (ed && ed->isModified() && !ed->filePath().isEmpty()) { ed->saveFile(); updateTabTitle(i); }
+            if (ed && ed->isModified() && !ed->filePath().isEmpty() &&
+                saveEditorOrReport(ed, QString(), QStringLiteral("The other files are still saved.")))
+                updateTabTitle(i);
         }
     }, QKeySequence("Ctrl+Alt+S"));
     file->addSeparator();

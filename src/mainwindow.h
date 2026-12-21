@@ -167,6 +167,7 @@ protected:
 
 private:
     bool offerSaveAsUtf8(Editor *e, const QString &path);
+    bool saveEditorOrReport(Editor *e, const QString &path, const QString &consequence);
     void buildMenus();
     void buildToolbar();
     void setupShortcuts();

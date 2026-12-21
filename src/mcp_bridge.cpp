@@ -142,6 +142,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 #include "unicode_text.h"
 #include "mcp_bridge.h"
+#include "save_report.h"
 #include "build_flavor.h"
 #include "config.h"
 #include "diagram/npd_parser.h"
@@ -2570,8 +2571,8 @@ void McpBridge::verbSaveTab(QLocalSocket *client, int id,
             ok = m_host.saveTab(live);
         }
         if (!ok) {
-            *execErr = QStringLiteral("could not save: %1")
-                           .arg(QDir::toNativeSeparators(destPath));
+            *execErr = SaveReport::wireError(
+                destPath, m_host.saveError ? m_host.saveError(live) : QString());
             return QJsonObject();
         }
         QJsonObject r;
@@ -3766,8 +3767,12 @@ void McpBridge::verbSaveAll(QLocalSocket *client, int id,
             if (live >= 0 && QFileInfo(now).absoluteFilePath() !=
                                  QFileInfo(t.path).absoluteFilePath())
                 why = QStringLiteral("the tab now points at another file");
-            if (why.isEmpty() && !m_host.saveTab(live))
-                why = QStringLiteral("could not save");
+            if (why.isEmpty() && !m_host.saveTab(live)) {
+                const QString refusal = m_host.saveError ? m_host.saveError(live) : QString();
+                why = SaveReport::isEncodingRefusal(refusal)
+                          ? QStringLiteral("could not save: %1").arg(refusal)
+                          : QStringLiteral("could not save");
+            }
             if (why.isEmpty()) {
                 saved.append(QDir::toNativeSeparators(t.path));
             } else {

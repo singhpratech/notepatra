@@ -15,6 +15,7 @@
 #include "functionlist.h"
 #include "compare.h"
 #include "fonts.h"
+#include "save_report.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -1628,6 +1629,35 @@ static void testEditMenuMnemonics(MainWindow &mw) {
            menuClashes(edit, "Edit") == 0);
 }
 
+// ── Review L9: every save path reports an encoding refusal ──────────────────
+// Close, Save All, Rename and MCP saves called saveFile() without the UTF-8
+// offer, so a refusal showed "Could not write to" (or nothing at all).
+static void testSaveRefusalReporting(const QString &dir) {
+    std::printf("-- refused saves: one report for every path\n");
+    const QString path = dir + "/ansi-refusal.txt";
+    writeFile(path, "caf\xe9\n");
+    Editor ed;
+    ed.loadFile(path);
+    EXPECT(QString("opens as windows-1252 (%1)").arg(ed.encoding()).toUtf8().constData(),
+           ed.encoding() == "windows-1252");
+    ed.append(u("नमस्ते\n"));
+    const bool saved = ed.saveFile();
+    const QString why = ed.lastSaveError();
+    EXPECT("a document windows-1252 cannot hold is refused", !saved);
+    EXPECT("the refusal counts as an encoding refusal", SaveReport::isEncodingRefusal(why));
+    EXPECT(QString("it names the encoding (%1)").arg(why).toUtf8().constData(),
+           why.startsWith("windows-1252 cannot store"));
+    const QString wire = SaveReport::wireError(path, why);
+    EXPECT(QString("MCP error names the file and the encoding (%1)").arg(wire).toUtf8().constData(),
+           wire == QString("could not save %1: %2").arg(QDir::toNativeSeparators(path), why));
+    EXPECT("a write failure is not an encoding refusal", !SaveReport::isEncodingRefusal(QString()));
+    EXPECT("write failure text names the path and the consequence",
+           SaveReport::writeFailedText(path, "Close cancelled.") ==
+               QString("Could not write to:\n\n%1\n\nClose cancelled.")
+                   .arg(QDir::toNativeSeparators(path)));
+    ed.setModified(false);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1675,6 +1705,7 @@ int main(int argc, char *argv[]) {
     testWholeWordMatchesScintilla(mw, ed);
     testRegexReplacementSyntax(mw, ed);
     testEditMenuMnemonics(mw);
+    testSaveRefusalReporting(wd.path());
     testCompletionTypingCost(mw, wd.path());  // last: leaves a big tab open
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
