@@ -4341,8 +4341,11 @@ void MainWindow::buildMenus() {
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
             if (ed && ed->isModified() && !ed->filePath().isEmpty() &&
-                saveEditorOrReport(ed, QString(), QStringLiteral("The other files are still saved.")))
+                saveEditorOrReport(ed, QString(), QStringLiteral("The other files are still saved."))) {
                 updateTabTitle(i);
+                // Our own write: the watcher must not offer to reload it.
+                if (m_fileWatcher) m_fileTimestamps[ed->filePath()] = QFileInfo(ed->filePath()).lastModified();
+            }
         }
     }, QKeySequence("Ctrl+Alt+S"));
     file->addSeparator();
