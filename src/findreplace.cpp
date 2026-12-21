@@ -4,6 +4,7 @@
 #include "editor.h"
 #include "fonts.h"
 #include "mainwindow.h"
+#include "numerals.h"
 #include "rustbridge.h"
 #include "searchresults.h"
 #include "theme_detect.h"
@@ -629,7 +630,7 @@ void FindReplaceDialog::doCount() {
     }
     size_t count = RustCore::countMatches(e->text(), pattern, isRegex,
                                            m_matchCase->isChecked());
-    setDialogStatus(tr("Count: %1 match(es) for \"%2\"").arg(count).arg(needle));
+    setDialogStatus(tr("Count: %1 match(es) for \"%2\"").arg(npDisplayNumber(qint64(count)), needle));
 }
 
 void FindReplaceDialog::doFindAllCurrent() {
@@ -686,7 +687,8 @@ void FindReplaceDialog::doFindAllCurrent() {
     sr->setVisible(true);
     mw->vertSplitter()->setSizes({500, 200});
 
-    setDialogStatus(tr("Find All in Current Document: %n hit(s)", nullptr, int(positions.size())));
+    setDialogStatus(npDisplayTemplate(
+        tr("Find All in Current Document: %n hit(s)", nullptr, int(positions.size()))));
 }
 
 void FindReplaceDialog::doFindAllOpened() {
@@ -742,7 +744,8 @@ void FindReplaceDialog::doFindAllOpened() {
     mw->vertSplitter()->setSizes({500, 200});
     // Each count is its own %n message: "1 hit in 1 file", "2 hits in 1 file".
     setDialogStatus(tr("Find All in All Opened: %1 in %2", "%1 = N hit(s), %2 = M file(s)")
-                        .arg(tr("%n hit(s)", nullptr, totalHits), tr("%n file(s)", nullptr, fileCount)));
+                        .arg(npDisplayTemplate(tr("%n hit(s)", nullptr, totalHits)),
+                             npDisplayTemplate(tr("%n file(s)", nullptr, fileCount))));
 }
 
 void FindReplaceDialog::doReplace() {
@@ -843,7 +846,7 @@ void FindReplaceDialog::doReplaceAll() {
                                            isRegex, m_rMatchCase->isChecked());
     e->selectAll();
     e->replaceSelectedText(result);
-    setDialogStatus(tr("Replace All: %n occurrence(s) replaced", nullptr, int(count)));
+    setDialogStatus(npDisplayTemplate(tr("Replace All: %n occurrence(s) replaced", nullptr, int(count))));
 }
 
 void FindReplaceDialog::doReplaceAllOpened() {
@@ -891,8 +894,8 @@ void FindReplaceDialog::doReplaceAllOpened() {
     }
 
     setDialogStatus(tr("Replace All in Opened: %1 across %2", "%1 = N occurrence(s), %2 = M file(s)")
-                        .arg(tr("%n occurrence(s)", nullptr, totalReplaced),
-                             tr("%n file(s)", nullptr, filesTouched)));
+                        .arg(npDisplayTemplate(tr("%n occurrence(s)", nullptr, totalReplaced)),
+                             npDisplayTemplate(tr("%n file(s)", nullptr, filesTouched))));
 }
 
 void FindReplaceDialog::doFindInFiles() {
@@ -984,10 +987,11 @@ void FindReplaceDialog::doFindInFiles() {
     mw->vertSplitter()->setSizes({500, 200});
 
     if (totalHits == 0)
-        setDialogStatus(tr("Find in Files: 0 hits for \"%1\"").arg(needle), true);
+        setDialogStatus(npDisplayTemplate(tr("Find in Files: 0 hits for \"%1\"")).arg(needle), true);
     else
         setDialogStatus(tr("Find in Files: %1 in %2", "%1 = N hit(s), %2 = M file(s)")
-                            .arg(tr("%n hit(s)", nullptr, totalHits), tr("%n file(s)", nullptr, fileCount)));
+                            .arg(npDisplayTemplate(tr("%n hit(s)", nullptr, totalHits)),
+                             npDisplayTemplate(tr("%n file(s)", nullptr, fileCount))));
 }
 
 void FindReplaceDialog::doMarkAll() {
@@ -1042,9 +1046,9 @@ void FindReplaceDialog::doMarkAll() {
     if (largeFile && positions.size() > cap) {
         setDialogStatus(
             tr("Marked first %1 of %2 occurrence(s) — capped for performance on large files")
-                .arg(drawCount).arg(positions.size()));
+                .arg(npDisplayNumber(qint64(drawCount)), npDisplayNumber(qint64(positions.size()))));
     } else {
-        setDialogStatus(tr("Marked %1 occurrence(s)").arg(positions.size()));
+        setDialogStatus(tr("Marked %1 occurrence(s)").arg(npDisplayNumber(qint64(positions.size()))));
     }
 }
 

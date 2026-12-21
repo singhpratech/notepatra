@@ -4647,6 +4647,49 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_i18n_ui_audit")
 endif()
 
+# v0.1.139 — Numbers setting (src/numerals.h): Devanagari digits in the
+# numbers the app reports under the Hindi UI (status bar with ASCII label
+# properties, Find counts, Search Results), ASCII under Hindi + latin and
+# every other bundled language, the Preferences choice, and the document,
+# line-number margin and an MCP get_status reply staying ASCII. Real
+# MainWindow; links the translation catalogues to install each language.
+if(NOTEPATRA_BUILD_TESTS)
+    set(NUMERALS_SOURCES ${SOURCES})
+    list(FILTER NUMERALS_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_numerals test_numerals.cpp ${NUMERALS_SOURCES} ${HEADERS})
+    add_dependencies(test_numerals rust_core)
+    target_compile_definitions(test_numerals PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_numerals PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_numerals PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_numerals PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_numerals PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_numerals PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_numerals PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_numerals PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_numerals PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_numerals PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_numerals PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_numerals PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_numerals)
+    set_tests_properties(test_numerals PROPERTIES LABELS "integration;i18n;mainwindow" TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_numerals")
+endif()
+
 # v0.1.139 — every Qt test binary can run under a UI language: one that does
 # not already compile src/ui_language.cpp (the ${SOURCES} integration tests
 # do) gets it here, so its NOTEPATRA_UI_LANGUAGE startup hook installs the

@@ -47,6 +47,7 @@
 #include "fontpack.h"
 #include "build_flavor.h"
 #include "file_open_filter.h"
+#include "numerals.h"
 #include "ui_language.h"
 
 // NOTEPATRA_VERSION is injected at compile time from CMakeLists.txt's
@@ -290,7 +291,12 @@ int main(int argc, char *argv[]) {
     // notices, the single-instance fallback, session restore, MainWindow).
     // UI text only: QLocale::setDefault stays untouched so number and date
     // parsing is the same in every language.
-    UiLanguage::install(app, UiLanguage::startupCode(Config::instance().uiLanguage));
+    const QString uiLanguageInEffect =
+        UiLanguage::install(app, UiLanguage::startupCode(Config::instance().uiLanguage));
+    // Digits of the numbers the app reports (numerals.h): from the language
+    // actually installed (a Hindi catalogue that fails to load means English
+    // and ASCII digits) and the Numbers choice in Preferences.
+    npSetNativeDigits(npNativeDigitsWanted(uiLanguageInEffect, Config::instance().uiNumerals));
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif

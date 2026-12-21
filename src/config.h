@@ -99,6 +99,11 @@ public:
     // of a bundled translation (notepatra_<code>.qm, see ui_language.h). Read
     // once at startup; an unknown code falls back to English.
     QString uiLanguage = "en";
+    // v0.1.139 — digits in the numbers the app reports (status bar, search
+    // counts, View > Summary) when the interface language has its own:
+    // "native" (default; Devanagari for Hindi) or "latin" (0-9). Read once at
+    // startup, see numerals.h. Ignored for languages without native digits.
+    QString uiNumerals = "native";
 
     // AI backend selection. One of "Ollama" (default), "llama.cpp",
     // "OpenAI-compat" (LM Studio / Jan / vLLM / anything speaking the
@@ -319,6 +324,7 @@ public:
         defaultEol = o.value("defaultEol").toString(defaultEol);
         showWelcomeOnStartup = o.value("showWelcomeOnStartup").toBool(showWelcomeOnStartup);
         uiLanguage = o.value("uiLanguage").toString(uiLanguage);
+        uiNumerals = o.value("uiNumerals").toString(uiNumerals);
         aiBackend = o.value("aiBackend").toString(aiBackend);
         aiNoterModel = o.value("aiNoterModel").toString(aiNoterModel);
         aiBaseUrl = o.value("aiBaseUrl").toString(aiBaseUrl);
@@ -417,6 +423,7 @@ public:
         o["defaultEol"] = defaultEol;
         o["showWelcomeOnStartup"] = showWelcomeOnStartup;
         o["uiLanguage"] = uiLanguage;
+        o["uiNumerals"] = uiNumerals;
         o["aiBackend"] = aiBackend;
         o["aiNoterModel"] = aiNoterModel;
         o["aiBaseUrl"] = aiBaseUrl;

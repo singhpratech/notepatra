@@ -1,0 +1,444 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_numerals — v0.1.139 Numbers setting (src/numerals.h). With the Hindi
+// UI and Numbers = Devanagari, the numbers the app itself reports show as
+// ०-९; everything else keeps ASCII digits (owner decision: never mix digit
+// systems on one screen, and never change data).
+//
+//   N1  the helper: digit mapping, placeholders kept, the startup rule
+//       (Hindi + native only) for every bundled language.
+//   N2  status bar: Devanagari text under hi+native while the label
+//       properties keep plain values; ASCII under hi+latin and under every
+//       other language, each installed for real and passed through the rule.
+//   N3  Find dialog: the Count message and Find All in Current (dialog line,
+//       Search Results header and file row) under hi+native; the query's own
+//       digits are not touched.
+//   N4  Preferences: the Numbers choice is shown only while Hindi is
+//       selected, defaults to Devanagari, and saves "native"/"latin".
+//   N5  negative: the document, the line-number margin and an MCP get_status
+//       reply stay ASCII under hi+native.
+//
+// Real MainWindow, offscreen, isolated HOME/XDG (+APPDATA/USERPROFILE on
+// Windows), no network, no model. Windows offscreen: no message box is
+// triggered here.
+
+#include "config.h"
+#include "editor.h"
+#include "findreplace.h"
+#include "mainwindow.h"
+#include "mcp_bridge.h"
+#include "numerals.h"
+#include "preferences.h"
+#include "searchresults.h"
+#include "statusbar.h"
+#include "tabmanager.h"
+#include "ui_language.h"
+
+#include <QApplication>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QLocalSocket>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QStandardPaths>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QThread>
+#include <QTreeWidget>
+
+#include <Qsci/qsciscintilla.h>
+
+#include <cstdio>
+
+static int g_pass = 0, g_fail = 0;
+#define EXPECT(label, cond) \
+    do { if (cond) { ++g_pass; std::printf("  [PASS] %s\n", label); } \
+         else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } \
+         std::fflush(stdout); } while (0)
+
+namespace {
+
+void pump(int ms) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        QApplication::processEvents(QEventLoop::AllEvents, 10);
+        QThread::msleep(2);
+    }
+}
+
+bool hasAsciiDigit(const QString &s) {
+    for (QChar c : s)
+        if (c.unicode() >= '0' && c.unicode() <= '9') return true;
+    return false;
+}
+bool hasDevanagariDigit(const QString &s) {
+    for (QChar c : s)
+        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F) return true;
+    return false;
+}
+
+QLabel *statusLabel(QWidget *root, const char *name) {
+    return root->findChild<QLabel *>(QString::fromLatin1(name));
+}
+
+// The startup rule main.cpp applies, on the language install() really put in
+// effect.
+QString applyLanguage(const QString &code, const QString &numerals) {
+    const QString inEffect = UiLanguage::install(*qApp, code);
+    npSetNativeDigits(npNativeDigitsWanted(inEffect, numerals));
+    return inEffect;
+}
+
+// Fills every number of a status bar with known values.
+void fillStatus(NppStatusBar *sb) {
+    sb->updatePosition(12, 34, 567);
+    sb->updateSelection(8, 2);
+    sb->updateLines(56);
+    sb->updateLength(1234);
+    sb->updateWords(78);
+    sb->updateChangeHistory(3, 4);
+}
+
+QString statusText(NppStatusBar *sb) {
+    return statusLabel(sb, "statusPos")->text() + QLatin1Char('|') +
+           statusLabel(sb, "statusSize")->text() + QLatin1Char('|') +
+           statusLabel(sb, "statusChanges")->text();
+}
+
+void testHelper() {
+    std::printf("N1: helper\n");
+    npSetNativeDigits(false);
+    EXPECT("inactive: digits unchanged", npDisplayDigits(QStringLiteral("0123456789")) == "0123456789");
+    EXPECT("inactive: number unchanged", npDisplayNumber(-42) == "-42");
+    npSetNativeDigits(true);
+    EXPECT("active: 0-9 -> U+0966-U+096F",
+           npDisplayDigits(QStringLiteral("0123456789")) == QString::fromUtf8("०१२३४५६७८९"));
+    EXPECT("active: sign and separators kept",
+           npDisplayDigits(QStringLiteral("-1,234.50 12:34:07")) == QString::fromUtf8("-१,२३४.५० १२:३४:०७"));
+    EXPECT("active: npDisplayNumber", npDisplayNumber(1907) == QString::fromUtf8("१९०७"));
+    EXPECT("active: template keeps %1 / %L2 / %12 placeholders",
+           npDisplayTemplate(QStringLiteral("  %1 (5 hits) %L2 %12 50% (0%)")) ==
+               QString::fromUtf8("  %1 (५ hits) %L2 %12 ५०% (०%)"));
+    EXPECT("active: template .arg() still fills the placeholder",
+           npDisplayTemplate(QStringLiteral("0 hits for \"%1\"")).arg(QStringLiteral("x9")) ==
+               QString::fromUtf8("० hits for \"x9\""));
+    npSetNativeDigits(false);
+
+    EXPECT("rule: hi + native", npNativeDigitsWanted(QStringLiteral("hi"), npNumeralsNative()));
+    EXPECT("rule: hi + unset means the default, native", npNativeDigitsWanted(QStringLiteral("hi"), QString()));
+    EXPECT("rule: hi + latin", !npNativeDigitsWanted(QStringLiteral("hi"), npNumeralsLatin()));
+    EXPECT("rule: en + native", !npNativeDigitsWanted(QStringLiteral("en"), npNumeralsNative()));
+    bool othersAscii = true;
+    int languages = 0;
+    for (const UiLanguage::Language &l : UiLanguage::availableLanguages()) {
+        ++languages;
+        if (l.code != QLatin1String("hi") && npNativeDigitsWanted(l.code, npNumeralsNative()))
+            othersAscii = false;
+    }
+    EXPECT("bundled languages listed (vacuity guard)", languages >= 4);
+    EXPECT("rule: no bundled language but hi gets native digits", othersAscii);
+}
+
+void testStatusBar(MainWindow *mw, const QString &dir) {
+    std::printf("N2: status bar\n");
+    EXPECT("Hindi catalogue installs (setup)", applyLanguage(QStringLiteral("hi"), npNumeralsNative()) == "hi");
+    EXPECT("hi + native: active", npNativeDigitsActive());
+    {
+        NppStatusBar sb;
+        fillStatus(&sb);
+        const QString text = statusText(&sb);
+        std::printf("     hi+native: %s\n", qPrintable(text));
+        EXPECT("hi + native: status numbers are Devanagari", hasDevanagariDigit(text));
+        EXPECT("hi + native: no ASCII digit in the status bar", !hasAsciiDigit(text));
+        EXPECT("hi + native: line 12 shown as १२", text.contains(QString::fromUtf8("१२")));
+        EXPECT("hi + native: length 1234 shown as १२३४", text.contains(QString::fromUtf8("१२३४")));
+        QLabel *pos = statusLabel(&sb, "statusPos");
+        QLabel *size = statusLabel(&sb, "statusSize");
+        QLabel *changes = statusLabel(&sb, "statusChanges");
+        EXPECT("properties keep plain values: line/col/pos",
+               pos->property("npLine").toInt() == 12 && pos->property("npCol").toInt() == 34 &&
+                   pos->property("npPos").toInt() == 567);
+        EXPECT("properties keep plain values: selection",
+               pos->property("npSelChars").toInt() == 8 && pos->property("npSelLines").toInt() == 2);
+        EXPECT("properties keep plain values: length/lines",
+               size->property("npLength").toInt() == 1234 && size->property("npLines").toInt() == 56);
+        EXPECT("properties keep ASCII: words", size->property("npWords").toString() == QLatin1String("78"));
+        EXPECT("properties keep plain values: change history",
+               changes->property("npModified").toInt() == 3 && changes->property("npSaved").toInt() == 4);
+        bool propsAscii = true;
+        for (QLabel *l : {pos, size, changes})
+            for (const QByteArray &name : l->dynamicPropertyNames())
+                if (hasDevanagariDigit(l->property(name.constData()).toString())) propsAscii = false;
+        EXPECT("no label property holds a Devanagari digit", propsAscii);
+    }
+
+    // The window's own status bar, driven by a real editor.
+    auto *tm = mw->findChild<TabManager *>();
+    auto *sbw = mw->findChild<NppStatusBar *>();
+    EXPECT("window has a status bar and tabs (setup)", tm && sbw);
+    if (tm && sbw) {
+        {
+            QFile f(dir + "/status.txt");
+            f.open(QIODevice::WriteOnly);
+            f.write("one\ntwo\nthree 123\n");
+        }
+        mw->openFile(dir + "/status.txt");
+        pump(100);
+        Editor *e = tm->currentEditor();
+        EXPECT("editor open (setup)", e != nullptr);
+        if (e) {
+            e->setCursorPosition(2, 3);
+            pump(400);
+        }
+        const QString text = statusLabel(sbw, "statusPos")->text() + statusLabel(sbw, "statusSize")->text();
+        std::printf("     window, hi+native: %s\n", qPrintable(text));
+        EXPECT("window status bar: Devanagari", hasDevanagariDigit(text) && !hasAsciiDigit(text));
+        EXPECT("window status bar: line 3 is ३",
+               statusLabel(sbw, "statusPos")->property("npLine").toInt() == 3 &&
+                   text.contains(QString::fromUtf8("३")));
+    }
+
+    EXPECT("hi + latin: Hindi still installed",
+           applyLanguage(QStringLiteral("hi"), npNumeralsLatin()) == QLatin1String("hi"));
+    EXPECT("hi + latin: inactive", !npNativeDigitsActive());
+    {
+        NppStatusBar sb;
+        fillStatus(&sb);
+        const QString text = statusText(&sb);
+        EXPECT("hi + latin: ASCII digits", hasAsciiDigit(text) && !hasDevanagariDigit(text));
+    }
+
+    QStringList codes{UiLanguage::englishCode()};
+    for (const UiLanguage::Language &l : UiLanguage::availableLanguages())
+        if (l.code != QLatin1String("hi")) codes << l.code;
+    bool allAscii = true;
+    int installed = 0;
+    for (const QString &code : codes) {
+        if (applyLanguage(code, npNumeralsNative()) == code) ++installed;
+        NppStatusBar sb;
+        fillStatus(&sb);
+        const QString text = statusText(&sb);
+        if (npNativeDigitsActive() || hasDevanagariDigit(text) || !hasAsciiDigit(text)) {
+            std::printf("     %s: %s\n", qPrintable(code), qPrintable(text));
+            allAscii = false;
+        }
+    }
+    EXPECT("other languages installed for real (vacuity guard)", installed == codes.size());
+    EXPECT("every other language (Numbers = native): ASCII status bar", allAscii);
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+}
+
+void testFindCount(MainWindow *mw, const QString &dir) {
+    std::printf("N3: Find dialog counts\n");
+    const QString path = dir + "/count7.txt";
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write("ab9 x\nab9 y\nab9 z\n");
+    }
+    mw->openFile(path);
+    pump(100);
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    FindReplaceDialog dlg(mw);
+    dlg.showFind();
+    pump(50);
+    QLabel *status = nullptr;
+    for (QLabel *l : dlg.findChildren<QLabel *>())
+        if (l->font().italic()) { status = l; break; }
+    auto *tabs = dlg.findChild<QTabWidget *>();
+    QPushButton *countBtn = nullptr, *findAllBtn = nullptr;
+    if (tabs) {
+        for (QPushButton *b : tabs->widget(0)->findChildren<QPushButton *>()) {
+            if (b->text() == QCoreApplication::translate("FindReplaceDialog", "Coun&t")) countBtn = b;
+            if (b->text() == QCoreApplication::translate("FindReplaceDialog", "Find All in Current")) findAllBtn = b;
+        }
+    }
+    EXPECT("dialog status line and buttons found (setup)", status && countBtn && findAllBtn);
+    if (!status || !countBtn || !findAllBtn) return;
+    dlg.findInput()->setCurrentText(QStringLiteral("ab9"));
+
+    countBtn->click();
+    pump(50);
+    std::printf("     count: %s\n", qPrintable(status->text()));
+    EXPECT("Count: 3 shown as ३", status->text().contains(QString::fromUtf8("३")));
+    EXPECT("Count: the query keeps its ASCII digit", status->text().contains(QLatin1String("ab9")));
+
+    findAllBtn->click();
+    pump(100);
+    std::printf("     find all: %s\n", qPrintable(status->text()));
+    EXPECT("Find All in Current: count is ३", status->text().contains(QString::fromUtf8("३")) &&
+                                                  !hasAsciiDigit(status->text()));
+    QTreeWidget *tree = mw->searchResults() ? mw->searchResults()->findChild<QTreeWidget *>() : nullptr;
+    EXPECT("Search Results tree (setup)", tree && tree->topLevelItemCount() > 0);
+    if (tree && tree->topLevelItemCount() > 0) {
+        QTreeWidgetItem *session = tree->topLevelItem(0);
+        std::printf("     session: %s\n", qPrintable(session->text(0)));
+        EXPECT("Search Results header: counts and time in Devanagari",
+               hasDevanagariDigit(session->text(0)));
+        EXPECT("Search Results header: the query keeps its ASCII digit",
+               session->text(0).contains(QLatin1String("ab9")));
+        QTreeWidgetItem *file = session->childCount() ? session->child(0) : nullptr;
+        if (file) std::printf("     file row: %s\n", qPrintable(file->text(0)));
+        EXPECT("Search Results file row: hit count ३, file name keeps its 7",
+               file && file->text(0).contains(QString::fromUtf8("३")) &&
+                   file->text(0).contains(QLatin1String("count7")));
+        QTreeWidgetItem *row = file && file->childCount() ? file->child(0) : nullptr;
+        EXPECT("Search Results match row: line number data stays an int",
+               row && row->data(0, Qt::UserRole).toInt() == 1);
+    }
+    dlg.close();
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+}
+
+void testPreferences() {
+    std::printf("N4: Preferences Numbers choice\n");
+    Config &cfg = Config::instance();
+    cfg.uiLanguage = QStringLiteral("en");
+    cfg.uiNumerals = npNumeralsNative();
+    PreferencesDialog dlg;
+    auto *combo = dlg.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
+    auto *row = dlg.findChild<QWidget *>(QStringLiteral("uiNumeralsRow"));
+    auto *native = dlg.findChild<QRadioButton *>(QStringLiteral("uiNumeralsNative"));
+    auto *latin = dlg.findChild<QRadioButton *>(QStringLiteral("uiNumeralsLatin"));
+    auto *box = dlg.findChild<QDialogButtonBox *>();
+    EXPECT("combo, row, radios and buttons (setup)", combo && row && native && latin && box);
+    if (!combo || !row || !native || !latin || !box) return;
+    dlg.show();
+    pump(20);
+    EXPECT("English selected: Numbers hidden", !row->isVisible());
+    EXPECT("labels as specified",
+           native->text() == QString::fromUtf8("Devanagari (१२३)") && latin->text() == QLatin1String("English (123)"));
+    combo->setCurrentIndex(combo->findData(QStringLiteral("hi")));
+    pump(20);
+    EXPECT("Hindi selected: Numbers shown", row->isVisible());
+    EXPECT("default is Devanagari", native->isChecked() && !latin->isChecked());
+    combo->setCurrentIndex(combo->findData(QStringLiteral("ja")));
+    pump(20);
+    EXPECT("Japanese selected: Numbers hidden", !row->isVisible());
+    combo->setCurrentIndex(combo->findData(QStringLiteral("hi")));
+    latin->setChecked(true);
+    box->button(QDialogButtonBox::Apply)->click();
+    EXPECT("saves latin", cfg.uiNumerals == npNumeralsLatin() && cfg.uiLanguage == QLatin1String("hi"));
+    cfg.load();
+    EXPECT("latin persisted in config.json", cfg.uiNumerals == npNumeralsLatin());
+    native->setChecked(true);
+    box->button(QDialogButtonBox::Apply)->click();
+    cfg.load();
+    EXPECT("native persisted in config.json", cfg.uiNumerals == npNumeralsNative());
+    cfg.uiNumerals = npNumeralsLatin();
+    PreferencesDialog dlg3;
+    auto *latin3 = dlg3.findChild<QRadioButton *>(QStringLiteral("uiNumeralsLatin"));
+    EXPECT("a stored latin choice is shown", latin3 && latin3->isChecked());
+    dlg.close();
+    cfg.uiLanguage = QStringLiteral("en");
+    cfg.uiNumerals = npNumeralsNative();
+    cfg.save();
+}
+
+void testStaysAscii(MainWindow *mw, const QString &dir) {
+    std::printf("N5: document, margin and MCP stay ASCII\n");
+    applyLanguage(QStringLiteral("hi"), npNumeralsNative());
+    EXPECT("hi + native active (setup)", npNativeDigitsActive());
+    const QString path = dir + "/data2024.txt";
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write("id,value\n1,250\n2,300\n");
+    }
+    mw->openFile(path);
+    pump(100);
+    auto *tm = mw->findChild<TabManager *>();
+    Editor *e = tm ? tm->currentEditor() : nullptr;
+    EXPECT("editor open (setup)", e != nullptr);
+    if (!e) return;
+    e->setCursorPosition(1, 2);
+    pump(300);
+    auto *sbw = mw->findChild<NppStatusBar *>();
+    EXPECT("status bar is Devanagari (probe works)",
+           sbw && hasDevanagariDigit(statusLabel(sbw, "statusPos")->text()));
+    EXPECT("document text unchanged, ASCII", e->text() == QLatin1String("id,value\n1,250\n2,300\n"));
+    EXPECT("line-number margin is Scintilla's own number margin",
+           e->SendScintilla(QsciScintilla::SCI_GETMARGINTYPEN, 0UL) == QsciScintilla::SC_MARGIN_NUMBER);
+    EXPECT("no margin text set on any line",
+           e->SendScintilla(QsciScintilla::SCI_MARGINGETTEXT, 0UL, static_cast<long>(0)) == 0 &&
+               e->SendScintilla(QsciScintilla::SCI_MARGINGETTEXT, 1UL, static_cast<long>(0)) == 0);
+
+    QLocalSocket sock;
+    sock.connectToServer(McpBridge::defaultServerName());
+    QElapsedTimer t;
+    t.start();
+    while (sock.state() != QLocalSocket::ConnectedState && t.elapsed() < 5000) pump(10);
+    EXPECT("connected to the window's MCP bridge", sock.state() == QLocalSocket::ConnectedState);
+    if (sock.state() != QLocalSocket::ConnectedState) return;
+    auto readLine = [&sock]() {
+        QElapsedTimer w;
+        w.start();
+        while (!sock.canReadLine() && w.elapsed() < 8000) pump(5);
+        return sock.canReadLine() ? sock.readLine() : QByteArray();
+    };
+    readLine();  // greeting
+    sock.write("{\"id\":1,\"verb\":\"get_status\",\"args\":{}}\n");
+    sock.flush();
+    const QByteArray raw = readLine();
+    const QJsonObject res = QJsonDocument::fromJson(raw.trimmed()).object().value("result").toObject();
+    std::printf("     get_status: %s", raw.constData());
+    EXPECT("get_status answered (vacuity guard)", !res.isEmpty());
+    EXPECT("get_status: no Devanagari digit on the wire", !hasDevanagariDigit(QString::fromUtf8(raw)));
+    EXPECT("get_status: cursor_line is the number 2", res.value("cursor_line").isDouble() &&
+                                                          res.value("cursor_line").toInt() == 2);
+    EXPECT("get_status: path keeps its ASCII digits", res.value("path").toString().contains("data2024"));
+    EXPECT("get_status: version keeps ASCII digits",
+           res.value("version").toString() == QLatin1String(NOTEPATRA_VERSION));
+    sock.disconnectFromServer();
+    applyLanguage(QStringLiteral("en"), npNumeralsNative());
+}
+
+}  // namespace
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir home;
+    if (!home.isValid()) return 2;
+    qputenv("HOME", home.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", (home.path() + "/.config").toUtf8());
+    qputenv("XDG_DATA_HOME", (home.path() + "/.local/share").toUtf8());
+#ifdef Q_OS_WIN
+    qputenv("APPDATA", (home.path() + "/AppData/Roaming").toUtf8());
+    qputenv("LOCALAPPDATA", (home.path() + "/AppData/Local").toUtf8());
+    qputenv("USERPROFILE", home.path().toUtf8());
+#endif
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QStandardPaths::setTestModeEnabled(true);
+    QApplication app(argc, argv);
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    std::printf("=== test_numerals ===\n");
+
+    QDir().mkpath(Config::appConfigDir());
+    {
+        QFile f(Config::appConfigDir() + QStringLiteral("/config.json"));
+        f.open(QIODevice::WriteOnly);
+        f.write("{\"showWelcomeOnStartup\": false, \"autoSaveIntervalSec\": 300}\n");
+    }
+    Config::instance().load();
+    QTemporaryDir work;
+
+    testHelper();
+    auto *mw = new MainWindow();
+    mw->resize(1000, 650);
+    mw->show();
+    mw->runStartupNow();
+    pump(100);
+    testStatusBar(mw, work.path());
+    testFindCount(mw, work.path());
+    testPreferences();
+    testStaysAscii(mw, work.path());
+
+    std::printf("\n=== %d passed · %d failed ===\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

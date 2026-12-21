@@ -3,6 +3,7 @@
 #include "projectsearch.h"
 #include "config.h"
 #include "fonts.h"
+#include "numerals.h"
 #include "rustbridge.h"
 
 #include <QMetaType>
@@ -1336,7 +1337,7 @@ void ProjectSearch::startSearch() {
         .arg(m_caseChk->isChecked() ? "Aa "  : "")
         .arg(m_wordChk->isChecked() ? "W "   : "")
         .arg(m_regexChk->isChecked() ? ".*"  : "");
-    const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+    const QString stamp = npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss"));
     const auto pal = psearchPalette();
 
     // Collapse every prior session so the new one stands out without
@@ -1384,7 +1385,7 @@ void ProjectSearch::startSearch() {
     m_wallTimer.start();
     if (m_liveTimer) m_liveTimer->start();
 
-    m_statusLabel->setText(tr("Walking folder tree — 0 files discovered (0%)…"));
+    m_statusLabel->setText(npDisplayTemplate(tr("Walking folder tree — 0 files discovered (0%)…")));
     // Determinate bar that grows 0 → 100% across the entire search.
     // The user explicitly does NOT want the bouncing "indeterminate"
     // animation during the walk — they want to see percentage filling.
@@ -1464,7 +1465,7 @@ void ProjectSearch::onSoftWarning(int totalMatches) {
     m_statusLabel->setText(
         tr("⚠ Found %1+ matches — scan is wide. Hit Cancel anytime "
                 "or narrow your query.")
-            .arg(totalMatches));
+            .arg(npDisplayNumber(totalMatches)));
 }
 
 // onPauseAtCheckpoint shows the modal dialog at the 50k threshold. The
@@ -1483,12 +1484,13 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
     box.setWindowTitle(tr("Project Search — large result set"));
     box.setText(
         tr("<b>Found %1 matches across %2 file(s).</b>")
-            .arg(totalMatches).arg(filesWithMatches));
+            .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches)));
     box.setInformativeText(
         tr("Scanned %1 of %2 files (%3%). %4 file(s) still to go.<br><br>"
                 "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
                 "What do you want to do?")
-            .arg(filesDone).arg(filesTotal).arg(pct).arg(remaining));
+            .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct),
+                 npDisplayNumber(remaining)));
 
     // QMessageBox button labels — text only; the role decides which is
     // default and which is the close-button outcome.
@@ -1507,7 +1509,7 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
         }
         m_statusLabel->setText(
             tr("▶ Continuing past %1 matches — full scan in progress.")
-                .arg(totalMatches));
+                .arg(npDisplayNumber(totalMatches)));
     } else if (clicked == showBtn) {
         // Keep partial results, stop the scan. Critical: update UI phase
         // IMMEDIATELY so the live status refresher stops painting
@@ -1520,7 +1522,7 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
         if (m_liveTimer && m_liveTimer->isActive()) m_liveTimer->stop();
         m_statusLabel->setText(
             tr("⏸ Stopping at your request — wrapping up worker "
-                    "threads… (%1 matches kept)").arg(totalMatches));
+                    "threads… (%1 matches kept)").arg(npDisplayNumber(totalMatches)));
         m_cancelBtn->setEnabled(false);
         // Re-enable Search immediately — same reasoning as cancelSearch():
         // worker unwind is bounded by m_cancel, and a new search queues
@@ -1706,25 +1708,27 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
 //   < 60 min → "M min SS s"     (medium searches)
 //   >= 60 m  → "H h MM min SS s" (huge monorepo scans)
 // Format rolls up naturally as the timer ticks past each boundary.
+// Each number is formatted first, then shown with the UI's digits
+// (numerals.h); the template's own text is never digit-mapped.
 static QString psearchFormatElapsed(qint64 ms) {
-    if (ms < 1000) return QCoreApplication::translate("ProjectSearch", "%1 ms").arg(ms);
+    const auto two = [](qint64 v) { return npDisplayDigits(QStringLiteral("%1").arg(v, 2, 10, QChar('0'))); };
+    if (ms < 1000) return QCoreApplication::translate("ProjectSearch", "%1 ms").arg(npDisplayNumber(ms));
     if (ms < 60'000) {
         double s = ms / 1000.0;
-        return QCoreApplication::translate("ProjectSearch", "%1 s").arg(s, 0, 'f', s < 10 ? 2 : 1);
+        return QCoreApplication::translate("ProjectSearch", "%1 s")
+            .arg(npDisplayDigits(QString::number(s, 'f', s < 10 ? 2 : 1)));
     }
     const qint64 totalSec = ms / 1000;
     if (totalSec < 3600) {
         const qint64 minutes = totalSec / 60;
         const qint64 seconds = totalSec % 60;
-        return QCoreApplication::translate("ProjectSearch", "%1 min %2 s").arg(minutes).arg(seconds, 2, 10, QChar('0'));
+        return QCoreApplication::translate("ProjectSearch", "%1 min %2 s").arg(npDisplayNumber(minutes), two(seconds));
     }
     const qint64 hours   = totalSec / 3600;
     const qint64 minutes = (totalSec % 3600) / 60;
     const qint64 seconds = totalSec % 60;
     return QCoreApplication::translate("ProjectSearch", "%1 h %2 min %3 s")
-               .arg(hours)
-               .arg(minutes, 2, 10, QChar('0'))
-               .arg(seconds, 2, 10, QChar('0'));
+               .arg(npDisplayNumber(hours), two(minutes), two(seconds));
 }
 
 // v0.1.93 — per-line relevance %. Used by onMatches to prepend a small
@@ -1754,7 +1758,7 @@ static int psearchPerLineRelevance(const QString &line, const QString &phrase,
 static QString psearchFormatCount(qint64 n) {
     QLocale l(QLocale::C);
     l.setNumberOptions(QLocale::DefaultNumberOptions);
-    return QLocale(QLocale::English).toString(n);
+    return npDisplayDigits(QLocale(QLocale::English).toString(n));
 }
 
 void ProjectSearch::onProgress(int done, int total, int matches,
@@ -1795,7 +1799,7 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
 
     if (totalMatches == 0) {
         m_statusLabel->setText(tr("No matches — scanned %1 files, %2 lines in %3.")
-                                   .arg(totalFiles).arg(lines).arg(elapsed));
+                                   .arg(npDisplayNumber(totalFiles), lines, elapsed));
     } else if (m_stoppedAtCheckpoint) {
         // v0.1.93 — user clicked "Show me these" at the 50k checkpoint.
         // Different status text so they know they're looking at a partial
@@ -1804,16 +1808,11 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
             tr("⏸ Stopped at user request — showing %1 matches across "
                     "%2 file(s) · %3 lines scanned · %4. Search again to "
                     "see more results.")
-                .arg(totalMatches).arg(filesWithMatches)
-                .arg(lines).arg(elapsed));
+                .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), lines, elapsed));
     } else {
         m_statusLabel->setText(
             tr("✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.")
-                .arg(totalMatches)
-                .arg(filesWithMatches)
-                .arg(totalFiles)
-                .arg(lines)
-                .arg(elapsed));
+                .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), npDisplayNumber(totalFiles), lines, elapsed));
     }
 
     // v0.1.93 — desktop notification when a long search completes while
@@ -1842,16 +1841,16 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         if (totalMatches == 0) {
             title = tr("Notepatra — Project Search");
             body = tr("No matches · scanned %1 files in %2.")
-                       .arg(totalFiles).arg(elapsed);
+                       .arg(npDisplayNumber(totalFiles), elapsed);
         } else if (m_stoppedAtCheckpoint) {
             title = tr("Notepatra — Project Search (partial)");
             body = tr("Stopped at your request · kept %1 matches across "
                            "%2 files · %3.")
-                       .arg(totalMatches).arg(filesWithMatches).arg(elapsed);
+                       .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), elapsed);
         } else {
             title = tr("Notepatra — Project Search done");
             body = tr("Found %1 matches across %2 files in %3.")
-                       .arg(totalMatches).arg(filesWithMatches).arg(elapsed);
+                       .arg(npDisplayNumber(totalMatches), npDisplayNumber(filesWithMatches), elapsed);
         }
         s_notifyTray->showMessage(title, body, QSystemTrayIcon::Information,
                                   /*timeoutMs*/ 6000);
@@ -1898,13 +1897,13 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
             ? tr("no hits")
             // Each count is its own %n message: "1 hit in 1 file", "2 hits in 1 file".
             : tr("%1 in %2", "search hit summary: %1 = N hit(s), %2 = M file(s)")
-                  .arg(tr("%n hit(s)", nullptr, totalMatches),
-                       tr("%n file(s)", nullptr, int(filesWithMatches)));
+                  .arg(npDisplayTemplate(tr("%n hit(s)", nullptr, totalMatches)),
+                       npDisplayTemplate(tr("%n file(s)", nullptr, int(filesWithMatches))));
         m_currentSession->setText(0,
             //: Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder
             tr("🔎  \"%1\"  %2 — %3 · %4 · %5")
                 .arg(queryText, flagsLabel, hitsText,
-                     QDateTime::currentDateTime().toString("HH:mm:ss"),
+                     npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss")),
                      folderText));
     }
     // Search done — drop the in-flight pointer; new searches make a
@@ -1927,13 +1926,13 @@ void ProjectSearch::refreshLiveStatus() {
         // The number of files discovered ticks up instead.
         m_statusLabel->setText(
             tr("Walking folder tree — %1 files discovered · %2 elapsed")
-                .arg(m_lastWalkDiscovered).arg(elapsed));
+                .arg(npDisplayNumber(m_lastWalkDiscovered), elapsed));
     } else if (m_phase == Phase::Scanning) {
         const int pct = m_lastFilesTotal > 0
             ? int((double(m_lastFilesDone) / double(m_lastFilesTotal)) * 100.0) : 0;
         QString base = tr("Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed")
-                .arg(m_lastFilesDone).arg(m_lastFilesTotal).arg(pct)
-                .arg(lines).arg(m_lastMatches).arg(elapsed);
+                .arg(npDisplayNumber(m_lastFilesDone), npDisplayNumber(m_lastFilesTotal), npDisplayNumber(pct), lines,
+                     npDisplayNumber(m_lastMatches), elapsed);
         // Stall detection — the live timer ticks at 10 Hz. If the
         // (done, total) pair hasn't advanced for 20 consecutive ticks
         // (~2 seconds), append the last in-flight path so the user

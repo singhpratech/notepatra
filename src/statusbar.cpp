@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "statusbar.h"
+#include "numerals.h"
 #include <QHBoxLayout>
 #include <QFont>
 #include <QMouseEvent>
@@ -27,7 +28,9 @@ static QLabel *makeLabel(const QString &text, int minW, bool bold = false) {
 }
 
 // The size label's parts live in properties on the label and the text is
-// rebuilt from them, so a translated label is never parsed back.
+// rebuilt from them, so a translated label is never parsed back. The
+// properties hold the plain values (ASCII digits); only the text shows them
+// with the UI's digits (npDisplayNumber, numerals.h).
 // A new line count drops the word count until updateWords() sets it again;
 // a new length keeps both (the behaviour the parsed text used to have).
 static void refreshSize(QLabel *size) {
@@ -38,11 +41,12 @@ static void refreshSize(QLabel *size) {
         //: Status bar: %1 = document length in characters, %2 = line count, %3 = word count.
         size->setText(QCoreApplication::translate("NppStatusBar",
                                                   "length : %1   lines : %2   words : %3")
-                          .arg(length).arg(lines).arg(words.toString()));
+                          .arg(npDisplayNumber(length), npDisplayNumber(lines),
+                               npDisplayDigits(words.toString())));
     } else {
         //: Status bar: %1 = document length in characters, %2 = line count.
         size->setText(QCoreApplication::translate("NppStatusBar", "length : %1   lines : %2")
-                          .arg(length).arg(lines));
+                          .arg(npDisplayNumber(length), npDisplayNumber(lines)));
     }
 }
 
@@ -156,20 +160,31 @@ void NppStatusBar::showEditor() {
     m_lang->setToolTip(tr("Click to change language"));
 }
 
-void NppStatusBar::updatePosition(int line, int col, int pos) {
+// The cursor text, rebuilt from the label's properties (plain values), so
+// the label text (which a translation may change) is never parsed back.
+static QString positionText(const QLabel *pos) {
     //: Status bar: cursor line, column and character position.
-    const QString base = tr("Ln : %1   Col : %2   Pos : %3").arg(line).arg(col).arg(pos);
-    m_pos->setProperty("npPosBase", base);
-    m_pos->setText(base);
+    return QCoreApplication::translate("NppStatusBar", "Ln : %1   Col : %2   Pos : %3")
+        .arg(npDisplayNumber(pos->property("npLine").toInt()),
+             npDisplayNumber(pos->property("npCol").toInt()),
+             npDisplayNumber(pos->property("npPos").toInt()));
+}
+
+void NppStatusBar::updatePosition(int line, int col, int pos) {
+    m_pos->setProperty("npLine", line);
+    m_pos->setProperty("npCol", col);
+    m_pos->setProperty("npPos", pos);
+    m_pos->setText(positionText(m_pos));
 }
 
 void NppStatusBar::updateSelection(int chars, int lines) {
     if (chars > 0) {
-        // The cursor part is kept as a property, so the label text (which a
-        // translation may change) is never parsed back.
-        const QString base = m_pos->property("npPosBase").toString().trimmed();
+        m_pos->setProperty("npSelChars", chars);
+        m_pos->setProperty("npSelLines", lines);
         //: Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.
-        m_pos->setText(tr("%1   |   Sel : %2 | %3").arg(base).arg(chars).arg(lines));
+        m_pos->setText(tr("%1   |   Sel : %2 | %3")
+                           .arg(positionText(m_pos).trimmed(), npDisplayNumber(chars),
+                                npDisplayNumber(lines)));
     }
 }
 
@@ -198,8 +213,11 @@ void NppStatusBar::updateChangeHistory(int modified, int saved) {
         return;
     }
     m_changes->setVisible(m_editorMode);  // a tool tab keeps it hidden
+    m_changes->setProperty("npModified", modified);
+    m_changes->setProperty("npSaved", saved);
     //: Status bar: lines modified and not saved, lines saved this session.
-    m_changes->setText(tr("%1 modified  ·  %2 saved").arg(modified).arg(saved));
+    m_changes->setText(tr("%1 modified  ·  %2 saved")
+                           .arg(npDisplayNumber(modified), npDisplayNumber(saved)));
 }
 
 void NppStatusBar::updateLanguage(const QString &lang) { m_lang->setText(" " + displayName(lang)); }

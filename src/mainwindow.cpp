@@ -16,6 +16,7 @@
 #include "mcp_bridge.h"
 #include "atomic_write.h"
 #include "functionlist.h"
+#include "numerals.h"
 #include "passwordgen_core.h"
 #include "diagram/mermaid_import.h"
 #include <QSaveFile>
@@ -4808,7 +4809,7 @@ void MainWindow::buildMenus() {
         QMessageBox::information(this, tr("Summary"),
             tr("Path: %1\nLines: %2\nLength: %3\nLanguage: %4\nEncoding: %5\nEOL: %6")
             .arg(e->filePath().isEmpty() ? tr("(unsaved)") : e->filePath())
-            .arg(e->lines()).arg(e->text().length())
+            .arg(npDisplayNumber(e->lines())).arg(npDisplayNumber(e->text().length()))
             .arg(e->language()).arg(e->encoding()).arg(e->eolModeName()));
     });
     view->addSeparator();
@@ -6475,7 +6476,7 @@ void MainWindow::buildMenus() {
         macroEnsureObject();
         for (int i = 0; i < times; i++)
             m_macro->play();
-        statusBar()->showMessage(tr("Macro played %1 time(s).").arg(times), 3000);
+        statusBar()->showMessage(tr("Macro played %1 time(s).").arg(npDisplayNumber(times)), 3000);
     });
 
     macro->addSeparator();

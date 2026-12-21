@@ -3,6 +3,7 @@
 #include "searchresults.h"
 #include "fonts.h"
 #include "config.h"
+#include "numerals.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QDateTime>
@@ -370,7 +371,7 @@ void SearchResultsPanel::beginSession(const QString &searchTerm) {
 
     m_currentSession = new QTreeWidgetItem;
     m_tree->insertTopLevelItem(0, m_currentSession);
-    const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+    const QString stamp = npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss"));
     //: Search results session row: %1 = search term, %2 = time of day.
     m_currentSession->setText(0, tr("🔎  Search \"%1\" — searching… · %2")
                                      .arg(searchTerm, stamp));
@@ -404,7 +405,7 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
     if (!m_currentSession) {
         beginSession(searchTerm);
     }
-    const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+    const QString stamp = npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss"));
     // Each count is its own %n message: English "1 hit in 1 file" /
     // "3 hits in 2 files".
     QString hits;
@@ -412,8 +413,8 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
         hits = tr("no hits");
     else
         hits = tr("%1 in %2", "search hit summary: %1 = N hit(s), %2 = M file(s)")
-                   .arg(tr("%n hit(s)", nullptr, int(totalHits)),
-                        tr("%n file(s)", nullptr, int(fileCount)));
+                   .arg(npDisplayTemplate(tr("%n hit(s)", nullptr, int(totalHits))),
+                        npDisplayTemplate(tr("%n file(s)", nullptr, int(fileCount))));
     //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
     m_currentSession->setText(0, tr("🔎  Search \"%1\" — %2 · %3")
                                      .arg(searchTerm, hits, stamp));
@@ -435,7 +436,7 @@ void SearchResultsPanel::addFileSection(const QString &filePath, int hitCount,
     const QString shown = displayName.isEmpty() ? filePath : displayName;
     m_currentFileItem = new QTreeWidgetItem(m_currentSession);
     //: Search results file row: %1 = file name, %n = number of hits.
-    m_currentFileItem->setText(0, tr("  %1 (%n hit(s))", nullptr, int(hitCount)).arg(shown));
+    m_currentFileItem->setText(0, npDisplayTemplate(tr("  %1 (%n hit(s))", nullptr, int(hitCount))).arg(shown));
     m_currentFileItem->setExpanded(true);
 
     QFont bold = m_currentFileItem->font(0);

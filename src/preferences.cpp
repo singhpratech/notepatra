@@ -3,6 +3,7 @@
 #include "preferences.h"
 #include "config.h"
 #include "network_policy.h"
+#include "numerals.h"
 #include "ui_language.h"
 
 #include <QButtonGroup>
@@ -61,6 +62,32 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     langRow->addWidget(langLabel);
     langRow->addWidget(langCombo, 1);
     langLay->addLayout(langRow);
+    // Digits of the numbers Notepatra reports (status bar, search counts,
+    // View > Summary), offered only while a language with its own digits is
+    // selected. Hidden, it keeps (and saves) the stored choice.
+    auto *numeralsRow = new QWidget;
+    numeralsRow->setObjectName(QStringLiteral("uiNumeralsRow"));
+    auto *numeralsLay = new QHBoxLayout(numeralsRow);
+    numeralsLay->setContentsMargins(0, 0, 0, 0);
+    //: Preferences > General > Language: which digits numbers are shown with.
+    numeralsLay->addWidget(new QLabel(tr("Numbers:")));
+    //: Numbers option: Devanagari digits; keep the sample digits as they are.
+    auto *rbNumeralsNative = new QRadioButton(tr("Devanagari (१२३)"));
+    rbNumeralsNative->setObjectName(QStringLiteral("uiNumeralsNative"));
+    //: Numbers option: the digits 0-9; keep the sample digits as they are.
+    auto *rbNumeralsLatin = new QRadioButton(tr("English (123)"));
+    rbNumeralsLatin->setObjectName(QStringLiteral("uiNumeralsLatin"));
+    (cfg.uiNumerals == npNumeralsLatin() ? rbNumeralsLatin : rbNumeralsNative)->setChecked(true);
+    numeralsLay->addWidget(rbNumeralsNative);
+    numeralsLay->addWidget(rbNumeralsLatin);
+    numeralsLay->addStretch(1);
+    langLay->addWidget(numeralsRow);
+    auto syncNumeralsRow = [numeralsRow, langCombo]() {
+        numeralsRow->setVisible(npLanguageHasNativeDigits(langCombo->currentData().toString()));
+    };
+    syncNumeralsRow();
+    connect(langCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), numeralsRow,
+            [syncNumeralsRow](int) { syncNumeralsRow(); });
     langLay->addWidget(new QLabel(tr("Takes effect the next time Notepatra starts.")));
     gLayout->addWidget(langGroup);
 
@@ -449,6 +476,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
 
         // General
         cfg2.uiLanguage            = langCombo->currentData().toString();
+        cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
+                                                                  : npNumeralsNative();
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
         cfg2.tabsClosable          = cbTabsClosable->isChecked();
