@@ -57,6 +57,9 @@ QString displayName(const Language &language);
 // fails to load.
 QString install(QCoreApplication &app, const QString &code);
 
+// The code the last install() put in effect; "" before the first call.
+QString inEffect();
+
 }  // namespace UiLanguage
 
 #endif

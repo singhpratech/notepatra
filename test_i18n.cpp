@@ -244,6 +244,13 @@ private slots:
     }
 
     void preferencesLanguageGroup() {
+        // The stored choice, with no NOTEPATRA_UI_LANGUAGE override (i18n-suite sets one).
+        const QByteArray env = qgetenv("NOTEPATRA_UI_LANGUAGE");
+        qunsetenv("NOTEPATRA_UI_LANGUAGE");
+        struct Restore {
+            QByteArray v;
+            ~Restore() { if (!v.isEmpty()) qputenv("NOTEPATRA_UI_LANGUAGE", v); }
+        } restore{env};
         Config::instance().uiLanguage = QStringLiteral("ko");
         PreferencesDialog dlg;
         auto *combo = dlg.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
@@ -292,6 +299,47 @@ private slots:
         Config::instance().uiLanguage = QStringLiteral("it");
         PreferencesDialog dlg2;
         QCOMPARE(dlg2.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"))->currentIndex(), 0);
+    }
+
+    // NOTEPATRA_UI_LANGUAGE runs the app in a language the config does not
+    // name: Preferences shows that language, and OK without touching the
+    // combo leaves the stored choice alone.
+    void preferencesShowsEnvironmentLanguage() {
+        const QByteArray env = qgetenv("NOTEPATRA_UI_LANGUAGE");
+        qputenv("NOTEPATRA_UI_LANGUAGE", "hi");
+        struct Restore {
+            QByteArray v;
+            ~Restore() {
+                if (v.isEmpty()) qunsetenv("NOTEPATRA_UI_LANGUAGE");
+                else qputenv("NOTEPATRA_UI_LANGUAGE", v);
+                UiLanguage::install(*qApp, UiLanguage::startupCode(QString()));
+            }
+        } restore{env};
+        Config::instance().uiLanguage = QStringLiteral("en");  // a fresh config's value
+        Config::instance().save();
+        QCOMPARE(UiLanguage::install(*qApp, UiLanguage::startupCode(Config::instance().uiLanguage)),
+                 QStringLiteral("hi"));
+        {
+            PreferencesDialog dlg;
+            auto *combo = dlg.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
+            QVERIFY(combo);
+            QCOMPARE(combo->currentData().toString(), QStringLiteral("hi"));
+            auto *numerals = dlg.findChild<QWidget *>(QStringLiteral("uiNumeralsRow"));
+            QVERIFY(numerals);
+            QVERIFY(!numerals->isHidden());
+            dlg.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+            QCOMPARE(Config::instance().uiLanguage, QStringLiteral("en"));
+            Config::instance().load();
+            QCOMPARE(Config::instance().uiLanguage, QStringLiteral("en"));
+        }
+        {
+            PreferencesDialog dlg;
+            auto *combo = dlg.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
+            combo->setCurrentIndex(combo->findData(QStringLiteral("ja")));
+            dlg.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+            Config::instance().load();
+            QCOMPARE(Config::instance().uiLanguage, QStringLiteral("ja"));
+        }
     }
 
     // Every Preferences tab is in view in every language, at the dialog's
