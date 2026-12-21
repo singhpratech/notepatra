@@ -127,6 +127,7 @@
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QTextCodec>
+#include <QScopedPointer>
 #include <QToolTip>
 #include <QVector>
 #include "gitgutter.h"
@@ -987,6 +988,14 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
     return true;
 }
 
+// Encode without a byte-order mark. Qt's UTF-16LE/BE codecs emit their own
+// BOM from fromUnicode(), so the BOM saveFile writes itself came out twice
+// (FF FE FF FE ...), and a "UTF-16 LE" (no BOM) file gained one on save.
+static QByteArray encodeNoHeader(QTextCodec *codec, const QString &text) {
+    QScopedPointer<QTextEncoder> enc(codec->makeEncoder(QTextCodec::IgnoreHeader));
+    return enc->fromUnicode(text);
+}
+
 bool Editor::saveFile(const QString &path) {
     QString savePath = path.isEmpty() ? m_filePath : path;
     if (savePath.isEmpty()) return false;
@@ -1020,11 +1029,11 @@ bool Editor::saveFile(const QString &path) {
     } else if (enc.compare("UTF-16 LE BOM", Qt::CaseInsensitive) == 0) {
         QTextCodec *codec = QTextCodec::codecForName("UTF-16LE");
         bytes = QByteArray::fromHex("FFFE");
-        if (codec) bytes += codec->fromUnicode(textOut);
+        if (codec) bytes += encodeNoHeader(codec, textOut);
     } else if (enc.compare("UTF-16 BE BOM", Qt::CaseInsensitive) == 0) {
         QTextCodec *codec = QTextCodec::codecForName("UTF-16BE");
         bytes = QByteArray::fromHex("FEFF");
-        if (codec) bytes += codec->fromUnicode(textOut);
+        if (codec) bytes += encodeNoHeader(codec, textOut);
     } else if (enc.compare("UTF-32 LE BOM", Qt::CaseInsensitive) == 0) {
         bytes = QByteArray::fromHex("FFFE0000");
         // toUcs4 folds surrogate pairs into real code points (non-BMP safe).
@@ -1064,7 +1073,7 @@ bool Editor::saveFile(const QString &path) {
                 QString("Could not find a codec for %1. Falling back to UTF-8.").arg(enc));
             bytes = textOut.toUtf8();
         } else {
-            bytes = codec->fromUnicode(textOut);
+            bytes = encodeNoHeader(codec, textOut);
         }
     }
 

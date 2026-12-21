@@ -323,6 +323,50 @@ static void testLegacyEncodingRefusesLoss(const QString &dir) {
            Editor::unencodableReport("UTF-16 LE BOM", u("कर्म 😀")).isEmpty());
 }
 
+// ── Fix 6: UTF-16 byte-order mark written once ────────────────────────────────
+// Qt's UTF-16LE/BE codecs add their own BOM, so saving a "UTF-16 LE BOM" file
+// wrote FF FE FF FE, and a no-BOM "UTF-16 LE" file gained a BOM.
+static QByteArray utf16(const QString &s, bool le) {
+    QByteArray out;
+    for (QChar c : s) {
+        const char lo = char(c.unicode() & 0xFF), hi = char(c.unicode() >> 8);
+        out.append(le ? lo : hi);
+        out.append(le ? hi : lo);
+    }
+    return out;
+}
+
+static void testUtf16BomOnce(const QString &dir) {
+    std::printf("-- UTF-16 BOM written exactly once\n");
+    const QString text = u("A कर्म 😀\nz");
+    struct Case { const char *enc; QByteArray bom; bool le; };
+    for (const Case &c : {Case{"UTF-16 LE BOM", QByteArray("\xFF\xFE", 2), true},
+                          Case{"UTF-16 BE BOM", QByteArray("\xFE\xFF", 2), false},
+                          Case{"UTF-16 LE", QByteArray(), true},
+                          Case{"UTF-16 BE", QByteArray(), false}}) {
+        const QString path = dir + "/u16-" + QString(c.enc).replace(' ', '_') + ".txt";
+        Editor ed;
+        ed.setText(text);
+        ed.setEncoding(c.enc);
+        const bool saved = ed.saveFile(path);
+        const QByteArray want = c.bom + utf16(text, c.le);
+        const QByteArray got = readAll(path);
+        EXPECT((QString("%1: saved").arg(c.enc)).toUtf8().constData(), saved);
+        EXPECT((QString("%1: exact bytes (got %2 bytes, want %3)")
+                    .arg(c.enc).arg(got.size()).arg(want.size())).toUtf8().constData(),
+               got == want);
+        // Reload needs the BOM: BOM-less UTF-16 is sniffed only for
+        // ASCII-dominant text, which this sample is not.
+        if (c.bom.isEmpty()) continue;
+        Editor back;
+        back.loadFile(path);
+        EXPECT((QString("%1: reload round-trips the text").arg(c.enc)).toUtf8().constData(),
+               back.text() == text);
+        EXPECT((QString("%1: reload keeps the label").arg(c.enc)).toUtf8().constData(),
+               back.encoding() == c.enc);
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -353,6 +397,7 @@ int main(int argc, char *argv[]) {
     testWholeWordNonAscii(mw, ed, wd.path());
     testRegexFindNextAgreesWithCount(mw, ed);
     testLegacyEncodingRefusesLoss(wd.path());
+    testUtf16BomOnce(wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
