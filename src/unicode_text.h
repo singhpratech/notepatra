@@ -158,6 +158,17 @@ inline int utf16ToCodePointIndex(const QString &line, int col) {
     return cp;
 }
 
+// A text file read for display, the way the old QTextStream-on-a-Text-mode
+// device read it: decoded as decodeText() does, then every '\r' removed
+// (QTextStream's text mode dropped them all, after decoding). Open the file
+// WITHOUT QIODevice::Text: a Text-mode read strips 0x0D BYTES before
+// decoding, which shreds UTF-16 (U+090D is 0D 09 in UTF-16LE).
+inline QString decodeTextFile(const QByteArray &bytes) {
+    QString s = decodeText(bytes);
+    s.remove(QLatin1Char('\r'));
+    return s;
+}
+
 }  // namespace NpText
 
 #endif

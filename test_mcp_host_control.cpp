@@ -988,6 +988,25 @@ int main(int argc, char *argv[]) {
             if (shown) { w->close(); break; }
         }
         EXPECT("compare_with_file shows a Hindi file intact", ok(r) && shown);
+        // UTF-16LE with a BOM and CRLF: the Text-mode read dropped every 0x0D
+        // byte before decoding (U+090D is 0D 09), shredding the text.
+        {
+            const QString t = QString::fromUtf8("a\r\nऍb č അ\r\n");
+            QByteArray b("\xFF\xFE");
+            for (const QChar c : t) { b.append(char(c.unicode() & 0xFF)); b.append(char(c.unicode() >> 8)); }
+            writeFile(g_repo + "/compare-u16.txt", b);
+            r = call("compare_with_file", {{"path", g_repo + "/compare-u16.txt"}});
+            pump(100);
+            bool intact = false;
+            for (QWidget *w : QApplication::topLevelWidgets()) {
+                if (!w->isVisible() || w == g_mw) continue;
+                for (QsciScintilla *sc : w->findChildren<QsciScintilla *>())
+                    if (sc->text().contains(QString::fromUtf8("ऍb č അ")) && sc->text().startsWith("a\n"))
+                        intact = true;
+                if (intact) { w->close(); break; }
+            }
+            EXPECT("compare_with_file reads a UTF-16LE CRLF file intact", ok(r) && intact);
+        }
         QTextCodec::setCodecForLocale(oldLocale);
     }
 

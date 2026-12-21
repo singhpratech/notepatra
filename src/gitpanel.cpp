@@ -1092,8 +1092,8 @@ void GitPanel::openDiffForPath(const QString &path) {
 
     QString rightText;
     QFile f(abs);
-    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        rightText = NpText::decodeText(f.readAll());
+    if (f.open(QIODevice::ReadOnly)) {
+        rightText = NpText::decodeTextFile(f.readAll());
     }
 
     const QString title = QString("Diff · %1").arg(QFileInfo(path).fileName());
@@ -1130,8 +1130,8 @@ void GitPanel::showInlineDiffForPath(const QString &path, bool staged) {
             // SOMETHING useful instead of an empty pane.
             const QString abs = QDir(m_repoRoot).filePath(path);
             QFile f(abs);
-            if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-                const QString body = NpText::decodeText(f.readAll());
+            if (f.open(QIODevice::ReadOnly)) {
+                const QString body = NpText::decodeTextFile(f.readAll());
                 QString synth;
                 synth += QString("--- /dev/null\n+++ b/%1\n").arg(path);
                 for (const QString &ln : body.split('\n', Qt::KeepEmptyParts)) {

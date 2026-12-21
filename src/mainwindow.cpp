@@ -2910,12 +2910,12 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 // of picked (the bridge has already deny-checked it).
                 const QString path = a.value(QLatin1String("path")).toString();
                 QFile file(path);
-                if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+                if (!file.open(QIODevice::ReadOnly)) {
                     *err = QStringLiteral("could not read %1")
                                .arg(QDir::toNativeSeparators(path));
                     return r;
                 }
-                QString rightText = NpText::decodeText(file.readAll());
+                QString rightText = NpText::decodeTextFile(file.readAll());
                 QString leftName = ed->filePath().isEmpty()
                                        ? QStringLiteral("Current")
                                        : QFileInfo(ed->filePath()).fileName();
@@ -5511,8 +5511,8 @@ void MainWindow::buildMenus() {
         QString path = QFileDialog::getOpenFileName(this, "Select file to compare", QDir::homePath());
         if (path.isEmpty()) return;
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        QString rightText = NpText::decodeText(file.readAll());
+        if (!file.open(QIODevice::ReadOnly)) return;
+        QString rightText = NpText::decodeTextFile(file.readAll());
         QString leftName = e->filePath().isEmpty() ? "Current" : QFileInfo(e->filePath()).fileName();
         auto *dlg = new CompareDialog(e->text(), leftName, rightText, QFileInfo(path).fileName(), this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
@@ -6475,11 +6475,11 @@ void MainWindow::buildMenus() {
         QString path = QFileDialog::getOpenFileName(this, "Load Macro", QDir::homePath(), "Macro Files (*.macro);;All Files (*)");
         if (path.isEmpty()) return;
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        if (!f.open(QIODevice::ReadOnly)) {
             QMessageBox::warning(this, "Load Macro", "Could not read " + path);
             return;
         }
-        const QString data = NpText::decodeText(f.readAll());
+        const QString data = NpText::decodeTextFile(f.readAll());
         f.close();
         delete m_macro;
         m_macro = new QsciMacro(ed);
@@ -8041,8 +8041,8 @@ void MainWindow::openComparePicker(const QString &tabLabel) {
         QString path = QFileDialog::getOpenFileName(this, "Select LEFT file", QDir::homePath());
         if (path.isEmpty()) return;
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        leftText = NpText::decodeText(f.readAll());
+        if (!f.open(QIODevice::ReadOnly)) return;
+        leftText = NpText::decodeTextFile(f.readAll());
         leftName = QFileInfo(path).fileName();
     }
 
@@ -8057,8 +8057,8 @@ void MainWindow::openComparePicker(const QString &tabLabel) {
         QString path = QFileDialog::getOpenFileName(this, "Select RIGHT file", QDir::homePath());
         if (path.isEmpty()) return;
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        rightText = NpText::decodeText(f.readAll());
+        if (!f.open(QIODevice::ReadOnly)) return;
+        rightText = NpText::decodeTextFile(f.readAll());
         rightName = QFileInfo(path).fileName();
     }
 

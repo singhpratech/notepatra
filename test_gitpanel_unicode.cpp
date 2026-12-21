@@ -133,7 +133,7 @@ static void testWorkingCopyDecodedAsUtf8(GitPanel *panel) {
     panel->refresh(g_repo);
 
     QString right;
-    QObject::connect(panel, &GitPanel::openDiffInTabWithGit,
+    auto conn = QObject::connect(panel, &GitPanel::openDiffInTabWithGit,
                      [&](const QString &, const QString &, const QString &r, const QString &,
                          const QString &) { right = r; });
     QTreeWidget *tree = nullptr;
@@ -152,6 +152,7 @@ static void testWorkingCopyDecodedAsUtf8(GitPanel *panel) {
     const QString text = view ? view->toPlainText() : QString();
     check("untracked file: Hindi body shown as UTF-8",
           text.contains(QString::fromUtf8("+पहली पंक्ति")), text);
+    QObject::disconnect(conn);
     QTextCodec::setCodecForLocale(oldLocale);
 }
 
@@ -192,6 +193,57 @@ static void testHistorySubjectElided(GitPanel *panel) {
     toggle->click();
 }
 
+// UTF-16 files with CRLF. The working copy was read through a Text-mode
+// QIODevice, which drops every 0x0D BYTE before decoding, and U+090D (ऍ),
+// U+010D (č) and U+0D05 (അ) all contain one in UTF-16. The diff must show
+// the text the old QTextStream read gave: decoded, then '\r' removed.
+static QByteArray utf16(const QString &s, bool le) {
+    QByteArray b(le ? "\xFF\xFE" : "\xFE\xFF");
+    for (const QChar c : s) {
+        const char hi = char(c.unicode() >> 8), lo = char(c.unicode() & 0xFF);
+        b.append(le ? lo : hi);
+        b.append(le ? hi : lo);
+    }
+    return b;
+}
+
+static void testUtf16CrlfWorkingCopy(GitPanel *panel) {
+    std::printf("=== UTF-16 / CRLF working copy read intact ===\n");
+    const QString text = QString::fromUtf8("a\r\nऍb č അ\r\nlast\r\n");
+    const QString want = QString::fromUtf8("a\nऍb č അ\nlast\n");
+    put("u16le-crlf.txt", utf16(text, true));
+    put("u16be-crlf.txt", utf16(text, false));
+    put("u8-crlf.txt", text.toUtf8());
+    panel->refresh(g_repo);
+    QString right;
+    auto conn = QObject::connect(panel, &GitPanel::openDiffInTabWithGit,
+                     [&](const QString &, const QString &, const QString &r, const QString &,
+                         const QString &) { right = r; });
+    for (const char *n : {"u16le-crlf.txt", "u16be-crlf.txt", "u8-crlf.txt"}) {
+        QTreeWidget *tree = nullptr;
+        QTreeWidgetItem *row = nullptr;
+        waitFor([&] { return (row = findFileRow(panel, n, &tree)) != nullptr; });
+        right.clear();
+        if (row) emit tree->itemDoubleClicked(row, 0);
+        check(QString("double-click %1: text decoded, CRs removed").arg(n), right == want, right);
+    }
+    QObject::disconnect(conn);
+    // Untracked UTF-16LE CRLF file: the synthetic diff body.
+    put("u16-new.txt", utf16(text, true));
+    panel->refresh(g_repo);
+    QTreeWidget *tree = nullptr;
+    QTreeWidgetItem *row = nullptr;
+    waitFor([&] { return (row = findFileRow(panel, "u16-new.txt", &tree)) != nullptr; });
+    QPlainTextEdit *view = diffViewOf(panel);
+    if (row && view) {
+        tree->setCurrentItem(row);
+        waitFor([&] { return view->toPlainText().contains("+++ b/u16-new.txt"); });
+    }
+    const QString diff = view ? view->toPlainText() : QString();
+    check("untracked UTF-16LE CRLF file: body lines intact",
+          diff.contains(QString::fromUtf8("+ऍb č അ")) && diff.contains("+last"), diff);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir home;
     qputenv("HOME", home.path().toUtf8());
@@ -217,6 +269,7 @@ int main(int argc, char *argv[]) {
     git({"config", "core.autocrlf", "false"});
     put(kReport, "v1\n");
     put("hindi-body.txt", "v1\n");
+    for (const char *n : {"u16le-crlf.txt", "u16be-crlf.txt", "u8-crlf.txt"}) put(n, "v1\n");
     git({"add", "-A"});
     if (!git({"commit", "-q", "-m", "c1"})) return 1;
     put(kReport, kBodyV2);
@@ -229,6 +282,7 @@ int main(int argc, char *argv[]) {
     testInlineDiffHeader(panel);
     testWorkingCopyDecodedAsUtf8(panel);
     testHistorySubjectElided(panel);
+    testUtf16CrlfWorkingCopy(panel);
 
     delete panel;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
