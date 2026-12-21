@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Нативный редактор кода на Qt5 + QScintilla с собственным ядром на C++17/Rust, созданный для эпохи ИИ. Исполняемый файл без зависимостей занимает ~14 MB на всех платформах (14.9 MB на Linux x64); загрузки Lite: 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS DMG со встроенным Qt), 45.5 MB (Windows MSI со встроенными DLL Qt). 238 типов файлов. 82 лексера языков. Исправление JSON / HTML / SQL. В выпадающем списке панели ИИ шесть бэкендов: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; для пункта llama.cpp можно указать свой URL, чтобы подключиться к любому OpenAI-совместимому серверу. Бесплатно навсегда. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.138",
+      "softwareVersion": "0.1.139",
       "fileSize": "14.9 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Сколько весит исполняемый файл Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Исполняемый файл Notepatra без зависимостей занимает ~14 MB на любой платформе (14.9 MB на Linux x64). Размеры загрузок последней версии v0.1.138: 5.3 MB — Linux x64 tar.gz, 5.0 MB — Linux ARM64 tar.gz, 28.8 MB — macOS DMG (со встроенным Qt), 45.5 MB — Windows MSI / 33.5 MB — NSIS / 38.3 MB — портативный zip (со встроенными DLL Qt и QScintilla). После установки в Windows на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика Qt-приложения. В Linux установка остаётся крошечной (~14.9 MB на диске, без зависимостей), потому что Qt5 берётся из репозитория вашего дистрибутива. В зависимости от платформы Notepatra занимает после установки ~14.9–85 MB."
+            "text": "Исполняемый файл Notepatra без зависимостей занимает ~14 MB на любой платформе (14.9 MB на Linux x64). Размеры загрузок последней версии v0.1.139: 5.3 MB — Linux x64 tar.gz, 5.0 MB — Linux ARM64 tar.gz, 28.8 MB — macOS DMG (со встроенным Qt), 45.5 MB — Windows MSI / 33.5 MB — NSIS / 38.3 MB — портативный zip (со встроенными DLL Qt и QScintilla). После установки в Windows на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика Qt-приложения. В Linux установка остаётся крошечной (~14.9 MB на диске, без зависимостей), потому что Qt5 берётся из репозитория вашего дистрибутива. В зависимости от платформы Notepatra занимает после установки ~14.9–85 MB."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Какие языки и типы файлов поддерживает Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "В версии v0.1.138 Notepatra поддерживает 238 типов файлов с 82 лексерами языков: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 предустановленных диалектов), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore и многие другие."
+            "text": "В версии v0.1.139 Notepatra поддерживает 238 типов файлов с 82 лексерами языков: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 предустановленных диалектов), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore и многие другие."
           }
         },
         {
@@ -230,8 +230,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Скачать Notepatra v0.1.138">
-        Скачать v0.1.138 ↓
+    <a id="sticky-cta" href="#download" aria-label="Скачать Notepatra v0.1.139">
+        Скачать v0.1.139 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -276,9 +276,9 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.139 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Редактор кода, созданный для эпохи ИИ</h1>
-        <p>Маленький нативный исполняемый файл (~14 MB без зависимостей, ~5.3 MB в сжатом виде для Linux). C++ и Rust. 238 типов файлов · 82 лексера языков. Форматирование JSON / HTML / SQL; JSON и скобки исправляются автоматически только там, где исправление однозначно, в остальных случаях помогает локальный ИИ. <strong>По умолчанию — локальный ИИ; облачные LLM — только если вы их включите.</strong> Или выберите <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">сборку Local AI</a>: она физически не может обращаться к публичным ИИ-сервисам. <strong>Новое в v0.1.138:</strong> имена баз данных всегда заключаются в кавычки, а SQL от ИИ-помощника и MCP-клиентов проверяется по правилам конкретной СУБД. <strong>MCP:</strong> 119 инструментов <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-сервера</a> (правка, вкладки, Git, SQL, Noter, REST; каждую запись одобряете вы) подключают Claude, Codex или любой MCP-клиент прямо к вашему редактору.</p>
+        <p>Маленький нативный исполняемый файл (~14 MB без зависимостей, ~5.3 MB в сжатом виде для Linux). C++ и Rust. 238 типов файлов · 82 лексера языков. Форматирование JSON / HTML / SQL; JSON и скобки исправляются автоматически только там, где исправление однозначно, в остальных случаях помогает локальный ИИ. <strong>По умолчанию — локальный ИИ; облачные LLM — только если вы их включите.</strong> Или выберите <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">сборку Local AI</a>: она физически не может обращаться к публичным ИИ-сервисам. <strong>Новое в v0.1.139:</strong> имена баз данных всегда заключаются в кавычки, а SQL от ИИ-помощника и MCP-клиентов проверяется по правилам конкретной СУБД. <strong>MCP:</strong> 119 инструментов <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-сервера</a> (правка, вкладки, Git, SQL, Noter, REST; каждую запись одобряете вы) подключают Claude, Codex или любой MCP-клиент прямо к вашему редактору.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Команда установки для вашей операционной системы">
@@ -394,7 +394,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Скачать v0.1.138</div>
+        <div class="section-label">Скачать v0.1.139</div>
         <div class="section-title">Установка одной командой или прямая загрузка</div>
         <div class="section-desc">Скрипты установки сами определяют вашу систему — или выберите платформу на странице GitHub Releases. В приложении нет ни телеметрии, ни отслеживания. Только исполняемый файл.</div>
 
@@ -462,7 +462,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Скачать Notepatra v0.1.138 →
+                Скачать Notepatra v0.1.139 →
               </a>
             </div>
 
@@ -505,7 +505,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #a87bc4; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Скачать Notepatra Local AI v0.1.138 →
+                Скачать Notepatra Local AI v0.1.139 →
               </a>
             </div>
           </div>
@@ -675,7 +675,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — ваш ИИ видит ваш редактор <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 ИНСТРУМЕНТОВ · v0.1.138</span></h3>
+                <h3>MCP — ваш ИИ видит ваш редактор <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 ИНСТРУМЕНТОВ · v0.1.139</span></h3>
                 <p>Встроенный <strong>сервер Model Context Protocol</strong> (<code>notepatra-mcp</code>) подключает к запущенному редактору помощников, которыми вы уже пользуетесь, — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> и любой MCP-клиент. <strong>119 инструментов трёх уровней</strong>: чтение (вкладки, поиск, Noter, Git, SQL, сохранённые подключения, чисто текстовые инструменты), действия (открытие, навигация, управление вкладками и видом, диаграммы, графики) и запись (правка, сохранение, Noter, git commit и push, изменения через SQL, REST-запросы). Для <em>каждой</em> записи <strong>прямо в редакторе появляется карточка «Одобрить / Отклонить»</strong>, и ничего не происходит, пока вы не нажмёте «Одобрить». По умолчанию всё локально: сам сервер не открывает сетевых подключений; инструменты, использующие сохранённое подключение к базе данных, обращаются только к этой базе. <a href="/mcp.html" style="color: var(--c-accent);">Документация MCP (на английском) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -924,83 +924,73 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.138 <span class="latest-pill">ПОСЛЕДНЯЯ</span></div>
+                    <div class="version-tag">v0.1.139 <span class="latest-pill">ПОСЛЕДНЯЯ</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-23</span>
+                        <span>· <strong>Интерфейс на десяти языках, фонетический ввод, экранная клавиатура, выбор эмодзи и символов, а также шаги ИИ-помощника, которые укладываются в контекстное окно модели.</strong></span>
+                        <span>· Lite (по умолчанию, без зависимостей) + Full · Linux · macOS (включая Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>Новое — интерфейс на десяти языках</h5>
+                        <ul>
+                            <li>English, 简体中文, 日本語, 한국어, हिन्दी, français, español, Deutsch, português (Brasil) и русский. Выберите свой в разделе Настройки › Параметры › Общие › Язык; изменение вступит в силу при следующем запуске Notepatra. Упрощённый китайский запросили в issue #59.</li>
+                            <li>На хинди числа, которые показывает Notepatra, записываются цифрами деванагари; Параметры › Общие › Язык › Цифры возвращает 0–9.</li>
+                            <li>Noter остаётся на английском. То, что получают MCP-клиенты и ИИ-модели, остаётся на английском.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Новое — ввод на вашем языке</h5>
+                        <ul>
+                            <li>Фонетический ввод (<code>Ctrl+Shift+Space</code>, по умолчанию выключен): хинди и ещё восемь языков Индии, корейский, японская кана, китайский пиньинь со знаками тонов, а также диакритика для французского, испанского, немецкого и португальского.</li>
+                            <li>Экранная клавиатура (<code>Ctrl+Alt+K</code>): 20 раскладок, ввод мышью или с вашей собственной клавиатуры, в отдельном окне или закреплённая внизу, при желании полупрозрачная.</li>
+                            <li>Эмодзи и символы (<code>Ctrl+Shift+;</code>), а также <code>Alt+X</code>, превращающий шестнадцатеричный код в символ и обратно.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>ИИ-помощник и MCP</h5>
+                        <ul>
+                            <li>Длинные шаги укладываются в контекстное окно модели, а уведомление сообщает, что было сокращено. Слишком большой для отправки запрос отклоняется с подсказкой, что делать, а ваш вопрос и файл возвращаются вместе с кнопкой «Повторить».</li>
+                            <li>Одобренное изменение SQL выполняется только на том подключении, для которого его одобрили; то же касается <code>execute_sql</code> в MCP. Исправлен возможный сбой в режиме Data.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Исправлено</h5>
+                        <ul>
+                            <li>Панель Git: «Отменить изменения» (Discard) для неотслеживаемого файла с <code>?</code> или <code>*</code> в имени могло удалить и другие файлы.</li>
+                            <li>Клавиша, вводящая сразу несколько символов, больше не закрывает приложение. При сохранении текста, который кодировка не может вместить, предлагается «Сохранить в UTF-8» вместо записи вопросительных знаков.</li>
+                            <li>Форматировщик SQL сохраняет не-ASCII-текст, имена в кавычках и комментарии и скорее вернёт ввод без изменений, чем изменит его смысл.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Что вы можете заметить</h5>
+                        <ul>
+                            <li>В английском интерфейсе меню Settings открывается сочетанием <code>Alt+G</code>.</li>
+                            <li>Бинарный файл Lite для Linux x64 теперь занимает около 18 MB, потому что в него встроены языки и данные для ввода.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.139">Страница выпуска</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Полный список изменений</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.139">Коммиты</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.138</div>
                     <div class="version-meta">
                         <span>2026-12-20</span>
                         <span>· <strong>Имена баз данных всегда заключаются в кавычки, а проверка SQL от ИИ-помощника и MCP-клиентов стала строже.</strong></span>
                         <span>· Lite (по умолчанию, без зависимостей) + Full · Linux · macOS (включая Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h5>Безопасность — имена из базы данных всегда в кавычках</h5>
-                        <ul>
-                            <li>Выпуск, укрепляющий безопасность функций для работы с базами данных. Обновитесь, если открываете файлы баз данных, созданные не вами, или разрешаете ИИ-помощнику или MCP-клиенту выполнять SQL.</li>
-                            <li>Имена таблиц, схем и столбцов, прочитанные из базы данных, заключаются в кавычки везде, где приложение строит из них SQL: в дереве базы данных, в SELECT, который оно копирует или отправляет ИИ-помощнику, в тексте схемы для ИИ-помощника и в MCP-инструменте <code>describe_table</code>. Двойные кавычки — для DuckDB, SQLite, PostgreSQL и ODBC, обратные апострофы — для MySQL.</li>
-                            <li>Имена с кавычками, точками с запятой и другими необычными символами показываются и описываются как есть.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Безопасность — файлы DuckDB в дереве баз данных</h5>
-                        <ul>
-                            <li>Дерево открывает файл DuckDB, сразу отключив доступ к другим файлам и к сети, а также загрузку и подключение расширений.</li>
-                            <li>Столбцы большой базы данных читаются одним запросом: около трети секунды на 5 000 таблиц.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Безопасность — более строгая проверка на одну инструкцию</h5>
-                        <ul>
-                            <li>Проверка SQL от ИИ-помощника и MCP-клиентов разбирает комментарии, обратные апострофы, строки в долларовых кавычках и кавычки имён по правилам конкретной СУБД и отклоняет текст, который разные СУБД могли бы прочитать по-разному.</li>
-                            <li>В DuckDB такой SQL выполняется, только если сама DuckDB насчитывает в нём ровно одну инструкцию. Одобренное изменение проверяется так, как его прочитает подключение, которое будет его выполнять.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Исправлено</h5>
-                        <ul>
-                            <li>Таблицы SQLite, в имени которых есть одинарная кавычка, показываются под настоящим именем.</li>
-                            <li>Имена и типы в тексте схемы, отправляемом ИИ-помощнику, остаются на одной строке.</li>
-                            <li>Подключение, сохранённое с именем драйвера DuckDB в нижнем регистре, получает те же ограничения.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Что вы можете заметить</h5>
-                        <ul>
-                            <li>Скопированные SELECT заключают в кавычки и обычные имена, например <code>"main"."users"</code>.</li>
-                            <li>Таблица, тип которой задаётся не встроенным расширением, больше не показывается в дереве. Запросы к ней по-прежнему работают.</li>
-                            <li>В DuckDB PIVOT без списка значений отклоняется для ИИ-помощника, для чтения через MCP и для ячеек блокнота, запущенных без «Разрешить запись». Перечислите значения через <code>IN (...)</code>. На ячейку с включённым «Разрешить запись» это не влияет.</li>
-                            <li>Комментарий с необычными символами перевода строки отклоняется; наберите комментарий заново.</li>
-                            <li>В подключениях MySQL, ODBC и подключениях неизвестного типа после комментария <code>--</code> должен идти обычный пробел.</li>
-                            <li>В подключениях ODBC обратные апострофы не считаются кавычками имён; используйте двойные кавычки. Нативные подключения MySQL не изменились.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Известные ограничения</h5>
-                        <ul>
-                            <li>Проверки протестированы на DuckDB и SQLite реальным запуском. Для PostgreSQL, MySQL, SQL Server и Oracle они следуют документированным правилам этих СУБД и на работающих серверах не запускались.</li>
-                            <li>Протестировано в Linux: 119 наборов регрессионных тестов в Lite и 122 в Full, включая новый <code>test_db_names</code>. Нового интерфейса нет; у MCP-сервера по-прежнему 119 инструментов.</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.138">Страница выпуска</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Полный список изменений</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.138">Коммиты</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.137</div>
-                    <div class="version-meta">
-                        <span>2026-12-20</span>
-                        <span>· <strong>Установщики для Windows, которые проверяются перед публикацией, MSI для Full и программа обновления, сохраняющая выбранный вами тип установки.</strong></span>
-                        <span>· Lite (по умолчанию, без зависимостей) + Full · Linux · macOS (включая Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.137">Страница выпуска</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Полный список изменений</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.137">Коммиты</a>
                 </div>
             </div>
 
@@ -1044,7 +1034,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Что такое Notepatra?</h3>
-                <p>Notepatra — нативный редактор кода на Qt5 + QScintilla с собственным ядром на C++17/Rust для критичных по скорости задач (ввод-вывод через отображение в память, поиск Ахо — Корасик, сравнение Майерса, форматирование). Работает в Linux x64 / ARM64, macOS на Apple Silicon и Windows x64 из единой кодовой базы. Исполняемый файл без зависимостей ~14 MB, без среды Electron, без телеметрии, без обязательной учётной записи. ИИ встроен и работает прежде всего локально: выбирайте Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI или Ollama Cloud. В версии v0.1.138: 238 типов файлов · 82 лексера языков, режим «Аналитик данных», который сразу работает с CSV-файлами и встроенным движком SQLite в памяти (сборка Full включает движок DuckDB v1.1.3 на всех платформах), агентный режим «Код» с инструментами read / list / search / write / apply_diff, вкладка «Правки» для нескольких файлов + правка на месте по Ctrl+I, несколько курсоров, инструменты Git для ИИ (только чтение: status / diff / log / branch / show).</p>
+                <p>Notepatra — нативный редактор кода на Qt5 + QScintilla с собственным ядром на C++17/Rust для критичных по скорости задач (ввод-вывод через отображение в память, поиск Ахо — Корасик, сравнение Майерса, форматирование). Работает в Linux x64 / ARM64, macOS на Apple Silicon и Windows x64 из единой кодовой базы. Исполняемый файл без зависимостей ~14 MB, без среды Electron, без телеметрии, без обязательной учётной записи. ИИ встроен и работает прежде всего локально: выбирайте Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI или Ollama Cloud. В версии v0.1.139: 238 типов файлов · 82 лексера языков, режим «Аналитик данных», который сразу работает с CSV-файлами и встроенным движком SQLite в памяти (сборка Full включает движок DuckDB v1.1.3 на всех платформах), агентный режим «Код» с инструментами read / list / search / write / apply_diff, вкладка «Правки» для нескольких файлов + правка на месте по Ctrl+I, несколько курсоров, инструменты Git для ИИ (только чтение: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card">
                 <h3>Это правда бесплатно? В чём подвох?</h3>
@@ -1060,7 +1050,7 @@
             </div>
             <div class="feature-card">
                 <h3>Сколько весит исполняемый файл?</h3>
-                <p>Исполняемый файл без зависимостей занимает <strong>~14 MB</strong> (14.9 MB на Linux x64) на любой платформе. Размеры загрузок v0.1.138: <strong>5.3 MB</strong> — Linux x64 tar.gz · <strong>5.0 MB</strong> — Linux ARM64 tar.gz · <strong>28.8 MB</strong> — macOS DMG · <strong>45.5 MB</strong> — Windows MSI / <strong>33.5 MB</strong> — NSIS / <strong>38.3 MB</strong> — портативный zip. <strong>После установки в Windows</strong> на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика на Qt. В Linux всё остаётся крошечным (~14 MB на диске), потому что Qt — системный пакет; для macOS и Windows DLL Qt и QScintilla поставляются вместе с программой ради переносимости.</p>
+                <p>Исполняемый файл без зависимостей занимает <strong>~14 MB</strong> (14.9 MB на Linux x64) на любой платформе. Размеры загрузок v0.1.139: <strong>5.3 MB</strong> — Linux x64 tar.gz · <strong>5.0 MB</strong> — Linux ARM64 tar.gz · <strong>28.8 MB</strong> — macOS DMG · <strong>45.5 MB</strong> — Windows MSI / <strong>33.5 MB</strong> — NSIS / <strong>38.3 MB</strong> — портативный zip. <strong>После установки в Windows</strong> на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика на Qt. В Linux всё остаётся крошечным (~14 MB на диске), потому что Qt — системный пакет; для macOS и Windows DLL Qt и QScintilla поставляются вместе с программой ради переносимости.</p>
             </div>
             <div class="feature-card">
                 <h3>Уходит ли мой код в облако?</h3>
@@ -1068,7 +1058,7 @@
             </div>
             <div class="feature-card">
                 <h3>Какие языки подсвечивает Notepatra?</h3>
-                <p>238 типов файлов с помощью <strong>82 лексеров языков</strong> в версии v0.1.138 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 предустановленных диалектов), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile и другие. Каждый лексер знает синтаксис комментариев — закомментировать, раскомментировать, блочный комментарий (Ctrl+/ для строки, Ctrl+Shift+Q для блока) — и правильно сопоставляется с расширениями файлов.</p>
+                <p>238 типов файлов с помощью <strong>82 лексеров языков</strong> в версии v0.1.139 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 предустановленных диалектов), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile и другие. Каждый лексер знает синтаксис комментариев — закомментировать, раскомментировать, блочный комментарий (Ctrl+/ для строки, Ctrl+Shift+Q для блока) — и правильно сопоставляется с расширениями файлов.</p>
             </div>
             <div class="feature-card">
                 <h3>Какие кодировки файлов поддерживаются?</h3>

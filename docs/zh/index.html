@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "基于 Qt5 + QScintilla 的原生代码编辑器，拥有原创的 C++17/Rust 内核，为 AI 时代打造。各平台的裸可执行文件约 14 MB（Linux x64 上为 14.9 MB）；Lite 版下载大小为 5.3 MB（Linux x64 tar.gz）、28.8 MB（macOS DMG，内置 Qt）、45.5 MB（Windows MSI，内置 Qt DLL）。支持 238 种文件类型，82 种语言词法分析器。提供 JSON / HTML / SQL 修复工具。AI 面板下拉列表提供六种后端：Ollama、llama.cpp（GGUF）、OpenRouter、Ollama Cloud、OpenAI、Azure OpenAI；llama.cpp 选项还可填写自定义 URL，因此能连接任何兼容 OpenAI 的服务器。永久免费。支持 Linux、Windows、macOS。",
-      "softwareVersion": "0.1.138",
+      "softwareVersion": "0.1.139",
       "fileSize": "14.9 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Notepatra 程序有多大？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra 裸可执行文件在各平台上都约为 14 MB（Linux x64 上为 14.9 MB）。最新 v0.1.138 的下载大小：Linux x64 tar.gz 5.3 MB，Linux ARM64 tar.gz 5.0 MB，macOS DMG 28.8 MB（内置 Qt），Windows MSI 45.5 MB / NSIS 33.5 MB / 便携版 zip 38.3 MB（内置 Qt + QScintilla DLL）。在 Windows 上安装后占用磁盘约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 DLL 和 QScintilla DLL——任何 Qt 应用的安装程序都是如此。Linux 上的安装依然很小（磁盘占用 / 裸程序约 14.9 MB），因为 Qt5 来自发行版的软件仓库。根据平台不同，Notepatra 安装后占用约 14.9–85 MB。"
+            "text": "Notepatra 裸可执行文件在各平台上都约为 14 MB（Linux x64 上为 14.9 MB）。最新 v0.1.139 的下载大小：Linux x64 tar.gz 5.3 MB，Linux ARM64 tar.gz 5.0 MB，macOS DMG 28.8 MB（内置 Qt），Windows MSI 45.5 MB / NSIS 33.5 MB / 便携版 zip 38.3 MB（内置 Qt + QScintilla DLL）。在 Windows 上安装后占用磁盘约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 DLL 和 QScintilla DLL——任何 Qt 应用的安装程序都是如此。Linux 上的安装依然很小（磁盘占用 / 裸程序约 14.9 MB），因为 Qt5 来自发行版的软件仓库。根据平台不同，Notepatra 安装后占用约 14.9–85 MB。"
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Notepatra 支持哪些语言和文件类型？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "截至 v0.1.138，Notepatra 支持 238 种文件类型和 82 种语言词法分析器：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL（6 种方言预设）、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore 等等。"
+            "text": "截至 v0.1.139，Notepatra 支持 238 种文件类型和 82 种语言词法分析器：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL（6 种方言预设）、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore 等等。"
           }
         },
         {
@@ -230,8 +230,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="下载 Notepatra v0.1.138">
-        下载 v0.1.138 ↓
+    <a id="sticky-cta" href="#download" aria-label="下载 Notepatra v0.1.139">
+        下载 v0.1.139 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -276,9 +276,9 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.139 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>为 AI 时代打造的代码编辑器</h1>
-        <p>小巧的原生程序（裸程序约 14 MB，Linux 压缩包约 5.3 MB）。C++ 与 Rust 编写。238 种文件类型 · 82 种语言词法分析器。JSON / HTML / SQL 格式化；JSON 和括号只在修复方式明确无歧义时才自动修复，其余交给本地 AI 兜底。<strong>默认使用本地 AI，云端大模型需手动开启。</strong>也可以选择 <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI 版</a>，这个版本从程序层面就拒绝连接公共 AI 服务端点。<strong>v0.1.138 新功能：</strong>数据库名称一律加引号，对 AI 助手和 MCP 客户端发来的 SQL 的检查也会遵循各数据库自己的规则。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP 服务器</a>提供 119 个工具（编辑、标签页、Git、SQL、Noter、REST；每次写入都需你批准），让 Claude、Codex 或任何 MCP 客户端直接连接你的编辑器。</p>
+        <p>小巧的原生程序（裸程序约 14 MB，Linux 压缩包约 5.3 MB）。C++ 与 Rust 编写。238 种文件类型 · 82 种语言词法分析器。JSON / HTML / SQL 格式化；JSON 和括号只在修复方式明确无歧义时才自动修复，其余交给本地 AI 兜底。<strong>默认使用本地 AI，云端大模型需手动开启。</strong>也可以选择 <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI 版</a>，这个版本从程序层面就拒绝连接公共 AI 服务端点。<strong>v0.1.139 新功能：</strong>数据库名称一律加引号，对 AI 助手和 MCP 客户端发来的 SQL 的检查也会遵循各数据库自己的规则。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP 服务器</a>提供 119 个工具（编辑、标签页、Git、SQL、Noter、REST；每次写入都需你批准），让 Claude、Codex 或任何 MCP 客户端直接连接你的编辑器。</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="按操作系统选择安装命令">
@@ -394,7 +394,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">下载 v0.1.138</div>
+        <div class="section-label">下载 v0.1.139</div>
         <div class="section-title">一条命令安装，或直接下载</div>
         <div class="section-desc">使用自动识别平台的安装脚本，或在 GitHub Releases 中选择你的平台。应用没有遥测，也不做任何追踪。就是一个程序而已。</div>
 
@@ -460,7 +460,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                获取 Notepatra v0.1.138 →
+                获取 Notepatra v0.1.139 →
               </a>
             </div>
 
@@ -502,7 +502,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #a87bc4; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                获取 Notepatra Local AI v0.1.138 →
+                获取 Notepatra Local AI v0.1.139 →
               </a>
             </div>
           </div>
@@ -668,7 +668,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 个工具 · v0.1.138</span></h3>
+                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 个工具 · v0.1.139</span></h3>
                 <p>内置的 <strong>Model Context Protocol 服务器</strong>（<code>notepatra-mcp</code>）把你已经在用的助手——<strong>Claude Desktop、Claude Code、OpenAI Codex</strong> 以及任何 MCP 客户端——连接到正在运行的编辑器。<strong>119 个工具分为三级</strong>：读取（标签页、搜索、Noter、Git、SQL、已保存的连接、纯文本工具）、操作（打开、跳转、标签页和视图控制、图示、图表）、写入（编辑、保存、Noter、git commit 和 push、SQL 更改、REST 请求）。<em>每一次</em>写入都会<strong>在编辑器内显示批准 / 拒绝卡片</strong>，在你点击“批准”之前什么也不会发生。默认仅限本地：服务器本身不建立任何网络连接；使用已保存数据库连接的工具只与该数据库通信。<a href="/mcp.html" style="color: var(--c-accent);">阅读 MCP 文档（英文）→</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -917,83 +917,73 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.138 <span class="latest-pill">最新</span></div>
+                    <div class="version-tag">v0.1.139 <span class="latest-pill">最新</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-23</span>
+                        <span>· <strong>十种语言的界面、音译输入、屏幕键盘、表情符号和符号选择器，以及始终保持在模型上下文窗口内的 AI 助手轮次。</strong></span>
+                        <span>· Lite（默认，裸程序）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>新功能 — 十种语言的界面</h5>
+                        <ul>
+                            <li>English、简体中文、日本語、한국어、हिन्दी、français、español、Deutsch、português (Brasil) 和 русский。在设置 › 首选项 › 常规 › 语言中选择，下次启动 Notepatra 时生效。简体中文是在 issue #59 中提出的请求。</li>
+                            <li>在印地语界面中，Notepatra 显示的数字使用天城文数字；首选项 › 常规 › 语言 › 数字可以改回 0–9。</li>
+                            <li>Noter 仍为英语。MCP 客户端和 AI 模型收到的内容仍为英语。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>新功能 — 用你的语言输入</h5>
+                        <ul>
+                            <li>音译输入（<code>Ctrl+Shift+Space</code>，默认关闭）：印地语和另外 8 种印度语言、韩语、日语假名、带声调符号的汉语拼音，以及法语、西班牙语、德语和葡萄牙语的重音字母。</li>
+                            <li>屏幕键盘（<code>Ctrl+Alt+K</code>）：20 种布局，可用鼠标或你自己的键盘输入，可浮动或停靠，也可设为半透明。</li>
+                            <li>表情符号和符号（<code>Ctrl+Shift+;</code>），以及在十六进制码和字符之间互相转换的 <code>Alt+X</code>。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>AI 助手和 MCP</h5>
+                        <ul>
+                            <li>较长的轮次也会保持在模型的上下文窗口内，并有一条通知说明缩减了什么。过大而无法发送的请求会被拒绝并说明该怎么做，你的问题和文件会连同“重试”按钮一起返回。</li>
+                            <li>已批准的 SQL 更改只在批准时的那个连接上运行，MCP 的 <code>execute_sql</code> 也是如此。修复了 Data 模式下可能发生的崩溃。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>修复</h5>
+                        <ul>
+                            <li>Git 面板：对名称中含有 <code>?</code> 或 <code>*</code> 的未跟踪文件执行“放弃”（Discard），可能会删除其他文件。</li>
+                            <li>一次输入多个字符的按键不再导致应用退出。保存某种编码无法容纳的文本时，会提供“以 UTF-8 保存”，而不是写入问号。</li>
+                            <li>SQL 格式化器保留非 ASCII 文本、带引号的名称和注释；如果格式化会改变含义，就原样返回输入。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>你可能会注意到的变化</h5>
+                        <ul>
+                            <li>设置菜单用 <code>Alt+G</code> 打开。</li>
+                            <li>Linux x64 上的 Lite 二进制文件约为 18 MB，因为其中内置了各语言和输入数据。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.139">发布页面</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.139">提交记录</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.138</div>
                     <div class="version-meta">
                         <span>2026-12-20</span>
                         <span>· <strong>数据库名称一律加引号，对 AI 助手和 MCP 客户端发来的 SQL 的检查更加严格。</strong></span>
                         <span>· Lite（默认，裸程序）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h5>安全——来自数据库的名称一律加引号</h5>
-                        <ul>
-                            <li>这是一个针对数据库功能的加固版本。如果你会打开并非自己创建的数据库文件，或者让 AI 助手或 MCP 客户端运行 SQL，请更新。</li>
-                            <li>从数据库读取的表名、架构名和列名，在应用用它们拼接 SQL 的所有地方都会加上引号：数据库树、它复制或发送给 AI 助手的 SELECT 语句、提供给 AI 助手的架构文本，以及 MCP 的 <code>describe_table</code>。DuckDB、SQLite、PostgreSQL 和 ODBC 使用双引号，MySQL 使用反引号。</li>
-                            <li>含有引号、分号或其他特殊字符的名称会按原样显示和描述。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>安全——数据库树中的 DuckDB 文件</h5>
-                        <ul>
-                            <li>数据库树打开 DuckDB 文件时，从一开始就关闭对其他文件的访问、网络访问以及扩展的下载和加载。</li>
-                            <li>大型数据库的列信息只需一次查询即可读出：5000 个表约需三分之一秒。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>安全——更严格的单语句检查</h5>
-                        <ul>
-                            <li>对 AI 助手和 MCP 客户端发来的 SQL 的检查，会按各数据库的规则解读注释、反引号、美元符号引用字符串和名称引号，并拒绝不同数据库可能会有不同解读的文本。</li>
-                            <li>在 DuckDB 上，只有当 DuckDB 自己判定恰好是一条语句时，这类 SQL 才会运行。已批准的更改会按实际执行它的连接的解读方式来检查。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>修复</h5>
-                        <ul>
-                            <li>含有单引号的 SQLite 表名会以真实名称显示。</li>
-                            <li>发送给 AI 助手的架构文本中，名称和类型保持在同一行。</li>
-                            <li>以小写 DuckDB 驱动名保存的连接，也会得到同样的锁定保护。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>你可能会注意到的变化</h5>
-                        <ul>
-                            <li>复制出的 SELECT 语句也会给普通名称加引号，例如 <code>"main"."users"</code>。</li>
-                            <li>如果某个表的类型来自未内置的扩展，数据库树将不再列出它。对它的查询仍然可用。</li>
-                            <li>在 DuckDB 上，不带值列表的 PIVOT 会被拒绝：适用于 AI 助手、MCP 读取，以及未开启“允许写入”时运行的笔记本单元格。请用 <code>IN (...)</code> 列出这些值。开启了“允许写入”的单元格不受影响。</li>
-                            <li>含有特殊换行字符的注释会被拒绝；请重新输入该注释。</li>
-                            <li>在 MySQL、ODBC 和未知类型的连接上，<code>--</code> 注释后面必须跟一个普通空格。</li>
-                            <li>在 ODBC 连接上，反引号不再被视为名称引号；请改用双引号。原生 MySQL 连接不受影响。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>已知限制</h5>
-                        <ul>
-                            <li>这些检查已在 DuckDB 和 SQLite 上实际运行验证。对于 PostgreSQL、MySQL、SQL Server 和 Oracle，检查遵循这些数据库文档中的规则，但未在真实服务器上运行过。</li>
-                            <li>已在 Linux 上测试：Lite 版 119 个、Full 版 122 个回归测试套件，包括新增的 <code>test_db_names</code>。没有新增界面；MCP 服务器仍有 119 个工具。</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.138">发布页面</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.138">提交记录</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.137</div>
-                    <div class="version-meta">
-                        <span>2026-12-20</span>
-                        <span>· <strong>Windows 安装程序在发布前经过测试，新增 Full 版 MSI，更新程序会保留你选择的安装类型。</strong></span>
-                        <span>· Lite（默认，裸程序）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.137">发布页面</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.137">提交记录</a>
                 </div>
             </div>
 
@@ -1037,7 +1027,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Notepatra 是什么？</h3>
-                <p>Notepatra 是一款基于 Qt5 + QScintilla 的原生代码编辑器，关键路径（内存映射读写、Aho-Corasick 搜索、Myers diff、格式化工具）由原创的 C++17/Rust 内核实现。用同一套代码运行在 Linux x64 / ARM64、macOS Apple Silicon 和 Windows x64 上。裸可执行文件约 14 MB，不用 Electron 运行时，没有遥测，无需注册账号。内置本地优先的 AI：可在 Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI 和 Ollama Cloud 中任选。截至 v0.1.138：238 种文件类型 · 82 种语言词法分析器；数据分析师模式开箱即用，支持 CSV 文件和内存中的 SQLite 引擎（Full 版在所有平台上都内置 DuckDB v1.1.3 引擎）；智能体式的编程模式，提供 read / list / search / write / apply_diff 工具；多文件 Composer + Ctrl+I 行内编辑；多光标；AI 驱动的 git 工具（只读：status / diff / log / branch / show）。</p>
+                <p>Notepatra 是一款基于 Qt5 + QScintilla 的原生代码编辑器，关键路径（内存映射读写、Aho-Corasick 搜索、Myers diff、格式化工具）由原创的 C++17/Rust 内核实现。用同一套代码运行在 Linux x64 / ARM64、macOS Apple Silicon 和 Windows x64 上。裸可执行文件约 14 MB，不用 Electron 运行时，没有遥测，无需注册账号。内置本地优先的 AI：可在 Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI 和 Ollama Cloud 中任选。截至 v0.1.139：238 种文件类型 · 82 种语言词法分析器；数据分析师模式开箱即用，支持 CSV 文件和内存中的 SQLite 引擎（Full 版在所有平台上都内置 DuckDB v1.1.3 引擎）；智能体式的编程模式，提供 read / list / search / write / apply_diff 工具；多文件 Composer + Ctrl+I 行内编辑；多光标；AI 驱动的 git 工具（只读：status / diff / log / branch / show）。</p>
             </div>
             <div class="feature-card">
                 <h3>真的免费吗？有什么附加条件？</h3>
@@ -1053,7 +1043,7 @@
             </div>
             <div class="feature-card">
                 <h3>程序有多大？</h3>
-                <p>各平台的裸可执行文件都是 <strong>~14 MB</strong>（Linux x64 上为 14.9 MB）。v0.1.138 的下载大小：Linux x64 tar.gz <strong>5.3 MB</strong> · Linux ARM64 tar.gz <strong>5.0 MB</strong> · macOS DMG <strong>28.8 MB</strong> · Windows MSI <strong>45.5 MB</strong> / NSIS <strong>33.5 MB</strong> / 便携版 zip <strong>38.3 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 14 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
+                <p>各平台的裸可执行文件都是 <strong>~14 MB</strong>（Linux x64 上为 14.9 MB）。v0.1.139 的下载大小：Linux x64 tar.gz <strong>5.3 MB</strong> · Linux ARM64 tar.gz <strong>5.0 MB</strong> · macOS DMG <strong>28.8 MB</strong> · Windows MSI <strong>45.5 MB</strong> / NSIS <strong>33.5 MB</strong> / 便携版 zip <strong>38.3 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 14 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
             </div>
             <div class="feature-card">
                 <h3>我的代码会上传到云端吗？</h3>
@@ -1061,7 +1051,7 @@
             </div>
             <div class="feature-card">
                 <h3>Notepatra 能高亮哪些语言？</h3>
-                <p>截至 v0.1.138，通过 <strong>82 种语言词法分析器</strong>支持 238 种文件类型——Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL（6 种方言预设）、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefile 等等。每种词法分析器都带有注释 / 取消注释 / 块注释语法（Ctrl+/ 行注释，Ctrl+Shift+Q 块注释），并能按文件扩展名正确匹配。</p>
+                <p>截至 v0.1.139，通过 <strong>82 种语言词法分析器</strong>支持 238 种文件类型——Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL（6 种方言预设）、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefile 等等。每种词法分析器都带有注释 / 取消注释 / 块注释语法（Ctrl+/ 行注释，Ctrl+Shift+Q 块注释），并能按文件扩展名正确匹配。</p>
             </div>
             <div class="feature-card">
                 <h3>支持哪些文件编码？</h3>

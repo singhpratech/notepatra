@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Editor de código nativo em Qt5 + QScintilla, com um núcleo original em C++17/Rust, feito para a era da IA. O executável sem extras tem ~14 MB em todas as plataformas (14.9 MB no Linux x64); os downloads Lite têm 5.3 MB (tar.gz para Linux x64), 28.8 MB (DMG para macOS com Qt incluído) e 45.5 MB (MSI para Windows com as DLLs do Qt incluídas). 238 tipos de arquivo. 82 lexers de linguagens. Correção de JSON / HTML / SQL. A lista suspensa do painel de IA traz seis back-ends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI e Azure OpenAI; a entrada llama.cpp também aceita uma URL definida pelo usuário, então alcança qualquer servidor compatível com OpenAI. Gratuito para sempre. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.138",
+      "softwareVersion": "0.1.139",
       "fileSize": "14.9 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Qual é o tamanho do binário do Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "O executável do Notepatra sem extras tem ~14 MB em todas as plataformas (14.9 MB no Linux x64). Tamanhos de download da versão mais recente, v0.1.138: 5.3 MB tar.gz para Linux x64, 5.0 MB tar.gz para Linux ARM64, 28.8 MB DMG para macOS (com Qt incluído), 45.5 MB MSI / 33.5 MB NSIS / 38.3 MB zip portátil para Windows (com as DLLs do Qt + QScintilla incluídas). Depois da instalação no Windows, o espaço em disco fica em ~75-85 MB, porque o MSI extrai do pacote compactado as DLLs do Qt5 e a DLL do QScintilla incluídas — isso é normal em qualquer instalador de aplicativo Qt. No Linux a instalação continua minúscula (~14.9 MB em disco / sem extras), porque o Qt5 vem do repositório da sua distribuição. O Notepatra ocupa ~14.9–85 MB instalado, dependendo da plataforma."
+            "text": "O executável do Notepatra sem extras tem ~14 MB em todas as plataformas (14.9 MB no Linux x64). Tamanhos de download da versão mais recente, v0.1.139: 5.3 MB tar.gz para Linux x64, 5.0 MB tar.gz para Linux ARM64, 28.8 MB DMG para macOS (com Qt incluído), 45.5 MB MSI / 33.5 MB NSIS / 38.3 MB zip portátil para Windows (com as DLLs do Qt + QScintilla incluídas). Depois da instalação no Windows, o espaço em disco fica em ~75-85 MB, porque o MSI extrai do pacote compactado as DLLs do Qt5 e a DLL do QScintilla incluídas — isso é normal em qualquer instalador de aplicativo Qt. No Linux a instalação continua minúscula (~14.9 MB em disco / sem extras), porque o Qt5 vem do repositório da sua distribuição. O Notepatra ocupa ~14.9–85 MB instalado, dependendo da plataforma."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Quais linguagens e tipos de arquivo o Notepatra suporta?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Na v0.1.138, o Notepatra suporta 238 tipos de arquivo com 82 lexers de linguagens: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialetos predefinidos), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore e muitos outros."
+            "text": "Na v0.1.139, o Notepatra suporta 238 tipos de arquivo com 82 lexers de linguagens: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialetos predefinidos), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore e muitos outros."
           }
         },
         {
@@ -230,8 +230,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Baixar o Notepatra v0.1.138">
-        Baixar v0.1.138 ↓
+    <a id="sticky-cta" href="#download" aria-label="Baixar o Notepatra v0.1.139">
+        Baixar v0.1.139 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -276,9 +276,9 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.139 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>O editor de código feito para a era da IA</h1>
-        <p>Binário nativo e compacto (~14 MB sem extras, ~5.3 MB compactado no Linux). C++ e Rust. 238 tipos de arquivo · 82 lexers de linguagens. Formatadores de JSON / HTML / SQL; reparos de JSON e de delimitadores só quando a correção não deixa dúvida, com a IA local como alternativa. <strong>IA local por padrão; LLMs na nuvem só se você quiser.</strong> Ou escolha a <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">versão Local AI</a>, um binário que se recusa fisicamente a falar com endpoints públicos de IA. <strong>Novo na v0.1.138:</strong> os nomes de bancos de dados agora são sempre colocados entre aspas, e a verificação do SQL vindo do assistente de IA e dos clientes MCP segue as regras de cada banco de dados. <strong>MCP:</strong> as 119 ferramentas do <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">servidor MCP</a> (edição, abas, Git, SQL, Noter, REST; toda gravação aprovada por você) conectam o Claude, o Codex ou qualquer cliente MCP diretamente ao seu editor.</p>
+        <p>Binário nativo e compacto (~14 MB sem extras, ~5.3 MB compactado no Linux). C++ e Rust. 238 tipos de arquivo · 82 lexers de linguagens. Formatadores de JSON / HTML / SQL; reparos de JSON e de delimitadores só quando a correção não deixa dúvida, com a IA local como alternativa. <strong>IA local por padrão; LLMs na nuvem só se você quiser.</strong> Ou escolha a <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">versão Local AI</a>, um binário que se recusa fisicamente a falar com endpoints públicos de IA. <strong>Novo na v0.1.139:</strong> os nomes de bancos de dados agora são sempre colocados entre aspas, e a verificação do SQL vindo do assistente de IA e dos clientes MCP segue as regras de cada banco de dados. <strong>MCP:</strong> as 119 ferramentas do <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">servidor MCP</a> (edição, abas, Git, SQL, Noter, REST; toda gravação aprovada por você) conectam o Claude, o Codex ou qualquer cliente MCP diretamente ao seu editor.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Comando de instalação por sistema operacional">
@@ -394,7 +394,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Download da v0.1.138</div>
+        <div class="section-label">Download da v0.1.139</div>
         <div class="section-title">Instale com um comando ou baixe direto</div>
         <div class="section-desc">Scripts de instalação que detectam seu sistema sozinhos, ou escolha sua plataforma nas Releases do GitHub. O aplicativo não tem telemetria nem rastreamento. É só um binário.</div>
 
@@ -462,7 +462,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Baixar o Notepatra v0.1.138 →
+                Baixar o Notepatra v0.1.139 →
               </a>
             </div>
 
@@ -505,7 +505,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #a87bc4; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Baixar o Notepatra Local AI v0.1.138 →
+                Baixar o Notepatra Local AI v0.1.139 →
               </a>
             </div>
           </div>
@@ -675,7 +675,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — seu editor, legível pela sua IA <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 FERRAMENTAS · v0.1.138</span></h3>
+                <h3>MCP — seu editor, legível pela sua IA <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 FERRAMENTAS · v0.1.139</span></h3>
                 <p>Um <strong>servidor Model Context Protocol</strong> integrado (<code>notepatra-mcp</code>) conecta os assistentes que você já usa — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> e qualquer cliente MCP — ao editor em execução. <strong>119 ferramentas em três níveis</strong>: leitura (abas, pesquisa, Noter, Git, SQL, conexões salvas, ferramentas de texto puro), ação (abrir, navegar, controle de abas e da exibição, diagramas, gráficos) e gravação (edição, salvamento, Noter, git commit e push, alterações SQL, requisições REST). <em>Toda</em> gravação mostra um <strong>cartão Aprovar / Negar dentro do editor</strong> e não faz nada até você clicar em Aprovar. Local por padrão: o servidor não abre nenhuma conexão de rede por conta própria; as ferramentas que usam uma conexão de banco de dados salva falam com esse banco de dados. <a href="/mcp.html" style="color: var(--c-accent);">Leia a documentação do MCP (em inglês) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -924,83 +924,73 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.138 <span class="latest-pill">MAIS RECENTE</span></div>
+                    <div class="version-tag">v0.1.139 <span class="latest-pill">MAIS RECENTE</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-23</span>
+                        <span>· <strong>A interface em dez idiomas, digitação fonética, um teclado virtual, um seletor de emojis e símbolos, e turnos do assistente de IA que ficam dentro da janela de contexto do modelo.</strong></span>
+                        <span>· Lite (padrão, sem extras) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>Novidade — a interface em dez idiomas</h5>
+                        <ul>
+                            <li>English, 简体中文, 日本語, 한국어, हिन्दी, français, español, Deutsch, português (Brasil) e русский. Escolha o seu em Configurações › Preferências › Geral › Idioma; a mudança entra em vigor na próxima vez que o Notepatra for iniciado. O chinês simplificado foi pedido na issue #59.</li>
+                            <li>Em hindi, os números que o Notepatra mostra usam algarismos devanágari; Preferências › Geral › Idioma › Algarismos traz de volta 0–9.</li>
+                            <li>O Noter continua em inglês. O que clientes MCP e modelos de IA recebem continua em inglês.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Novidade — digitar no seu idioma</h5>
+                        <ul>
+                            <li>Digitação fonética (<code>Ctrl+Shift+Space</code>, desligada por padrão): hindi e mais oito línguas da Índia, coreano, kana japonês, pinyin chinês com marcas de tom, e acentos para francês, espanhol, alemão e português.</li>
+                            <li>Teclado virtual (<code>Ctrl+Alt+K</code>): 20 layouts, com o mouse ou com o seu próprio teclado, flutuante ou encaixado, e semitransparente se quiser.</li>
+                            <li>Emojis e símbolos (<code>Ctrl+Shift+;</code>), e <code>Alt+X</code> para transformar um código hexadecimal no seu caractere e vice-versa.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Assistente de IA e MCP</h5>
+                        <ul>
+                            <li>Turnos longos ficam dentro da janela de contexto do modelo, com um aviso dizendo o que foi encurtado. Uma solicitação grande demais para ser enviada é recusada com o que fazer, e sua pergunta e seu arquivo voltam com o botão "Tentar novamente".</li>
+                            <li>Uma alteração SQL aprovada só roda na conexão para a qual foi aprovada, assim como o <code>execute_sql</code> do MCP. Um possível travamento no modo Data foi corrigido.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Correções</h5>
+                        <ul>
+                            <li>Painel do Git: "Descartar" (Discard) em um arquivo não rastreado com <code>?</code> ou <code>*</code> no nome podia apagar outros arquivos.</li>
+                            <li>Uma tecla que digita vários caracteres de uma vez não fecha mais o aplicativo. Ao salvar um texto que uma codificação não comporta, é oferecido "Salvar como UTF-8" em vez de gravar pontos de interrogação.</li>
+                            <li>O formatador de SQL mantém texto não ASCII, nomes entre aspas e comentários, e devolve a entrada sem mudanças em vez de alterar o seu sentido.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>O que você pode notar</h5>
+                        <ul>
+                            <li>O menu Configurações abre com <code>Alt+G</code>.</li>
+                            <li>O binário Lite para Linux x64 tem cerca de 18 MB, porque os idiomas e os dados de digitação vêm embutidos.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.139">Página da versão</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Changelog completo</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.139">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.138</div>
                     <div class="version-meta">
                         <span>2026-12-20</span>
                         <span>· <strong>Os nomes de bancos de dados agora são sempre colocados entre aspas, e a verificação do SQL vindo do assistente de IA e dos clientes MCP ficou mais rigorosa.</strong></span>
                         <span>· Lite (padrão, sem extras) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h5>Segurança — nomes vindos de um banco de dados são sempre colocados entre aspas</h5>
-                        <ul>
-                            <li>Uma versão de reforço de segurança dos recursos de banco de dados. Atualize se você abre arquivos de banco de dados que não criou ou deixa o assistente de IA ou um cliente MCP executar SQL.</li>
-                            <li>Nomes de tabelas, esquemas e colunas lidos de um banco de dados são colocados entre aspas em todo lugar onde o aplicativo monta SQL com eles: a árvore do banco de dados, o SELECT que ela copia ou envia ao assistente de IA, o texto do esquema passado ao assistente de IA e o <code>describe_table</code> do MCP. Aspas duplas para DuckDB, SQLite, PostgreSQL e ODBC, crases para MySQL.</li>
-                            <li>Nomes com aspas, ponto e vírgula ou outros caracteres incomuns são exibidos e descritos exatamente como são.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Segurança — arquivos DuckDB na árvore do banco de dados</h5>
-                        <ul>
-                            <li>A árvore abre um arquivo DuckDB já com o acesso a outros arquivos, à rede e ao download e carregamento de extensões desligado desde o início.</li>
-                            <li>As colunas de um banco de dados grande são lidas com uma única consulta: cerca de um terço de segundo para 5.000 tabelas.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Segurança — uma verificação de instrução única mais rigorosa</h5>
-                        <ul>
-                            <li>A verificação do SQL vindo do assistente de IA e dos clientes MCP lê comentários, crases, strings entre cifrões e aspas de nomes de acordo com cada banco de dados, e recusa textos que os bancos de dados poderiam interpretar de formas diferentes.</li>
-                            <li>No DuckDB, esse SQL só é executado se o próprio DuckDB contar exatamente uma instrução. Uma alteração aprovada é verificada do jeito que a conexão que vai executá-la a lê.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Correções</h5>
-                        <ul>
-                            <li>Tabelas SQLite com aspas simples no nome aparecem com o nome real.</li>
-                            <li>Nomes e tipos no texto do esquema enviado ao assistente de IA ficam em uma única linha.</li>
-                            <li>Uma conexão salva com o nome do driver DuckDB em minúsculas recebe o mesmo bloqueio.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>O que você pode notar</h5>
-                        <ul>
-                            <li>Os SELECTs copiados também colocam nomes simples entre aspas, por exemplo <code>"main"."users"</code>.</li>
-                            <li>Uma tabela cujo tipo vem de uma extensão que não é integrada deixa de aparecer na árvore. As consultas a ela continuam funcionando.</li>
-                            <li>No DuckDB, um PIVOT sem lista de valores é recusado para o assistente de IA, para as leituras do MCP e para as células de notebook executadas sem "Permitir gravações". Liste os valores com <code>IN (...)</code>. Uma célula com "Permitir gravações" ativado não é afetada.</li>
-                            <li>Um comentário com caracteres de quebra de linha incomuns é recusado; digite o comentário de novo.</li>
-                            <li>No MySQL, no ODBC e em conexões desconhecidas, um comentário <code>--</code> precisa ser seguido de um espaço comum.</li>
-                            <li>Em conexões ODBC, as crases não são lidas como aspas de nomes; use aspas duplas. As conexões nativas do MySQL não mudam.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Limitações conhecidas</h5>
-                        <ul>
-                            <li>As verificações foram validadas executando-as no DuckDB e no SQLite. Para PostgreSQL, MySQL, SQL Server e Oracle, elas seguem as regras documentadas desses bancos de dados e não foram executadas em servidores reais.</li>
-                            <li>Testado no Linux: 119 suítes de regressão no Lite e 122 no Full, incluindo a nova <code>test_db_names</code>. Nenhuma interface nova; o servidor MCP continua com 119 ferramentas.</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.138">Página da versão</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Changelog completo</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.138">Commits</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.137</div>
-                    <div class="version-meta">
-                        <span>2026-12-20</span>
-                        <span>· <strong>Instaladores do Windows testados antes de serem publicados, um MSI Full e um atualizador que mantém o tipo de instalação que você escolheu.</strong></span>
-                        <span>· Lite (padrão, sem extras) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.137">Página da versão</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Changelog completo</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.137">Commits</a>
                 </div>
             </div>
 
@@ -1044,7 +1034,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>O que é o Notepatra?</h3>
-                <p>O Notepatra é um editor de código nativo em Qt5 + QScintilla, com um núcleo original em C++17/Rust para os caminhos críticos (E/S mapeada em memória, pesquisa Aho-Corasick, diff de Myers, formatadores). Roda no Linux x64 / ARM64, no macOS com Apple Silicon e no Windows x64 a partir de uma única base de código. Executável de ~14 MB sem extras, sem runtime Electron, sem telemetria, sem conta obrigatória. A IA local em primeiro lugar já vem embutida: escolha entre Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Na v0.1.138: 238 tipos de arquivo · 82 lexers de linguagens, um modo Analista de dados que funciona de imediato com arquivos CSV e um mecanismo SQLite em memória (o download Full inclui o mecanismo DuckDB v1.1.3 em todas as plataformas), o modo Programação, agêntico, com as ferramentas read / list / search / write / apply_diff, um Composer para vários arquivos + edição inline com Ctrl+I, vários cursores e ferramentas git conduzidas pela IA (somente leitura: status / diff / log / branch / show).</p>
+                <p>O Notepatra é um editor de código nativo em Qt5 + QScintilla, com um núcleo original em C++17/Rust para os caminhos críticos (E/S mapeada em memória, pesquisa Aho-Corasick, diff de Myers, formatadores). Roda no Linux x64 / ARM64, no macOS com Apple Silicon e no Windows x64 a partir de uma única base de código. Executável de ~14 MB sem extras, sem runtime Electron, sem telemetria, sem conta obrigatória. A IA local em primeiro lugar já vem embutida: escolha entre Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Na v0.1.139: 238 tipos de arquivo · 82 lexers de linguagens, um modo Analista de dados que funciona de imediato com arquivos CSV e um mecanismo SQLite em memória (o download Full inclui o mecanismo DuckDB v1.1.3 em todas as plataformas), o modo Programação, agêntico, com as ferramentas read / list / search / write / apply_diff, um Composer para vários arquivos + edição inline com Ctrl+I, vários cursores e ferramentas git conduzidas pela IA (somente leitura: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card">
                 <h3>É gratuito mesmo? Onde está a pegadinha?</h3>
@@ -1060,7 +1050,7 @@
             </div>
             <div class="feature-card">
                 <h3>Qual é o tamanho do binário?</h3>
-                <p>O executável sem extras tem <strong>~14 MB</strong> (14.9 MB no Linux x64) em todas as plataformas. Tamanhos de download da v0.1.138: <strong>5.3 MB</strong> tar.gz para Linux x64 · <strong>5.0 MB</strong> tar.gz para Linux ARM64 · <strong>28.8 MB</strong> DMG para macOS · <strong>45.5 MB</strong> MSI para Windows / <strong>33.5 MB</strong> NSIS / <strong>38.3 MB</strong> zip portátil. <strong>Depois de instalado no Windows</strong>, o espaço em disco sobe para ~75-85 MB, porque o MSI extrai do pacote compactado as DLLs do Qt5 + QScintilla incluídas — normal em qualquer instalador baseado em Qt. No Linux ele continua minúsculo (~14 MB em disco), porque o Qt é um pacote do sistema; no macOS e no Windows, as DLLs do Qt + QScintilla vêm incluídas para garantir a portabilidade.</p>
+                <p>O executável sem extras tem <strong>~14 MB</strong> (14.9 MB no Linux x64) em todas as plataformas. Tamanhos de download da v0.1.139: <strong>5.3 MB</strong> tar.gz para Linux x64 · <strong>5.0 MB</strong> tar.gz para Linux ARM64 · <strong>28.8 MB</strong> DMG para macOS · <strong>45.5 MB</strong> MSI para Windows / <strong>33.5 MB</strong> NSIS / <strong>38.3 MB</strong> zip portátil. <strong>Depois de instalado no Windows</strong>, o espaço em disco sobe para ~75-85 MB, porque o MSI extrai do pacote compactado as DLLs do Qt5 + QScintilla incluídas — normal em qualquer instalador baseado em Qt. No Linux ele continua minúsculo (~14 MB em disco), porque o Qt é um pacote do sistema; no macOS e no Windows, as DLLs do Qt + QScintilla vêm incluídas para garantir a portabilidade.</p>
             </div>
             <div class="feature-card">
                 <h3>Meu código vai para a nuvem?</h3>
@@ -1068,7 +1058,7 @@
             </div>
             <div class="feature-card">
                 <h3>Para quais linguagens o Notepatra tem destaque de sintaxe?</h3>
-                <p>238 tipos de arquivo com <strong>82 lexers de linguagens</strong> na v0.1.138 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialetos predefinidos), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile e outras. Cada lexer vem com a sintaxe de comentar / descomentar / comentar em bloco (Ctrl+/ para linha, Ctrl+Shift+Q para bloco) e a associação correta de extensões de arquivo.</p>
+                <p>238 tipos de arquivo com <strong>82 lexers de linguagens</strong> na v0.1.139 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialetos predefinidos), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile e outras. Cada lexer vem com a sintaxe de comentar / descomentar / comentar em bloco (Ctrl+/ para linha, Ctrl+Shift+Q para bloco) e a associação correta de extensões de arquivo.</p>
             </div>
             <div class="feature-card">
                 <h3>Quais codificações de arquivo são suportadas?</h3>
