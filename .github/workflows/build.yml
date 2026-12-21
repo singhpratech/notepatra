@@ -296,25 +296,31 @@ jobs:
           bash scripts/linux-launch-smoke.sh "$APPIMAGE" 8
 
       # Tests that need DuckDB (the DuckDB wrapper, the database tree on
-      # DuckDB files, MCP describe on a DuckDB file). No Lite tree builds them,
-      # so they run here, in the existing build-full tree, configured with the
-      # same flags as above plus -DBUILD_TESTING=ON. LAST in the job, after
-      # every upload and smoke test, and it builds only these three test
-      # targets: no shipped artifact is rebuilt, repacked or uploaded again.
+      # DuckDB files, MCP describe on a DuckDB file, and the DuckDB sections
+      # of test_ai_agent_loop and test_preview_pane, which the Lite trees
+      # compile without). No Lite tree builds them, so they run here, in the
+      # existing build-full tree, configured with the same flags as above plus
+      # -DBUILD_TESTING=ON. LAST in the job, after every upload and smoke
+      # test, and it builds only these five test targets: no shipped artifact
+      # is rebuilt, repacked or uploaded again. test_preview_pane renders
+      # with WebEngine, so it runs on a private X server.
       - name: Full-only DuckDB tests (build-full)
-        timeout-minutes: 30
+        timeout-minutes: 45
         shell: bash
         run: |
           cd build-full
           cmake .. -DCMAKE_BUILD_TYPE=Release -DNOTEPATRA_WITH_WEBENGINE=ON -DBUILD_TESTING=ON
           cmake --build . --parallel "$(nproc)" \
-            --target test_duckdb test_db_query_runner test_mcp_host_control
-          for T in test_duckdb test_db_query_runner test_mcp_host_control; do
+            --target test_duckdb test_db_query_runner test_mcp_host_control test_ai_agent_loop test_preview_pane
+          for T in test_duckdb test_db_query_runner test_mcp_host_control test_ai_agent_loop test_preview_pane; do
             LISTED=$(ctest -N -R "^${T}\$")
             grep -q "Total Tests: 1" <<<"$LISTED" || { echo "::error::$T is not registered in build-full"; echo "$LISTED"; exit 1; }
           done
           QT_QPA_PLATFORM=offscreen NOTEPATRA_NO_UPDATE_CHECK=1 \
-            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_mcp_host_control)$'
+            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_mcp_host_control|test_ai_agent_loop)$'
+          # The runner's AppArmor blocks Chromium's user-namespace sandbox.
+          QT_QPA_PLATFORM=xcb NOTEPATRA_NO_UPDATE_CHECK=1 QTWEBENGINE_DISABLE_SANDBOX=1 \
+            xvfb-run -a ctest --output-on-failure -R '^test_preview_pane$'
 
   build-linux-arm:
     runs-on: ubuntu-24.04-arm

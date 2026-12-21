@@ -1390,6 +1390,35 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_prompt_composit
     set_tests_properties(test_ai_prompt_composition PROPERTIES LABELS "unit;ai" TIMEOUT 60)
 endif()
 
+# AI context budget: window derivation, token estimate, tool-result cap and
+# elision order (header-only, pure).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_context_budget.cpp")
+    add_executable(test_ai_context_budget
+        test_ai_context_budget.cpp
+        src/ai_context_budget.h
+    )
+    target_include_directories(test_ai_context_budget PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_context_budget PRIVATE Qt5::Core)
+    target_compile_definitions(test_ai_context_budget PRIVATE
+        NOTEPATRA_TOKEN_SAMPLES="${CMAKE_SOURCE_DIR}/tests/fixtures/token_estimate")
+    add_test(NAME test_ai_context_budget COMMAND $<TARGET_FILE:test_ai_context_budget>)
+    set_tests_properties(test_ai_context_budget PROPERTIES LABELS "unit;ai" TIMEOUT 60)
+endif()
+
+# Property test of the request fitting (planRequest / fitMessages): random
+# conversations from fixed seeds, checked for protocol validity, overflow,
+# the tool-round reply room, idempotence and monotonicity.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_fit_fuzz.cpp")
+    add_executable(test_ai_fit_fuzz
+        test_ai_fit_fuzz.cpp
+        src/ai_context_budget.h
+    )
+    target_include_directories(test_ai_fit_fuzz PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_fit_fuzz PRIVATE Qt5::Core)
+    add_test(NAME test_ai_fit_fuzz COMMAND $<TARGET_FILE:test_ai_fit_fuzz>)
+    set_tests_properties(test_ai_fit_fuzz PROPERTIES LABELS "unit;ai" TIMEOUT 300)
+endif()
+
 # v0.1.37 — comprehensive lexer-coverage check. Walks every QsciLexer
 # subclass + every Notepatra-local lexer, applies palette in Light /
 # Dark / Monokai, and asserts no non-Default style falls through to
@@ -1712,7 +1741,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_agent_loop.cpp"
     set_tests_properties(test_ai_agent_loop PROPERTIES
         LABELS "integration;ai;agent-loop"
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 180)
+        TIMEOUT 900)  # slowest measured under load: 276 s (Full); 2x that, x1.5 for Windows = 828
 endif()
 
 # v0.1.68 — integration test for AI dock auto-exit-fullscreen on tab
@@ -4260,7 +4289,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_duckdb.cpp"
         )
     endif()
     add_test(NAME test_duckdb COMMAND $<TARGET_FILE:test_duckdb>)
-    set_tests_properties(test_duckdb PROPERTIES LABELS "unit;duckdb;data")
+    set_tests_properties(test_duckdb PROPERTIES LABELS "unit;duckdb;data" TIMEOUT 120)
     message(STATUS "DuckDB smoke test enabled — target: test_duckdb")
 endif()
 

@@ -35,6 +35,9 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QTcpServer>
+#include <QTcpSocket>
+#include <QFile>
+#include <memory>
 #include <QTimer>
 #include <QElapsedTimer>
 #include <QTemporaryDir>
@@ -297,6 +300,112 @@ static int runOpenRouter401Section() {
     return 0;
 }
 
+// ── Part 3 (offline): an HTTP error body from an OpenAI-compatible server ──
+// A local server answers HTTP 500 with a body of `size` bytes: a JSON error
+// whose message is `size` characters long, or (raw) that many plain bytes.
+// The body is written in 1 MB steps, so the server itself holds little.
+class ErrorBodyServer : public QTcpServer {
+public:
+    qint64 size = 0;
+    bool json = true;
+protected:
+    void incomingConnection(qintptr fd) override {
+        auto *s = new QTcpSocket(this);
+        s->setSocketDescriptor(fd);
+        auto sent = std::make_shared<qint64>(-1);
+        auto pump = [this, s, sent]() {
+            if (*sent < 0) {
+                const QByteArray body = json ? "{\"error\":{\"message\":\"" + QByteArray(int(size), 'x') + "\"}}"
+                                             : QByteArray();
+                s->write("HTTP/1.1 500 Internal Server Error\r\nContent-Type: application/json\r\n"
+                         "Content-Length: " + QByteArray::number(json ? body.size() : size) +
+                         "\r\nConnection: close\r\n\r\n" + body);
+                *sent = json ? size : 0;
+            }
+            while (*sent < size && s->bytesToWrite() < 4 * 1024 * 1024) {
+                const qint64 n = qMin<qint64>(1024 * 1024, size - *sent);
+                s->write(QByteArray(int(n), 'x'));
+                *sent += n;
+            }
+            if (*sent == size) {  // all of it queued: close once it is written
+                *sent = size + 1;
+                s->disconnectFromHost();
+            }
+        };
+        // Answer once the whole request is in: closing with part of it
+        // unread would reset the connection and lose the answer's end.
+        auto req = std::make_shared<QByteArray>();
+        connect(s, &QTcpSocket::readyRead, s, [s, pump, sent, req]() {
+            *req += s->readAll();
+            const int end = req->indexOf("\r\n\r\n");
+            if (*sent >= 0 || end < 0) return;
+            qint64 len = 0;
+            for (const QByteArray &h : req->left(end).split('\n'))
+                if (h.toLower().startsWith("content-length:")) len = h.mid(15).trimmed().toLongLong();
+            if (req->size() >= end + 4 + len) pump();
+        });
+        connect(s, &QTcpSocket::bytesWritten, s, [pump]() { pump(); });
+        connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
+    }
+};
+
+#ifdef Q_OS_LINUX
+// The process's peak resident memory so far, in MB (VmHWM).
+static qint64 peakRssMb() {
+    QFile f(QStringLiteral("/proc/self/status"));
+    if (!f.open(QIODevice::ReadOnly)) return -1;
+    for (const QByteArray &line : f.readAll().split('\n'))
+        if (line.startsWith("VmHWM:")) return line.mid(6).trimmed().split(' ').first().toLongLong() / 1024;
+    return -1;
+}
+#endif
+
+static void runErrorBodySections() {
+    std::printf("Part 3: HTTP error bodies of an OpenAI-compatible server\n");
+    Config::instance().aiBackend = QStringLiteral("llama.cpp");  // a local server, no key
+    {
+        // A long error message: the bubble shows a few KB of it, not all.
+        ErrorBodyServer srv;
+        srv.size = 200 * 1000;
+        srv.json = true;
+        EXPECT("error server listening", srv.listen(QHostAddress::LocalHost, 0));
+        OllamaClient client;
+        client.setBackend(OllamaClient::OpenAICompat);
+        client.setBaseUrl(QStringLiteral("http://127.0.0.1:%1/v1").arg(srv.serverPort()));
+        client.setModel("test-model");
+        const CaseResult r = runGenerate(client, "hello");
+        std::printf("    %d error(s), %d finish(es), after %lld ms; error of %d characters: %s\n", r.errors, r.finishes,
+                    (long long)r.ms, int(r.lastError.size()), qPrintable(r.lastError.left(120)));
+        EXPECT("a long error body: one error()", r.errors == 1 && r.finishes == 0);
+        EXPECT("a long error body: it names the status", r.lastError.contains(QStringLiteral("HTTP 500")));
+        EXPECT("a long error body: the server's words are shown, cut to a few KB",
+               r.lastError.contains(QStringLiteral("xxxx")) && r.lastError.size() < 2200);
+    }
+#ifdef Q_OS_LINUX
+    {
+        // A huge body (256 MB): read and dropped past the 64 MB cap, so the
+        // client never holds it whole.
+        ErrorBodyServer srv;
+        srv.size = qint64(256) * 1024 * 1024;
+        srv.json = false;
+        EXPECT("huge error server listening", srv.listen(QHostAddress::LocalHost, 0));
+        OllamaClient client;
+        client.setBackend(OllamaClient::OpenAICompat);
+        client.setBaseUrl(QStringLiteral("http://127.0.0.1:%1/v1").arg(srv.serverPort()));
+        client.setModel("test-model");
+        const qint64 before = peakRssMb();
+        const CaseResult r = runGenerate(client, "hello", QJsonArray(), 30000);
+        const qint64 after = peakRssMb();
+        std::printf("    peak memory %lld MB -> %lld MB, error after %lld ms\n", (long long)before,
+                    (long long)after, (long long)r.ms);
+        EXPECT("a huge error body: one error(), with the status",
+               r.errors == 1 && r.lastError.contains(QStringLiteral("HTTP 500")));
+        EXPECT("a huge error body: the client kept at most about the cap (< 200 MB more at peak)",
+               before > 0 && after - before < 200);
+    }
+#endif
+}
+
 int main(int argc, char *argv[]) {
     // Hermetic HOME so we never read or clobber the user's real config.json.
     QTemporaryDir tmp;
@@ -307,6 +416,10 @@ int main(int argc, char *argv[]) {
     // Part 1 — offline, deterministic, must be green even with no network.
     runOfflineErrorPathSections();
     std::printf("Part 1 summary: %d pass, %d fail\n", g_pass, g_fail);
+
+    // Part 3 — offline, a local server's HTTP error bodies.
+    runErrorBodySections();
+    std::printf("Parts 1 and 3 summary: %d pass, %d fail\n", g_pass, g_fail);
 
     // Part 2 — network-dependent OpenRouter 401 (skip-tolerant).
     const int netRc = runOpenRouter401Section();

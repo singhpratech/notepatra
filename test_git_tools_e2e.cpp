@@ -615,8 +615,9 @@ static void testGitShow(const RepoFixture &fx) {
         call.args = QJsonObject{{"commit", ""}};
         AiTools::ToolResult r = AiTools::execute(call, fx.ws);
         check("git_show empty: isError", r.isError);
-        check("git_show empty: kind=io_error",
-              r.errorKind == "io_error");
+        // A required argument left empty is refused before the tool runs.
+        check("git_show empty: kind=invalid_args",
+              r.errorKind == "invalid_args");
     }
 
     // Missing commit field

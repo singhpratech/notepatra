@@ -58,13 +58,26 @@ struct Record {
     // false keeps every existing desktop caller byte-for-byte unchanged.
     // v0.1.131: also set for unapproved AI query_sql; remote targets keep the network.
     bool sandboxFilesystem = false;
+    // Runtime-only (never serialized): who runs this query, in words, so a
+    // DuckDB database file in use by it can be named to anyone else who
+    // wants it ("the SQL notebook").
+    QString usedBy;
+    // Runtime-only (never serialized): a write run with allowMutation passed
+    // classifyApprovedWrite first (one statement, no ATTACH / IMPORT / COPY /
+    // LOAD ...). A write that did not (the SQL notebook with "Allow writes")
+    // opens DuckDB exclusive (DuckDb::Client::Use::exclusive): no other
+    // DuckDB instance of the app is open while it runs.
+    bool writeVetted = false;
 
     // TRANSIENT / runtime-only (never serialized), like sandboxFilesystem: set
     // only by the SQL notebook for a cell run with "Allow writes" on. That cell
     // is the user's own SQL that no classifier vetted, and on DuckDB it may run
     // several statements (the notebook's batch feature). Every other DuckDB
     // query (a classified read, an approved write) runs only if DuckDB's own
-    // parser reads exactly one statement in it.
+    // parser reads exactly one statement in it. A record marked writeVetted
+    // runs one statement even with this set: runQuery takes DuckDB's
+    // multi-statement path only for allowMutation && unvettedBatch &&
+    // !writeVetted.
     bool unvettedBatch = false;
 
     QJsonObject toJson() const;
@@ -176,10 +189,15 @@ bool isMutation(const QString &sql);
 // CSV/Parquet/JSON/S3 data source, opens attached *database files* READ_ONLY
 // when !allowMutation (the in-memory scratch DB used to ingest data sources
 // always stays writable), registers the source, and configures S3. Returns
-// false and writes *outErr / *outErrKind on failure.
+// false and writes *outErr / *outErrKind on failure. A database file in use
+// by another instance (DuckDb::Client::open) is waited for while `token` is
+// given and not interrupted ("not_started" when it is), else refused at once
+// ("file_in_use").
+class QueryInterruptToken;
 bool openDuckDbForRecord(const Record &r, bool allowMutation,
                          DuckDb::Client &client,
-                         QString *outErr, QString *outErrKind);
+                         QString *outErr, QString *outErrKind,
+                         QueryInterruptToken *token = nullptr);
 #endif
 
 // Convenience: open + run a single SELECT, return rows as JSON, close.
@@ -196,9 +214,13 @@ struct QueryResult {
     bool truncated = false;
     QString error;        // driver error text on failure
     QString errorKind;    // "non_select" | "no_connection" | "open_failed" |
-                          //  "exec_failed" | "syntax" | "cancelled" | "timeout"
+                          //  "exec_failed" | "syntax" | "cancelled" | "timeout" |
+                          //  "not_started" (interrupted before it ran) |
+                          //  "file_in_use" (a DuckDB file held by another query)
     QString warning;      // non-fatal note (e.g. read-only session could not
                           // be enforced on the server — classifier only)
+    int rowsAffected = -1;  // a statement that changed data: rows it changed
+                            // as the driver reports them (-1: not reported)
 };
 
 // v0.1.115 (F1) — thread-safe cancel token for a runQuery() call in flight.
@@ -226,6 +248,9 @@ public:
     // Flag the token and invoke any currently-bound interrupt callback. Thread-safe.
     void requestInterrupt();
     bool interruptRequested() const { return m_flag.load(); }
+    // True while an interrupt callback is bound: the engine running the
+    // statement can really be interrupted now (DuckDB), not only flagged.
+    bool interruptible();
 
     // Called by runQuery on the worker thread around the interruptible exec().
     // bind() publishes the callback under the lock; unbind() clears it so a late
@@ -234,10 +259,30 @@ public:
     void bind(std::function<void()> interruptFn);
     void unbind();
 
+    // What the query waits for, as DuckDb::Client::Use::waiting words it
+    // ("the database file, which X is using", "DuckDB, which X is ...");
+    // empty: not waiting. Set by the worker while DuckDb::Client::open
+    // waits; read anywhere. waitingFor() is English (for the model and MCP),
+    // waitingForShown() the same in the user's language.
+    void setWaitingFor(const QString &holder, const QString &shown);
+    QString waitingFor();
+    QString waitingForShown();
+    // The statement starts (it got its connection): false, and it must not
+    // run, when an interrupt came first. Atomic with cancelIfNotStarted.
+    bool tryStart();
+    bool started() const { return m_started.load(); }
+    // Interrupts the statement only if it has not started: true when it
+    // now never will (a change waiting for its file is cancelled, one
+    // already running is left to finish).
+    bool cancelIfNotStarted();
+
 private:
     std::atomic<bool> m_flag{false};
-    QMutex m_mx;                          // guards m_interrupt
+    std::atomic<bool> m_started{false};
+    QMutex m_mx;                          // guards m_interrupt, m_waitingFor
     std::function<void()> m_interrupt;
+    QString m_waitingFor;
+    QString m_waitingForShown;
 };
 
 // `token` (optional) makes a DuckDB query interruptible from another thread —
@@ -257,7 +302,9 @@ QueryResult runQuery(const Record &r,
 // connect"). Used to drive the Data-mode attached-schema chip + system
 // prompt injection so the model knows what's available before it picks
 // a query.
-QStringList listTables(const Record &r, bool *outOk = nullptr);
+// outErrorKind: runQuery's errorKind when it fails ("file_in_use": a DuckDB
+// file another part of the app has open just now).
+QStringList listTables(const Record &r, bool *outOk = nullptr, QString *outErrorKind = nullptr);
 
 // Returns the list of QSqlDatabase driver IDs available at runtime
 // (after Qt has loaded its plugins). Used by the dialog to warn when a
