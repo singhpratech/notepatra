@@ -166,7 +166,6 @@
                     <th scope="col">インターフェイス</th>
                     <th scope="col">Qt自身のボタン</th>
                     <th scope="col">アプリが表示する数字</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">フォネティック入力</th>
                     <th scope="col">仮想キーボード</th>
                     <th scope="col">絵文字と記号</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span> <span class="note">ロシア語</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">フォネティック入力は、マラーティー語、ベンガル語、タミル語、テルグ語、グジャラート語、パンジャーブ語、カンナダ語、マラヤーラム語にも対応しています。ただし、これらの言語へのインターフェイスの翻訳はまだありません。</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">入力</div>
         <h2 class="section-title" id="typing-title">どんなキーボードでも、自分の言語の文字で入力</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>フォネティック入力</h3>
                 <p><kbd>Ctrl+Shift+Space</kbd>を押してラテン文字で入力すると、Notepatraがその言語本来の文字に変換して書き込みます。<span lang="hi">kaam → काम</span>、<span lang="hi">kya → क्या</span>。入力中の単語はカーソル位置の小さなボックスに表示され、確定した単語だけがファイルに入ります。</p>
                 <ul>
                     <li>まずヒンディー語、そしてマラーティー語、ベンガル語、タミル語、テルグ語、グジャラート語、パンジャーブ語、カンナダ語、マラヤーラム語。</li>
                     <li>韓国語のハングル、日本語のかな、声調記号付きの中国語ピンイン。</li>
-                    <li>フランス語、スペイン語、ドイツ語、ポルトガル語のアクセント記号：<code>e'</code> → é。</li>
+                    <li>フランス語、スペイン語、ドイツ語、ポルトガル語のアクセント記号：<code>e'</code> → é、<code>u"</code> → ü。</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>仮想キーボード</h3>
-                <p>対応するすべての言語で使える、フローティング表示のキーボードです。マウスでキーをクリックすることも、手元のキーボードで入力して、選んだ配列上で対応するキーが光るのを確認することもできます。必要な文字のキーが手元のキーボードにないときに便利です。</p>
+                <p>対応するすべての言語で使える、フローティング表示のキーボードです。<kbd>Ctrl+Alt+K</kbd>で開きます。マウスでキーをクリックすることも、手元のキーボードで入力することもできます。手元のキーを押すと、選んだ配列で同じ位置にある文字が入力され、そのキーが光ります。移動、サイズ変更、半透明表示ができ、ウィンドウ下部にドッキングすることもできます。必要な文字のキーが手元のキーボードにないときに便利です。</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>絵文字と記号</h3>
-                <p>絵文字、矢印、通貨記号、数学記号を、ひとつのピッカーから探して挿入できます。また、<code>20B9</code>のように文字コードを入力して<kbd>Alt+X</kbd>を押すと、₹に変換されます。</p>
+                <p>絵文字、矢印、通貨記号、数学記号を、ひとつのピッカーから探して挿入できます。ピッカーは<kbd>Ctrl+Shift+;</kbd>または右クリックメニューから開きます。また、<code>20B9</code>のように文字コードを入力して<kbd>Alt+X</kbd>を押すと、₹に変換されます。</p>
             </div>
         </div>
     </section>

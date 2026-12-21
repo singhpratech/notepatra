@@ -166,7 +166,6 @@
                     <th scope="col">Interface</th>
                     <th scope="col">Botões do próprio Qt</th>
                     <th scope="col">Algarismos exibidos</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">Digitação fonética</th>
                     <th scope="col">Teclado virtual</th>
                     <th scope="col">Emoji e símbolos</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span> <span class="note">russo</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">A digitação fonética também cobre marati, bengali, tâmil, télugo, guzerate, punjabi, canarês e malaiala, embora a interface ainda não esteja traduzida para esses idiomas.</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">Digitação</div>
         <h2 class="section-title" id="typing-title">Digite no seu sistema de escrita, em qualquer teclado</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>Digitação fonética</h3>
                 <p>Pressione <kbd>Ctrl+Shift+Space</kbd> e digite um idioma com letras latinas; o Notepatra escreve no sistema de escrita próprio desse idioma. <span lang="hi">kaam → काम</span>, <span lang="hi">kya → क्या</span>. A palavra que você está digitando fica numa caixinha junto ao cursor, e só a palavra pronta vai para o seu arquivo.</p>
                 <ul>
                     <li>Primeiro o híndi, depois marati, bengali, tâmil, télugo, guzerate, punjabi, canarês e malaiala.</li>
                     <li>Hangul coreano, kana japonês e pinyin chinês com marcas de tom.</li>
-                    <li>Acentos para francês, espanhol, alemão e português: <code>e'</code> → é.</li>
+                    <li>Acentos para francês, espanhol, alemão e português: <code>e'</code> → é, <code>u"</code> → ü.</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>Teclado virtual</h3>
-                <p>Um teclado flutuante para cada idioma suportado. Clique nas teclas com o mouse, ou digite no seu próprio teclado e veja a tecla correspondente acender no layout que você escolheu. Útil quando o seu teclado não tem a tecla da letra de que você precisa.</p>
+                <p>Um teclado flutuante para cada idioma suportado, que abre com <kbd>Ctrl+Alt+K</kbd>. Clique nas teclas com o mouse, ou digite no seu próprio teclado: cada tecla escreve o que o layout que você escolheu tem no mesmo lugar, e acende. Você pode movê-lo, redimensioná-lo, deixá-lo transparente ou encaixá-lo na parte de baixo da janela. Útil quando o seu teclado não tem a tecla da letra de que você precisa.</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>Emoji e símbolos</h3>
-                <p>Navegue e insira emoji, setas, símbolos de moedas e símbolos matemáticos a partir de um único seletor. Ou digite o código de um caractere, por exemplo <code>20B9</code>, e pressione <kbd>Alt+X</kbd> para transformá-lo em ₹.</p>
+                <p>Navegue e insira emoji, setas, símbolos de moedas e símbolos matemáticos a partir de um único seletor, que abre com <kbd>Ctrl+Shift+;</kbd> ou pelo menu do botão direito. Ou digite o código de um caractere, por exemplo <code>20B9</code>, e pressione <kbd>Alt+X</kbd> para transformá-lo em ₹.</p>
             </div>
         </div>
     </section>

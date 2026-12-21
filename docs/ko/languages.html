@@ -166,7 +166,6 @@
                     <th scope="col">인터페이스</th>
                     <th scope="col">Qt 자체 버튼</th>
                     <th scope="col">앱이 표시하는 숫자</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">발음 입력</th>
                     <th scope="col">가상 키보드</th>
                     <th scope="col">이모지 및 기호</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span> <span class="note">러시아어</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">발음 입력은 마라티어, 벵골어, 타밀어, 텔루구어, 구자라트어, 펀자브어, 칸나다어, 말라얄람어도 지원하지만, 아직 이 언어들로 인터페이스가 번역되어 있지는 않습니다.</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">입력</div>
         <h2 class="section-title" id="typing-title">어떤 키보드로든 내 언어의 문자로 입력하기</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>발음 입력</h3>
                 <p><kbd>Ctrl+Shift+Space</kbd>를 누르고 라틴 문자로 입력하면 Notepatra가 해당 언어의 문자로 바꿔 씁니다. <span lang="hi">kaam → काम</span>, <span lang="hi">kya → क्या</span>. 입력 중인 단어는 커서 옆의 작은 상자에서 기다리고, 완성된 단어만 파일에 들어갑니다.</p>
                 <ul>
                     <li>힌디어를 시작으로 마라티어, 벵골어, 타밀어, 텔루구어, 구자라트어, 펀자브어, 칸나다어, 말라얄람어.</li>
                     <li>한국어 한글, 일본어 가나, 성조 부호가 붙은 중국어 병음.</li>
-                    <li>프랑스어, 스페인어, 독일어, 포르투갈어의 악센트: <code>e'</code> → é.</li>
+                    <li>프랑스어, 스페인어, 독일어, 포르투갈어의 악센트: <code>e'</code> → é, <code>u"</code> → ü.</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>가상 키보드</h3>
-                <p>지원하는 모든 언어에 대해 화면에 떠 있는 키보드를 제공합니다. 마우스로 키를 클릭하거나, 내 키보드로 입력하면서 선택한 자판 배열에서 해당 키가 켜지는 것을 볼 수 있습니다. 필요한 글자의 키가 키보드에 없을 때 편리합니다.</p>
+                <p>지원하는 모든 언어에 대해 화면에 떠 있는 키보드를 제공하며, <kbd>Ctrl+Alt+K</kbd>로 엽니다. 마우스로 키를 클릭하거나 내 키보드로 입력할 수 있습니다. 내 키보드의 키를 누르면 선택한 자판 배열에서 같은 자리에 있는 글자가 입력되고 그 키가 켜집니다. 위치와 크기를 바꾸거나 반투명하게 만들 수 있고, 창 아래쪽에 도킹할 수도 있습니다. 필요한 글자의 키가 키보드에 없을 때 편리합니다.</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>이모지 및 기호</h3>
-                <p>선택기 하나에서 이모지, 화살표, 통화 기호, 수학 기호를 찾아보고 삽입할 수 있습니다. 또는 <code>20B9</code>처럼 문자 코드를 입력하고 <kbd>Alt+X</kbd>를 누르면 ₹로 바뀝니다.</p>
+                <p>선택기 하나에서 이모지, 화살표, 통화 기호, 수학 기호를 찾아보고 삽입할 수 있습니다. 선택기는 <kbd>Ctrl+Shift+;</kbd> 또는 오른쪽 클릭 메뉴로 엽니다. 또는 <code>20B9</code>처럼 문자 코드를 입력하고 <kbd>Alt+X</kbd>를 누르면 ₹로 바뀝니다.</p>
             </div>
         </div>
     </section>

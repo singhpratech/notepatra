@@ -166,7 +166,6 @@
                     <th scope="col">इंटरफ़ेस</th>
                     <th scope="col">Qt के अपने बटन</th>
                     <th scope="col">ऐप में दिखने वाले अंक</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">फ़ोनेटिक टाइपिंग</th>
                     <th scope="col">वर्चुअल कीबोर्ड</th>
                     <th scope="col">इमोजी और चिह्न</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span> <span class="note">रूसी</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">फ़ोनेटिक टाइपिंग मराठी, बांग्ला, तमिल, तेलुगु, गुजराती, पंजाबी, कन्नड़ और मलयालम में भी काम करती है, हालाँकि इन भाषाओं में इंटरफ़ेस का अनुवाद अभी नहीं हुआ है।</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">टाइपिंग</div>
         <h2 class="section-title" id="typing-title">अपनी लिपि में लिखें, किसी भी कीबोर्ड पर</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>फ़ोनेटिक टाइपिंग</h3>
                 <p><kbd>Ctrl+Shift+Space</kbd> दबाएँ और किसी भाषा को रोमन (लैटिन) अक्षरों में टाइप करें; Notepatra उसे उसी भाषा की लिपि में लिख देता है। <span lang="hi">kaam → काम</span>, <span lang="hi">kya → क्या</span>। जो शब्द आप टाइप कर रहे हैं, वह कर्सर के पास एक छोटे बॉक्स में रहता है, और फ़ाइल में सिर्फ़ पूरा हुआ शब्द ही जाता है।</p>
                 <ul>
                     <li>सबसे पहले हिन्दी, फिर मराठी, बांग्ला, तमिल, तेलुगु, गुजराती, पंजाबी, कन्नड़ और मलयालम।</li>
                     <li>कोरियाई हंगुल, जापानी काना, और टोन चिह्नों वाला चीनी पिनयिन।</li>
-                    <li>फ़्रेंच, स्पैनिश, जर्मन और पुर्तगाली के एक्सेंट: <code>e'</code> → é।</li>
+                    <li>फ़्रेंच, स्पैनिश, जर्मन और पुर्तगाली के एक्सेंट: <code>e'</code> → é, <code>u"</code> → ü।</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>वर्चुअल कीबोर्ड</h3>
-                <p>हर समर्थित भाषा के लिए स्क्रीन पर तैरता एक कीबोर्ड। माउस से कुंजियों पर क्लिक करें, या अपने कीबोर्ड पर टाइप करें और देखें कि आपके चुने लेआउट में वही कुंजी चमक उठती है। तब बहुत काम आता है जब आपके कीबोर्ड पर ज़रूरी अक्षर की कुंजी ही न हो।</p>
+                <p>हर समर्थित भाषा के लिए स्क्रीन पर तैरता एक कीबोर्ड, जो <kbd>Ctrl+Alt+K</kbd> से खुलता है। माउस से कुंजियों पर क्लिक करें, या अपने कीबोर्ड पर टाइप करें: हर कुंजी वही अक्षर लिखती है जो आपके चुने लेआउट में उसकी जगह पर है, और वह कुंजी चमक उठती है। इसे खिसकाएँ, छोटा-बड़ा करें, पारदर्शी बनाएँ, या विंडो के नीचे डॉक कर दें। तब बहुत काम आता है जब आपके कीबोर्ड पर ज़रूरी अक्षर की कुंजी ही न हो।</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>इमोजी और चिह्न</h3>
-                <p>इमोजी, तीर, मुद्रा और गणित के चिह्न एक ही पिकर से देखें और डालें। या किसी अक्षर का कोड टाइप करें, जैसे <code>20B9</code>, और <kbd>Alt+X</kbd> दबाकर उसे ₹ में बदल दें।</p>
+                <p>इमोजी, तीर, मुद्रा और गणित के चिह्न एक ही पिकर से देखें और डालें; पिकर <kbd>Ctrl+Shift+;</kbd> से या राइट-क्लिक मेन्यू से खुलता है। या किसी अक्षर का कोड टाइप करें, जैसे <code>20B9</code>, और <kbd>Alt+X</kbd> दबाकर उसे ₹ में बदल दें।</p>
             </div>
         </div>
     </section>

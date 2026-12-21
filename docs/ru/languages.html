@@ -166,7 +166,6 @@
                     <th scope="col">Интерфейс</th>
                     <th scope="col">Собственные кнопки Qt</th>
                     <th scope="col">Цифры в приложении</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">Фонетический ввод</th>
                     <th scope="col">Виртуальная клавиатура</th>
                     <th scope="col">Эмодзи и символы</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">Фонетический ввод работает также для маратхи, бенгальского, тамильского, телугу, гуджарати, панджаби, каннада и малаялам, хотя интерфейс на эти языки пока не переведён.</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">Ввод текста</div>
         <h2 class="section-title" id="typing-title">Пишите своей письменностью на любой клавиатуре</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>Фонетический ввод</h3>
                 <p>Нажмите <kbd>Ctrl+Shift+Space</kbd> и набирайте текст латиницей — Notepatra запишет его письменностью нужного языка. <span lang="hi">kaam → काम</span>, <span lang="hi">kya → क्या</span>. Набираемое слово ждёт в маленьком окошке у курсора, и в файл попадает только готовое слово.</p>
                 <ul>
                     <li>В первую очередь хинди, а также маратхи, бенгальский, тамильский, телугу, гуджарати, панджаби, каннада и малаялам.</li>
                     <li>Корейский хангыль, японская кана и китайский пиньинь со знаками тонов.</li>
-                    <li>Диакритика для французского, испанского, немецкого и португальского: <code>e'</code> → é.</li>
+                    <li>Диакритика для французского, испанского, немецкого и португальского: <code>e'</code> → é, <code>u"</code> → ü.</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>Виртуальная клавиатура</h3>
-                <p>Плавающая клавиатура для каждого поддерживаемого языка. Нажимайте клавиши мышью или печатайте на своей клавиатуре и смотрите, как подсвечивается соответствующая клавиша в выбранной раскладке. Удобно, когда на вашей клавиатуре нет клавиши для нужной буквы.</p>
+                <p>Плавающая клавиатура для каждого поддерживаемого языка, открывается сочетанием <kbd>Ctrl+Alt+K</kbd>. Нажимайте клавиши мышью или печатайте на своей клавиатуре: каждая клавиша вводит то, что стоит на её месте в выбранной раскладке, и подсвечивается. Клавиатуру можно перемещать, менять её размер, делать полупрозрачной или закрепить внизу окна. Удобно, когда на вашей клавиатуре нет клавиши для нужной буквы.</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>Эмодзи и символы</h3>
-                <p>Просматривайте и вставляйте эмодзи, стрелки, символы валют и математические знаки из одного окна выбора. Или наберите код символа, например <code>20B9</code>, и нажмите <kbd>Alt+X</kbd>, чтобы превратить его в ₹.</p>
+                <p>Просматривайте и вставляйте эмодзи, стрелки, символы валют и математические знаки из одного окна выбора — оно открывается сочетанием <kbd>Ctrl+Shift+;</kbd> или из контекстного меню. Или наберите код символа, например <code>20B9</code>, и нажмите <kbd>Alt+X</kbd>, чтобы превратить его в ₹.</p>
             </div>
         </div>
     </section>

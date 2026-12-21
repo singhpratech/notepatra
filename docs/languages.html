@@ -166,7 +166,6 @@
                     <th scope="col">Interface</th>
                     <th scope="col">Qt's own buttons</th>
                     <th scope="col">Digits the app shows</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">Phonetic typing</th>
                     <th scope="col">Virtual keyboard</th>
                     <th scope="col">Emoji &amp; Symbols</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span> <span class="note">Russian</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">Phonetic typing also covers Marathi, Bengali, Tamil, Telugu, Gujarati, Punjabi, Kannada and Malayalam, although the interface is not translated into those languages yet.</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">Typing</div>
         <h2 class="section-title" id="typing-title">Type in your script, on any keyboard</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>Phonetic typing</h3>
                 <p>Press <kbd>Ctrl+Shift+Space</kbd> and type a language in Latin letters; Notepatra writes it in its own script. <span lang="hi">kaam → काम</span>, <span lang="hi">kya → क्या</span>. The word you are typing waits in a small box at the cursor, and only the finished word goes into your file.</p>
                 <ul>
                     <li>Hindi first, then Marathi, Bengali, Tamil, Telugu, Gujarati, Punjabi, Kannada and Malayalam.</li>
                     <li>Korean Hangul, Japanese kana and Chinese pinyin with tone marks.</li>
-                    <li>Accents for French, Spanish, German and Portuguese: <code>e'</code> → é.</li>
+                    <li>Accents for French, Spanish, German and Portuguese: <code>e'</code> → é, <code>u"</code> → ü.</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>Virtual keyboard</h3>
-                <p>A floating keyboard for every supported language. Click the keys with the mouse, or type on your own keyboard and watch the matching key light up in the layout you picked. Handy when your keyboard has no key for the letter you need.</p>
+                <p>A floating keyboard for every supported language; open it with <kbd>Ctrl+Alt+K</kbd>. Click the keys with the mouse, or type on your own keyboard: each key types what the layout you picked has in its place, and lights up. Move it, resize it, make it see-through, or dock it at the bottom of the window. Handy when your keyboard has no key for the letter you need.</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>Emoji &amp; Symbols</h3>
-                <p>Browse and insert emoji, arrows, currency and maths symbols from one picker. Or type a character's code, for example <code>20B9</code>, and press <kbd>Alt+X</kbd> to turn it into ₹.</p>
+                <p>Browse and insert emoji, arrows, currency and maths symbols from one picker, opened with <kbd>Ctrl+Shift+;</kbd> or from the right-click menu. Or type a character's code, for example <code>20B9</code>, and press <kbd>Alt+X</kbd> to turn it into ₹.</p>
             </div>
         </div>
     </section>

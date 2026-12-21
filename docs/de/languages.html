@@ -166,7 +166,6 @@
                     <th scope="col">Oberfläche</th>
                     <th scope="col">Schaltflächen von Qt</th>
                     <th scope="col">Ziffern in der App</th>
-                    <!-- TODO-REVIEW: the three columns below describe features planned for this release (phonetic typing, virtual keyboard, Emoji & Symbols). Confirm each ships before release; otherwise delete its column. -->
                     <th scope="col">Phonetische Eingabe</th>
                     <th scope="col">Bildschirmtastatur</th>
                     <th scope="col">Emoji &amp; Symbole</th>
@@ -185,34 +184,29 @@
                 <tr><td><span lang="ru">Русский</span> <span class="note">Russisch</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
-        <!-- TODO-REVIEW: confirm the Indic phonetic-typing list ships in this release. -->
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">Die phonetische Eingabe umfasst außerdem Marathi, Bengalisch, Tamil, Telugu, Gujarati, Punjabi, Kannada und Malayalam, auch wenn die Oberfläche noch nicht in diese Sprachen übersetzt ist.</p>
     </section>
 
-    <!-- TODO-REVIEW: everything in this section (phonetic typing, virtual keyboard, Emoji & Symbols, their shortcuts and examples) describes features planned for this release. Confirm the details against the shipped build, or delete the cards that do not ship. -->
     <section id="typing" aria-labelledby="typing-title">
         <div class="section-label">Eingabe</div>
         <h2 class="section-title" id="typing-title">In Ihrer Schrift tippen, auf jeder Tastatur</h2>
         <div class="features-grid">
-            <!-- TODO-REVIEW: phonetic typing -->
             <div class="feature-card">
                 <h3>Phonetische Eingabe</h3>
                 <p>Drücken Sie <kbd>Ctrl+Shift+Space</kbd> und tippen Sie eine Sprache in lateinischen Buchstaben; Notepatra schreibt sie in ihrer eigenen Schrift. <span lang="hi">kaam → काम</span>, <span lang="hi">kya → क्या</span>. Das Wort, das Sie gerade tippen, wartet in einem kleinen Kasten am Cursor, und erst das fertige Wort landet in Ihrer Datei.</p>
                 <ul>
                     <li>Zuerst Hindi, dann Marathi, Bengalisch, Tamil, Telugu, Gujarati, Punjabi, Kannada und Malayalam.</li>
                     <li>Koreanisches Hangul, japanisches Kana und chinesisches Pinyin mit Tonzeichen.</li>
-                    <li>Akzente für Französisch, Spanisch, Deutsch und Portugiesisch: <code>e'</code> → é.</li>
+                    <li>Akzente für Französisch, Spanisch, Deutsch und Portugiesisch: <code>e'</code> → é, <code>u"</code> → ü.</li>
                 </ul>
             </div>
-            <!-- TODO-REVIEW: virtual keyboard -->
             <div class="feature-card">
                 <h3>Bildschirmtastatur</h3>
-                <p>Eine schwebende Tastatur für jede unterstützte Sprache. Klicken Sie die Tasten mit der Maus an oder tippen Sie auf Ihrer eigenen Tastatur und sehen Sie, wie die passende Taste im gewählten Layout aufleuchtet. Praktisch, wenn Ihre Tastatur keine Taste für den benötigten Buchstaben hat.</p>
+                <p>Eine schwebende Tastatur für jede unterstützte Sprache, die sich mit <kbd>Ctrl+Alt+K</kbd> öffnet. Klicken Sie die Tasten mit der Maus an oder tippen Sie auf Ihrer eigenen Tastatur: Jede Taste schreibt, was im gewählten Layout an derselben Stelle liegt, und leuchtet auf. Sie lässt sich verschieben, in der Größe ändern, durchsichtig machen oder unten im Fenster andocken. Praktisch, wenn Ihre Tastatur keine Taste für den benötigten Buchstaben hat.</p>
             </div>
-            <!-- TODO-REVIEW: Emoji & Symbols picker and Alt+X -->
             <div class="feature-card">
                 <h3>Emoji &amp; Symbole</h3>
-                <p>Emoji, Pfeile, Währungs- und Mathematiksymbole in einer einzigen Auswahl durchsuchen und einfügen. Oder tippen Sie den Code eines Zeichens, zum Beispiel <code>20B9</code>, und drücken Sie <kbd>Alt+X</kbd>, um daraus ₹ zu machen.</p>
+                <p>Emoji, Pfeile, Währungs- und Mathematiksymbole in einer einzigen Auswahl durchsuchen und einfügen; sie öffnet sich mit <kbd>Ctrl+Shift+;</kbd> oder über das Rechtsklickmenü. Oder tippen Sie den Code eines Zeichens, zum Beispiel <code>20B9</code>, und drücken Sie <kbd>Alt+X</kbd>, um daraus ₹ zu machen.</p>
             </div>
         </div>
     </section>
