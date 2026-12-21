@@ -157,7 +157,7 @@
           "name": "O Notepatra é gratuito? Existe uma versão paga?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "O Notepatra é gratuito para sempre e licenciado sob a GPL-3.0. Não há versão paga, assinatura, upsell corporativo nem telemetria. O código-fonte é aberto no GitHub."
+            "text": "O Notepatra é gratuito para sempre e licenciado sob a GPL-3.0. Não há versão paga, assinatura, edição empresarial cobrada à parte nem telemetria. O código-fonte é aberto no GitHub."
           }
         },
         {
@@ -554,7 +554,7 @@
                     font-size: 14px; line-height: 1.6;">
             <strong style="color: var(--c-text); font-size: 15px;">💼 .zip portátil = o formato mais baixado.</strong>
             Extraia em qualquer lugar — pendrive, notebook corporativo bloqueado, pasta sincronizada na nuvem.
-            Zero registro, zero admin. Vem com dois auxiliares de um clique:
+            Nada gravado no Registro, sem precisar de administrador. Vem com dois auxiliares de um clique:
             <code style="color:var(--green); font-size: 12px;">register-associations.bat</code>
             adiciona o Notepatra ao "Abrir com" do Windows para 27 extensões de arquivo
             (<code>.txt .md .json .py .cpp .js .rs .go .sql .html .css</code> e outras),
@@ -582,7 +582,7 @@
                  style="display: block; width: 100%; height: auto; aspect-ratio: 900 / 454;">
         </div>
         <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim);">
-            Captura real — não é uma maquete. <a href="https://github.com/singhpratech/notepatra#readme" style="color: var(--c-accent); text-decoration: none;">Mais no GitHub →</a>
+            Captura real — não é montagem. <a href="https://github.com/singhpratech/notepatra#readme" style="color: var(--c-accent); text-decoration: none;">Mais no GitHub →</a>
         </div>
     </section>
 
@@ -654,14 +654,14 @@
     <section id="features">
         <div class="section-label">Recursos</div>
         <div class="section-title">Tudo de que você precisa. Nada além disso.</div>
-        <div class="section-desc">Construído sobre o QScintilla — um motor de edição baseado no Scintilla e testado em batalha. A E/S de arquivos e a pesquisa, os caminhos mais críticos, usam Rust para ter segurança de memória com entradas não confiáveis.</div>
+        <div class="section-desc">Construído sobre o QScintilla — um motor de edição consagrado, baseado no Scintilla. A E/S de arquivos e a pesquisa, os caminhos mais críticos, usam Rust para ter segurança de memória com entradas não confiáveis.</div>
 
         <div class="features-grid">
             <!-- Preview pane — v0.1.131 headline, improved in v0.1.131, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
                 <h3>Painel de pré-visualização — Markdown, HTML, notebooks, células SQL <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">MELHORADO NA v0.1.131</span></h3>
-                <p>Um painel ao lado do editor (<code>Ctrl+Shift+V</code> ou o botão <strong>Prévia</strong> na fileira de ferramentas). O <strong>Markdown</strong> é renderizado ao vivo enquanto você digita e segue o tema; o <strong>HTML</strong> é renderizado com o motor do Qt no Lite e com o Chromium no Full para Linux e Windows (o Full para macOS usa o motor do Qt) — JavaScript desligado, sem recursos remotos, e a página não consegue navegar o painel. Um <strong>Jupyter <code>.ipynb</code></strong> aparece como notebook somente leitura, com as saídas. Um arquivo <code>.sql</code> roda como <strong>células SQL</strong> separadas por <code>-- %%</code>: Executar, Executar tudo, Parar e <code>Ctrl+Return</code>, em um banco de dados temporário de rascunho ou em uma conexão salva que fica <strong>somente leitura até você marcar Permitir gravações</strong>. Nenhuma dependência nova, nenhuma rede.</p>
+                <p>Um painel ao lado do editor (<code>Ctrl+Shift+V</code> ou o botão <strong>Prévia</strong> na fileira de ferramentas). O <strong>Markdown</strong> é renderizado ao vivo enquanto você digita e segue o tema; o <strong>HTML</strong> é renderizado com o motor do Qt no Lite e com o Chromium no Full para Linux e Windows (o Full para macOS usa o motor do Qt) — JavaScript desligado, sem recursos remotos, e a página não consegue abrir outros endereços dentro do painel. Um <strong>Jupyter <code>.ipynb</code></strong> aparece como notebook somente leitura, com as saídas. Um arquivo <code>.sql</code> roda como <strong>células SQL</strong> separadas por <code>-- %%</code>: Executar, Executar tudo, Parar e <code>Ctrl+Return</code>, em um banco de dados temporário de rascunho ou em uma conexão salva que fica <strong>somente leitura até você marcar Permitir gravações</strong>. Nenhuma dependência nova, nenhuma rede.</p>
             </div>
             <!-- Password Generator — the v0.1.129 headline, now slot 2.
                  Only the current release carries a NEW pill — see stale-text-check. -->
@@ -708,14 +708,14 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-purple">📐</div>
                 <h3>Ferramenta de diagramas (.npd)</h3>
-                <p>Fluxogramas, diagramas ER e desenhos de sistemas a partir de uma pequena DSL de texto — o código <code>.npd</code> é a fonte da verdade, e a tela é uma projeção ao vivo. <strong>Descreva em inglês simples e um modelo local escreve o diagrama</strong> (você revisa antes de ele chegar à tela), comece de um modelo pronto ou digite você mesmo — e também <strong>Importar Mermaid</strong>, que agora mapeia <code>-.-&gt;</code> e <code>subgraph</code>. Desenho <strong>plano</strong>, como um diagrama de engenharia: sem degradês, sem sombras, borda de 1.5 px e a própria fonte do aplicativo. Duas paletas claras (<code>paper</code>, <code>slate</code>) se juntam às escuras, e o novo padrão <code>palette auto</code> segue o tema do aplicativo. 5 formas, ~55 ícones desenhados à mão, setas com rótulo + bidirecionais, <strong>arestas tracejadas</strong> (<code>a -.-&gt; b</code>) para o salto assíncrono ou sem garantia de entrega, <code>direction LR</code> para um layout da esquerda para a direita, contêineres <code>group "Label" : a b</code>, cartões <code>note</code> e uma caixa <code>legend</code>. Exporta para <strong>PNG / JPEG / PDF</strong> em todas as versões (e também SVG / HTML / WebP quando o seu Qt dá suporte). Abre pela barra de ferramentas, ao lado do Noter. <em>Renderiza nativamente no binário padrão — em todas as plataformas, sem WebEngine.</em></p>
+                <p>Fluxogramas, diagramas ER e desenhos de sistemas a partir de uma pequena DSL de texto — o código <code>.npd</code> é a fonte da verdade, e a tela é uma projeção ao vivo. <strong>Descreva em linguagem comum e um modelo local escreve o diagrama</strong> (você revisa antes de ele chegar à tela), comece de um modelo pronto ou digite você mesmo — e também <strong>Importar Mermaid</strong>, que agora mapeia <code>-.-&gt;</code> e <code>subgraph</code>. Desenho <strong>plano</strong>, como um diagrama de engenharia: sem degradês, sem sombras, borda de 1.5 px e a própria fonte do aplicativo. Duas paletas claras (<code>paper</code>, <code>slate</code>) se juntam às escuras, e o novo padrão <code>palette auto</code> segue o tema do aplicativo. 5 formas, ~55 ícones desenhados à mão, setas com rótulo + bidirecionais, <strong>arestas tracejadas</strong> (<code>a -.-&gt; b</code>) para o salto assíncrono ou sem garantia de entrega, <code>direction LR</code> para um layout da esquerda para a direita, contêineres <code>group "Label" : a b</code>, cartões <code>note</code> e uma caixa <code>legend</code>. Exporta para <strong>PNG / JPEG / PDF</strong> em todas as versões (e também SVG / HTML / WebP quando o seu Qt dá suporte). Abre pela barra de ferramentas, ao lado do Noter. <em>Renderiza nativamente no binário padrão — em todas as plataformas, sem WebEngine.</em></p>
             </div>
             <!-- AI Interaction Log — promoted to a prominent privacy /
                  transparency selling point in v0.1.97. Same halo treatment. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🔍</div>
                 <h3>Log de interações com a IA</h3>
-                <p><strong>Audite exatamente o que a sua IA fez — transparência, não só uma promessa.</strong> Cada requisição <em>e</em> resposta de qualquer back-end — local (Ollama / llama.cpp) ou na nuvem (OpenRouter / OpenAI / Azure / Ollama Cloud), incluindo o Extract do Noter — é registrada em um <strong>log SQLite local</strong> que você pode abrir e ler: data e hora, back-end, modelo, prompt + resposta completos, tokens, latência. As entradas são apagadas automaticamente após 7 dias; um filtro de credenciais mascara chaves de API / tokens / chaves PEM antes de gravar. O visualizador tem filtros, Exportar JSON e Remover antigos. Ativado por padrão; para desativar, desmarque 'Registrar interações com a IA' na janela Ferramentas → Log de interações com a IA…. <strong>Nenhum dado sai pela rede — é puramente local.</strong> Abra em <strong>Ferramentas → Log de interações com a IA…</strong></p>
+                <p><strong>Audite exatamente o que a sua IA fez — transparência, não só uma promessa.</strong> Cada requisição <em>e</em> resposta de qualquer back-end — local (Ollama / llama.cpp) ou na nuvem (OpenRouter / OpenAI / Azure / Ollama Cloud), incluindo o Extract do Noter — é registrada em um <strong>log SQLite local</strong> que você pode abrir e ler: data e hora, back-end, modelo, prompt + resposta completos, tokens, latência. As entradas são apagadas automaticamente após 7 dias; um filtro de credenciais mascara chaves de API / tokens / chaves PEM antes de gravar. O visualizador tem filtros, Exportar JSON e Remover antigos. Ativado por padrão; para desativar, abra a janela Ferramentas → Log de interações com a IA… e desmarque 'Registrar interações com a IA'. <strong>Nenhum dado sai pela rede — é puramente local.</strong> Abra em <strong>Ferramentas → Log de interações com a IA…</strong></p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-blue">⚡</div>
@@ -1067,7 +1067,7 @@
                 <p>Por padrão, não — o Notepatra prioriza o uso local. Escolha um back-end de IA local (o Ollama em <code>localhost:11434</code> ou o llama-server do llama.cpp em <code>localhost:8080</code>) e nada sai da sua máquina. A entrada llama.cpp também aceita uma URL definida por você, para direcioná-la a qualquer servidor compatível com OpenAI que você tenha instalado (são programas separados, que você instala e licencia). Os back-ends na nuvem (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) são <strong>opcionais</strong> e ficam na lista suspensa do painel de IA. Mesmo quando você os ativa, o filtro de credenciais da v0.1.55 remove chaves de API / tokens / blocos de chave privada de qualquer código ou conversa antes que saiam da máquina, e a opção "Anexar arquivo aberto automaticamente" (DESLIGADA por padrão, só no modo Programação) controla se o arquivo ativo no editor fica visível para o modelo. Dá para conferir com <code style="color:var(--green);font-size:12px;">strace</code>.</p>
             </div>
             <div class="feature-card">
-                <h3>Quais linguagens o Notepatra destaca?</h3>
+                <h3>Para quais linguagens o Notepatra tem destaque de sintaxe?</h3>
                 <p>238 tipos de arquivo com <strong>82 lexers de linguagens</strong> na v0.1.138 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialetos predefinidos), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile e outras. Cada lexer vem com a sintaxe de comentar / descomentar / comentar em bloco (Ctrl+/ para linha, Ctrl+Shift+Q para bloco) e a associação correta de extensões de arquivo.</p>
             </div>
             <div class="feature-card">
@@ -1079,7 +1079,7 @@
                 <p>Cada versão vem com checksums SHA-256, assinaturas cosign (Sigstore + Rekor) e procedência de build SLSA. Os scripts de instalação verificam o SHA-256 automaticamente e se recusam a instalar se algo não conferir. O guia completo está em <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a>.</p>
             </div>
             <div class="feature-card">
-                <h3>Ele abre arquivos grandes?</h3>
+                <h3>O Notepatra abre arquivos grandes?</h3>
                 <p>Sim — arquivos grandes carregam por inteiro. O núcleo em Rust usa carregamento mapeado em memória (mmap2), que evita ler o arquivo duas vezes ao abrir; depois o arquivo fica no buffer do editor (o pico de RAM durante o carregamento é de cerca de 3x o tamanho do arquivo, e ~1-2x depois de carregado). Arquivos de até ~1.86 GB carregam por inteiro; arquivos maiores abrem truncados e somente leitura. Em arquivos de 50 MB até ~1.86 GB, o lexer/destaque de sintaxe, o autocompletar, a quebra de linha e as guias de indentação são desativados automaticamente para manter tudo ágil, mas o arquivo continua totalmente editável.</p>
             </div>
             <div class="feature-card">
@@ -1105,7 +1105,7 @@
     <!-- CTA -->
     <div class="cta">
         <h2>Pronto para experimentar?</h2>
-        <p>Um comando. Sem instalador. Sem inchaço. Só um editor que funciona.</p>
+        <p>Um comando. Sem instalador. Sem excessos. Só um editor que funciona.</p>
         <div class="hero-buttons">
             <a href="#download" class="btn btn-primary">Baixar o Notepatra</a>
             <a href="https://github.com/singhpratech/notepatra" class="btn btn-secondary">Dar uma estrela no GitHub</a>
@@ -1141,7 +1141,7 @@
         <p><strong>Notepatra</strong></p>
         <p>Idealizado por <a href="https://theaivibe.org/about">Prateek Singh</a>.</p>
         <p>Gratuito para sempre · GPL-3.0 · <a href="/pt/" aria-current="page">Início</a> · <a href="/docs.html">Documentação (em inglês)</a> · <a href="/mcp.html">MCP (em inglês)</a> · <a href="/enterprise.html">Empresas (em inglês)</a> · <a href="/pt/languages.html">Idiomas</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">Segurança</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">Licença</a></p>
-        <p class="quote">"Não criei o Notepatra porque o mundo precisava de mais um editor de texto.<br>Criei porque todo desenvolvedor merece um que seja rápido, gratuito e amigo da IA."</p>
+        <p class="quote">"Não criei o Notepatra porque o mundo precisava de mais um editor de texto.<br>Criei porque todo desenvolvedor merece um que seja rápido, gratuito e pronto para a IA."</p>
 
         <div style="max-width: 720px; margin: 32px auto 0; padding: 20px 24px; background: var(--c-accent-soft); border: 1px solid var(--c-accent); border-radius: 12px; text-align: left;">
             <p style="font-size: 12px; color: var(--c-accent-hover); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px;">Isenção de garantia e limitação de responsabilidade</p>
