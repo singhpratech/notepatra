@@ -579,13 +579,23 @@ static void testQuickActionBubbleLanguage(AIPanel *p, FakeOllama &srv, const QSt
                                  "optimize", "translate", "fix-json", "fix-html", "fix-sql"};
     QHash<QString, QuickTurn> english;
     for (const QString &a : actions) english[a] = runQuickAction(p, srv, a, ws);
-    EXPECT("English: Explain bubble is the English instruction",
-           english["explain"].bubble == QLatin1String("Explain this code:\n\nQA_SELECTED = 42") &&
-               english["explain"].history == english["explain"].bubble);
+    // In the UI language the suite runs under (English by default): the model
+    // always gets the English instruction; the bubble shows the UI language,
+    // and a separate display text exists only where the two differ.
+    const QString explainShown = QCoreApplication::translate("AIPanel", "Explain this code:");
+    EXPECT("UI language: Explain bubble is the instruction in the UI language",
+           english["explain"].bubble == explainShown + QLatin1String("\n\nQA_SELECTED = 42"));
+    EXPECT("UI language: Explain history (sent to the model) is English",
+           english["explain"].history == QLatin1String("Explain this code:\n\nQA_SELECTED = 42") &&
+               english["explain"].body.contains("Explain this code"));
     bool englishNoSplit = true;
     for (const QString &a : actions)
-        englishNoSplit = englishNoSplit && !english[a].body.isEmpty() && english[a].display.isEmpty();
-    EXPECT("English: every action sent, no separate display text", englishNoSplit);
+        englishNoSplit = englishNoSplit && !english[a].body.isEmpty() &&
+                         (english[a].display.isEmpty() ? english[a].bubble == english[a].history
+                                                       : english[a].display == english[a].bubble);
+    EXPECT("UI language: every action sent, display text only where the bubble is not English",
+           englishNoSplit && english["explain"].display.isEmpty() ==
+                                 (explainShown == QLatin1String("Explain this code:")));
 
     BracketTranslator pseudo;
     QCoreApplication::installTranslator(&pseudo);

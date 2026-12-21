@@ -51,6 +51,7 @@
 #include <Qsci/qsciscintillabase.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 
 static int g_pass = 0, g_fail = 0;
@@ -131,26 +132,37 @@ static void settle() {
     for (int i = 0; i < 3; ++i) QApplication::processEvents();
 }
 
-static QAction *actionNamed(QMenu *menu, const QString &plain) {
+// A menu action by object name, or by its MainWindow source text as shown in
+// the UI language. Missing: a FAIL and an inert action, never a crash.
+static QAction *actionNamed(QMenu *menu, const QString &name, const QString &shown) {
     for (QAction *a : menu->actions()) {
-        if (QString(a->text()).remove(QLatin1Char('&')) == plain) return a;
+        if (a->objectName() == name || a->text() == shown) return a;
         if (a->menu())
-            if (QAction *found = actionNamed(a->menu(), plain)) return found;
+            if (QAction *found = actionNamed(a->menu(), name, shown)) return found;
     }
     return nullptr;
 }
 
-static QAction *actionNamed(MainWindow &mw, const QString &plain) {
+static QAction *actionNamed(MainWindow &mw, const char *name) {
+    const QString shown = QCoreApplication::translate("MainWindow", name);
     for (QAction *top : mw.menuBar()->actions())
         if (top->menu())
-            if (QAction *a = actionNamed(top->menu(), plain)) return a;
-    return nullptr;
+            if (QAction *a = actionNamed(top->menu(), QString::fromUtf8(name), shown)) return a;
+    std::printf("  [FAIL] menu action \"%s\" not found\n", name);
+    ++g_fail;
+    static QAction inert;
+    return &inert;
 }
 
 static Editor *freshTab(MainWindow &mw) {
-    actionNamed(mw, "New")->trigger();
+    actionNamed(mw, "&New")->trigger();
     QApplication::setActiveWindow(&mw);
     Editor *ed = mw.currentEditor();
+    if (!ed) {
+        std::printf("  [FAIL] New opened no editor tab; stopping\n");
+        std::printf("\n%d passed, %d failed\n", g_pass, g_fail + 1);
+        std::exit(1);
+    }
     ed->setFocus();
     settle();
     return ed;
@@ -277,7 +289,7 @@ static void viaPreferences(MainWindow &mw, const std::function<void(QDialog *)> 
             dlg->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
         }
     });
-    actionNamed(mw, "Preferences...")->trigger();
+    actionNamed(mw, "&Preferences...")->trigger();
     QApplication::setActiveWindow(&mw);
     settle();
     EXPECT("the Preferences dialog opened", ran);
@@ -358,10 +370,10 @@ static void testUndo(MainWindow &mw) {
 static void testMacro(MainWindow &mw) {
     std::printf("-- macros record the committed text\n");
     Editor *ed = freshTab(mw);
-    actionNamed(mw, "Start Recording")->trigger();
+    actionNamed(mw, "actMacroStart")->trigger();
     type(ed, "kaam kiya ");
-    actionNamed(mw, "Stop Recording")->trigger();
-    actionNamed(mw, "Playback")->trigger();
+    actionNamed(mw, "actMacroStop")->trigger();
+    actionNamed(mw, "actMacroPlay")->trigger();
     settle();
     EXPECT(shown("playback types the Hindi words again", ed->text()),
            ed->text() == u("काम किया काम किया "));
@@ -625,7 +637,9 @@ static void testTextFields(MainWindow &mw) {
     QLineEdit *go = nullptr;
     for (QWidget *w : fd->typingFields())
         if (auto *le = qobject_cast<QLineEdit *>(w))
-            if (le->placeholderText().contains("line number")) go = le;
+            if (le->placeholderText() == QCoreApplication::translate(
+                                             "FindReplaceDialog", "Enter line number or byte offset..."))
+                go = le;
     EXPECT("the Go To field is filtered", go && tc->isAttached(go));
     if (go) {
         go->clear();
@@ -767,11 +781,11 @@ static void testStyleTable(MainWindow &mw) {
     std::printf("-- the styles that compose, for every language\n");
     QStringList langs;
     for (QAction *top : mw.menuBar()->actions()) {
-        if (!top->menu() || QString(top->text()).remove('&') != QLatin1String("Language")) continue;
+        if (!top->menu() || top->text() != QCoreApplication::translate("MainWindow", "&Language")) continue;
         for (QAction *a : top->menu()->actions()) {
             if (a->isSeparator()) continue;
             if (a->menu()) {
-                if (QString(a->text()) == QLatin1String("More Languages"))
+                if (a->text() == QCoreApplication::translate("MainWindow", "More Languages"))
                     for (QAction *m : a->menu()->actions()) langs << m->text();
                 continue;
             }
@@ -808,7 +822,7 @@ static void testPendingWordSafety(MainWindow &mw, const QString &dir) {
     Editor *ed = openWith(mw, path, "seed ");
     ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
     type(ed, "kaam");
-    actionNamed(mw, "Save")->trigger();  // a menu click or the toolbar: no focus change
+    actionNamed(mw, "&Save")->trigger();  // a menu click or the toolbar: no focus change
     settle();
     EXPECT(shown("File > Save writes the pending word", readFile(path)), readFile(path) == u("seed काम"));
 
@@ -844,7 +858,7 @@ static void testPendingWordSafety(MainWindow &mw, const QString &dir) {
     });
     const int tabs = mw.findChild<TabManager *>()->count();
     QPointer<Editor> alive(ed);
-    actionNamed(mw, "Close")->trigger();
+    actionNamed(mw, "&Close")->trigger();
     settle();
     EXPECT("closing the tab asks first", asked);
     EXPECT("and keeps the tab", alive && mw.findChild<TabManager *>()->count() == tabs);
@@ -1092,7 +1106,9 @@ static void testPreferencesLayout(MainWindow &mw) {
             auto *typing = dlg->findChild<QWidget *>(QStringLiteral("typingLanguageRow"));
             QLabel *note = nullptr;
             for (QLabel *l : dlg->findChildren<QLabel *>())
-                if (l->text().startsWith(QStringLiteral("Takes effect"))) note = l;
+                if (l->text() == QCoreApplication::translate(
+                                     "PreferencesDialog", "Takes effect the next time Notepatra starts."))
+                    note = l;
             if (ui && typing && note) {
                 const int uiY = ui->mapTo(dlg, QPoint()).y(), noteY = note->mapTo(dlg, QPoint()).y(),
                           typingY = typing->mapTo(dlg, QPoint()).y();
@@ -1101,7 +1117,7 @@ static void testPreferencesLayout(MainWindow &mw) {
             dlg->reject();
         }
     });
-    actionNamed(mw, "Preferences...")->trigger();
+    actionNamed(mw, "&Preferences...")->trigger();
     settle();
     EXPECT("the restart note is between the interface and typing languages", checked);
     QApplication::setActiveWindow(&mw);

@@ -46,6 +46,7 @@
 #include <QToolButton>
 
 #include <cstdio>
+#include <cstdlib>
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond)                                                                        \
@@ -66,26 +67,37 @@ static void settle() {
     for (int i = 0; i < 4; ++i) QApplication::processEvents();
 }
 
-static QAction *actionNamed(QMenu *menu, const QString &plain) {
+// A menu action by object name, or by its MainWindow source text as shown in
+// the UI language. Missing: a FAIL and an inert action, never a crash.
+static QAction *actionNamed(QMenu *menu, const QString &name, const QString &shown) {
     for (QAction *a : menu->actions()) {
-        if (QString(a->text()).remove(QLatin1Char('&')) == plain) return a;
+        if (a->objectName() == name || a->text() == shown) return a;
         if (a->menu())
-            if (QAction *found = actionNamed(a->menu(), plain)) return found;
+            if (QAction *found = actionNamed(a->menu(), name, shown)) return found;
     }
     return nullptr;
 }
 
-static QAction *actionNamed(MainWindow &mw, const QString &plain) {
+static QAction *actionNamed(MainWindow &mw, const char *name) {
+    const QString shown = QCoreApplication::translate("MainWindow", name);
     for (QAction *top : mw.menuBar()->actions())
         if (top->menu())
-            if (QAction *a = actionNamed(top->menu(), plain)) return a;
-    return nullptr;
+            if (QAction *a = actionNamed(top->menu(), QString::fromUtf8(name), shown)) return a;
+    std::printf("  [FAIL] menu action \"%s\" not found\n", name);
+    ++g_fail;
+    static QAction inert;
+    return &inert;
 }
 
 static Editor *freshTab(MainWindow &mw) {
-    actionNamed(mw, "New")->trigger();
+    actionNamed(mw, "&New")->trigger();
     QApplication::setActiveWindow(&mw);
     Editor *ed = mw.currentEditor();
+    if (!ed) {
+        std::printf("  [FAIL] New opened no editor tab; stopping\n");
+        std::printf("\n%d passed, %d failed\n", g_pass, g_fail + 1);
+        std::exit(1);
+    }
     ed->setFocus();
     settle();
     return ed;
@@ -537,7 +549,7 @@ static void testPhysical(MainWindow &mw, VirtualKeyboard *kb) {
 
 // ── Fields the keyboard must leave alone, or find ─────────────────────────
 
-static QAction *act(MainWindow &mw) { return actionNamed(mw, "On-Screen Keyboard"); }
+static QAction *act(MainWindow &mw) { return actionNamed(mw, "actionOnScreenKeyboard"); }
 
 class AIPanelTestAccess {
 public:
@@ -635,7 +647,7 @@ static void testFindField(MainWindow &mw, VirtualKeyboard *kb) {
     std::printf("-- the Find field (an editable combo box)\n");
     Editor *ed = freshTab(mw);
     ed->setText("doc");
-    actionNamed(mw, "Find...")->trigger();
+    actionNamed(mw, "&Find...")->trigger();
     settle();
     auto *fd = mw.findChild<FindReplaceDialog *>();
     EXPECT("Find dialog is open", fd != nullptr);
@@ -672,13 +684,15 @@ static void testFindField(MainWindow &mw, VirtualKeyboard *kb) {
         EXPECT("focus on a button: a click types nowhere",
                QApplication::focusWidget() == btn && ed->text() == u("doc") && cb->lineEdit()->text() == box);
         EXPECT("... and the keyboard says why (" + q(kb->pressedText()) + ")",
-               kb->pressedText() == u("Click a text field first"));
+               kb->pressedText() == QCoreApplication::translate("VirtualKeyboard", "Click a text field first"));
     }
 
     // Go To: digits stay digits, and other scripts' digits work.
     QLineEdit *go = nullptr;
     for (QLineEdit *x : fd->findChildren<QLineEdit *>())
-        if (x->placeholderText().contains(QLatin1String("line number"))) go = x;
+        if (x->placeholderText() ==
+            QCoreApplication::translate("FindReplaceDialog", "Enter line number or byte offset..."))
+            go = x;
     EXPECT("Go To field found", go != nullptr);
     if (go) {
         kb->setMode(VirtualKeyboard::PhysicalMode);
@@ -695,14 +709,17 @@ static void testFindField(MainWindow &mw, VirtualKeyboard *kb) {
         go->setText(u("१२"));
         QPushButton *goBtn = nullptr;
         for (QPushButton *b : fd->findChildren<QPushButton *>())
-            if (QString(b->text()).remove('&') == QLatin1String("Go")) goBtn = b;
+            if (b->text() == QCoreApplication::translate("FindReplaceDialog", "Go")) goBtn = b;
         if (goBtn) goBtn->click();
         int line = -1, col = -1;
         ed->getCursorPosition(&line, &col);
         EXPECT("Go To १२ goes to line 12 (" + QByteArray::number(line + 1) + ")", line == 11);
         const auto goStatus = [fd]() {
             for (QLabel *l : fd->findChildren<QLabel *>())
-                if (l->text().contains(QLatin1String("whole number")) && l->isVisibleTo(fd)) return true;
+                if (l->text().contains(QCoreApplication::translate("FindReplaceDialog",
+                                                                   "Enter a whole number of 1 or more")) &&
+                    l->isVisibleTo(fd))
+                    return true;
             return false;
         };
         EXPECT("no warning after a good number", !goStatus());
@@ -1046,7 +1063,7 @@ int main(int argc, char *argv[]) {
     mw.show();
     QApplication::setActiveWindow(&mw);
     settle();
-    QAction *act = actionNamed(mw, "On-Screen Keyboard");
+    QAction *act = actionNamed(mw, "actionOnScreenKeyboard");
     EXPECT("Tools > On-Screen Keyboard exists, Ctrl+Alt+K", act && act->shortcut() == QKeySequence("Ctrl+Alt+K"));
     if (!act) return 1;
     freshTab(mw);

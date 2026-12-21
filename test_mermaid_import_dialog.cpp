@@ -110,8 +110,13 @@ int main(int argc, char **argv) {
     Outcome o = runImport(de, QStringLiteral("sequenceDiagram\n  Alice->>Bob: Hi\n"));
     check("the Import Mermaid dialog opened", o.sawDialog);
     check("Import on a sequenceDiagram keeps the dialog open", o.stillOpenAfterImport);
-    check("the dialog shows why", o.errorShown && o.errorText.startsWith(
-              QStringLiteral("Mermaid \"sequenceDiagram\" diagrams cannot be imported. Supported: ")),
+    // The dialog speaks the UI language (MermaidImport's source text, translated).
+    auto mi = [](const char *src) { return QCoreApplication::translate("MermaidImport", src); };
+    check("the dialog shows why", o.errorShown &&
+              o.errorText == mi("Mermaid \"%1\" diagrams cannot be imported. %2")
+                                 .arg(QStringLiteral("sequenceDiagram"),
+                                      mi("Supported: Mermaid flowcharts, i.e. text that starts with "
+                                         "\"flowchart\" or \"graph\" (TD, TB, BT, LR or RL).")),
           o.errorText);
     check("the diagram is NOT replaced by an empty one", de.npdText() == original, de.npdText());
 
@@ -119,7 +124,7 @@ int main(int argc, char **argv) {
     o = runImport(de, QStringLiteral("flowchart TD\n"));
     check("an empty flowchart keeps the dialog open with a reason",
           o.stillOpenAfterImport && o.errorShown &&
-              o.errorText == QLatin1String("the Mermaid flowchart has no nodes or edges to import"),
+              o.errorText == mi("the Mermaid flowchart has no nodes or edges to import"),
           o.errorText);
     check("the diagram is still untouched", de.npdText() == original, de.npdText());
 

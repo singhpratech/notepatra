@@ -91,6 +91,15 @@ UI_LOOKUPS = [
     # prints the AI panel's error-bubble text (UI only; never sent to a model or over MCP)
     ("test_stream_error", "error after "),
     ("test_stream_error", "error fired after "),
+    ("test_stream_error", " characters: "),
+    # check labels quoting what the AI panel shows: cards, notices, status line, error bubble
+    *[("test_ai_agent_loop", s) for s in (
+        "the card ", " card says ", " cards ", "notice", "the user is told", "names the limit",
+        "the status ", "says why", "ended with the explanation", "the conversation says",
+        "records it as not run", "recorded as not run", "not sent, with the reason",
+        "a line over 64 MB", "Retry does not start", "both approved changes go on",
+        "Stop said", "unknown model:", "SSE2", "K4 a factor", "'raise the limit' advice",
+        "the second waits for the first", "Stop cancels the queued change")],
 ]
 def excused_line(test, line):
     return any(t == test and (c == "" or c in line) for t, c in UI_LOOKUPS)

@@ -294,7 +294,8 @@ int main(int argc, char *argv[]) {
     EXPECT("no Welcome label renders an emoji", !emojiLabel);
 #ifndef Q_OS_MACOS
     bool aiRow = false;
-    for (const QString &l : labels) aiRow = aiRow || l == nativeKey("Ctrl+Q") + " or " + nativeKey("Ctrl+Shift+A");
+    for (const QString &l : labels) aiRow = aiRow || l == QCoreApplication::translate("Shortcuts", "%1 or %2")
+                                                .arg(nativeKey("Ctrl+Q"), nativeKey("Ctrl+Shift+A"));
     EXPECT("Welcome lists both AI shortcuts", aiRow);
 #endif
 

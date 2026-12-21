@@ -964,7 +964,8 @@ void testContextMenu(MainWindow *mw, Editor *e) {
         const QString mine = mnemonic(ctx->text());
         for (QAction *a : acts)
             if (!a->isSeparator() && !mine.isEmpty() && mnemonic(a->text()) == mine) ++sameLetter;
-        if (!mine.isEmpty() && mine.at(0).toLatin1()) QTest::keyClick(m, mine.at(0).toLatin1());
+        // QMenu matches a mnemonic on the key's text, so any script works.
+        if (!mine.isEmpty()) QTest::sendKeyEvent(QTest::Click, m, Qt::Key_unknown, mine, Qt::NoModifier);
     });
     EXPECT("right-click menu has Emoji & Symbols", ctx != nullptr);
     EXPECT("it sits right after Paste", before == QCoreApplication::translate("Editor", "&Paste"));
