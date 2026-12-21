@@ -988,22 +988,21 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
                             || !(b[i - 2].is_ascii_alphanumeric()
                                 || b[i - 2] == b'_'
                                 || b[i - 2] >= 0x80)));
-                i += 1;
-                while i < b.len() {
-                    if backslash && b[i] == b'\\' {
-                        i += 2;
-                        continue;
-                    }
-                    if b[i] == c {
-                        if b.get(i + 1) == Some(&c) {
-                            i += 2;
-                            continue;
-                        }
-                        break;
-                    }
-                    i += 1;
-                }
-                i = (i + 1).min(b.len());
+                i = quote_end(b, i, backslash);
+                push(Seg::Quoted, start..i);
+            }
+            // PostgreSQL `U&'…'` strings and `U&"…"` names: the prefix is part
+            // of the token (`U & '…'` is an operator and a plain string).
+            b'U' | b'u'
+                if rules.e_strings
+                    && b.get(i + 1) == Some(&b'&')
+                    && matches!(b.get(i + 2), Some(b'\'' | b'"'))
+                    && (i == 0
+                        || !(b[i - 1].is_ascii_alphanumeric()
+                            || matches!(b[i - 1], b'_' | b'$')
+                            || b[i - 1] >= 0x80)) =>
+            {
+                i = quote_end(b, i + 2, false);
                 push(Seg::Quoted, start..i);
             }
             b'[' if rules.bracket_quote => {
@@ -1078,6 +1077,29 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
         }
     }
     out
+}
+
+/// End (exclusive) of the quoted text whose opening quote is at `at`; a
+/// doubled quote stays inside, and so does a backslash-escaped character
+/// when `backslash`. Unterminated: the end of the text.
+fn quote_end(b: &[u8], at: usize, backslash: bool) -> usize {
+    let q = b[at];
+    let mut i = at + 1;
+    while i < b.len() {
+        if backslash && b[i] == b'\\' {
+            i += 2;
+            continue;
+        }
+        if b[i] == q {
+            if b.get(i + 1) == Some(&q) {
+                i += 2;
+                continue;
+            }
+            break;
+        }
+        i += 1;
+    }
+    (i + 1).min(b.len())
 }
 
 /// Length of the `$tag$` opener at `i` (`$$` is 2), or None. A tag is an
@@ -3836,6 +3858,42 @@ mod unicode_tests {
         assert_eq!(quoted("SELECT xE'a\\'b'"), ["'a\\'", "'"]);
     }
 
+    // PostgreSQL `U&'…'` strings and `U&"…"` names are one token: split
+    // into `U & '…'` they are an operator and a plain string.
+    #[test]
+    fn unicode_escape_strings_keep_their_prefix() {
+        let forms = [
+            "U&'d\\0061t\\+000061'",
+            "u&'caf\\00e9'",
+            "U&'d!0061t' UESCAPE '!'",
+            "U&\"d\\0061t a\"",
+            "U&\"x!0061\" UESCAPE '!'",
+        ];
+        for form in forms {
+            for sql in [
+                format!("SELECT {form} AS v FROM t"),
+                format!("SELECT {form} AS v -- note\nFROM t /* c */ WHERE x=U&'\\0041'"),
+                format!("SELECT a,{form}/* c */FROM t;"),
+            ] {
+                for out in both(&sql, "postgres") {
+                    let prefix = &form[..form.find(['\'', '"']).unwrap_or(0) + 1];
+                    assert!(out.contains(prefix), "{sql:?} -> {out:?}");
+                    assert!(!out.contains("U & ") && !out.contains("u & "), "{out:?}");
+                    assert_eq!(
+                        oracle_lex(body(&out), "postgres"),
+                        oracle_lex(&sql, "postgres"),
+                        "{sql:?} -> {out:?}"
+                    );
+                }
+            }
+        }
+        // Elsewhere `U&'x'` is a name, `&`, and a string.
+        let segs = sql_segments("SELECT U&'x'", lex_rules("mysql"));
+        assert_eq!(segs.last().map(|s| s.1.clone()), Some(9..12));
+        let segs = sql_segments("SELECT aU&'x'", lex_rules("postgres"));
+        assert_eq!(segs.last().map(|s| s.1.clone()), Some(10..13));
+    }
+
     // sqlparser prints a MERGE's INSERT action without its keyword.
     #[test]
     fn merge_insert_keeps_its_keyword() {
@@ -3870,7 +3928,18 @@ mod unicode_tests {
         let mut i = 0;
         while i < n {
             let ch = c[i];
-            let start = i;
+            let mut start = i;
+            if pg
+                && matches!(ch, '\'' | '"')
+                && i >= 2
+                && c[i - 1] == '&'
+                && matches!(c[i - 2], 'U' | 'u')
+                && (i < 3 || !is_name(c[i - 3]))
+            {
+                // `U&'…'`: the prefix already went into `code`; take it back.
+                start = i - 2;
+                code.truncate(code.len() - 2);
+            }
             if matches!(ch, '\'' | '"')
                 || (ch == '`' && (mysql || lite))
                 || (ch == '[' && (ms || lite))
