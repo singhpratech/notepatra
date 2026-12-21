@@ -53,16 +53,17 @@ public:
     // characters the target encoding cannot store, e.g. Hindi in
     // Windows-1252: saving would have written them as '?'. *problem gets a
     // message for the user.
-    bool convertEncoding(const QString &name, QString *problem = nullptr);
+    // problemLocalized gets the same message in the UI language.
+    bool convertEncoding(const QString &name, QString *problem = nullptr,
+                         QString *problemLocalized = nullptr);
 
     // Empty when every character of `text` can be written in `encoding`;
     // otherwise a user-facing message naming the first character that
-    // cannot. Unicode encodings (UTF-8/16/32) always return empty.
-    static QString unencodableReport(const QString &encoding, const QString &text);
+    // cannot. Unicode encodings (UTF-8/16/32) always return empty. English
+    // (MCP replies) unless `localized` (dialogs).
+    static QString unencodableReport(const QString &encoding, const QString &text,
+                                     bool localized = false);
 
-    // Why the last saveFile() returned false, when it refused on purpose
-    // (unencodable characters). Empty after a successful save or a plain
-    // write error.
     // Edit > Normalize Unicode (NFC): the selection, or the whole document
     // when nothing is selected, in Unicode NFC, as one undo step. Returns
     // false when the text was already NFC (nothing changes).
@@ -70,7 +71,11 @@ public:
     // After a save refused for unencodable text: switch the document to
     // UTF-8 and save it to `path` (empty = its own path).
     bool saveAsUtf8Instead(const QString &path = QString());
+    // Why the last saveFile() returned false, when it refused on purpose
+    // (unencodable characters). Empty after a successful save or a plain
+    // write error. English; the Localized one is for dialogs.
     QString lastSaveError() const { return m_lastSaveError; }
+    QString lastSaveErrorLocalized() const { return m_lastSaveErrorLocalized; }
 
     // v0.1.42 — EOL mode by name. Updates QsciScintilla's eol mode AND
     // m_eolName so the status bar reflects the change. Optionally
@@ -247,6 +252,7 @@ private:
     QString m_language = "Plain Text";
     QString m_encoding = "UTF-8";
     QString m_lastSaveError;
+    QString m_lastSaveErrorLocalized;
     bool showUnicodeWordCompletion(bool fromTyping);
     bool handleClusterKey(QKeyEvent *event);
     bool joinerBridgeAt(long pos) const;

@@ -986,8 +986,8 @@ void FindReplaceDialog::doReplace() {
                                              true, matchCase));
                     didReplace = true;
                 } else {
-                    problem = QStringLiteral("This match depends on the text around it and "
-                                             "cannot be replaced on its own; use Replace All");
+                    problem = tr("This match depends on the text around it and "
+                                 "cannot be replaced on its own; use Replace All");
                 }
                 }
             }
@@ -1002,13 +1002,13 @@ void FindReplaceDialog::doReplace() {
             found = selectRustMatch(e, spec, true);
         }
         if (didReplace && found)
-            setDialogStatus(QString("Replaced 1 occurrence — next match selected"));
+            setDialogStatus(tr("Replaced 1 occurrence — next match selected"));
         else if (didReplace)
-            setDialogStatus(QString("Replaced 1 occurrence — no further matches"));
+            setDialogStatus(tr("Replaced 1 occurrence — no further matches"));
         else if (found)
-            setDialogStatus(QString("Next match selected — press Replace again to replace it"));
+            setDialogStatus(tr("Next match selected — press Replace again to replace it"));
         else
-            setDialogStatus(QString("Not found: \"%1\"").arg(text), true);
+            setDialogStatus(tr("Not found: \"%1\"").arg(text), true);
         return;
     }
     if (e->hasSelectedText()) {
