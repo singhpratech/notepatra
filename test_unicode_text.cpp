@@ -711,60 +711,147 @@ static void testCompletionFollowsEditsAndIsCheap() {
     }
 }
 
-// Typing on a 10 MB single line opened as a file (the app's own settings for
-// a big file): ASCII, spaces and Hindi, with completion on (the document
-// source) and off. Best of two batches. Runs last: it leaves the tab open.
-static void testCompletionTypingCost(MainWindow &mw, const QString &dir) {
-    std::printf("-- completion: typing cost on a 10 MB line\n");
-    QByteArray line;
-    line.reserve(10 * 1024 * 1024 + 64);
-    // Mostly ASCII, as a minified JSON or log line: a long line of shaped
-    // Hindi costs seconds per key in layout alone, with or without completion.
-    for (int i = 0; line.size() < 10 * 1024 * 1024; ++i)
-        line += (i % 2000 == 0) ? u("\"नमस्ते\": \"प्रकाश\", ").toUtf8()
-                                : QByteArray("\"lorem\": \"ipsum dolor\", ");
-    const QString path = dir + "/big-line.json";
-    writeFile(path, line);
-    mw.openFile(path);
-    QApplication::processEvents();
-    Editor *ed = mw.currentEditor();
-    EXPECT("the 10 MB file is open", ed && ed->filePath() == path);
-    if (!ed || ed->filePath() != path) return;
-    ed->setFocus();
-    ed->setAutoCompletionThreshold(3);
-    ed->SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
-    // One batch of keys, then a space (and any list closed) to end the word.
-    auto batch = [&](QsciScintilla::AutoCompletionSource src, const QString &keys) {
-        ed->setAutoCompletionSource(src);
-        QElapsedTimer t;
-        t.start();
-        typeText(*ed, keys);
-        const qint64 ns = t.nsecsElapsed();
-        if (ed->SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
-            ed->SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
-        typeText(*ed, " ");
-        return ns;
-    };
-    struct Keys { const char *name; QString keys; };
-    // ASCII words stay under the threshold of 3: from the third letter on,
-    // QScintilla's own completion searches the document, which is its cost
-    // and not this code's. Hindi words go past it, so the list is built.
-    const Keys runs[] = {{"ASCII", "ab ab ab"}, {"spaces", "    "}, {"Hindi", u("कखगघ")}};
-    for (const Keys &k : runs) {
-        // Alternate the two settings so drift hits both; keep each one's best.
-        qint64 off = std::numeric_limits<qint64>::max(), on = off;
-        for (int round = 0; round < 4; ++round) {
-            off = std::min(off, batch(QsciScintilla::AcsNone, k.keys));
-            on = std::min(on, batch(QsciScintilla::AcsDocument, k.keys));
-        }
-        const double offMs = double(off) / 1e6 / k.keys.size();
-        const double onMs = double(on) / 1e6 / k.keys.size();
-        EXPECT(QString("typing %1 on a 10 MB line: %2 ms/key with completion, %3 off (ratio %4)")
-                   .arg(k.name).arg(onMs, 0, 'f', 1).arg(offMs, 0, 'f', 1)
-                   .arg(onMs / offMs, 0, 'f', 2).toUtf8().constData(),
-               onMs <= offMs * 1.1);
+// Re-review: in a big Hindi document the word list was collected again on
+// every key (70-97 ms a key on 8 MB). Words are now counted once and kept
+// up to date edit by edit. Checked with counters, which do not depend on the
+// machine's speed: no full count while typing, a bounded number of bytes
+// read per key; and the counts after many kinds of edit equal a fresh count.
+static QString hindiDocument(int bytes) {
+    const QStringList words = {u("नमस्ते"), u("प्रकाश"), u("किताब"), u("विद्यालय"),
+                               u("समाचार"), u("café"), u("文件"), "lorem", "ipsum"};
+    QString text;
+    quint32 seed = 7;
+    int n = 0;
+    while (text.size() * 2 < bytes) {
+        seed = seed * 1103515245u + 12345u;
+        text += words.at(int((seed >> 16) % words.size()));
+        // Some words occur once, so the list has many entries.
+        if ((seed >> 8) % 5 == 0) text += QString::number(n++);
+        text += ((seed >> 4) % 9 == 0) ? "\n" : " ";
     }
-    ed->setModified(false);
+    return text;
+}
+
+static void key(Editor &ed, int k, Qt::KeyboardModifiers m);
+
+static QMap<QString, int> freshCounts(const QString &text) {
+    Editor fresh;
+    fresh.setAutoCompletionSource(QsciScintilla::AcsDocument);
+    fresh.setText(text + u(" नम"));
+    fresh.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    fresh.showUnicodeWordCompletion(false);
+    QMap<QString, int> counts = fresh.completionWords();
+    if (--counts[u("नम")] <= 0) counts.remove(u("नम"));
+    return counts;
+}
+
+static void testCompletionCountsFollowEdits() {
+    std::printf("-- completion: word counts follow every kind of edit\n");
+    Editor ed;
+    ed.show();
+    ed.setFocus();
+    ed.setAutoCompletionSource(QsciScintilla::AcsDocument);
+    ed.setAutoCompletionThreshold(1);
+    ed.setText(hindiDocument(4000));
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u(" नम"));  // the first list counts the words
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    EXPECT("the first list counts the document once", ed.completionStats().rebuilds == 1);
+    auto agrees = [&](const char *what) {
+        const QMap<QString, int> want = freshCounts(ed.text());
+        const QMap<QString, int> got = ed.completionWords();
+        EXPECT(QString("after %1 the counts equal a fresh count (%2 words)")
+                   .arg(what).arg(got.size()).toUtf8().constData(),
+               got == want);
+    };
+    agrees("typing");
+    // In the middle of a word, joining two words, splitting one.
+    // Positions in characters (Scintilla's are bytes).
+    auto at = [&](long chars) {
+        return ed.SendScintilla(QsciScintilla::SCI_POSITIONRELATIVE, 0L, chars);
+    };
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, at(10));
+    typeText(ed, u("क्ष x "));
+    agrees("typing inside a word");
+    for (int i = 0; i < 7; ++i) key(ed, Qt::Key_Backspace, Qt::NoModifier);
+    agrees("backspace across words");
+    for (int i = 0; i < 4; ++i) key(ed, Qt::Key_Delete, Qt::NoModifier);
+    agrees("delete forward");
+    ed.SendScintilla(QsciScintilla::SCI_SETSEL, at(30), at(200));
+    ed.replaceSelectedText(u("नया शब्द"));
+    agrees("replacing a selection");
+    ed.undo();
+    agrees("undo");
+    ed.redo();
+    agrees("redo");
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    ed.insert(u("आरंभ "));
+    agrees("inserting at the start");
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u(" अंत"));
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    agrees("typing at the end");
+    EXPECT("small edits never count the document again", ed.completionStats().rebuilds == 1);
+    // A large edit drops the counts; the next list counts again.
+    ed.setText(hindiDocument(200000));
+    EXPECT("a large edit drops the counts", ed.completionWords().isEmpty());
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u(" नम"));
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    EXPECT("the next list counts again", ed.completionStats().rebuilds == 2);
+    agrees("a large edit");
+}
+
+static void testCompletionCostPerKey() {
+    std::printf("-- completion: cost per key in an 8 MB Hindi document\n");
+    Editor ed;
+    ed.show();
+    ed.setFocus();
+    ed.setAutoCompletionSource(QsciScintilla::AcsDocument);
+    ed.setAutoCompletionThreshold(1);
+    ed.setText(hindiDocument(8 * 1024 * 1024));
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u("\nनम"));
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    typeText(ed, " ");
+    EXPECT("the first list counts the document once", ed.completionStats().rebuilds == 1);
+
+    struct Run { const char *name; QString keys; };
+    for (const Run &r : {Run{"ASCII", "lorem ipsum dolor "}, Run{"Hindi", u("नमस्ते प्रकाश ")}}) {
+        const Editor::CompletionStats before = ed.completionStats();
+        qint64 worst = 0;
+        for (const QChar c : r.keys) {
+            const qint64 b0 = ed.completionStats().bytesRead;
+            typeText(ed, QString(c));
+            worst = std::max(worst, ed.completionStats().bytesRead - b0);
+            if (ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
+                ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+        }
+        EXPECT(QString("typing %1: the words are never counted again").arg(r.name)
+                   .toUtf8().constData(),
+               ed.completionStats().rebuilds == before.rebuilds);
+        EXPECT(QString("typing %1: at most 256 bytes read per key (most: %2)")
+                   .arg(r.name).arg(worst).toUtf8().constData(),
+               worst > 0 && worst <= 256);
+    }
+
+    // The check that runs on every key, at a caret after an ASCII word.
+    typeText(ed, "lorem");
+    if (ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
+        ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    const qint64 read0 = ed.completionStats().bytesRead;
+    QElapsedTimer t;
+    t.start();
+    for (int i = 0; i < 1000; ++i) ed.showUnicodeWordCompletion(true);
+    const double perCall = double(t.nsecsElapsed()) / 1e6 / 1000;
+    const qint64 perCallBytes = (ed.completionStats().bytesRead - read0) / 1000;
+    EXPECT(QString("each call reads the word before the caret (%1 bytes)").arg(perCallBytes)
+               .toUtf8().constData(),
+           perCallBytes > 0 && perCallBytes <= 64);
+    EXPECT(QString("after an ASCII word the check costs %1 ms a call (under 0.5)")
+               .arg(perCall, 0, 'f', 4).toUtf8().constData(),
+           perCall < 0.5);
+    ed.setModified(false);
 }
 
 // ── B: canonically equivalent text finds itself ──────────────────────────────
@@ -1860,7 +1947,8 @@ int main(int argc, char *argv[]) {
     testEditMenuMnemonics(mw);
     testSaveRefusalReporting(wd.path());
     testDoubleBomRoundTrip(wd.path());
-    testCompletionTypingCost(mw, wd.path());  // last: leaves a big tab open
+    testCompletionCountsFollowEdits();
+    testCompletionCostPerKey();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
