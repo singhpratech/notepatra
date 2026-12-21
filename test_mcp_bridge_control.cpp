@@ -303,6 +303,43 @@ int main(int argc, char *argv[]) {
     EXPECT("checkout of an unknown branch is refused", !ok(r) && errOf(r).contains("no local branch"));
     r = call("git_branch_create", {{"name", "-D"}});
     EXPECT("a branch name starting with '-' is refused", !ok(r) && errOf(r).contains("invalid branch"));
+    // Branch names in other scripts are fine (git check-ref-format accepts
+    // them); everything the old ASCII regex refused for safety stays refused.
+    for (const QString &good : {QString::fromUtf8("फ़ीचर/नया-काम"), QString::fromUtf8("सुधार-२०२६"),
+                                QString::fromUtf8("क्\u200Dष"), QString::fromUtf8("修正/バグ"),
+                                QString::fromUtf8("caf\u00e9"), QString::fromUtf8("e\u0301t\u00e9"),
+                                QString::fromUtf8("\U0001D538-math")}) {
+        r = callCard("git_branch_create", {{"name", good}}, false);
+        // The card shows a joiner as a visible escape, never hidden.
+        const bool shown = good.contains(QChar(0x200D))
+                               ? g_cardDesc.contains(QString::fromUtf8("क्")) &&
+                                     !g_cardDesc.contains(QChar(0x200D))
+                               : g_cardDesc.contains(good);
+        EXPECT(qPrintable("a non-ASCII branch name reaches the card: " + good),
+               errOf(r) == "denied by user" && shown);
+    }
+    for (const QString &bad : {QString::fromUtf8("नया काम"), QString::fromUtf8("नया\u00a0काम"),
+                               QString::fromUtf8("नया\u202eकाम"), QString::fromUtf8("नया\u200bकाम"),
+                               QString::fromUtf8("नया\ufeffकाम"), QString::fromUtf8("नया\u0085काम"),
+                               QString::fromUtf8("नया\u2028काम"), QString::fromUtf8("नया।"),
+                               QString::fromUtf8("नया..काम"), QString::fromUtf8("नया:काम"),
+                               QString::fromUtf8("नया~1"), QString::fromUtf8("नया^"),
+                               QString::fromUtf8("नया?"), QString::fromUtf8("नया*"),
+                               QString::fromUtf8("नया[x"), QString::fromUtf8("नया\\x"),
+                               QString::fromUtf8("नया@{1}"), QString::fromUtf8("-नया"),
+                               QString::fromUtf8(".नया"), QString::fromUtf8("नया.lock"),
+                               QString::fromUtf8("नया/"), QString::fromUtf8("नया//काम"),
+                               QString::fromUtf8("नया/.काम"), QString::fromUtf8("नया\x01"),
+                               QString::fromUtf8("नया;rm"), QString::fromUtf8("नया$(x)"),
+                               QString::fromUtf8("नया`x`"), QString::fromUtf8("नया|x"),
+                               QString::fromUtf8("नया\u2014x"), QString::fromUtf8("@"),
+                               QString(QChar(0xD800)) + "x", QString("x") + QChar(0xDC00)}) {
+        r = call("git_branch_create", {{"name", bad}});
+        EXPECT(qPrintable("refused before any card: " + QString(bad).toUtf8().toPercentEncoding()),
+               !ok(r) && errOf(r).contains("invalid branch"));
+    }
+    r = call("git_checkout", {{"name", QString::fromUtf8("नया काम")}});
+    EXPECT("git_checkout applies the same check", !ok(r) && errOf(r).contains("invalid branch"));
     r = call("git_hunk", {{"path", "b.txt"}, {"hunk_index", 3}, {"action", "stage"}});
     EXPECT("an out-of-range hunk is refused", !ok(r) && errOf(r).contains("does not exist"));
     r = call("resolve_conflict", {{"path", "m.txt"}, {"region", 2}, {"take", "ours"}});

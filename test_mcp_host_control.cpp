@@ -412,6 +412,12 @@ int main(int argc, char *argv[]) {
         EXPECT("git_checkout refuses to overwrite local changes (git's own message)",
                !ok(r) && errOf(r).contains("overwritten") && readFile(g_repo + "/a.txt") == "local edit\n");
         git({"checkout", "--", "a.txt"});
+        {   // A Hindi branch name passes the bridge and git's own check.
+            const QString hi = QString::fromUtf8("फ़ीचर/नया-काम");
+            r = callCard("git_branch_create", {{"name", hi}}, true);
+            EXPECT("git_branch_create with a Hindi name",
+                   ok(r) && git({"branch", "--list", hi}).contains(hi));
+        }
 #ifndef Q_OS_WIN
         {
             // An open tab with UNSAVED edits whose file changes on checkout:

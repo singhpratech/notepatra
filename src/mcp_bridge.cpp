@@ -619,9 +619,51 @@ QStringList jsonStrings(const QJsonValue &v) {
 }
 
 // Git ref-name rules (git check-ref-format --branch), checked before a card.
+// ASCII keeps the old allow-list ([A-Za-z0-9._/+-]): no space, control
+// character, shell metacharacter, '@', or any of git's forbidden ~^:?*[\.
+// Beyond ASCII only letters, digits and marks of any script (so Hindi
+// "फ़ीचर/नया-काम" works, as `git check-ref-format --branch` accepts it) plus
+// ZWJ/ZWNJ inside words. Everything else outside ASCII is refused: spaces
+// such as U+00A0, C1 controls, bidi and other format characters (which
+// could make the approval card read differently from the name), symbols,
+// punctuation, and broken surrogate pairs.
+bool branchNameCharOk(uint u) {
+    if (u < 0x80) {
+        return (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || (u >= '0' && u <= '9') ||
+               u == '.' || u == '_' || u == '/' || u == '+' || u == '-';
+    }
+    if (u == 0x200C || u == 0x200D) return true;
+    switch (QChar::category(u)) {
+    case QChar::Letter_Uppercase:
+    case QChar::Letter_Lowercase:
+    case QChar::Letter_Titlecase:
+    case QChar::Letter_Modifier:
+    case QChar::Letter_Other:
+    case QChar::Mark_NonSpacing:
+    case QChar::Mark_SpacingCombining:
+    case QChar::Mark_Enclosing:
+    case QChar::Number_DecimalDigit:
+    case QChar::Number_Letter:
+    case QChar::Number_Other:
+        return true;
+    default:
+        return false;
+    }
+}
+
 bool validBranchName(const QString &n) {
-    static const QRegularExpression ok(QStringLiteral("^[A-Za-z0-9._/+-]+$"));
-    if (n.isEmpty() || n.size() > 200 || !ok.match(n).hasMatch()) return false;
+    if (n.isEmpty() || n.size() > 200) return false;
+    for (int i = 0; i < n.size(); ++i) {
+        uint u = n.at(i).unicode();
+        if (QChar::isHighSurrogate(u)) {
+            if (i + 1 >= n.size() || !n.at(i + 1).isLowSurrogate()) return false;
+            u = QChar::surrogateToUcs4(n.at(i), n.at(i + 1));
+            ++i;
+        } else if (QChar::isLowSurrogate(u)) {
+            return false;
+        }
+        if (!branchNameCharOk(u)) return false;
+    }
     if (n.startsWith(QLatin1Char('-')) || n.startsWith(QLatin1Char('/')) ||
         n.endsWith(QLatin1Char('/')) || n.endsWith(QLatin1Char('.')) ||
         n.endsWith(QLatin1String(".lock")) || n.contains(QLatin1String("..")) ||
