@@ -14,6 +14,9 @@
 //       the rest of the file; Coding + Auto-attach on still sends the file.
 //   S5  Data mode works from an attached or open CSV with no DB connection,
 //       and the no-source notice does not tell anyone to install DuckDB.
+//   S6  Under another UI language a quick action's bubble is translated,
+//       while the request body and the history entry (what the model gets,
+//       now and as an earlier turn) are byte-identical to English.
 
 #include "aipanel.h"
 #include "config.h"
@@ -34,6 +37,9 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QAbstractButton>
+#include <QFrame>
+#include <QLabel>
+#include <QTranslator>
 
 #include <cstdio>
 #include <functional>
@@ -404,6 +410,129 @@ static void testDataModeCsv(AIPanel *p, FakeOllama &srv, const QString &ws) {
     TA::setMode(p, 0);
 }
 
+// A UI language made up on the spot: every AIPanel string comes back
+// wrapped in guillemets, so a translated string is told apart from English.
+class BracketTranslator : public QTranslator {
+public:
+    QString translate(const char *context, const char *source, const char *,
+                      int) const override {
+        if (qstrcmp(context, "AIPanel") != 0) return QString();
+        return QStringLiteral("«%1»").arg(QString::fromUtf8(source));
+    }
+    bool isEmpty() const override { return false; }
+};
+
+// The text of the user bubble in the chat. Each render deletes the old
+// bubbles later (deleteLater); flushing those first leaves only live ones
+// (the panel is never shown, so visibility says nothing). Empty unless
+// exactly one bubble is live (each run starts from an empty history).
+static QString lastBubble(AIPanel *p) {
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    const QList<QFrame *> pills = p->findChildren<QFrame *>(QStringLiteral("userPill"));
+    QLabel *l = pills.size() == 1 ? pills.first()->findChild<QLabel *>() : nullptr;
+    return l ? l->text() : QString();
+}
+
+struct QuickTurn {
+    QByteArray body;      // the request body the fake server received
+    QString history;      // ChatMessage::text of the user turn
+    QString display;      // ChatMessage::displayText of the user turn
+    QString bubble;       // what the chat shows
+};
+
+static QuickTurn runQuickAction(AIPanel *p, FakeOllama &srv, const QString &action,
+                                const QString &ws) {
+    QuickTurn t;
+    TA::active(p).clear();
+    p->setWorkspaceContext(QStringLiteral("QA_SELECTED = 42"), ws + "/qa.py", "Python",
+                           QStringLiteral("QA_SELECTED = 42\n"), {}, ws, {});
+    const int before = srv.chatBodies.size();
+    TA::send(p, action);
+    pumpUntil([&] { return srv.chatBodies.size() > before; }, 5000);
+    settle(p);
+    if (srv.chatBodies.size() > before) t.body = srv.chatBodies.at(before);
+    for (const auto &m : TA::active(p))
+        if (m.role == AIPanel::ChatMessage::User) {
+            t.history = m.text;
+            t.display = m.displayText;
+        }
+    t.bubble = lastBubble(p);
+    return t;
+}
+
+static void testQuickActionBubbleLanguage(AIPanel *p, FakeOllama &srv, const QString &ws) {
+    std::printf("S6: quick-action bubble in the UI language, English to the model\n");
+    Config::instance().aiShareOpenFile = false;
+    TA::setMode(p, 0);
+    const QStringList actions = {"explain", "bugs", "refactor", "tests", "comment", "docs",
+                                 "optimize", "translate", "fix-json", "fix-html", "fix-sql"};
+    QHash<QString, QuickTurn> english;
+    for (const QString &a : actions) english[a] = runQuickAction(p, srv, a, ws);
+    EXPECT("English: Explain bubble is the English instruction",
+           english["explain"].bubble == QLatin1String("Explain this code:\n\nQA_SELECTED = 42") &&
+               english["explain"].history == english["explain"].bubble);
+    bool englishNoSplit = true;
+    for (const QString &a : actions)
+        englishNoSplit = englishNoSplit && !english[a].body.isEmpty() && english[a].display.isEmpty();
+    EXPECT("English: every action sent, no separate display text", englishNoSplit);
+
+    BracketTranslator pseudo;
+    QCoreApplication::installTranslator(&pseudo);
+    EXPECT("pseudo language installed (vacuity guard)",
+           QCoreApplication::translate("AIPanel", "Refactor:") == QStringLiteral("«Refactor:»"));
+    bool bodiesSame = true, historySame = true, bubblesTranslated = true, displayKept = true;
+    for (const QString &a : actions) {
+        const QuickTurn t = runQuickAction(p, srv, a, ws);
+        if (t.body != english[a].body) {
+            bodiesSame = false;
+            std::printf("     %s: body differs\n", qPrintable(a));
+        }
+        if (t.history != english[a].history) {
+            historySame = false;
+            std::printf("     %s: history '%s'\n", qPrintable(a), qPrintable(t.history));
+        }
+        if (!t.bubble.startsWith(QChar(0x00AB)) || !t.bubble.contains(QLatin1String("QA_SELECTED = 42")) ||
+            t.bubble == english[a].bubble) {
+            bubblesTranslated = false;
+            std::printf("     %s: bubble '%s'\n", qPrintable(a), qPrintable(t.bubble));
+        }
+        if (t.display != t.bubble) displayKept = false;
+    }
+    EXPECT("every request body byte-identical to English", bodiesSame);
+    EXPECT("every history entry identical to English", historySame);
+    EXPECT("every bubble shows the translated instruction plus the code", bubblesTranslated);
+    EXPECT("the history entry keeps the shown text for re-rendering", displayKept);
+    {
+        const QuickTurn t = runQuickAction(p, srv, QStringLiteral("explain"), ws);
+        EXPECT("Explain bubble text",
+               t.bubble == QStringLiteral("«Explain this code:»\n\nQA_SELECTED = 42"));
+        EXPECT("Fix SQL label keeps the format name",
+               runQuickAction(p, srv, QStringLiteral("fix-sql"), ws).bubble.startsWith(
+                   QStringLiteral("«Fix SQL (minimal change):»")));
+    }
+
+    // The next turn sends the quick-action turn back as history: English.
+    runQuickAction(p, srv, QStringLiteral("explain"), ws);
+    TA::input(p)->setPlainText(QStringLiteral("FOLLOW_UP"));
+    const int before = srv.chatBodies.size();
+    TA::send(p, QStringLiteral("custom"));
+    pumpUntil([&] { return srv.chatBodies.size() > before; }, 5000);
+    settle(p);
+    const QByteArray follow = srv.chatBodies.size() > before ? srv.chatBodies.at(before) : QByteArray();
+    EXPECT("follow-up request sent (vacuity guard)", follow.contains("FOLLOW_UP"));
+    EXPECT("follow-up history carries the English instruction",
+           follow.contains("Explain this code:") && !follow.contains("\xC2\xAB"));
+
+    // Saved history keeps English text; reloaded, the bubble is still translated.
+    TA::saveNow(p);
+    const QByteArray saved = readFile(TA::historyPath(p));
+    EXPECT("saved history: English text and the shown text",
+           saved.contains("\"text\":\"Explain this code:") &&
+               saved.contains("\"displayText\":\"\xC2\xAB" "Explain this code:"));
+    QCoreApplication::removeTranslator(&pseudo);
+    TA::input(p)->clear();
+}
+
 int main(int argc, char *argv[]) {
     // Isolate every config/history write from the real user profile.
     QTemporaryDir home;
@@ -449,6 +578,7 @@ int main(int argc, char *argv[]) {
         testSendWhileStreamingKeepsPartial(&panel, srv);
         testQuickActionPrivacy(&panel, srv, wsPath);
         testDataModeCsv(&panel, srv, wsPath);
+        testQuickActionBubbleLanguage(&panel, srv, wsPath);
         settle(&panel);
     }
 
