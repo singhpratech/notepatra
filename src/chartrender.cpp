@@ -45,6 +45,7 @@
 #include <QToolTip>
 #include <QCursor>
 #include <QLocale>
+#include <QRegularExpression>
 #include <algorithm>
 #include <cmath>
 
@@ -73,12 +74,47 @@ bool looksLikeChartSpec(const QJsonObject &spec) {
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
+// Numbers written the Indian way, which QString::toDouble() reads as text:
+// lakh/crore grouping (1,23,456 / 12,34,56,789), a ₹ sign, a U+2212 minus,
+// Devanagari digits (१२,३४५). Only consulted after toDouble() has failed,
+// so nothing that parsed before parses differently. Western 3-3 grouping
+// (123,456 / 1,234,567) is not read here: below 1,00,000 the two styles
+// agree, above it a 3-3 group is ambiguous with a decimal comma.
+static bool parseIndianNumber(const QString &in, double *out) {
+    QString t = in.trimmed();
+    if (t.isEmpty()) return false;
+    for (QChar &c : t)
+        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F)
+            c = QChar(ushort('0' + (c.unicode() - 0x0966)));
+    bool neg = false;
+    auto takeSign = [&]() {
+        if (!t.isEmpty() && (t.at(0) == QLatin1Char('-') || t.at(0).unicode() == 0x2212)) {
+            neg = !neg;
+            t = t.mid(1).trimmed();
+        }
+    };
+    takeSign();
+    if (!t.isEmpty() && t.at(0).unicode() == 0x20B9) {  // ₹
+        t = t.mid(1).trimmed();
+        if (!neg) takeSign();
+    }
+    static const QRegularExpression re(
+        QStringLiteral("^(?:[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3}|[0-9]+)(?:\\.[0-9]+)?$"));
+    if (!re.match(t).hasMatch()) return false;
+    bool ok = false;
+    const double d = QString(t).remove(QLatin1Char(',')).toDouble(&ok);
+    if (!ok) return false;
+    *out = neg ? -d : d;
+    return true;
+}
+
 static bool toDouble(const QJsonValue &v, double *out) {
     if (v.isDouble()) { *out = v.toDouble(); return true; }
     if (v.isString()) {
         bool ok = false;
         double d = v.toString().toDouble(&ok);
         if (ok) { *out = d; return true; }
+        if (parseIndianNumber(v.toString(), out)) return true;
     }
     if (v.isBool()) { *out = v.toBool() ? 1.0 : 0.0; return true; }
     return false;

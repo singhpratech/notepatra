@@ -3508,6 +3508,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_chart_types.cpp")
     message(STATUS "Chart-types test enabled — target: test_chart_types")
 endif()
 
+# Chart values written the Indian way (lakh grouping, ₹, Devanagari digits).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_chart_unicode.cpp")
+    add_executable(test_chart_unicode
+        test_chart_unicode.cpp
+        src/chartrender.cpp
+        src/chart_modal.cpp
+        src/chart_spec_to_vega.cpp
+    )
+    target_include_directories(test_chart_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_chart_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Charts)
+    notepatra_add_qt_test(test_chart_unicode)
+    set_tests_properties(test_chart_unicode PROPERTIES LABELS "unit;charts;unicode" TIMEOUT 60)
+endif()
+
 # v0.1.75 — font-pack manifest + scan-and-load regression test. Builds
 # only fontpack.cpp + its deps; no UI tree linkage.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_fontpack.cpp")
