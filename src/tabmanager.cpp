@@ -114,46 +114,46 @@ void TabManager::showTabContextMenu(int index, const QPoint &globalPos) {
     QMenu menu;
 
     // ── Close options ──
-    menu.addAction("Close", this, [this, index]() { emit tabContextClose(index); });
+    menu.addAction(tr("Close"), this, [this, index]() { emit tabContextClose(index); });
 
-    auto *closeMenu = menu.addMenu("Close Multiple");
-    closeMenu->addAction("Close All BUT This", this, [this, index]() { emit tabContextCloseOthers(index); });
-    closeMenu->addAction("Close All to the Left", this, [this, index]() { emit tabContextCloseLeft(index); });
-    closeMenu->addAction("Close All to the Right", this, [this, index]() { emit tabContextCloseRight(index); });
-    closeMenu->addAction("Close All", this, [this]() { emit tabContextCloseAll(); });
+    auto *closeMenu = menu.addMenu(tr("Close Multiple"));
+    closeMenu->addAction(tr("Close All BUT This"), this, [this, index]() { emit tabContextCloseOthers(index); });
+    closeMenu->addAction(tr("Close All to the Left"), this, [this, index]() { emit tabContextCloseLeft(index); });
+    closeMenu->addAction(tr("Close All to the Right"), this, [this, index]() { emit tabContextCloseRight(index); });
+    closeMenu->addAction(tr("Close All"), this, [this]() { emit tabContextCloseAll(); });
 
     menu.addSeparator();
 
     // ── Save options ──
-    menu.addAction("Save", this, [this, index]() { emit tabContextSave(index); });
-    menu.addAction("Save As...", this, [this, index]() { emit tabContextSaveAs(index); });
+    menu.addAction(tr("Save"), this, [this, index]() { emit tabContextSave(index); });
+    menu.addAction(tr("Save As..."), this, [this, index]() { emit tabContextSaveAs(index); });
 
     menu.addSeparator();
 
     // ── Rename ──
-    menu.addAction("Rename...", this, [this, index]() { emit tabContextRename(index); });
+    menu.addAction(tr("Rename..."), this, [this, index]() { emit tabContextRename(index); });
 
     menu.addSeparator();
 
     if (editor && !editor->filePath().isEmpty()) {
         // ── Copy to Clipboard — flat, not submenu ──
-        menu.addAction("Copy Full Path", this, [editor]() {
+        menu.addAction(tr("Copy Full Path"), this, [editor]() {
             QApplication::clipboard()->setText(QDir::toNativeSeparators(editor->filePath()));
         });
-        menu.addAction("Copy Filename", this, [editor]() {
+        menu.addAction(tr("Copy Filename"), this, [editor]() {
             QApplication::clipboard()->setText(QFileInfo(editor->filePath()).fileName());
         });
-        menu.addAction("Copy Directory Path", this, [editor]() {
+        menu.addAction(tr("Copy Directory Path"), this, [editor]() {
             QApplication::clipboard()->setText(QDir::toNativeSeparators(QFileInfo(editor->filePath()).path()));
         });
 
         menu.addSeparator();
 
         // ── Open Into ──
-        menu.addAction("Open Containing Folder", this, [editor]() {
+        menu.addAction(tr("Open Containing Folder"), this, [editor]() {
             QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(editor->filePath()).path()));
         });
-        menu.addAction("Open Terminal Here", this, [editor]() {
+        menu.addAction(tr("Open Terminal Here"), this, [editor]() {
             QString dir = QFileInfo(editor->filePath()).path();
 #ifdef Q_OS_WIN
             QProcess::startDetached("cmd.exe", {"/k", "cd /d " + dir}, dir);
@@ -169,7 +169,7 @@ void TabManager::showTabContextMenu(int index, const QPoint &globalPos) {
 
     // ── Read-Only ──
     if (editor) {
-        auto *readOnly = menu.addAction("Read-Only");
+        auto *readOnly = menu.addAction(tr("Read-Only"));
         readOnly->setCheckable(true);
         readOnly->setChecked(editor->isReadOnly());
         connect(readOnly, &QAction::triggered, this, [editor](bool checked) {
@@ -180,21 +180,21 @@ void TabManager::showTabContextMenu(int index, const QPoint &globalPos) {
     menu.addSeparator();
 
     // ── Color Tag ──
-    auto *colorMenu = menu.addMenu("Apply Color to Tab");
+    auto *colorMenu = menu.addMenu(tr("Apply Color to Tab"));
 
     struct ColorEntry { const char *name; const char *hex; };
     ColorEntry colors[] = {
-        {"Red",    "#FF6B6B"},
-        {"Orange", "#FFA94D"},
-        {"Yellow", "#FFD43B"},
-        {"Green",  "#69DB7C"},
-        {"Blue",   "#74C0FC"},
-        {"Purple", "#B197FC"},
-        {"Pink",   "#F783AC"},
+        {QT_TRANSLATE_NOOP("TabManager", "Red"),    "#FF6B6B"},
+        {QT_TRANSLATE_NOOP("TabManager", "Orange"), "#FFA94D"},
+        {QT_TRANSLATE_NOOP("TabManager", "Yellow"), "#FFD43B"},
+        {QT_TRANSLATE_NOOP("TabManager", "Green"),  "#69DB7C"},
+        {QT_TRANSLATE_NOOP("TabManager", "Blue"),   "#74C0FC"},
+        {QT_TRANSLATE_NOOP("TabManager", "Purple"), "#B197FC"},
+        {QT_TRANSLATE_NOOP("TabManager", "Pink"),   "#F783AC"},
     };
 
     for (auto &c : colors) {
-        auto *act = colorMenu->addAction(c.name);
+        auto *act = colorMenu->addAction(tr(c.name));
         QPixmap px(16, 16);
         px.fill(QColor(c.hex));
         act->setIcon(QIcon(px));
@@ -204,11 +204,11 @@ void TabManager::showTabContextMenu(int index, const QPoint &globalPos) {
     }
 
     colorMenu->addSeparator();
-    colorMenu->addAction("Custom Color...", this, [this, index]() {
-        QColor color = QColorDialog::getColor(Qt::white, this, "Pick Tab Color");
+    colorMenu->addAction(tr("Custom Color..."), this, [this, index]() {
+        QColor color = QColorDialog::getColor(Qt::white, this, tr("Pick Tab Color"));
         if (color.isValid()) setTabColor(index, color);
     });
-    colorMenu->addAction("Remove Color", this, [this, index]() {
+    colorMenu->addAction(tr("Remove Color"), this, [this, index]() {
         setTabColor(index, QColor());
     });
 
@@ -253,7 +253,12 @@ static inline QColor toolAccentForText(const QString &label) {
 
 void TabManager::applyToolAccents() {
     for (int i = 0; i < count(); ++i) {
-        const QColor c = toolAccentForText(tabText(i));
+        // A tool tab carries a stable key (the "npToolKey" property, set by
+        // MainWindow where it creates the tab), so a translated title keeps
+        // its accent. Every other tab is still matched by its title.
+        const QWidget *w = widget(i);
+        const QString key = w ? w->property("npToolKey").toString() : QString();
+        const QColor c = toolAccentForText(key.isEmpty() ? tabText(i) : key);
         if (c.isValid()) {
             m_tabColors[widget(i)] = c;
             tabBar()->setTabTextColor(i, c.darker(125));

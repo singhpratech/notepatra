@@ -59,7 +59,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
     headerRow->setContentsMargins(6, 0, 0, 0);
     headerRow->setSpacing(0);
 
-    m_header = new QLabel("  Search Results");
+    m_header = new QLabel(tr("  Search Results"));
     m_header->setStyleSheet(QString(
         "font-weight: bold; background: transparent; color: %1; padding: 4px 6px;")
         .arg(p.hdrFg));
@@ -73,7 +73,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
     closeBtn->setFixedSize(34, 28);
     closeBtn->setCursor(Qt::PointingHandCursor);
     closeBtn->setFlat(true);
-    closeBtn->setToolTip("Close Search Results");
+    closeBtn->setToolTip(tr("Close Search Results"));
     closeBtn->setStyleSheet(
         "QPushButton { background: transparent; border: none; "
         "color: #E81123; font-weight: 700; padding: 0; } "
@@ -83,14 +83,14 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
     // stacked session AND deletes the on-disk history file so the
     // user gets a clean slate (otherwise loadPersistedHistory would
     // bring everything back on the next launch).
-    auto *clearBtn = new QPushButton("Clear");
+    auto *clearBtn = new QPushButton(tr("Clear"));
     QFont clearFont = clearBtn->font();
     clearFont.setPointSize(10);
     clearBtn->setFont(clearFont);
     clearBtn->setFixedHeight(24);
     clearBtn->setCursor(Qt::PointingHandCursor);
     clearBtn->setFlat(true);
-    clearBtn->setToolTip("Clear all stacked search sessions (and on-disk history)");
+    clearBtn->setToolTip(tr("Clear all stacked search sessions (and on-disk history)"));
     clearBtn->setStyleSheet(QString(
         "QPushButton { background: transparent; border: 1px solid %1; "
         "color: %1; border-radius: 4px; padding: 2px 10px; margin-right: 6px; } "
@@ -371,7 +371,8 @@ void SearchResultsPanel::beginSession(const QString &searchTerm) {
     m_currentSession = new QTreeWidgetItem;
     m_tree->insertTopLevelItem(0, m_currentSession);
     const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
-    m_currentSession->setText(0, QString("🔎  Search \"%1\" — searching… · %2")
+    //: Search results session row: %1 = search term, %2 = time of day.
+    m_currentSession->setText(0, tr("🔎  Search \"%1\" — searching… · %2")
                                      .arg(searchTerm, stamp));
     QFont sf = m_tree->font();
     sf.setBold(true);
@@ -404,12 +405,21 @@ void SearchResultsPanel::setHeader(const QString &searchTerm, int totalHits, int
         beginSession(searchTerm);
     }
     const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
-    const QString hits = totalHits == 0
-        ? QString("no hits")
-        : QString("%1 hit%2 in %3 file%4")
-              .arg(totalHits).arg(totalHits == 1 ? "" : "s")
-              .arg(fileCount).arg(fileCount == 1 ? "" : "s");
-    m_currentSession->setText(0, QString("🔎  Search \"%1\" — %2 · %3")
+    // Whole phrases per singular/plural case: the English stays exactly
+    // "1 hit in 1 file" / "3 hits in 2 files" with no translator loaded.
+    QString hits;
+    if (totalHits == 0)
+        hits = tr("no hits");
+    else if (totalHits == 1 && fileCount == 1)
+        hits = tr("%1 hit in %2 file").arg(totalHits).arg(fileCount);
+    else if (totalHits == 1)
+        hits = tr("%1 hit in %2 files").arg(totalHits).arg(fileCount);
+    else if (fileCount == 1)
+        hits = tr("%1 hits in %2 file").arg(totalHits).arg(fileCount);
+    else
+        hits = tr("%1 hits in %2 files").arg(totalHits).arg(fileCount);
+    //: Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.
+    m_currentSession->setText(0, tr("🔎  Search \"%1\" — %2 · %3")
                                      .arg(searchTerm, hits, stamp));
     scheduleSave();
 }
@@ -428,9 +438,10 @@ void SearchResultsPanel::addFileSection(const QString &filePath, int hitCount,
     m_currentFile = filePath;
     const QString shown = displayName.isEmpty() ? filePath : displayName;
     m_currentFileItem = new QTreeWidgetItem(m_currentSession);
-    m_currentFileItem->setText(0, QString("  %1 (%2 hit%3)")
-                                  .arg(shown).arg(hitCount)
-                                  .arg(hitCount == 1 ? "" : "s"));
+    //: Search results file row: %1 = file name, %2 = number of hits.
+    m_currentFileItem->setText(0, hitCount == 1
+                                      ? tr("  %1 (%2 hit)").arg(shown).arg(hitCount)
+                                      : tr("  %1 (%2 hits)").arg(shown).arg(hitCount));
     m_currentFileItem->setExpanded(true);
 
     QFont bold = m_currentFileItem->font(0);
@@ -445,7 +456,8 @@ void SearchResultsPanel::addResultLine(int lineNumber, const QString &lineConten
                             : (m_currentSession ? m_currentSession : nullptr);
     auto *item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(m_tree);
 
-    QString display = QString("  Line %1:\t%2").arg(lineNumber, 5).arg(lineContent.trimmed().left(200));
+    //: Search results match row: %1 = line number, %2 = the line's text.
+    QString display = tr("  Line %1:\t%2").arg(lineNumber, 5).arg(lineContent.trimmed().left(200));
     item->setText(0, display);
     item->setData(0, Qt::UserRole, lineNumber);
     item->setData(0, Qt::UserRole + 1, m_currentFile);

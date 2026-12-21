@@ -4,6 +4,8 @@
 #include <QHBoxLayout>
 #include <QFont>
 #include <QMouseEvent>
+#include <QCoreApplication>
+#include <QVariant>
 
 static QLabel *makeSep() {
     auto *sep = new QLabel;
@@ -24,48 +26,87 @@ static QLabel *makeLabel(const QString &text, int minW, bool bold = false) {
     return l;
 }
 
+// The size label's parts live in properties on the label and the text is
+// rebuilt from them, so a translated label is never parsed back.
+// A new line count drops the word count until updateWords() sets it again;
+// a new length keeps both (the behaviour the parsed text used to have).
+static void refreshSize(QLabel *size) {
+    const int length = size->property("npLength").toInt();
+    const int lines = size->property("npLines").toInt();
+    const QVariant words = size->property("npWords");
+    if (words.isValid()) {
+        //: Status bar: %1 = document length in characters, %2 = line count, %3 = word count.
+        size->setText(QCoreApplication::translate("NppStatusBar",
+                                                  "length : %1   lines : %2   words : %3")
+                          .arg(length).arg(lines).arg(words.toString()));
+    } else {
+        //: Status bar: %1 = document length in characters, %2 = line count.
+        size->setText(QCoreApplication::translate("NppStatusBar", "length : %1   lines : %2")
+                          .arg(length).arg(lines));
+    }
+}
+
+// Line-ending names and "Plain Text" arrive as the editor's English names,
+// which other code matches by value. They are translated only here, for
+// display; any other name (a lexer or encoding name) is shown as is.
+static QString displayName(const QString &name) {
+    static const char *const kNames[] = {
+        QT_TRANSLATE_NOOP("NppStatusBar", "Windows (CR LF)"),
+        QT_TRANSLATE_NOOP("NppStatusBar", "Unix (LF)"),
+        QT_TRANSLATE_NOOP("NppStatusBar", "Macintosh (CR)"),
+        QT_TRANSLATE_NOOP("NppStatusBar", "Plain Text"),
+    };
+    for (const char *n : kNames)
+        if (name == QLatin1String(n)) return QCoreApplication::translate("NppStatusBar", n);
+    return name;
+}
+
 NppStatusBar::NppStatusBar(QWidget *parent) : QWidget(parent) {
     setFixedHeight(26);
     auto *lay = new QHBoxLayout(this);
     lay->setContentsMargins(4, 0, 4, 0);
     lay->setSpacing(0);
 
-    m_lang = makeLabel(" Normal text", 120, true);
+    m_lang = makeLabel(QStringLiteral(" ") + tr("Normal text", "status bar: language of a new tab"), 120, true);
     m_lang->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_lang->setCursor(Qt::PointingHandCursor);
-    m_lang->setToolTip("Click to change language");
+    m_lang->setToolTip(tr("Click to change language"));
     lay->addWidget(m_lang, 1);
     lay->addWidget(makeSep());
 
-    m_size = makeLabel("length : 0   lines : 1", 170);
+    m_size = makeLabel(QString(), 170);
+    m_size->setProperty("npLength", 0);
+    m_size->setProperty("npLines", 1);
+    refreshSize(m_size);
     lay->addWidget(m_size);
     lay->addWidget(makeSep());
 
-    m_pos = makeLabel("Ln : 1   Col : 1   Pos : 1", 260);
+    m_pos = makeLabel(QString(), 260);
+    updatePosition(1, 1, 1);
     lay->addWidget(m_pos);
     lay->addWidget(makeSep());
 
     // v0.1.92 — change-history counter. Hidden when no lines have been
     // edited (avoids visual noise on freshly-loaded files / pure-readers).
     m_changes = makeLabel("", 160);
-    m_changes->setToolTip("Modified (unsaved) lines · saved-this-session lines");
+    m_changes->setToolTip(tr("Modified (unsaved) lines · saved-this-session lines"));
     m_changes->setVisible(false);
     lay->addWidget(m_changes);
     lay->addWidget(makeSep());
 
-    m_eol = makeLabel("Unix (LF)", 90);
+    m_eol = makeLabel(displayName(QStringLiteral("Unix (LF)")), 90);
     m_eol->setCursor(Qt::PointingHandCursor);
-    m_eol->setToolTip("Click to change line endings");
+    m_eol->setToolTip(tr("Click to change line endings"));
     lay->addWidget(m_eol);
     lay->addWidget(makeSep());
 
     m_enc = makeLabel("UTF-8", 70);
     m_enc->setCursor(Qt::PointingHandCursor);
-    m_enc->setToolTip("Click to change encoding");
+    m_enc->setToolTip(tr("Click to change encoding"));
     lay->addWidget(m_enc);
     lay->addWidget(makeSep());
 
-    m_ins = makeLabel("INS", 36, true);
+    m_ins = makeLabel(tr("INS", "status bar: insert mode"), 36, true);
     lay->addWidget(m_ins);
 
     m_lang->setObjectName("statusLang");
@@ -112,42 +153,42 @@ void NppStatusBar::showEditor() {
     m_changes->setVisible(!m_changes->text().isEmpty());
     setRetainSize(m_changes, false);
     m_lang->setCursor(Qt::PointingHandCursor);
-    m_lang->setToolTip("Click to change language");
+    m_lang->setToolTip(tr("Click to change language"));
 }
 
 void NppStatusBar::updatePosition(int line, int col, int pos) {
-    m_pos->setText(QString("Ln : %1   Col : %2   Pos : %3").arg(line).arg(col).arg(pos));
+    //: Status bar: cursor line, column and character position.
+    const QString base = tr("Ln : %1   Col : %2   Pos : %3").arg(line).arg(col).arg(pos);
+    m_pos->setProperty("npPosBase", base);
+    m_pos->setText(base);
 }
 
 void NppStatusBar::updateSelection(int chars, int lines) {
     if (chars > 0) {
-        QString base = m_pos->text().split("|").first().trimmed();
-        m_pos->setText(QString("%1   |   Sel : %2 | %3").arg(base).arg(chars).arg(lines));
+        // The cursor part is kept as a property, so the label text (which a
+        // translation may change) is never parsed back.
+        const QString base = m_pos->property("npPosBase").toString().trimmed();
+        //: Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.
+        m_pos->setText(tr("%1   |   Sel : %2 | %3").arg(base).arg(chars).arg(lines));
     }
 }
 
 void NppStatusBar::updateLines(int count) {
-    QString t = m_size->text();
-    int idx = t.indexOf("lines");
-    if (idx >= 0)
-        m_size->setText(t.left(idx) + QString("lines : %1").arg(count));
+    m_size->setProperty("npLines", count);
+    m_size->setProperty("npWords", QVariant());
+    refreshSize(m_size);
 }
 
 void NppStatusBar::updateLength(int length) {
-    QString t = m_size->text();
-    int idx = t.indexOf("lines");
-    QString linesPart = (idx >= 0) ? t.mid(idx) : "lines : 1";
-    m_size->setText(QString("length : %1   %2").arg(length).arg(linesPart));
+    m_size->setProperty("npLength", length);
+    refreshSize(m_size);
 }
 
 void NppStatusBar::updateWords(int count) {
-    // Append word count to size label
-    QString t = m_size->text();
-    int wIdx = t.indexOf("words");
-    if (wIdx >= 0) t = t.left(wIdx).trimmed();
     // count < 0 = suppressed (very large doc) or not yet computed.
     const QString shown = count < 0 ? QString(QChar(0x2014)) : QString::number(count);
-    m_size->setText(t + QString("   words : %1").arg(shown));
+    m_size->setProperty("npWords", shown);
+    refreshSize(m_size);
 }
 
 void NppStatusBar::updateChangeHistory(int modified, int saved) {
@@ -157,13 +198,16 @@ void NppStatusBar::updateChangeHistory(int modified, int saved) {
         return;
     }
     m_changes->setVisible(m_editorMode);  // a tool tab keeps it hidden
-    m_changes->setText(QString("%1 modified  ·  %2 saved").arg(modified).arg(saved));
+    //: Status bar: lines modified and not saved, lines saved this session.
+    m_changes->setText(tr("%1 modified  ·  %2 saved").arg(modified).arg(saved));
 }
 
-void NppStatusBar::updateLanguage(const QString &lang) { m_lang->setText(" " + lang); }
+void NppStatusBar::updateLanguage(const QString &lang) { m_lang->setText(" " + displayName(lang)); }
 void NppStatusBar::updateEncoding(const QString &enc) { m_enc->setText(enc); }
-void NppStatusBar::updateEol(const QString &eol) { m_eol->setText(eol); }
-void NppStatusBar::updateInsertMode(bool ovr) { m_ins->setText(ovr ? "OVR" : "INS"); }
+void NppStatusBar::updateEol(const QString &eol) { m_eol->setText(displayName(eol)); }
+void NppStatusBar::updateInsertMode(bool ovr) { m_ins->setText(ovr ? tr("OVR", "status bar: overwrite mode")
+                                                                  : tr("INS", "status bar: insert mode"));
+}
 
 void NppStatusBar::mousePressEvent(QMouseEvent *event) {
     // Tool tab: the language slot is the tab's name, nothing to change.
