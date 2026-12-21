@@ -142,7 +142,12 @@ static QStringList chartTexts(QChart *c) {
 // the measure column is read as numbers.
 static void testLabelsKeepTheirText() {
     std::printf("=== number-like labels keep their text ===\n");
-    const QStringList labels{"1,000,000", "2,500,000", "1,234,567", QString::fromUtf8("₹5,00,000")};
+    // One consistent grouping per label column (a mixed column was never
+    // converted), western and Indian.
+    const QList<QStringList> labelSets{
+        {"1,000,000", "2,500,000", "1,234,567"},
+        {QString::fromUtf8("₹5,00,000"), QString::fromUtf8("₹10,00,000"), QString::fromUtf8("₹25,00,000")}};
+    for (const QStringList &labels : labelSets) {
     QJsonArray rows;
     for (int i = 0; i < labels.size(); ++i)
         rows.append(QJsonObject{{"band", labels[i]}, {"n", QString("1,%100,000").arg(i + 1)},
@@ -163,7 +168,8 @@ static void testLabelsKeepTheirText() {
         bool everyLabel = true;
         for (const QString &l : labels)
             if (!all.contains(l)) everyLabel = false;
-        check(chartOf(w) && everyLabel && !all.contains("e+0") && !all.contains("500000"),
+        check(chartOf(w) && everyLabel && !all.contains("e+0") && !all.contains("00000|") &&
+                  !all.endsWith("00000"),
               QString("%1%2: labels shown as written (%3)")
                   .arg(k.type, k.extra.contains("multiColor") ? " (one colour)" : "", all.left(160)));
         delete w;
@@ -173,9 +179,11 @@ static void testLabelsKeepTheirText() {
         QJsonObject{{"type", "bar"}, {"x", "band"}, {"y", QJsonArray{"n", "m"}}, {"data", rows}},
         nullptr, nullptr, false);
     const QString all = chartTexts(chartOf(w)).join('|');
-    check(all.contains("1,000,000") && all.contains(QString::fromUtf8("₹5,00,000")) && !all.contains("e+0"),
+    check(all.contains(labels[0]) && all.contains(labels[2]) && !all.contains("e+0") &&
+              !all.contains("00000|"),
           "multi-bar: labels shown as written (" + all.left(120) + ")");
     delete w;
+    }
 }
 
 static QValueAxis *yAxisOf(QChart *c) {
