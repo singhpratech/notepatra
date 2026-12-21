@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- First-party favicons. These MUST live on notepatra.org: Google's
+         favicon crawler wants a stable, same-origin, crawlable icon, and
+         /favicon.ico at the site root is the fallback it checks first.
+         Before v0.1.128 the only declaration pointed at raw.githubusercontent.com
+         — a different domain, a source-code CDN with a 5-minute cache — and
+         /favicon.ico 404'd, so search results fell back to a blank globe. -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notepatra — 为 AI 时代打造的代码编辑器</title>
+    <meta name="description" content="为 AI 时代打造的原生 C++/Rust 代码编辑器：约 14 MB，支持 238 种文件类型、82 种语言词法分析器，本地优先的 AI，数据分析师模式。Linux、Windows、macOS 免费使用。">
+    <meta name="keywords" content="notepatra, 代码编辑器, 文本编辑器, linux, windows, mac, macos, AI 代码编辑器, ollama, llama.cpp, openrouter, azure openai, duckdb, 数据分析, JSON 格式化, HTML 修复, rust, c++, qscintilla, 原生, 轻量级">
+    <meta name="author" content="Prateek Singh">
+    <link rel="canonical" href="https://notepatra.org/zh/">
+    <link rel="alternate" hreflang="en" href="https://notepatra.org/">
+    <link rel="alternate" hreflang="hi" href="https://notepatra.org/hi/">
+    <link rel="alternate" hreflang="ja" href="https://notepatra.org/ja/">
+    <link rel="alternate" hreflang="ko" href="https://notepatra.org/ko/">
+    <link rel="alternate" hreflang="fr" href="https://notepatra.org/fr/">
+    <link rel="alternate" hreflang="es" href="https://notepatra.org/es/">
+    <link rel="alternate" hreflang="de" href="https://notepatra.org/de/">
+    <link rel="alternate" hreflang="pt-BR" href="https://notepatra.org/pt/">
+    <link rel="alternate" hreflang="zh-CN" href="https://notepatra.org/zh/">
+    <link rel="alternate" hreflang="ru" href="https://notepatra.org/ru/">
+    <link rel="alternate" hreflang="x-default" href="https://notepatra.org/">
+
+    <!-- Google Search Console verification.
+         To activate: replace YOUR_VERIFICATION_TOKEN_HERE with the token from
+         https://search.google.com/search-console -> Add property -> notepatra.org
+         -> "HTML tag" method -> copy the content="..." value. -->
+    <meta name="google-site-verification" content="AKzSCUYPUB2AUEMGWZRdHL00JSU2MyHeM1nBH4tYt-w">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://notepatra.org/zh/">
+    <meta property="og:title" content="Notepatra — 为 AI 时代打造的代码编辑器">
+    <meta property="og:description" content="小巧的原生 C++/Rust 程序（裸程序约 14 MB）。238 种文件类型 · 82 种语言词法分析器。AI 驱动的 JSON/HTML/SQL 修复工具。6 种 AI 后端（Ollama · llama.cpp · OpenRouter · Ollama Cloud · OpenAI · Azure OpenAI），并可连接任何兼容 OpenAI 的服务器。Linux · Windows · macOS。永久免费。">
+    <meta property="og:site_name" content="Notepatra">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale:alternate" content="hi_IN">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:locale:alternate" content="ko_KR">
+    <meta property="og:locale:alternate" content="fr_FR">
+    <meta property="og:locale:alternate" content="es_ES">
+    <meta property="og:locale:alternate" content="de_DE">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:locale:alternate" content="ru_RU">
+    <meta property="og:image" content="https://notepatra.org/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="Notepatra — 为 AI 时代打造的代码编辑器。C++ 与 Rust 编写，原生程序约 14 MB，不含 Electron，内置 119 个工具的 MCP 服务器。">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Notepatra — AI 时代的代码编辑器">
+    <meta name="twitter:description" content="小巧的原生 C++/Rust 程序（裸程序约 14 MB）。238 种文件类型 · 82 种语言词法分析器。AI 驱动的格式化工具。Linux · Windows · macOS。">
+    <meta name="twitter:image" content="https://notepatra.org/og-card.png">
+    <meta name="twitter:image:alt" content="Notepatra — 为 AI 时代打造的代码编辑器。C++ 与 Rust 编写，原生程序约 14 MB，不含 Electron，内置 119 个工具的 MCP 服务器。">
+
+
+    <!-- Security headers (via meta tag — GitHub Pages doesn't allow custom HTTP headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone=(), payment=(), usb=()">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <!-- JSON-LD structured data for SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Notepatra",
+      "alternateName": ["Notepatra 编辑器", "原生 AI 代码编辑器", "适用于 Linux、Windows、macOS 的轻量级代码编辑器"],
+      "operatingSystem": ["Linux", "Windows", "macOS"],
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "TextEditor",
+      "description": "基于 Qt5 + QScintilla 的原生代码编辑器，拥有原创的 C++17/Rust 内核，为 AI 时代打造。各平台的裸可执行文件约 14 MB（Linux x64 上为 14.9 MB）；Lite 版下载大小为 5.3 MB（Linux x64 tar.gz）、28.8 MB（macOS DMG，内置 Qt）、45.5 MB（Windows MSI，内置 Qt DLL）。支持 238 种文件类型，82 种语言词法分析器。提供 JSON / HTML / SQL 修复工具。AI 面板下拉列表提供六种后端：Ollama、llama.cpp（GGUF）、OpenRouter、Ollama Cloud、OpenAI、Azure OpenAI；llama.cpp 选项还可填写自定义 URL，因此能连接任何兼容 OpenAI 的服务器。永久免费。支持 Linux、Windows、macOS。",
+      "softwareVersion": "0.1.138",
+      "fileSize": "14.9 MB",
+      "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
+      "installUrl": "https://notepatra.org/#install",
+      "softwareRequirements": "Qt5；可选的 AI 后端由用户自行选择（本地运行的 Ollama 或 llama.cpp，或通过 llama.cpp 下拉选项中自定义 URL 连接的任何兼容 OpenAI 的服务器）",
+      "screenshot": "https://notepatra.org/screenshots/editor-code.png",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Prateek Singh",
+        "url": "https://github.com/singhpratech"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Notepatra",
+        "url": "https://notepatra.org",
+        "logo": "https://notepatra.org/icon-512.png"
+      },
+      "featureList": [
+        "238 种文件类型，82 种语言词法分析器",
+        "AI 驱动的 JSON/HTML/SQL/括号修复工具",
+        "基于内存映射，支持 2 GB 大文件",
+        "基于 Myers diff 的并排文件比较",
+        "内置 Git 集成，行号栏显示变更标记",
+        "宏录制与回放",
+        "会话保存与崩溃恢复",
+        "插件系统（.so / .dll / .dylib）",
+        "本地优先的 AI。下拉列表提供六种后端——两种本地（Ollama、llama.cpp/GGUF），四种云端（Ollama Cloud、OpenRouter、OpenAI、Azure OpenAI）。llama.cpp 选项还可填写自定义 base URL，因此能连接任何兼容 OpenAI 的服务器。无遥测。"
+      ]
+    }
+    </script>
+
+    <!-- Organization schema for the publisher -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Notepatra",
+      "url": "https://notepatra.org",
+      "logo": "https://notepatra.org/icon-512.png",
+      "sameAs": [
+        "https://github.com/singhpratech/notepatra",
+        "https://github.com/singhpratech"
+      ]
+    }
+    </script>
+
+    <!-- FAQPage schema — Google rich result for "Notepatra" queries -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Notepatra 是什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra 是一款基于 Qt5 + QScintilla 的原生代码编辑器，拥有原创的 C++17/Rust 内核，为 AI 时代打造。它可在 Linux、macOS Apple Silicon 和 Windows 上运行，裸原生可执行文件约 14 MB（Linux x64 上约 14.9 MB），支持 238 种文件类型和 82 种语言词法分析器，并内置 AI 驱动的格式化工具，可修复损坏的 JSON、HTML 和括号。AI 面板的下拉列表提供六种后端——两种本地（Ollama、llama.cpp），四种云端（Ollama Cloud、OpenRouter、OpenAI、Azure OpenAI）；llama.cpp 选项还可填写自定义 base URL，用于连接任何兼容 OpenAI 的服务器。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra 免费吗？有付费版吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra 永久免费，采用 GPL-3.0 许可证。没有付费版，没有订阅，不推销企业版，也没有遥测。源代码在 GitHub 上公开。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra 和其他代码编辑器有什么不同？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra 是一款独立的编辑器——基于 Qt5 + QScintilla 的原生应用，拥有原创的 C++17/Rust 内核。它用同一套代码原生运行在 Linux x64 / ARM64、macOS Apple Silicon 和 Windows x64 上，裸可执行文件约 14 MB（Linux x64 上约 14.9 MB）。内置本地优先的 AI：可在 Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI 和 Ollama Cloud 中任选。数据分析师模式开箱即用，支持 CSV 文件和内存中的 SQLite 引擎；Full 版在所有平台上都内置 DuckDB v1.1.3 引擎（Lite 版仅支持 CSV + SQLite）。Composer 标签页提供多文件编辑计划、`@file` 引用、Ctrl+I 行内编辑、AI 驱动的 git 工具（只读：status / diff / log / branch / show）以及多光标编辑。不使用 Electron 运行时，无遥测，无需注册账号。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra 程序有多大？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra 裸可执行文件在各平台上都约为 14 MB（Linux x64 上为 14.9 MB）。最新 v0.1.138 的下载大小：Linux x64 tar.gz 5.3 MB，Linux ARM64 tar.gz 5.0 MB，macOS DMG 28.8 MB（内置 Qt），Windows MSI 45.5 MB / NSIS 33.5 MB / 便携版 zip 38.3 MB（内置 Qt + QScintilla DLL）。在 Windows 上安装后占用磁盘约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 DLL 和 QScintilla DLL——任何 Qt 应用的安装程序都是如此。Linux 上的安装依然很小（磁盘占用 / 裸程序约 14.9 MB），因为 Qt5 来自发行版的软件仓库。根据平台不同，Notepatra 安装后占用约 14.9–85 MB。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra 会把我的代码发送到云端吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。Notepatra 坚持本地优先。AI 面板的下拉列表提供两种本地后端——Ollama 和 llama.cpp（llama-server，可直接加载任何 GGUF）；llama.cpp 选项还可填写自定义 base URL，让你指向自己安装的任何兼容 OpenAI 的服务器（这些都是由用户自行安装并获得授权的独立程序，不随 Notepatra 捆绑）。当前版本没有遥测，没有统计分析，不强制要求 API 密钥，也没有 Notepatra 服务器。仅有的对外网络连接是：你选择的 AI 后端（在你点击 AI 按钮时）、git push/pull（在你点击对应按钮时）、REST 客户端标签页（在你明确发送请求时），以及每天一次访问 api.github.com 的更新检查（默认开启）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra 支持哪些语言和文件类型？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "截至 v0.1.138，Notepatra 支持 238 种文件类型和 82 种语言词法分析器：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL（6 种方言预设）、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore 等等。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何安装 Notepatra？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在 Linux 或 macOS 上运行：curl -fsSL https://notepatra.org/install.sh | sh——在 Windows PowerShell 中运行：irm https://notepatra.org/install.ps1 | iex。两个脚本都会自动识别你的操作系统，下载对应的程序，校验 SHA-256 校验和，并安装 Lite 版。如需 Full 版（额外内置 DuckDB 引擎），请运行：curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh——Windows 上则运行：$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex。你也可以直接从 GitHub Releases 页面下载程序。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何验证下载的 Notepatra 程序是官方原版？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "每个版本都附带三项相互独立的完整性校验：SHA-256 校验和（sha256sum -c SHA256SUMS --ignore-missing）、Sigstore cosign 签名（无密钥 OIDC，记录在公开的 Rekor 透明日志中），以及 SLSA 构建来源证明（可用 gh attestation verify 验证）。完整说明见 SECURITY.md。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra 是谁开发的？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra 由 Prateek Singh 构想并维护。这是一个由一人维护的开源项目，基于 GPL-3.0 永久免费。"
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/i18n.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <!-- Scroll progress bar — fills as the user scrolls down. -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Sticky download CTA — appears after the hero scrolls away. -->
+    <a id="sticky-cta" href="#download" aria-label="下载 Notepatra v0.1.138">
+        下载 v0.1.138 ↓
+    </a>
+
+    <div class="bg-glow"></div>
+
+    <nav>
+        <div class="lang-bar" role="navigation" aria-label="语言">
+            <div class="lang-bar-inner">
+                <a href="/" hreflang="en" title="English">EN<span class="vh" lang="en"> English</span></a>
+                <a href="/hi/" hreflang="hi" title="हिन्दी">BH<span class="vh" lang="hi"> हिन्दी</span></a>
+                <a href="/ja/" hreflang="ja" title="日本語">JA<span class="vh" lang="ja"> 日本語</span></a>
+                <a href="/ko/" hreflang="ko" title="한국어">KO<span class="vh" lang="ko"> 한국어</span></a>
+                <a href="/fr/" hreflang="fr" title="Français">FR<span class="vh" lang="fr"> Français</span></a>
+                <a href="/es/" hreflang="es" title="Español">ES<span class="vh" lang="es"> Español</span></a>
+                <a href="/de/" hreflang="de" title="Deutsch">DE<span class="vh" lang="de"> Deutsch</span></a>
+                <a href="/pt/" hreflang="pt-BR" title="Português (Brasil)">PT<span class="vh" lang="pt-BR"> Português (Brasil)</span></a>
+                <a href="/zh/" hreflang="zh-CN" title="简体中文" aria-current="true">ZH<span class="vh" lang="zh-CN"> 简体中文</span></a>
+                <a href="/ru/" hreflang="ru" title="Русский">RU<span class="vh" lang="ru"> Русский</span></a>
+            </div>
+        </div>
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <img src="/icon-192.png" alt="Notepatra 标志" width="36" height="36" loading="eager" decoding="async">
+                Notepatra
+            </a>
+            <div class="nav-links">
+                <a href="/docs.html">文档</a>
+                <a href="/mcp.html">MCP</a>
+                <a href="/enterprise.html">企业</a>
+                <a href="/zh/languages.html">语言</a>
+                <a href="#ai">AI</a>
+                <a href="#features">功能</a>
+                <a href="#plugins">插件</a>
+                <a href="#security">安全</a>
+                <a href="#faq">常见问题</a>
+                <a href="#versions">版本</a>
+                <a href="#download">下载</a>
+                <a href="https://github.com/singhpratech/notepatra" class="btn btn-primary" style="padding: 8px 18px; font-size: 14px;">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main">
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <h1>为 AI 时代打造的代码编辑器</h1>
+        <p>小巧的原生程序（裸程序约 14 MB，Linux 压缩包约 5.3 MB）。C++ 与 Rust 编写。238 种文件类型 · 82 种语言词法分析器。JSON / HTML / SQL 格式化；JSON 和括号只在修复方式明确无歧义时才自动修复，其余交给本地 AI 兜底。<strong>默认使用本地 AI，云端大模型需手动开启。</strong>也可以选择 <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI 版</a>，这个版本从程序层面就拒绝连接公共 AI 服务端点。<strong>v0.1.138 新功能：</strong>数据库名称一律加引号，对 AI 助手和 MCP 客户端发来的 SQL 的检查也会遵循各数据库自己的规则。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP 服务器</a>提供 119 个工具（编辑、标签页、Git、SQL、Noter、REST；每次写入都需你批准），让 Claude、Codex 或任何 MCP 客户端直接连接你的编辑器。</p>
+
+        <div class="install-box">
+            <div class="install-tabs" role="tablist" aria-label="按操作系统选择安装命令">
+                <button class="install-tab active" data-tab="linux" role="tab" id="tab-linux" aria-selected="true" aria-controls="cmd-linux">🐧 Linux</button>
+                <button class="install-tab" data-tab="mac" role="tab" id="tab-mac" aria-selected="false" aria-controls="cmd-mac">🍎 macOS</button>
+                <button class="install-tab" data-tab="windows" role="tab" id="tab-windows" aria-selected="false" aria-controls="cmd-windows">🪟 Windows</button>
+            </div>
+            <div class="install-cmd active" id="cmd-linux" role="tabpanel" aria-labelledby="tab-linux"><button class="copy-btn" data-dl="copy-linux" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">复制</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-mac" role="tabpanel" aria-labelledby="tab-mac"><button class="copy-btn" data-dl="copy-macos" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">复制</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-windows" role="tabpanel" aria-labelledby="tab-windows"><button class="copy-btn" data-dl="copy-windows" onclick="copyCmd(this, 'irm https://notepatra.org/install.ps1 | iex')">复制</button><span class="cmd-text"><span class="prompt">PS&gt; </span>irm https://notepatra.org/install.ps1 | iex</span></div>
+        </div>
+
+        <div class="hero-buttons">
+            <a href="#download" class="btn btn-primary">
+                下载程序
+            </a>
+            <a href="/mcp.html" class="btn btn-secondary">
+                面向 AI 助手的 MCP
+            </a>
+            <a href="https://github.com/singhpratech/notepatra" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.41-4.03-1.41-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016.02 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 011.23 3.22c0 4.61-2.81 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.18.7.8.58A12.01 12.01 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                在 GitHub 上查看
+            </a>
+        </div>
+    </div>
+
+    <!-- Languages: the app's interface in 10 languages (Hindi first). -->
+    <section class="speaks" id="your-language" aria-labelledby="speaks-title">
+        <div class="speaks-card">
+            <div>
+                <div class="section-label">10 种语言</div>
+                <h2 id="speaks-title">Notepatra 会说你的语言</h2>
+                <p>菜单、对话框、AI 面板和首选项，除英语外还支持另外九种语言。在<strong>设置 › 首选项 › 常规 › 语言</strong>中选择你的语言，下次启动 Notepatra 时生效。</p>
+                <div class="speaks-langs">
+                    <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
+                    <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
+                    <a href="/ko/" hreflang="ko" lang="ko">한국어</a>
+                    <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+                    <a href="/es/" hreflang="es" lang="es">Español</a>
+                    <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+                    <a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
+                    <a href="/zh/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a>
+                    <a href="/ru/" hreflang="ru" lang="ru">Русский</a>
+                    <a href="/" hreflang="en" lang="en">English</a>
+                </div>
+                <a class="speaks-more" href="/zh/languages.html">各语言的翻译范围 →</a>
+            </div>
+            <figure class="speaks-demo">
+                <div class="statusbar-demo" lang="hi" role="img" aria-label="पंक्ति : ७  स्तंभ : १ (第 7 行，第 1 列)"><span>पंक्ति : ७</span><span>स्तंभ : १</span></div>
+                <figcaption>在印地语界面中，Notepatra 显示的数字（例如状态栏中的行号、列号和搜索计数）使用天城文数字。在首选项中切换一个选项 <span lang="hi">अंक: अंग्रेज़ी (123)</span>，即可恢复 0–9。</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- Product showcase — REAL screenshots captured from the actual
+         Notepatra binary. v0.1.31: replaced privacy-leaking captures
+         (which had visible filesystem paths and recent-files panel
+         exposure) with clean re-captures that show only Notepatra's
+         UI chrome and code content. -->
+    <section class="showcase" aria-label="产品截图">
+        <div class="showcase-grid">
+            <figure style="margin: 0;">
+                <img src="/screenshots/welcome-clean.png" alt="Notepatra 欢迎标签页——深色主题" loading="lazy" width="900" height="454"
+                     style="width: 100%; height: auto; aspect-ratio: 900 / 454; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(20,20,19,0.25), 0 0 0 1px rgba(20,20,19,0.05); display: block;">
+                <figcaption style="text-align: center; margin-top: 12px; color: var(--text-dim); font-size: 13px;">
+                    <strong style="color: var(--c-text);">欢迎标签页</strong>——内置工具栏、主卡片、最近文件占位区
+                </figcaption>
+            </figure>
+            <figure style="margin: 0;">
+                <img src="/screenshots/editor-code.png" alt="Notepatra 编辑器——使用 9 色标准语法高亮的 C++ 源代码" loading="lazy" width="900" height="454"
+                     style="width: 100%; height: auto; aspect-ratio: 900 / 454; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(20,20,19,0.25), 0 0 0 1px rgba(20,20,19,0.05); display: block;">
+                <figcaption style="text-align: center; margin-top: 12px; color: var(--text-dim); font-size: 13px;">
+                    <strong style="color: var(--c-text);">编辑器</strong>——C++ 源代码，9 色标准配色
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- "Designed for..." premium pillars. -->
+    <section class="pillars" aria-label="设计理念">
+        <div class="pillars-header">
+            <h2>为写代码的人而设计。</h2>
+            <p>82 种词法分析器统一使用 9 色标准配色。原生 Qt5 控件。不用 Electron，没有遥测。</p>
+        </div>
+        <div class="pillars-grid">
+            <div class="pillar">
+                <div class="pillar-glyph">⚡</div>
+                <h3>文件再大，也用内存映射。</h3>
+                <p>Rust 内存映射加载避免了打开时的重复读取；随后文件保存在编辑器缓冲区中（加载期间内存峰值约为文件大小的 3 倍，加载完成后约为 1-2 倍）。约 1.86 GB 以内的文件可完整加载；更大的文件会截断并以只读方式打开。82 种语言词法分析器，238 种文件类型。原生运行，不是 Electron。</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-glyph">🛡</div>
+                <h3>隐私，从设计开始。</h3>
+                <p>本地优先的 AI。默认后端是运行在你自己电脑上的 Ollama / llama.cpp。没有遥测，没有统计分析，不强制要求 API 密钥。云端大模型（OpenRouter、OpenAI、Azure OpenAI、Ollama Cloud）需要你在 AI 面板的后端下拉列表中<em>主动选择</em>，并在面板的 ⚙ 设置中填写密钥。除非你选择云端后端或点击“git push”，你的代码始终留在你的电脑上。</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-glyph">✦</div>
+                <h3>工具全内置。</h3>
+                <p>AI · 比较（支持单词级 diff）· Git · 终端 · JSON/HTML/SQL 格式化 · REST 客户端 · 宏 · 密码生成器。无需四处找插件，首次启动即可使用。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><div class="stat-number">~<span>14</span> MB</div><div class="stat-label">裸程序大小</div></div>
+        <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">文件类型</div></div>
+        <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">语言词法分析器</div></div>
+        <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">完整加载上限</div></div>
+        <div class="stat"><div class="stat-number"><span>122</span></div><div class="stat-label">回归测试套件</div></div>
+        <div class="stat"><div class="stat-number"><span>0</span></div><div class="stat-label">Electron</div></div>
+    </div>
+
+    <!-- Download -->
+    <section id="download">
+        <div class="section-label">下载 v0.1.138</div>
+        <div class="section-title">一条命令安装，或直接下载</div>
+        <div class="section-desc">使用自动识别平台的安装脚本，或在 GitHub Releases 中选择你的平台。应用没有遥测，也不做任何追踪。就是一个程序而已。</div>
+
+        <!-- v0.1.72 — Two flavors. Pick the one that fits.  Local AI by
+             default in both; the cloud-free flavor is for teams that need
+             a hard guarantee that no public LLM endpoint can ever be
+             reached.  Hero placement above the per-platform grid because
+             flavor is the first decision a regulated-industry visitor
+             needs to make.  -->
+        <div style="max-width: 1120px; margin: 30px auto 24px; padding: 0 24px;">
+          <div style="display: grid; gap: 22px;
+                      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));">
+            <!-- Flavor 1 — regular Notepatra -->
+            <div style="position: relative; padding: 28px 26px;
+                        background: var(--c-surface);
+                        border: 1px solid var(--c-border);
+                        border-radius: 18px;
+                        box-shadow: 0 14px 40px -22px rgba(20,20,19,0.18);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center;
+                             width: 32px; height: 32px; border-radius: 8px;
+                             background: rgba(124,177,142,0.16);
+                             color: var(--green); font-size: 18px;">🌐</span>
+                <h4 style="margin: 0; font-size: 19px; font-weight: 650; color: var(--c-text);">Notepatra</h4>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px;
+                             background: rgba(124,177,142,0.14); color: var(--green);
+                             font-weight: 600; letter-spacing: 0.4px;">默认</span>
+              </div>
+              <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
+                <strong>开箱即用本地 AI · 云端大模型按需开启。</strong>默认在本地连接 Ollama 或 llama.cpp，也可以通过 llama.cpp 选项中的自定义 URL 连接任何兼容 OpenAI 的服务器。如需使用云端，在 AI 面板中选择 OpenRouter / OpenAI / Azure OpenAI / Ollama Cloud，并在 ⚙ 设置中粘贴你的密钥——完全可选，本地使用无需任何密钥。
+              </p>
+              <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
+                想要最大灵活性，就选这个——以本地为主，遇到难题需要旗舰模型时也能用上云端。适合大多数用户。
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.tar.gz</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.deb</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.rpm</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.AppImage</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.dmg</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.msi</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.exe</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.zip</span>
+              </div>
+              <a data-dl="standard" href="https://github.com/singhpratech/notepatra/releases/latest"
+                 style="display: inline-flex; align-items: center; gap: 6px;
+                        margin-top: 18px; padding: 9px 16px; border-radius: 8px;
+                        background: var(--green); color: white; text-decoration: none;
+                        font-weight: 600; font-size: 13.5px;">
+                获取 Notepatra v0.1.138 →
+              </a>
+            </div>
+
+            <!-- Flavor 2 — Notepatra Local AI (cloud-free) -->
+            <div style="position: relative; padding: 28px 26px;
+                        background: var(--c-surface);
+                        border: 1px solid rgba(168,123,196,0.32);
+                        border-radius: 18px;
+                        box-shadow: 0 14px 40px -22px rgba(20,20,19,0.18);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center;
+                             width: 32px; height: 32px; border-radius: 8px;
+                             background: rgba(168,123,196,0.18);
+                             color: #a87bc4; font-size: 18px;">🔒</span>
+                <h4 style="margin: 0; font-size: 19px; font-weight: 650; color: var(--c-text);">Notepatra Local AI</h4>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px;
+                             background: rgba(168,123,196,0.18); color: #a87bc4;
+                             font-weight: 600; letter-spacing: 0.4px;">无云端</span>
+              </div>
+              <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
+                <strong>从程序层面就无法连接任何公共大模型服务端点。</strong><code style="color: #a87bc4; font-size: 12.5px;">api.openai.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.anthropic.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">openrouter.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.mistral.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.groq.com</code> · 以及其他所有公共端点——都会在网络层被拒绝。Ollama / llama.cpp / 局域网内部署的大模型照常可用。
+              </p>
+              <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
+                适用于受监管行业（金融、医疗、法律、政府）、有数据主权要求的地区（欧盟 GDPR、印度 RBI、中国），以及物理隔离的工程网络。通过 <code style="color:#a87bc4; font-size:12px;">-DNOTEPATRA_NO_CLOUD=ON</code> 构建——可审计，也不存在可以切换的设置项。
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">notepatra-local-ai_*_amd64.deb</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">notepatra-local-ai_*_arm64.deb</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">notepatra-local-ai-*.msi</span>
+              </div>
+              <a data-dl="local-ai" href="https://github.com/singhpratech/notepatra/releases/latest"
+                 style="display: inline-flex; align-items: center; gap: 6px;
+                        margin-top: 18px; padding: 9px 16px; border-radius: 8px;
+                        background: #a87bc4; color: white; text-decoration: none;
+                        font-weight: 600; font-size: 13.5px;">
+                获取 Notepatra Local AI v0.1.138 →
+              </a>
+            </div>
+          </div>
+
+          <p style="margin: 18px auto 0; max-width: 760px; text-align: center;
+                    font-size: 12.5px; color: var(--text-dim); line-height: 1.6;">
+            两个版本默认都是本地优先。常规版额外提供可选的云端后端，在 AI 面板中选择即可；Local AI 版则在网络层拒绝这些后端，合规性可审计。运行 <code style="color:var(--green); font-size:12px;">notepatra --version</code> 即可查看你安装的是哪个版本。安装脚本默认获取 Lite 版；如需 Full 版（额外内置 DuckDB 引擎），请运行 <code style="color:var(--green); font-size:12px;">curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh</code>，Windows 上则运行 <code style="color:var(--green); font-size:12px;">$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex</code>。在 Linux 上，Full 版还需要发行版提供的 Qt WebEngine（<code style="color:var(--green); font-size:12px;">libqt5webenginewidgets5</code> / <code style="color:var(--green); font-size:12px;">qt5-qtwebengine</code>）。从 v0.1.137 起，Full 版也提供按计算机安装的 Windows MSI（<code style="color:var(--green); font-size:12px;">notepatra-full-&lt;version&gt;.msi</code>），便于批量部署；它会替换 Lite 版 MSI，反之 Lite 版 MSI 也会替换它。
+          </p>
+        </div>
+
+        <div class="download-grid">
+            <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🐧</div>
+                <h4>Linux x64</h4>
+                <p>程序 · 5.3 MB .tar.gz</p>
+                <span class="download-btn">.tar.gz</span>
+            </a>
+            <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🐧</div>
+                <h4>Linux ARM64</h4>
+                <p>aarch64 · Raspberry Pi 5 · 5.0 MB .tar.gz</p>
+                <span class="download-btn">.tar.gz</span>
+            </a>
+            <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🍎</div>
+                <h4>macOS Apple Silicon</h4>
+                <p>M1 / M2 / M3 / M4 · 28.8 MB .dmg</p>
+                <p class="download-note">暂未经过 Apple 公证。首次启动：先打开一次，然后前往“系统设置 › 隐私与安全性 › 仍要打开”（macOS 15 及以上）；macOS 14 及更早版本请右键点击 › 打开。</p>
+                <span class="download-btn">.dmg</span>
+            </a>
+            <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🪟</div>
+                <h4>Windows x64</h4>
+                <p>38.3 MB zip · 45.5 MB MSI · 33.5 MB setup.exe</p>
+                <p class="download-note">暂未进行 Authenticode 签名。如果 SmartScreen 发出警告：点击“更多信息 › 仍要运行”。</p>
+                <span class="download-btn">.zip / .msi / .exe</span>
+            </a>
+        </div>
+
+        <!-- Portable-zip spotlight — the format most Windows users grab -->
+        <div style="max-width: 960px; margin: 20px auto 0; padding: 18px 22px;
+                    background: rgba(204,120,92,0.06);
+                    border: 1px solid rgba(204,120,92,0.22);
+                    border-radius: 14px;
+                    color: var(--text-dim);
+                    font-size: 14px; line-height: 1.6;">
+            <strong style="color: var(--c-text); font-size: 15px;">💼 便携版 .zip = 下载量最高的格式。</strong>解压到任何地方都能用——U 盘、权限受限的办公电脑、云同步文件夹。不写注册表，不要管理员权限。附带两个一键辅助脚本：
+            <code style="color:var(--green); font-size: 12px;">register-associations.bat</code>
+            会把 Notepatra 加入 Windows“打开方式”菜单，覆盖 27 种文件扩展名（<code>.txt .md .json .py .cpp .js .rs .go .sql .html .css</code> 等），
+            <code style="color:var(--green); font-size: 12px;">unregister-associations.bat</code> 则撤销这些关联。只写入 HKCU——从不请求管理员权限。
+        </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         See it in action — 3-scene PII-clean tour: Welcome screen →
+         editor with C++ syntax highlighting → Project Search streaming
+         results from a clean cwd (C:\backup\config). All frames verified
+         frame-by-frame with no /home/<user> paths or other-project
+         filenames visible. AI Assistant scene to be added once a clean
+         AI capture is recorded.
+         ───────────────────────────────────────────────────────────── -->
+    <section id="see-it-in-action" style="max-width: 1120px; margin: 0 auto 60px; padding: 0 24px; text-align: center;">
+        <div class="section-label">实际效果</div>
+        <div class="section-title" style="margin-bottom: 12px;">欢迎页 → 编辑器 → 搜索。</div>
+        <p class="section-desc" style="margin: 0 auto 28px; max-width: 720px;">欢迎页 · 完整语法高亮的 C++ 源代码 · 项目搜索逐步流式显示结果。录制自在 Linux 和 Windows 上实际运行的 Notepatra。</p>
+        <div style="position: relative; max-width: 960px; margin: 28px auto 0; background: var(--c-surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(20,20,19,0.18);">
+            <img src="/screenshots/tour-clean.gif" width="900" height="454"
+                 alt="Notepatra 功能导览——先是欢迎页，然后是带语法高亮的 editor.cpp 源代码，最后是实时流式显示结果的项目搜索"
+                 loading="lazy"
+                 style="display: block; width: 100%; height: auto; aspect-ratio: 900 / 454;">
+        </div>
+        <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim);">
+            真实录屏，不是效果图。<a href="https://github.com/singhpratech/notepatra#readme" style="color: var(--c-accent); text-decoration: none;">在 GitHub 上了解更多 →</a>
+        </div>
+    </section>
+
+
+    <!-- AI Section — moved UP above Features because AI is the
+         headline differentiator. Users should see this before the
+         generic feature grid. -->
+    <div class="ai-section" id="ai">
+        <div class="ai-grid">
+            <div>
+                <div class="section-label">AI 驱动 · 本地优先，云端可选</div>
+                <div class="section-title">你的 AI，你的电脑，你说了算。</div>
+                <p style="color: var(--text-dim); margin-bottom: 16px;">Notepatra 的 AI 默认在本地运行——可选择 <strong>Ollama</strong>、<strong>llama.cpp</strong>（可加载任何 GGUF）或任何兼容 OpenAI 的服务器。如果想用前沿模型，也已接入四种云端后端：<strong>Ollama Cloud</strong>、<strong>OpenRouter</strong>、<strong>OpenAI</strong>、<strong>Azure OpenAI</strong>——加上本地的 Ollama + llama.cpp，下拉列表中共有六种后端。不强制要求 API 密钥。无需订阅。没有遥测。</p>
+                <p style="color: var(--text-dim); margin-bottom: 24px;">正则修复器修不好的 JSON，交给 AI 来修。混合方案：既有正则的速度，又有 AI 的智能。</p>
+                <div class="ai-actions">
+                    <span class="ai-tag">解释代码</span>
+                    <span class="ai-tag">查找 Bug</span>
+                    <span class="ai-tag">重构</span>
+                    <span class="ai-tag">编写测试</span>
+                    <span class="ai-tag">修复 JSON</span>
+                    <span class="ai-tag">修复 HTML</span>
+                    <span class="ai-tag">修复括号</span>
+                    <span class="ai-tag">添加注释</span>
+                    <span class="ai-tag">生成文档</span>
+                    <span class="ai-tag">优化</span>
+                    <span class="ai-tag">Py↔JS 互译</span>
+                </div>
+                <!-- Backend dropdown — 6 entries as of v0.1.55 + bonus OpenAI-compat. -->
+                <div style="margin-top: 28px; padding: 16px 18px; background: rgba(204,120,92,0.06); border: 1px solid rgba(204,120,92,0.22); border-radius: 10px;">
+                    <div style="font-size: 12px; color: var(--c-text); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;">支持的后端——下拉列表中 6 种，另可连接兼容 OpenAI 的服务器</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; font-size: 13px; color: var(--text-dim);">
+                        <div>🏠 <strong>本地（无需账号，无需密钥）</strong></div><div></div>
+                        <div>• <strong>Ollama</strong></div><div>localhost:11434 · 默认</div>
+                        <div>• <strong>llama.cpp</strong> (GGUF)</div><div>localhost:8080 · llama-server</div>
+                        <div style="margin-top: 10px;">☁ <strong>云端（需 API 密钥）</strong></div><div></div>
+                        <div>• <a href="https://openrouter.ai" style="color: var(--c-accent); text-decoration: none;"><strong>OpenRouter</strong></a></div><div style="color: var(--text-dim);">100+ 个模型——Claude、GPT、Gemini、Llama、Mistral、DeepSeek、Qwen、Grok、Kimi</div>
+                        <div>• <a href="https://ollama.com/cloud" style="color: var(--c-accent); text-decoration: none;"><strong>Ollama Cloud</strong></a></div><div style="color: var(--text-dim);">gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</div>
+                        <div>• <a href="https://openai.com" style="color: var(--c-accent); text-decoration: none;"><strong>OpenAI</strong></a></div><div style="color: var(--text-dim);">ChatGPT API · GPT-4o、GPT-5、o 系列</div>
+                        <div>• <a href="https://azure.microsoft.com/en-us/products/ai-services/openai-service" style="color: var(--c-accent); text-decoration: none;"><strong>Azure OpenAI</strong></a></div><div style="color: var(--text-dim);">企业 Azure 资源 + 部署</div>
+                    </div>
+                    <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim); border-top: 1px solid rgba(204,120,92,0.18); padding-top: 12px;">
+                        <strong>还可连接任何兼容 OpenAI 的服务器</strong>——在“设置 → 首选项 → AI”中把 <code>llama.cpp</code> 选项指向任意 URL/端口即可。Notepatra 使用标准的 OpenAI <code>/v1/chat/completions</code> 协议。
+                    </div>
+                </div>
+            </div>
+            <div class="ai-code">
+                <span class="comment">// Broken JSON input</span><br>
+                {users: [{'id': 1, name: 'Alice',}]}<br>
+                <br>
+                <span class="comment">// Fix + Format repairs what is unambiguous:</span><br>
+                <span class="comment">// ✓ single quotes → double quotes</span><br>
+                <span class="comment">// ✓ unquoted keys quoted</span><br>
+                <span class="comment">// ✓ trailing commas removed</span><br>
+                <span class="comment">// ✓ every change listed with line and column</span><br>
+                <br>
+                {<br>
+                &nbsp;&nbsp;<span class="string">"users"</span>: [<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"id"</span>: <span class="number">1</span>,<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"name"</span>: <span class="string">"Alice"</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                &nbsp;&nbsp;]<br>
+                }<span class="cursor">|</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section id="features">
+        <div class="section-label">功能</div>
+        <div class="section-title">该有的都有，多余的一概没有。</div>
+        <div class="section-desc">基于 QScintilla 构建——一款久经考验、以 Scintilla 为基础的编辑器引擎。文件读写和搜索等关键路径使用 Rust 编写，处理不可信输入时保证内存安全。</div>
+
+        <div class="features-grid">
+            <!-- Preview pane — v0.1.131 headline, improved in v0.1.131, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
+                <h3>预览窗格——Markdown、HTML、笔记本、SQL 单元格 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">v0.1.131 改进</span></h3>
+                <p>编辑器旁的一个窗格（<code>Ctrl+Shift+V</code>，或工具行上的<strong>预览</strong>按钮）。<strong>Markdown</strong> 随输入实时渲染，并跟随主题；<strong>HTML</strong> 在 Lite 版中用 Qt 引擎渲染，在 Linux 和 Windows 的 Full 版中用 Chromium 渲染（macOS Full 版使用 Qt 引擎）——JavaScript 关闭，不加载远程资源，页面也无法让窗格跳转。<strong>Jupyter <code>.ipynb</code></strong> 以只读笔记本的形式显示，并带有输出结果。<code>.sql</code> 文件按 <code>-- %%</code> 拆分为 <strong>SQL 单元格</strong>来运行：运行、全部运行、停止，以及 <code>Ctrl+Return</code>，可在临时草稿数据库或已保存的连接上执行，连接<strong>在你勾选“允许写入”之前一直是只读的</strong>。不新增依赖，不联网。</p>
+            </div>
+            <!-- Password Generator — the v0.1.129 headline, now slot 2.
+                 Only the current release carries a NEW pill — see stale-text-check. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-purple">🔒</div>
+                <h3>密码生成器——密码、口令、SSH 密钥 </h3>
+                <p>一个标签页，左侧导航栏上三个页面——<strong>密码</strong>、<strong>口令</strong>、<strong>SSH 密钥</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。密码取自对 shell 安全的符号集；口令取自编译进程序的 2048 词词表（每个词 11 位）。<strong>SSH 密钥</strong>页面生成真正的 OpenSSH 密钥对——<strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096——可选的口令按 <code>ssh-keygen</code> 的方式加密，注释默认为空（不会泄露 <code>user@host</code>），私钥在你要求查看之前保持隐藏，<strong>保存</strong>时先设置 <code>0600</code> 权限再写入，并且从不覆盖已有文件。显示的位数是真实的熵值计算，不是打分。所有随机数都通过 Rust 内核取自操作系统的随机源；不存储任何内容，不发送给 AI 后端，MCP 也看不到。离线运行，所有版本（包括 Lite）都有。</p>
+            </div>
+            <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
+                 grid leads with it. Same Clay-orange halo as the other
+                 star features. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange">🔌</div>
+                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 个工具 · v0.1.138</span></h3>
+                <p>内置的 <strong>Model Context Protocol 服务器</strong>（<code>notepatra-mcp</code>）把你已经在用的助手——<strong>Claude Desktop、Claude Code、OpenAI Codex</strong> 以及任何 MCP 客户端——连接到正在运行的编辑器。<strong>119 个工具分为三级</strong>：读取（标签页、搜索、Noter、Git、SQL、已保存的连接、纯文本工具）、操作（打开、跳转、标签页和视图控制、图示、图表）、写入（编辑、保存、Noter、git commit 和 push、SQL 更改、REST 请求）。<em>每一次</em>写入都会<strong>在编辑器内显示批准 / 拒绝卡片</strong>，在你点击“批准”之前什么也不会发生。默认仅限本地：服务器本身不建立任何网络连接；使用已保存数据库连接的工具只与该数据库通信。<a href="/mcp.html" style="color: var(--c-accent);">阅读 MCP 文档（英文）→</a></p>
+            </div>
+            <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
+                 border halo so it stays visually strong. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange">🤖</div>
+                <h3>AI 助手（Ctrl+Shift+A）</h3>
+                <p>本地优先的 AI。下拉列表中有两种本地后端：<strong>Ollama</strong> 和 <strong>llama.cpp</strong>（任何 GGUF）。llama.cpp 选项可填写自定义 URL，因此能连接任何支持 OpenAI <code>/v1/chat/completions</code> 接口的服务——也就是任何兼容 OpenAI 的服务器（这些是你自行安装的独立程序，不随附捆绑）。解释 · 查找 Bug · 重构 · 编写测试 · 修复 JSON · 添加注释 · 优化 · 翻译。<strong>不强制要求 API 密钥，没有遥测。</strong>默认使用本地——你的代码留在你的电脑上。云端大模型（OpenAI、OpenRouter、Ollama Cloud、Azure OpenAI）需要在下拉列表中<em>主动选择</em>。</p>
+            </div>
+            <!-- Project Search at slot 2 — the second star feature.
+                 Magnifying-glass icon = look ACROSS the project tree.
+                 Distinct from Find & Replace (binoculars, below) which
+                 operates INSIDE a single document. Different icons so
+                 users can't confuse the two. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-orange">🔎</div>
+                <h3>项目搜索（Ctrl+Shift+G）</h3>
+                <p>在整个项目中递归搜索文件<em>名</em>和文件<em>内容</em>。逐行流式处理，无论文件多大，内存占用都保持平稳——已在 2 GB 日志上测试。给出精确的 <code>line:col</code> 坐标，双击匹配项即可把光标跳到对应字符。适用于任何文本类语言。通过 NUL 字节启发式检测自动跳过二进制文件。</p>
+            </div>
+            <!-- Noter — local-first meeting-notes workspace. Highlighted
+                 with the same Clay-orange halo as the two star features
+                 above, since Reminders + Extract are the v0.1.97 headline. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-orange">🗒️</div>
+                <h3>Noter——会议笔记</h3>
+                <p>本地优先的双栏笔记工作区——左侧是笔记列表，右侧是编辑器。<strong>无需账号，没有机器人</strong>；笔记以普通文件形式保存在 <code>~/Documents/Notepatra/Noter/</code> 下。AI <strong>Extract</strong>（<code>Ctrl+Alt+E</code>）可提取摘要，以及待办事项、决策、问题和风险。可以为任何笔记设置提醒——也可以直接在 Extract 结果中设置——所有提醒都集中在一个 <strong>Reminders</strong> 列表中（已逾期 · 今天 · 本周 · 以后），Notepatra 运行期间会在到期时发出桌面通知。</p>
+            </div>
+            <!-- Diagram tool — the v0.1.102 flagship. Same Clay-orange star
+                 halo + NEW pill as the other headline features. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-purple">📐</div>
+                <h3>图示工具（.npd）</h3>
+                <p>用一种小巧的文本 DSL 绘制流程图、ER 图和系统设计图——<code>.npd</code> 源文件是唯一依据，画布只是它的实时呈现。<strong>用自然语言描述，由本地模型来写</strong>（在写入画布前先审阅），也可以从模板开始，或自己动手写——还能<strong>导入 Mermaid</strong>，现已支持 <code>-.-&gt;</code> 和 <code>subgraph</code>。采用<strong>扁平</strong>风格绘制，就像工程图：没有渐变，没有投影，1.5 px 边框，使用应用自身的字体。除深色配色外，新增两种浅色配色（<code>paper</code>、<code>slate</code>），新的默认值 <code>palette auto</code> 会跟随应用主题。5 种形状，约 55 个手绘图标，带标签的箭头和双向箭头，用于异步或尽力而为调用的<strong>虚线连线</strong>（<code>a -.-&gt; b</code>），用于从左到右布局的 <code>direction LR</code>，<code>group "Label" : a b</code> 分组容器，<code>note</code> 便签卡片和 <code>legend</code> 图例框。所有版本都能导出为 <strong>PNG / JPEG / PDF</strong>（若你的 Qt 支持，还可导出 SVG / HTML / WebP）。在工具栏中 Noter 旁边打开。<em>在默认程序中原生渲染——所有平台通用，无需 WebEngine。</em></p>
+            </div>
+            <!-- AI Interaction Log — promoted to a prominent privacy /
+                 transparency selling point in v0.1.97. Same halo treatment. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-orange">🔍</div>
+                <h3>AI 交互日志</h3>
+                <p><strong>AI 究竟做了什么，你都能逐条审查——这是真正的透明，而不只是一句承诺。</strong>发往任何后端的每一个请求<em>和</em>响应——无论是本地（Ollama / llama.cpp）还是云端（OpenRouter / OpenAI / Azure / Ollama Cloud），包括 Noter 的 Extract——都会记录到一个你可以打开查看的<strong>本地 SQLite 日志</strong>中：时间戳、后端、模型、完整的提示词和响应、token 数、延迟。记录 7 天后自动清理；写入前，凭据清除器会遮盖 API 密钥 / token / PEM 密钥。查看器提供筛选、导出 JSON 和立即清理。默认开启；如需关闭，在“工具 → AI 交互日志…”窗口中取消勾选“记录 AI 交互”。<strong>零网络外发——完全在本地。</strong>从<strong>工具 → AI 交互日志…</strong>打开。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">⚡</div>
+                <h3>Rust 驱动的内核</h3>
+                <p>内存映射文件读写。Aho-Corasick 搜索。Myers diff。已在 2 GB 文件上测试。繁重的工作由编译后的 Rust 完成——没有垃圾回收，没有运行时。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🔄</div>
+                <h3>安全的自动更新</h3>
+                <p>在应用内的“有可用更新”对话框中点击<strong>下载</strong>，就会获取适合你的操作系统和架构的安装包，<strong>对照该版本的 <code>SHA256SUMS</code> 进行 SHA-256 校验</strong>，再交给系统原生的安装程序（在 Windows 上使用与你当前安装方式相同的包：MSI、按用户安装的 setup.exe，或在所在文件夹中显示的便携版 zip；macOS 上在访达中打开 DMG，Linux 上在文件管理器中显示）。<strong>更新程序从不改动你当前的安装</strong>——替换工作由操作系统的安装程序完成，并有其自身的事务回滚保障。校验和不匹配、下载被取消、网络中断、磁盘已满——任何失败都会让正在运行的应用保持原样。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">📅</div>
+                <h3>插入日期 / 时间</h3>
+                <p>编辑 → 插入，或按 <code>Ctrl+F5</code>。五种格式：<code>2026-04-20 13:45</code>、<code>2026-04-20</code>、<code>April 20, 2026</code>、<code>13:45:09</code>、ISO-8601 格式。写日志、更新记录和会议笔记时少敲很多键。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">🖱</div>
+                <h3>可点击的状态栏</h3>
+                <p>点击状态栏中的<em>语言</em>、<em>编码</em>或<em>行尾符</em>指示器，就会在点击处弹出相应的切换菜单。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">📂</div>
+                <h3>清晰的菜单组织</h3>
+                <p>三个分工明确的菜单——<strong>工具</strong>（所有内置功能：AI、终端、比较、JSON/HTML/SQL、Git、REST、括号），<strong>插件</strong>（由<em>你</em>添加的第三方扩展），<strong>实用工具</strong>（哈希、测量）。再也不用猜某个功能藏在哪里。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">🔀</div>
+                <h3>比较，精确到单词</h3>
+                <p>基于 Scintilla 的并排 diff。绿色表示新增，红色表示删除，琥珀色表示修改——并基于 LCS 在行内做单词级高亮，让你看清到底是哪些词变了。适配深色模式。支持上一处/下一处导航。可忽略空白、大小写和空行。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-orange">📁</div>
+                <h3>会话保持</h3>
+                <p>今天关掉 Notepatra，明天再打开——还是同样的文件、同样的光标位置、同样的窗口大小。崩溃恢复功能默认每 5 秒保存一次未保存的内容（间隔可在 config.json 中设置）。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-red">👁</div>
+                <h3>文件变更检测</h3>
+                <p>文件被外部程序修改了？Notepatra 会问你：重新加载，还是保留你的版本。Git 行号栏用绿/黄/红标出有改动的行。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">🎙</div>
+                <h3>宏录制</h3>
+                <p>录制按键（Ctrl+Shift+M），回放（Ctrl+Shift+P），可多次运行，保存为 .macro 文件，改天再用。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">📑</div>
+                <h3>238 种文件类型</h3>
+                <p>82 种语言词法分析器——Python、Rust、Go、C/C++、Java、JS/TS、SQL、HTML、CSS、JSON、YAML、Markdown、Bash、Fortran、Verilog、MATLAB、LaTeX 等等。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🎨</div>
+                <h3>3 种主题 + 颜色标签</h3>
+                <p>浅色、深色、Monokai。可为任何标签页加颜色标记（7 种颜色 + 自定义）。当前行以淡绿色显示，双击单词后以橙色高亮。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">🧩</div>
+                <h3>插件系统</h3>
+                <p>把 .so/.dll/.dylib 放进插件文件夹即可。简单的 C API——导出 2 个函数就能做出一个插件。JSON、HTML、SQL、括号工具全部内置。</p>
+            </div>
+            <!-- Find &amp; Replace — operates INSIDE a single document. The
+                 binoculars icon differentiates it from Project Search
+                 (magnifying glass, project-wide) at the top of the grid.
+                 Positioned last so users see the bigger tool first. -->
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🔭</div>
+                <h3>查找和替换</h3>
+                <p>在当前文档内查找 / 替换 / 扩展模式（\n、\t、\xNN）/ 正则表达式。Ctrl+F 查找，Ctrl+H 替换（macOS 上为 ⌥⌘F）。如需跨多个文件搜索，请使用本列表开头的<strong>项目搜索</strong>（Ctrl+Shift+G）。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI section moved UP above Features earlier in the page;
+         old duplicate removed from here. -->
+
+    <!-- Plugins -->
+    <section id="plugins">
+        <div class="section-label">内置插件</div>
+        <div class="section-title">开箱即用，一应俱全</div>
+        <div class="section-desc">每个插件都在独立的标签页中打开。格式化、修复 + 格式化（JSON）、检查 + 格式化（HTML），或 AI 修复。全部带有 Ollama 状态指示器。</div>
+
+        <div class="plugins-grid">
+            <div class="plugin-card">
+                <div class="plugin-icon">{ }</div>
+                <div>
+                    <h4>JSON 工具</h4>
+                    <p>格式化和压缩只改动空白。修复 + 格式化会修复多余的尾逗号、注释、未加引号的键和单引号，列出每一处改动，并指出其余错误所在的位置。</p>
+                    <span class="plugin-badge">+ AI 修复</span>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">&lt;/&gt;</div>
+                <div>
+                    <h4>HTML 工具</h4>
+                    <p>格式化和压缩只改动浏览器不会渲染的空白。检查 + 格式化会报告嵌套错误或多余的标签及其行号和列号，从不自行添加标签。嵌套损坏可交给 AI 修复。</p>
+                    <span class="plugin-badge">+ AI 修复</span>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">( )</div>
+                <div>
+                    <h4>括号工具</h4>
+                    <p>检查所有括号并给出行号和列号。自动修复会补上缺失的 )、]、}，或删除多余的括号，并列出每一处改动；配对正确的代码绝不改动。还能检测 begin/end 不匹配。</p>
+                    <span class="plugin-badge">+ AI 修复</span>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">SQL</div>
+                <div>
+                    <h4>SQL 格式化工具</h4>
+                    <p>关键字可转为大写或小写。缩进可配置。支持 T-SQL、PL/SQL、MySQL、PostgreSQL。</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">⇔</div>
+                <div>
+                    <h4>比较 / Diff</h4>
+                    <p>并排的 Scintilla 编辑器。+/- 标记。在差异之间跳转。可忽略空白/大小写。</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">⎇</div>
+                <div>
+                    <h4>Git 集成</h4>
+                    <p>变更文件面板。显示当前分支。Commit / Fetch / Pull / Push。行号栏显示 Git 变更标记。</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">▸_</div>
+                <div>
+                    <h4>内置终端</h4>
+                    <p>真正的 bash/zsh/cmd，以标签页形式打开。cd 照常可用。不离开编辑器就能运行任何命令。</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">🌐</div>
+                <div>
+                    <h4>REST 客户端</h4>
+                    <p>发送 HTTP 请求，以美化后的 JSON 查看响应，全部在一个编辑器标签页中完成——快速测试无需外部客户端。</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">0xFF</div>
+                <div>
+                    <h4>十六进制编辑器</h4>
+                    <p>彩色区分的十六进制视图。偏移量、十六进制字节、ASCII 三栏。可查看任何二进制文件。</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">***</div>
+                <div>
+                    <h4>密码生成器</h4>
+                    <p>随机字符、取自内置 2048 词词表的口令，或 OpenSSH 密钥对，全部来自操作系统的 CSPRNG。显示的位数统计的是在当前设置下可能生成多少种结果，所以当你要求每类字符至少出现一个时，这个数会下降。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security -->
+    <section id="security">
+        <div class="section-label">安全</div>
+        <div class="section-title">可验证。在本地。不碰你的数据。</div>
+        <div class="section-desc">应用不发送任何统计分析数据和遥测数据。网络通信只在你明确操作时发生——AI 请求、git push/pull、REST 客户端——另有每天一次的更新检查（默认开启）。每个版本都附有校验和，并经过加密签名。运行之前，先验证。</div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🔐</div>
+                <h3>SHA-256 校验和</h3>
+                <p>每个版本都附带一个 <code style="color:var(--green);font-size:12px;">SHA256SUMS</code> 文件。<code style="color:var(--green);font-size:12px;">install.sh</code> 和 <code style="color:var(--green);font-size:12px;">install.ps1</code> 会自动校验，不匹配就拒绝安装。<a href="https://github.com/singhpratech/notepatra/releases/latest/download/SHA256SUMS" style="color:var(--green);">最新校验和 →</a></p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">✍️</div>
+                <h3>Cosign 签名（Sigstore）</h3>
+                <p>每个发布文件都通过与官方 GitHub Actions 工作流绑定的无密钥 OIDC 方式签名。证书记录在公开的 Rekor 透明日志中——无需信任任何单一密钥。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">📜</div>
+                <h3>SLSA 构建来源证明</h3>
+                <p>每个程序都带有加密证明，把它与构建它的确切 git commit、工作流文件和运行环境关联起来。可用 <code style="color:var(--green);font-size:12px;">gh attestation verify</code> 验证。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-orange">🦀</div>
+                <h3>Rust 安全性 + cargo audit</h3>
+                <p>文件读写和搜索等关键路径用 Rust 编写，处理不可信输入时保证内存安全；QScintilla（C++）负责词法分析和编辑器渲染。CI 在每次构建时运行 <code style="color:var(--green);font-size:12px;">cargo audit</code>，标出存在漏洞的依赖。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-red">🚫</div>
+                <h3>零遥测</h3>
+                <p>应用不发送任何统计分析数据，也不发送错误报告。仅有的对外连接是：localhost 上的 Ollama（在你使用 AI 时）、git push/pull（在你点击时）、你通过 REST 标签页明确发送的 HTTP 请求，以及每天一次访问 api.github.com 的更新检查（默认开启）。可用 <code style="color:var(--green);font-size:12px;">strace</code> 验证。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">📬</div>
+                <h3>负责任的披露</h3>
+                <p>发现了漏洞？请使用<a href="https://github.com/singhpratech/notepatra/security/advisories/new" style="color:var(--green);">私密漏洞报告</a>。完整政策见 <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a> 和 <a href="/.well-known/security.txt" style="color:var(--green);">/.well-known/security.txt</a>。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Version History -->
+    <section id="versions">
+        <div class="section-label">版本历史</div>
+        <div class="section-title">发布版本</div>
+        <div class="section-desc">Notepatra 从第一个版本起的每一次发布——公开透明，只增不改，没有意外。<em>注意：</em>v0.1.4 / v0.1.6 / v0.1.11 的标签存在于 git 中，但从未作为 GitHub Release 发布——为减少频繁发布，它们的内容分别并入了 v0.1.5、v0.1.7 和 v0.1.12。</div>
+
+        <div class="version-list">
+            <div class="version-card latest">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.138 <span class="latest-pill">最新</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-20</span>
+                        <span>· <strong>数据库名称一律加引号，对 AI 助手和 MCP 客户端发来的 SQL 的检查更加严格。</strong></span>
+                        <span>· Lite（默认，裸程序）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>安全——来自数据库的名称一律加引号</h5>
+                        <ul>
+                            <li>这是一个针对数据库功能的加固版本。如果你会打开并非自己创建的数据库文件，或者让 AI 助手或 MCP 客户端运行 SQL，请更新。</li>
+                            <li>从数据库读取的表名、架构名和列名，在应用用它们拼接 SQL 的所有地方都会加上引号：数据库树、它复制或发送给 AI 助手的 SELECT 语句、提供给 AI 助手的架构文本，以及 MCP 的 <code>describe_table</code>。DuckDB、SQLite、PostgreSQL 和 ODBC 使用双引号，MySQL 使用反引号。</li>
+                            <li>含有引号、分号或其他特殊字符的名称会按原样显示和描述。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>安全——数据库树中的 DuckDB 文件</h5>
+                        <ul>
+                            <li>数据库树打开 DuckDB 文件时，从一开始就关闭对其他文件的访问、网络访问以及扩展的下载和加载。</li>
+                            <li>大型数据库的列信息只需一次查询即可读出：5000 个表约需三分之一秒。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>安全——更严格的单语句检查</h5>
+                        <ul>
+                            <li>对 AI 助手和 MCP 客户端发来的 SQL 的检查，会按各数据库的规则解读注释、反引号、美元符号引用字符串和名称引号，并拒绝不同数据库可能会有不同解读的文本。</li>
+                            <li>在 DuckDB 上，只有当 DuckDB 自己判定恰好是一条语句时，这类 SQL 才会运行。已批准的更改会按实际执行它的连接的解读方式来检查。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>修复</h5>
+                        <ul>
+                            <li>含有单引号的 SQLite 表名会以真实名称显示。</li>
+                            <li>发送给 AI 助手的架构文本中，名称和类型保持在同一行。</li>
+                            <li>以小写 DuckDB 驱动名保存的连接，也会得到同样的锁定保护。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>你可能会注意到的变化</h5>
+                        <ul>
+                            <li>复制出的 SELECT 语句也会给普通名称加引号，例如 <code>"main"."users"</code>。</li>
+                            <li>如果某个表的类型来自未内置的扩展，数据库树将不再列出它。对它的查询仍然可用。</li>
+                            <li>在 DuckDB 上，不带值列表的 PIVOT 会被拒绝：适用于 AI 助手、MCP 读取，以及未开启“允许写入”时运行的笔记本单元格。请用 <code>IN (...)</code> 列出这些值。开启了“允许写入”的单元格不受影响。</li>
+                            <li>含有特殊换行字符的注释会被拒绝；请重新输入该注释。</li>
+                            <li>在 MySQL、ODBC 和未知类型的连接上，<code>--</code> 注释后面必须跟一个普通空格。</li>
+                            <li>在 ODBC 连接上，反引号不再被视为名称引号；请改用双引号。原生 MySQL 连接不受影响。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>已知限制</h5>
+                        <ul>
+                            <li>这些检查已在 DuckDB 和 SQLite 上实际运行验证。对于 PostgreSQL、MySQL、SQL Server 和 Oracle，检查遵循这些数据库文档中的规则，但未在真实服务器上运行过。</li>
+                            <li>已在 Linux 上测试：Lite 版 119 个、Full 版 122 个回归测试套件，包括新增的 <code>test_db_names</code>。没有新增界面；MCP 服务器仍有 119 个工具。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.138">发布页面</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.138">提交记录</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.137</div>
+                    <div class="version-meta">
+                        <span>2026-12-20</span>
+                        <span>· <strong>Windows 安装程序在发布前经过测试，新增 Full 版 MSI，更新程序会保留你选择的安装类型。</strong></span>
+                        <span>· Lite（默认，裸程序）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.137">发布页面</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.137">提交记录</a>
+                </div>
+            </div>
+
+            <div class="version-card" style="text-align:center; padding:20px 28px;
+                 border:1px solid var(--c-accent);
+                 background:linear-gradient(135deg, rgba(204,120,92,0.10), rgba(204,120,92,0.02));">
+                <div style="font-size:18px; font-weight:700; color:var(--c-text); letter-spacing:0.01em;">🎉 第 100 个版本</div>
+                <div style="font-size:13px; color:var(--c-text-muted); margin-top:5px;">
+                    <strong>v0.1.100</strong>——已发布一百次迭代，每一次都坚持本地优先、无遥测、无需账号。感谢有你。
+                </div>
+            </div>
+
+            <a href="https://github.com/singhpratech/notepatra/releases"
+               class="version-card-link"
+               style="display:block; padding:24px 28px; margin-top:8px;
+                      background:var(--c-surface); border:1px solid var(--c-border);
+                      border-radius:14px; text-align:center; text-decoration:none;
+                      color:var(--c-text-muted); font-size:14px; line-height:1.6;
+                      transition:border-color .15s, color .15s;"
+               onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--c-text)';"
+               onmouseout="this.style.borderColor='var(--c-border)';this.style.color='var(--c-text-muted)';">
+                <span style="font-size:16px; color:var(--c-text); font-weight:600;">在 GitHub 上查看所有版本</span><br>
+                <span>从 v0.1.0 起的完整版本历史——发布说明、已签名的发布文件、SHA-256 校验和、cosign 签名、SLSA 构建来源证明。</span><br>
+                <span style="color:var(--green); font-weight:600; overflow-wrap:anywhere;">github.com/singhpratech/notepatra/releases →</span>
+            </a>
+
+
+            <div class="roadmap-card">
+                <h4>v0.2.0——下一个里程碑</h4>
+                <p>LSP 支持 · 插件生态 · 更多推广 · 社区反馈循环</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+        <div class="section-label">常见问题</div>
+        <div class="section-title">常见问题解答</div>
+        <div class="section-desc">简明解答。更详细的文档请参阅 <a href="https://github.com/singhpratech/notepatra#readme" style="color:var(--green);">README</a> 和 <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a>（英文）。</div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Notepatra 是什么？</h3>
+                <p>Notepatra 是一款基于 Qt5 + QScintilla 的原生代码编辑器，关键路径（内存映射读写、Aho-Corasick 搜索、Myers diff、格式化工具）由原创的 C++17/Rust 内核实现。用同一套代码运行在 Linux x64 / ARM64、macOS Apple Silicon 和 Windows x64 上。裸可执行文件约 14 MB，不用 Electron 运行时，没有遥测，无需注册账号。内置本地优先的 AI：可在 Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI 和 Ollama Cloud 中任选。截至 v0.1.138：238 种文件类型 · 82 种语言词法分析器；数据分析师模式开箱即用，支持 CSV 文件和内存中的 SQLite 引擎（Full 版在所有平台上都内置 DuckDB v1.1.3 引擎）；智能体式的编程模式，提供 read / list / search / write / apply_diff 工具；多文件 Composer + Ctrl+I 行内编辑；多光标；AI 驱动的 git 工具（只读：status / diff / log / branch / show）。</p>
+            </div>
+            <div class="feature-card">
+                <h3>真的免费吗？有什么附加条件？</h3>
+                <p>没有附加条件。GPL-3.0 许可，应用内没有遥测或统计分析，不需要 API 密钥，没有收费的企业版，也没有订阅。源代码在 GitHub 上。要说有什么“条件”，那就是这是一个人维护的开源项目——没有 SLA，没有担保，没有支持合同。请参阅页脚中的免责声明。</p>
+            </div>
+            <div class="feature-card" id="website-privacy" data-site-counter="off">
+                <h3>这个网站会追踪我吗？</h3>
+                <p>不会。本站不设置任何 Cookie，也不加载任何第三方脚本。网站由 GitHub 托管，首页会向 GitHub 的公开 API 查询下载总数（结果只保存在该浏览器标签页中，关闭即清除），因此 GitHub 会像任何网站托管方一样收到这些请求。我们做了一个访问计数器，只统计页面浏览量，不识别任何人；它目前处于关闭状态，在开启之前我们会先更新这条回答。</p>
+            </div>
+            <div class="feature-card">
+                <h3>可以在公司里安装 Notepatra 吗？</h3>
+                <p>可以——许可证情况与 GIMP 和 Linux 相同（都是 GPL）。Notepatra 是一款独立的终端用户编辑器：根据 GPL，把 Notepatra 当作编辑器使用，不会给你编辑的文件带来任何义务（参见 <a href="https://www.gnu.org/licenses/gpl-faq.html" style="color:var(--green);">FSF GPL 常见问题</a>），它也不发送任何遥测数据。如果你所在的 IT、法务或采购团队需要审核安装：请参阅<a href="/enterprise.html" style="color:var(--green);">企业用户</a>页面（英文）——其中有通俗易懂的说明、供应链来源证明（SHA-256 + cosign + SLSA），以及可直接复制粘贴到软件准入申请中的文字。</p>
+            </div>
+            <div class="feature-card">
+                <h3>程序有多大？</h3>
+                <p>各平台的裸可执行文件都是 <strong>~14 MB</strong>（Linux x64 上为 14.9 MB）。v0.1.138 的下载大小：Linux x64 tar.gz <strong>5.3 MB</strong> · Linux ARM64 tar.gz <strong>5.0 MB</strong> · macOS DMG <strong>28.8 MB</strong> · Windows MSI <strong>45.5 MB</strong> / NSIS <strong>33.5 MB</strong> / 便携版 zip <strong>38.3 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 14 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
+            </div>
+            <div class="feature-card">
+                <h3>我的代码会上传到云端吗？</h3>
+                <p>默认不会——Notepatra 坚持本地优先。选择本地 AI 后端（<code>localhost:11434</code> 上的 Ollama，或 <code>localhost:8080</code> 上 llama.cpp 的 llama-server），就不会有任何数据离开你的电脑。llama.cpp 选项还可填写自定义 URL，让你把请求转到自己安装的任何兼容 OpenAI 的服务器（这些是你自行安装并获得授权的独立程序）。云端后端（OpenRouter、OpenAI、Azure OpenAI、Ollama Cloud）需要在 AI 面板的下拉列表中<strong>主动选择</strong>。即使你选择了云端，v0.1.55 引入的凭据清除器也会在任何代码或聊天内容离开电脑之前，去掉其中的 API 密钥 / token / 私钥块；而“自动附加打开的文件”开关（默认关闭，仅限编程模式）决定模型能否看到当前编辑器中的文件。可用 <code style="color:var(--green);font-size:12px;">strace</code> 验证。</p>
+            </div>
+            <div class="feature-card">
+                <h3>Notepatra 能高亮哪些语言？</h3>
+                <p>截至 v0.1.138，通过 <strong>82 种语言词法分析器</strong>支持 238 种文件类型——Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL（6 种方言预设）、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefile 等等。每种词法分析器都带有注释 / 取消注释 / 块注释语法（Ctrl+/ 行注释，Ctrl+Shift+Q 块注释），并能按文件扩展名正确匹配。</p>
+            </div>
+            <div class="feature-card">
+                <h3>支持哪些文件编码？</h3>
+                <p>可自动识别 UTF-8（带或不带 BOM）、UTF-16 LE/BE 和 UTF-32 LE/BE——包括 PowerShell 和 SQL Server 导出的无 BOM UTF-16，通过空字节模式来判断——并以 Latin-1 / Windows-1252 作为旧式编码的兜底。保存后 BOM 会原样保留，“编码”菜单可以按其他编码重新解读字节，或转换保存格式。</p>
+            </div>
+            <div class="feature-card">
+                <h3>如何验证下载的文件是官方原版？</h3>
+                <p>每个版本都附带 SHA-256 校验和、cosign 签名（Sigstore + Rekor）和 SLSA 构建来源证明。安装脚本会自动校验 SHA-256，不匹配就拒绝安装。完整指南见 <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a>。</p>
+            </div>
+            <div class="feature-card">
+                <h3>能打开大文件吗？</h3>
+                <p>能——大文件也会完整加载。Rust 内核使用内存映射加载（mmap2），避免了打开时的重复读取；随后文件保存在编辑器缓冲区中（加载期间内存峰值约为文件大小的 3 倍，加载完成后约为 1-2 倍）。约 1.86 GB 以内的文件可完整加载；更大的文件会截断并以只读方式打开。50 MB 到约 1.86 GB 的文件会自动关闭词法分析/语法高亮、自动补全、自动换行和缩进参考线，以保持流畅，但仍可完全编辑。</p>
+            </div>
+            <div class="feature-card">
+                <h3>可以自己写插件吗？</h3>
+                <p>可以。把 <code style="color:var(--green);font-size:12px;">.so</code>/<code style="color:var(--green);font-size:12px;">.dylib</code>/<code style="color:var(--green);font-size:12px;">.dll</code> 放进配置目录下的 <code style="color:var(--green);font-size:12px;">plugins</code> 文件夹（Linux 上为 <code style="color:var(--green);font-size:12px;">~/.config/notepatra/plugins</code>，macOS 上为 <code style="color:var(--green);font-size:12px;">~/Library/Application Support/Notepatra/plugins</code>，Windows 上为 <code style="color:var(--green);font-size:12px;">%APPDATA%\Notepatra\plugins</code>），或使用“插件 → 打开插件文件夹”。插件 C API 只有两个函数：<code style="color:var(--green);font-size:12px;">notepatra_plugin_name()</code> 和 <code style="color:var(--green);font-size:12px;">notepatra_plugin_run(text, len)</code>。示例见 README。</p>
+            </div>
+            <div class="feature-card">
+                <h3>谁开发的？为什么要做它？</h3>
+                <p>由 <a href="https://github.com/singhpratech" style="color:var(--green);">Prateek Singh</a> 开发。简单来说：Linux 和 macOS 值得拥有一款一流的原生代码编辑器，而 2026 年值得拥有一款内置 AI 的编辑器——默认本地优先，一套代码跨平台运行，裸程序约 14 MB。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Story -->
+    <div class="story">
+        <h2>背后的故事</h2>
+        <p>我是 <strong>Prateek Singh</strong>，一名开发者。多年来我一直在 Linux 上寻找一款小巧、快速、免费的原生代码编辑器——可找到的只有靠 Wine 凑合的方案，或者臃肿的 Electron 编辑器，光显示一个文本文件就要吃掉 500 MB 内存。</p>
+        <p>每款文本编辑器都让我在三者中只能选两个：<strong>快</strong>、<strong>强大</strong>、<strong>原生</strong>。终端编辑器又快又原生，但晦涩难用。现代的 Electron 编辑器功能强大，却很笨重。真正小巧的原生编辑器，要么没有 AI，要么不能跨平台。</p>
+        <p>所以我做了 Notepatra。不是移植，不是套壳，而是全新的东西——为所有人而做。我问自己：<em>如果今天、在 2026 年，在 AI 已经成为每个开发者工作流一部分的时候，从头打造一款小巧的原生代码编辑器，并让它用同一套代码原生运行在 Linux + macOS + Windows 上，它会是什么样子？</em></p>
+        <p>答案是：一个小巧的原生程序（裸程序约 14 MB），拥有 Rust 驱动的内核、Scintilla 编辑引擎，以及本地优先的 AI 集成（云端后端可选）。没有遥测。无需订阅。不强制要求 API 密钥——Linux、macOS 和 Windows 上都是如此。</p>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta">
+        <h2>准备好试试了吗？</h2>
+        <p>一条命令。无需安装程序。没有臃肿。只是一个好用的编辑器。</p>
+        <div class="hero-buttons">
+            <a href="#download" class="btn btn-primary">获取 Notepatra</a>
+            <a href="https://github.com/singhpratech/notepatra" class="btn btn-secondary">在 GitHub 上点个 Star</a>
+        </div>
+    </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <!-- ─── Download counter (live from GitHub Releases API) ─── -->
+        <div id="download-counter" style="max-width: 720px; margin: 0 auto 32px; padding: 20px 24px; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;">
+            <div style="font-size: 11px; color: var(--c-accent); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 14px; text-align: center;">GitHub 发布文件下载量</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
+                <div>
+                    <div style="font-size: 32px; line-height: 1;">🐧</div>
+                    <div style="font-size: 28px; font-weight: 700; color: var(--c-text); margin-top: 6px;" id="dl-linux">—</div>
+                    <div style="font-size: 11px; color: var(--c-text-muted); margin-top: 4px;">Linux</div>
+                </div>
+                <div>
+                    <div style="font-size: 32px; line-height: 1;">🍎</div>
+                    <div style="font-size: 28px; font-weight: 700; color: var(--c-text); margin-top: 6px;" id="dl-mac">—</div>
+                    <div style="font-size: 11px; color: var(--c-text-muted); margin-top: 4px;">macOS</div>
+                </div>
+                <div>
+                    <div style="font-size: 32px; line-height: 1;">🪟</div>
+                    <div style="font-size: 28px; font-weight: 700; color: var(--c-text); margin-top: 6px;" id="dl-windows">—</div>
+                    <div style="font-size: 11px; color: var(--c-text-muted); margin-top: 4px;">Windows</div>
+                </div>
+            </div>
+            <div style="font-size: 10px; color: var(--c-text-muted); text-align: center; margin-top: 14px;" id="dl-total">正在从 GitHub Releases 加载…</div>
+        </div>
+
+        <p><strong>Notepatra</strong></p>
+        <p>由 <a href="https://theaivibe.org/about">Prateek Singh</a> 构想。</p>
+        <p>永久免费 · GPL-3.0 · <a href="/zh/" aria-current="page">首页</a> · <a href="/docs.html">文档</a> · <a href="/mcp.html">MCP</a> · <a href="/enterprise.html">企业</a> · <a href="/zh/languages.html">语言</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">更新日志</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">安全</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">许可证</a></p>
+        <p class="quote">“我做 Notepatra，不是因为世界还缺一款文本编辑器，<br>而是因为每个开发者都值得拥有一款快速、免费、对 AI 友好的编辑器。”</p>
+
+        <div style="max-width: 720px; margin: 32px auto 0; padding: 20px 24px; background: var(--c-accent-soft); border: 1px solid var(--c-accent); border-radius: 12px; text-align: left;">
+            <p style="font-size: 12px; color: var(--c-accent-hover); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px;">免责声明与责任限制</p>
+            <p style="font-size: 12px; color: var(--c-text-muted); line-height: 1.7; margin: 0;">
+                Notepatra 按<strong>“原样”</strong>提供，不附带任何明示或暗示的担保，包括但不限于对适销性、特定用途适用性和不侵权的担保。有关本程序质量和性能的全部风险由你自行承担。
+            </p>
+            <p style="font-size: 12px; color: var(--c-text-muted); line-height: 1.7; margin: 8px 0 0;">
+                在任何情况下，作者或贡献者均不对因使用或无法使用本程序而产生的任何损害承担责任——无论是一般的、特殊的、附带的还是后果性的损害——包括但不限于数据丢失、数据变得不准确，或你本人或第三方遭受的损失。完整条款见 <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE" style="color: var(--c-text-muted); text-decoration: underline;">GPL-3.0 第 15 和第 16 条</a>。本译文仅供参考，具有约束力的是 GPL-3.0 的英文原文。
+            </p>
+        </div>
+
+        <p style="margin-top: 24px; font-size: 13px; color: var(--c-text-muted);">© 2026 Prateek Singh。保留所有权利。源代码依据 <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">GNU General Public License v3.0</a> 授权。</p>
+    </footer>
+
+    <script type="application/json" id="page-strings">
+    {
+      "copied": "已复制！",
+      "httpsOnly": "通过 HTTPS 访问时显示实时计数",
+      "total": "GitHub 发布文件共下载 {total} 次 · 涵盖所有安装包格式和每一次获取（包括机器人 / CI / 镜像）——并非独立安装数 · 实时数据来自 GitHub Releases API · 更新于 {time}",
+      "rateLimited": "GitHub API 请求次数已达上限——请稍候一分钟再刷新",
+      "numberLocale": "zh-CN"
+    }
+    </script>
+    <script>
+        // UI strings for this page's language (the JSON block above).
+        const S = Object.assign({ copied: 'Copied!', httpsOnly: 'live counts shown when served over HTTPS',
+            total: '{total} GitHub asset downloads · refreshed {time}', rateLimited: 'GitHub API rate-limited — try refreshing in a minute',
+            numberLocale: 'en-US' }, (() => { try { return JSON.parse(document.getElementById('page-strings').textContent); } catch (e) { return {}; } })());
+
+        // Tab switching for install commands
+        const installTabs = Array.from(document.querySelectorAll('.install-tab'));
+        installTabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                installTabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.install-cmd').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById('cmd-' + target).classList.add('active');
+            });
+            // Left/Right arrows move between the OS tabs (ARIA tabs pattern).
+            tab.addEventListener('keydown', e => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                const n = installTabs.length;
+                const next = installTabs[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n];
+                next.focus();
+                next.click();
+            });
+        });
+
+        // Auto-detect OS and switch tab
+        const ua = navigator.userAgent.toLowerCase();
+        let detectedOS = 'linux';
+        if (ua.includes('mac')) detectedOS = 'mac';
+        else if (ua.includes('win')) detectedOS = 'windows';
+        if (detectedOS !== 'linux') {
+            const t = document.querySelector(`.install-tab[data-tab="${detectedOS}"]`);
+            if (t) t.click();
+        }
+
+        // Copy to clipboard
+        function copyCmd(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.textContent;
+                btn.textContent = S.copied;
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = orig;
+                    btn.classList.remove('copied');
+                }, 1500);
+            });
+        }
+
+        // ─── Live download counter — sums GitHub Releases asset download counts
+        // per platform across every tag, for EVERY installer format
+        // (tar.gz / deb / rpm / AppImage / dmg / exe / msi / zip), excluding only
+        // the .sig / .pem / SHA256SUMS siblings. NOTE: GitHub's download_count is
+        // raw asset fetches — it includes bots, crawlers, mirrors, CI, and every
+        // run of the install scripts, sums multiple formats per release, and
+        // can't dedup people, so this is a downloads figure, NOT unique installs.
+        (function loadDownloadCounter() {
+            const elLinux   = document.getElementById('dl-linux');
+            const elMac     = document.getElementById('dl-mac');
+            const elWindows = document.getElementById('dl-windows');
+            const elTotal   = document.getElementById('dl-total');
+
+            // Skip on local file:// previews
+            if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+                elTotal.textContent = S.httpsOnly;
+                return;
+            }
+
+            const isPrimaryAsset = (name) => {
+                if (name.endsWith('.sig') || name.endsWith('.pem')) return false;
+                if (name === 'SHA256SUMS') return false;
+                return /\.tar\.gz$|\.dmg$|\.zip$|\.exe$|\.msi$|\.deb$|\.rpm$|\.appimage$/i.test(name);
+            };
+
+            const platformOf = (name) => {
+                const n = name.toLowerCase();
+                if (/\.dmg$|macos|darwin|mac-/.test(n)) return 'mac';
+                if (/\.msi$|\.exe$|\.zip$|windows|win-/.test(n)) return 'windows';
+                if (/\.tar\.gz$|\.deb$|\.rpm$|\.appimage$|linux/.test(n)) return 'linux';
+                return null;
+            };
+
+            const render = (counts, at) => {
+                const fmt = (n) => n.toLocaleString(S.numberLocale);
+                elLinux.textContent   = fmt(counts.linux);
+                elMac.textContent     = fmt(counts.mac);
+                elWindows.textContent = fmt(counts.windows);
+                const total = counts.linux + counts.mac + counts.windows;
+                elTotal.textContent = S.total.replace('{total}', fmt(total)).replace('{time}', new Date(at).toLocaleTimeString());
+            };
+
+            // Repeat views in the same browser session reuse the last result
+            // instead of re-fetching (each fetch costs one of the visitor's
+            // 60 unauthenticated API calls per hour). Storage can be blocked
+            // or throw; the page then just fetches as before.
+            const CACHE_KEY = 'notepatra-dl-counts-v1';
+            try {
+                const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+                if (cached && cached.counts && typeof cached.at === 'number') {
+                    render(cached.counts, cached.at);
+                    return;
+                }
+            } catch (e) { /* no storage: fall through to a live fetch */ }
+
+            // The repo has more than 100 releases, so follow the pagination:
+            // the Link header's rel="next" when it is readable, otherwise
+            // the next page number while pages keep coming back full.
+            const PER_PAGE = 100;
+            const counts = { linux: 0, mac: 0, windows: 0 };
+            const loadPage = (url, page) => fetch(url, {
+                headers: { 'Accept': 'application/vnd.github+json' }
+            })
+            .then(r => {
+                if (!r.ok) throw new Error('GitHub API HTTP ' + r.status);
+                const link = r.headers.get('Link') || '';
+                return r.json().then(releases => ({ releases, link }));
+            })
+            .then(({ releases, link }) => {
+                for (const rel of releases) {
+                    // The website visit counter's files (site-counter/) are not downloads.
+                    if (rel.tag_name === 'site-stats') continue;
+                    for (const a of (rel.assets || [])) {
+                        if (!isPrimaryAsset(a.name)) continue;
+                        const p = platformOf(a.name);
+                        if (p) counts[p] += a.download_count;
+                    }
+                }
+                const m = link.match(/<([^>]+)>;\s*rel="next"/);
+                let next = m ? m[1] : null;
+                if (!next && !link && releases.length === PER_PAGE) {
+                    next = `https://api.github.com/repos/singhpratech/notepatra/releases?per_page=${PER_PAGE}&page=${page + 1}`;
+                }
+                if (next && page < 20) return loadPage(next, page + 1);
+            });
+
+            loadPage(`https://api.github.com/repos/singhpratech/notepatra/releases?per_page=${PER_PAGE}`, 1)
+            .then(() => {
+                const at = Date.now();
+                render(counts, at);
+                try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ counts, at })); } catch (e) { /* ignore */ }
+            })
+            .catch(err => {
+                elTotal.textContent = S.rateLimited;
+                console.warn('download counter failed:', err);
+            });
+        })();
+
+        // ─── Version timeline: collapse all non-latest release cards.
+        //   Clicking the header row toggles `.expanded` — CSS handles the
+        //   reveal + chevron rotation. No library, no framework, ~8 lines.
+        document.querySelectorAll('.version-card:not(.latest) .version-header').forEach(h => {
+            h.setAttribute('role', 'button');
+            h.setAttribute('tabindex', '0');
+            h.setAttribute('aria-expanded', 'false');
+            const toggle = () => {
+                const open = h.parentElement.classList.toggle('expanded');
+                h.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            h.addEventListener('click', toggle);
+            h.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            });
+        });
+    </script>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         Premium polish behaviour — scroll progress, fade-in reveals,
+         sticky CTA, animated stat counters.  Pure vanilla JS, no deps.
+         ═════════════════════════════════════════════════════════════════ -->
+    <script>
+        (function () {
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // ── Scroll progress bar
+            const bar = document.getElementById('scroll-progress');
+            const cta = document.getElementById('sticky-cta');
+            function onScroll() {
+                const h = document.documentElement;
+                const scrolled = h.scrollTop / Math.max(1, (h.scrollHeight - h.clientHeight));
+                if (bar) bar.style.width = (scrolled * 100).toFixed(2) + '%';
+                // Show sticky CTA after user scrolls past 60% of hero height
+                if (cta) cta.classList.toggle('visible', h.scrollTop > 640);
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            // ── Scroll-triggered fade-ins
+            // Auto-tag key sections with .reveal so we don't have to edit
+            // every section by hand. Each one fades in + glides up on first
+            // crossing of the viewport.
+            const candidates = document.querySelectorAll(
+                '.feature-card, .pillar, .download-card, .stat, ' +
+                '.version-card, .showcase-frame'
+            );
+            candidates.forEach(el => el.classList.add('reveal'));
+
+            if (reduce || !('IntersectionObserver' in window)) {
+                // Fallback: just show everything immediately
+                candidates.forEach(el => el.classList.add('reveal-in'));
+            } else {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((ent, i) => {
+                        if (ent.isIntersecting) {
+                            // Tiny stagger so cards don't all pop at once
+                            const delay = Math.min(i * 40, 200);
+                            setTimeout(() => ent.target.classList.add('reveal-in'), delay);
+                            io.unobserve(ent.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                candidates.forEach(el => io.observe(el));
+            }
+
+            // ── Animated stat counters
+            // Each .stat-number <span> gets its original number captured into
+            // data-target; we replace the span with a <span data-count="0">
+            // that counts up from 0 when it enters the viewport.
+            document.querySelectorAll('.stat-number span').forEach(span => {
+                const original = span.textContent.trim();
+                // Only animate pure integer counts. "5", "100", "44", "2", "0"
+                // all qualify. "M" or "+" outside the span stay static.
+                if (!/^\d+$/.test(original)) return;
+                const target = parseInt(original, 10);
+                span.dataset.target = target;
+                span.dataset.count = '0';
+                span.textContent = '0';
+            });
+
+            if (reduce || !('IntersectionObserver' in window)) {
+                // Fallback: show final numbers
+                document.querySelectorAll('.stat-number span[data-target]').forEach(s => {
+                    s.textContent = s.dataset.target;
+                });
+            } else {
+                const countObs = new IntersectionObserver((entries) => {
+                    entries.forEach(ent => {
+                        if (!ent.isIntersecting) return;
+                        const span = ent.target;
+                        const target = parseInt(span.dataset.target, 10);
+                        const duration = 900;
+                        const start = performance.now();
+                        function step(now) {
+                            const t = Math.min(1, (now - start) / duration);
+                            // Ease out cubic — fast start, gentle stop
+                            const eased = 1 - Math.pow(1 - t, 3);
+                            const val = Math.round(target * eased);
+                            span.textContent = val;
+                            if (t < 1) requestAnimationFrame(step);
+                        }
+                        requestAnimationFrame(step);
+                        countObs.unobserve(span);
+                    });
+                }, { threshold: 0.5 });
+                document.querySelectorAll('.stat-number span[data-target]').forEach(s => countObs.observe(s));
+            }
+        })();
+    </script>
+<script src="/site-counter.js" defer></script>
+</body>
+</html>

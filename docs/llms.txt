@@ -28,6 +28,13 @@ Key facts:
 - Network: local by default. notepatra-mcp itself opens no network connections (stdio to the client, a local socket to the editor). Tools that use a saved database connection talk to that database with its stored credentials: run_query, list_tables, describe_table and test_connection without an approval card, export_query_results and execute_sql after approval. rest_request, git_fetch, git_pull and git_push run only after approval.
 - [MCP documentation](https://notepatra.org/mcp.html): tool reference, per-client setup, security model, FAQ.
 
+## Languages (since v0.1.139)
+
+- The interface is available in 10 languages: English, Hindi, Japanese, Korean, French, Spanish, German, Brazilian Portuguese, Simplified Chinese and Russian. Choose one in Settings > Preferences > General > Language; it takes effect at the next start. Noter stays in English for now.
+- Hindi also shows the numbers the app reports (status bar, search counts) in Devanagari digits, with a Preferences switch back to 0-9, and translates Qt's own dialog buttons. Documents, the line-number margin and copied text keep 0-9.
+- Text sent to AI models and everything on the MCP connection stay in English in every language, so models and MCP clients behave the same.
+- [Languages page](https://notepatra.org/languages.html); the home and Languages pages are translated: https://notepatra.org/hi/ /ja/ /ko/ /fr/ /es/ /de/ /pt/ /zh/ /ru/.
+
 ## Downloads
 
 - [Official website and installers](https://notepatra.org/): one-line install scripts for Linux/macOS/Windows and direct downloads. Windows: per-machine MSIs (Lite, Full from v0.1.137, cloud-free Local AI), a per-user setup .exe and a portable zip; the in-app updater offers each copy the kind of package it was installed with.
@@ -37,6 +44,7 @@ Key facts:
 
 - [User documentation](https://notepatra.org/docs.html): features, shortcuts, AI backends, editions, FAQ.
 - [Enterprise notes](https://notepatra.org/enterprise.html): licensing (GPL-3.0), privacy posture, deployment.
+- [Languages](https://notepatra.org/languages.html): the 10 interface languages and what each one gets.
 - [Security policy](https://notepatra.org/.well-known/security.txt): vulnerability reporting.
 
 ## Source & Community

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CONTROL, TAG, allCounters, assetName } from '../counters.mjs';
+import { CONTROL, PAGES, TAG, allCounters, assetName } from '../counters.mjs';
 import {
     computeRows, parseCsv, toCsv, windowTotals, dailyViews, renderSummary, renderDashboard, run, addDays,
 } from '../collect.mjs';
@@ -110,13 +110,13 @@ test('7/30/90-day windows and the daily series', () => {
     const w7 = windowTotals(rows, today, 7);
     // Each day: +10 per counter, control +1, so estimate 9 per counter per day.
     assert.equal(w7.est.get('page-index'), 63);
-    assert.equal(w7.views, 63 * 5);
+    assert.equal(w7.views, 63 * PAGES.length);
     assert.equal(w7.background, 7);
     assert.equal(windowTotals(rows, today, 90).est.get('dl-macos'), 810);
     const days = dailyViews(rows, today, 90);
     assert.equal(days.length, 90);
     assert.equal(days[89].date, today);
-    assert.equal(days[89].views, 45);
+    assert.equal(days[89].views, 9 * PAGES.length);
     assert.equal(days[89].background, 1);
 });
 

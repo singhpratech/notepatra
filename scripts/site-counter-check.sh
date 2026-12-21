@@ -6,7 +6,7 @@
 # one constant, BASE. This check holds both states:
 #
 #   BASE empty (off, as shipped)
-#     - every docs/*.html page includes the script exactly once
+#     - every docs/*.html and docs/<lang>/*.html page includes the script exactly once
 #     - the "off" privacy answer (data-site-counter="off") is on the pages
 #       that carry it, and no "on" answer exists anywhere
 #   BASE set (on)
@@ -63,6 +63,7 @@ fi
 BASE="$(grep -oE "var BASE = '[^']*';" "$JS" | sed -E "s/var BASE = '([^']*)';/\1/")"
 
 pages=(docs/*.html)
+for p in docs/*/*.html; do [ -f "$p" ] && pages+=("$p"); done   # translated pages
 for p in "${pages[@]}"; do
     n="$(grep -cF "$INCLUDE" "$p")"
     if [ "$n" = 1 ]; then ok "$p includes the counter script once"
@@ -75,8 +76,8 @@ if [ -z "$BASE" ]; then
         if grep -qF 'data-site-counter="off"' "$p"; then ok "$p has the off-state privacy answer"
         else bad "$p has the off-state privacy answer (data-site-counter=\"off\")"; fi
     done
-    if grep -lF 'data-site-counter="on"' docs/*.html >/dev/null 2>&1; then
-        bad "no page claims the counter is on while BASE is empty: $(grep -lF 'data-site-counter="on"' docs/*.html | tr '\n' ' ')"
+    if grep -lF 'data-site-counter="on"' docs/*.html docs/*/*.html >/dev/null 2>&1; then
+        bad "no page claims the counter is on while BASE is empty: $(grep -lF 'data-site-counter="on"' docs/*.html docs/*/*.html | tr '\n' ' ')"
     else ok "no page claims the counter is on"; fi
 else
     echo "  state: ON (BASE = $BASE)"
@@ -98,8 +99,8 @@ else
         if grep -qF 'data-site-counter="on"' "$p"; then ok "$p has the on-state privacy answer"
         else bad "$p has the on-state privacy answer (paste it from site-counter/README.md)"; fi
     done
-    if grep -lF 'data-site-counter="off"' docs/*.html >/dev/null 2>&1; then
-        bad "the off-state answer is gone once BASE is set: $(grep -lF 'data-site-counter="off"' docs/*.html | tr '\n' ' ')"
+    if grep -lF 'data-site-counter="off"' docs/*.html docs/*/*.html >/dev/null 2>&1; then
+        bad "the off-state answer is gone once BASE is set: $(grep -lF 'data-site-counter="off"' docs/*.html docs/*/*.html | tr '\n' ' ')"
     else ok "no page still says the counter is off"; fi
 fi
 

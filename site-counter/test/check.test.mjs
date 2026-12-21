@@ -32,17 +32,31 @@ function pasteBlock(name) {
     return m[1];
 }
 
+// docs/*.html plus the translated pages in docs/<lang>/, as repo-relative paths.
+function htmlPages(dir) {
+    const docs = join(dir, 'docs');
+    const out = readdirSync(docs).filter((x) => x.endsWith('.html')).map((x) => 'docs/' + x);
+    for (const d of readdirSync(docs, { withFileTypes: true })) {
+        if (d.isDirectory()) for (const x of readdirSync(join(docs, d.name))) if (x.endsWith('.html')) out.push('docs/' + d.name + '/' + x);
+    }
+    return out;
+}
+
 // Everything the README's switch-on steps change in docs/.
 function switchOn(dir, { csp = true, wording = true } = {}) {
     writeFileSync(join(dir, 'docs', 'site-counter.js'), switchedOn(readFileSync(join(dir, 'docs', 'site-counter.js'), 'utf8')));
     if (csp) {
-        for (const f of readdirSync(join(dir, 'docs')).filter((x) => x.endsWith('.html'))) {
-            edit(dir, join('docs', f), (s) => s.replace(/connect-src 'self' https:\/\/api\.github\.com;/, `connect-src 'self' https://api.github.com ${BASE};`));
+        for (const f of htmlPages(dir)) {
+            edit(dir, f, (s) => s.replace(/connect-src 'self' https:\/\/api\.github\.com;/, `connect-src 'self' https://api.github.com ${BASE};`));
         }
     }
     if (wording) {
         edit(dir, 'docs/index.html', (s) => s.replace(/ {12}<div class="feature-card" id="website-privacy" data-site-counter="off">[\s\S]*?<\/div>\n/, pasteBlock('index') + '\n'));
         edit(dir, 'docs/docs.html', (s) => s.replace(/ {2}<p data-site-counter="off">.*<\/p>\n/, pasteBlock('docs') + '\n'));
+        // Translated home pages carry the same card, translated (the test pastes the English block).
+        for (const f of htmlPages(dir).filter((x) => /^docs\/[^/]+\/index\.html$/.test(x))) {
+            edit(dir, f, (s) => s.replace(/ {12}<div class="feature-card" id="website-privacy" data-site-counter="off">[\s\S]*?<\/div>\n/, pasteBlock('index') + '\n'));
+        }
     }
 }
 

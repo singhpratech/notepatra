@@ -12,6 +12,7 @@
 #
 # Files touched:
 #   docs/index.html         — JSON-LD softwareVersion, hero badge, "Download v…" label
+#   docs/<lang>/index.html  — JSON-LD softwareVersion, hero badge (translated homes)
 #   README.md               — "Latest release: v…" link, version table top row
 #   CHANGELOG.md            — adds new ## [X.Y.Z] — date stub at the top
 #   release_notes/<v>.md    — creates blank stub if missing
@@ -56,6 +57,14 @@ sed -i "s|^project(Notepatra VERSION [0-9]\+\.[0-9]\+\.[0-9]\+|project(Notepatra
 sed -i "s|\"softwareVersion\": \"$OLD\"|\"softwareVersion\": \"$NEW\"|" docs/index.html
 sed -i "s|hero-badge\">v$OLD|hero-badge\">v$NEW|"                       docs/index.html
 sed -i "s|Download v$OLD|Download v$NEW|"                                docs/index.html
+# Translated home pages (docs/<lang>/index.html, since v0.1.139) carry the same
+# JSON-LD version and the pinned English hero badge; scripts/site-i18n-check.py
+# fails the release until each one matches docs/index.html.
+for page in docs/*/index.html; do
+    [ -f "$page" ] || continue
+    sed -i "s|\"softwareVersion\": \"$OLD\"|\"softwareVersion\": \"$NEW\"|" "$page"
+    sed -i "s|hero-badge\">v$OLD|hero-badge\">v$NEW|"                       "$page"
+done
 
 # ─── README.md ───────────────────────────────────────────────────────
 sed -i "s|Latest release: v$OLD|Latest release: v$NEW|"                  README.md
@@ -136,7 +145,7 @@ fi
 
 echo
 echo "✓ Bumped to $NEW. Files changed:"
-git status -s docs/index.html README.md CHANGELOG.md "$NOTES" 2>/dev/null || true
+git status -s docs/index.html docs/*/index.html README.md CHANGELOG.md "$NOTES" 2>/dev/null || true
 echo
 echo "Next steps:"
 echo "  1. Edit CHANGELOG.md and $NOTES with the actual changes"

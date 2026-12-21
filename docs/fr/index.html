@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <!-- First-party favicons. These MUST live on notepatra.org: Google's
+         favicon crawler wants a stable, same-origin, crawlable icon, and
+         /favicon.ico at the site root is the fallback it checks first.
+         Before v0.1.128 the only declaration pointed at raw.githubusercontent.com
+         — a different domain, a source-code CDN with a 5-minute cache — and
+         /favicon.ico 404'd, so search results fell back to a blank globe. -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notepatra — l’éditeur de code conçu pour l’ère de l’IA</title>
+    <meta name="description" content="Éditeur de code natif en C++/Rust, conçu pour l’ère de l’IA : ~14 MB, 238 types de fichiers, 82 lexers de langages, une IA locale par défaut et un mode Analyste de données. Gratuit sous Linux, Windows et macOS.">
+    <meta name="keywords" content="notepatra, éditeur de code, éditeur de texte, linux, windows, mac, macos, éditeur de code IA, IA locale, ollama, llama.cpp, openrouter, azure openai, duckdb, analyste de données, formateur JSON, correcteur HTML, rust, c++, qscintilla, natif, léger, gratuit, open source">
+    <meta name="author" content="Prateek Singh">
+    <link rel="canonical" href="https://notepatra.org/fr/">
+    <link rel="alternate" hreflang="en" href="https://notepatra.org/">
+    <link rel="alternate" hreflang="hi" href="https://notepatra.org/hi/">
+    <link rel="alternate" hreflang="ja" href="https://notepatra.org/ja/">
+    <link rel="alternate" hreflang="ko" href="https://notepatra.org/ko/">
+    <link rel="alternate" hreflang="fr" href="https://notepatra.org/fr/">
+    <link rel="alternate" hreflang="es" href="https://notepatra.org/es/">
+    <link rel="alternate" hreflang="de" href="https://notepatra.org/de/">
+    <link rel="alternate" hreflang="pt-BR" href="https://notepatra.org/pt/">
+    <link rel="alternate" hreflang="zh-CN" href="https://notepatra.org/zh/">
+    <link rel="alternate" hreflang="ru" href="https://notepatra.org/ru/">
+    <link rel="alternate" hreflang="x-default" href="https://notepatra.org/">
+
+    <!-- Google Search Console verification.
+         To activate: replace YOUR_VERIFICATION_TOKEN_HERE with the token from
+         https://search.google.com/search-console -> Add property -> notepatra.org
+         -> "HTML tag" method -> copy the content="..." value. -->
+    <meta name="google-site-verification" content="AKzSCUYPUB2AUEMGWZRdHL00JSU2MyHeM1nBH4tYt-w">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://notepatra.org/fr/">
+    <meta property="og:title" content="Notepatra — l’éditeur de code conçu pour l’ère de l’IA">
+    <meta property="og:description" content="Un binaire natif C++/Rust minuscule (~14 MB nu). 238 types de fichiers · 82 lexers de langages. Correcteurs JSON/HTML/SQL assistés par l’IA. 6 moteurs d’IA (Ollama · llama.cpp · OpenRouter · Ollama Cloud · OpenAI · Azure OpenAI), plus tout serveur compatible OpenAI. Linux · Windows · macOS. Gratuit, pour toujours.">
+    <meta property="og:site_name" content="Notepatra">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale:alternate" content="hi_IN">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:locale:alternate" content="ko_KR">
+    <meta property="og:locale:alternate" content="es_ES">
+    <meta property="og:locale:alternate" content="de_DE">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:locale:alternate" content="zh_CN">
+    <meta property="og:locale:alternate" content="ru_RU">
+    <meta property="og:image" content="https://notepatra.org/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="Notepatra — l’éditeur de code conçu pour l’ère de l’IA. C++ et Rust, ~14 MB en natif, zéro Electron, serveur MCP à 119 outils.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Notepatra — l’éditeur de code de l’ère de l’IA">
+    <meta name="twitter:description" content="Un binaire natif C++/Rust minuscule (~14 MB nu). 238 types de fichiers · 82 lexers de langages. Formateurs assistés par l’IA. Linux · Windows · macOS.">
+    <meta name="twitter:image" content="https://notepatra.org/og-card.png">
+    <meta name="twitter:image:alt" content="Notepatra — l’éditeur de code conçu pour l’ère de l’IA. C++ et Rust, ~14 MB en natif, zéro Electron, serveur MCP à 119 outils.">
+
+
+    <!-- Security headers (via meta tag — GitHub Pages doesn't allow custom HTTP headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone=(), payment=(), usb=()">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <!-- JSON-LD structured data for SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Notepatra",
+      "alternateName": ["Éditeur Notepatra", "Éditeur de code natif avec IA", "Éditeur de code léger pour Linux, Windows et macOS"],
+      "operatingSystem": ["Linux", "Windows", "macOS"],
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "TextEditor",
+      "description": "Éditeur de code natif Qt5 + QScintilla doté d’un cœur original en C++17/Rust, conçu pour l’ère de l’IA. L’exécutable nu pèse ~14 MB sur toutes les plateformes (14.9 MB sous Linux x64) ; les téléchargements Lite font 5.3 MB (Linux x64, tar.gz), 28.8 MB (DMG macOS avec Qt intégré) et 45.5 MB (MSI Windows avec les DLL Qt intégrées). 238 types de fichiers. 82 lexers de langages. Correcteurs JSON / HTML / SQL. La liste déroulante du panneau IA propose six moteurs : Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI et Azure OpenAI ; l’entrée llama.cpp accepte aussi une URL personnalisée, ce qui permet de joindre n’importe quel serveur compatible OpenAI. Gratuit, pour toujours. Linux, Windows, macOS.",
+      "softwareVersion": "0.1.138",
+      "fileSize": "14.9 MB",
+      "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
+      "installUrl": "https://notepatra.org/#install",
+      "softwareRequirements": "Qt5 ; moteur d’IA facultatif choisi par l’utilisateur (Ollama ou llama.cpp en local, ou tout serveur compatible OpenAI joignable via l’URL personnalisée de l’entrée llama.cpp)",
+      "screenshot": "https://notepatra.org/screenshots/editor-code.png",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Prateek Singh",
+        "url": "https://github.com/singhpratech"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Notepatra",
+        "url": "https://notepatra.org",
+        "logo": "https://notepatra.org/icon-512.png"
+      },
+      "featureList": [
+        "238 types de fichiers et 82 lexers de langages",
+        "Correcteurs JSON/HTML/SQL/crochets assistés par l’IA",
+        "Ouverture de fichiers jusqu’à 2 GB par projection en mémoire",
+        "Comparaison de fichiers côte à côte avec l’algorithme de Myers",
+        "Intégration Git avec repères dans la marge",
+        "Enregistrement et lecture de macros",
+        "Restauration de session et récupération après plantage",
+        "Système de plugins (.so / .dll / .dylib)",
+        "IA locale d’abord. Six moteurs dans la liste déroulante : deux locaux (Ollama, llama.cpp/GGUF) et quatre dans le cloud (Ollama Cloud, OpenRouter, OpenAI, Azure OpenAI). L’entrée llama.cpp accepte aussi une URL de base personnalisée, ce qui permet de joindre n’importe quel serveur compatible OpenAI. Aucune télémétrie."
+      ]
+    }
+    </script>
+
+    <!-- Organization schema for the publisher -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Notepatra",
+      "url": "https://notepatra.org",
+      "logo": "https://notepatra.org/icon-512.png",
+      "sameAs": [
+        "https://github.com/singhpratech/notepatra",
+        "https://github.com/singhpratech"
+      ]
+    }
+    </script>
+
+    <!-- FAQPage schema — Google rich result for "Notepatra" queries -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qu’est-ce que Notepatra ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra est un éditeur de code natif Qt5 + QScintilla doté d’un cœur original en C++17/Rust, conçu pour l’ère de l’IA. Il fonctionne sous Linux, macOS Apple Silicon et Windows, son exécutable natif nu pèse ~14 MB (~14.9 MB sous Linux x64), il prend en charge 238 types de fichiers avec 82 lexers de langages et intègre des formateurs assistés par l’IA qui réparent le JSON, le HTML et les crochets cassés. Le panneau IA propose six moteurs dans sa liste déroulante, deux locaux (Ollama, llama.cpp) et quatre dans le cloud (Ollama Cloud, OpenRouter, OpenAI, Azure OpenAI), et l’entrée llama.cpp accepte aussi une URL de base personnalisée pour tout serveur compatible OpenAI."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra est-il gratuit ? Existe-t-il une version payante ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra est gratuit pour toujours, sous licence GPL-3.0. Pas de version payante, pas d’abonnement, pas d’offre entreprise à vendre en plus, pas de télémétrie. Le code source est ouvert sur GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qu’est-ce qui distingue Notepatra des autres éditeurs de code ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra est un éditeur à part entière : une application native Qt5 + QScintilla dotée d’un cœur original en C++17/Rust. Il tourne en natif sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code, avec un exécutable nu de ~14 MB (~14.9 MB sous Linux x64). Une IA intégrée, locale d’abord : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Le mode Analyste de données fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire ; le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes (Lite se limite à CSV + SQLite). L’onglet Composer ajoute un plan de modifications multifichier, les mentions `@file`, l’édition en ligne avec Ctrl+I, des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show) et l’édition multicurseur. Pas de runtime Electron, pas de télémétrie, pas de compte obligatoire."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelle est la taille du binaire Notepatra ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L’exécutable nu de Notepatra pèse ~14 MB sur toutes les plateformes (14.9 MB sous Linux x64). Tailles de téléchargement de la dernière version, v0.1.138 : 5.3 MB pour le tar.gz Linux x64, 5.0 MB pour le tar.gz Linux ARM64, 28.8 MB pour le DMG macOS (Qt intégré), 45.5 MB pour le MSI Windows / 33.5 MB pour le NSIS / 38.3 MB pour le zip portable (DLL Qt + QScintilla intégrées). Une fois installé sous Windows, il occupe ~75-85 MB sur le disque, car le MSI extrait de son archive compressée les DLL Qt5 et la DLL QScintilla qu’il embarque : c’est normal pour tout installateur d’application Qt. Sous Linux, l’installation reste minuscule (~14.9 MB sur le disque, binaire nu), car Qt5 vient des dépôts de votre distribution. Selon la plateforme, Notepatra occupe de ~14.9 à 85 MB une fois installé."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Notepatra envoie-t-il mon code dans le cloud ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Non. Notepatra privilégie le local. Le panneau IA propose deux moteurs locaux dans sa liste déroulante, Ollama et llama.cpp (llama-server, qui charge directement n’importe quel GGUF), et l’entrée llama.cpp accepte aussi une URL de base personnalisée : vous pouvez donc la diriger vers n’importe quel serveur compatible OpenAI que vous avez installé (ce sont des programmes distincts, que l’utilisateur installe et dont il gère la licence, non fournis avec Notepatra). La version actuelle n’a ni télémétrie, ni statistiques d’usage, ni clé d’API obligatoire, ni serveur Notepatra. Les seules connexions sortantes sont : le moteur d’IA que vous avez choisi (quand vous cliquez sur un bouton IA), git push/pull (quand vous cliquez sur ces boutons), l’onglet Client REST (quand vous envoyez explicitement une requête) et une vérification quotidienne des mises à jour auprès d’api.github.com (activée par défaut)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quels langages et types de fichiers Notepatra prend-il en charge ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Depuis la v0.1.138, Notepatra prend en charge 238 types de fichiers avec 82 lexers de langages : Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialectes prédéfinis), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore et bien d’autres."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment installer Notepatra ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sous Linux ou macOS, exécutez : curl -fsSL https://notepatra.org/install.sh | sh ; sous Windows, dans PowerShell, exécutez : irm https://notepatra.org/install.ps1 | iex. Les deux scripts détectent votre système, téléchargent le bon binaire, vérifient la somme de contrôle SHA-256 et installent la version Lite. Pour la version Full (qui ajoute le moteur DuckDB intégré), exécutez : curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh, ou sous Windows : $env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex. Vous pouvez aussi télécharger les binaires directement depuis la page GitHub Releases."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment vérifier que le binaire Notepatra téléchargé est authentique ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chaque version est livrée avec trois contrôles d’intégrité indépendants : des sommes de contrôle SHA-256 (sha256sum -c SHA256SUMS --ignore-missing), des signatures Sigstore cosign (OIDC sans clé, inscrites dans le journal de transparence public Rekor) et des attestations de provenance de build SLSA (vérifiables avec gh attestation verify). Les instructions complètes se trouvent dans SECURITY.md."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qui a créé Notepatra ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Notepatra a été imaginé et est maintenu par Prateek Singh. Un projet open source porté par un seul mainteneur, gratuit pour toujours sous GPL-3.0."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/i18n.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <!-- Scroll progress bar — fills as the user scrolls down. -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Sticky download CTA — appears after the hero scrolls away. -->
+    <a id="sticky-cta" href="#download" aria-label="Télécharger Notepatra v0.1.138">
+        Télécharger la v0.1.138 ↓
+    </a>
+
+    <div class="bg-glow"></div>
+
+    <nav>
+        <div class="lang-bar" role="navigation" aria-label="Langue">
+            <div class="lang-bar-inner">
+                <a href="/" hreflang="en" title="English">EN<span class="vh" lang="en"> English</span></a>
+                <a href="/hi/" hreflang="hi" title="हिन्दी">BH<span class="vh" lang="hi"> हिन्दी</span></a>
+                <a href="/ja/" hreflang="ja" title="日本語">JA<span class="vh" lang="ja"> 日本語</span></a>
+                <a href="/ko/" hreflang="ko" title="한국어">KO<span class="vh" lang="ko"> 한국어</span></a>
+                <a href="/fr/" hreflang="fr" title="Français" aria-current="true">FR<span class="vh" lang="fr"> Français</span></a>
+                <a href="/es/" hreflang="es" title="Español">ES<span class="vh" lang="es"> Español</span></a>
+                <a href="/de/" hreflang="de" title="Deutsch">DE<span class="vh" lang="de"> Deutsch</span></a>
+                <a href="/pt/" hreflang="pt-BR" title="Português (Brasil)">PT<span class="vh" lang="pt-BR"> Português (Brasil)</span></a>
+                <a href="/zh/" hreflang="zh-CN" title="简体中文">ZH<span class="vh" lang="zh-CN"> 简体中文</span></a>
+                <a href="/ru/" hreflang="ru" title="Русский">RU<span class="vh" lang="ru"> Русский</span></a>
+            </div>
+        </div>
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <img src="/icon-192.png" alt="Logo Notepatra" width="36" height="36" loading="eager" decoding="async">
+                Notepatra
+            </a>
+            <div class="nav-links">
+                <a href="/docs.html">Docs</a>
+                <a href="/mcp.html">MCP</a>
+                <a href="/enterprise.html">Entreprises</a>
+                <a href="/fr/languages.html">Langues</a>
+                <a href="#ai">IA</a>
+                <a href="#features">Fonctionnalités</a>
+                <a href="#plugins">Plugins</a>
+                <a href="#security">Sécurité</a>
+                <a href="#faq">FAQ</a>
+                <a href="#versions">Versions</a>
+                <a href="#download">Télécharger</a>
+                <a href="https://github.com/singhpratech/notepatra" class="btn btn-primary" style="padding: 8px 18px; font-size: 14px;">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main">
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <h1>L’éditeur de code conçu pour l’ère de l’IA</h1>
+        <p>Un binaire natif minuscule (~14 MB nu, ~5.3 MB compressé sous Linux). Du C++ et du Rust. 238 types de fichiers · 82 lexers de langages. Des formateurs JSON / HTML / SQL ; les réparations du JSON et des crochets ne s’appliquent que lorsque la correction est sans ambiguïté, avec l’IA locale en renfort. <strong>L’IA locale par défaut, les LLM dans le cloud en option.</strong> Ou choisissez la <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">version Local AI</a> : un binaire qui refuse physiquement de contacter les points d’accès d’IA publics. <strong>Nouveau dans la v0.1.138 :</strong> les noms de bases de données sont toujours entre guillemets, et la vérification du SQL venant de l’assistant IA et des clients MCP suit les règles propres à chaque base de données. <strong>MCP :</strong> les 119 outils du <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">serveur MCP</a> (édition, onglets, Git, SQL, Noter, REST ; chaque écriture approuvée par vous) relient Claude, Codex ou tout client MCP directement à votre éditeur.</p>
+
+        <div class="install-box">
+            <div class="install-tabs" role="tablist" aria-label="Commande d’installation selon le système d’exploitation">
+                <button class="install-tab active" data-tab="linux" role="tab" id="tab-linux" aria-selected="true" aria-controls="cmd-linux">🐧 Linux</button>
+                <button class="install-tab" data-tab="mac" role="tab" id="tab-mac" aria-selected="false" aria-controls="cmd-mac">🍎 macOS</button>
+                <button class="install-tab" data-tab="windows" role="tab" id="tab-windows" aria-selected="false" aria-controls="cmd-windows">🪟 Windows</button>
+            </div>
+            <div class="install-cmd active" id="cmd-linux" role="tabpanel" aria-labelledby="tab-linux"><button class="copy-btn" data-dl="copy-linux" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copier</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-mac" role="tabpanel" aria-labelledby="tab-mac"><button class="copy-btn" data-dl="copy-macos" onclick="copyCmd(this, 'curl -fsSL https://notepatra.org/install.sh | sh')">Copier</button><span class="cmd-text"><span class="prompt">$ </span>curl -fsSL https://notepatra.org/install.sh | sh</span></div>
+            <div class="install-cmd" id="cmd-windows" role="tabpanel" aria-labelledby="tab-windows"><button class="copy-btn" data-dl="copy-windows" onclick="copyCmd(this, 'irm https://notepatra.org/install.ps1 | iex')">Copier</button><span class="cmd-text"><span class="prompt">PS&gt; </span>irm https://notepatra.org/install.ps1 | iex</span></div>
+        </div>
+
+        <div class="hero-buttons">
+            <a href="#download" class="btn btn-primary">
+                Télécharger les binaires
+            </a>
+            <a href="/mcp.html" class="btn btn-secondary">
+                MCP pour les assistants IA
+            </a>
+            <a href="https://github.com/singhpratech/notepatra" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.41-4.03-1.41-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016.02 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 011.23 3.22c0 4.61-2.81 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.18.7.8.58A12.01 12.01 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                Voir sur GitHub
+            </a>
+        </div>
+    </div>
+
+    <!-- Languages: the app's interface in 10 languages (Hindi first). -->
+    <section class="speaks" id="your-language" aria-labelledby="speaks-title">
+        <div class="speaks-card">
+            <div>
+                <div class="section-label">10 langues</div>
+                <h2 id="speaks-title">Notepatra parle votre langue</h2>
+                <p>Les menus, les boîtes de dialogue, le panneau IA et les Préférences, en anglais et dans neuf autres langues. Choisissez la vôtre dans <strong>Paramètres › Préférences › Général › Langue</strong> ; elle prend effet au prochain démarrage de Notepatra.</p>
+                <div class="speaks-langs">
+                    <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
+                    <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
+                    <a href="/ko/" hreflang="ko" lang="ko">한국어</a>
+                    <a href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a>
+                    <a href="/es/" hreflang="es" lang="es">Español</a>
+                    <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+                    <a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
+                    <a href="/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+                    <a href="/ru/" hreflang="ru" lang="ru">Русский</a>
+                    <a href="/" hreflang="en" lang="en">English</a>
+                </div>
+                <a class="speaks-more" href="/fr/languages.html">Ce que chaque langue apporte →</a>
+            </div>
+            <figure class="speaks-demo">
+                <div class="statusbar-demo" lang="hi" role="img" aria-label="पंक्ति : ७  स्तंभ : १ (ligne 7, colonne 1)"><span>पंक्ति : ७</span><span>स्तंभ : १</span></div>
+                <figcaption>En hindi, les nombres qu’affiche Notepatra, comme la ligne et la colonne dans la barre d’état ou le nombre de résultats d’une recherche, s’écrivent en chiffres devanagari. Une seule option dans les Préférences, <span lang="hi">अंक: अंग्रेज़ी (123)</span>, rétablit les chiffres 0–9.</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- Product showcase — REAL screenshots captured from the actual
+         Notepatra binary. v0.1.31: replaced privacy-leaking captures
+         (which had visible filesystem paths and recent-files panel
+         exposure) with clean re-captures that show only Notepatra's
+         UI chrome and code content. -->
+    <section class="showcase" aria-label="Captures d’écran du produit">
+        <div class="showcase-grid">
+            <figure style="margin: 0;">
+                <img src="/screenshots/welcome-clean.png" alt="Onglet Bienvenue de Notepatra — thème sombre" loading="lazy" width="900" height="454"
+                     style="width: 100%; height: auto; aspect-ratio: 900 / 454; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(20,20,19,0.25), 0 0 0 1px rgba(20,20,19,0.05); display: block;">
+                <figcaption style="text-align: center; margin-top: 12px; color: var(--text-dim); font-size: 13px;">
+                    <strong style="color: var(--c-text);">Onglet Bienvenue</strong> — barre d’outils intégrés, carte d’accueil, emplacement des fichiers récents
+                </figcaption>
+            </figure>
+            <figure style="margin: 0;">
+                <img src="/screenshots/editor-code.png" alt="Éditeur Notepatra — code source C++ avec la coloration syntaxique canonique en 9 teintes" loading="lazy" width="900" height="454"
+                     style="width: 100%; height: auto; aspect-ratio: 900 / 454; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(20,20,19,0.25), 0 0 0 1px rgba(20,20,19,0.05); display: block;">
+                <figcaption style="text-align: center; margin-top: 12px; color: var(--text-dim); font-size: 13px;">
+                    <strong style="color: var(--c-text);">Éditeur</strong> — code source C++, palette canonique en 9 teintes
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- "Designed for..." premium pillars. -->
+    <section class="pillars" aria-label="Principes de conception">
+        <div class="pillars-header">
+            <h2>Pensé pour celles et ceux qui écrivent du code.</h2>
+            <p>Une palette de couleurs canonique en 9 teintes pour les 82 lexers. Des widgets Qt5 natifs. Ni Electron, ni télémétrie.</p>
+        </div>
+        <div class="pillars-grid">
+            <div class="pillar">
+                <div class="pillar-glyph">⚡</div>
+                <h3>Projection en mémoire, quelle que soit la taille.</h3>
+                <p>Le chargement par projection en mémoire, écrit en Rust, évite une double lecture à l’ouverture ; le fichier est ensuite conservé dans le tampon de l’éditeur (pic d’environ 3 fois la taille du fichier en RAM pendant le chargement, ~1-2 fois une fois chargé). Les fichiers jusqu’à ~1.86 GB se chargent entièrement ; au-delà, ils s’ouvrent tronqués et en lecture seule. 82 lexers de langages, 238 types de fichiers. Exécution native, pas Electron.</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-glyph">🛡</div>
+                <h3>La confidentialité dès la conception.</h3>
+                <p>L’IA locale d’abord. Les moteurs par défaut sont Ollama / llama.cpp, sur votre propre machine. Ni télémétrie, ni statistiques d’usage, ni clé d’API obligatoire. Les LLM dans le cloud (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) s’activent <em>uniquement si vous le choisissez</em>, dans la liste des moteurs du panneau IA : saisissez la clé sous ⚙ Paramètres, dans le panneau. Votre code reste sur votre machine, sauf si vous activez un moteur dans le cloud ou cliquez sur « git push ».</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-glyph">✦</div>
+                <h3>Outils intégrés.</h3>
+                <p>IA · Comparaison avec diff mot à mot · Git · Terminal · Formateurs JSON/HTML/SQL · Client REST · Macros · Générateur de mots de passe. Aucun plugin à dénicher. Tout fonctionne dès le premier lancement.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><div class="stat-number">~<span>14</span> MB</div><div class="stat-label">Binaire nu</div></div>
+        <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">Types de fichiers</div></div>
+        <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">Lexers de langages</div></div>
+        <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">Limite de chargement complet</div></div>
+        <div class="stat"><div class="stat-number"><span>122</span></div><div class="stat-label">Suites de non-régression</div></div>
+        <div class="stat"><div class="stat-number"><span>0</span></div><div class="stat-label">Electron</div></div>
+    </div>
+
+    <!-- Download -->
+    <section id="download">
+        <div class="section-label">Télécharger la v0.1.138</div>
+        <div class="section-title">Installation en une commande ou téléchargement direct</div>
+        <div class="section-desc">Des scripts d’installation qui détectent votre système, ou choisissez votre plateforme sur GitHub Releases. L’application n’a ni télémétrie ni pistage. Juste un binaire.</div>
+
+        <!-- v0.1.72 — Two flavors. Pick the one that fits.  Local AI by
+             default in both; the cloud-free flavor is for teams that need
+             a hard guarantee that no public LLM endpoint can ever be
+             reached.  Hero placement above the per-platform grid because
+             flavor is the first decision a regulated-industry visitor
+             needs to make.  -->
+        <div style="max-width: 1120px; margin: 30px auto 24px; padding: 0 24px;">
+          <div style="display: grid; gap: 22px;
+                      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));">
+            <!-- Flavor 1 — regular Notepatra -->
+            <div style="position: relative; padding: 28px 26px;
+                        background: var(--c-surface);
+                        border: 1px solid var(--c-border);
+                        border-radius: 18px;
+                        box-shadow: 0 14px 40px -22px rgba(20,20,19,0.18);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center;
+                             width: 32px; height: 32px; border-radius: 8px;
+                             background: rgba(124,177,142,0.16);
+                             color: var(--green); font-size: 18px;">🌐</span>
+                <h4 style="margin: 0; font-size: 19px; font-weight: 650; color: var(--c-text);">Notepatra</h4>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px;
+                             background: rgba(124,177,142,0.14); color: var(--green);
+                             font-weight: 600; letter-spacing: 0.4px;">PAR DÉFAUT</span>
+              </div>
+              <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
+                <strong>L’IA locale prête à l’emploi · les LLM dans le cloud en option.</strong>
+                Par défaut, dialoguez avec Ollama ou llama.cpp en local, ou avec tout serveur compatible OpenAI grâce à l’URL personnalisée de l’entrée llama.cpp.
+                Si vous voulez le cloud, choisissez OpenRouter / OpenAI / Azure OpenAI / Ollama Cloud dans le panneau IA et collez votre clé sous ⚙ Paramètres : c’est entièrement facultatif, aucune clé n’est requise en local.
+              </p>
+              <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
+                Choisissez cette version si vous voulez un maximum de souplesse : le local d’abord, avec le cloud à portée de main quand un problème difficile exige un modèle de pointe. Pour la plupart des utilisateurs.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.tar.gz</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.deb</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.rpm</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.AppImage</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.dmg</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.msi</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.exe</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">.zip</span>
+              </div>
+              <a data-dl="standard" href="https://github.com/singhpratech/notepatra/releases/latest"
+                 style="display: inline-flex; align-items: center; gap: 6px;
+                        margin-top: 18px; padding: 9px 16px; border-radius: 8px;
+                        background: var(--green); color: white; text-decoration: none;
+                        font-weight: 600; font-size: 13.5px;">
+                Obtenir Notepatra v0.1.138 →
+              </a>
+            </div>
+
+            <!-- Flavor 2 — Notepatra Local AI (cloud-free) -->
+            <div style="position: relative; padding: 28px 26px;
+                        background: var(--c-surface);
+                        border: 1px solid rgba(168,123,196,0.32);
+                        border-radius: 18px;
+                        box-shadow: 0 14px 40px -22px rgba(20,20,19,0.18);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center;
+                             width: 32px; height: 32px; border-radius: 8px;
+                             background: rgba(168,123,196,0.18);
+                             color: #a87bc4; font-size: 18px;">🔒</span>
+                <h4 style="margin: 0; font-size: 19px; font-weight: 650; color: var(--c-text);">Notepatra Local AI</h4>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px;
+                             background: rgba(168,123,196,0.18); color: #a87bc4;
+                             font-weight: 600; letter-spacing: 0.4px;">SANS CLOUD</span>
+              </div>
+              <p style="margin: 0 0 14px; color: var(--c-text); font-size: 14.5px; line-height: 1.55;">
+                <strong>Physiquement incapable de contacter le moindre point d’accès LLM public.</strong>
+                <code style="color: #a87bc4; font-size: 12.5px;">api.openai.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.anthropic.com</code> · <code style="color: #a87bc4; font-size: 12.5px;">openrouter.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.mistral.ai</code> · <code style="color: #a87bc4; font-size: 12.5px;">api.groq.com</code> · tout le reste : refusé au niveau réseau. Ollama / llama.cpp / les LLM hébergés sur votre réseau local continuent de fonctionner.
+              </p>
+              <p style="margin: 0 0 16px; color: var(--text-dim); font-size: 13px; line-height: 1.55;">
+                Pour les secteurs réglementés (finance, santé, juridique, administration), les régions soumises à la souveraineté des données (RGPD dans l’UE, RBI en Inde, Chine) et les réseaux d’ingénierie isolés. Compilé avec <code style="color:#a87bc4; font-size:12px;">-DNOTEPATRA_NO_CLOUD=ON</code> : vérifiable, sans aucun réglage à basculer.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">notepatra-local-ai_*_amd64.deb</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">notepatra-local-ai_*_arm64.deb</span>
+                <span style="font-size: 12px; padding: 5px 10px; border-radius: 6px;
+                             background: var(--c-bg); color: var(--text-dim);
+                             border: 1px solid var(--c-border);">notepatra-local-ai-*.msi</span>
+              </div>
+              <a data-dl="local-ai" href="https://github.com/singhpratech/notepatra/releases/latest"
+                 style="display: inline-flex; align-items: center; gap: 6px;
+                        margin-top: 18px; padding: 9px 16px; border-radius: 8px;
+                        background: #a87bc4; color: white; text-decoration: none;
+                        font-weight: 600; font-size: 13.5px;">
+                Obtenir Notepatra Local AI v0.1.138 →
+              </a>
+            </div>
+          </div>
+
+          <p style="margin: 18px auto 0; max-width: 760px; text-align: center;
+                    font-size: 12.5px; color: var(--text-dim); line-height: 1.6;">
+            Les deux versions privilégient le local par défaut. La version standard ajoute des moteurs cloud facultatifs, à choisir dans le panneau IA ; la version Local AI les refuse au niveau réseau, pour une conformité vérifiable. <code style="color:var(--green); font-size:12px;">notepatra --version</code> vous indique quelle version est installée. Les scripts d’installation récupèrent la version Lite ; pour la version Full (qui ajoute le moteur DuckDB intégré), exécutez <code style="color:var(--green); font-size:12px;">curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh</code>, ou sous Windows <code style="color:var(--green); font-size:12px;">$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex</code>. Sous Linux, Full a aussi besoin du paquet Qt WebEngine de votre distribution (<code style="color:var(--green); font-size:12px;">libqt5webenginewidgets5</code> / <code style="color:var(--green); font-size:12px;">qt5-qtwebengine</code>). Depuis la v0.1.137, la version Full existe aussi en MSI Windows par machine (<code style="color:var(--green); font-size:12px;">notepatra-full-&lt;version&gt;.msi</code>) pour les déploiements sur un parc ; elle remplace le MSI Lite, et le MSI Lite la remplace.
+          </p>
+        </div>
+
+        <div class="download-grid">
+            <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🐧</div>
+                <h4>Linux x64</h4>
+                <p>Binaire · 5.3 MB .tar.gz</p>
+                <span class="download-btn">.tar.gz</span>
+            </a>
+            <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🐧</div>
+                <h4>Linux ARM64</h4>
+                <p>aarch64 · Raspberry Pi 5 · 5.0 MB .tar.gz</p>
+                <span class="download-btn">.tar.gz</span>
+            </a>
+            <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🍎</div>
+                <h4>macOS Apple Silicon</h4>
+                <p>M1 / M2 / M3 / M4 · 28.8 MB .dmg</p>
+                <p class="download-note">Pas encore notarisé. Au premier lancement : ouvrez-le une fois, puis Réglages Système › Confidentialité et sécurité › Ouvrir quand même (macOS 15 et ultérieur) ; sur macOS 14 et antérieur, clic droit › Ouvrir.</p>
+                <span class="download-btn">.dmg</span>
+            </a>
+            <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
+                <div class="download-os">🪟</div>
+                <h4>Windows x64</h4>
+                <p>38.3 MB zip · 45.5 MB MSI · 33.5 MB setup.exe</p>
+                <p class="download-note">Pas encore signé Authenticode. Si SmartScreen vous avertit : Informations complémentaires › Exécuter quand même.</p>
+                <span class="download-btn">.zip / .msi / .exe</span>
+            </a>
+        </div>
+
+        <!-- Portable-zip spotlight — the format most Windows users grab -->
+        <div style="max-width: 960px; margin: 20px auto 0; padding: 18px 22px;
+                    background: rgba(204,120,92,0.06);
+                    border: 1px solid rgba(204,120,92,0.22);
+                    border-radius: 14px;
+                    color: var(--text-dim);
+                    font-size: 14px; line-height: 1.6;">
+            <strong style="color: var(--c-text); font-size: 15px;">💼 Le .zip portable est le format le plus téléchargé.</strong>
+            Décompressez-le où vous voulez : clé USB, ordinateur de travail verrouillé, dossier synchronisé dans le cloud.
+            Aucune entrée dans le registre, aucun droit administrateur. Deux assistants en un clic sont fournis :
+            <code style="color:var(--green); font-size: 12px;">register-associations.bat</code>
+            ajoute Notepatra au menu « Ouvrir avec » de Windows pour 27 extensions de fichiers
+            (<code>.txt .md .json .py .cpp .js .rs .go .sql .html .css</code> et d’autres),
+            <code style="color:var(--green); font-size: 12px;">unregister-associations.bat</code> annule l’opération.
+            Uniquement HKCU : aucune demande de droits administrateur.
+        </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         See it in action — 3-scene PII-clean tour: Welcome screen →
+         editor with C++ syntax highlighting → Project Search streaming
+         results from a clean cwd (C:\backup\config). All frames verified
+         frame-by-frame with no /home/<user> paths or other-project
+         filenames visible. AI Assistant scene to be added once a clean
+         AI capture is recorded.
+         ───────────────────────────────────────────────────────────── -->
+    <section id="see-it-in-action" style="max-width: 1120px; margin: 0 auto 60px; padding: 0 24px; text-align: center;">
+        <div class="section-label">En action</div>
+        <div class="section-title" style="margin-bottom: 12px;">Bienvenue → éditeur → recherche.</div>
+        <p class="section-desc" style="margin: 0 auto 28px; max-width: 720px;">Écran d’accueil · code source C++ avec coloration syntaxique complète · Recherche dans le projet qui affiche les résultats au fil de l’eau. Capturé sur Notepatra en fonctionnement sous Linux et Windows.</p>
+        <div style="position: relative; max-width: 960px; margin: 28px auto 0; background: var(--c-surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(20,20,19,0.18);">
+            <img src="/screenshots/tour-clean.gif" width="900" height="454"
+                 alt="Visite de Notepatra — écran d’accueil, puis le code source editor.cpp avec coloration syntaxique, puis la Recherche dans le projet avec des résultats en direct"
+                 loading="lazy"
+                 style="display: block; width: 100%; height: auto; aspect-ratio: 900 / 454;">
+        </div>
+        <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim);">
+            Capture réelle, pas une maquette. <a href="https://github.com/singhpratech/notepatra#readme" style="color: var(--c-accent); text-decoration: none;">En savoir plus sur GitHub →</a>
+        </div>
+    </section>
+
+
+    <!-- AI Section — moved UP above Features because AI is the
+         headline differentiator. Users should see this before the
+         generic feature grid. -->
+    <div class="ai-section" id="ai">
+        <div class="ai-grid">
+            <div>
+                <div class="section-label">Propulsé par l’IA · Local d’abord, cloud en option</div>
+                <div class="section-title">Votre IA. Votre machine. Votre choix.</div>
+                <p style="color: var(--text-dim); margin-bottom: 16px;">Par défaut, l’IA de Notepatra tourne en local : choisissez <strong>Ollama</strong>, <strong>llama.cpp</strong> (qui charge n’importe quel GGUF) ou tout serveur compatible OpenAI. Si vous préférez un modèle de pointe, quatre moteurs dans le cloud sont aussi intégrés : <strong>Ollama Cloud</strong>, <strong>OpenRouter</strong>, <strong>OpenAI</strong>, <strong>Azure OpenAI</strong>, soit six moteurs au total dans la liste déroulante, entrées locales Ollama et llama.cpp comprises. Pas de clé d’API obligatoire. Pas d’abonnement. Pas de télémétrie.</p>
+                <p style="color: var(--text-dim); margin-bottom: 24px;">Quand le correcteur à base de regex ne parvient pas à réparer votre JSON cassé, l’IA prend le relais. Une approche hybride : la vitesse des regex, l’intelligence de l’IA.</p>
+                <div class="ai-actions">
+                    <span class="ai-tag">Expliquer le code</span>
+                    <span class="ai-tag">Trouver les bogues</span>
+                    <span class="ai-tag">Refactoriser</span>
+                    <span class="ai-tag">Écrire des tests</span>
+                    <span class="ai-tag">Corriger le JSON</span>
+                    <span class="ai-tag">Corriger le HTML</span>
+                    <span class="ai-tag">Corriger les crochets</span>
+                    <span class="ai-tag">Ajouter des commentaires</span>
+                    <span class="ai-tag">Générer la doc</span>
+                    <span class="ai-tag">Optimiser</span>
+                    <span class="ai-tag">Traduire Py↔JS</span>
+                </div>
+                <!-- Backend dropdown — 6 entries as of v0.1.55 + bonus OpenAI-compat. -->
+                <div style="margin-top: 28px; padding: 16px 18px; background: rgba(204,120,92,0.06); border: 1px solid rgba(204,120,92,0.22); border-radius: 10px;">
+                    <div style="font-size: 12px; color: var(--c-text); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;">Moteurs pris en charge : 6 dans la liste, plus les serveurs compatibles OpenAI</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; font-size: 13px; color: var(--text-dim);">
+                        <div>🏠 <strong>Local (sans compte, sans clé)</strong></div><div></div>
+                        <div>• <strong>Ollama</strong></div><div>localhost:11434 · par défaut</div>
+                        <div>• <strong>llama.cpp</strong> (GGUF)</div><div>localhost:8080 · llama-server</div>
+                        <div style="margin-top: 10px;">☁ <strong>Cloud (clé d’API)</strong></div><div></div>
+                        <div>• <a href="https://openrouter.ai" style="color: var(--c-accent); text-decoration: none;"><strong>OpenRouter</strong></a></div><div style="color: var(--text-dim);">plus de 100 modèles : Claude, GPT, Gemini, Llama, Mistral, DeepSeek, Qwen, Grok, Kimi</div>
+                        <div>• <a href="https://ollama.com/cloud" style="color: var(--c-accent); text-decoration: none;"><strong>Ollama Cloud</strong></a></div><div style="color: var(--text-dim);">gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</div>
+                        <div>• <a href="https://openai.com" style="color: var(--c-accent); text-decoration: none;"><strong>OpenAI</strong></a></div><div style="color: var(--text-dim);">API ChatGPT · GPT-4o, GPT-5, série o</div>
+                        <div>• <a href="https://azure.microsoft.com/en-us/products/ai-services/openai-service" style="color: var(--c-accent); text-decoration: none;"><strong>Azure OpenAI</strong></a></div><div style="color: var(--text-dim);">ressource Azure d’entreprise + déploiement</div>
+                    </div>
+                    <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim); border-top: 1px solid rgba(204,120,92,0.18); padding-top: 12px;">
+                        <strong>Plus tout serveur compatible OpenAI</strong> : faites pointer l’entrée <code>llama.cpp</code> vers n’importe quelle URL ou n’importe quel port via Paramètres → Préférences → IA. Notepatra parle le protocole OpenAI standard <code>/v1/chat/completions</code>.
+                    </div>
+                </div>
+            </div>
+            <div class="ai-code">
+                <span class="comment">// Broken JSON input</span><br>
+                {users: [{'id': 1, name: 'Alice',}]}<br>
+                <br>
+                <span class="comment">// Fix + Format repairs what is unambiguous:</span><br>
+                <span class="comment">// ✓ single quotes → double quotes</span><br>
+                <span class="comment">// ✓ unquoted keys quoted</span><br>
+                <span class="comment">// ✓ trailing commas removed</span><br>
+                <span class="comment">// ✓ every change listed with line and column</span><br>
+                <br>
+                {<br>
+                &nbsp;&nbsp;<span class="string">"users"</span>: [<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"id"</span>: <span class="number">1</span>,<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"name"</span>: <span class="string">"Alice"</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                &nbsp;&nbsp;]<br>
+                }<span class="cursor">|</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section id="features">
+        <div class="section-label">Fonctionnalités</div>
+        <div class="section-title">Tout ce qu’il vous faut. Rien de superflu.</div>
+        <div class="section-desc">Construit sur QScintilla, un moteur d’édition éprouvé basé sur Scintilla. Les entrées-sorties de fichiers et la recherche, les chemins les plus sollicités, sont écrits en Rust pour la sûreté mémoire face aux données non fiables.</div>
+
+        <div class="features-grid">
+            <!-- Preview pane — v0.1.131 headline, improved in v0.1.131, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
+                <h3>Volet d’aperçu : Markdown, HTML, notebooks, cellules SQL <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">AMÉLIORÉ DANS LA v0.1.131</span></h3>
+                <p>Un volet à côté de l’éditeur (<code>Ctrl+Shift+V</code>, ou le bouton <strong>Aperçu</strong> de la barre d’outils). Le <strong>Markdown</strong> s’affiche en direct pendant la saisie et suit le thème ; le <strong>HTML</strong> est rendu par le moteur de Qt dans Lite et par Chromium dans Full sous Linux et Windows (Full pour macOS utilise le moteur de Qt), sans JavaScript, sans ressources distantes, et la page ne peut pas faire naviguer le volet. Un <strong>notebook Jupyter <code>.ipynb</code></strong> s’affiche en lecture seule, avec ses sorties. Un fichier <code>.sql</code> s’exécute en <strong>cellules SQL</strong> séparées par <code>-- %%</code> : Exécuter, Tout exécuter, Arrêter et <code>Ctrl+Return</code>, sur une base de données temporaire de travail ou sur une connexion enregistrée, <strong>en lecture seule tant que vous ne cochez pas Autoriser les écritures</strong>. Aucune nouvelle dépendance, aucun accès réseau.</p>
+            </div>
+            <!-- Password Generator — the v0.1.129 headline, now slot 2.
+                 Only the current release carries a NEW pill — see stale-text-check. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-purple">🔒</div>
+                <h3>Générateur de mots de passe : mots de passe, phrases de passe, clés SSH </h3>
+                <p>Un onglet, trois pages dans une barre latérale à gauche : <strong>Mot de passe</strong>, <strong>Phrase de passe</strong>, <strong>Clé SSH</strong> (<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). Les mots de passe puisent dans un jeu de symboles sans danger pour le shell ; les phrases de passe, dans une liste de 2 048 mots compilée dans le binaire (11 bits par mot). <strong>Clé SSH</strong> crée une véritable paire de clés OpenSSH (<strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096), avec une phrase de passe facultative chiffrée comme le fait <code>ssh-keygen</code>, un commentaire vide par défaut (aucune fuite de <code>user@host</code>), la clé privée masquée jusqu’à ce que vous demandiez à la voir, et un bouton <strong>Enregistrer</strong> qui applique les droits <code>0600</code> avant l’écriture et n’écrase jamais rien. Le nombre de bits affiché est un vrai décompte, pas une note. Chaque tirage provient de la source d’aléa du système d’exploitation, via le cœur Rust ; rien n’est conservé, envoyé à un moteur d’IA ou visible par MCP. Hors ligne, dans toutes les versions, Lite comprise.</p>
+            </div>
+            <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
+                 grid leads with it. Same Clay-orange halo as the other
+                 star features. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange">🔌</div>
+                <h3>MCP : votre éditeur, lisible par votre IA <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 OUTILS · v0.1.138</span></h3>
+                <p>Un <strong>serveur Model Context Protocol</strong> intégré (<code>notepatra-mcp</code>) relie les assistants que vous utilisez déjà, <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> et tout client MCP, à l’éditeur en cours d’exécution. <strong>119 outils répartis en trois niveaux</strong> : lecture (onglets, recherche, Noter, Git, SQL, connexions enregistrées, outils de texte purs), action (ouvrir, naviguer, gérer les onglets et l’affichage, diagrammes, graphiques) et écriture (édition, enregistrement, Noter, git commit et push, modifications SQL, requêtes REST). <em>Chaque</em> écriture affiche une <strong>carte Approuver / Refuser dans l’éditeur</strong> et ne fait rien tant que vous n’avez pas cliqué sur Approuver. Local par défaut : le serveur n’ouvre aucune connexion réseau de lui-même ; les outils qui utilisent une connexion de base de données enregistrée communiquent avec cette base. <a href="/mcp.html" style="color: var(--c-accent);">Lire la documentation MCP (en anglais) →</a></p>
+            </div>
+            <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
+                 border halo so it stays visually strong. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange">🤖</div>
+                <h3>Assistant IA (Ctrl+Shift+A)</h3>
+                <p>L’IA locale d’abord. Deux moteurs locaux dans la liste déroulante : <strong>Ollama</strong> et <strong>llama.cpp</strong> (n’importe quel GGUF). L’entrée llama.cpp accepte une URL personnalisée : elle peut donc joindre tout ce qui parle le protocole <code>/v1/chat/completions</code> d’OpenAI, c’est-à-dire tout serveur compatible OpenAI (des programmes distincts que vous installez vous-même, non fournis). Expliquer · Trouver les bogues · Refactoriser · Écrire des tests · Corriger le JSON · Ajouter des commentaires · Optimiser · Traduire. <strong>Pas de clé d’API obligatoire, pas de télémétrie.</strong> Le local est le choix par défaut : votre code reste sur votre machine. Les LLM dans le cloud (OpenAI, OpenRouter, Ollama Cloud, Azure OpenAI) s’activent <em>uniquement si vous le choisissez</em>, dans la liste déroulante.</p>
+            </div>
+            <!-- Project Search at slot 2 — the second star feature.
+                 Magnifying-glass icon = look ACROSS the project tree.
+                 Distinct from Find & Replace (binoculars, below) which
+                 operates INSIDE a single document. Different icons so
+                 users can't confuse the two. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-orange">🔎</div>
+                <h3>Recherche dans le projet (Ctrl+Shift+G)</h3>
+                <p>Recherche récursive dans les <em>noms</em> ET le <em>contenu</em> des fichiers, sur tout le projet. Les résultats arrivent ligne par ligne, si bien que la mémoire utilisée reste stable quelle que soit la taille des fichiers : testé sur des journaux de 2 GB. Coordonnées <code>line:col</code> exactes ; double-cliquez sur un résultat pour placer le curseur sur le caractère exact. Tout langage à base de texte. Les fichiers binaires sont ignorés grâce à une heuristique sur les octets NUL.</p>
+            </div>
+            <!-- Noter — local-first meeting-notes workspace. Highlighted
+                 with the same Clay-orange halo as the two star features
+                 above, since Reminders + Extract are the v0.1.97 headline. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-orange">🗒️</div>
+                <h3>Noter : notes de réunion</h3>
+                <p>Un espace de notes local d’abord, en deux volets : la liste des notes à gauche, l’éditeur à droite. <strong>Ni compte, ni bot</strong> ; les notes sont de simples fichiers dans <code>~/Documents/Notepatra/Noter/</code>. La commande IA <strong>Extract</strong> (<code>Ctrl+Alt+E</code>) produit un résumé ainsi que les actions, décisions, questions et risques. Ajoutez des rappels à n’importe quelle note, ou directement depuis Extract : ils sont tous réunis dans une liste centrale, <strong>Reminders</strong> (Overdue · Today · This week · Later), avec une notification sur le bureau à l’échéance tant que Notepatra est ouvert.</p>
+            </div>
+            <!-- Diagram tool — the v0.1.102 flagship. Same Clay-orange star
+                 halo + NEW pill as the other headline features. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-purple">📐</div>
+                <h3>Outil Diagramme (.npd)</h3>
+                <p>Organigrammes, diagrammes entité-association et schémas d’architecture à partir d’un petit DSL textuel : la source <code>.npd</code> fait foi, le canevas en est une projection en direct. <strong>Décrivez-le en langage courant et un modèle local l’écrit pour vous</strong> (à relire avant qu’il n’atteigne le canevas), partez d’un modèle ou écrivez-le vous-même ; vous pouvez aussi <strong>importer du Mermaid</strong>, qui prend désormais en charge <code>-.-&gt;</code> et <code>subgraph</code>. Le rendu est <strong>plat</strong>, comme un schéma d’ingénieur : ni dégradés, ni ombres portées, une bordure de 1,5 px et la police de l’application. Deux palettes claires (<code>paper</code>, <code>slate</code>) rejoignent les palettes sombres, et la nouvelle valeur par défaut <code>palette auto</code> suit le thème de l’application. 5 formes, ~55 icônes dessinées à la main, des flèches avec libellés et bidirectionnelles, des <strong>liens en pointillés</strong> (<code>a -.-&gt; b</code>) pour une étape asynchrone ou non garantie, <code>direction LR</code> pour une disposition de gauche à droite, des conteneurs <code>group "Label" : a b</code>, des cartes <code>note</code> et un encadré <code>legend</code>. Export en <strong>PNG / JPEG / PDF</strong> dans toutes les versions (plus SVG / HTML / WebP si votre Qt les prend en charge). S’ouvre depuis la barre d’outils, à côté de Noter. <em>Rendu natif dans le binaire par défaut, sur toutes les plateformes, sans WebEngine.</em></p>
+            </div>
+            <!-- AI Interaction Log — promoted to a prominent privacy /
+                 transparency selling point in v0.1.97. Same halo treatment. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
+                <div class="feature-icon fi-orange">🔍</div>
+                <h3>Journal des interactions IA</h3>
+                <p><strong>Vérifiez précisément ce qu’a fait votre IA : de la transparence, pas une simple promesse.</strong> Chaque requête <em>et</em> chaque réponse échangée avec un moteur, local (Ollama / llama.cpp) ou dans le cloud (OpenRouter / OpenAI / Azure / Ollama Cloud), y compris la commande Extract de Noter, est enregistrée dans un <strong>journal SQLite local</strong> que vous pouvez ouvrir et lire : horodatage, moteur, modèle, invite et réponse complètes, jetons, latence. Les entrées sont purgées automatiquement au bout de 7 jours ; un filtre d’identifiants masque les clés d’API, les jetons et les clés PEM avant l’écriture. La visionneuse propose des filtres, l’export en JSON et la purge immédiate. Activé par défaut ; pour le désactiver, ouvrez la fenêtre Outils → Journal des interactions IA… et décochez « Journaliser les interactions IA ». <strong>Aucune donnée ne sort : tout reste en local.</strong> Ouvrez-le depuis <strong>Outils → Journal des interactions IA…</strong></p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">⚡</div>
+                <h3>Un cœur propulsé par Rust</h3>
+                <p>Entrées-sorties de fichiers par projection en mémoire. Recherche Aho-Corasick. Diff de Myers. Testé sur des fichiers de 2 GB. Le gros du travail s’exécute en Rust compilé : pas de ramasse-miettes, pas de runtime.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🔄</div>
+                <h3>Mise à jour automatique sûre</h3>
+                <p>Cliquez sur <strong>Télécharger</strong> dans la boîte de dialogue « mise à jour disponible » de l’application : le bon fichier pour votre système et votre architecture est récupéré, <strong>vérifié en SHA-256 par rapport au fichier <code>SHA256SUMS</code> de la version</strong>, puis confié à l’installateur natif (sous Windows, le même type de paquet que celui utilisé pour installer votre copie : MSI, setup.exe par utilisateur, ou zip portable affiché dans son dossier ; le DMG dans le Finder sous macOS, le gestionnaire de fichiers sous Linux). <strong>Le programme de mise à jour ne touche jamais à votre installation actuelle</strong> : c’est l’installateur du système qui effectue le remplacement, avec sa propre restauration transactionnelle. Somme de contrôle incorrecte, téléchargement annulé, coupure réseau, disque plein : en cas d’échec, l’application en cours reste exactement dans son état d’origine.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">📅</div>
+                <h3>Insérer la date et l’heure</h3>
+                <p>Édition → Insérer, ou <code>Ctrl+F5</code>. Cinq formats : <code>2026-04-20 13:45</code>, <code>2026-04-20</code>, <code>April 20, 2026</code>, <code>13:45:09</code>, ISO-8601. Autant de frappes économisées dans les journaux, les changelogs et les notes de réunion.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">🖱</div>
+                <h3>Une barre d’état cliquable</h3>
+                <p>Cliquez sur les indicateurs <em>Langage</em>, <em>Encodage</em> ou <em>Fin de ligne</em> de la barre d’état pour ouvrir le menu de modification correspondant à l’endroit même du clic.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">📂</div>
+                <h3>Des menus clairement organisés</h3>
+                <p>Trois menus bien distincts : <strong>Outils</strong> (tout ce qui est intégré : IA, Terminal, Comparer, JSON/HTML/SQL, Git, REST, crochets), <strong>Plugins</strong> (les extensions tierces que VOUS ajoutez), <strong>Utilitaires</strong> (Hachage, Mesure). Fini de chercher où se cache une fonctionnalité.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">🔀</div>
+                <h3>Comparaison avec diff mot à mot</h3>
+                <p>Diff Scintilla côte à côte. Vert pour les ajouts, rouge pour les suppressions, ambre pour les modifications, avec une mise en évidence mot à mot à l’intérieur des lignes, fondée sur la LCS, pour voir exactement quels éléments ont changé. Compatible avec le mode sombre. Navigation Préc. / Suiv. Ignore au choix les espaces, la casse et les lignes vides.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-orange">📁</div>
+                <h3>Persistance de session</h3>
+                <p>Fermez Notepatra, rouvrez-le demain : mêmes fichiers, mêmes curseurs, même taille de fenêtre. La récupération après plantage sauvegarde votre travail non enregistré toutes les 5 secondes par défaut (intervalle réglable dans config.json).</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-red">👁</div>
+                <h3>Détection des modifications de fichiers</h3>
+                <p>Quelqu’un modifie votre fichier en dehors de l’éditeur ? Notepatra vous demande s’il faut le recharger ou garder votre version. La marge Git affiche les lignes modifiées en vert, jaune ou rouge.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">🎙</div>
+                <h3>Enregistrement de macros</h3>
+                <p>Enregistrez vos frappes (Ctrl+Shift+M), rejouez-les (Ctrl+Shift+P) autant de fois que nécessaire, sauvegardez-les dans des fichiers .macro et réutilisez-les le lendemain.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">📑</div>
+                <h3>238 types de fichiers</h3>
+                <p>82 lexers de langages : Python, Rust, Go, C/C++, Java, JS/TS, SQL, HTML, CSS, JSON, YAML, Markdown, Bash, Fortran, Verilog, MATLAB, LaTeX et bien d’autres.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🎨</div>
+                <h3>3 thèmes + étiquettes de couleur</h3>
+                <p>Clair, Sombre, Monokai. Attribuez une couleur à n’importe quel onglet (7 couleurs + personnalisée). Ligne courante en vert pastel, mise en évidence en orange du mot double-cliqué.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">🧩</div>
+                <h3>Système de plugins</h3>
+                <p>Déposez un .so/.dll/.dylib dans le dossier des plugins. Une API C simple : exportez 2 fonctions pour créer un plugin. Les outils JSON, HTML, SQL et de crochets sont tous intégrés.</p>
+            </div>
+            <!-- Find &amp; Replace — operates INSIDE a single document. The
+                 binoculars icon differentiates it from Project Search
+                 (magnifying glass, project-wide) at the top of the grid.
+                 Positioned last so users see the bigger tool first. -->
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🔭</div>
+                <h3>Rechercher / Remplacer</h3>
+                <p>Recherche et remplacement dans le document, en mode étendu (\n, \t, \xNN) ou par regex. Ctrl+F pour rechercher, Ctrl+H pour remplacer (⌥⌘F sous macOS). Pour chercher dans plusieurs fichiers, utilisez plutôt la <strong>Recherche dans le projet</strong> (Ctrl+Shift+G), en haut de cette grille.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI section moved UP above Features earlier in the page;
+         old duplicate removed from here. -->
+
+    <!-- Plugins -->
+    <section id="plugins">
+        <div class="section-label">Plugins intégrés</div>
+        <div class="section-title">Tout est inclus</div>
+        <div class="section-desc">Chaque plugin s’ouvre dans son propre onglet. Mettre en forme, Corriger + mettre en forme (JSON), Vérifier + mettre en forme (HTML) ou correction par l’IA. Tous avec un indicateur d’état d’Ollama.</div>
+
+        <div class="plugins-grid">
+            <div class="plugin-card">
+                <div class="plugin-icon">{ }</div>
+                <div>
+                    <h4>Outils JSON</h4>
+                    <p>Mettre en forme et Minifier ne touchent qu’aux espaces. Corriger + mettre en forme répare les virgules finales, les commentaires, les clés sans guillemets et les guillemets simples, liste chaque modification et indique où se trouve toute autre erreur.</p>
+                    <span class="plugin-badge">+ correction IA</span>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">&lt;/&gt;</div>
+                <div>
+                    <h4>Outils HTML</h4>
+                    <p>Mettre en forme et Minifier ne touchent qu’aux espaces qu’un navigateur n’affiche pas. Vérifier + mettre en forme signale les balises mal imbriquées ou orphelines, avec la ligne et la colonne, sans jamais ajouter de balise. Réparation par l’IA des imbrications cassées.</p>
+                    <span class="plugin-badge">+ correction IA</span>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">( )</div>
+                <div>
+                    <h4>Outils de crochets</h4>
+                    <p>Vérifie toutes les parenthèses, crochets et accolades, avec la ligne et la colonne. Correction auto insère les ), ], } manquants ou supprime ceux qui sont en trop, et liste chaque modification ; un code équilibré n’est jamais modifié. Détecte les begin/end mal appariés.</p>
+                    <span class="plugin-badge">+ correction IA</span>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">SQL</div>
+                <div>
+                    <h4>Mise en forme SQL</h4>
+                    <p>Mots-clés en MAJUSCULES ou en minuscules. Indentation configurable. T-SQL, PL/SQL, MySQL, PostgreSQL.</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">⇔</div>
+                <div>
+                    <h4>Comparer / Diff</h4>
+                    <p>Éditeurs Scintilla côte à côte. Marqueurs +/-. Navigation d’une différence à l’autre. Ignore les espaces et la casse.</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">⎇</div>
+                <div>
+                    <h4>Intégration Git</h4>
+                    <p>Panneau des fichiers modifiés. Affichage de la branche. Valider / Récupérer / Tirer / Pousser. Repères Git dans la marge.</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">▸_</div>
+                <div>
+                    <h4>Terminal intégré</h4>
+                    <p>Un vrai bash/zsh/cmd dans un onglet. cd fonctionne. Exécutez n’importe quelle commande sans quitter l’éditeur.</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">🌐</div>
+                <div>
+                    <h4>Client REST</h4>
+                    <p>Envoyez des requêtes HTTP et lisez les réponses avec un JSON bien présenté, le tout dans un onglet de l’éditeur : nul besoin d’un client externe pour une vérification rapide.</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">0xFF</div>
+                <div>
+                    <h4>Éditeur hexadécimal</h4>
+                    <p>Vidage hexadécimal en couleur. Colonnes décalage, octets hexadécimaux et ASCII. Pour examiner n’importe quel fichier binaire.</p>
+                </div>
+            </div>
+            <div class="plugin-card">
+                <div class="plugin-icon">***</div>
+                <div>
+                    <h4>Générateur de mots de passe</h4>
+                    <p>Des caractères aléatoires, une phrase de passe tirée d’une liste intégrée de 2 048 mots ou une paire de clés OpenSSH, le tout issu du CSPRNG du système d’exploitation. Le nombre de bits affiché compte combien de valeurs vos réglages peuvent produire : il baisse donc quand vous exigez un caractère de chaque jeu.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security -->
+    <section id="security">
+        <div class="section-label">Sécurité</div>
+        <div class="section-title">Vérifiable. Local. Vos données restent à vous.</div>
+        <div class="section-desc">L’application n’envoie ni statistiques d’usage ni télémétrie. Elle n’utilise le réseau que lors d’actions explicites (requête IA, git push/pull, client REST), plus une vérification quotidienne des mises à jour (activée par défaut). Chaque version est accompagnée de sommes de contrôle et signée cryptographiquement. Vérifiez avant d’exécuter.</div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🔐</div>
+                <h3>Sommes de contrôle SHA-256</h3>
+                <p>Chaque version est livrée avec un fichier <code style="color:var(--green);font-size:12px;">SHA256SUMS</code>. <code style="color:var(--green);font-size:12px;">install.sh</code> et <code style="color:var(--green);font-size:12px;">install.ps1</code> le vérifient automatiquement et refusent d’installer en cas de non-concordance. <a href="https://github.com/singhpratech/notepatra/releases/latest/download/SHA256SUMS" style="color:var(--green);">Dernières sommes de contrôle →</a></p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">✍️</div>
+                <h3>Signatures cosign (Sigstore)</h3>
+                <p>Chaque fichier publié reçoit une signature OIDC sans clé (keyless), liée au workflow officiel GitHub Actions. Le certificat est inscrit dans le journal de transparence public Rekor : nul besoin de faire confiance à une clé unique.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">📜</div>
+                <h3>Provenance de build SLSA</h3>
+                <p>Chaque binaire porte une attestation cryptographique qui le relie au commit git exact, au fichier de workflow et à l’environnement d’exécution qui l’ont produit. Vérifiez-la avec <code style="color:var(--green);font-size:12px;">gh attestation verify</code>.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-orange">🦀</div>
+                <h3>Sûreté de Rust + cargo audit</h3>
+                <p>Les entrées-sorties de fichiers et la recherche, les chemins les plus sollicités, sont écrits en Rust pour la sûreté mémoire face aux données non fiables ; QScintilla (C++) gère les lexers et le rendu de l’éditeur. La CI exécute <code style="color:var(--green);font-size:12px;">cargo audit</code> à chaque build pour signaler les dépendances vulnérables.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-red">🚫</div>
+                <h3>Zéro télémétrie</h3>
+                <p>L’application n’envoie ni statistiques d’usage ni rapports d’erreur. Ses seules connexions sortantes sont : Ollama sur localhost (quand vous utilisez l’IA), git push/pull (quand vous cliquez), les requêtes HTTP que vous envoyez explicitement depuis l’onglet REST et une vérification quotidienne des mises à jour auprès d’api.github.com (activée par défaut). Vérifiable avec <code style="color:var(--green);font-size:12px;">strace</code>.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">📬</div>
+                <h3>Divulgation responsable</h3>
+                <p>Vous avez trouvé une vulnérabilité ? Utilisez le <a href="https://github.com/singhpratech/notepatra/security/advisories/new" style="color:var(--green);">signalement privé de vulnérabilités</a>. La politique complète se trouve dans <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a> et <a href="/.well-known/security.txt" style="color:var(--green);">/.well-known/security.txt</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Version History -->
+    <section id="versions">
+        <div class="section-label">Historique des versions</div>
+        <div class="section-title">Versions</div>
+        <div class="section-desc">Toutes les versions de Notepatra, depuis la toute première : un historique transparent, sans retouche, sans surprise. <em>Remarque :</em> les tags v0.1.4 / v0.1.6 / v0.1.11 existent dans git mais n’ont jamais été publiés en tant que GitHub Releases ; leur contenu a été reporté respectivement dans les v0.1.5, v0.1.7 et v0.1.12, pour limiter le nombre de publications.</div>
+
+        <div class="version-list">
+            <div class="version-card latest">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.138 <span class="latest-pill">DERNIÈRE</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-20</span>
+                        <span>· <strong>Les noms de bases de données sont toujours entre guillemets, et la vérification du SQL venant de l’assistant IA et des clients MCP est plus stricte.</strong></span>
+                        <span>· Lite (par défaut, binaire nu) + Full · Linux · macOS (y compris Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>Sécurité : les noms venant d’une base de données sont toujours entre guillemets</h5>
+                        <ul>
+                            <li>Une version de durcissement de la sécurité des fonctionnalités de base de données. Mettez à jour si vous ouvrez des fichiers de base de données que vous n’avez pas créés, ou si vous laissez l’assistant IA ou un client MCP exécuter du SQL.</li>
+                            <li>Les noms de tables, de schémas et de colonnes lus dans une base de données sont mis entre guillemets partout où l’application construit du SQL à partir d’eux : l’arborescence des bases de données, le SELECT qu’elle copie ou envoie à l’assistant IA, le texte du schéma transmis à l’assistant IA et l’outil MCP <code>describe_table</code>. Guillemets doubles pour DuckDB, SQLite, PostgreSQL et ODBC, accents graves pour MySQL.</li>
+                            <li>Les noms contenant des guillemets, des points-virgules ou d’autres caractères inhabituels sont affichés et décrits tels quels.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Sécurité : les fichiers DuckDB dans l’arborescence des bases de données</h5>
+                        <ul>
+                            <li>L’arborescence ouvre un fichier DuckDB avec l’accès aux autres fichiers, le réseau ainsi que le téléchargement et le chargement d’extensions désactivés dès le départ.</li>
+                            <li>Les colonnes d’une grosse base de données sont lues en une seule requête : environ un tiers de seconde pour 5 000 tables.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Sécurité : une vérification plus stricte de l’instruction unique</h5>
+                        <ul>
+                            <li>La vérification du SQL venant de l’assistant IA et des clients MCP lit les commentaires, les accents graves, les chaînes entre dollars et les guillemets de noms selon chaque base de données, et refuse tout texte que des bases de données pourraient lire différemment.</li>
+                            <li>Sur DuckDB, ce SQL ne s’exécute que si DuckDB compte lui-même exactement une instruction. Une modification approuvée est vérifiée de la manière dont la lit la connexion qui l’exécute.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Corrections</h5>
+                        <ul>
+                            <li>Les tables SQLite dont le nom contient une apostrophe s’affichent sous leur vrai nom.</li>
+                            <li>Les noms et les types dans le texte du schéma envoyé à l’assistant IA restent sur une seule ligne.</li>
+                            <li>Une connexion enregistrée avec un nom de pilote DuckDB en minuscules bénéficie du même verrouillage.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Ce que vous pourriez remarquer</h5>
+                        <ul>
+                            <li>Les SELECT copiés mettent aussi entre guillemets les noms ordinaires, par exemple <code>"main"."users"</code>.</li>
+                            <li>Une table dont le type vient d’une extension non intégrée n’apparaît plus dans l’arborescence. Les requêtes sur cette table fonctionnent toujours.</li>
+                            <li>Sur DuckDB, un PIVOT sans liste de valeurs est refusé pour l’assistant IA, les lectures MCP et les cellules de notebook exécutées sans « Autoriser les écritures ». Listez les valeurs avec <code>IN (...)</code>. Une cellule où « Autoriser les écritures » est activé n’est pas concernée.</li>
+                            <li>Un commentaire contenant des caractères de saut de ligne inhabituels est refusé ; saisissez à nouveau le commentaire.</li>
+                            <li>Sur MySQL, ODBC et les connexions de type inconnu, un commentaire <code>--</code> doit être suivi d’une espace ordinaire.</li>
+                            <li>Sur les connexions ODBC, les accents graves ne sont pas interprétés comme des guillemets de noms ; utilisez des guillemets doubles. Les connexions MySQL natives ne changent pas.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Limites connues</h5>
+                        <ul>
+                            <li>Les vérifications ont été validées en conditions réelles sur DuckDB et SQLite. Pour PostgreSQL, MySQL, SQL Server et Oracle, elles suivent les règles documentées de ces bases de données et n’ont pas été exécutées sur des serveurs réels.</li>
+                            <li>Testé sous Linux : 119 suites de non-régression pour Lite et 122 pour Full, dont la nouvelle <code>test_db_names</code>. Aucune nouvelle interface ; le serveur MCP compte toujours 119 outils.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.138">Page de la version</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Journal des modifications complet</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.138">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.137</div>
+                    <div class="version-meta">
+                        <span>2026-12-20</span>
+                        <span>· <strong>Des installateurs Windows testés avant leur publication, un MSI Full et un programme de mise à jour qui conserve le type d’installation que vous avez choisi.</strong></span>
+                        <span>· Lite (par défaut, binaire nu) + Full · Linux · macOS (y compris Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.137">Page de la version</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Journal des modifications complet</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.137">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card" style="text-align:center; padding:20px 28px;
+                 border:1px solid var(--c-accent);
+                 background:linear-gradient(135deg, rgba(204,120,92,0.10), rgba(204,120,92,0.02));">
+                <div style="font-size:18px; font-weight:700; color:var(--c-text); letter-spacing:0.01em;">🎉 100 versions</div>
+                <div style="font-size:13px; color:var(--c-text-muted); margin-top:5px;">
+                    <strong>v0.1.100</strong> : cent itérations publiées, toutes locales d’abord, sans télémétrie, sans compte. Merci d’être là.
+                </div>
+            </div>
+
+            <a href="https://github.com/singhpratech/notepatra/releases"
+               class="version-card-link"
+               style="display:block; padding:24px 28px; margin-top:8px;
+                      background:var(--c-surface); border:1px solid var(--c-border);
+                      border-radius:14px; text-align:center; text-decoration:none;
+                      color:var(--c-text-muted); font-size:14px; line-height:1.6;
+                      transition:border-color .15s, color .15s;"
+               onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--c-text)';"
+               onmouseout="this.style.borderColor='var(--c-border)';this.style.color='var(--c-text-muted)';">
+                <span style="font-size:16px; color:var(--c-text); font-weight:600;">Voir toutes les versions sur GitHub</span><br>
+                <span>L’historique complet depuis la v0.1.0 : notes de version, fichiers signés, sommes de contrôle SHA-256, signatures cosign, provenance de build SLSA.</span><br>
+                <span style="color:var(--green); font-weight:600; overflow-wrap:anywhere;">github.com/singhpratech/notepatra/releases →</span>
+            </a>
+
+
+            <div class="roadmap-card">
+                <h4>v0.2.0 : la prochaine étape</h4>
+                <p>Prise en charge de LSP · Écosystème de plugins · Plus de visibilité · Cycle de retours de la communauté</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+        <div class="section-label">FAQ</div>
+        <div class="section-title">Questions fréquentes</div>
+        <div class="section-desc">Des réponses rapides. Pour une documentation plus complète, consultez le <a href="https://github.com/singhpratech/notepatra#readme" style="color:var(--green);">README</a> et <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a> (en anglais).</div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Qu’est-ce que Notepatra ?</h3>
+                <p>Notepatra est un éditeur de code natif Qt5 + QScintilla doté d’un cœur original en C++17/Rust pour les chemins critiques (entrées-sorties par projection en mémoire, recherche Aho-Corasick, diff de Myers, formateurs). Il fonctionne sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code. Un exécutable nu de ~14 MB, sans runtime Electron, sans télémétrie, sans compte obligatoire. Une IA intégrée, locale d’abord : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Depuis la v0.1.138 : 238 types de fichiers · 82 lexers de langages, un mode Analyste de données qui fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire (le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes), un mode Code agentique avec les outils read / list / search / write / apply_diff, un Composer multifichier + l’édition en ligne avec Ctrl+I, le multicurseur et des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show).</p>
+            </div>
+            <div class="feature-card">
+                <h3>Est-ce vraiment gratuit ? Où est le piège ?</h3>
+                <p>Il n’y a pas de piège. GPL-3.0, ni télémétrie ni statistiques d’usage dans l’application, pas de clé d’API, pas d’offre entreprise, pas d’abonnement. Le code source est sur GitHub. Le seul « piège », c’est qu’il s’agit d’un projet open source mené par une seule personne : ni engagement de niveau de service, ni garantie, ni contrat de support. Voir l’avis de non-garantie en bas de page.</p>
+            </div>
+            <div class="feature-card" id="website-privacy" data-site-counter="off">
+                <h3>Ce site me piste-t-il ?</h3>
+                <p>Non. Ce site ne dépose aucun cookie et ne charge aucun script tiers. Il est hébergé par GitHub, et la page d’accueil interroge l’API publique de GitHub pour obtenir le nombre de téléchargements (conservé dans cet onglet du navigateur jusqu’à sa fermeture) : GitHub reçoit donc ces requêtes, comme le ferait n’importe quel hébergeur. Nous avons développé un compteur de visites qui compte les pages vues sans identifier personne ; il est désactivé, et cette réponse sera mise à jour avant qu’il ne soit activé.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Puis-je installer Notepatra dans mon entreprise ?</h3>
+                <p>Oui, avec la même situation de licence que GIMP et Linux (tous deux sous GPL). Notepatra est un éditeur autonome destiné à l’utilisateur final : selon la GPL, utiliser Notepatra comme éditeur n’impose aucune obligation aux fichiers que vous modifiez (voir la <a href="https://www.gnu.org/licenses/gpl-faq.html" style="color:var(--green);">FAQ GPL de la FSF</a>), et il n’envoie aucune télémétrie. Pour les équipes informatiques, juridiques ou achats qui examinent l’installation, consultez la page <a href="/enterprise.html" style="color:var(--green);">Pour les entreprises</a> (en anglais) : des explications en langage clair, la provenance de la chaîne d’approvisionnement (SHA-256 + cosign + SLSA) et un texte prêt à copier-coller dans votre demande d’homologation logicielle.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Quelle est la taille du binaire ?</h3>
+                <p>L’exécutable nu pèse <strong>~14 MB</strong> (14.9 MB sous Linux x64) sur toutes les plateformes. Tailles de téléchargement de la v0.1.138 : <strong>5.3 MB</strong> pour le tar.gz Linux x64 · <strong>5.0 MB</strong> pour le tar.gz Linux ARM64 · <strong>28.8 MB</strong> pour le DMG macOS · <strong>45.5 MB</strong> pour le MSI Windows / <strong>33.5 MB</strong> pour le NSIS / <strong>38.3 MB</strong> pour le zip portable. <strong>Une fois installé sous Windows</strong>, il occupe ~75-85 MB sur le disque, car le MSI extrait de son archive compressée les DLL Qt5 + QScintilla qu’il embarque : c’est normal pour tout installateur basé sur Qt. Sous Linux, il reste minuscule (~14 MB sur le disque), car Qt est un paquet du système ; sous macOS et Windows, les DLL Qt + QScintilla sont intégrées pour la portabilité.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Mon code part-il dans le cloud ?</h3>
+                <p>Par défaut, non : Notepatra privilégie le local. Choisissez un moteur d’IA local (Ollama sur <code>localhost:11434</code> ou llama-server de llama.cpp sur <code>localhost:8080</code>) et rien ne quitte votre machine. L’entrée llama.cpp accepte aussi une URL personnalisée : vous pouvez donc la diriger vers n’importe quel serveur compatible OpenAI que vous avez installé (des programmes distincts, que vous installez et dont vous gérez la licence). Les moteurs dans le cloud (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) s’activent <strong>uniquement si vous le choisissez</strong>, dans la liste déroulante du panneau IA. Même dans ce cas, le filtre d’identifiants introduit dans la v0.1.55 retire les clés d’API, les jetons et les blocs de clés privées de tout code ou message avant qu’il ne quitte la machine, et l’option « Joindre auto. le fichier ouvert » (désactivée par défaut, en mode Code uniquement) détermine si le fichier actif de l’éditeur est même visible par le modèle. Vérifiable avec <code style="color:var(--green);font-size:12px;">strace</code>.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Quels langages Notepatra colore-t-il ?</h3>
+                <p>238 types de fichiers grâce à <strong>82 lexers de langages</strong>, depuis la v0.1.138 : Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 dialectes prédéfinis), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile et bien d’autres. Chaque lexer connaît la syntaxe des commentaires de ligne et de bloc (Ctrl+/ pour une ligne, Ctrl+Shift+Q pour un bloc, pour commenter ou décommenter) et associe correctement les extensions de fichiers.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Quels encodages de fichiers sont pris en charge ?</h3>
+                <p>UTF-8 (avec ou sans BOM), UTF-16 LE/BE et UTF-32 LE/BE sont détectés automatiquement, y compris l’UTF-16 sans BOM des exports PowerShell et SQL Server, reconnu grâce à la répartition des octets nuls, avec Latin-1 / Windows-1252 en repli pour les fichiers anciens. Le BOM est conservé à l’enregistrement, et le menu Encodage permet de réinterpréter les octets ou de convertir le format d’enregistrement.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Comment vérifier qu’un téléchargement est authentique ?</h3>
+                <p>Chaque version est livrée avec des sommes de contrôle SHA-256, des signatures cosign (Sigstore + Rekor) et une provenance de build SLSA. Les scripts d’installation vérifient automatiquement le SHA-256 et refusent d’installer en cas de non-concordance. Le guide complet se trouve dans <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a> (en anglais).</p>
+            </div>
+            <div class="feature-card">
+                <h3>Peut-il ouvrir de gros fichiers ?</h3>
+                <p>Oui, les gros fichiers se chargent entièrement. Le cœur Rust utilise un chargement par projection en mémoire (mmap2), qui évite une double lecture à l’ouverture ; le fichier est ensuite conservé dans le tampon de l’éditeur (pic d’environ 3 fois la taille du fichier en RAM pendant le chargement, ~1-2 fois une fois chargé). Les fichiers jusqu’à ~1.86 GB se chargent entièrement ; au-delà, ils s’ouvrent tronqués et en lecture seule. Entre 50 MB et ~1.86 GB, la coloration syntaxique (lexer), l’autocomplétion, le retour automatique à la ligne et les guides d’indentation sont désactivés automatiquement pour garder une bonne réactivité, mais le fichier reste entièrement modifiable.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Puis-je écrire des plugins ?</h3>
+                <p>Oui. Déposez un <code style="color:var(--green);font-size:12px;">.so</code>/<code style="color:var(--green);font-size:12px;">.dylib</code>/<code style="color:var(--green);font-size:12px;">.dll</code> dans le dossier <code style="color:var(--green);font-size:12px;">plugins</code> de votre répertoire de configuration (<code style="color:var(--green);font-size:12px;">~/.config/notepatra/plugins</code> sous Linux, <code style="color:var(--green);font-size:12px;">~/Library/Application Support/Notepatra/plugins</code> sous macOS, <code style="color:var(--green);font-size:12px;">%APPDATA%\Notepatra\plugins</code> sous Windows), ou utilisez Plugins → Ouvrir le dossier des plugins. L’API C des plugins tient en deux fonctions : <code style="color:var(--green);font-size:12px;">notepatra_plugin_name()</code> et <code style="color:var(--green);font-size:12px;">notepatra_plugin_run(text, len)</code>. Un exemple figure dans le README.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Qui l’a créé, et pourquoi ?</h3>
+                <p>Créé par <a href="https://github.com/singhpratech" style="color:var(--green);">Prateek Singh</a>. En bref : Linux et macOS méritaient un éditeur de code natif de premier ordre, et 2026 en méritait un avec l’IA intégrée, locale d’abord par défaut, multiplateforme à partir d’une seule base de code, ~14 MB nu.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Story -->
+    <div class="story">
+        <h2>L’histoire</h2>
+        <p>Je m’appelle <strong>Prateek Singh</strong>. Développeur, j’ai passé des années sous Linux à chercher un éditeur de code natif, petit, rapide et gratuit, et je ne trouvais que des bricolages sous Wine ou des éditeurs Electron obèses qui engloutissaient 500 MB de RAM pour afficher un simple fichier texte.</p>
+        <p>Chaque éditeur de texte m’obligeait à choisir deux qualités sur trois : <strong>rapide</strong>, <strong>puissant</strong>, <strong>natif</strong>. Les éditeurs en terminal sont rapides et natifs, mais obscurs. Les éditeurs Electron modernes sont puissants, mais lourds. Les éditeurs natifs vraiment légers, eux, n’ont pas d’IA ou ne sont pas multiplateformes.</p>
+        <p>Alors j’ai créé Notepatra. Pas un portage. Pas une surcouche. Quelque chose de nouveau, pour tout le monde. Je me suis demandé : <em>à quoi ressemblerait un petit éditeur de code natif conçu aujourd’hui, en 2026, alors que l’IA fait partie du quotidien de chaque développeur, et qui tournerait nativement sous Linux, macOS et Windows à partir d’une seule base de code ?</em></p>
+        <p>La réponse : un binaire natif minuscule (~14 MB nu) avec un cœur propulsé par Rust, le moteur d’édition Scintilla et une IA intégrée, locale d’abord (moteurs dans le cloud en option). Sans télémétrie. Sans abonnement. Sans clé d’API obligatoire, sous Linux, macOS et Windows.</p>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta">
+        <h2>Envie de l’essayer ?</h2>
+        <p>Une seule commande. Pas d’installateur. Rien de superflu. Juste un éditeur qui fonctionne.</p>
+        <div class="hero-buttons">
+            <a href="#download" class="btn btn-primary">Obtenir Notepatra</a>
+            <a href="https://github.com/singhpratech/notepatra" class="btn btn-secondary">Ajouter une étoile sur GitHub</a>
+        </div>
+    </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <!-- ─── Download counter (live from GitHub Releases API) ─── -->
+        <div id="download-counter" style="max-width: 720px; margin: 0 auto 32px; padding: 20px 24px; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;">
+            <div style="font-size: 11px; color: var(--c-accent); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 14px; text-align: center;">Téléchargements des fichiers sur GitHub</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
+                <div>
+                    <div style="font-size: 32px; line-height: 1;">🐧</div>
+                    <div style="font-size: 28px; font-weight: 700; color: var(--c-text); margin-top: 6px;" id="dl-linux">—</div>
+                    <div style="font-size: 11px; color: var(--c-text-muted); margin-top: 4px;">Linux</div>
+                </div>
+                <div>
+                    <div style="font-size: 32px; line-height: 1;">🍎</div>
+                    <div style="font-size: 28px; font-weight: 700; color: var(--c-text); margin-top: 6px;" id="dl-mac">—</div>
+                    <div style="font-size: 11px; color: var(--c-text-muted); margin-top: 4px;">macOS</div>
+                </div>
+                <div>
+                    <div style="font-size: 32px; line-height: 1;">🪟</div>
+                    <div style="font-size: 28px; font-weight: 700; color: var(--c-text); margin-top: 6px;" id="dl-windows">—</div>
+                    <div style="font-size: 11px; color: var(--c-text-muted); margin-top: 4px;">Windows</div>
+                </div>
+            </div>
+            <div style="font-size: 10px; color: var(--c-text-muted); text-align: center; margin-top: 14px;" id="dl-total">Chargement depuis GitHub Releases…</div>
+        </div>
+
+        <p><strong>Notepatra</strong></p>
+        <p>Imaginé par <a href="https://theaivibe.org/about">Prateek Singh</a>.</p>
+        <p>Gratuit pour toujours · GPL-3.0 · <a href="/fr/" aria-current="page">Accueil</a> · <a href="/docs.html">Docs</a> · <a href="/mcp.html">MCP</a> · <a href="/enterprise.html">Entreprises</a> · <a href="/fr/languages.html">Langues</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Journal des modifications</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">Sécurité</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">Licence</a></p>
+        <p class="quote">« Je n’ai pas créé Notepatra parce que le monde avait besoin d’un éditeur de texte de plus.<br>Je l’ai créé parce que chaque développeur mérite un éditeur rapide, gratuit et pensé pour l’IA. »</p>
+
+        <div style="max-width: 720px; margin: 32px auto 0; padding: 20px 24px; background: var(--c-accent-soft); border: 1px solid var(--c-accent); border-radius: 12px; text-align: left;">
+            <p style="font-size: 12px; color: var(--c-accent-hover); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px;">Exclusion de garantie et limitation de responsabilité</p>
+            <p style="font-size: 12px; color: var(--c-text-muted); line-height: 1.7; margin: 0;">
+                Notepatra est fourni <strong>« EN L’ÉTAT »</strong>, sans garantie d’aucune sorte, expresse ou implicite, y compris, sans s’y limiter, les garanties de qualité marchande, d’adéquation à un usage particulier et d’absence de contrefaçon. L’intégralité du risque quant à la qualité et aux performances du programme repose sur vous.
+            </p>
+            <p style="font-size: 12px; color: var(--c-text-muted); line-height: 1.7; margin: 8px 0 0;">
+                En aucun cas l’auteur ou les contributeurs ne pourront être tenus responsables de dommages, qu’ils soient généraux, spéciaux, accessoires ou indirects, découlant de l’utilisation ou de l’impossibilité d’utiliser le programme, y compris, sans s’y limiter, la perte de données, l’altération de données ou les pertes subies par vous ou par des tiers. Texte intégral dans les <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE" style="color: var(--c-text-muted); text-decoration: underline;">articles 15 et 16 de la GPL-3.0</a>. Seul le texte anglais de la GPL-3.0 fait foi.
+            </p>
+        </div>
+
+        <p style="margin-top: 24px; font-size: 13px; color: var(--c-text-muted);">© 2026 Prateek Singh. Tous droits réservés. Code source sous licence <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">GNU General Public License v3.0</a>.</p>
+    </footer>
+
+    <script type="application/json" id="page-strings">
+    {
+      "copied": "Copié !",
+      "httpsOnly": "les compteurs en direct s’affichent lorsque la page est servie en HTTPS",
+      "total": "{total} téléchargements de fichiers sur GitHub · tous formats d’installation confondus, chaque récupération comptée (y compris bots / CI / miroirs) : il ne s’agit pas d’installations uniques · en direct depuis l’API GitHub Releases · actualisé à {time}",
+      "rateLimited": "Limite de requêtes de l’API GitHub atteinte : réessayez dans une minute",
+      "numberLocale": "fr-FR"
+    }
+    </script>
+    <script>
+        // UI strings for this page's language (the JSON block above).
+        const S = Object.assign({ copied: 'Copied!', httpsOnly: 'live counts shown when served over HTTPS',
+            total: '{total} GitHub asset downloads · refreshed {time}', rateLimited: 'GitHub API rate-limited — try refreshing in a minute',
+            numberLocale: 'en-US' }, (() => { try { return JSON.parse(document.getElementById('page-strings').textContent); } catch (e) { return {}; } })());
+
+        // Tab switching for install commands
+        const installTabs = Array.from(document.querySelectorAll('.install-tab'));
+        installTabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                installTabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.install-cmd').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.getElementById('cmd-' + target).classList.add('active');
+            });
+            // Left/Right arrows move between the OS tabs (ARIA tabs pattern).
+            tab.addEventListener('keydown', e => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                const n = installTabs.length;
+                const next = installTabs[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n];
+                next.focus();
+                next.click();
+            });
+        });
+
+        // Auto-detect OS and switch tab
+        const ua = navigator.userAgent.toLowerCase();
+        let detectedOS = 'linux';
+        if (ua.includes('mac')) detectedOS = 'mac';
+        else if (ua.includes('win')) detectedOS = 'windows';
+        if (detectedOS !== 'linux') {
+            const t = document.querySelector(`.install-tab[data-tab="${detectedOS}"]`);
+            if (t) t.click();
+        }
+
+        // Copy to clipboard
+        function copyCmd(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.textContent;
+                btn.textContent = S.copied;
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = orig;
+                    btn.classList.remove('copied');
+                }, 1500);
+            });
+        }
+
+        // ─── Live download counter — sums GitHub Releases asset download counts
+        // per platform across every tag, for EVERY installer format
+        // (tar.gz / deb / rpm / AppImage / dmg / exe / msi / zip), excluding only
+        // the .sig / .pem / SHA256SUMS siblings. NOTE: GitHub's download_count is
+        // raw asset fetches — it includes bots, crawlers, mirrors, CI, and every
+        // run of the install scripts, sums multiple formats per release, and
+        // can't dedup people, so this is a downloads figure, NOT unique installs.
+        (function loadDownloadCounter() {
+            const elLinux   = document.getElementById('dl-linux');
+            const elMac     = document.getElementById('dl-mac');
+            const elWindows = document.getElementById('dl-windows');
+            const elTotal   = document.getElementById('dl-total');
+
+            // Skip on local file:// previews
+            if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+                elTotal.textContent = S.httpsOnly;
+                return;
+            }
+
+            const isPrimaryAsset = (name) => {
+                if (name.endsWith('.sig') || name.endsWith('.pem')) return false;
+                if (name === 'SHA256SUMS') return false;
+                return /\.tar\.gz$|\.dmg$|\.zip$|\.exe$|\.msi$|\.deb$|\.rpm$|\.appimage$/i.test(name);
+            };
+
+            const platformOf = (name) => {
+                const n = name.toLowerCase();
+                if (/\.dmg$|macos|darwin|mac-/.test(n)) return 'mac';
+                if (/\.msi$|\.exe$|\.zip$|windows|win-/.test(n)) return 'windows';
+                if (/\.tar\.gz$|\.deb$|\.rpm$|\.appimage$|linux/.test(n)) return 'linux';
+                return null;
+            };
+
+            const render = (counts, at) => {
+                const fmt = (n) => n.toLocaleString(S.numberLocale);
+                elLinux.textContent   = fmt(counts.linux);
+                elMac.textContent     = fmt(counts.mac);
+                elWindows.textContent = fmt(counts.windows);
+                const total = counts.linux + counts.mac + counts.windows;
+                elTotal.textContent = S.total.replace('{total}', fmt(total)).replace('{time}', new Date(at).toLocaleTimeString());
+            };
+
+            // Repeat views in the same browser session reuse the last result
+            // instead of re-fetching (each fetch costs one of the visitor's
+            // 60 unauthenticated API calls per hour). Storage can be blocked
+            // or throw; the page then just fetches as before.
+            const CACHE_KEY = 'notepatra-dl-counts-v1';
+            try {
+                const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+                if (cached && cached.counts && typeof cached.at === 'number') {
+                    render(cached.counts, cached.at);
+                    return;
+                }
+            } catch (e) { /* no storage: fall through to a live fetch */ }
+
+            // The repo has more than 100 releases, so follow the pagination:
+            // the Link header's rel="next" when it is readable, otherwise
+            // the next page number while pages keep coming back full.
+            const PER_PAGE = 100;
+            const counts = { linux: 0, mac: 0, windows: 0 };
+            const loadPage = (url, page) => fetch(url, {
+                headers: { 'Accept': 'application/vnd.github+json' }
+            })
+            .then(r => {
+                if (!r.ok) throw new Error('GitHub API HTTP ' + r.status);
+                const link = r.headers.get('Link') || '';
+                return r.json().then(releases => ({ releases, link }));
+            })
+            .then(({ releases, link }) => {
+                for (const rel of releases) {
+                    // The website visit counter's files (site-counter/) are not downloads.
+                    if (rel.tag_name === 'site-stats') continue;
+                    for (const a of (rel.assets || [])) {
+                        if (!isPrimaryAsset(a.name)) continue;
+                        const p = platformOf(a.name);
+                        if (p) counts[p] += a.download_count;
+                    }
+                }
+                const m = link.match(/<([^>]+)>;\s*rel="next"/);
+                let next = m ? m[1] : null;
+                if (!next && !link && releases.length === PER_PAGE) {
+                    next = `https://api.github.com/repos/singhpratech/notepatra/releases?per_page=${PER_PAGE}&page=${page + 1}`;
+                }
+                if (next && page < 20) return loadPage(next, page + 1);
+            });
+
+            loadPage(`https://api.github.com/repos/singhpratech/notepatra/releases?per_page=${PER_PAGE}`, 1)
+            .then(() => {
+                const at = Date.now();
+                render(counts, at);
+                try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ counts, at })); } catch (e) { /* ignore */ }
+            })
+            .catch(err => {
+                elTotal.textContent = S.rateLimited;
+                console.warn('download counter failed:', err);
+            });
+        })();
+
+        // ─── Version timeline: collapse all non-latest release cards.
+        //   Clicking the header row toggles `.expanded` — CSS handles the
+        //   reveal + chevron rotation. No library, no framework, ~8 lines.
+        document.querySelectorAll('.version-card:not(.latest) .version-header').forEach(h => {
+            h.setAttribute('role', 'button');
+            h.setAttribute('tabindex', '0');
+            h.setAttribute('aria-expanded', 'false');
+            const toggle = () => {
+                const open = h.parentElement.classList.toggle('expanded');
+                h.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            h.addEventListener('click', toggle);
+            h.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            });
+        });
+    </script>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         Premium polish behaviour — scroll progress, fade-in reveals,
+         sticky CTA, animated stat counters.  Pure vanilla JS, no deps.
+         ═════════════════════════════════════════════════════════════════ -->
+    <script>
+        (function () {
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // ── Scroll progress bar
+            const bar = document.getElementById('scroll-progress');
+            const cta = document.getElementById('sticky-cta');
+            function onScroll() {
+                const h = document.documentElement;
+                const scrolled = h.scrollTop / Math.max(1, (h.scrollHeight - h.clientHeight));
+                if (bar) bar.style.width = (scrolled * 100).toFixed(2) + '%';
+                // Show sticky CTA after user scrolls past 60% of hero height
+                if (cta) cta.classList.toggle('visible', h.scrollTop > 640);
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            // ── Scroll-triggered fade-ins
+            // Auto-tag key sections with .reveal so we don't have to edit
+            // every section by hand. Each one fades in + glides up on first
+            // crossing of the viewport.
+            const candidates = document.querySelectorAll(
+                '.feature-card, .pillar, .download-card, .stat, ' +
+                '.version-card, .showcase-frame'
+            );
+            candidates.forEach(el => el.classList.add('reveal'));
+
+            if (reduce || !('IntersectionObserver' in window)) {
+                // Fallback: just show everything immediately
+                candidates.forEach(el => el.classList.add('reveal-in'));
+            } else {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((ent, i) => {
+                        if (ent.isIntersecting) {
+                            // Tiny stagger so cards don't all pop at once
+                            const delay = Math.min(i * 40, 200);
+                            setTimeout(() => ent.target.classList.add('reveal-in'), delay);
+                            io.unobserve(ent.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                candidates.forEach(el => io.observe(el));
+            }
+
+            // ── Animated stat counters
+            // Each .stat-number <span> gets its original number captured into
+            // data-target; we replace the span with a <span data-count="0">
+            // that counts up from 0 when it enters the viewport.
+            document.querySelectorAll('.stat-number span').forEach(span => {
+                const original = span.textContent.trim();
+                // Only animate pure integer counts. "5", "100", "44", "2", "0"
+                // all qualify. "M" or "+" outside the span stay static.
+                if (!/^\d+$/.test(original)) return;
+                const target = parseInt(original, 10);
+                span.dataset.target = target;
+                span.dataset.count = '0';
+                span.textContent = '0';
+            });
+
+            if (reduce || !('IntersectionObserver' in window)) {
+                // Fallback: show final numbers
+                document.querySelectorAll('.stat-number span[data-target]').forEach(s => {
+                    s.textContent = s.dataset.target;
+                });
+            } else {
+                const countObs = new IntersectionObserver((entries) => {
+                    entries.forEach(ent => {
+                        if (!ent.isIntersecting) return;
+                        const span = ent.target;
+                        const target = parseInt(span.dataset.target, 10);
+                        const duration = 900;
+                        const start = performance.now();
+                        function step(now) {
+                            const t = Math.min(1, (now - start) / duration);
+                            // Ease out cubic — fast start, gentle stop
+                            const eased = 1 - Math.pow(1 - t, 3);
+                            const val = Math.round(target * eased);
+                            span.textContent = val;
+                            if (t < 1) requestAnimationFrame(step);
+                        }
+                        requestAnimationFrame(step);
+                        countObs.unobserve(span);
+                    });
+                }, { threshold: 0.5 });
+                document.querySelectorAll('.stat-number span[data-target]').forEach(s => countObs.observe(s));
+            }
+        })();
+    </script>
+<script src="/site-counter.js" defer></script>
+</body>
+</html>
