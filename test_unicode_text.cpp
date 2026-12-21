@@ -13,6 +13,7 @@
 #include "rustbridge.h"
 #include "searchresults.h"
 #include "functionlist.h"
+#include "compare.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -425,6 +426,45 @@ static void testQtRegexUnicode(MainWindow &mw, const QString &dir) {
     dlg.close();
 }
 
+// ── Fix 12: Compare highlights whole Hindi words ─────────────────────────────
+// tokenizeLine() split words at every combining mark (isLetterOrNumber is
+// false for ि, ्, ं), so पंक्ति vs पंक्ती highlighted only the vowel signs.
+static QPair<long, long> indicatorRun(QsciScintilla *ed, int indic) {
+    const long len = ed->SendScintilla(QsciScintilla::SCI_GETLENGTH);
+    for (long pos = 0; pos < len; ++pos) {
+        if (ed->SendScintilla(QsciScintilla::SCI_INDICATORVALUEAT, indic, pos)) {
+            const long end = ed->SendScintilla(QsciScintilla::SCI_INDICATOREND, indic, pos);
+            return {pos, end};
+        }
+    }
+    return {-1, -1};
+}
+
+static void testCompareWholeWords() {
+    std::printf("-- Compare: word highlight covers whole Hindi words\n");
+    CompareWidget cw;
+    cw.compare(u("पंक्ति एक\nsame\n"), "a.txt", u("पंक्ती एक\nsame\n"), "b.txt");
+    QApplication::processEvents();
+    QsciScintilla *left = nullptr, *right = nullptr;
+    for (QsciScintilla *s : cw.findChildren<QsciScintilla *>()) {
+        if (s->text().startsWith(u("पंक्ति"))) left = s;
+        if (s->text().startsWith(u("पंक्ती"))) right = s;
+    }
+    EXPECT("both compare panes found", left && right);
+    if (!left || !right) return;
+    const long word = u("पंक्ति").toUtf8().size();
+    EXPECT("left highlight is the whole word पंक्ति", indicatorRun(left, 10) == qMakePair(0L, word));
+    EXPECT("right highlight is the whole word पंक्ती",
+           indicatorRun(right, 11) == qMakePair(0L, long(u("पंक्ती").toUtf8().size())));
+    // ASCII unchanged: only the changed word.
+    cw.compare("alpha beta gamma\n", "a.txt", "alpha BETA gamma\n", "b.txt");
+    QApplication::processEvents();
+    for (QsciScintilla *s : cw.findChildren<QsciScintilla *>()) {
+        if (s->text().startsWith("alpha beta")) left = s;
+    }
+    EXPECT("ASCII highlight is just 'beta'", indicatorRun(left, 10) == qMakePair(6L, 10L));
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -457,6 +497,7 @@ int main(int argc, char *argv[]) {
     testLegacyEncodingRefusesLoss(wd.path());
     testUtf16BomOnce(wd.path());
     testQtRegexUnicode(mw, wd.path());
+    testCompareWholeWords();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

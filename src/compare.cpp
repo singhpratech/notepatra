@@ -9,6 +9,7 @@
 // design language. The implementation here is a fresh Qt + Rust port.
 
 #include "compare.h"
+#include "unicode_text.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "npp_palette.h"
@@ -186,8 +187,10 @@ static QVector<InlineToken> tokenizeLine(const QString &line) {
     int i = 0;
     while (i < n) {
         int j = i;
-        if (line[i].isLetterOrNumber() || line[i] == '_') {
-            while (j < n && (line[j].isLetterOrNumber() || line[j] == '_')) ++j;
+        // Combining marks and joiners belong to the word: पंक्ति is one token,
+        // not प + ं + क + ् + त + ि.
+        if (UnicodeText::isWordChar(line[i])) {
+            while (j < n && UnicodeText::isWordChar(line[j])) ++j;
         } else {
             // one-char token for punctuation, whitespace, etc
             j = i + 1;
