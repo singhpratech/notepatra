@@ -6,461 +6,462 @@
     <message>
         <location filename="../src/aipanel.cpp" line="+314"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copiar código&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
         <location line="+293"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
-        <translation type="unfinished"></translation>
+        <translation>Expande el panel de IA para ocupar toda la ventana. Haz clic de nuevo para restaurarlo. (F11)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar el panel de IA (la sesión se conserva; pulsa Restablecer para borrar el chat)</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Local Ollama daemon · 11434</source>
-        <translation type="unfinished"></translation>
+        <translation>Demonio local de Ollama · 11434</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Hosted Ollama models · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelos de Ollama alojados · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Self-hosted GGUF · llama-server on 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>GGUF autoalojado · llama-server en 8080</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>367 models routed across providers · paste OpenRouter key in Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>367 modelos enrutados entre proveedores · pega la clave de OpenRouter en Configuración</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>OpenAI direct · GPT-4o / GPT-5 / o-series</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI directo · GPT-4o / GPT-5 / serie o</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Azure OpenAI · enterprise Azure resource + deployment</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI · recurso empresarial de Azure + implementación</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>⚠ No %1 API key saved. Click &lt;b&gt;⚙ Settings&lt;/b&gt; next to the model dropdown to add one — both OpenRouter and OpenAI keys can be saved side by side.</source>
         <extracomment>%1 = AI provider name (OpenRouter, OpenAI, ...)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>⚠ No hay ninguna clave de API de %1 guardada. Haz clic en &lt;b&gt;⚙ Configuración&lt;/b&gt; junto a la lista desplegable de modelos para añadir una; puedes guardar las claves de OpenRouter y de OpenAI a la vez.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>✓ %1 connected · key %2 · click &lt;b&gt;⚙&lt;/b&gt; to change or remove</source>
         <extracomment>%1 = AI provider name, %2 = masked API key</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 conectado · clave %2 · haz clic en &lt;b&gt;⚙&lt;/b&gt; para cambiarla o quitarla</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
-        <translation type="unfinished"></translation>
+        <translation>escribe para buscar (p. ej., claude · xai · gpt · gemini)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Refresh model list from the selected backend</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar la lista de modelos del backend seleccionado</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>⚙ Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>⚙ Configuración</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings — manage OpenRouter / OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de IA: administrar las claves de OpenRouter / OpenAI</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reset the AI Assistant session</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer la sesión del Asistente de IA</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Chat</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Chat</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>General chat assistant — explain code, brainstorm, ask anything. Default mode. No agentic file edits, no DB tools.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asistente de chat general: explica código, propone ideas, responde a cualquier pregunta. Modo predeterminado. Sin ediciones de archivos como agente ni herramientas de bases de datos.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Coding</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>Código</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Coding Agent — full agentic mode: read/write files, search workspace, apply diffs, run shell commands. Returns code, applies changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Agente de código: modo agente completo; lee y escribe archivos, busca en el espacio de trabajo, aplica diferencias y ejecuta comandos de shell. Devuelve código y aplica los cambios.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>Datos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data Analyst — query CSVs and saved DB connections, generate charts inline. Best with capable models (banner appears if a smaller model is loaded).</source>
-        <translation type="unfinished"></translation>
+        <translation>Analista de datos: consulta archivos CSV y conexiones de base de datos guardadas, y genera gráficos en línea. Funciona mejor con modelos capaces (aparece un aviso si se carga un modelo más pequeño).</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Think</source>
         <comment>checkbox: show the model&apos;s reasoning</comment>
-        <translation type="unfinished"></translation>
+        <translation>Razonar</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+91"/>
         <source>Show the model&apos;s reasoning blocks (Qwen3, DeepSeek-R1). Off = faster, cleaner answers. On = see how the model thinks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra los bloques de razonamiento del modelo (Qwen3, DeepSeek-R1). Desactivado = respuestas más rápidas y limpias. Activado = ves cómo piensa el modelo.</translation>
     </message>
     <message>
         <location line="-82"/>
         <location line="+12"/>
         <source>Auto-attach open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjuntar automáticamente el archivo abierto</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>Auto-attaching open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjuntando automáticamente el archivo abierto</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>ON — the AI can see your currently-open file (path, language, and content) and any other open editor tabs. Click to revoke.</source>
-        <translation type="unfinished"></translation>
+        <translation>ACTIVADO: la IA puede ver el archivo que tienes abierto (ruta, lenguaje y contenido) y las demás pestañas del editor abiertas. Haz clic para revocarlo.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>OFF — your open file is not attached to your messages, and the AI is not told which file is open. With a workspace folder open and a model that supports tools, it can still read files in that folder with its read tools when it needs to. Click to attach the open file automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>DESACTIVADO: el archivo abierto no se adjunta a tus mensajes y no se indica a la IA qué archivo está abierto. Con una carpeta de espacio de trabajo abierta y un modelo que admita herramientas, aún puede leer archivos de esa carpeta con sus herramientas de lectura cuando lo necesite. Haz clic para adjuntar automáticamente el archivo abierto.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Open file is now attached to AI messages</source>
-        <translation type="unfinished"></translation>
+        <translation>El archivo abierto ahora se adjunta a los mensajes de IA</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open file is no longer attached to AI messages</source>
-        <translation type="unfinished"></translation>
+        <translation>El archivo abierto ya no se adjunta a los mensajes de IA</translation>
     </message>
     <message>
         <location line="+41"/>
         <location line="+6615"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Código · p. ej., Refactoriza esta función / Añade tipos / Traduce a TypeScript</translation>
     </message>
     <message>
         <location line="-6614"/>
         <location line="+6615"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Datos · p. ej., resume este CSV / muestra los 10 mejores clientes / grafica los ingresos por mes</translation>
     </message>
     <message>
         <location line="-6614"/>
         <location line="+6615"/>
         <source>Type a message and press Enter to send…</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe un mensaje y pulsa Intro para enviarlo…</translation>
     </message>
     <message>
         <location line="-6609"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with the [Apply] button paste. Switch to Chat or Data to use thinking mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshabilitado mientras el modo Código está activo: el modo Código fuerza una salida solo de código, por lo que los bloques de razonamiento interferirían al pegar con el botón [Aplicar]. Cambia a Chat o Datos para usar el modo de razonamiento.</translation>
     </message>
     <message>
         <location line="+267"/>
         <source>Manage Connections…</source>
-        <translation type="unfinished"></translation>
+        <translation>Administrar conexiones…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Add, edit, and test database connections for the query_sql tool. SQLite ships built-in; install Qt SQL plugins for Postgres/MySQL/SQL Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir, editar y probar conexiones de base de datos para la herramienta query_sql. SQLite viene integrado; instala los complementos Qt SQL para Postgres/MySQL/SQL Server.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Browse Schemas…</source>
-        <translation type="unfinished"></translation>
+        <translation>Examinar esquemas…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Lazy-load tables/columns from any saved DB connection. Right-click a table to pin its schema for the next AI question.</source>
-        <translation type="unfinished"></translation>
+        <translation>Carga bajo demanda tablas y columnas de cualquier conexión de base de datos guardada. Haz clic derecho en una tabla para fijar su esquema para la próxima pregunta a la IA.</translation>
     </message>
     <message>
         <location line="+157"/>
         <location line="+128"/>
         <source>▸ Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>▸ Acciones rápidas</translation>
     </message>
     <message>
         <location line="-119"/>
         <source>Show/hide the 8 one-click prompt buttons (Explain · Find Bugs · Refactor · …) and the Insert / Replace / Copy apply row.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra u oculta los 8 botones de instrucciones de un clic (Explicar · Buscar errores · Refactorizar · …) y la fila de aplicación Insertar / Reemplazar / Copiar.</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Explain</source>
-        <translation type="unfinished"></translation>
+        <translation>Explicar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find Bugs</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar errores</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Refactor</source>
-        <translation type="unfinished"></translation>
+        <translation>Refactorizar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write Tests</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribir pruebas</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Add Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir comentarios</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Generate Docs</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar documentación</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimizar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Translate</source>
         <comment>quick action: translate code to another language</comment>
-        <translation type="unfinished"></translation>
+        <translation>Traducir</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Fix JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>Corregir JSON</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fix HTML</source>
-        <translation type="unfinished"></translation>
+        <translation>Corregir HTML</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fix SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>Corregir SQL</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Strict minimal-change fix for the selection (or current file). Won&apos;t add fields, won&apos;t reformat, won&apos;t restructure.</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrección estricta con cambios mínimos de la selección (o del archivo actual). No añade campos, no cambia el formato ni reestructura.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Tip: For larger or repeated fixes, open Tools → JSON Tools (or HTML / SQL) — dedicated panel with side-by-side diff, regex-first repair, AI fallback.</source>
-        <translation type="unfinished"></translation>
+        <translation>Consejo: para correcciones más grandes o repetidas, abre Herramientas → Herramientas JSON (o HTML / SQL): un panel dedicado con diferencias lado a lado, reparación primero con regex y la IA como respaldo.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Insert at Cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar en el cursor</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar selección</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>▾ Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>▾ Acciones rápidas</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Context:</source>
-        <translation type="unfinished"></translation>
+        <translation>Contexto:</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1450"/>
         <source>none sent</source>
-        <translation type="unfinished"></translation>
+        <translation>no se envió nada</translation>
     </message>
     <message>
         <location line="-1425"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjuntar una imagen, PDF, DOCX, PPTX, código o cualquier archivo de texto como contexto</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjuntar archivo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Voz a texto</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Ask anything about your code, or paste a snippet…</source>
-        <translation type="unfinished"></translation>
+        <translation>Pregunta lo que quieras sobre tu código o pega un fragmento…</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Detener</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
-        <translation type="unfinished"></translation>
+        <translation>Preguntar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ask — read-only. The AI can read workspace files on demand but never writes to disk. Picks how the CURRENT conversation behaves; the Chat / Coding / Data buttons above pick the AI INTENT.</source>
-        <translation type="unfinished"></translation>
+        <translation>Preguntar: solo lectura. La IA puede leer archivos del espacio de trabajo cuando lo necesite, pero nunca escribe en el disco. Elige cómo se comporta la conversación ACTUAL; los botones Chat / Código / Datos de arriba eligen la INTENCIÓN de la IA.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Compose</source>
         <comment>AI segment: review edits</comment>
-        <translation type="unfinished"></translation>
+        <translation>Redactar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compose — tools enabled but write_file / apply_diff are forced to dry_run. Proposed edits land in the Edit Plan list (inline below the chat) for you to review + Apply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Redactar: herramientas habilitadas, pero write_file / apply_diff se fuerzan a dry_run. Las ediciones propuestas llegan a la lista del Plan de edición (debajo del chat) para que las revises y pulses Aplicar.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Agent</source>
         <comment>AI segment: autonomous</comment>
-        <translation type="unfinished"></translation>
+        <translation>Agente</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Agent — the model runs tools in a loop. Reads run on their own; each write shows an Approve card before it touches disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Agente: el modelo ejecuta herramientas en bucle. Las lecturas se ejecutan por sí solas; cada escritura muestra una tarjeta Aprobar antes de tocar el disco.</translation>
     </message>
     <message>
         <location line="+158"/>
         <location line="+2326"/>
         <source>AI request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>La solicitud a la IA falló.</translation>
     </message>
     <message>
         <location line="-2292"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>● Cargado: %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>— llama-server installed but not running · pick a GGUF below —</source>
-        <translation type="unfinished"></translation>
+        <translation>— llama-server instalado pero sin ejecutarse · elige un GGUF abajo —</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>— llama.cpp not installed · pick one to download a GGUF —</source>
-        <translation type="unfinished"></translation>
+        <translation>— llama.cpp no instalado · elige uno para descargar un GGUF —</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Tiny code model — fast on CPU. ~1 GB. Great default.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo de código diminuto, rápido en CPU. ~1 GB. Excelente opción predeterminada.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Best small-model coding choice. ~4.7 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>La mejor opción de modelo pequeño para programar. ~4.7 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Excellent code model — needs 16 GB+ RAM. ~8.4 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Excelente modelo de código; necesita 16 GB+ de RAM. ~8.4 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>General-purpose chat model from Alibaba.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo de chat de uso general de Alibaba.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Small, fast Meta model. ~2 GB. Good for short chats.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo de Meta pequeño y rápido. ~2 GB. Bueno para chats cortos.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Capable mid-size Meta model. ~4.9 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo de Meta capaz de tamaño medio. ~4.9 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Microsoft&apos;s smart compact model. ~9 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo compacto e inteligente de Microsoft. ~9 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Google&apos;s smallest Gemma — great on weak hardware. ~1.6 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>El Gemma más pequeño de Google: excelente en hardware modesto. ~1.6 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Google&apos;s mid-size Gemma. ~5.8 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemma de tamaño medio de Google. ~5.8 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Mistral&apos;s classic 7B chat model. ~4.4 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>El clásico modelo de chat 7B de Mistral. ~4.4 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>MoE coding model — only 2.4B active params. ~10 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo de código MoE: solo 2.4B parámetros activos. ~10 GB.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Compact code completion model. ~2 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo compacto de completado de código. ~2 GB.</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -469,315 +470,318 @@
 
 GGUF URL: %5</source>
         <extracomment>%1 = model, %2 = parameter count, %3 = RAM range, %4 = description, %5 = download URL</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2 · %3 GB / RAM
+%4
+
+URL del GGUF: %5</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>llama.cpp · loaded %1 · plus %2 catalog options below</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp · cargado %1 · más %2 opciones del catálogo abajo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>llama-server is installed but not running. Pick a GGUF below and run `llama-server -m &lt;file&gt;`, then click ↻.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server está instalado pero no se está ejecutando. Elige un GGUF abajo y ejecuta `llama-server -m &lt;file&gt;`; luego haz clic en ↻.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>llama.cpp not installed. Install it (brew install llama.cpp · or build from github.com/ggml-org/llama.cpp), pick a GGUF below, and run `llama-server -m &lt;file&gt;`.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp no está instalado. Instálalo (brew install llama.cpp · o compílalo desde github.com/ggml-org/llama.cpp), elige un GGUF abajo y ejecuta `llama-server -m &lt;file&gt;`.</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama se está ejecutando pero no tiene modelos. Descarga uno pequeño: ollama pull qwen2.5-coder:3b</translation>
     </message>
     <message numerus="yes">
         <location line="+29"/>
         <source>Ollama: %n model(s) detected · using %1</source>
         <extracomment>%n = number of models, %1 = selected model</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ollama: %n modelo detectado · usando %1</numerusform>
+            <numerusform>Ollama: %n modelos detectados · usando %1</numerusform>
         </translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Showing cached %1 catalog (%2 models, %3 h old). Click ↻ to refresh from %4 API.</source>
         <extracomment>%1 = provider, %2 = model count, %3 = age in hours, %4 = API host</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Mostrando el catálogo de %1 en caché (%2 modelos, de hace %3 h). Haz clic en ↻ para actualizarlo desde la API de %4.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>OpenRouter API unreachable — paste API key + click ↻, or type a custom model id (e.g. anthropic/claude-3.5-sonnet)</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede acceder a la API de OpenRouter: pega la clave de API y haz clic en ↻, o escribe un id de modelo personalizado (p. ej., anthropic/claude-3.5-sonnet)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>OpenAI API unreachable — paste API key + click ↻, or type a custom model id (e.g. gpt-4o)</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede acceder a la API de OpenAI: pega la clave de API y haz clic en ↻, o escribe un id de modelo personalizado (p. ej., gpt-4o)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>llama.cpp not running — pick a model below and run `llama-server -m &lt;file&gt;`</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp no se está ejecutando: elige un modelo abajo y ejecuta `llama-server -m &lt;file&gt;`</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecuta `ollama serve` (o inicia la aplicación Ollama); luego haz clic en ↻ para actualizar</translation>
     </message>
     <message>
         <location line="+137"/>
         <source>AI client not ready</source>
-        <translation type="unfinished"></translation>
+        <translation>El cliente de IA no está listo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Detecting Ollama models...</source>
-        <translation type="unfinished"></translation>
+        <translation>Detectando modelos de Ollama...</translation>
     </message>
     <message>
         <location line="+122"/>
         <source>could not open file</source>
-        <translation type="unfinished"></translation>
+        <translation>no se pudo abrir el archivo</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>image format not recognised by Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt no reconoce el formato de la imagen</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>file is %1 KB — truncated to 100 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>el archivo ocupa %1 KB; se truncó a 100 KB</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>pdftotext not installed (apt install poppler-utils)</source>
-        <translation type="unfinished"></translation>
+        <translation>pdftotext no está instalado (apt install poppler-utils)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>PDF text extraction returned empty (scanned PDF?)</source>
-        <translation type="unfinished"></translation>
+        <translation>La extracción de texto del PDF no devolvió nada (¿PDF escaneado?)</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>unzip not installed (apt install unzip)</source>
-        <translation type="unfinished"></translation>
+        <translation>unzip no está instalado (apt install unzip)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>could not extract %1 from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>no se pudo extraer %1 de %2</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>unsupported file kind: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>tipo de archivo no admitido: %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Attachment removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjunto quitado</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Speech-to-text is still transcribing the last recording</source>
-        <translation type="unfinished"></translation>
+        <translation>La conversión de voz a texto aún está transcribiendo la última grabación</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stopping microphone capture…</source>
-        <translation type="unfinished"></translation>
+        <translation>Deteniendo la captura del micrófono…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>STT unavailable: arecord not installed on this system</source>
-        <translation type="unfinished"></translation>
+        <translation>STT no disponible: arecord no está instalado en este sistema</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+57"/>
         <source>STT unavailable: install local whisper CLI first</source>
-        <translation type="unfinished"></translation>
+        <translation>STT no disponible: instala primero la CLI local de whisper</translation>
     </message>
     <message>
         <location line="-51"/>
         <source>STT unavailable: no writable temp directory</source>
-        <translation type="unfinished"></translation>
+        <translation>STT no disponible: no hay ningún directorio temporal con permisos de escritura</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>STT unavailable: could not start microphone recorder</source>
-        <translation type="unfinished"></translation>
+        <translation>STT no disponible: no se pudo iniciar la grabación del micrófono</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Recording… click Stop to transcribe with local whisper</source>
-        <translation type="unfinished"></translation>
+        <translation>Grabando… haz clic en Detener para transcribir con whisper local</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>STT recording failed or was too short</source>
-        <translation type="unfinished"></translation>
+        <translation>La grabación de STT falló o fue demasiado corta</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Transcribing speech locally…</source>
-        <translation type="unfinished"></translation>
+        <translation>Transcribiendo la voz localmente…</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>STT unavailable: could not start whisper CLI</source>
-        <translation type="unfinished"></translation>
+        <translation>STT no disponible: no se pudo iniciar la CLI de whisper</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>STT transcription failed — whisper CLI did not return a transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>La transcripción de STT falló: la CLI de whisper no devolvió ninguna transcripción</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>STT transcription returned empty text</source>
-        <translation type="unfinished"></translation>
+        <translation>La transcripción de STT devolvió un texto vacío</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>✓ Speech transcribed into the AI prompt box</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Voz transcrita en el cuadro de instrucciones de la IA</translation>
     </message>
     <message>
         <location line="+96"/>
         <source>AI reads files on demand  ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>La IA lee archivos bajo demanda  ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>In Coding mode the AI reads your workspace files as it needs them (read_file / search tools). Click to see what, if anything, is prepended to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>En el modo Código, la IA lee los archivos del espacio de trabajo a medida que los necesita (herramientas read_file / de búsqueda). Haz clic para ver qué se antepone a este mensaje, si es que se antepone algo.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>workspace only  ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>solo el espacio de trabajo  ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only the workspace location is shared; no file contents are prepended to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo se comparte la ubicación del espacio de trabajo; no se antepone el contenido de ningún archivo a este mensaje.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No workspace is open, so no codebase context is attached to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ningún espacio de trabajo abierto, así que no se adjunta contexto del código base a este mensaje.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>this file</source>
-        <translation type="unfinished"></translation>
+        <translation>este archivo</translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n pestaña</numerusform>
+            <numerusform>%n pestañas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n archivo</numerusform>
+            <numerusform>%n archivos</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>espacio de trabajo</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n redacted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n oculto</numerusform>
+            <numerusform>%n ocultos</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click to see exactly what&apos;s sent to the model (and exclude parts).</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic para ver exactamente qué se envía al modelo (y excluir partes).</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Context sent to the model</source>
-        <translation type="unfinished"></translation>
+        <translation>Contexto enviado al modelo</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Current file</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo actual</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Other open tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Otras pestañas abiertas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Workspace file tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Árbol de archivos del espacio de trabajo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Include:</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir:</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>No fixed context block is prepended to this message. In Coding mode the AI reads your workspace files on demand via the read_file / search tools (the Include toggles below apply when a block IS prepended, e.g. for Explain / Refactor actions).</source>
-        <translation type="unfinished"></translation>
+        <translation>No se antepone ningún bloque de contexto fijo a este mensaje. En el modo Código, la IA lee los archivos del espacio de trabajo bajo demanda con las herramientas read_file / de búsqueda (las opciones Incluir de abajo se aplican cuando SÍ se antepone un bloque, p. ej., en las acciones Explicar / Refactorizar).</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Nothing is prepended — the privacy gate is off, or this message doesn&apos;t trigger workspace context.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se antepone nada: la protección de privacidad está desactivada o este mensaje no activa el contexto del espacio de trabajo.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>~%1 KB · ~%2 tokens%3 prepended to your message.</source>
-        <translation type="unfinished"></translation>
+        <translation>~%1 KB · ~%2 tokens%3 antepuestos a tu mensaje.</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source> · %n credential(s) redacted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform> · %n credencial oculta</numerusform>
+            <numerusform> · %n credenciales ocultas</numerusform>
         </translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(no context attached)</source>
-        <translation type="unfinished"></translation>
+        <translation>(no hay contexto adjunto)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>AI panel not ready — try again in a moment</source>
-        <translation type="unfinished"></translation>
+        <translation>El panel de IA no está listo; vuelve a intentarlo en un momento</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>No Ollama model selected</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ningún modelo de Ollama seleccionado</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -795,143 +799,160 @@ GGUF URL: %5</source>
      ollama pull llama3.2:3b        (~2 GB, Meta)
 
 4. Click the refresh button above</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ningún modelo de Ollama seleccionado.
+
+1. Instala Ollama: https://ollama.com
+2. Inícialo: ollama serve
+3. Descarga un modelo. En portátiles solo con CPU / 16 GB de RAM, los modelos
+   pequeños son rápidos y no usan el intercambio. Elige uno:
+
+     ollama pull qwen2.5-coder:3b   (~2 GB, el mejor para código)
+     ollama pull qwen2.5:3b         (~2 GB, general)
+     ollama pull gemma2:2b          (~1.6 GB, el más pequeño)
+     ollama pull gemma3:4b          (~3 GB, más reciente)
+     ollama pull llama3.2:3b        (~2 GB, Meta)
+
+4. Haz clic en el botón de actualizar de arriba</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Coding Mode needs an open folder so I can read/edit your files. Open one via File → Open Folder as Workspace... (or drag a folder onto the window), then ask again. If you just want to chat about code in general (no file ops), switch to Chat mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>El modo Código necesita una carpeta abierta para poder leer y editar tus archivos. Abre una con Archivo → Abrir carpeta como espacio de trabajo... (o arrastra una carpeta a la ventana) y vuelve a preguntar. Si solo quieres hablar de código en general (sin operaciones con archivos), cambia al modo Chat.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Data Mode needs something to analyse. Open or attach a CSV / TSV file (paperclip button next to the input), or click Manage Connections… in the Data row above to add a database connection, then ask again.</source>
-        <translation type="unfinished"></translation>
+        <translation>El modo Datos necesita algo que analizar. Abre o adjunta un archivo CSV / TSV (botón del clip junto al cuadro de entrada), o haz clic en Administrar conexiones… en la fila Datos de arriba para añadir una conexión de base de datos, y vuelve a preguntar.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Select the code you want this action to work on, then try again. The AI can&apos;t see the rest of your file unless you switch to Coding mode and turn on Auto-attach open file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona el código sobre el que quieres que actúe esta acción y vuelve a intentarlo. La IA no puede ver el resto del archivo a menos que cambies al modo Código y actives Adjuntar automáticamente el archivo abierto.</translation>
     </message>
     <message>
         <location line="+309"/>
         <source>✗ attachment error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ error del adjunto: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⚠ Se ocultó %n credencial de la instrucción saliente: cambia cualquier secreto real</numerusform>
+            <numerusform>⚠ Se ocultaron %n credenciales de la instrucción saliente: cambia cualquier secreto real</numerusform>
         </translation>
     </message>
     <message>
         <location line="+250"/>
         <source>AI Assistant session reset (active mode only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesión del Asistente de IA restablecida (solo el modo activo)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Stop recording and transcribe the captured speech locally</source>
-        <translation type="unfinished"></translation>
+        <translation>Detener la grabación y transcribir localmente la voz capturada</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Record speech and transcribe it locally with whisper CLI</source>
-        <translation type="unfinished"></translation>
+        <translation>Grabar voz y transcribirla localmente con la CLI de whisper</translation>
     </message>
     <message>
         <location line="+63"/>
         <location line="+83"/>
         <source>⧉ copy</source>
-        <translation type="unfinished"></translation>
+        <translation>⧉ copiar</translation>
     </message>
     <message>
         <location line="-80"/>
         <source>Copy this message to the clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar este mensaje al portapapeles</translation>
     </message>
     <message>
         <location line="+61"/>
         <location line="+1198"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>⏱ %1 tok · %2 tok/s · %3 s</translation>
     </message>
     <message>
         <location line="-1193"/>
         <location line="+1198"/>
         <source>⏱ %1 tok · %2 s</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>⏱ %1 tok · %2 s</translation>
     </message>
     <message>
         <location line="-1194"/>
         <source>⏱ %1 s</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>⏱ %1 s</translation>
     </message>
     <message>
         <location line="+137"/>
         <source>⚠ Chart spec error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ Error en la especificación del gráfico: %1</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>ERROR</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>ERROR</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>✓ Response copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Respuesta copiada al portapapeles</translation>
     </message>
     <message>
         <location line="+181"/>
         <location line="+2224"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 (%3 KB): se incluirá como contexto. Haz clic en la etiqueta para quitarlo.</translation>
     </message>
     <message>
         <location line="-2216"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ Adjuntado (soltado): %1 (%2)</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>No databases attached. Click &lt;b&gt;Manage Connections…&lt;/b&gt; to add one — the model only sees data sources listed here.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ninguna base de datos adjunta. Haz clic en &lt;b&gt;Administrar conexiones…&lt;/b&gt; para añadir una; el modelo solo ve los orígenes de datos que aparecen aquí.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (%2 tables)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; (%2 tablas)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(can&apos;t connect)&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(no se puede conectar)&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Attached: %1 — visible to the model via &lt;code&gt;query_sql&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Adjuntado: %1, visible para el modelo mediante &lt;code&gt;query_sql&lt;/code&gt;.</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>free</source>
         <comment>model price</comment>
-        <translation type="unfinished"></translation>
+        <translation>gratis</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>$%1/$%2 per M</source>
         <extracomment>Price per million tokens: %1 = input, %2 = output</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>$%1/$%2 por M</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>── %1  (%2 models) ──</source>
-        <translation type="unfinished"></translation>
+        <translation>── %1  (%2 modelos) ──</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -940,41 +961,45 @@ GGUF URL: %5</source>
 %2
 
 Context: %3 tokens · Pricing: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+%2
+
+Contexto: %3 tokens · Precio: %4</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>%1 — %2 models from live API · grouped by provider · type a custom id to override</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 modelos de la API en vivo · agrupados por proveedor · escribe un id personalizado para cambiarlo</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Data Analyst Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Analista de datos</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+149"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Ocultar</translation>
     </message>
     <message>
         <location line="-146"/>
         <location line="+149"/>
         <source>Don&apos;t show this card again — you can re-enable it from Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>No volver a mostrar esta tarjeta; puedes volver a activarla en Preferencias</translation>
     </message>
     <message>
         <location line="-122"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no connections&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;sin conexiones&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conn(s)&lt;/b&gt;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conexión&lt;/b&gt;</numerusform>
+            <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conexiones&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message>
@@ -983,720 +1008,720 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+130"/>
         <location line="+5"/>
         <source>(no model)</source>
-        <translation type="unfinished"></translation>
+        <translation>(sin modelo)</translation>
     </message>
     <message>
         <location line="-128"/>
         <source>Manage…</source>
-        <translation type="unfinished"></translation>
+        <translation>Administrar…</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>&lt;i&gt;Model too small for multi-table SQL. Try &lt;code&gt;ollama pull qwen2.5-coder:14b&lt;/code&gt; or a cloud model (Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3).&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;Modelo demasiado pequeño para SQL con varias tablas. Prueba &lt;code&gt;ollama pull qwen2.5-coder:14b&lt;/code&gt; o un modelo en la nube (Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3).&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;i&gt;Tips: drop a CSV in editor · ask about saved DBs · charts render inline&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;Consejos: suelta un CSV en el editor · pregunta por las bases de datos guardadas · los gráficos se muestran en línea&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Coding Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Código</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Model:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/check.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Modelo:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/check.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Model:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Modelo:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(no se pudo leer git)&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 modified</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 modificados</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 por delante</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 behind</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 por detrás</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>clean</source>
         <comment>git status: no changes</comment>
-        <translation type="unfinished"></translation>
+        <translation>limpio</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no workspace&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;sin espacio de trabajo&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;not a repo&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no es un repositorio&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Initialize repo</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicializar repositorio</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Initialize git repository?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Inicializar el repositorio git?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run &lt;code&gt;git init&lt;/code&gt; in:&lt;br&gt;&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;&lt;br&gt;This creates a &lt;code&gt;.git/&lt;/code&gt; folder so the AI can use git tools (log, diff, blame, status) on this workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar &lt;code&gt;git init&lt;/code&gt; en:&lt;br&gt;&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;&lt;br&gt;Esto crea una carpeta &lt;code&gt;.git/&lt;/code&gt; para que la IA pueda usar las herramientas de git (log, diff, blame, status) en este espacio de trabajo.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>git not installed (apt install git)</source>
-        <translation type="unfinished"></translation>
+        <translation>git no está instalado (apt install git)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Initialized git repo in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Repositorio git inicializado en %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git init failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>git init falló: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>unknown error</source>
-        <translation type="unfinished"></translation>
+        <translation>error desconocido</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>&lt;i&gt;For agentic git / file edits, use a tool-capable model: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;Para ediciones de git / archivos como agente, usa un modelo que admita herramientas: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder.&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Composer&lt;/b&gt; tab for multi-file edits&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;Consejos: &lt;b&gt;Ctrl+I&lt;/b&gt; en el editor · &lt;b&gt;@ruta/al/archivo.py&lt;/b&gt; · pestaña &lt;b&gt;Composer&lt;/b&gt; para ediciones en varios archivos&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Assistant reply copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Respuesta del asistente copiada</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Code block copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloque de código copiado</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Could not copy that code block</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo copiar ese bloque de código</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>⏱ generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ generando…</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>⏱ generating… %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ generando… %1 s</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>Connection lost mid-response</source>
-        <translation type="unfinished"></translation>
+        <translation>Se perdió la conexión a mitad de la respuesta</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The model stopped unexpectedly</source>
-        <translation type="unfinished"></translation>
+        <translation>El modelo se detuvo inesperadamente</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hit the model&apos;s output/context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Se alcanzó el límite de salida o de contexto del modelo</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Blocked by the provider&apos;s content filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloqueado por el filtro de contenido del proveedor</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Response cut off</source>
-        <translation type="unfinished"></translation>
+        <translation>Respuesta interrumpida</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Response cut off — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Respuesta interrumpida: %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Reintentar</translation>
     </message>
     <message>
         <location line="+85"/>
         <source>Ask Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Pregunta a Notepatra</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>General assistant — it can&apos;t read your files or write to disk. Switch to Coding mode to work on the workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asistente general: no puede leer tus archivos ni escribir en el disco. Cambia al modo Código para trabajar en el espacio de trabajo.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Try:</source>
-        <translation type="unfinished"></translation>
+        <translation>Prueba:</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Explain this error message and how to fix it</source>
-        <translation type="unfinished"></translation>
+        <translation>Explica este mensaje de error y cómo corregirlo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write a regular expression that matches an email address</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe una expresión regular que coincida con una dirección de correo electrónico</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Summarize the text I&apos;m about to paste</source>
-        <translation type="unfinished"></translation>
+        <translation>Resume el texto que voy a pegar</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Click to put this prompt in the input</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic para poner esta instrucción en el cuadro de entrada</translation>
     </message>
     <message>
         <location line="+103"/>
         <source>(tool budget used up)</source>
-        <translation type="unfinished"></translation>
+        <translation>(presupuesto de herramientas agotado)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>not run</source>
-        <translation type="unfinished"></translation>
+        <translation>no ejecutada</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>(budget exhausted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(presupuesto agotado)</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>skipped</source>
-        <translation type="unfinished"></translation>
+        <translation>omitida</translation>
     </message>
     <message>
         <location line="+21"/>
         <location line="+11"/>
         <source>(repeated call)</source>
-        <translation type="unfinished"></translation>
+        <translation>(llamada repetida)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>✗ already returned this output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ ya devolvió esta salida</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>(malformed args)</source>
-        <translation type="unfinished"></translation>
+        <translation>(argumentos con formato incorrecto)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>✗ denied (read-only mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ denegada (modo de solo lectura)</translation>
     </message>
     <message>
         <location line="+446"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifica datos&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+147"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Query failed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ La consulta falló.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Write failed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ La escritura falló.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✓ Approved — query executed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ Aprobada: consulta ejecutada.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✓ Approved — written to disk.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ Aprobada: se escribió en el disco.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Rejected — not run.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ Rechazada: no se ejecutó.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>Cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelado.</translation>
     </message>
     <message>
         <location line="+139"/>
         <source>AI client unavailable — tool-call results dropped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente de IA no disponible: se descartaron los resultados de las llamadas a herramientas.</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Attach file as context</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjuntar archivo como contexto</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>All files (*);;Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;Documents (*.pdf *.docx *.pptx *.xlsx *.odt);;Text (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;Code (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)</source>
         <extracomment>File-dialog filters: translate the names only, keep every (*.ext) pattern and ;; unchanged</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Todos los archivos (*);;Imágenes (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;Documentos (*.pdf *.docx *.pptx *.xlsx *.odt);;Texto (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;Código (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>✓ Attached: %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ Adjuntado: %1 (%2)</translation>
     </message>
     <message>
         <location line="+61"/>
         <source>  AI  ·  CODING  ·  AGENT</source>
-        <translation type="unfinished"></translation>
+        <translation>  IA  ·  CÓDIGO  ·  AGENTE</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Agent mode — the AI writes files directly to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Agente: la IA escribe los archivos directamente en el disco.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  CODING  ·  COMPOSE</source>
-        <translation type="unfinished"></translation>
+        <translation>  IA  ·  CÓDIGO  ·  REDACTAR</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compose mode — edits are proposed for your review before any write.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Redactar: las ediciones se proponen para que las revises antes de escribir nada.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  CODING  ·  ASK</source>
-        <translation type="unfinished"></translation>
+        <translation>  IA  ·  CÓDIGO  ·  PREGUNTAR</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ask mode — read-only. Reads files on demand; no file edits.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Preguntar: solo lectura. Lee archivos bajo demanda; no edita archivos.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  DATA</source>
-        <translation type="unfinished"></translation>
+        <translation>  IA  ·  DATOS</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data analyst — queries your CSV files / database connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>Analista de datos: consulta tus archivos CSV / conexiones de base de datos.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chat — plain conversation; no file tools.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chat: conversación simple; sin herramientas de archivos.</translation>
     </message>
     <message>
         <location line="+360"/>
         <source>OpenRouter  ·  recommended for variety</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter  ·  recomendado por su variedad</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>367+ models — Claude, GPT, Gemini, DeepSeek, Llama, Qwen — one key</source>
-        <translation type="unfinished"></translation>
+        <translation>Más de 367 modelos (Claude, GPT, Gemini, DeepSeek, Llama, Qwen) con una sola clave</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Direct OpenAI access — GPT-4o, GPT-5, o-series reasoning</source>
-        <translation type="unfinished"></translation>
+        <translation>Acceso directo a OpenAI: GPT-4o, GPT-5, razonamiento de la serie o</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama Cloud  ·  hosted big models</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama Cloud  ·  modelos grandes alojados</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>your Ollama Cloud key</source>
-        <translation type="unfinished"></translation>
+        <translation>tu clave de Ollama Cloud</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — subscription based</source>
-        <translation type="unfinished"></translation>
+        <translation>gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b: con suscripción</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Azure OpenAI  ·  enterprise</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI  ·  empresarial</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>your Azure OpenAI key</source>
-        <translation type="unfinished"></translation>
+        <translation>tu clave de Azure OpenAI</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Resource + deployment routing · uses api-key header (not Bearer)</source>
-        <translation type="unfinished"></translation>
+        <translation>Enrutamiento por recurso + implementación · usa el encabezado api-key (no Bearer)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Get a key at &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt;, paste it below, then click &lt;b&gt;Test&lt;/b&gt; or &lt;b&gt;Save&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtén una clave en &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt;, pégala abajo y luego haz clic en &lt;b&gt;Probar&lt;/b&gt; o &lt;b&gt;Guardar&lt;/b&gt;.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i style=&quot;color:#777;&quot;&gt;Already ran &lt;code style=&quot;background:#EFEDE3; padding:1px 4px; border-radius:2px;&quot;&gt;ollama signin&lt;/code&gt;? Pick the &lt;b&gt;Ollama&lt;/b&gt; backend instead — your local daemon proxies &lt;code&gt;:cloud&lt;/code&gt; models automatically. This section is for using Ollama Cloud without the local CLI.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#777;&quot;&gt;¿Ya ejecutaste &lt;code style=&quot;background:#EFEDE3; padding:1px 4px; border-radius:2px;&quot;&gt;ollama signin&lt;/code&gt;? Elige mejor el backend &lt;b&gt;Ollama&lt;/b&gt;: tu demonio local hace de proxy de los modelos &lt;code&gt;:cloud&lt;/code&gt; automáticamente. Esta sección sirve para usar Ollama Cloud sin la CLI local.&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Resource name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del recurso:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>e.g. my-org-gpt</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ej., my-org-gpt</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Deployment:</source>
-        <translation type="unfinished"></translation>
+        <translation>Implementación:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>e.g. gpt-4o-prod</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ej., gpt-4o-prod</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>API version:</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión de la API:</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Paste your %1 key here</source>
-        <translation type="unfinished"></translation>
+        <translation>Pega aquí tu clave de %1</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Test</source>
         <comment>verb: test the API key</comment>
-        <translation type="unfinished"></translation>
+        <translation>Probar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Send a /v1/models probe with this key without saving it</source>
-        <translation type="unfinished"></translation>
+        <translation>Envía una consulta de prueba a /v1/models con esta clave sin guardarla</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Validate, then save locally</source>
-        <translation type="unfinished"></translation>
+        <translation>Validar y luego guardar localmente</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Forget</source>
-        <translation type="unfinished"></translation>
+        <translation>Olvidar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove this key from your local config</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar esta clave de tu configuración local</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i style=&quot;color:#888;&quot;&gt;No key saved yet.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#888;&quot;&gt;Todavía no hay ninguna clave guardada.&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;i style=&quot;color:#666;&quot;&gt;Saved key: &lt;code&gt;%1&lt;/code&gt;&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#666;&quot;&gt;Clave guardada: &lt;code&gt;%1&lt;/code&gt;&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>&lt;i&gt;(no key saved)&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;(no hay ninguna clave guardada)&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i&gt;Validating against the provider…&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;Validando con el proveedor…&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>✗ Resource name required</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ El nombre del recurso es obligatorio</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>✓ Valid &amp;amp; saved · %1 models reachable</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Válida y guardada · %1 modelos accesibles</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Test passed · %1 models reachable · click Save to persist</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Prueba superada · %1 modelos accesibles · haz clic en Guardar para conservarla</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Invalid key (HTTP 401)</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave no válida (HTTP 401)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forbidden (HTTP 403)</source>
-        <translation type="unfinished"></translation>
+        <translation>Prohibido (HTTP 403)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rate limited (HTTP 429)</source>
-        <translation type="unfinished"></translation>
+        <translation>Límite de solicitudes alcanzado (HTTP 429)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ %1 — key not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1: la clave no se guardó</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>AI Settings — Cloud Providers</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de IA: proveedores en la nube</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>&lt;b&gt;Configure cloud AI providers.&lt;/b&gt;&lt;br&gt;Both keys can be saved at once — Notepatra picks the right one based on which backend you select in the panel. Keys are stored locally only (in &lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;) and never synced or transmitted except as the &lt;code&gt;Authorization: Bearer&lt;/code&gt; header on requests to the provider you chose.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Configura los proveedores de IA en la nube.&lt;/b&gt;&lt;br&gt;Puedes guardar ambas claves a la vez: Notepatra elige la correcta según el backend que selecciones en el panel. Las claves se guardan solo localmente (en &lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;) y nunca se sincronizan ni se transmiten, salvo como encabezado &lt;code&gt;Authorization: Bearer&lt;/code&gt; en las solicitudes al proveedor que elegiste.</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
-        <translation type="unfinished"></translation>
+        <translation>Redactar · las ediciones propuestas llegan al Plan de edición para revisarlas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Agent · autonomous loop · edits hit disk on the fly</source>
-        <translation type="unfinished"></translation>
+        <translation>Agente · bucle autónomo · las ediciones se escriben en el disco sobre la marcha</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>(empty path)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ruta vacía)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 (refused: non-absolute path, %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (rechazado: ruta no absoluta, %2)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 (refused: protected path)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (rechazado: ruta protegida)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 (not written: the current file could not be read)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (no se escribió: no se pudo leer el archivo actual)</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>%1 (not written: the new text has characters %2 cannot encode; the file was not changed)</source>
         <extracomment>%1 = file path, %2 = encoding name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (no se escribió: el texto nuevo tiene caracteres que %2 no puede codificar; el archivo no se modificó)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Composer Apply: %1 wrote, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicación de Composer: %1 escritos, %2 con error:</translation>
     </message>
     <message>
         <location line="+150"/>
         <source>%1 (delete failed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (no se pudo eliminar)</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Undo apply: %1 reverted, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshacer aplicación: %1 revertidos, %2 con error:</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un modelo para empezar a chatear. Elige uno en la lista desplegable de arriba: Ollama se ejecuta localmente en tu equipo; o haz clic en ⚙ para añadir una clave de API de OpenRouter / OpenAI / Azure / Ollama Cloud.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un modelo para empezar a chatear. Elige uno en la lista desplegable de arriba: Ollama se ejecuta localmente en tu equipo.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Ollama is offline. Open a terminal and run `ollama serve`, then click ↻ Refresh above. Alternatively, switch the backend dropdown to llama.cpp / OpenRouter / OpenAI / Azure to use a different runner.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama está desconectado. Abre una terminal, ejecuta `ollama serve` y luego haz clic en ↻ Actualizar arriba. También puedes cambiar la lista desplegable de backends a llama.cpp / OpenRouter / OpenAI / Azure para usar otro motor.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ollama is running but has no models installed yet. Run `ollama pull qwen2.5-coder:7b` for code work (~5 GB), or `ollama pull llama3.2:3b` for a lightweight chat model (~2 GB). Then click ↻ Refresh above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama se está ejecutando, pero todavía no tiene modelos instalados. Ejecuta `ollama pull qwen2.5-coder:7b` para trabajar con código (~5 GB) o `ollama pull llama3.2:3b` para un modelo de chat ligero (~2 GB). Luego haz clic en ↻ Actualizar arriba.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este backend necesita una clave de API. Haz clic en ⚙ Configuración (parte superior del panel de IA) para pegar tu clave de OpenRouter / OpenAI / Azure / Ollama Cloud, guárdala y elige un modelo en la lista desplegable.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Detectando los modelos disponibles… Si se queda bloqueado, haz clic en ↻ Actualizar o cambia la lista desplegable de backends.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Pick a model first — see the dropdown above</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige primero un modelo; consulta la lista desplegable de arriba</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>⚠ Chart error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ Error del gráfico: %1</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>On Windows: download &lt;code&gt;notepatra-windows-x64-full.zip&lt;/code&gt; (or the &lt;code&gt;notepatra-full-*.msi&lt;/code&gt;) from the Releases page below and run it in place of your current install.</source>
-        <translation type="unfinished"></translation>
+        <translation>En Windows: descarga &lt;code&gt;notepatra-windows-x64-full.zip&lt;/code&gt; (o &lt;code&gt;notepatra-full-*.msi&lt;/code&gt;) desde la página de versiones de abajo y ejecútalo en lugar de tu instalación actual.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Inline Vega-Lite charts aren&apos;t available on macOS.&lt;/b&gt; Homebrew&apos;s &lt;code&gt;qt@5&lt;/code&gt; no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so the macOS Full build is DuckDB-only. You can still copy this chart&apos;s spec with &lt;b&gt;View JSON instead&lt;/b&gt;, and the model&apos;s fenced &lt;code&gt;```chart&lt;/code&gt; blocks already render inline natively (QtCharts) on macOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Los gráficos Vega-Lite en línea no están disponibles en macOS.&lt;/b&gt; El &lt;code&gt;qt@5&lt;/code&gt; de Homebrew ya no incluye QtWebEngine y no existe Qt5 WebEngine para Apple Silicon, por lo que la compilación Full de macOS solo incluye DuckDB. Aun así, puedes copiar la especificación de este gráfico con &lt;b&gt;Ver JSON en su lugar&lt;/b&gt;, y los bloques &lt;code&gt;```chart&lt;/code&gt; del modelo ya se muestran en línea de forma nativa (QtCharts) en macOS.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>On Linux: download the file named &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; (or &lt;code&gt;-linux-arm64-full&lt;/code&gt; for ARM), make it executable, and replace your existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;).</source>
-        <translation type="unfinished"></translation>
+        <translation>En Linux: descarga el archivo llamado &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; (o &lt;code&gt;-linux-arm64-full&lt;/code&gt; para ARM), hazlo ejecutable y reemplaza tu binario &lt;code&gt;notepatra&lt;/code&gt; actual (normalmente &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; o &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Install Charts Pack</source>
-        <translation type="unfinished"></translation>
+        <translation>Instalar el paquete de gráficos</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&lt;p&gt;&lt;b&gt;Inline Vega-Lite charts ship in the &quot;full&quot; build flavor (Linux and Windows).&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Notepatra ships two binaries per release:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Lite&lt;/b&gt; — what you&apos;re running now. The native &lt;code&gt;chart&lt;/code&gt; renderer (QtCharts) works everywhere; inline Vega-Lite (&lt;code&gt;generate_chart&lt;/code&gt;) charts do not.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Full&lt;/b&gt; — bundles the DuckDB engine on every platform, plus QtWebEngine for inline Vega-Lite charts on &lt;b&gt;Linux and Windows&lt;/b&gt; (macOS Full is DuckDB-only).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;Your settings, chat history, and connections are preserved when you swap binaries — they live in your config folder, not the binary itself.&lt;/p&gt;</source>
         <extracomment>%1 = platform-specific install instruction</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;&lt;b&gt;Los gráficos Vega-Lite en línea vienen en la variante de compilación &quot;full&quot; (Linux y Windows).&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Notepatra publica dos binarios por versión:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Lite&lt;/b&gt;: el que estás ejecutando ahora. El representador nativo de &lt;code&gt;chart&lt;/code&gt; (QtCharts) funciona en todas partes; los gráficos Vega-Lite en línea (&lt;code&gt;generate_chart&lt;/code&gt;) no.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Full&lt;/b&gt;: incluye el motor DuckDB en todas las plataformas, además de QtWebEngine para los gráficos Vega-Lite en línea en &lt;b&gt;Linux y Windows&lt;/b&gt; (Full para macOS solo incluye DuckDB).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;Tu configuración, tu historial de chat y tus conexiones se conservan al cambiar de binario: se guardan en tu carpeta de configuración, no en el propio binario.&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Open Releases Page</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la página de versiones</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="-1999"/>
         <source>This query changes data. Review the SQL before it runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta consulta modifica datos. Revisa el SQL antes de que se ejecute.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>El agente quiere escribir este archivo. Revísalo antes de que llegue al disco.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>✓ Run query</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Ejecutar consulta</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>✓ Approve</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Aprobar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Approve all writes this turn</source>
-        <translation type="unfinished"></translation>
+        <translation>Aprobar todas las escrituras de este turno</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reject</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechazar</translation>
     </message>
     <message>
         <location line="+1597"/>
         <source>Undo apply — files changed since apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshacer aplicación: hay archivos modificados desde que se aplicaron</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>These files changed since you applied them. Reverting will discard those changes:%1</source>
-        <translation type="unfinished"></translation>
+        <translation>Estos archivos cambiaron desde que los aplicaste. Al revertirlos se descartarán esos cambios:%1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Revert them anyway, or skip them and revert only the unchanged files?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Revertirlos de todos modos u omitirlos y revertir solo los archivos sin cambios?</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Revert anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Revertir de todos modos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Skip changed files</source>
-        <translation type="unfinished"></translation>
+        <translation>Omitir los archivos modificados</translation>
     </message>
 </context>
 <context>
@@ -1704,238 +1729,246 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/ai_log_dialog.cpp" line="+52"/>
         <source>AI Interaction Log</source>
-        <translation type="unfinished"></translation>
+        <translation>Registro de interacciones de IA</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Backend:</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Backend:</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+12"/>
         <source>(all)</source>
-        <translation type="unfinished"></translation>
+        <translation>(todos)</translation>
     </message>
     <message>
         <location line="-2"/>
         <source>Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>substring match — empty = all</source>
-        <translation type="unfinished"></translation>
+        <translation>coincidencia parcial; vacío = todos</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Export JSON…</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar JSON…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Prune now</source>
-        <translation type="unfinished"></translation>
+        <translation>Depurar ahora</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Log AI interactions (7-day rotation)</source>
-        <translation type="unfinished"></translation>
+        <translation>Registrar las interacciones de IA (rotación de 7 días)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>When ON, every request/response sent to any cloud or local LLM is recorded into ~/.config/notepatra/ai-logs/interactions.db. Rows older than 7 days are auto-pruned. Total DB size capped at 50 MB. Credentials are scrubbed before write.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuando está ACTIVADO, cada solicitud y respuesta enviada a cualquier LLM local o en la nube se registra en ~/.config/notepatra/ai-logs/interactions.db. Las filas de más de 7 días se eliminan automáticamente. El tamaño total de la base de datos está limitado a 50 MB. Las credenciales se eliminan antes de escribir.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>When</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuándo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Backend</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Backend</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation>Rol</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tokens/Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Tokens/Tiempo</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Select a row to view the full content.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona una fila para ver el contenido completo.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>%1 tok</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 tok</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 ms</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>When        : </source>
         <extracomment>Field labels in the detail pane, padded so the colons line up.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Cuándo       : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Session     : </source>
-        <translation type="unfinished"></translation>
+        <translation>Sesión       : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Backend     : </source>
-        <translation type="unfinished"></translation>
+        <translation>Backend      : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Model       : </source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo       : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mode        : </source>
-        <translation type="unfinished"></translation>
+        <translation>Modo         : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Role        : </source>
-        <translation type="unfinished"></translation>
+        <translation>Rol          : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Prompt tok  : </source>
-        <translation type="unfinished"></translation>
+        <translation>Tok. entrada : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Eval tok    : </source>
-        <translation type="unfinished"></translation>
+        <translation>Tok. salida  : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Elapsed ms  : </source>
-        <translation type="unfinished"></translation>
+        <translation>ms transcurr.: </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool        : </source>
-        <translation type="unfinished"></translation>
+        <translation>Herramienta  : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool args   :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Args. herram.:
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool result :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Res. herram. :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Content     :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Contenido    :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Error       :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Error        :
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Export AI interaction log</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar el registro de interacciones de IA</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>JSON files (*.json);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos JSON (*.json);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al exportar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not open %1 for writing</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo abrir %1 para escribir</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Export complete</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportación completada</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Wrote %1 events to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Se escribieron %1 eventos en %2</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pruned</source>
-        <translation type="unfinished"></translation>
+        <translation>Depurado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rows older than 7 days dropped. DB size now %1 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se eliminaron las filas de más de 7 días. Tamaño actual de la base de datos: %1 KB.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Logging disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Registro deshabilitado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable from this toggle or Settings → Privacy.</source>
-        <translation type="unfinished"></translation>
+        <translation>La grabación de interacciones de IA está DESACTIVADA. Las filas existentes se conservan, pero no se escribirán eventos nuevos hasta que la vuelvas a activar con este interruptor o en Configuración → Privacidad.</translation>
     </message>
 </context>
 <context>
@@ -1943,72 +1976,72 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/chart_modal.cpp" line="+32"/>
         <source>Chart Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Visor de gráficos</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Could not render chart: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo representar el gráfico: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>unknown error</source>
-        <translation type="unfinished"></translation>
+        <translation>error desconocido</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Copy image</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar imagen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Export…</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>PNG · 1x (screen size)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 1x (tamaño de pantalla)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>PNG · 2x (high-DPI)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 2x (alta densidad de píxeles)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>PNG · 4x (poster)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 4x (póster)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>SVG · vector — interactive in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG · vectorial, interactivo en el navegador</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML · fully interactive (hover/zoom)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML · totalmente interactivo (pasar el puntero/zoom)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Spec JSON — paste into vega-editor</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON de la especificación: pégalo en vega-editor</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>SVG · Full build only (Linux/Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG · solo en la compilación Full (Linux/Windows)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML · Full build only (Linux/Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML · solo en la compilación Full (Linux/Windows)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+39"/>
@@ -2018,7 +2051,7 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+23"/>
         <location line="+14"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al guardar</translation>
     </message>
     <message>
         <location line="-162"/>
@@ -2028,7 +2061,7 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+23"/>
         <location line="+14"/>
         <source>Could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir %1</translation>
     </message>
     <message>
         <location line="-160"/>
@@ -2036,118 +2069,118 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+90"/>
         <location line="+15"/>
         <source>Saved → %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardado → %1</translation>
     </message>
     <message>
         <location line="-150"/>
         <source>Copy failed — chart not ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al copiar: el gráfico no está listo.</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+13"/>
         <source>Image copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Imagen copiada al portapapeles</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save chart as PNG</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el gráfico como PNG</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PNG Image (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>Imagen PNG (*.png)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rendering %1× PNG…</source>
-        <translation type="unfinished"></translation>
+        <translation>Representando PNG a %1×…</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+38"/>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al exportar</translation>
     </message>
     <message>
         <location line="-37"/>
         <location line="+38"/>
         <source>Vega-Lite chart did not finish rendering.</source>
-        <translation type="unfinished"></translation>
+        <translation>El gráfico Vega-Lite no terminó de representarse.</translation>
     </message>
     <message>
         <location line="-14"/>
         <location line="+26"/>
         <source>SVG export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportación SVG</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>SVG export requires the Charts Pack (Vega-Lite renderer).</source>
-        <translation type="unfinished"></translation>
+        <translation>La exportación SVG requiere el paquete de gráficos (representador Vega-Lite).</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save chart as SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el gráfico como SVG</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SVG Image (*.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Imagen SVG (*.svg)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Rendering SVG…</source>
-        <translation type="unfinished"></translation>
+        <translation>Representando SVG…</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Saved → %1 (open in a browser to interact)</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardado → %1 (ábrelo en un navegador para interactuar)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>SVG export requires the Charts Pack.</source>
-        <translation type="unfinished"></translation>
+        <translation>La exportación SVG requiere el paquete de gráficos.</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+20"/>
         <source>HTML export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportación HTML</translation>
     </message>
     <message>
         <location line="-19"/>
         <location line="+20"/>
         <source>Interactive HTML export requires the Charts Pack.</source>
-        <translation type="unfinished"></translation>
+        <translation>La exportación HTML interactiva requiere el paquete de gráficos.</translation>
     </message>
     <message>
         <location line="-16"/>
         <source>Save chart as interactive HTML</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el gráfico como HTML interactivo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML Document (*.html)</source>
-        <translation type="unfinished"></translation>
+        <translation>Documento HTML (*.html)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Saved → %1 (full hover/zoom in a browser)</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardado → %1 (puntero y zoom completos en un navegador)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Save chart spec as JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar la especificación del gráfico como JSON</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>JSON spec (*.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>Especificación JSON (*.json)</translation>
     </message>
 </context>
 <context>
@@ -2155,7 +2188,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/chartrender.cpp" line="+131"/>
         <source>line/scatter spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación line/scatter necesita los nombres de columna &apos;x&apos; e &apos;y&apos;.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -2167,144 +2200,144 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+80"/>
         <location line="+79"/>
         <source>data array is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>la matriz data está vacía.</translation>
     </message>
     <message>
         <location line="-490"/>
         <source>bar spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación bar necesita los nombres de columna &apos;x&apos; e &apos;y&apos;.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>no usable rows for bar chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>no hay filas utilizables para el gráfico de barras.</translation>
     </message>
     <message>
         <location line="+101"/>
         <source>pie spec needs &apos;label&apos; + &apos;value&apos; (or &apos;x&apos; + &apos;y&apos;) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación pie necesita los nombres de columna &apos;label&apos; + &apos;value&apos; (o &apos;x&apos; + &apos;y&apos;).</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>no usable rows for pie chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>no hay filas utilizables para el gráfico circular.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>area spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación area necesita los nombres de columna &apos;x&apos; e &apos;y&apos;.</translation>
     </message>
     <message>
         <location line="+75"/>
         <source>horizontal-bar spec needs &apos;x&apos; (category) and &apos;y&apos; (value) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación horizontal-bar necesita los nombres de columna &apos;x&apos; (categoría) e &apos;y&apos; (valor).</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>no usable rows for horizontal-bar chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>no hay filas utilizables para el gráfico de barras horizontales.</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>multi-bar spec needs &apos;x&apos; (category) column name.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación multi-bar necesita el nombre de columna &apos;x&apos; (categoría).</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>multi-bar spec needs &apos;y&apos; = array of value column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación multi-bar necesita &apos;y&apos; = matriz de nombres de columnas de valores.</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>value</source>
         <extracomment>Value-axis title when a chart plots several value columns.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>valor</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>histogram spec needs &apos;x&apos; (numeric column) name.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación histogram necesita el nombre de &apos;x&apos; (columna numérica).</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>no numeric values in column &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>no hay valores numéricos en la columna &apos;%1&apos;.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>freq(%1)</source>
         <extracomment>Histogram bar-set name; %1 is the column name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>frec(%1)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Distribution of %1</source>
         <extracomment>Default histogram title; %1 is the column name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Distribución de %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>frecuencia</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>boxplot spec needs &apos;x&apos; (category) and &apos;y&apos; (numeric) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>la especificación boxplot necesita los nombres de columna &apos;x&apos; (categoría) e &apos;y&apos; (numérica).</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>no usable rows for boxplot.</source>
-        <translation type="unfinished"></translation>
+        <translation>no hay filas utilizables para el diagrama de caja.</translation>
     </message>
     <message>
         <location line="+169"/>
         <source>&lt;br&gt;%1% of %2 total</source>
         <extracomment>Bar hover; %1 is a percentage, %2 the category total.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;%1% del total de %2</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;min %2 · Q1 %3&lt;br&gt;med %4&lt;br&gt;Q3 %5 · max %6</source>
         <extracomment>Box-plot hover: minimum, first quartile, median, third quartile, maximum.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;mín %2 · Q1 %3&lt;br&gt;mediana %4&lt;br&gt;Q3 %5 · máx %6</translation>
     </message>
     <message>
         <location line="+111"/>
         <source>View larger · export PNG/SVG/HTML/Spec</source>
-        <translation type="unfinished"></translation>
+        <translation>Ver más grande · exportar PNG/SVG/HTML/especificación</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>%1 charts need the WebEngine-backed Vega renderer, which isn&apos;t available on macOS. Use a bar / line / scatter ```chart block instead.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Los gráficos %1 necesitan el representador Vega basado en WebEngine, que no está disponible en macOS. Usa en su lugar un bloque ```chart de barras / líneas / dispersión.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 charts need the Full build (Linux/Windows) for the WebEngine-backed Vega renderer; the native ```chart types render in any build.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Los gráficos %1 necesitan la compilación Full (Linux/Windows) para el representador Vega basado en WebEngine; los tipos nativos de ```chart se muestran en cualquier compilación.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unsupported chart type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo de gráfico no admitido: %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>View larger · save as PNG · copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Ver más grande · guardar como PNG · copiar</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Chart spec JSON parse error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al analizar el JSON de la especificación del gráfico: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chart spec must be a JSON object.</source>
-        <translation type="unfinished"></translation>
+        <translation>La especificación del gráfico debe ser un objeto JSON.</translation>
     </message>
 </context>
 <context>
@@ -2312,7 +2345,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/compare.cpp" line="+1512"/>
         <source>Compare — %1 ↔ %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar — %1 ↔ %2</translation>
     </message>
 </context>
 <context>
@@ -2320,136 +2353,138 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="-845"/>
         <source>Lock Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloquear edición</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Editing is unlocked. Lock to freeze the panes and recompare.</source>
-        <translation type="unfinished"></translation>
+        <translation>La edición está desbloqueada. Bloquéala para congelar los paneles y volver a comparar.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+34"/>
         <source>Unlock Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear edición</translation>
     </message>
     <message>
         <location line="-33"/>
         <source>Locked by default. Unlock to edit the compare panes directly.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloqueado de forma predeterminada. Desbloquéalo para editar directamente los paneles de comparación.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>&lt; Prev</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt; Anterior</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Next &gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Siguiente &gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recompare</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver a comparar</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Close the compare view</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar la vista de comparación</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ignore spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignorar espacios</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ignore case</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignorar mayúsculas y minúsculas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ignore empty lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignorar líneas vacías</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Diff only</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo diferencias</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>ON (default): show only Added / Deleted / Changed rows. Untick to see the full files with matching lines included. Original line numbers are preserved in the gutter either way.</source>
-        <translation type="unfinished"></translation>
+        <translation>ACTIVADO (predeterminado): muestra solo las filas añadidas / eliminadas / cambiadas. Desmárcalo para ver los archivos completos, incluidas las líneas que coinciden. Los números de línea originales se conservan en el margen en ambos casos.</translation>
     </message>
     <message>
         <location line="+78"/>
         <source>Left file</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo izquierdo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Right file</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo derecho</translation>
     </message>
     <message>
         <location line="+430"/>
         <source>✓ Files are identical — %1 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Los archivos son idénticos: %1 líneas</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>+%1 added   -%2 removed   %3 diffs   %4 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>+%1 añadidas   -%2 eliminadas   %3 diferencias   %4 líneas</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Notepatra — Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — Comparar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The two files are identical.
 
 No differences found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los dos archivos son idénticos.
+
+No se encontraron diferencias.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Close comparison</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar la comparación</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Keep open</source>
-        <translation type="unfinished"></translation>
+        <translation>Mantener abierta</translation>
     </message>
     <message>
         <location line="+47"/>
         <location line="+13"/>
         <source>Diff %1/%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Diferencia %1/%2</translation>
     </message>
     <message>
         <location line="+145"/>
         <source>Hunk %1/%2  ·  rows %3–%4</source>
-        <translation type="unfinished"></translation>
+        <translation>Fragmento %1/%2  ·  filas %3–%4</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Jump →</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir →</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Scroll the diff to this hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplazar las diferencias hasta este fragmento</translation>
     </message>
 </context>
 <context>
@@ -2457,92 +2492,92 @@ No differences found.</source>
     <message>
         <location filename="../src/curl_convert.cpp" line="+125"/>
         <source>Unterminated &apos; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comilla &apos; sin cerrar.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unterminated $&apos; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comilla $&apos; sin cerrar.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Unterminated &quot; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comilla &quot; sin cerrar.</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>Not a curl command (it must start with curl).</source>
-        <translation type="unfinished"></translation>
+        <translation>No es un comando curl (debe empezar por curl).</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Ignored -H &apos;%1&apos; (curl uses it to remove a header).</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ignoró -H &apos;%1&apos; (curl lo usa para quitar un encabezado).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Ignored malformed header: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ignoró un encabezado con formato incorrecto: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Body from file %1 was not read; paste the body into the Body tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se leyó el cuerpo del archivo %1; pega el cuerpo en la pestaña Cuerpo.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>--data-urlencode %1 reads a file; it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>--data-urlencode %1 lee un archivo; no se leyó.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>--json %1 reads a file; it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>--json %1 lee un archivo; no se leyó.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>-u without a password: the Authorization header uses an empty password.</source>
-        <translation type="unfinished"></translation>
+        <translation>-u sin contraseña: el encabezado Authorization usa una contraseña vacía.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Cookie file %1 was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se leyó el archivo de cookies %1.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>-k ignored: TLS certificate checks stay on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ignoró -k: las comprobaciones de certificados TLS siguen activas.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>-L noted: the REST client shows redirects instead of following them.</source>
-        <translation type="unfinished"></translation>
+        <translation>-L tenido en cuenta: el cliente REST muestra las redirecciones en lugar de seguirlas.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>-F (multipart form) is not supported; that part was skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>-F (formulario multiparte) no es compatible; se omitió esa parte.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Ignored extra URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ignoró una URL adicional: %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Option %1 needs a value.</source>
-        <translation type="unfinished"></translation>
+        <translation>La opción %1 necesita un valor.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Option -%1 needs a value.</source>
-        <translation type="unfinished"></translation>
+        <translation>La opción -%1 necesita un valor.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>No URL found in the curl command.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró ninguna URL en el comando curl.</translation>
     </message>
 </context>
 <context>
@@ -2550,356 +2585,362 @@ No differences found.</source>
     <message>
         <location filename="../src/dbconnections.cpp" line="+2592"/>
         <source>Database Connections</source>
-        <translation type="unfinished"></translation>
+        <translation>Conexiones de bases de datos</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>+ New</source>
-        <translation type="unfinished"></translation>
+        <translation>+ Nueva</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>(custom — pick a driver below)</source>
-        <translation type="unfinished"></translation>
+        <translation>(personalizada: elige un controlador abajo)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server (localhost, ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>SQL Server (localhost, ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server (Notepatra local Docker, port 14330)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server (Docker local de Notepatra, puerto 14330)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server Express (named instance, ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server Express (instancia con nombre, ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Azure SQL Database (ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Azure SQL Database (ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PostgreSQL (localhost)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>PostgreSQL (localhost)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>MySQL / MariaDB (localhost)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>MySQL / MariaDB (localhost)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQLite (file on disk)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLite (archivo en el disco)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>DuckDB (file or :memory:)</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB (archivo o :memory:)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>default</source>
-        <translation type="unfinished"></translation>
+        <translation>predeterminado</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Browse...</source>
-        <translation type="unfinished"></translation>
+        <translation>Examinar...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Preset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Plantilla:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Driver:</source>
-        <translation type="unfinished"></translation>
+        <translation>Controlador:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Host:</source>
-        <translation type="unfinished"></translation>
+        <translation>Servidor:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>Puerto:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Database:</source>
-        <translation type="unfinished"></translation>
+        <translation>Base de datos:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>Usuario:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraseña:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Options:</source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Save Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar cambios</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Test</source>
-        <translation type="unfinished"></translation>
+        <translation>Probar</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Drivers not installed on this system: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Controladores no instalados en este sistema: %1.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>All drivers available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los controladores están disponibles.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>All sources (*.duckdb *.db *.csv *.parquet *.json);;DuckDB files (*.duckdb *.db);;CSV (*.csv);;Parquet (*.parquet);;JSON (*.json *.ndjson);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los orígenes (*.duckdb *.db *.csv *.parquet *.json);;Archivos DuckDB (*.duckdb *.db);;CSV (*.csv);;Parquet (*.parquet);;JSON (*.json *.ndjson);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>SQLite databases (*.db *.sqlite *.sqlite3);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bases de datos SQLite (*.db *.sqlite *.sqlite3);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Select database file</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar el archivo de base de datos</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(unnamed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(sin nombre)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>New connection %1</source>
         <extracomment>Default name of a newly added database connection; %1 is its number.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Nueva conexión %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Delete connection?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar la conexión?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete &apos;%1&apos;? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar &apos;%1&apos;? Esta acción no se puede deshacer.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Saved changes (not yet written to disk — click OK to commit).</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambios guardados (todavía no se han escrito en el disco; haz clic en Aceptar para confirmarlos).</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✓ Connected successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Conexión correcta.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1</translation>
     </message>
     <message numerus="yes">
         <location line="+26"/>
         <source>You are about to delete &lt;b&gt;all %n&lt;/b&gt; saved database connection(s). The saved-connections file will be wiped.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Vas a eliminar &lt;b&gt;la única (%n)&lt;/b&gt; conexión de base de datos guardada. Se vaciará el archivo de conexiones guardadas.</numerusform>
+            <numerusform>Vas a eliminar &lt;b&gt;todas (%n)&lt;/b&gt; tus conexiones de base de datos guardadas. Se vaciará el archivo de conexiones guardadas.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>You are about to remove &lt;b&gt;%n&lt;/b&gt; saved database connection(s) (was %1, now %2). The change writes immediately to disk.</source>
         <extracomment>%n = connections removed, %1 = count before, %2 = count after</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Vas a quitar &lt;b&gt;%n&lt;/b&gt; conexión de base de datos guardada (antes %1, ahora %2). El cambio se escribe inmediatamente en el disco.</numerusform>
+            <numerusform>Vas a quitar &lt;b&gt;%n&lt;/b&gt; conexiones de base de datos guardadas (antes %1, ahora %2). El cambio se escribe inmediatamente en el disco.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Confirm deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Confirmar la eliminación</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;b&gt;This cannot be undone.&lt;/b&gt; Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Esta acción no se puede deshacer.&lt;/b&gt; ¿Continuar?</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al guardar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>/path/to/your.db</source>
-        <translation type="unfinished"></translation>
+        <translation>/ruta/a/tu.db</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Optional: QSQLITE_OPEN_URI=1, QSQLITE_BUSY_TIMEOUT=5000, etc.</source>
-        <translation type="unfinished"></translation>
+        <translation>Opcional: QSQLITE_OPEN_URI=1, QSQLITE_BUSY_TIMEOUT=5000, etc.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>:memory:    or    /path/to.duckdb    or    /path/to.csv    or    /path/to.parquet    or    s3://bucket/key</source>
-        <translation type="unfinished"></translation>
+        <translation>:memory:    o    /ruta/a.duckdb    o    /ruta/a.csv    o    /ruta/a.parquet    o    s3://bucket/key</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>S3 only: region;access_key_id;secret;session_token  (leave empty for non-S3)</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo S3: region;access_key_id;secret;session_token  (déjalo vacío si no es S3)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>e.g. master, NotepatraTest, tempdb</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ej., master, NotepatraTest, tempdb</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>127.0.0.1   (or SERVER\INSTANCE for named instances)</source>
-        <translation type="unfinished"></translation>
+        <translation>127.0.0.1   (o SERVIDOR\INSTANCIA para instancias con nombre)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>sa   (leave empty for Windows Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>sa   (déjalo vacío para la autenticación de Windows)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>DRIVER={ODBC Driver 18 for SQL Server};Encrypt=no   (add Trusted_Connection=yes for Windows Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>DRIVER={ODBC Driver 18 for SQL Server};Encrypt=no   (añade Trusted_Connection=yes para la autenticación de Windows)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>e.g. postgres, myapp_dev</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ej., postgres, myapp_dev</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>127.0.0.1</source>
-        <translation type="unfinished"></translation>
+        <translation>127.0.0.1</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>postgres</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>postgres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optional: sslmode=disable;connect_timeout=10  (use sslmode=require for production / managed PG)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opcional: sslmode=disable;connect_timeout=10  (usa sslmode=require para producción / PG administrado)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>e.g. mysql, myapp_dev</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ej., mysql, myapp_dev</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>root</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>root</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optional: SSL_CA=/path/to/ca.pem;MYSQL_OPT_CONNECT_TIMEOUT=10</source>
-        <translation type="unfinished"></translation>
+        <translation>Opcional: SSL_CA=/ruta/a/ca.pem;MYSQL_OPT_CONNECT_TIMEOUT=10</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>paste from MSSQL_SA_PASSWORD in docker/sql-server-local.yml</source>
-        <translation type="unfinished"></translation>
+        <translation>pega el valor de MSSQL_SA_PASSWORD de docker/sql-server-local.yml</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>&lt;b&gt;SQL Server / ODBC driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux (Debian/Ubuntu):&lt;/b&gt; install Qt&apos;s ODBC plugin &lt;i&gt;and&lt;/i&gt; Microsoft&apos;s ODBC driver:&lt;br&gt;&lt;code&gt;sudo apt-get install libqt5sql5-odbc unixodbc-dev&lt;/code&gt;&lt;br&gt;&lt;code&gt;curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&lt;/code&gt;&lt;br&gt;&lt;code&gt;sudo ACCEPT_EULA=Y apt-get install msodbcsql18&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew tap microsoft/mssql-release &amp;amp;&amp;amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Falta el controlador SQL Server / ODBC.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux (Debian/Ubuntu):&lt;/b&gt; instala el complemento ODBC de Qt &lt;i&gt;y&lt;/i&gt; el controlador ODBC de Microsoft:&lt;br&gt;&lt;code&gt;sudo apt-get install libqt5sql5-odbc unixodbc-dev&lt;/code&gt;&lt;br&gt;&lt;code&gt;curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&lt;/code&gt;&lt;br&gt;&lt;code&gt;sudo ACCEPT_EULA=Y apt-get install msodbcsql18&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew tap microsoft/mssql-release &amp;amp;&amp;amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; ya viene incluido con Qt; reinicia Notepatra.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;PostgreSQL driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-psql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; already bundled with &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Falta el controlador de PostgreSQL.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-psql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; ya viene incluido con &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; ya viene incluido con Qt; reinicia Notepatra.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;MySQL driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-mysql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; already bundled with &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Falta el controlador de MySQL.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-mysql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; ya viene incluido con &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; ya viene incluido con Qt; reinicia Notepatra.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;DuckDB isn&apos;t in this Lite build.&lt;/b&gt; Download the &lt;b&gt;Full&lt;/b&gt; release — Linux, macOS and Windows Full all bundle the DuckDB v1.1.3 engine next to the binary. (Developers can also build the Full flavor from source with &lt;code&gt;-DNOTEPATRA_FULL=ON&lt;/code&gt;.)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;DuckDB no está en esta compilación Lite.&lt;/b&gt; Descarga la versión &lt;b&gt;Full&lt;/b&gt;: las compilaciones Full de Linux, macOS y Windows incluyen el motor DuckDB v1.1.3 junto al binario. (Los desarrolladores también pueden compilar la variante Full desde el código fuente con &lt;code&gt;-DNOTEPATRA_FULL=ON&lt;/code&gt;.)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;%1 plugin is not available on this system.&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;El complemento %1 no está disponible en este sistema.&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for a local SQL Server, run &lt;code&gt;bash scripts/sql-server-local-setup.sh&lt;/code&gt; to spin up a Docker container + seed a sample DB. Named instances (&lt;code&gt;SERVER\SQLEXPRESS&lt;/code&gt;) use the SQL Browser service — leave Port at &lt;i&gt;default&lt;/i&gt;. Windows Auth: clear Username + add &lt;code&gt;Trusted_Connection=yes&lt;/code&gt; in Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Consejo:&lt;/b&gt; para un SQL Server local, ejecuta &lt;code&gt;bash scripts/sql-server-local-setup.sh&lt;/code&gt; para levantar un contenedor Docker y cargar una base de datos de ejemplo. Las instancias con nombre (&lt;code&gt;SERVER\SQLEXPRESS&lt;/code&gt;) usan el servicio SQL Browser: deja Puerto en &lt;i&gt;predeterminado&lt;/i&gt;. Autenticación de Windows: borra Usuario y añade &lt;code&gt;Trusted_Connection=yes&lt;/code&gt; en Opciones.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for managed Postgres (RDS, Cloud SQL, Neon), add &lt;code&gt;sslmode=require&lt;/code&gt; in Options. For Unix-socket connections, leave Host empty and put the socket dir in Options as &lt;code&gt;host=/var/run/postgresql&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Consejo:&lt;/b&gt; para Postgres administrado (RDS, Cloud SQL, Neon), añade &lt;code&gt;sslmode=require&lt;/code&gt; en Opciones. Para conexiones por socket Unix, deja Servidor vacío y pon el directorio del socket en Opciones como &lt;code&gt;host=/var/run/postgresql&lt;/code&gt;.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for TLS-required servers (RDS, PlanetScale), add &lt;code&gt;SSL_CA=/path/to/ca.pem&lt;/code&gt; in Options. For Unix sockets, set Host to an empty string and add &lt;code&gt;UNIX_SOCKET=/var/run/mysqld/mysqld.sock&lt;/code&gt; in Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Consejo:&lt;/b&gt; para servidores que requieren TLS (RDS, PlanetScale), añade &lt;code&gt;SSL_CA=/path/to/ca.pem&lt;/code&gt; en Opciones. Para sockets Unix, deja Servidor como una cadena vacía y añade &lt;code&gt;UNIX_SOCKET=/var/run/mysqld/mysqld.sock&lt;/code&gt; en Opciones.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; SQLite is file-based — no host / port / credentials. Use &lt;b&gt;Browse…&lt;/b&gt; to pick the .db file. The file is created if it doesn&apos;t exist on first connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Consejo:&lt;/b&gt; SQLite se basa en archivos: sin servidor / puerto / credenciales. Usa &lt;b&gt;Examinar…&lt;/b&gt; para elegir el archivo .db. El archivo se crea en la primera conexión si no existe.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; the Database field accepts &lt;code&gt;:memory:&lt;/code&gt;, a .duckdb file, or a path to CSV / Parquet / JSON / S3 — DuckDB reads them all directly. For S3 sources, fill Options with &lt;code&gt;region;access_key_id;secret;session_token&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Consejo:&lt;/b&gt; el campo Base de datos acepta &lt;code&gt;:memory:&lt;/code&gt;, un archivo .duckdb o una ruta a CSV / Parquet / JSON / S3; DuckDB los lee todos directamente. Para orígenes S3, rellena Opciones con &lt;code&gt;region;access_key_id;secret;session_token&lt;/code&gt;.</translation>
     </message>
 </context>
 <context>
@@ -2907,160 +2948,160 @@ No differences found.</source>
     <message>
         <location filename="../src/dbtree.cpp" line="+273"/>
         <source>Database Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorador de bases de datos</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Browse your saved database connections. Click a connection to load its tables (lazy — only fetched on click). Right-click a table for schema export, sampling, or quick queries.</source>
-        <translation type="unfinished"></translation>
+        <translation>Explora tus conexiones de base de datos guardadas. Haz clic en una conexión para cargar sus tablas (bajo demanda: solo se obtienen al hacer clic). Haz clic derecho en una tabla para exportar el esquema, obtener una muestra o hacer consultas rápidas.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Connection:</source>
-        <translation type="unfinished"></translation>
+        <translation>Conexión:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(no connections saved)</source>
-        <translation type="unfinished"></translation>
+        <translation>(no hay conexiones guardadas)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>↻ Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>↻ Actualizar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Re-introspect the selected connection</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver a inspeccionar la conexión seleccionada</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Filtro:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>type to filter tables / columns</source>
-        <translation type="unfinished"></translation>
+        <translation>escribe para filtrar tablas / columnas</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Object</source>
-        <translation type="unfinished"></translation>
+        <translation>Objeto</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Detail</source>
-        <translation type="unfinished"></translation>
+        <translation>Detalle</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>No DB connections saved. Add one in Tools → Database Connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay conexiones de base de datos guardadas. Añade una en Herramientas → Conexiones de bases de datos.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click a connection to load its schema.</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic en una conexión para cargar su esquema.</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+36"/>
         <source>(click to load)</source>
-        <translation type="unfinished"></translation>
+        <translation>(haz clic para cargar)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>✗ Connection &apos;%1&apos; not found</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ No se encontró la conexión &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Loading schema for %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargando el esquema de %1 …</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✗ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>(default)</source>
         <comment>database schema</comment>
-        <translation type="unfinished"></translation>
+        <translation>(predeterminado)</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n tables</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n tabla</numerusform>
+            <numerusform>%n tablas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n cols</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n columna</numerusform>
+            <numerusform>%n columnas</numerusform>
         </translation>
     </message>
     <message>
         <location line="-28"/>
         <source>✗ %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1: %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(no tables)</source>
-        <translation type="unfinished"></translation>
+        <translation>(sin tablas)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 connected — 0 tables</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 conectada: 0 tablas</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>%1 connected — %2 tables across %3 schemas</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 conectada: %2 tablas en %3 esquemas</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Send schema to AI</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar el esquema a la IA</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sample 10 rows (clipboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra de 10 filas (portapapeles)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy SELECT * (clipboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar SELECT * (portapapeles)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Schema for %1 pinned for next AI prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Esquema de %1 fijado para la próxima instrucción a la IA</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✓ SELECT … LIMIT 10 copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ SELECT … LIMIT 10 copiado al portapapeles</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✓ SELECT * copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ SELECT * copiado al portapapeles</translation>
     </message>
 </context>
 <context>
@@ -3068,73 +3109,73 @@ No differences found.</source>
     <message>
         <location filename="../src/diagram/diagram_ai_dialog.cpp" line="+65"/>
         <source>Generate diagram with AI</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar un diagrama con IA</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Describe the diagram you want:</source>
-        <translation type="unfinished"></translation>
+        <translation>Describe el diagrama que quieres:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>e.g. A user-login flow: enter credentials, validate, go to the dashboard on success or show an error and retry. Users are stored in a database.</source>
-        <translation type="unfinished"></translation>
+        <translation>p. ej., un flujo de inicio de sesión: introducir credenciales, validar, ir al panel si todo va bien o mostrar un error y reintentar. Los usuarios se guardan en una base de datos.</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+47"/>
         <source>Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar</translation>
     </message>
     <message>
         <location line="-40"/>
         <source>Review — edit freely before inserting:</source>
-        <translation type="unfinished"></translation>
+        <translation>Revisión: edita libremente antes de insertar:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generated .npd appears here for review.</source>
-        <translation type="unfinished"></translation>
+        <translation>El .npd generado aparece aquí para revisarlo.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>Generando…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Type a description first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe primero una descripción.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Generating with the local model…</source>
-        <translation type="unfinished"></translation>
+        <translation>Generando con el modelo local…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Generating with %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Generando con %1…</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Review the .npd above, then Insert (or Generate again).</source>
-        <translation type="unfinished"></translation>
+        <translation>Revisa el .npd de arriba y luego pulsa Insertar (o Generar de nuevo).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Generation failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>La generación falló: %1</translation>
     </message>
 </context>
 <context>
@@ -3143,105 +3184,105 @@ No differences found.</source>
         <location filename="../src/diagram/diagram_editor.cpp" line="+47"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
-        <translation type="unfinished"></translation>
+        <translation>Nuevo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Start a new diagram from a template</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear un diagrama nuevo a partir de una plantilla</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Flow chart</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama de flujo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>ER diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama ER</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>System design</source>
-        <translation type="unfinished"></translation>
+        <translation>Diseño de sistema</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Open</source>
         <comment>verb: open a diagram file</comment>
-        <translation type="unfinished"></translation>
+        <translation>Abrir</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open a .npd diagram file</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir un archivo de diagrama .npd</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Save the .npd source</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el código fuente .npd</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>AI Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar con IA</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Describe a diagram in words; review the generated .npd before inserting</source>
-        <translation type="unfinished"></translation>
+        <translation>Describe un diagrama con palabras; revisa el .npd generado antes de insertarlo</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+218"/>
         <source>Import Mermaid</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar Mermaid</translation>
     </message>
     <message>
         <location line="-216"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
-        <translation type="unfinished"></translation>
+        <translation>Pega un diagrama de flujo de Mermaid y conviértelo a .npd</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Export the rendered diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar el diagrama representado</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Fit</source>
         <comment>button: fit the diagram to the view</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ajustar</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fit the diagram to the view</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustar el diagrama a la vista</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ayuda</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How to create a diagram + .npd syntax (shapes, icons, arrows)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo crear un diagrama + sintaxis .npd (formas, iconos, flechas)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>New diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama nuevo</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -3251,72 +3292,78 @@ node a (Start)
 node b [Process]
 a -&gt; b : go</source>
         <extracomment>The lines after the blank line are .npd source code: keep them unchanged.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Escribe .npd aquí, o elige Nuevo ▾ para usar una plantilla.
+
+node a (Start)
+node b [Process]
+a -&gt; b : go</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2 · análisis correcto</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n node(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n nodo</numerusform>
+            <numerusform>%n nodos</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n edge(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n conexión</numerusform>
+            <numerusform>%n conexiones</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%1 · (%n node(s))</source>
         <extracomment>%1 is a .npd parse error (English; it is shared with the AI and MCP tools).</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · (%n nodo)</numerusform>
+            <numerusform>%1 · (%n nodos)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+17"/>
         <location line="+4"/>
         <source>Open diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir diagrama</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>Notepatra diagram (*.npd);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama de Notepatra (*.npd);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Could not read:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo leer:
+%1</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+18"/>
         <source>Save diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar diagrama</translation>
     </message>
     <message>
         <location line="-17"/>
         <source>Notepatra diagram (*.npd)</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama de Notepatra (*.npd)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Could not write:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir:
+%1</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -3324,43 +3371,46 @@ a -&gt; b : go</source>
 %1
 
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir:
+%1
+
+%2</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Export diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar diagrama</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 (*.%2);;All files (*)</source>
         <extracomment>File-dialog filter; %1 is a format name such as PNG, %2 its extension.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (*.%2);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Exported %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportado %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Paste a Mermaid flowchart, then Import:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pega un diagrama de flujo de Mermaid y luego pulsa Importar:</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing to import.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay nada que importar.</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Diagrams — how to create one</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagramas: cómo crear uno</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -3454,7 +3504,95 @@ check -&amp;gt; start : no
 dash -&amp;gt; db&lt;/pre&gt;
 </source>
         <extracomment>Rich-text help page: translate the prose; keep the HTML tags and the .npd source lines inside &lt;pre&gt; and &lt;code&gt; unchanged.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>
+&lt;h2&gt;Tres formas de crear un diagrama&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;b&gt;Generar con IA&lt;/b&gt;: haz clic, describe lo que quieres con tus palabras
+    (&quot;un flujo de inicio de sesión con validación; usuarios en una base de datos&quot;), revisa el
+    diagrama generado y luego pulsa Insertar. &lt;i&gt;Sin sintaxis que aprender.&lt;/i&gt;&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Nuevo&lt;/b&gt;: parte de una plantilla de flujo, ER o sistema y ajústala.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Escribe .npd&lt;/b&gt; en el panel izquierdo: el lienzo de la derecha se actualiza mientras escribes.
+    (O usa &lt;b&gt;Importar Mermaid&lt;/b&gt; si ya tienes un diagrama de flujo de Mermaid).&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;h3&gt;Formas: el contorno de un nodo&lt;/h3&gt;
+&lt;pre&gt;node a (Start)          píldora — inicio / fin
+node b [Process]        caja    — predeterminada
+node c {Valid?}         rombo   — decisión
+node d ([Users])        cilindro — base de datos&lt;/pre&gt;
+
+&lt;h3&gt;Iconos: glifos enriquecidos&lt;/h3&gt;
+&lt;pre&gt;icon db :database &quot;Users DB&quot;&lt;/pre&gt;
+&lt;p&gt;Nombres de iconos: &lt;code&gt;database, server, user, patient, hospital, document,
+cloud, gear, table, process, decision, chart&lt;/code&gt;.&lt;/p&gt;
+
+&lt;h3&gt;Flechas y conexiones&lt;/h3&gt;
+&lt;pre&gt;a -&amp;gt; b                  flecha de a a b
+a -&amp;gt; b : yes            flecha con etiqueta (espacio antes de los dos puntos)
+a &amp;lt;-&amp;gt; b : sync          bidireccional (etiqueta opcional)
+a -.-&amp;gt; b                discontinua — asíncrona / opcional / sin garantía
+a &amp;lt;.-&amp;gt; b                discontinua en ambos sentidos
+a -&amp;gt; b -&amp;gt; c : ok        cadena — de a a b y luego de b a c; la etiqueta va en el último tramo&lt;/pre&gt;
+&lt;p&gt;Los colores van en las líneas &lt;b&gt;node&lt;/b&gt; (ver más abajo), no en las líneas de conexión.&lt;/p&gt;
+
+&lt;h3&gt;Formas limpias: el detalle, al pasar el puntero&lt;/h3&gt;
+&lt;pre&gt;node dash [Dashboard] :: &quot;Loads the saved session and open tabs&quot;&lt;/pre&gt;
+&lt;p&gt;El texto corto se queda en la forma; el texto completo aparece al pasar el puntero sobre el nodo.&lt;/p&gt;
+
+&lt;h3&gt;Colorear símbolos individuales (opcional)&lt;/h3&gt;
+&lt;pre&gt;node start (Start) green
+node proc  [Process] #1565c0
+node check {Valid?} orange
+node err   [Error] red&lt;/pre&gt;
+&lt;p&gt;Añade un color &lt;b&gt;después de la forma&lt;/b&gt;: un valor &lt;code&gt;#hex&lt;/code&gt; (&lt;code&gt;#1565c0&lt;/code&gt;)
+o un nombre común en inglés (green, blue, orange, red, teal, purple…). Con una paleta &lt;b&gt;clara&lt;/b&gt;
+(paper, slate), el nodo se &lt;b&gt;tiñe&lt;/b&gt;: un tono suave del color, un borde con el color
+pleno y el texto oscuro normal. Con una paleta &lt;b&gt;oscura&lt;/b&gt;, el nodo se rellena por completo
+con texto de contraste automático. En ambos casos sigue siendo legible. Los nodos sin color conservan la
+&lt;b&gt;paleta&lt;/b&gt; del diagrama, así que si no coloreas ninguno obtienes un aspecto monocromo limpio.&lt;/p&gt;
+&lt;p&gt;El color funciona en &lt;b&gt;todos los tipos de nodo y en todos los diagramas&lt;/b&gt;: cajas, píldoras, decisiones,
+cilindros de base de datos (&lt;code&gt;node t ([Table]) green&lt;/code&gt;) e iconos
+(&lt;code&gt;icon db :database &quot;DB&quot; #1565c0&lt;/code&gt;), tanto en diagramas de flujo como ER &lt;em&gt;y&lt;/em&gt; de sistema.
+El color va después de la forma y antes de cualquier texto emergente &lt;code&gt;::&lt;/code&gt;.&lt;/p&gt;
+
+&lt;h3&gt;Agrupar, anotar, explicar&lt;/h3&gt;
+&lt;pre&gt;group &quot;Edge tier&quot; : cdn api      dibuja un contenedor con etiqueta detrás de esos nodos
+note api &quot;Rate-limited to 100 rps&quot;   una pequeña tarjeta fijada junto al nodo
+legend dashed &quot;async&quot;            fila de leyenda — muestra de línea discontinua
+legend #cc785c &quot;hot path&quot;        fila de leyenda — muestra de color&lt;/pre&gt;
+&lt;p&gt;Cada id de un &lt;code&gt;group&lt;/code&gt; debe ser un nodo real, y un nodo solo puede estar en
+&lt;b&gt;un&lt;/b&gt; grupo. El cuadro de leyenda solo aparece si escribes al menos una
+línea &lt;code&gt;legend&lt;/code&gt;.&lt;/p&gt;
+
+&lt;h3&gt;Título, dirección, paleta, pie&lt;/h3&gt;
+&lt;pre&gt;diagram flow            flow | er | system
+title &quot;User Login&quot;
+direction LR            TB (de arriba abajo, predeterminado) | LR (de izquierda a derecha)
+palette auto            auto | paper | slate | clay | ocean | forest | mono | default
+textbox &quot;A caption shown under the diagram.&quot;&lt;/pre&gt;
+&lt;p&gt;&lt;b&gt;auto&lt;/b&gt; (el valor predeterminado si no escribes ninguna línea palette) sigue el tema de la aplicación:
+la paleta clara &lt;b&gt;paper&lt;/b&gt; con un tema claro y la oscura &lt;b&gt;default&lt;/b&gt; con un
+tema oscuro. &lt;b&gt;paper&lt;/b&gt; y &lt;b&gt;slate&lt;/b&gt; son claras; las demás son oscuras.&lt;/p&gt;
+
+&lt;h3&gt;Lienzo y exportación&lt;/h3&gt;
+&lt;p&gt;Arrastra para desplazarte, usa la rueda para hacer zoom y haz doble clic para ajustar. Exporta el diagrama
+con el botón &lt;b&gt;Exportar&lt;/b&gt;: &lt;b&gt;PNG, JPEG y PDF&lt;/b&gt; en todas las compilaciones, además de
+&lt;b&gt;SVG, HTML y WebP&lt;/b&gt; si tu Qt tiene el módulo Svg / el complemento de imágenes WebP.
+El menú solo muestra los formatos que esta compilación puede escribir.&lt;/p&gt;
+
+&lt;h3&gt;Un ejemplo completo&lt;/h3&gt;
+&lt;pre&gt;diagram flow
+title &quot;User Login&quot;
+palette auto
+node start (Start) green
+node check {Valid?} orange
+node dash [Dashboard] #1565c0 :: &quot;Loads saved session + tabs&quot;
+icon db :database &quot;Users&quot;
+start -&amp;gt; check
+check -&amp;gt; dash : yes
+check -&amp;gt; start : no
+dash -&amp;gt; db&lt;/pre&gt;
+</translation>
     </message>
 </context>
 <context>
@@ -3462,7 +3600,7 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/diagram/diagram_view.cpp" line="+83"/>
         <source>Diagram preview — type .npd on the left</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa del diagrama: escribe .npd a la izquierda</translation>
     </message>
 </context>
 <context>
@@ -3470,42 +3608,42 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/edit_plan.cpp" line="+375"/>
         <source>Apply All</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write every file in the plan to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribir en el disco todos los archivos del plan</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Apply Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar selección</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write only checked files</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribir solo los archivos marcados</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reject All</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechazar todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard the plan without writing any files</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar el plan sin escribir ningún archivo</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>↶ Undo apply</source>
-        <translation type="unfinished"></translation>
+        <translation>↶ Deshacer aplicación</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Restore the files from the last Apply to their previous content</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurar el contenido anterior de los archivos del último Aplicar</translation>
     </message>
 </context>
 <context>
@@ -3513,27 +3651,27 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location line="-189"/>
         <source>Include in Apply Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir en Aplicar selección</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>✓ applied</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ aplicado</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>Diferencias</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show before/after preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar la vista previa de antes/después</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove this edit from the plan</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar esta edición del plan</translation>
     </message>
 </context>
 <context>
@@ -3542,17 +3680,18 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/editor.cpp" line="+303"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 px, %2 px</translation>
     </message>
     <message>
         <location line="+540"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se abrió &quot;%1&quot;: %2 GB supera tu límite de memoria de %3 GB. Auméntalo en Preferencias → Edición → Archivos grandes y vuelve a abrir el archivo.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Large file</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo grande</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3561,102 +3700,107 @@ dash -&amp;gt; db&lt;/pre&gt;
 Notepatra can open it, but loading needs roughly that much free RAM and may be slow or fail on a low-memory system. You can raise the limit in Preferences → Editing → Large files.
 
 Open it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; ocupa %2 GB, más que tu límite de memoria de %3 GB.
+
+Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de RAM libre y puede ser lenta o fallar en un sistema con poca memoria. Puedes aumentar el límite en Preferencias → Edición → Archivos grandes.
+
+¿Abrirlo de todos modos?</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>&quot;%1&quot;: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot;: %2</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Error</translation>
     </message>
     <message>
         <location line="+135"/>
         <source>Unknown encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>Codificación desconocida</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not find a codec for %1. Falling back to UTF-8.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró un códec para %1. Se usará UTF-8.</translation>
     </message>
     <message>
         <location line="+180"/>
         <source>Pixel rulers</source>
-        <translation type="unfinished"></translation>
+        <translation>Reglas de píxeles</translation>
     </message>
     <message>
         <location line="+609"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Deshacer</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Rehacer</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>Cor&amp;tar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Copiar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Pegar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccion&amp;ar todo</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Toggle &amp;Line Comment  (no syntax for %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario de &amp;línea  (sin sintaxis para %1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Line Comment  (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario de &amp;línea  (%1)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Toggle &amp;Block Comment  (no syntax for %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario de &amp;bloque  (sin sintaxis para %1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Block Comment  (%1 %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario de &amp;bloque  (%1 %2)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Comment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>C&amp;omentar línea</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Uncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>De&amp;scomentar línea</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Co&amp;mment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>Co&amp;mentar bloque</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Un&amp;comment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>D&amp;escomentar bloque</translation>
     </message>
 </context>
 <context>
@@ -3664,12 +3808,12 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fileexplorer.cpp" line="+202"/>
         <source>Hide &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Ocultar &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Show hidden (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar ocultos (%1)</translation>
     </message>
 </context>
 <context>
@@ -3677,32 +3821,32 @@ Open it anyway?</source>
     <message>
         <location filename="../src/findreplace.cpp" line="+53"/>
         <source>Find / Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar / Reemplazar</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find in Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar en archivos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mark</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir a</translation>
     </message>
     <message>
         <location line="+33"/>
@@ -3710,97 +3854,98 @@ Open it anyway?</source>
         <location line="+88"/>
         <location line="+68"/>
         <source>Find what:</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar:</translation>
     </message>
     <message>
         <location line="-250"/>
         <location line="+113"/>
         <source>Match &amp;case</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Coincidir mayúsculas y minúsculas</translation>
     </message>
     <message>
         <location line="-112"/>
         <location line="+113"/>
         <source>Match &amp;whole word only</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo pala&amp;bras completas</translation>
     </message>
     <message>
         <location line="-112"/>
         <location line="+113"/>
         <source>Wra&amp;p around</source>
-        <translation type="unfinished"></translation>
+        <translation>Bús&amp;queda circular</translation>
     </message>
     <message>
         <location line="-105"/>
         <location line="+113"/>
         <source>Search Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de búsqueda</translation>
     </message>
     <message>
         <location line="-111"/>
         <source>&amp;Normal</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>&amp;Normal</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>E&amp;xtended (\n, \r, \t, \0, \x...)</source>
-        <translation type="unfinished"></translation>
+        <translation>E&amp;xtendido (\n, \r, \t, \0, \x...)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Regular &amp;expression</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Expresión regular</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>. matches &amp;newline</source>
-        <translation type="unfinished"></translation>
+        <translation>. coincide con &amp;salto de línea</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Dirección</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Up</source>
-        <translation type="unfinished"></translation>
+        <translation>A&amp;rriba</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Aba&amp;jo</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>In se&amp;lection</source>
-        <translation type="unfinished"></translation>
+        <translation>En la se&amp;lección</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+88"/>
         <source>Find &amp;Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar si&amp;guiente</translation>
     </message>
     <message>
         <location line="-87"/>
         <source>Find Pre&amp;vious</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar &amp;anterior</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Coun&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>Con&amp;tar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find All in Current</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar todo en el documento actual</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find All in All &amp;Opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar todo en todos los d&amp;ocumentos abiertos</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3809,214 +3954,216 @@ Open it anyway?</source>
         <location line="+47"/>
         <location line="+45"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="-218"/>
         <source>Replace with:</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar con:</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Normal</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Extended</source>
-        <translation type="unfinished"></translation>
+        <translation>Extendido</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+84"/>
         <location line="+48"/>
         <source>Regex</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Regex</translation>
     </message>
     <message>
         <location line="-126"/>
         <source>In selection</source>
-        <translation type="unfinished"></translation>
+        <translation>En la selección</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Reemplazar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar &amp;todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace All in All &amp;Opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar todo en todos los d&amp;ocumentos abiertos</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Directorio:</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Filters:</source>
-        <translation type="unfinished"></translation>
+        <translation>Filtros:</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+48"/>
         <source>Match case</source>
-        <translation type="unfinished"></translation>
+        <translation>Coincidir mayúsculas y minúsculas</translation>
     </message>
     <message>
         <location line="-47"/>
         <location line="+48"/>
         <source>Whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>Palabra completa</translation>
     </message>
     <message>
         <location line="-46"/>
         <source>In all sub-folders</source>
-        <translation type="unfinished"></translation>
+        <translation>En todas las subcarpetas</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hidden folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Carpetas ocultas</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Find All</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar todo</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Select Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar directorio</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Purge for each search</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaciar en cada búsqueda</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Mark All</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcar todo</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clear All Marks</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar todas las marcas</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>All marks cleared</source>
-        <translation type="unfinished"></translation>
+        <translation>Se borraron todas las marcas</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Línea</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplazamiento</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Enter line number or byte offset...</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduce un número de línea o un desplazamiento en bytes...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Go</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir</translation>
     </message>
     <message>
         <location line="+74"/>
         <location line="+212"/>
         <source>No editor tab active</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ninguna pestaña del editor activa</translation>
     </message>
     <message>
         <location line="-207"/>
         <source>Type something to find</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe algo para buscar</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Found: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Encontrado: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Reached end of document — &quot;%1&quot; not found further</source>
-        <translation type="unfinished"></translation>
+        <translation>Se llegó al final del documento: no se encontró &quot;%1&quot; más adelante</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — &quot;%1&quot; not found further</source>
-        <translation type="unfinished"></translation>
+        <translation>Se llegó al principio del documento: no se encontró &quot;%1&quot; más atrás</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Reached end of document — press Find Next again to wrap to top</source>
-        <translation type="unfinished"></translation>
+        <translation>Se llegó al final del documento: pulsa Buscar siguiente otra vez para continuar desde el principio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — press Find Previous again to wrap to bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Se llegó al principio del documento: pulsa Buscar anterior otra vez para continuar desde el final</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Search wrapped — resumed from top: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>La búsqueda dio la vuelta: se reanudó desde el principio: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Search wrapped — resumed from bottom: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>La búsqueda dio la vuelta: se reanudó desde el final: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Not found anywhere: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró en ninguna parte: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Count: %1 match(es) for &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Contar: %1 coincidencia(s) de &quot;%2&quot;</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin título</translation>
     </message>
     <message numerus="yes">
         <location line="+31"/>
         <source>Find All in Current Document: %n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Buscar todo en el documento actual: %n resultado</numerusform>
+            <numerusform>Buscar todo en el documento actual: %n resultados</numerusform>
         </translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>Buscar todo en todos los documentos abiertos: %1 en %2</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <location line="+245"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n resultado</numerusform>
+            <numerusform>%n resultados</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -4024,78 +4171,78 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+95"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n archivo</numerusform>
+            <numerusform>%n archivos</numerusform>
         </translation>
     </message>
     <message>
         <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar todo en los documentos abiertos: %1 en %2</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n occurrence(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n aparición</numerusform>
+            <numerusform>%n apariciones</numerusform>
         </translation>
     </message>
     <message>
         <location line="+95"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>Buscar en archivos: %1 en %2</translation>
     </message>
     <message>
         <location line="-189"/>
         <source>Replaced 1 occurrence — next match selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Se reemplazó 1 aparición; siguiente coincidencia seleccionada</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Replaced 1 occurrence — no further matches</source>
-        <translation type="unfinished"></translation>
+        <translation>Se reemplazó 1 aparición; no hay más coincidencias</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Next match selected — press Replace again to replace it</source>
-        <translation type="unfinished"></translation>
+        <translation>Siguiente coincidencia seleccionada: pulsa Reemplazar otra vez para reemplazarla</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not found: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Replace All: 0 occurrences replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar todo: se reemplazaron 0 apariciones</translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>Replace All: %n occurrence(s) replaced</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Reemplazar todo: se reemplazó %n aparición</numerusform>
+            <numerusform>Reemplazar todo: se reemplazaron %n apariciones</numerusform>
         </translation>
     </message>
     <message>
         <location line="+141"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar en archivos: 0 resultados para &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Marked first %1 of %2 occurrence(s) — capped for performance on large files</source>
-        <translation type="unfinished"></translation>
+        <translation>Se marcaron las primeras %1 de %2 apariciones; limitado por rendimiento en archivos grandes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Marked %1 occurrence(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Apariciones marcadas: %1</translation>
     </message>
 </context>
 <context>
@@ -4103,158 +4250,158 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fontpack_dialog.cpp" line="+23"/>
         <source>Code · Monospace</source>
-        <translation type="unfinished"></translation>
+        <translation>Código · Monoespaciada</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>UI · Sans-serif</source>
-        <translation type="unfinished"></translation>
+        <translation>Interfaz · Sans serif</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Serif · Prose</source>
-        <translation type="unfinished"></translation>
+        <translation>Serif · Prosa</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Display · Distinctive</source>
-        <translation type="unfinished"></translation>
+        <translation>Titulares · Distintiva</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Regular</source>
-        <translation type="unfinished"></translation>
+        <translation>Normal</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>Negrita</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>Cursiva</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Manage Fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>Administrar fuentes</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Notepatra Font Pack&lt;/b&gt; — install premium open-source fonts on demand. Files are downloaded to &lt;code&gt;%1&lt;/code&gt; and registered with Qt immediately (no restart needed). All fonts are SIL OFL 1.1, Apache 2.0, or MIT — redistributable and royalty-free.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Paquete de fuentes de Notepatra&lt;/b&gt;: instala fuentes de código abierto premium bajo demanda. Los archivos se descargan en &lt;code&gt;%1&lt;/code&gt; y se registran en Qt de inmediato (sin necesidad de reiniciar). Todas las fuentes tienen licencia SIL OFL 1.1, Apache 2.0 o MIT: se pueden redistribuir y están libres de regalías.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Fuente</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Variant</source>
-        <translation type="unfinished"></translation>
+        <translation>Variante</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>License</source>
-        <translation type="unfinished"></translation>
+        <translation>Licencia</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Origin</source>
-        <translation type="unfinished"></translation>
+        <translation>Origen</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Estado</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select none</source>
-        <translation type="unfinished"></translation>
+        <translation>No seleccionar ninguna</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Remove selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar las seleccionadas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Install selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Instalar las seleccionadas</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Instalada</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>No instalada</translation>
     </message>
     <message>
         <location line="+44"/>
         <location line="+26"/>
         <source>No fonts selected</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay fuentes seleccionadas</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>Tick the fonts you want to install, then click Install.</source>
-        <translation type="unfinished"></translation>
+        <translation>Marca las fuentes que quieras instalar y luego haz clic en Instalar.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Selected fonts are already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Las fuentes seleccionadas ya están instaladas.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Downloading %1 font(s)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando %1 fuente(s)…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Tick the fonts you want to remove, then click Remove.</source>
-        <translation type="unfinished"></translation>
+        <translation>Marca las fuentes que quieras quitar y luego haz clic en Quitar.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Removed %1 font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se quitaron %1 fuente(s). El texto que se muestra ahora conserva la familia anterior hasta que reinicies Notepatra.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Downloading %1 %2 — %3 / %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando %1 %2 — %3 / %4</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Failed: %1 %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: %1 %2 — %3</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Done — installed %1 font(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo: se instalaron %1 fuente(s).</translation>
     </message>
 </context>
 <context>
@@ -4262,175 +4409,175 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fmtpanel.cpp" line="+132"/>
         <source>Show Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar diferencias</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Open a side-by-side compare of the last action&apos;s input vs output</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir una comparación lado a lado de la entrada y la salida de la última acción</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>No transformation recorded yet — click Format / Fix / AI Fix first</source>
-        <translation type="unfinished"></translation>
+        <translation>Todavía no se ha registrado ninguna transformación: haz clic primero en Formatear / Corregir / Corrección con IA</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Diff: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Diferencias: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar salida</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing to copy — panel is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay nada que copiar: el panel está vacío</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Copied %1 chars to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Se copiaron %1 caracteres al portapapeles</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Paste content into the panel below, then click a button above</source>
-        <translation type="unfinished"></translation>
+        <translation>Pega el contenido en el panel de abajo y luego haz clic en un botón de arriba</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Session log</source>
-        <translation type="unfinished"></translation>
+        <translation>Registro de la sesión</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>Loaded %1 chars, %2 lines — click a button to transform</source>
-        <translation type="unfinished"></translation>
+        <translation>Se cargaron %1 caracteres, %2 líneas: haz clic en un botón para transformarlo</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Empty input — paste content into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrada vacía: pega primero el contenido en el panel de abajo</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Running %1 on %2 chars...</source>
         <extracomment>%1 is the action (button) name, %2 a character count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutando %1 sobre %2 caracteres...</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Failed: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: %1 — %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Failed: %1 (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: %1 (error desconocido)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Not changed: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin cambios: %1 — %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>not changed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>sin cambios: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Failed: %1 returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: %1 devolvió una salida vacía</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Done: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo: %1 — %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Done: %1 — %2 chars, %3 lines (%4). Click Show Diff to see changes.</source>
         <extracomment>%1 action name, %2 chars, %3 lines, %4 a short list of changes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Listo: %1 — %2 caracteres, %3 líneas (%4). Haz clic en Mostrar diferencias para ver los cambios.</translation>
     </message>
     <message numerus="yes">
         <location line="+32"/>
         <source>%n comma(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n coma</numerusform>
+            <numerusform>%n comas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n brace(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n llave</numerusform>
+            <numerusform>%n llaves</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n bracket(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n corchete</numerusform>
+            <numerusform>%n corchetes</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n quote(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n comilla</numerusform>
+            <numerusform>%n comillas</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>−%1 single→double</source>
         <extracomment>%1 is a count of single quotes turned into double quotes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>−%1 simples→dobles</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>+%n single quote(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>+%n comilla simple</numerusform>
+            <numerusform>+%n comillas simples</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n colon(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n dos puntos</numerusform>
+            <numerusform>%n dos puntos</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1%2 lines</source>
         <extracomment>%1 is + or −, %2 a count of lines.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1%2 líneas</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no structural changes</source>
-        <translation type="unfinished"></translation>
+        <translation>sin cambios estructurales</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>[%1] %2: %3 → %4 caracteres (%5)</translation>
     </message>
 </context>
 <context>
@@ -4438,48 +4585,48 @@ Open it anyway?</source>
     <message>
         <location filename="../src/formatter_tools.cpp" line="+60"/>
         <source>no mis-nested or stray tags found; re-indented with 2 spaces (whitespace only)</source>
-        <translation type="unfinished"></translation>
+        <translation>no se encontraron etiquetas mal anidadas ni sueltas; se volvió a aplicar sangría con 2 espacios (solo espacios en blanco)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Format (2 spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear (2 espacios)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format (4 spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear (4 espacios)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+16"/>
         <source>Minify</source>
-        <translation type="unfinished"></translation>
+        <translation>Minificar</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>Check + Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Validar + formatear</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fix + Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Corregir + formatear</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Check</source>
-        <translation type="unfinished"></translation>
+        <translation>Validar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Auto-Fix</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrección automática</translation>
     </message>
 </context>
 <context>
@@ -4487,17 +4634,17 @@ Open it anyway?</source>
     <message>
         <location filename="../src/functionlist.cpp" line="+14"/>
         <source>  Function List</source>
-        <translation type="unfinished"></translation>
+        <translation>  Lista de funciones</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Classes</source>
-        <translation type="unfinished"></translation>
+        <translation>Clases</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Functions</source>
-        <translation type="unfinished"></translation>
+        <translation>Funciones</translation>
     </message>
 </context>
 <context>
@@ -4505,286 +4652,288 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gitpanel.cpp" line="+107"/>
         <source>SOURCE CONTROL</source>
-        <translation type="unfinished"></translation>
+        <translation>CONTROL DE CÓDIGO FUENTE</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>git not found — install git to enable SCM</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró git: instala git para habilitar el control de código fuente</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+646"/>
         <source>⎇  no repo</source>
-        <translation type="unfinished"></translation>
+        <translation>⎇  sin repositorio</translation>
     </message>
     <message>
         <location line="-643"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtener</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Branch ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>Rama ▾</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Message (Ctrl+Enter to commit)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mensaje (Ctrl+Enter para confirmar)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✓  Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>✓  Confirmar</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>0 files staged</source>
-        <translation type="unfinished"></translation>
+        <translation>0 archivos preparados</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>diff</source>
-        <translation type="unfinished"></translation>
+        <translation>diferencias</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Close inline diff</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar las diferencias en línea</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+551"/>
         <source>↓ Pull</source>
-        <translation type="unfinished"></translation>
+        <translation>↓ Extraer</translation>
     </message>
     <message>
         <location line="-545"/>
         <location line="+546"/>
         <source>↑ Push</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ Enviar</translation>
     </message>
     <message>
         <location line="-538"/>
         <source>Stash ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>Apartar ▾</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+704"/>
         <source>▸  HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>▸  HISTORIAL</translation>
     </message>
     <message>
         <location line="-685"/>
         <source>Load 20 more</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar 20 más</translation>
     </message>
     <message>
         <location line="+144"/>
         <source>git command timed out</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera del comando git</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>Git status</source>
-        <translation type="unfinished"></translation>
+        <translation>Estado de Git</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>(detached HEAD)</source>
-        <translation type="unfinished"></translation>
+        <translation>(HEAD separado)</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>Staged Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambios preparados (%1)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambios (%1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Working tree clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Árbol de trabajo limpio</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Resolve</source>
-        <translation type="unfinished"></translation>
+        <translation>Resolver</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open file with merge-marker helper</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el archivo con el asistente de marcadores de fusión</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+278"/>
         <location line="+175"/>
         <source>Unstage</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar de preparados</translation>
     </message>
     <message>
         <location line="-453"/>
         <location line="+268"/>
         <location line="+187"/>
         <source>Stage</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparar</translation>
     </message>
     <message>
         <location line="-410"/>
         <source>↓ Pull (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>↓ Extraer (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ Push (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ Enviar (%1)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>%1 files staged</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 archivos preparados</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Commit failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al confirmar</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Fetch failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al obtener</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Pull failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al extraer</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Push failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al enviar</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>New branch…</source>
-        <translation type="unfinished"></translation>
+        <translation>Nueva rama…</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+5"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Nueva rama</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>Branch name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la rama:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checkout</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar de rama</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+3"/>
         <location line="+7"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Apartar (stash)</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>Optional stash message:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mensaje opcional para el stash:</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Pop</source>
-        <translation type="unfinished"></translation>
+        <translation>Recuperar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stash pop</source>
-        <translation type="unfinished"></translation>
+        <translation>Recuperar el stash (pop)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stash apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar el stash (apply)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>▾  HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>▾  HISTORIAL</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar cambios</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard local changes for:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar los cambios locales de:
+%1</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+156"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar</translation>
     </message>
     <message>
         <location line="-124"/>
         <source>Diff · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Diferencias · %1</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>(failed to load diff)
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(no se pudieron cargar las diferencias)
+%1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>(file is empty or unreadable)</source>
-        <translation type="unfinished"></translation>
+        <translation>(el archivo está vacío o no se puede leer)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>STAGED</source>
-        <translation type="unfinished"></translation>
+        <translation>PREPARADOS</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>CHANGES</source>
-        <translation type="unfinished"></translation>
+        <translation>CAMBIOS</translation>
     </message>
     <message>
         <location line="+66"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir archivo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open diff</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir diferencias</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Git command failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>El comando de Git falló.</translation>
     </message>
 </context>
 <context>
@@ -4792,67 +4941,67 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
         <source>Hunk · lines %1–%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Fragmento · líneas %1–%2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deletion at line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminación en la línea %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hunk · line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fragmento · línea %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stage Hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparar fragmento</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Revert Hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>Revertir fragmento</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar diferencias</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>git apply --cached for this hunk only</source>
-        <translation type="unfinished"></translation>
+        <translation>git apply --cached solo para este fragmento</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>git apply --reverse — discard this hunk in the working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>git apply --reverse: descarta este fragmento en la copia de trabajo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy unified-diff text to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el texto de las diferencias unificadas al portapapeles</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>Stage failed (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al preparar (%1): %2</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Revert failed (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al revertir (%1): %2</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Cannot synthesize patch (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede sintetizar el parche (%1).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copied!</source>
-        <translation type="unfinished"></translation>
+        <translation>¡Copiado!</translation>
     </message>
 </context>
 <context>
@@ -4860,27 +5009,27 @@ Open it anyway?</source>
     <message>
         <location filename="../src/hexeditor.cpp" line="+23"/>
         <source>Hex Editor — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor hexadecimal — %1</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Error: Cannot open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: no se puede abrir el archivo</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>File: %1 | Size: %2 bytes | Showing: %3 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo: %1 | Tamaño: %2 bytes | Mostrando: %3 bytes</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#DCDCAA;&apos;&gt;[Showing first %1 of %2 bytes]&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;span style=&apos;color:#DCDCAA;&apos;&gt;[Mostrando los primeros %1 de %2 bytes]&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -4888,7 +5037,7 @@ Open it anyway?</source>
     <message>
         <location filename="../src/http_editor_support.cpp" line="+98"/>
         <source>Send Request</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar solicitud</translation>
     </message>
 </context>
 <context>
@@ -4896,12 +5045,12 @@ Open it anyway?</source>
     <message>
         <location filename="../src/http_file.cpp" line="+367"/>
         <source>%1 at offset %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 en el desplazamiento %2</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>top level is not an object</source>
-        <translation type="unfinished"></translation>
+        <translation>el nivel superior no es un objeto</translation>
     </message>
 </context>
 <context>
@@ -4909,69 +5058,69 @@ Open it anyway?</source>
     <message>
         <location filename="../src/inlineedit.cpp" line="+50"/>
         <source>Inline Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Edición en línea</translation>
     </message>
     <message numerus="yes">
         <location line="+20"/>
         <source>%1 · %n line(s)</source>
         <extracomment>%1 = language name, %n = number of selected lines</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · %n línea</numerusform>
+            <numerusform>%1 · %n líneas</numerusform>
         </translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Tell me what you want… (e.g. &quot;convert to async/await&quot;, &quot;add error handling&quot;, &quot;rewrite as one expression&quot;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Dime qué quieres… (p. ej., &quot;convertir a async/await&quot;, &quot;añadir gestión de errores&quot;, &quot;reescribir como una sola expresión&quot;)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+36"/>
         <location line="+52"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="-87"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+148"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>Generando…</translation>
     </message>
     <message>
         <location line="-89"/>
         <source>&lt;span style=&apos;color:%1&apos;&gt;red&lt;/span&gt; = removed · &lt;span style=&apos;color:%2&apos;&gt;green&lt;/span&gt; = added</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1&apos;&gt;rojo&lt;/span&gt; = eliminado · &lt;span style=&apos;color:%2&apos;&gt;verde&lt;/span&gt; = añadido</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Reintentar</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>AI returned an empty response. Try a different instruction or model.</source>
-        <translation type="unfinished"></translation>
+        <translation>La IA devolvió una respuesta vacía. Prueba otra instrucción u otro modelo.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI request failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>La solicitud a la IA falló: %1</translation>
     </message>
 </context>
 <context>
@@ -4979,23 +5128,23 @@ Open it anyway?</source>
     <message>
         <location filename="../src/install_kind.cpp" line="+99"/>
         <source>MSI installer</source>
-        <translation type="unfinished"></translation>
+        <translation>instalador MSI</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>per-user setup</source>
-        <translation type="unfinished"></translation>
+        <translation>instalación por usuario</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>portable zip</source>
-        <translation type="unfinished"></translation>
+        <translation>zip portátil</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>unknown</source>
         <comment>install kind</comment>
-        <translation type="unfinished"></translation>
+        <translation>desconocido</translation>
     </message>
 </context>
 <context>
@@ -5006,7 +5155,10 @@ Open it anyway?</source>
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h1&gt;Guía de ayuda de Notepatra&lt;/h1&gt;
+&lt;p&gt;Abre esta guía desde el menú &lt;b&gt;?&lt;/b&gt; superior siempre que necesites entender qué hace una herramienta integrada o dónde está una función. La fila de iconos da acceso rápido a los flujos de trabajo principales; los menús muestran el resto del editor.&lt;/p&gt;
+
+</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -5020,7 +5172,16 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Primeros pasos&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Crear y abrir archivos:&lt;/b&gt; usa &lt;code&gt;Ctrl+N&lt;/code&gt;, &lt;code&gt;Ctrl+O&lt;/code&gt;, arrastrar y soltar o el menú Archivo.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Guardar y restaurar el trabajo:&lt;/b&gt; la restauración de la sesión y la recuperación tras un cierre inesperado vienen integradas. Los archivos modificados se guardan automáticamente en el almacenamiento de recuperación.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Navegación por el espacio de trabajo:&lt;/b&gt; abre una carpeta como espacio de trabajo y explora los archivos desde la barra lateral con &lt;code&gt;Ctrl+Shift+E&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Barra de estado:&lt;/b&gt; la barra inferior muestra la línea, la columna, el lenguaje, la codificación, el modo de fin de línea, el número de líneas, la longitud y el número de palabras.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Dónde están las funciones:&lt;/b&gt; usa la fila de iconos para las principales herramientas integradas, el menú &lt;b&gt;Herramientas&lt;/b&gt; para las herramientas integradas y los paneles de formateo, el menú &lt;b&gt;Utilidades&lt;/b&gt; para las ayudas más pequeñas y el menú &lt;b&gt;Complementos&lt;/b&gt; para los complementos que instales. En macOS, Utilidades y Complementos están al final del menú Herramientas.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -5034,7 +5195,16 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Edición básica&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Resaltado de sintaxis:&lt;/b&gt; usa el menú Lenguaje o la detección por extensión de archivo. Notepatra admite un amplio conjunto de analizadores léxicos, como Python, JavaScript, C/C++, Java, SQL, JSON, HTML, CSS, Bash, YAML, Markdown, Lua y muchos más.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas de edición de código:&lt;/b&gt; deshacer/rehacer, edición en varias pestañas, coincidencia de llaves, marcadores, duplicación de líneas, movimiento de líneas, alternar comentarios, limpieza de espacios en blanco, conversión de fin de línea y conversión de mayúsculas y minúsculas vienen integrados.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Búsqueda:&lt;/b&gt; buscar, reemplazar, búsqueda con expresiones regulares, buscar en archivos, ir a la línea, navegación por marcadores y navegación por el panel de resultados están integrados.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Controles de vista:&lt;/b&gt; ajuste de línea, plegar/desplegar, marcas de espacios en blanco y de fin de línea, guías de sangría, zoom y pantalla completa están disponibles en el menú Ver.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Temas y fuentes:&lt;/b&gt; cambia entre Claro, Oscuro y Monokai en &lt;b&gt;Configuración &amp;gt; Tema&lt;/b&gt;. Las fuentes predeterminadas del editor están ajustadas para ser más tranquilas y descansar la vista en toda la aplicación.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -5131,7 +5301,99 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Fila de herramientas integradas&lt;/h2&gt;
+&lt;h3&gt;Asistente de IA&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Se abre en una pestaña y funciona con modelos locales de Ollama.&lt;/li&gt;
+&lt;li&gt;Úsalo para explicar código, buscar errores, refactorizar, generar pruebas, añadir comentarios, traducir, optimizar y redactar documentación.&lt;/li&gt;
+&lt;li&gt;El botón del clip adjunta archivos de texto, imágenes, PDF y documentos de Office como contexto adicional para la instrucción.&lt;/li&gt;
+&lt;li&gt;El botón del micrófono permite la conversión de voz a texto cuando la grabación local y la CLI &lt;code&gt;whisper&lt;/code&gt; están disponibles.&lt;/li&gt;
+&lt;li&gt;El botón &lt;code&gt;Restablecer&lt;/code&gt; borra el chat visible y el estado de la sesión del asistente.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Registro de interacciones de IA:&lt;/b&gt; cada solicitud y respuesta a cualquier backend de IA (local o en la nube, incluido Extract de Noter) se registra durante 7 días en &lt;b&gt;Funciones &amp;gt; Registro de interacciones de IA…&lt;/b&gt;, una tabla de auditoría navegable y sin credenciales. Está activado de forma predeterminada y se puede desactivar en &lt;b&gt;Configuración &amp;gt; IA&lt;/b&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Terminal&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Abre una pestaña de terminal integrada, normalmente situada en el directorio del archivo actual.&lt;/li&gt;
+&lt;li&gt;Útil para comandos de compilación, git, gestores de paquetes y trabajo rápido en la shell.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Comparar&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Abre comparaciones lado a lado de archivos o pestañas desde la entrada Comparar.&lt;/li&gt;
+&lt;li&gt;Los botones de navegación se mueven entre las diferencias, y &lt;code&gt;Volver a comparar&lt;/code&gt; recalcula las diferencias después de los cambios.&lt;/li&gt;
+&lt;li&gt;Las filas modificadas y las ediciones a nivel de carácter se resaltan por separado para que veas tanto las líneas cambiadas como los caracteres cambiados.&lt;/li&gt;
+&lt;li&gt;Usa el interruptor de bloqueo para desbloquear los paneles, haz las correcciones directamente en el modo de comparación y luego pulsa &lt;code&gt;Volver a comparar&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;La barra de vista general te da un mapa visual rápido de dónde están las diferencias en el par de archivos.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / Corchetes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Herramientas JSON:&lt;/b&gt; formatear, minificar, corregir JSON mal formado, comparar la salida antes/después y, opcionalmente, corregir con IA local.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas HTML:&lt;/b&gt; formatear y limpiar contenido HTML en un panel de herramientas dedicado.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Formateador SQL:&lt;/b&gt; formateo de SQL en mayúsculas/minúsculas y comparación antes/después.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas de corchetes:&lt;/b&gt; coincidencia de corchetes y ayudas de edición estructural para limpiar el código.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST y Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Cliente REST:&lt;/b&gt; en un archivo &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt;, &lt;code&gt;%9&lt;/code&gt; (Herramientas &amp;gt; Enviar solicitud) envía la solicitud que está bajo el cursor; &lt;code&gt;{{variables}}&lt;/code&gt;, entornos de &lt;code&gt;http-client.env.json&lt;/code&gt;, Importar cURL / Copiar como cURL y un historial de solicitudes.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Integración con Git:&lt;/b&gt; consulta el estado del repositorio y los archivos cambiados, y trabaja con el contexto del repositorio sin salir del editor.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Margen de Git:&lt;/b&gt; los archivos modificados muestran marcas de líneas cambiadas directamente en el margen del editor.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (o la fila de iconos, o &lt;b&gt;Funciones &amp;gt; Noter — Cuaderno de reuniones&lt;/b&gt;) activa o desactiva Noter: abre la pestaña y, si lo pulsas otra vez mientras la pestaña tiene el foco, la cierra. Noter es un espacio de trabajo de reuniones de dos paneles (lista de notas a la izquierda, editor a la derecha). Totalmente local: las notas se guardan en &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt;, sin cuentas ni bots.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (o &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) crea una nota. Una pequeña barra de herramientas superior inserta encabezados de sección &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; y viñetas con casilla; haz clic en una casilla para marcarla como hecha y tachar la línea.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Extract&lt;/b&gt; (botón del pie o &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) ejecuta el backend de IA que configuraste sobre la nota y devuelve un breve &lt;b&gt;resumen&lt;/b&gt; más &lt;b&gt;tareas pendientes, decisiones, preguntas y riesgos&lt;/b&gt;. Una tarea que menciona una hora (&quot;publicar la compilación mañana a las 10&quot;) vuelve con esa fecha y hora ya rellenadas.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Reminders:&lt;/b&gt; haz clic derecho en una nota para crear un recordatorio, o programa tareas pendientes directamente desde Extract (cada una con un calendario y un selector de hora). Cada recordatorio aparece en la sección central &lt;b&gt;Reminders&lt;/b&gt; de la barra lateral, agrupado en &lt;i&gt;Overdue / Today / This week / Later&lt;/i&gt;: haz clic para abrir la nota, en el lápiz para cambiar la hora o en ✕ para eliminarlo. Las notificaciones de escritorio aparecen a la hora indicada siempre que Notepatra esté en ejecución; no hace falta que la pestaña de Noter esté abierta. Los recordatorios que vencen mientras Notepatra está cerrado llegan como una única notificación de recuperación en el siguiente inicio. Al volver a ejecutar Extract se marcan los elementos ya programados para que no tengas duplicados.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Atajos de Noter&lt;/b&gt; (activos mientras la pestaña de Noter tiene el foco): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; nota nueva, &lt;code&gt;Ctrl+Alt+J&lt;/code&gt; saltar al cuadro de búsqueda de notas (cambio rápido entre notas), &lt;code&gt;Ctrl+Alt+E&lt;/code&gt; Extract, &lt;code&gt;Ctrl+Alt+T&lt;/code&gt; saltar a la sección Reminders de la barra lateral, &lt;code&gt;Ctrl+Alt+B&lt;/code&gt; mostrar u ocultar la barra lateral, &lt;code&gt;Ctrl+Alt+P&lt;/code&gt; abrir la nota actual en su propia ventana, &lt;code&gt;F4&lt;/code&gt; marcar o desmarcar la casilla de la línea actual. &lt;code&gt;Ctrl+Alt+N&lt;/code&gt; activa o desactiva la pestaña de Noter desde cualquier lugar.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Generador de contraseñas&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;La fila de iconos (junto a &lt;b&gt;IA&lt;/b&gt;) o &lt;b&gt;Herramientas &amp;gt; Generador de contraseñas — Contraseñas / Frases de contraseña / Claves SSH&lt;/b&gt; lo activa o desactiva: si lo pulsas otra vez mientras la pestaña tiene el foco, se cierra. Funciona totalmente sin conexión: no descarga listas de palabras, no hace llamadas de red y no usa ningún backend.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Tres páginas&lt;/b&gt;, que se eligen en la barra izquierda con &lt;code&gt;Alt+1&lt;/code&gt;, &lt;code&gt;Alt+2&lt;/code&gt; y &lt;code&gt;Alt+3&lt;/code&gt;. &lt;i&gt;Contraseña&lt;/i&gt; toma caracteres sueltos de a-z, A-Z, 0-9 y un conjunto de símbolos seguro para la shell (se excluyen las comillas, la barra invertida, el acento grave y la barra vertical para que la contraseña sobreviva al pegarla en una línea de comandos, un archivo YAML o una cadena de conexión); puedes añadir tus propios caracteres, excluir los que se parecen entre sí &lt;code&gt;0 O 1 l I&lt;/code&gt; y exigir al menos un carácter de cada conjunto. &lt;i&gt;Frase de contraseña&lt;/i&gt; une palabras de una lista integrada de 2048 palabras, así que cada palabra vale exactamente 11 bits.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Clave SSH.&lt;/b&gt; Genera un par OpenSSH: Ed25519 (recomendado), ECDSA P-256 / P-384, RSA 3072 / 4096 o RSA 2048 (heredado), con una frase de contraseña opcional que cifra la clave privada del mismo modo que &lt;code&gt;ssh-keygen&lt;/code&gt;. El comentario se deja &lt;b&gt;vacío&lt;/b&gt; a propósito: &lt;code&gt;ssh-keygen&lt;/code&gt; pondría ahí &lt;code&gt;user@host&lt;/code&gt;, lo que copia tu nombre de usuario y el nombre de tu equipo en cada &lt;code&gt;authorized_keys&lt;/code&gt; donde se pegue la clave. La línea pública y su huella digital SHA256 se muestran al instante; la clave privada permanece oculta hasta que marcas &lt;b&gt;Mostrar clave privada&lt;/b&gt;. &lt;b&gt;Guardar clave privada…&lt;/b&gt; establece los permisos del archivo en &lt;code&gt;0600&lt;/code&gt; antes de escribir, se niega a sobrescribir y escribe el &lt;code&gt;.pub&lt;/code&gt; a su lado. La generación se hace fuera del hilo de la interfaz, así que RSA-4096 tarda unos segundos sin congelar la ventana.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;La cifra de bits es la real.&lt;/b&gt; Es el logaritmo en base 2 de cuántos valores distintos puede producir la configuración actual, no una estimación de lo complicado que parece el resultado. Al marcar &lt;b&gt;Al menos uno de cada conjunto&lt;/b&gt;, el número baja un poco; es correcto, porque esa garantía descarta todas las contraseñas a las que les falta un conjunto.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;No se guarda nada.&lt;/b&gt; La pestaña no es un editor, así que nada de lo que muestra se escribe en &lt;code&gt;session.json&lt;/code&gt;, se envía a un backend de IA ni puede leerlo un cliente MCP conectado. Nada llega al disco a menos que elijas &lt;b&gt;Guardar clave privada…&lt;/b&gt;. &lt;b&gt;Copiar&lt;/b&gt; pone el valor en el portapapeles del sistema y lo retira al cabo de 30 segundos, salvo que mientras tanto hayas copiado otra cosa; ese borrado se activa para la clave privada, no para la pública. Usa &lt;b&gt;Insertar en el editor&lt;/b&gt; o &lt;b&gt;Abrir en una pestaña nueva&lt;/b&gt; cuando sí quieras tenerlo en un archivo.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;La aleatoriedad&lt;/b&gt; procede de la fuente aleatoria del sistema operativo a través del núcleo en Rust, tanto para las contraseñas como para las frases de contraseña y las claves.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Panel de vista previa&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Ver &amp;gt; Panel de vista previa&lt;/b&gt; (&lt;code&gt;%7&lt;/code&gt;, o &lt;b&gt;Vista previa&lt;/b&gt; en la fila de iconos) abre un panel junto al editor que representa la pestaña actual y te sigue cuando cambias de pestaña.&lt;/li&gt;
+&lt;li&gt;Las pestañas &lt;b&gt;Markdown&lt;/b&gt; y &lt;b&gt;HTML&lt;/b&gt; se representan en vivo mientras escribes.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Representación de HTML:&lt;/b&gt; la edición Lite y todas las compilaciones de macOS usan la representación básica (HTML antiguo y una pequeña parte de CSS, sin scripts); en ese caso el encabezado dice &lt;b&gt;Vista previa HTML (básica)&lt;/b&gt;. La edición Full en Linux y Windows usa un motor de navegador con los scripts desactivados y sin cargar nada de la red, y vuelve a la representación básica para archivos de más de 1.5 MB aproximadamente. Una línea bajo el encabezado indica cuál estás viendo.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Abrir en el navegador&lt;/b&gt;, en el encabezado del panel (solo pestañas HTML), abre el archivo guardado en tu navegador predeterminado, que muestra la página real. Muestra la última versión guardada, así que guarda primero; una pestaña sin título debe guardarse antes de poder abrirla.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Cuadernos de Jupyter&lt;/b&gt; (&lt;code&gt;.ipynb&lt;/code&gt;) se muestran en solo lectura: celdas de markdown y de código con sus salidas guardadas.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Cuadernos SQL:&lt;/b&gt; un archivo SQL dividido por líneas &lt;code&gt;-- %%&lt;/code&gt; se convierte en una lista de celdas. Elige una conexión guardada y luego pulsa &lt;b&gt;Ejecutar&lt;/b&gt; en una celda, &lt;b&gt;Ejecutar todo&lt;/b&gt; o &lt;code&gt;%8&lt;/code&gt; en el editor para ejecutar la celda donde está el cursor. Las celdas se ejecutan de una en una.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Analista de datos&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Un modo del panel de IA: abre el panel (&lt;code&gt;%3&lt;/code&gt;) y elige &lt;b&gt;Datos&lt;/b&gt;. Pregunta por tus datos con palabras sencillas; el asistente consulta archivos CSV y tus conexiones de base de datos guardadas y dibuja gráficos en línea en el chat.&lt;/li&gt;
+&lt;li&gt;El modo Datos necesita al menos una conexión guardada. Añade una con &lt;b&gt;Administrar conexiones…&lt;/b&gt; en la fila Datos: SQLite, PostgreSQL, MySQL o SQL Server, además de DuckDB en la edición Full.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Diagrama&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Herramientas &amp;gt; Diagrama — Flujo / ER / Sistema (.npd)&lt;/b&gt; (o &lt;b&gt;Diagrama&lt;/b&gt; en la fila de iconos) activa o desactiva una pestaña de diagrama: texto &lt;code&gt;.npd&lt;/code&gt; a un lado y un lienzo en vivo al otro.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Nuevo&lt;/b&gt; parte de una plantilla de diagrama de flujo, diagrama ER o diseño de sistema. &lt;b&gt;Generar con IA&lt;/b&gt; convierte una descripción en &lt;code&gt;.npd&lt;/code&gt; que revisas antes de insertarlo; &lt;b&gt;Importar Mermaid&lt;/b&gt; convierte un diagrama de flujo de Mermaid pegado.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Exportar&lt;/b&gt; escribe PNG, JPEG o PDF, además de SVG y HTML cuando la compilación incluye Qt SVG.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Proceso auxiliar MCP (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; es un programa independiente y opcional que permite a Claude Desktop, Claude Code y otros clientes MCP ver tus pestañas abiertas, buscar, leer notas de Noter y, con tu aprobación, editar y guardar.&lt;/li&gt;
+&lt;li&gt;Instálalo con &lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; o desde la página de la versión y luego regístralo en tu cliente con la opción &lt;code&gt;--socket&lt;/code&gt; para que se comunique con el editor en ejecución.&lt;/li&gt;
+&lt;li&gt;Es solo local: el cliente lo inicia por stdio y llega a Notepatra a través de un socket local por usuario (una canalización con nombre en Windows).&lt;/li&gt;
+&lt;li&gt;Cada escritura muestra una tarjeta &lt;b&gt;Aprobar / Denegar&lt;/b&gt; dentro de Notepatra y se deniega automáticamente si no respondes. Los archivos de credenciales (claves SSH, &lt;code&gt;.env&lt;/code&gt;, &lt;code&gt;*.pem&lt;/code&gt; y similares) nunca se pueden leer a través de él.&lt;/li&gt;
+&lt;li&gt;Fragmentos de configuración para cada cliente: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+93"/>
@@ -5148,7 +5410,19 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Herramientas, utilidades y paneles&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Herramientas de Markdown:&lt;/b&gt; convierte selecciones en listas, tablas, encabezados, enlaces y bloques de código.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Visor hexadecimal:&lt;/b&gt; abre un archivo guardado en vista hexadecimal.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas de hash:&lt;/b&gt; MD5, SHA-1, SHA-256 y SHA-512 están disponibles en &lt;b&gt;Herramientas&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas Base64:&lt;/b&gt; codifica o descodifica el texto seleccionado directamente desde el menú &lt;b&gt;Herramientas&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas de medición:&lt;/b&gt; &lt;b&gt;Herramientas &amp;gt; Medición&lt;/b&gt; te permite activar o desactivar las reglas del documento y una medida de píxeles con retícula cuando las necesites.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Herramientas de codificación:&lt;/b&gt; UTF-8, BOM, UTF-16, codificaciones heredadas y la conversión de fin de línea están integradas en el flujo de la barra de menús.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Macros:&lt;/b&gt; graba y reproduce acciones del editor desde el menú &lt;b&gt;Macro&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Complementos:&lt;/b&gt; los paneles de formateo integrados están en el menú Herramientas; el menú Complementos muestra los complementos compatibles que instales.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -5160,7 +5434,14 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Comportamiento del lenguaje y del analizador léxico&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;La detección del lenguaje se basa en las extensiones de archivo cuando es posible, pero puedes cambiarla en cualquier momento desde el menú &lt;b&gt;Lenguaje&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;Si un archivo usa una extensión poco común, establece el lenguaje manualmente una vez y trabaja de inmediato con el analizador léxico, el plegado y el resaltado de palabras clave correctos.&lt;/li&gt;
+&lt;li&gt;El mismo estilo de lenguaje y de tema debe mantenerse coherente en las compilaciones de Linux, Windows, macOS y Linux ARM.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -5174,69 +5455,80 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Atajos útiles&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+N&lt;/code&gt; archivo nuevo, &lt;code&gt;Ctrl+O&lt;/code&gt; abrir, &lt;code&gt;Ctrl+S&lt;/code&gt; guardar, &lt;code&gt;Ctrl+W&lt;/code&gt; cerrar pestaña&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+F&lt;/code&gt; buscar, &lt;code&gt;%4&lt;/code&gt; reemplazar, &lt;code&gt;Ctrl+Shift+F&lt;/code&gt; buscar en archivos, &lt;code&gt;Ctrl+G&lt;/code&gt; ir a la línea&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;%3&lt;/code&gt; Asistente de IA, &lt;code&gt;%5&lt;/code&gt; Terminal, &lt;code&gt;Ctrl+Shift+R&lt;/code&gt; Cliente REST, &lt;code&gt;%9&lt;/code&gt; Enviar solicitud (.http), &lt;code&gt;Ctrl+Shift+E&lt;/code&gt; Espacio de trabajo&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; activar o desactivar Noter, &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; nota nueva en Noter (lista completa de atajos de Noter en la sección Noter de arriba)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;%6&lt;/code&gt; pantalla completa, &lt;code&gt;Ctrl+=&lt;/code&gt; / &lt;code&gt;Ctrl+-&lt;/code&gt; zoom, &lt;code&gt;Ctrl+0&lt;/code&gt; restablecer el zoom&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;h2&gt;Practical Tip&lt;/h2&gt;
 &lt;p&gt;If you are unsure where a feature lives, first check the &lt;b&gt;Help&lt;/b&gt; menu for this guide and the shortcut list. Then use the icon row for the main workflows and the &lt;b&gt;Tools&lt;/b&gt; and &lt;b&gt;Utilities&lt;/b&gt; menus for the deeper editing and utility commands.&lt;/p&gt;
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;Consejo práctico&lt;/h2&gt;
+&lt;p&gt;Si no sabes bien dónde está una función, consulta primero el menú &lt;b&gt;Ayuda&lt;/b&gt; para ver esta guía y la lista de atajos. Luego usa la fila de iconos para los flujos de trabajo principales y los menús &lt;b&gt;Herramientas&lt;/b&gt; y &lt;b&gt;Utilidades&lt;/b&gt; para los comandos de edición y utilidades más avanzados.&lt;/p&gt;
+</translation>
     </message>
     <message>
         <location line="+252"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar el explorador de archivos · visible dentro del panel de IA cuando está activado (Ctrl+Shift+E)</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>FILES</source>
-        <translation type="unfinished"></translation>
+        <translation>ARCHIVOS</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Click to toggle file explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic para mostrar u ocultar el explorador de archivos</translation>
     </message>
     <message>
         <location line="+95"/>
         <source>Coding Mode — open something to work on</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo Código: abre algo con lo que trabajar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;b&gt;Coding Mode&lt;/b&gt; works best with a folder or file open so the AI can read, edit, and run git operations against real workspace files.</source>
-        <translation type="unfinished"></translation>
+        <translation>El &lt;b&gt;modo Código&lt;/b&gt; funciona mejor con una carpeta o un archivo abierto para que la IA pueda leer, editar y ejecutar operaciones de git sobre archivos reales del espacio de trabajo.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pick one — you can always change later:</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige una opción (siempre puedes cambiarla después):</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir carpeta…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open File…</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir archivo…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Skip — continue without a workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>Omitir: continuar sin espacio de trabajo</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Open Folder as Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir carpeta como espacio de trabajo</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open File(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir archivo(s)</translation>
     </message>
     <message>
         <location line="+177"/>
@@ -5245,24 +5537,26 @@ Open it anyway?</source>
         <location line="+39"/>
         <location line="+27"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al guardar</translation>
     </message>
     <message>
         <location line="-2317"/>
         <source>Could not write to:
 
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir en:
+
+%1</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Restoring session...</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurando la sesión...</translation>
     </message>
     <message>
         <location line="+1771"/>
         <source>Could not open: %1 (not found or not a file)</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo abrir: %1 (no se encontró o no es un archivo)</translation>
     </message>
     <message>
         <location line="+273"/>
@@ -5271,12 +5565,16 @@ Open it anyway?</source>
 %1
 
 The file may be read-only, locked by another application, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir en:
+
+%1
+
+Es posible que el archivo sea de solo lectura, que otra aplicación lo tenga bloqueado o que no tengas permiso de escritura.</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar como</translation>
     </message>
     <message>
         <location line="+42"/>
@@ -5285,19 +5583,23 @@ The file may be read-only, locked by another application, or you may lack write 
 %1
 
 The path may be invalid, the target drive read-only, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir en:
+
+%1
+
+Es posible que la ruta no sea válida, que la unidad de destino sea de solo lectura o que no tengas permiso de escritura.</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+64"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location line="-63"/>
         <location line="+64"/>
         <source>Save changes to %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Guardar los cambios en %1?</translation>
     </message>
     <message>
         <location line="-57"/>
@@ -5306,12 +5608,16 @@ The path may be invalid, the target drive read-only, or you may lack write permi
 %1
 
 Close cancelled — your edits are still in the tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir en:
+
+%1
+
+Se canceló el cierre; tus ediciones siguen en la pestaña.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar archivo</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -5320,660 +5626,669 @@ Close cancelled — your edits are still in the tab.</source>
 %1
 
 Close cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir en:
+
+%1
+
+Se canceló el cierre.</translation>
     </message>
     <message>
         <location line="+156"/>
         <location line="+6"/>
         <location line="+5"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar nombre</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>New filename:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de archivo nuevo:</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; is not a valid file name. A name cannot contain a path separator.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; no es un nombre de archivo válido. Un nombre no puede contener un separador de ruta.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>A file named &quot;%1&quot; already exists in this folder.
 
 Nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ya existe un archivo llamado &quot;%1&quot; en esta carpeta.
+
+No se cambió el nombre.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al cambiar el nombre</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not rename &quot;%1&quot; to &quot;%2&quot;.
 
 %3</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo cambiar el nombre de &quot;%1&quot; a &quot;%2&quot;.
+
+%3</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>&amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Archivo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;New</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Nuevo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Open...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Abrir...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All Files (*)</source>
         <comment>file dialog filter: translate the words only; keep (*) and add no other ASCII parentheses</comment>
-        <translation type="unfinished"></translation>
+        <translation>Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Folder as Workspace...</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir carpeta como espacio de trabajo...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir carpeta</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Reload from Disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Recargar desde el disco</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Guardar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save &amp;As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar &amp;como...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a Copy As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar una copia como...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Save a Copy As</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar una copia como</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar todo</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar nombre...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce&amp;rrar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All BUT This</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todas EXCEPTO esta</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close All to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todas las de la izquierda</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close All to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todas las de la derecha</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Print...</source>
-        <translation type="unfinished"></translation>
+        <translation>Im&amp;primir...</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Recent &amp;Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos rec&amp;ientes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>E&amp;xit</source>
-        <translation type="unfinished"></translation>
+        <translation>Sa&amp;lir</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Editar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Deshacer</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Rehacer</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>Cor&amp;tar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Copiar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Pegar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Eliminar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccion&amp;ar todo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy to Clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar al portapapeles</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy Full Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar ruta completa</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar nombre de archivo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar directorio</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Convert Case to</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir a</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;UPPERCASE</source>
-        <translation type="unfinished"></translation>
+        <translation>MAYÚSC&amp;ULAS</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;lowercase</source>
-        <translation type="unfinished"></translation>
+        <translation>minúscu&amp;las</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Proper Case</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Tipo título</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Sentence case</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo &amp;oración</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;iNVERT cASE</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;iNVERTIR mAYÚSCULAS</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Line Opera&amp;tions</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaciones de &amp;línea</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Duplicate Current Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Duplicar línea actual</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>D&amp;elete Current Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Eliminar línea actual</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move Line &amp;Up</source>
-        <translation type="unfinished"></translation>
+        <translation>Mover línea &amp;arriba</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move Line &amp;Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Mover línea a&amp;bajo</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sort Lexicographically &amp;Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordenar lexicográficamente as&amp;cendente</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort Lexicographically &amp;Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordenar lexicográficamente desce&amp;ndente</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort as &amp;Integers Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordenar como en&amp;teros ascendente</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort as Integers Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordenar como enteros descendente</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort by &amp;Length Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordenar por &amp;longitud ascendente</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort by Length Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordenar por longitud descendente</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Remove Duplicate Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Quita&amp;r líneas duplicadas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Consecutive Duplicate Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar líneas duplicadas consecutivas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Empty Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar líneas vacías</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Blank Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar líneas en blanco</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Join Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Unir líneas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Reverse Line Order</source>
-        <translation type="unfinished"></translation>
+        <translation>In&amp;vertir el orden de las líneas</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Comment/Uncomment</source>
-        <translation type="unfinished"></translation>
+        <translation>Comentar/descomentar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Line Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario de &amp;línea</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Toggle &amp;Block Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario de &amp;bloque</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Comment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>C&amp;omentar línea</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Uncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>De&amp;scomentar línea</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Co&amp;mment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>Co&amp;mentar bloque</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Un&amp;comment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>D&amp;escomentar bloque</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Blank Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>Operaciones con espacios en blanco</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Trim &amp;Trailing Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Recor&amp;tar espacios finales</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trim &amp;Leading Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Recortar espacios inicia&amp;les</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trim &amp;Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Recortar am&amp;bos</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>TAB to &amp;Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulación a e&amp;spacios</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Space to TA&amp;B</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Espacios a tabulación</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>EOL Conversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Conversión de fin de línea</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Date &amp;Time (short)  — 2026-04-20 13:45</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha y &amp;hora (corta)  — 2026-04-20 13:45</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Date (yyyy-MM-dd)</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Fecha (yyyy-MM-dd)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Date (long)  — April 20, 2026</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha (larga)  — 20 de abril de 2026</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>T&amp;ime (HH:mm:ss)</source>
-        <translation type="unfinished"></translation>
+        <translation>H&amp;ora (HH:mm:ss)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>ISO 8601 timestamp</source>
-        <translation type="unfinished"></translation>
+        <translation>Marca de tiempo ISO 8601</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu&amp;scar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Find...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Buscar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find in Files...</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar en archivos...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find &amp;Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar &amp;siguiente</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Find &amp;Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar &amp;anterior</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Replace...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Reemplazar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Mark...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Marcar...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Go to Line...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ir a la línea...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to Matching &amp;Brace</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir a la &amp;llave correspondiente</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcadores</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar marcador</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Next Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcador siguiente</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Previous Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcador anterior</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Clear All Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar todos los marcadores</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;View</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ver</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Always on Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Siempre visible</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Toggle Full-Screen Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar modo de pantalla completa</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Preview Pane</source>
-        <translation type="unfinished"></translation>
+        <translation>Panel de vista previa</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Run SQL Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar celda SQL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run SQL Cell and Advance</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar celda SQL y avanzar</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Show Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar símbolos</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Show Space and Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar espacios y tabulaciones</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show End of Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar fin de línea</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show Non-Printing Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar caracteres no imprimibles</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reveal invisible Unicode characters such as ZWSP, NBSP and bidirectional controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Revelar caracteres Unicode invisibles como ZWSP, NBSP y los controles bidireccionales</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Control Characters &amp;&amp; Unicode EOL</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar caracteres de control &amp;&amp; EOL Unicode</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reveal C0/C1 control characters and NEL, LS and PS</source>
-        <translation type="unfinished"></translation>
+        <translation>Revelar los caracteres de control C0/C1 y NEL, LS y PS</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Show Every Other Invisible Character</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todos los demás caracteres invisibles</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Everything Notepad++&apos;s tables miss: variation selectors, tag characters, Hangul fillers and the rest of Unicode&apos;s format category</source>
-        <translation type="unfinished"></translation>
+        <translation>Todo lo que se les escapa a las tablas de Notepad++: selectores de variación, caracteres de etiqueta, rellenos de Hangul y el resto de la categoría de formato de Unicode</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Show All Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todos los caracteres</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Non-Printing Character Display</source>
-        <translation type="unfinished"></translation>
+        <translation>Visualización de caracteres no imprimibles</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Abbreviation</source>
-        <translation type="unfinished"></translation>
+        <translation>Abreviatura</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Draw U+200B as &quot;ZWSP&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Dibujar U+200B como &quot;ZWSP&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Codepoint</source>
-        <translation type="unfinished"></translation>
+        <translation>Punto de código</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Draw U+200B as &quot;U+200B&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Dibujar U+200B como &quot;U+200B&quot;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show Indent Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar guía de sangría</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Show Wrap Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar símbolo de ajuste</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Zoom</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>Acercar</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Alejar</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restore Default Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer el zoom predeterminado</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Word Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajuste de línea</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+1"/>
         <source>Fold All</source>
-        <translation type="unfinished"></translation>
+        <translation>Plegar todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unfold All</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplegar todo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Summary...</source>
-        <translation type="unfinished"></translation>
+        <translation>Resumen...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Summary</source>
-        <translation type="unfinished"></translation>
+        <translation>Resumen</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5983,228 +6298,234 @@ Length: %3
 Language: %4
 Encoding: %5
 EOL: %6</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruta: %1
+Líneas: %2
+Longitud: %3
+Lenguaje: %4
+Codificación: %5
+EOL: %6</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>(unsaved)</source>
-        <translation type="unfinished"></translation>
+        <translation>(sin guardar)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Folder as Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>Carpeta como espacio de trabajo</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Folder as Workspace requires Coding mode in the AI dock.</source>
-        <translation type="unfinished"></translation>
+        <translation>Carpeta como espacio de trabajo requiere el modo Código en el panel de IA.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Function List</source>
-        <translation type="unfinished"></translation>
+        <translation>Lista de funciones</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Herramientas</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>IA</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation type="unfinished"></translation>
+        <translation>Acoplar el Asistente de IA a la derecha    Ctrl+Alt+A</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle the AI Assistant as a right-side panel — 3-column layout with file tree on left, editor in middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra u oculta el Asistente de IA como panel a la derecha: diseño de 3 columnas con el árbol de archivos a la izquierda y el editor en el centro.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>Asistente de IA</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Toggle the AI Assistant dock (right side). Persistent chat that sees all your open files + workspace. Configure backends in Settings → Preferences → AI.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra u oculta el panel del Asistente de IA (lado derecho). Chat persistente que ve todos tus archivos abiertos + el espacio de trabajo. Configura los backends en Configuración → Preferencias → IA.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI Interaction Log…</source>
-        <translation type="unfinished"></translation>
+        <translation>Registro de interacciones de IA…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Audit every request/response sent to cloud or local LLMs in the last 7 days. SQLite-backed, credential-scrubbed, opt-out-able.</source>
-        <translation type="unfinished"></translation>
+        <translation>Audita cada solicitud y respuesta enviada a LLM locales o en la nube en los últimos 7 días. Se guarda en SQLite, sin credenciales, y se puede desactivar.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Project Search      Ctrl+Shift+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda en el proyecto      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recursively search file names AND file contents across a folder tree, streamed to a clickable tree.</source>
-        <translation type="unfinished"></translation>
+        <translation>Busca de forma recursiva en los nombres Y en el contenido de los archivos de un árbol de carpetas, con resultados en tiempo real en un árbol en el que se puede hacer clic.</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda en el proyecto</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Workflow</source>
-        <translation type="unfinished"></translation>
+        <translation>Flujo de trabajo</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+12"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>Opens a terminal in a new tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre una terminal en una pestaña nueva.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Markdown Converter</source>
-        <translation type="unfinished"></translation>
+        <translation>Conversor de Markdown</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Selection → Markdown Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → tabla de Markdown</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Markdown List</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → lista de Markdown</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Markdown Code Block</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → bloque de código de Markdown</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → negrita</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → cursiva</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Link</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → enlace</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Heading</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección → encabezado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML → Markdown (strip tags)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML → Markdown (quitar etiquetas)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>REST Client (.http)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente REST (.http)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Opens REST client in a new tab. Select HTTP request first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre el cliente REST en una pestaña nueva. Selecciona primero la solicitud HTTP.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente REST</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Send Request</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar solicitud</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Send the request under the caret in a .http or .rest file to the REST Client.</source>
-        <translation type="unfinished"></translation>
+        <translation>Envía al cliente REST la solicitud que está bajo el cursor en un archivo .http o .rest.</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter — Cuaderno de reuniones (alternar)        Ctrl+Alt+N</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Toggle Noter — meeting notes with AI Extract (summary + action items) and reminders that fire while Notepatra is running. New note: Ctrl+Alt+M.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra u oculta Noter: notas de reuniones con Extract de IA (resumen + tareas pendientes) y recordatorios que avisan mientras Notepatra está en ejecución. Nota nueva: Ctrl+Alt+M.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Diagram — Flow / ER / System (.npd)</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama — Flujo / ER / Sistema (.npd)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Author flow charts, ER diagrams and system designs in .npd text with a live canvas preview, AI generation, and PNG/SVG/PDF/HTML export.</source>
-        <translation type="unfinished"></translation>
+        <translation>Crea diagramas de flujo, diagramas ER y diseños de sistemas en texto .npd con vista previa en vivo en un lienzo, generación con IA y exportación a PNG/SVG/PDF/HTML.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Password Generator — Passwords / Passphrases / SSH keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Generador de contraseñas — Contraseñas / Frases de contraseña / Claves SSH</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generate random passwords, word passphrases or SSH key pairs (Ed25519, ECDSA, RSA) from the OS random source, with a live entropy readout. Nothing is written to disk until you save a key, and the clipboard self-clears.</source>
-        <translation type="unfinished"></translation>
+        <translation>Genera contraseñas aleatorias, frases de contraseña con palabras o pares de claves SSH (Ed25519, ECDSA, RSA) a partir de la fuente aleatoria del sistema operativo, con un indicador de entropía en vivo. No se escribe nada en el disco hasta que guardas una clave, y el portapapeles se borra solo.</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Hex Editor — View Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor hexadecimal — Ver binario</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Hex Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor hexadecimal</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Save the file first to view in hex mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Guarda primero el archivo para verlo en modo hexadecimal.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>How AI Assistant Works...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo funciona el Asistente de IA...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AI Assistant — How It Works</source>
-        <translation type="unfinished"></translation>
+        <translation>Asistente de IA — Cómo funciona</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6234,17 +6555,42 @@ Models: qwen3.5:9b (default), llama3.2:3b, codellama:7b,
         deepseek-coder:6.7b, mistral:7b, phi3:mini
 
 All processing is LOCAL. Nothing leaves your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>ASISTENTE DE IA (integración con Ollama)
+
+Requisitos previos:
+  1. Instala Ollama:  curl -fsSL https://ollama.com/install.sh | sh
+  2. Descarga un modelo: ollama pull qwen3.5:9b
+  3. Inicia el servidor: ollama serve
+
+Uso:
+  1. Selecciona código en el editor
+  2. Abre el panel de IA:  Ctrl+Shift+A
+  3. Haz clic en una acción:
+       Explicar           — explica qué hace el código
+       Buscar errores     — detecta problemas y sugiere correcciones
+       Refactorizar       — reescribe el código de forma más limpia
+       Escribir pruebas   — genera pruebas unitarias
+       Añadir comentarios — anota el código
+       Generar documentación — añade docstrings/JSDoc
+       Optimizar          — mejoras de rendimiento
+       Traducir           — lo convierte a otro lenguaje
+  4. O escribe cualquier instrucción personalizada
+  5. Haz clic en &apos;Insertar en el cursor&apos; o en &apos;Reemplazar selección&apos;
+
+Modelos: qwen3.5:9b (predeterminado), llama3.2:3b, codellama:7b,
+        deepseek-coder:6.7b, mistral:7b, phi3:mini
+
+Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>How REST Client Works...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo funciona el cliente REST...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>REST Client — How It Works</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente REST — Cómo funciona</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -6271,277 +6617,302 @@ Usage:
 Variables: @name = value lines, {{name}} anywhere, and
 environments from http-client.env.json next to the file.
 ### separates multiple requests in one file</source>
-        <translation type="unfinished"></translation>
+        <translation>CLIENTE REST (archivos .http)
+
+Escribe solicitudes HTTP en el editor:
+
+  GET https://api.github.com/users/octocat
+  Authorization: Bearer YOUR_TOKEN
+
+  ###
+
+  POST https://api.example.com/data
+  Content-Type: application/json
+
+  {&quot;name&quot;: &quot;test&quot;, &quot;value&quot;: 42}
+
+Uso:
+  1. Guarda el archivo como .http o .rest
+  2. Pon el cursor en una solicitud y pulsa %1
+     (o haz clic en el marcador verde, o clic derecho &gt; Enviar solicitud)
+  3. La pestaña Cliente REST muestra el estado, el cuerpo y los encabezados
+
+Variables: líneas @nombre = valor, {{nombre}} en cualquier parte, y
+entornos de http-client.env.json junto al archivo.
+### separa varias solicitudes en un mismo archivo</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>F&amp;ormat</source>
-        <translation type="unfinished"></translation>
+        <translation>F&amp;ormato</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>E&amp;ncoding</source>
-        <translation type="unfinished"></translation>
+        <translation>Codificació&amp;n</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reinterpret bytes as</source>
-        <translation type="unfinished"></translation>
+        <translation>Reinterpretar los bytes como</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Discard unsaved changes?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Descartar los cambios sin guardar?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reinterpreting bytes as %1 will reload the file from disk and discard your unsaved edits.
 
 Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Reinterpretar los bytes como %1 volverá a cargar el archivo desde el disco y descartará tus ediciones sin guardar.
+
+¿Continuar?</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Encoding error</source>
-        <translation type="unfinished"></translation>
+        <translation>Error de codificación</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not reload the file as %1. The codec may not be available.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo volver a cargar el archivo como %1. Es posible que el códec no esté disponible.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Convert to</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir a</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Convert to UTF-8 (legacy shortcut)</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir a UTF-8 (atajo heredado)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Lenguaje</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>SQL Dialects</source>
-        <translation type="unfinished"></translation>
+        <translation>Dialectos SQL</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>More Languages</source>
-        <translation type="unfinished"></translation>
+        <translation>Más lenguajes</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Settin&amp;gs</source>
-        <translation type="unfinished"></translation>
+        <translation>Confi&amp;guración</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Preferences...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Preferencias...</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Manage &amp;Fonts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Administrar &amp;fuentes...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Download premium open-source fonts (JetBrains Mono, Fira Code, Cascadia Code, IBM Plex, Inter, Source Serif, …) to use as the editor or UI font.</source>
-        <translation type="unfinished"></translation>
+        <translation>Descarga fuentes de código abierto premium (JetBrains Mono, Fira Code, Cascadia Code, IBM Plex, Inter, Source Serif, …) para usarlas como fuente del editor o de la interfaz.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&amp;Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Tema</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>System (follow OS)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistema (seguir el SO)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Light</source>
         <comment>theme</comment>
-        <translation type="unfinished"></translation>
+        <translation>Claro</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Dark</source>
         <comment>theme</comment>
-        <translation type="unfinished"></translation>
+        <translation>Oscuro</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Tab Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de tabulación</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar espacios</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Use Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar tabulaciones</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Tab Width: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ancho de tabulación: %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Util&amp;ities</source>
-        <translation type="unfinished"></translation>
+        <translation>Util&amp;idades</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Measurement</source>
-        <translation type="unfinished"></translation>
+        <translation>Medición</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Document Rulers</source>
-        <translation type="unfinished"></translation>
+        <translation>Reglas del documento</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Crosshair Pixel Measure</source>
-        <translation type="unfinished"></translation>
+        <translation>Medida de píxeles con retícula</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+7"/>
         <source>Hash</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Hash</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Base64 Encode</source>
-        <translation type="unfinished"></translation>
+        <translation>Codificar en Base64</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Base64 Decode</source>
-        <translation type="unfinished"></translation>
+        <translation>Descodificar Base64</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>URL Encode</source>
-        <translation type="unfinished"></translation>
+        <translation>Codificar URL</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>URL Decode</source>
-        <translation type="unfinished"></translation>
+        <translation>Descodificar URL</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Format SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear SQL</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Format SQL (lowercase)</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear SQL (minúsculas)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Compare with File...</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar con archivo...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Select file to compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar el archivo que se va a comparar</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Current</source>
         <comment>compare pane: the current tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>Actual</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Compare Two Open Tabs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar dos pestañas abiertas...</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2495"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar</translation>
     </message>
     <message>
         <location line="-2495"/>
         <source>Need at least 2 open tabs to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se necesitan al menos 2 pestañas abiertas para comparar.</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Formatters</source>
-        <translation type="unfinished"></translation>
+        <translation>Formateadores</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>SQL Formatter (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Formateador SQL (integrado)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>Formateador SQL</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Compare (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar (integrado)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparación lado a lado de archivos y pestañas. Experiencia inspirada en el complemento ComparePlus de Pavel Nedev para Notepad++ (https://github.com/pnedev/comparePlus).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Git Integration (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Integración con Git (integrada)</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Copia de trabajo</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Resolve conflicts — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Resolver conflictos — %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>JSON Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas JSON (integradas)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+249"/>
         <source>JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas JSON</translation>
     </message>
     <message>
         <location line="-234"/>
         <location line="+258"/>
         <location line="+215"/>
         <source>Show thinking (slower, may break format)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar razonamiento (más lento, puede romper el formato)</translation>
     </message>
     <message>
         <location line="-468"/>
@@ -6562,33 +6933,33 @@ Continue?</source>
         <location line="+2"/>
         <location line="+4"/>
         <source>AI Fix (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrección con IA (Ollama)</translation>
     </message>
     <message>
         <location line="-618"/>
         <location line="+251"/>
         <location line="+215"/>
         <source>Before</source>
-        <translation type="unfinished"></translation>
+        <translation>Antes</translation>
     </message>
     <message>
         <location line="-466"/>
         <location line="+251"/>
         <location line="+215"/>
         <source>After</source>
-        <translation type="unfinished"></translation>
+        <translation>Después</translation>
     </message>
     <message>
         <location line="-441"/>
         <source>Empty input — paste JSON into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrada vacía: pega primero el JSON en el panel de abajo</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+239"/>
         <location line="+215"/>
         <source>Ollama not running — start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama no se está ejecutando; inícialo con: ollama serve</translation>
     </message>
     <message>
         <location line="-453"/>
@@ -6601,24 +6972,30 @@ Setup:
   2. Pull:     ollama pull qwen2.5:7b
   3. Start:    ollama serve
   4. Click AI Fix again</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama no se está ejecutando.
+
+Configuración:
+  1. Instalar:   curl -fsSL https://ollama.com/install.sh | sh
+  2. Descargar:  ollama pull qwen2.5:7b
+  3. Iniciar:    ollama serve
+  4. Vuelve a hacer clic en Corrección con IA</translation>
     </message>
     <message>
         <location line="-438"/>
         <location line="+237"/>
         <location line="+215"/>
         <source>No models installed — run: ollama pull qwen2.5:7b</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay modelos instalados; ejecuta: ollama pull qwen2.5:7b</translation>
     </message>
     <message>
         <location line="-445"/>
         <source>Asking %1 to fix the JSON (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidiendo a %1 que corrija el JSON (con razonamiento)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix the JSON...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidiendo a %1 que corrija el JSON...</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6626,14 +7003,15 @@ Setup:
         <location line="+215"/>
         <source>Asking %1...
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Consultando a %1...
+</translation>
     </message>
     <message>
         <location line="-390"/>
         <location line="+230"/>
         <location line="+217"/>
         <source>AI Fixing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrigiendo con IA...</translation>
     </message>
     <message>
         <location line="-407"/>
@@ -6643,38 +7021,41 @@ Setup:
 
 Raw response:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(el modelo devolvió una respuesta vacía tras la limpieza)
+
+Respuesta sin procesar:
+%1</translation>
     </message>
     <message>
         <location line="-435"/>
         <location line="+221"/>
         <location line="+215"/>
         <source>Failed: AI Fix returned an empty reply — try a different model or enable Show thinking</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: Corrección con IA devolvió una respuesta vacía; prueba otro modelo o activa Mostrar razonamiento</translation>
     </message>
     <message>
         <location line="-430"/>
         <source>Failed: AI Fix — the model&apos;s reply is not valid JSON: %1 (the reply is shown below)</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: Corrección con IA — la respuesta del modelo no es JSON válido: %1 (la respuesta se muestra abajo)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reply is not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>la respuesta no es JSON válido: %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+210"/>
         <location line="+211"/>
         <source>Done: AI Fix — %1 chars, %2 lines (%3). Click Show Diff to see changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo: Corrección con IA — %1 caracteres, %2 líneas (%3). Haz clic en Mostrar diferencias para ver los cambios.</translation>
     </message>
     <message>
         <location line="-405"/>
         <location line="+213"/>
         <location line="+202"/>
         <source>Failed: AI Fix — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: Corrección con IA — %1</translation>
     </message>
     <message>
         <location line="-414"/>
@@ -6683,99 +7064,101 @@ Raw response:
         <source>Error: %1
 
 Is Ollama running? Try: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: %1
+
+¿Se está ejecutando Ollama? Prueba: ollama serve</translation>
     </message>
     <message>
         <location line="-402"/>
         <source>HTML Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas HTML (integradas)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+205"/>
         <source>HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas HTML</translation>
     </message>
     <message>
         <location line="-156"/>
         <source>Empty input — paste HTML into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrada vacía: pega primero el HTML en el panel de abajo</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Asking %1 to fix the HTML (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidiendo a %1 que corrija el HTML (con razonamiento)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix the HTML...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidiendo a %1 que corrija el HTML...</translation>
     </message>
     <message>
         <location line="+106"/>
         <source>Not formatted: AI Fix — the formatter could not follow the model&apos;s HTML: %1 (the reply is shown below as is)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin formatear: Corrección con IA — el formateador no pudo procesar el HTML del modelo: %1 (la respuesta se muestra abajo tal cual)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reply not formatted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>respuesta sin formatear: %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Bracket Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de corchetes (integradas)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+189"/>
         <source>Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de corchetes</translation>
     </message>
     <message>
         <location line="-143"/>
         <source>Empty input — paste code into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrada vacía: pega primero el código en el panel de abajo</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Asking %1 to fix brackets (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidiendo a %1 que corrija los corchetes (con razonamiento)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix brackets...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidiendo a %1 que corrija los corchetes...</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Pl&amp;ugins</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Complementos</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>(no user plugins installed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(no hay complementos de usuario instalados)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Run: %1 v%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar: %1 v%2</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Open Plugins Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la carpeta de complementos</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>How to Write a Plugin...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo escribir un complemento...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Write a Plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribir un complemento</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6794,240 +7177,254 @@ Compile:  %1
 Drop in:  %2/
 Restart Notepatra.</source>
         <extracomment>%1 = compiler command line, %2 = the plugins folder path.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>API de complementos de Notepatra
+
+Crea myplugin.cpp:
+
+  extern &quot;C&quot; {
+    const char* notepatra_plugin_name() { return &quot;Name&quot;; }
+    char* notepatra_plugin_run(const char* text, int len) {
+      // transform text, return malloc&apos;d result
+    }
+  }
+
+Compila:  %1
+Copia en:  %2/
+Reinicia Notepatra.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&amp;Macro</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>&amp;Macro</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start &amp;Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Iniciar g&amp;rabación</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Macro recording started...</source>
-        <translation type="unfinished"></translation>
+        <translation>Grabación de macro iniciada...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>S&amp;top Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>De&amp;tener grabación</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Macro recording stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Grabación de macro detenida.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Playback</source>
-        <translation type="unfinished"></translation>
+        <translation>Re&amp;producir</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+13"/>
         <source>No macro recorded.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ninguna macro grabada.</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Macro played.</source>
-        <translation type="unfinished"></translation>
+        <translation>Macro reproducida.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Run &amp;Multiple Times...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar &amp;varias veces...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Run Macro Multiple Times</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar la macro varias veces</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Number of times to run:</source>
-        <translation type="unfinished"></translation>
+        <translation>Número de veces que se ejecutará:</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Macro played %1 time(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>Veces que se reprodujo la macro: %1.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Save Current Macro...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Guardar la macro actual...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>No macro to save.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ninguna macro que guardar.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+9"/>
         <source>Save Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar macro</translation>
     </message>
     <message>
         <location line="-9"/>
         <location line="+16"/>
         <source>Macro Files (*.macro);;All Files (*)</source>
         <comment>file dialog filters: translate the words only; keep the (*.macro) and (*) patterns, the ;; separator, and add no other ASCII parentheses</comment>
-        <translation type="unfinished"></translation>
+        <translation>Archivos de macro (*.macro);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>Macro saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Macro guardada en %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Could not write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir en %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Load Macro...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Cargar macro...</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+4"/>
         <location line="+13"/>
         <source>Load Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar macro</translation>
     </message>
     <message>
         <location line="-13"/>
         <source>Could not read %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo leer %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Macro loaded from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Macro cargada desde %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Invalid macro file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo de macro no válido.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&amp;Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecuta&amp;r</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Comando:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Open Containing Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la carpeta contenedora</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open in Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir en la terminal</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>&amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Ven&amp;tana</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Windows...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventanas...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Windows</source>
         <comment>dialog title: list of open tabs</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ventanas</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>A&amp;yuda</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Feature and Tool Guide...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guía de funciones y herramientas...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notepatra Help Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guía de ayuda de Notepatra</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the built-in help guide to Notepatra&apos;s features and tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la guía de ayuda integrada sobre las funciones y herramientas de Notepatra</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Documentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Documentación</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open the online documentation at notepatra.org/docs.html</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la documentación en línea en notepatra.org/docs.html</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show Welcome Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar la pestaña de bienvenida</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the Welcome tab (or switch to it if it is already open)</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la pestaña de bienvenida (o cambiar a ella si ya está abierta)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>How the AI Assistant works…</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo funciona el Asistente de IA…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>How the AI Assistant works</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo funciona el Asistente de IA</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;h3&gt;Notepatra AI is local-first&lt;/h3&gt;&lt;p&gt;By default, your code &lt;b&gt;never leaves your machine&lt;/b&gt;. No mandatory API key, no telemetry. The default backend is local (Ollama / llama.cpp).&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px;&apos;&gt;You can &lt;em&gt;opt in&lt;/em&gt; to cloud LLMs (OpenAI, OpenRouter, Anthropic-via-proxy, Gemini-via-OpenRouter, etc.) via the OpenAI-compatible backend — those requests leave your machine if you choose them.&lt;/p&gt;&lt;p&gt;Pick a backend in &lt;b&gt;Settings → Preferences → AI&lt;/b&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ollama&lt;/b&gt; (easiest) — install from &lt;a href=&apos;https://ollama.com&apos;&gt;ollama.com&lt;/a&gt;, run &lt;code&gt;ollama serve&lt;/code&gt;, pull a small model: &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;llama.cpp&lt;/b&gt; (most control) — grab any &lt;code&gt;.gguf&lt;/code&gt; from &lt;a href=&apos;https://huggingface.co&apos;&gt;huggingface.co&lt;/a&gt; and run &lt;code&gt;llama-server -m model.gguf --port 8080&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;OpenAI-compat&lt;/b&gt; — works with LM Studio, Jan, vLLM, KoboldCpp, llamafile, text-generation-webui, OpenRouter, or OpenAI itself. Paste the base URL (and API key if needed).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Once a backend is reachable, the AI panel model dropdown auto-populates and you can click &lt;b&gt;Explain / Find Bugs / Refactor / Write Tests&lt;/b&gt; or type a custom prompt.&lt;/p&gt;&lt;p&gt;For CPU-only / 16 GB laptops, Notepatra auto-picks the smallest installed model: qwen2.5-coder:3b → qwen2.5:3b → gemma2:2b → gemma3:4b → llama3.2:3b.&lt;/p&gt;&lt;p&gt;Shortcut: &lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Full docs: &lt;a href=&apos;https://notepatra.org/docs.html#ai-overview&apos;&gt;notepatra.org/docs.html#ai-overview&lt;/a&gt;&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;La IA de Notepatra es local primero&lt;/h3&gt;&lt;p&gt;De forma predeterminada, tu código &lt;b&gt;nunca sale de tu equipo&lt;/b&gt;. Sin clave de API obligatoria, sin telemetría. El backend predeterminado es local (Ollama / llama.cpp).&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px;&apos;&gt;Puedes &lt;em&gt;optar&lt;/em&gt; por LLM en la nube (OpenAI, OpenRouter, Anthropic mediante proxy, Gemini mediante OpenRouter, etc.) con el backend compatible con OpenAI; esas solicitudes salen de tu equipo si las eliges.&lt;/p&gt;&lt;p&gt;Elige un backend en &lt;b&gt;Configuración → Preferencias → IA&lt;/b&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ollama&lt;/b&gt; (lo más fácil): instálalo desde &lt;a href=&apos;https://ollama.com&apos;&gt;ollama.com&lt;/a&gt;, ejecuta &lt;code&gt;ollama serve&lt;/code&gt; y descarga un modelo pequeño: &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;llama.cpp&lt;/b&gt; (el mayor control): consigue cualquier &lt;code&gt;.gguf&lt;/code&gt; de &lt;a href=&apos;https://huggingface.co&apos;&gt;huggingface.co&lt;/a&gt; y ejecuta &lt;code&gt;llama-server -m model.gguf --port 8080&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Compatible con OpenAI&lt;/b&gt;: funciona con LM Studio, Jan, vLLM, KoboldCpp, llamafile, text-generation-webui, OpenRouter o el propio OpenAI. Pega la URL base (y la clave de API si hace falta).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Cuando un backend está accesible, la lista desplegable de modelos del panel de IA se rellena automáticamente y puedes hacer clic en &lt;b&gt;Explicar / Buscar errores / Refactorizar / Escribir pruebas&lt;/b&gt; o escribir una instrucción personalizada.&lt;/p&gt;&lt;p&gt;En portátiles solo con CPU / 16 GB, Notepatra elige automáticamente el modelo instalado más pequeño: qwen2.5-coder:3b → qwen2.5:3b → gemma2:2b → gemma3:4b → llama3.2:3b.&lt;/p&gt;&lt;p&gt;Atajo: &lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Documentación completa: &lt;a href=&apos;https://notepatra.org/docs.html#ai-overview&apos;&gt;notepatra.org/docs.html#ai-overview&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Explains Notepatra&apos;s three AI backends: Ollama, llama.cpp, OpenAI-compat.</source>
-        <translation type="unfinished"></translation>
+        <translation>Explica los tres backends de IA de Notepatra: Ollama, llama.cpp y compatible con OpenAI.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+4"/>
         <source>Keyboard Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Atajos de teclado</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -7082,214 +7479,266 @@ TABS
   Ctrl+Shift+Tab  Previous Tab
   Middle-click    Close Tab
   Double-click    New Tab (on empty area)</source>
-        <translation type="unfinished"></translation>
+        <translation>ARCHIVO
+  Ctrl+N          Nuevo
+  Ctrl+O          Abrir
+  Ctrl+S          Guardar
+  Ctrl+Shift+S    Guardar como
+  Ctrl+W          Cerrar
+  Ctrl+P          Imprimir
+
+EDICIÓN
+  Ctrl+Z          Deshacer
+  Ctrl+Y          Rehacer
+  Ctrl+D          Duplicar línea
+  Ctrl+Shift+K    Eliminar línea
+  Ctrl+Shift+Up   Mover línea arriba
+  Ctrl+Shift+Down Mover línea abajo
+  Ctrl+/          Alternar comentario
+  Ctrl+Shift+U    MAYÚSCULAS
+  Ctrl+U          minúsculas
+
+BÚSQUEDA
+  Ctrl+F          Buscar
+  %1Reemplazar
+  Ctrl+Shift+F    Buscar en archivos
+  F3              Buscar siguiente
+  Shift+F3        Buscar anterior
+  Ctrl+G          Ir a la línea
+  Ctrl+B          Ir a la llave correspondiente
+  Ctrl+F2         Alternar marcador
+  F2              Marcador siguiente
+
+VER
+  %2Pantalla completa
+  Ctrl+=          Acercar
+  Ctrl+-          Alejar
+  Ctrl+0          Restablecer zoom
+  Alt+0           Plegar todo
+  Alt+Shift+0     Desplegar todo
+
+PANELES
+  %3Terminal
+  %4Asistente de IA
+  Ctrl+Shift+R    Cliente REST
+  %5Enviar solicitud (.http)
+  Ctrl+Shift+E    Explorador de archivos
+  Ctrl+Shift+M    Grabar macro (menú Macro)
+
+PESTAÑAS
+  Ctrl+Tab        Pestaña siguiente
+  Ctrl+Shift+Tab  Pestaña anterior
+  Clic central    Cerrar pestaña
+  Doble clic      Pestaña nueva (en un área vacía)</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Check for Updates...</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar actualizaciones...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Notepatra on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra en GitHub</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Latest Release...</source>
-        <translation type="unfinished"></translation>
+        <translation>Última versión...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Report an Issue...</source>
-        <translation type="unfinished"></translation>
+        <translation>Informar de un problema...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>About Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Acerca de Notepatra</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>About %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Acerca de %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;238 file extensions · 82 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;🌐 Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;El primer editor creado para la era de la IA.&lt;/p&gt;&lt;p&gt;Un editor de código nativo ultrarrápido para Linux, macOS y Windows.&lt;br&gt;C++ nativo + Rust. Sin Electron.&lt;br&gt;238 extensiones de archivo · 82 analizadores léxicos. Sistema de complementos. Archivos de 2 GB.&lt;br&gt;6 backends de IA: Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Cero telemetría.&lt;/p&gt;&lt;p&gt;🌐 Sitio web: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 Código fuente: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Concebido por &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Creado con Claude.&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>Noter reminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Recordatorio de Noter</translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>Noter — %n reminder(s) fired while you were away</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Noter: %n recordatorio sonó mientras no estabas</numerusform>
+            <numerusform>Noter: %n recordatorios sonaron mientras no estabas</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>
 …and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>
+…y %1 más</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>No editor tab to insert into — open a file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ninguna pestaña del editor donde insertar; abre primero un archivo.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Inserted into &quot;%1&quot;. It is an editor buffer now — it will be written to the session file if you leave it open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertado en &quot;%1&quot;. Ahora es un búfer del editor: se escribirá en el archivo de sesión si lo dejas abierto.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Opened as an editor tab. This is no longer covered by the generator&apos;s guarantees — an unsaved buffer is written to the session file and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abierto como pestaña del editor. Ya no está cubierto por las garantías del generador: un búfer sin guardar se escribe en el archivo de sesión y su contenido llega al contexto de la IA.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Password Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>Generador de contraseñas</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Built-in Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas integradas</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Search</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Recursively search file names + contents (Ctrl+Shift+G)</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar de forma recursiva en nombres y contenido de archivos (Ctrl+Shift+G)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle AI Assistant dock (%1) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar el panel del Asistente de IA (%1) — ACTIVADO / DESACTIVADO</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Password</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>Contraseña</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Password Generator — passwords, passphrases and SSH keys, offline — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar el Generador de contraseñas: contraseñas, frases de contraseña y claves SSH, sin conexión — ACTIVADO / DESACTIVADO</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Terminal</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open the built-in terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la terminal integrada</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>Comparar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir Comparar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir Herramientas JSON</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir Herramientas HTML</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el Formateador SQL</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Brackets</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>Corchetes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir Herramientas de corchetes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el cliente REST</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle Noter — meeting thinkpad (Ctrl+Alt+N) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar Noter: cuaderno de reuniones (Ctrl+Alt+N) — ACTIVADO / DESACTIVADO</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Diagram</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Diagram — flow / ER / system (.npd) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar Diagrama: flujo / ER / sistema (.npd) — ACTIVADO / DESACTIVADO</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Preview</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Preview — Markdown / HTML / .ipynb / SQL cells (%1) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar la vista previa: Markdown / HTML / .ipynb / celdas SQL (%1) — ACTIVADO / DESACTIVADO</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Open a file first</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre primero un archivo</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select code first, then press Ctrl+I</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona primero el código y luego pulsa Ctrl+I</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>Another Notepatra window is restoring your saved session — this window opened separately and won&apos;t auto-save the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Otra ventana de Notepatra está restaurando tu sesión guardada; esta ventana se abrió por separado y no guardará la sesión automáticamente.</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -7297,45 +7746,50 @@ TABS
 Your tab list is preserved at:
 %1
 To retry, remove the problematic entry from that file, then rename it back to session.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>La sesión anterior de Notepatra no terminó de restaurarse; probablemente un archivo de tu lista de pestañas se bloqueó al abrirse.
+Tu lista de pestañas se conserva en:
+%1
+Para reintentarlo, quita la entrada problemática de ese archivo y luego cámbiale el nombre de nuevo a session.json.</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Session tab dropped — file could not be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestaña de la sesión descartada: no se pudo leer el archivo: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+72"/>
         <source>Session tab dropped — file no longer exists: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestaña de la sesión descartada: el archivo ya no existe: %1</translation>
     </message>
     <message>
         <location line="+120"/>
         <source>…and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>…y %1 más</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Notepatra — startup notices</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — avisos de inicio</translation>
     </message>
     <message>
         <location line="+100"/>
         <source>File Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo eliminado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The file &quot;%1&quot; has been deleted by another program.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>Otro programa eliminó el archivo &quot;%1&quot;.
+
+¿Mantener este archivo en el editor?</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>File Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo modificado</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7345,97 +7799,102 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>Otro programa modificó el archivo &quot;%1&quot;.
+
+¿Quieres volver a cargarlo?
+
+  Sí = Recargar desde el disco (se perderán tus cambios)
+  No = Conservar tu versión</translation>
     </message>
     <message>
         <location line="+165"/>
         <source>Clear Recent Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar archivos recientes</translation>
     </message>
     <message>
         <location line="+65"/>
         <location line="+404"/>
         <source>Open file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir archivo(s)</translation>
     </message>
     <message>
         <location line="-400"/>
         <location line="+404"/>
         <source>Open folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir carpeta</translation>
     </message>
     <message>
         <location line="-393"/>
         <location line="+404"/>
         <source>Workspace: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Espacio de trabajo: %1</translation>
     </message>
     <message>
         <location line="-401"/>
         <location line="+404"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Espacio de trabajo establecido en %1: activa el modo Código en el panel de IA (%2) para explorarlo.</translation>
     </message>
     <message>
         <location line="-333"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Pestaña %1: %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tab %1: %2 ● untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestaña %1: %2 ● sin título</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tab %1: %2 ● unsaved</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestaña %1: %2 ● sin guardar</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Open at least 1 file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre primero al menos 1 archivo.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Browse file from disk...</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar un archivo en el disco...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 — Select LEFT file</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — Seleccionar el archivo IZQUIERDO</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Left side:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lado izquierdo:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 — Select RIGHT file</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — Seleccionar el archivo DERECHO</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Right side:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lado derecho:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Select LEFT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar el archivo IZQUIERDO</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Select RIGHT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar el archivo DERECHO</translation>
     </message>
     <message>
         <location line="+255"/>
         <source>Welcome</source>
-        <translation type="unfinished"></translation>
+        <translation>Bienvenida</translation>
     </message>
     <message>
         <location line="+132"/>
@@ -7444,82 +7903,84 @@ Do you want to reload it?
         <location line="+15"/>
         <location line="+18"/>
         <source>Check for Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar actualizaciones</translation>
     </message>
     <message>
         <location line="-107"/>
         <source>&lt;b&gt;Secure connection unavailable on this system.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra can&apos;t reach GitHub over HTTPS because the OpenSSL runtime isn&apos;t present. Open the release page in your browser to download the latest version manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Conexión segura no disponible en este sistema.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra no puede conectarse a GitHub por HTTPS porque falta el entorno de ejecución de OpenSSL. Abre la página de versiones en tu navegador para descargar la última versión manualmente.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+54"/>
         <source>Open Releases Page</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la página de versiones</translation>
     </message>
     <message>
         <location line="-53"/>
         <location line="+54"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>&lt;b&gt;Could not reach GitHub.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Reason: &lt;code&gt;%1&lt;/code&gt;&lt;br&gt;&lt;br&gt;%2</source>
         <extracomment>%1 = the network error, %2 = a one-sentence hint.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;No se pudo conectar con GitHub.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Motivo: &lt;code&gt;%1&lt;/code&gt;&lt;br&gt;&lt;br&gt;%2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This looks like a TLS/SSL problem — the OpenSSL runtime may be missing. Open the Releases page in your browser to download manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>Parece un problema de TLS/SSL: es posible que falte el entorno de ejecución de OpenSSL. Abre la página de versiones en tu navegador para descargarla manualmente.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprueba tu conexión a internet y vuelve a intentarlo.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>GitHub returned an unexpected response. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub devolvió una respuesta inesperada. Vuelve a intentarlo más tarde.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>GitHub returned a response with no release tag.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub devolvió una respuesta sin etiqueta de versión.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>You&apos;re on the latest version.
 
 Notepatra v%1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tienes la última versión.
+
+Notepatra v%1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;A new version of Notepatra is available.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Installed: &lt;code&gt;v%1&lt;/code&gt;&lt;br&gt;Latest:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Click &lt;b&gt;Download&lt;/b&gt; to open the release page in your browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Hay una nueva versión de Notepatra disponible.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Instalada: &lt;code&gt;v%1&lt;/code&gt;&lt;br&gt;Última:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Haz clic en &lt;b&gt;Descargar&lt;/b&gt; para abrir la página de la versión en tu navegador.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Update Available</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualización disponible</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Release Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Notas de la versión</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>Más tarde</translation>
     </message>
 </context>
 <context>
@@ -7527,66 +7988,70 @@ Notepatra v%1</source>
     <message>
         <location filename="../src/mcp_bridge.cpp" line="+575"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>El texto tiene %1 caracteres; la vista previa omite %2 caracteres del medio.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>
 [... %1 characters not shown ...]
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+[... %1 caracteres no mostrados ...]
+</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The text is %1 lines (%2 characters) long; the preview leaves out %3 lines in the middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>El texto tiene %1 líneas (%2 caracteres); la vista previa omite %3 líneas del medio.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>
 [... %1 lines not shown ...]
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+[... %1 líneas no mostradas ...]
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>... and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>... y %1 más</translation>
     </message>
     <message>
         <location line="+1676"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
-        <translation type="unfinished"></translation>
+        <translation>insertar %1 caracteres en &apos;%2&apos; en la línea %3, columna %4</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>insert %1 chars into &apos;%2&apos; at the cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>insertar %1 caracteres en &apos;%2&apos; en el cursor</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(empty text)</source>
-        <translation type="unfinished"></translation>
+        <translation>(texto vacío)</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>replace the selection in &apos;%1&apos; with %2 chars</source>
-        <translation type="unfinished"></translation>
+        <translation>reemplazar la selección de &apos;%1&apos; por %2 caracteres</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(delete the selection)</source>
-        <translation type="unfinished"></translation>
+        <translation>(eliminar la selección)</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>replace every &apos;%1&apos; with &apos;%2&apos; in &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>reemplazar cada &apos;%1&apos; por &apos;%2&apos; en &apos;%3&apos;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>replace the first &apos;%1&apos; with &apos;%2&apos; in &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>reemplazar el primer &apos;%1&apos; por &apos;%2&apos; en &apos;%3&apos;</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -7594,7 +8059,8 @@ Notepatra v%1</source>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Buscar:
+</translation>
     </message>
     <message>
         <location line="-1847"/>
@@ -7604,42 +8070,45 @@ Notepatra v%1</source>
 Replace with:
 </source>
         <extracomment>Card preview heading; the replacement text follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>
+
+Reemplazar con:
+</translation>
     </message>
     <message>
         <location line="-1848"/>
         <source>(nothing: the match is deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(nada: la coincidencia se elimina)</translation>
     </message>
     <message>
         <location line="+106"/>
         <source>OVERWRITE — save &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>SOBRESCRIBIR: guardar &apos;%1&apos; en %2</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>save &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>guardar &apos;%1&apos; en %2</translation>
     </message>
     <message>
         <location line="+316"/>
         <source>create note &apos;%1&apos; (%2 chars)</source>
-        <translation type="unfinished"></translation>
+        <translation>crear la nota &apos;%1&apos; (%2 caracteres)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(empty body)</source>
-        <translation type="unfinished"></translation>
+        <translation>(cuerpo vacío)</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>append %1 chars to &apos;%2&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>añadir %1 caracteres al final de &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>set reminder on &apos;%1&apos; for %2</source>
-        <translation type="unfinished"></translation>
+        <translation>crear un recordatorio en &apos;%1&apos; para %2</translation>
     </message>
     <message>
         <location line="+82"/>
@@ -7647,185 +8116,185 @@ Replace with:
         <location line="+85"/>
         <location line="+1873"/>
         <source>OVERWRITE existing file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>SOBRESCRIBIR el archivo existente: %1</translation>
     </message>
     <message>
         <location line="-2324"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>exportar &apos;%1&apos; como %2 a %3</translation>
     </message>
     <message>
         <location line="+131"/>
         <source>REPLACE the diagram source of &apos;%1&apos; with %2 chars (the canvas re-renders)</source>
-        <translation type="unfinished"></translation>
+        <translation>REEMPLAZAR el código fuente del diagrama de &apos;%1&apos; por %2 caracteres (el lienzo se vuelve a representar)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(empty source)</source>
-        <translation type="unfinished"></translation>
+        <translation>(código fuente vacío)</translation>
     </message>
     <message>
         <location line="+232"/>
         <source>export query results from &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>exportar los resultados de la consulta de &apos;%1&apos; a %2</translation>
     </message>
     <message>
         <location line="+84"/>
         <source>export a chart as %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>exportar un gráfico como %1 a %2</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>close_tab: close &apos;%1&apos; and DISCARD its unsaved changes (they will be lost)</source>
-        <translation type="unfinished"></translation>
+        <translation>close_tab: cerrar &apos;%1&apos; y DESCARTAR sus cambios sin guardar (se perderán)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>close_tab: close &apos;%1&apos;. This kind of tab cannot report whether it holds unsaved work; anything typed or running in it is lost</source>
-        <translation type="unfinished"></translation>
+        <translation>close_tab: cerrar &apos;%1&apos;. Este tipo de pestaña no puede indicar si contiene trabajo sin guardar; se perderá todo lo que se haya escrito o se esté ejecutando en ella</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>save_all: save %1 modified file(s) to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>save_all: guardar en el disco %1 archivo(s) modificado(s)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>save_all: save %1 modified file(s) to disk (%2 untitled tab(s) skipped)</source>
-        <translation type="unfinished"></translation>
+        <translation>save_all: guardar en el disco %1 archivo(s) modificado(s) (se omiten %2 pestaña(s) sin título)</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>%1 in &apos;%2&apos;: %1 the last %3 edit(s)</source>
         <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 en &apos;%2&apos;: %1 de las ediciones más recientes (%3)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the selection</source>
         <extracomment>%2 is a line operation name (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>transform_lines en &apos;%1&apos;: %2 sobre la selección</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the whole document</source>
-        <translation type="unfinished"></translation>
+        <translation>transform_lines en &apos;%1&apos;: %2 sobre todo el documento</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>convert_case in &apos;%1&apos;: %2 case on the selection</source>
         <extracomment>%2 is a case mode name: upper, lower, proper, sentence or invert (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>convert_case en &apos;%1&apos;: modo %2 sobre la selección</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>convert_case in &apos;%1&apos;: %2 case on the whole document</source>
-        <translation type="unfinished"></translation>
+        <translation>convert_case en &apos;%1&apos;: modo %2 sobre todo el documento</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>comment_lines in &apos;%1&apos;: %2 %3 comments on lines %4-%5</source>
         <extracomment>%2 is toggle, comment or uncomment; %3 is line or block (both kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>comment_lines en &apos;%1&apos;: %2 (comentarios de tipo %3) en las líneas %4-%5</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>line_edit in &apos;%1&apos;: %2 line %3</source>
         <extracomment>%2 is duplicate, delete, move_up or move_down (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>line_edit en &apos;%1&apos;: %2 (línea %3)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>set_eol in &apos;%1&apos;: line endings to %2, converting every existing line ending</source>
         <extracomment>%2 is CRLF, LF or CR.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>set_eol en &apos;%1&apos;: fines de línea a %2, convirtiendo todos los fines de línea existentes</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set_eol in &apos;%1&apos;: line endings to %2, for new lines only</source>
-        <translation type="unfinished"></translation>
+        <translation>set_eol en &apos;%1&apos;: fines de línea a %2, solo para las líneas nuevas</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>set_encoding in &apos;%1&apos;: save as %2 from now on (the text is unchanged; the tab becomes modified)</source>
-        <translation type="unfinished"></translation>
+        <translation>set_encoding en &apos;%1&apos;: guardar como %2 a partir de ahora (el texto no cambia; la pestaña pasa a estar modificada)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>set_encoding in &apos;%1&apos;: RELOAD from disk decoded as %2 (UNSAVED CHANGES WILL BE LOST)</source>
-        <translation type="unfinished"></translation>
+        <translation>set_encoding en &apos;%1&apos;: VOLVER A CARGAR desde el disco descodificado como %2 (SE PERDERÁN LOS CAMBIOS SIN GUARDAR)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set_encoding in &apos;%1&apos;: RELOAD from disk decoded as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>set_encoding en &apos;%1&apos;: VOLVER A CARGAR desde el disco descodificado como %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reload_tab: reload &apos;%1&apos; from disk (UNSAVED CHANGES WILL BE LOST)</source>
-        <translation type="unfinished"></translation>
+        <translation>reload_tab: volver a cargar &apos;%1&apos; desde el disco (SE PERDERÁN LOS CAMBIOS SIN GUARDAR)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>rename_file: rename %1 to &apos;%2&apos; in the same folder (its unsaved changes are saved first)</source>
-        <translation type="unfinished"></translation>
+        <translation>rename_file: cambiar el nombre de %1 a &apos;%2&apos; en la misma carpeta (antes se guardan sus cambios pendientes)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>rename_file: rename %1 to &apos;%2&apos; in the same folder</source>
-        <translation type="unfinished"></translation>
+        <translation>rename_file: cambiar el nombre de %1 a &apos;%2&apos; en la misma carpeta</translation>
     </message>
     <message>
         <location line="+321"/>
         <source>regex</source>
         <extracomment>Search-mode flag on an approval card, listed with commas before &quot;match&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>expresión regular</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>literal</source>
-        <translation type="unfinished"></translation>
+        <translation>texto literal</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>case-sensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>distingue mayúsculas y minúsculas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>case-insensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>no distingue mayúsculas y minúsculas</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>palabra completa</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>replace every %1 match of &apos;%2&apos; with &apos;%3&apos;</source>
         <extracomment>%1 is a comma-separated list of search flags (regex, case-sensitive, ...).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>reemplazar todas las coincidencias (%1) de &apos;%2&apos; por &apos;%3&apos;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>replace the first %1 match of &apos;%2&apos; with &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>reemplazar la primera coincidencia (%1) de &apos;%2&apos; por &apos;%3&apos;</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>apply_edit in %1 open tab(s): %2 (%3 match(es) in total)</source>
-        <translation type="unfinished"></translation>
+        <translation>apply_edit en %1 pestaña(s) abierta(s): %2 (%3 coincidencia(s) en total)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%3 match(es))</source>
-        <translation type="unfinished"></translation>
+        <translation>apply_edit en &apos;%1&apos;: %2 (%3 coincidencia(s))</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>(nothing: each match is deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(nada: cada coincidencia se elimina)</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7833,58 +8302,61 @@ Replace with:
 
 Matches per tab:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+Coincidencias por pestaña:
+</translation>
     </message>
     <message>
         <location line="+202"/>
         <source>AI tool (MCP) requests: %1</source>
         <extracomment>Approval card heading; %1 describes the requested change.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Una herramienta de IA (MCP) solicita: %1</translation>
     </message>
     <message>
         <location line="+50"/>
         <source>Approve</source>
-        <translation type="unfinished"></translation>
+        <translation>Aprobar</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deny</source>
-        <translation type="unfinished"></translation>
+        <translation>Denegar</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Auto-deny in %1:%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Denegación automática en %1:%2</translation>
     </message>
     <message>
         <location line="+251"/>
         <source>git add in %1: stage %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>git add en %1: preparar %2 archivo(s)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git reset in %1: unstage %2 file(s) (the working copy is kept)</source>
-        <translation type="unfinished"></translation>
+        <translation>git reset en %1: quitar %2 archivo(s) del área de preparación (se conserva la copia de trabajo)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>git checkout -- en %1: descartar los cambios sin confirmar en %2 archivo(s)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pérdida de datos: los cambios del árbol de trabajo en estos archivos se descartan y no se pueden recuperar. Cada archivo vuelve a su contenido preparado (o al del último commit); los cambios preparados se conservan y los archivos sin seguimiento nunca se tocan.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Staged files on the credential deny-list: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos preparados que están en la lista de credenciales prohibidas: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
-        <translation type="unfinished"></translation>
+        <translation>git commit en la rama &apos;%1&apos; en %2: %3 archivo(s) preparado(s); se ejecutan los hooks</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7893,295 +8365,300 @@ Matches per tab:
 
 Staged files:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Mensaje:
+%1
+
+Archivos preparados:
+%2</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>crear la rama &apos;%1&apos; en el commit actual de &apos;%2&apos; en %3 y cambiar a ella</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>crear la rama &apos;%1&apos; en el commit actual de &apos;%2&apos; en %3</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
-        <translation type="unfinished"></translation>
+        <translation>cambiar de rama en %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git se niega si con ello se sobrescribieran cambios locales; los archivos abiertos se vuelven a cargar desde el disco)</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
-        <translation type="unfinished"></translation>
+        <translation>git stash push -u en %1: apartar los cambios de %2 archivo(s), incluidos los que no tienen seguimiento</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included (&apos;%3&apos;)</source>
         <extracomment>%3 is the stash message the client supplied.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>git stash push -u en %1: apartar los cambios de %2 archivo(s), incluidos los que no tienen seguimiento (&apos;%3&apos;)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>git stash %1 en %2: volver a aplicar el stash más reciente (stash@{0}) y eliminarlo si se aplica sin conflictos</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>git stash %1 en %2: volver a aplicar el stash más reciente (stash@{0}) y conservarlo</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Message:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Mensaje:
+</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>git fetch from remote &apos;%1&apos; in %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>git fetch desde el remoto &apos;%1&apos; en %2 (red)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git pull --ff-only: fast-forward &apos;%1&apos; to &apos;%2&apos; in %3 (network; refused if the branches diverged)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull --ff-only: avance rápido de &apos;%1&apos; a &apos;%2&apos; en %3 (red; se rechaza si las ramas divergieron)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>git push: send &apos;%1&apos; to &apos;%2&apos; in %3 (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push: enviar &apos;%1&apos; a &apos;%2&apos; en %3 (red; nunca forzado)</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>stage hunk %1 of %2 (%3) into the git index</source>
-        <translation type="unfinished"></translation>
+        <translation>preparar el fragmento %1 de %2 (%3) en el índice de git</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>revert hunk %1 of %2 (%3) in the working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>revertir el fragmento %1 de %2 (%3) en la copia de trabajo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss: the lines this hunk added or changed are removed from the file and cannot be recovered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pérdida de datos: las líneas que este fragmento añadió o cambió se quitan del archivo y no se pueden recuperar.</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>resolve conflict %1 in %2 (lines %3-%4) taking both sides (ours, then theirs), then save the file</source>
-        <translation type="unfinished"></translation>
+        <translation>resolver el conflicto %1 en %2 (líneas %3-%4) tomando ambos lados (primero ours, después theirs) y luego guardar el archivo</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>resolve conflict %1 in %2 (lines %3-%4) taking %5, then save the file</source>
         <extracomment>%5 is ours or theirs (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>resolver el conflicto %1 en %2 (líneas %3-%4) tomando %5, y luego guardar el archivo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(the region becomes empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>(la región queda vacía)</translation>
     </message>
     <message>
         <location line="+74"/>
         <source>unknown</source>
         <extracomment>Shown on an approval card when a reminder&apos;s due time is unknown.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>desconocida</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>delete the reminder on note &apos;%1&apos; (due %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>eliminar el recordatorio de la nota &apos;%1&apos; (vence %2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>dismiss the reminder on note &apos;%1&apos; (due %2); it will not fire again</source>
-        <translation type="unfinished"></translation>
+        <translation>descartar el recordatorio de la nota &apos;%1&apos; (vence %2); no volverá a avisar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>snooze the reminder on note &apos;%1&apos; for %2 minute(s), until %3</source>
-        <translation type="unfinished"></translation>
+        <translation>posponer el recordatorio de la nota &apos;%1&apos; %2 minuto(s), hasta %3</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>rename note &apos;%1&apos; to &apos;%2&apos; (the file is renamed to match)</source>
-        <translation type="unfinished"></translation>
+        <translation>cambiar el nombre de la nota &apos;%1&apos; a &apos;%2&apos; (el archivo se renombra para que coincida)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>move note &apos;%1&apos; to the Noter Trash (restore_note brings it back)</source>
-        <translation type="unfinished"></translation>
+        <translation>mover la nota &apos;%1&apos; a la papelera de Noter (restore_note la recupera)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>restore note &apos;%1&apos; from the Noter Trash to the Inbox</source>
-        <translation type="unfinished"></translation>
+        <translation>restaurar la nota &apos;%1&apos; de la papelera de Noter a la bandeja de entrada</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This cannot be undone: the note and its backup copies are deleted from disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esto no se puede deshacer: la nota y sus copias de seguridad se eliminan del disco.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>permanently delete note &apos;%1&apos; from the Noter Trash</source>
-        <translation type="unfinished"></translation>
+        <translation>eliminar definitivamente la nota &apos;%1&apos; de la papelera de Noter</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>export note &apos;%1&apos; as %2 to %3 (images go to a .assets folder next to it)</source>
-        <translation type="unfinished"></translation>
+        <translation>exportar la nota &apos;%1&apos; como %2 a %3 (las imágenes van a una carpeta .assets junto a ella)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>export note &apos;%1&apos; as %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>exportar la nota &apos;%1&apos; como %2 a %3</translation>
     </message>
     <message>
         <location line="+243"/>
         <source>change preference %1: %2 -&gt; %3 (applied to every open editor and saved)</source>
         <extracomment>%1 is a preference key (kept in English); %2 and %3 the old and new values.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>cambiar la preferencia %1: %2 -&gt; %3 (se aplica a todos los editores abiertos y se guarda)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>set the workspace folder to %1 (was: %2). Read tools such as search_project and the git tools then see the files under it.</source>
-        <translation type="unfinished"></translation>
+        <translation>establecer la carpeta del espacio de trabajo en %1 (antes: %2). Las herramientas de lectura como search_project y las herramientas de git verán entonces los archivos que contiene.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>none</source>
         <comment>no previous workspace folder</comment>
-        <translation type="unfinished"></translation>
+        <translation>ninguna</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>driver %1, database %2</source>
         <extracomment>Approval card: a saved database connection. %1 is a Qt SQL driver name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>controlador %1, base de datos %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>driver %1, database %2, host %3</source>
         <extracomment>Approval card: a saved database connection. %3 is host or host:port.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>controlador %1, base de datos %2, servidor %3</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>This changes data in the database. Notepatra cannot undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esto modifica datos de la base de datos. Notepatra no puede deshacerlo.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>run SQL on connection &apos;%1&apos; (%2): 1 statement</source>
-        <translation type="unfinished"></translation>
+        <translation>ejecutar SQL en la conexión &apos;%1&apos; (%2): 1 instrucción</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>eliminar la conexión de base de datos guardada &apos;%1&apos; (%2). La base de datos en sí no se toca.</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>The saved password and connection options are cleared because the server or account changes; the user re-enters them in Manage Connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>La contraseña guardada y las opciones de conexión se borran porque cambia el servidor o la cuenta; el usuario las vuelve a introducir en Administrar conexiones.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>add the database connection &apos;%1&apos; (no password is stored; the user enters it in Manage Connections)</source>
-        <translation type="unfinished"></translation>
+        <translation>añadir la conexión de base de datos &apos;%1&apos; (no se guarda ninguna contraseña; el usuario la introduce en Administrar conexiones)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>update the database connection &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>actualizar la conexión de base de datos &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+4"/>
         <source>loopback: this machine</source>
-        <translation type="unfinished"></translation>
+        <translation>bucle invertido: este equipo</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>resolved by DNS when sent</source>
-        <translation type="unfinished"></translation>
+        <translation>se resuelve por DNS al enviarse</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>link-local network address</source>
-        <translation type="unfinished"></translation>
+        <translation>dirección de red de vínculo local</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>private network address</source>
-        <translation type="unfinished"></translation>
+        <translation>dirección de red privada</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>public address</source>
-        <translation type="unfinished"></translation>
+        <translation>dirección pública</translation>
     </message>
     <message>
         <location line="+150"/>
         <source>send HTTP %1 to %2://%3%4%5</source>
         <extracomment>%1 is the HTTP method; %2://%3%4%5 together form the URL (scheme, host, :port, path).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>enviar HTTP %1 a %2://%3%4%5</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Host: %1 (%2)</source>
         <extracomment>%2 says what kind of address the host is (loopback, private network, ...).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Servidor: %1 (%2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Query string: %1 characters (not shown)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cadena de consulta: %1 caracteres (no se muestra)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Headers: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Encabezados: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>none</source>
         <comment>no HTTP headers</comment>
-        <translation type="unfinished"></translation>
+        <translation>ninguno</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Body: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuerpo: %1 bytes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Variables from: the .http file only (no environment)</source>
-        <translation type="unfinished"></translation>
+        <translation>Variables de: solo el archivo .http (sin entorno)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Variables from: environment &apos;%1&apos; and the .http file</source>
-        <translation type="unfinished"></translation>
+        <translation>Variables de: el entorno &apos;%1&apos; y el archivo .http</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Exactly this request is sent: variables were resolved for this card and are not resolved again. Redirects are not followed; 30 s timeout. The REST Client tab shows the response; its own request fields are left as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se envía exactamente esta solicitud: las variables se resolvieron para esta tarjeta y no se vuelven a resolver. No se siguen las redirecciones; tiempo de espera de 30 s. La pestaña Cliente REST muestra la respuesta; sus propios campos de solicitud se dejan como están.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>History keeps the request as written ({{variables}} unexpanded) with secrets as &lt;redacted&gt;: secret headers (Authorization, Cookie, any *key* header), URL user-info and token-like query values, and secret-named fields of a JSON or form body; any other body is kept only if it is under 4 KB of text.</source>
-        <translation type="unfinished"></translation>
+        <translation>El historial guarda la solicitud tal como se escribió ({{variables}} sin expandir) con los secretos como &lt;redacted&gt;: encabezados secretos (Authorization, Cookie, cualquier encabezado *key*), información de usuario de la URL y valores de consulta con aspecto de token, y campos con nombre de secreto de un cuerpo JSON o de formulario; cualquier otro cuerpo solo se guarda si tiene menos de 4 KB de texto.</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>clear the recent files list (%1 entries; the files themselves are not touched)</source>
-        <translation type="unfinished"></translation>
+        <translation>borrar la lista de archivos recientes (%1 entradas; los archivos en sí no se tocan)</translation>
     </message>
 </context>
 <context>
@@ -8190,68 +8667,68 @@ Staged files:
         <location filename="../src/merge_helper_widget.cpp" line="+122"/>
         <source>ours</source>
         <comment>git merge: our side of a conflict</comment>
-        <translation type="unfinished"></translation>
+        <translation>nuestro (ours)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>theirs</source>
         <comment>git merge: their side of a conflict</comment>
-        <translation type="unfinished"></translation>
+        <translation>suyo (theirs)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Conflict %1/%2 — %3 ↔ %4 (line %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>Conflicto %1/%2 — %3 ↔ %4 (línea %5)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Take ours</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomar el nuestro</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Take theirs</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomar el suyo</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Take both</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomar ambos</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Jump →</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir →</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>▼ Conflict %1/%2  —  ours: %3   theirs: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>▼ Conflicto %1/%2  —  nuestro: %3   suyo: %4</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>incoming</source>
-        <translation type="unfinished"></translation>
+        <translation>entrante</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Merge helper — no editor attached.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asistente de fusión: no hay ningún editor asociado.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(unsaved buffer)</source>
-        <translation type="unfinished"></translation>
+        <translation>(búfer sin guardar)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ %1 — no remaining conflicts</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1: no quedan conflictos</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Resolve conflicts in %1 — %2 remaining</source>
-        <translation type="unfinished"></translation>
+        <translation>Resolver conflictos en %1: quedan %2</translation>
     </message>
 </context>
 <context>
@@ -8259,22 +8736,22 @@ Staged files:
     <message>
         <location filename="../src/notebook_render.cpp" line="+180"/>
         <source>invalid notebook JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON de cuaderno no válido: %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>invalid notebook JSON: top level is not an object</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON de cuaderno no válido: el nivel superior no es un objeto</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>unsupported nbformat %1 (only nbformat 4 is supported)</source>
-        <translation type="unfinished"></translation>
+        <translation>nbformat %1 no admitido (solo se admite nbformat 4)</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>(empty notebook)</source>
-        <translation type="unfinished"></translation>
+        <translation>(cuaderno vacío)</translation>
     </message>
 </context>
 <context>
@@ -8282,32 +8759,32 @@ Staged files:
     <message>
         <location filename="../src/fontpack.cpp" line="+229"/>
         <source>blocked by cloud-free policy — copy the font file into %1 manually</source>
-        <translation type="unfinished"></translation>
+        <translation>bloqueado por la directiva sin nube: copia manualmente el archivo de fuente en %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>cancelado</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>payload too small (%1 bytes) — upstream may have returned an error page</source>
-        <translation type="unfinished"></translation>
+        <translation>contenido demasiado pequeño (%1 bytes): es posible que el origen haya devuelto una página de error</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>SHA-256 mismatch — expected %1, got %2</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA-256 no coincide: se esperaba %1, se obtuvo %2</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>no se pudo escribir %1: %2</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Qt rejected the font file (corrupt or unsupported format)</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt rechazó el archivo de fuente (dañado o con un formato no admitido)</translation>
     </message>
 </context>
 <context>
@@ -8315,7 +8792,7 @@ Staged files:
     <message>
         <location filename="../src/plugin_loader.cpp" line="+45"/>
         <source>Renders Vega-Lite charts (bar / line / scatter / area / composite) inline in the chat transcript. Powered by QtWebEngine + vega-embed — Linux &amp; Windows Full builds only (macOS Full is DuckDB-only, no inline Vega rendering).</source>
-        <translation type="unfinished"></translation>
+        <translation>Representa gráficos Vega-Lite (barras / líneas / dispersión / área / compuestos) en línea en la transcripción del chat. Basado en QtWebEngine + vega-embed: solo en las compilaciones Full de Linux y Windows (Full para macOS solo incluye DuckDB, sin representación Vega en línea).</translation>
     </message>
 </context>
 <context>
@@ -8324,91 +8801,94 @@ Staged files:
         <location filename="../src/statusbar.cpp" line="+39"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>longitud : %1   líneas : %2   palabras : %3</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>length : %1   lines : %2</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>longitud : %1   líneas : %2</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Windows (CR LF)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Windows (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Unix (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Macintosh (CR)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plain Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Texto sin formato</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Normal text</source>
         <comment>status bar: language of a new tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>Texto normal</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+83"/>
         <source>Click to change language</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic para cambiar el lenguaje</translation>
     </message>
     <message>
         <location line="-64"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Líneas modificadas (sin guardar) · líneas guardadas en esta sesión</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Click to change line endings</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic para cambiar el fin de línea</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Click to change encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic para cambiar la codificación</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+100"/>
         <source>INS</source>
         <comment>status bar: insert mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>INS</translation>
     </message>
     <message>
         <location line="-48"/>
         <source>Ln : %1   Col : %2   Pos : %3</source>
         <extracomment>Status bar: cursor line, column and character position.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Lín : %1   Col : %2   Pos : %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>%1   |   Sel : %2 | %3</source>
         <extracomment>Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1   |   Sel. : %2 | %3</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>%1 modified  ·  %2 saved</source>
         <extracomment>Status bar: lines modified and not saved, lines saved this session.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 modificadas  ·  %2 guardadas</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>OVR</source>
         <comment>status bar: overwrite mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>SOB</translation>
     </message>
 </context>
 <context>
@@ -8416,54 +8896,54 @@ Staged files:
     <message>
         <location filename="../src/ollama.cpp" line="+33"/>
         <source>Cloud-free build refused %1 — only localhost / private-network LLM endpoints are allowed in this flavor (notepatra-local-ai).</source>
-        <translation type="unfinished"></translation>
+        <translation>La compilación sin nube rechazó %1: en esta variante solo se permiten puntos de conexión de LLM en localhost o en la red privada (notepatra-local-ai).</translation>
     </message>
     <message>
         <location line="+163"/>
         <source>Authentication failed (HTTP %1) — your API key is invalid, expired, or lacks access to this model. Open the AI panel ⚙ and paste a valid key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error de autenticación (HTTP %1): tu clave de API no es válida, caducó o no tiene acceso a este modelo. Abre ⚙ en el panel de IA y pega una clave válida.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Payment required (HTTP 402) — your account is out of credits. Top up at your provider, or pick a free model.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pago requerido (HTTP 402): tu cuenta no tiene créditos. Recarga saldo en tu proveedor o elige un modelo gratuito.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Not found (HTTP 404) — check the model name and backend URL in the AI panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>No encontrado (HTTP 404): comprueba el nombre del modelo y la URL del backend en el panel de IA.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Rate limited (HTTP 429) — too many requests; wait a moment and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Límite de solicitudes alcanzado (HTTP 429): demasiadas solicitudes; espera un momento y vuelve a intentarlo.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Provider server error (HTTP %1) — the AI service failed; try again shortly.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error del servidor del proveedor (HTTP %1): el servicio de IA falló; vuelve a intentarlo en breve.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Request failed (HTTP %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>La solicitud falló (HTTP %1).</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>La solicitud falló.</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Failed to re-send OpenAI-compat request</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo volver a enviar la solicitud compatible con OpenAI</translation>
     </message>
     <message>
         <location line="+40"/>
         <location line="+179"/>
         <location line="+312"/>
         <source>Network manager unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Administrador de red no disponible</translation>
     </message>
     <message>
         <location line="-479"/>
@@ -8473,78 +8953,78 @@ Staged files:
         <location line="+140"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del backend no válida: %1</translation>
     </message>
     <message>
         <location line="-597"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
-        <translation type="unfinished"></translation>
+        <translation>La compilación sin nube rechazó %1: elige un backend local (Ollama / llama.cpp).</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Failed to start network request</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar la solicitud de red</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Ollama not running. Start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama no se está ejecutando. Inícialo: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>llama-server not running on %1. Start it: llama-server -m &lt;model.gguf&gt; --port 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server no se está ejecutando en %1. Inícialo: llama-server -m &lt;model.gguf&gt; --port 8080</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1111"/>
         <source>No local-AI server reachable at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ningún servidor de IA local accesible en %1</translation>
     </message>
     <message>
         <location line="-1100"/>
         <source>Backend returned malformed JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>El backend devolvió un JSON con formato incorrecto: %1</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>Failed to start chat request</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar la solicitud de chat</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Failed to start generate request</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar la solicitud de generación</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>Failed to start OpenAI-compat request</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar la solicitud compatible con OpenAI</translation>
     </message>
     <message>
         <location line="+134"/>
         <source>Failed to start tool-result continuation</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar la continuación con el resultado de la herramienta</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Failed to start OpenAI-compat continuation</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar la continuación compatible con OpenAI</translation>
     </message>
     <message>
         <location line="+527"/>
         <source>Connection failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error de conexión</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama not running. Start it with: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama no se está ejecutando. Inícialo con: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>llama-server not running. Start it: llama-server -m &lt;model.gguf&gt; --port 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server no se está ejecutando. Inícialo: llama-server -m &lt;model.gguf&gt; --port 8080</translation>
     </message>
 </context>
 <context>
@@ -8552,25 +9032,25 @@ Staged files:
     <message>
         <location filename="../src/ollamastatus.h" line="+32"/>
         <source>Checking Ollama...</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprobando Ollama...</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelo:</translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>Ollama running (%n model(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ollama en ejecución (%n modelo)</numerusform>
+            <numerusform>Ollama en ejecución (%n modelos)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Ollama not running</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama no se está ejecutando</translation>
     </message>
 </context>
 <context>
@@ -8578,72 +9058,72 @@ Staged files:
     <message>
         <location filename="../src/passwordgen_core.cpp" line="+198"/>
         <source>Very weak</source>
-        <translation type="unfinished"></translation>
+        <translation>Muy débil</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Weak</source>
-        <translation type="unfinished"></translation>
+        <translation>Débil</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fair</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptable</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Strong</source>
-        <translation type="unfinished"></translation>
+        <translation>Fuerte</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Excellent</source>
-        <translation type="unfinished"></translation>
+        <translation>Excelente</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Use at least %1 words.</source>
-        <translation type="unfinished"></translation>
+        <translation>Usa al menos %1 palabras.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use at most %1 words.</source>
-        <translation type="unfinished"></translation>
+        <translation>Usa como máximo %1 palabras.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The built-in wordlist is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>La lista de palabras integrada no está disponible.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Length must be at least %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>La longitud debe ser de al menos %1.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Length must be at most %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>La longitud debe ser como máximo de %1.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pick at least one character set.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige al menos un conjunto de caracteres.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The selected character set has only one character.</source>
-        <translation type="unfinished"></translation>
+        <translation>El conjunto de caracteres seleccionado solo tiene un carácter.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Length must be at least %1 — one character for each of the %1 sets in use (your custom characters count as one).</source>
-        <translation type="unfinished"></translation>
+        <translation>La longitud debe ser de al menos %1: un carácter por cada uno de los %1 conjuntos en uso (tus caracteres personalizados cuentan como uno).</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Length %1 is too short to reliably include one character from each of the %2 selected sets — raise the length or untick &quot;At least one from each set&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>La longitud %1 es demasiado corta para incluir con seguridad un carácter de cada uno de los %2 conjuntos seleccionados: aumenta la longitud o desmarca &quot;Al menos uno de cada conjunto&quot;.</translation>
     </message>
 </context>
 <context>
@@ -8651,24 +9131,26 @@ Staged files:
     <message>
         <location filename="../src/passwordgen.cpp" line="+188"/>
         <source>Press Generate.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulsa Generar.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The generated value or values, one per line.
 
 Read-only. Values never wrap: a wrapped password is ambiguous about whether the break is a character, so a long one scrolls sideways instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>El valor o los valores generados, uno por línea.
+
+Solo lectura. Los valores nunca se ajustan: en una contraseña ajustada no queda claro si el salto es un carácter, así que una larga se desplaza horizontalmente.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy to the clipboard. It is cleared again after 30 seconds unless you copy something else first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar al portapapeles. Se vuelve a borrar al cabo de 30 segundos, salvo que antes copies otra cosa.</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -8677,60 +9159,70 @@ Read-only. Values never wrap: a wrapped password is ambiguous about whether the 
 This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
 
 Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112+ excellent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuántos bits de entropía producen estos ajustes: el logaritmo en base 2 del número de valores distintos que pueden generar.
+
+Es un recuento, no una puntuación. No mira la contraseña que hay en pantalla para adivinar lo complicada que parece; mide el tamaño del espacio del que se extrajo.
+
+Niveles: menos de 40 muy débil · 40-59 débil · 60-79 aceptable · 80-111 fuerte · 112+ excelente.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Generate this many independent passwords at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar esta cantidad de contraseñas independientes a la vez.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>How many:</source>
-        <translation type="unfinished"></translation>
+        <translation>Cantidad:</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generate a fresh value with the current settings.
 
 Changing any setting also regenerates automatically, so what is on screen always matches the bits figure above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar un valor nuevo con los ajustes actuales.
+
+Cambiar cualquier ajuste también lo regenera automáticamente, así que lo que se ve en pantalla siempre coincide con la cifra de bits de arriba.</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+785"/>
         <source>Insert into editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar en el editor</translation>
     </message>
     <message>
         <location line="-784"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar en el cursor de la última pestaña del editor que usaste.
+
+Una vez en un búfer del editor, ya no está cubierto por las garantías de este panel: un búfer sin guardar se escribe en el archivo de sesión y su contenido llega al contexto de la IA.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+784"/>
         <source>Open in new tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir en una pestaña nueva</translation>
     </message>
     <message>
         <location line="-783"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el lote completo en una pestaña nueva del editor sin título.
+
+Una vez en un búfer del editor, ya no está cubierto por las garantías de este panel: un búfer sin guardar se escribe en el archivo de sesión y su contenido llega al contexto de la IA.</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraseña</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8738,14 +9230,17 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 Highest entropy per character; hardest to type by hand.
 
 Alt+1</source>
-        <translation type="unfinished"></translation>
+        <translation>Toma caracteres sueltos de los conjuntos que marques.
+La mayor entropía por carácter; la más difícil de escribir a mano.
+
+Alt+1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+179"/>
         <location line="+460"/>
         <source>Passphrase</source>
-        <translation type="unfinished"></translation>
+        <translation>Frase de contraseña</translation>
     </message>
     <message>
         <location line="-638"/>
@@ -8753,13 +9248,16 @@ Alt+1</source>
 Lower entropy per character but far easier to type, read aloud and remember.
 
 Alt+2</source>
-        <translation type="unfinished"></translation>
+        <translation>Une palabras completas de una lista de palabras integrada.
+Menos entropía por carácter, pero mucho más fácil de escribir, leer en voz alta y recordar.
+
+Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+597"/>
         <source>SSH key</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave SSH</translation>
     </message>
     <message>
         <location line="-596"/>
@@ -8767,568 +9265,602 @@ Alt+2</source>
 Nothing reaches the disk until you choose Save.
 
 Alt+3</source>
-        <translation type="unfinished"></translation>
+        <translation>Genera un par de claves OpenSSH para ponerlo en authorized_keys.
+Nada llega al disco hasta que eliges Guardar.
+
+Alt+3</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>Caracteres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Settings for the random-characters mode: how long the password is, and which characters it may be built from.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes del modo de caracteres aleatorios: qué longitud tiene la contraseña y con qué caracteres se puede formar.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How many characters to generate, from %1 to %2.
 
 Length buys entropy faster than adding character sets does: one extra character is worth about 6.5 bits at the default alphabet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuántos caracteres generar, de %1 a %2.
+
+La longitud aporta entropía más rápido que añadir conjuntos de caracteres: un carácter más vale unos 6.5 bits con el alfabeto predeterminado.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>a-z</source>
-        <translation type="unfinished"></translation>
+        <translation>a-z</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A-Z</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Z</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>0-9</source>
-        <translation type="unfinished"></translation>
+        <translation>0-9</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Símbolos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 26 lowercase letters a-z.</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir las 26 letras minúsculas a-z.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 26 uppercase letters A-Z.</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir las 26 letras mayúsculas A-Z.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 10 digits 0-9.</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir los 10 dígitos 0-9.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1
 
 Quotes, backslash, backtick and pipe are left out so a password survives being pasted into a shell command, a YAML file or a connection string.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+Se excluyen las comillas, la barra invertida, el acento grave y la barra vertical para que la contraseña sobreviva al pegarla en un comando de shell, un archivo YAML o una cadena de conexión.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Also:</source>
-        <translation type="unfinished"></translation>
+        <translation>Además:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Extra characters to draw from, beyond the sets above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Caracteres adicionales que usar, además de los conjuntos de arriba.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>extra characters</source>
-        <translation type="unfinished"></translation>
+        <translation>caracteres adicionales</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Any additional characters to draw from. Whitespace, control and invisible formatting characters are ignored, as is anything outside the Basic Multilingual Plane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cualquier carácter adicional que usar. Se ignoran los espacios en blanco, los caracteres de control y los caracteres de formato invisibles, así como todo lo que esté fuera del plano multilingüe básico.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Exclude look-alikes (0 O 1 l I)</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir caracteres parecidos (0 O 1 l I)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Leave out the five glyphs that get misread off a screen or a printout: zero, capital O, one, lowercase L and capital i.
 
 Costs a little entropy — the alphabet shrinks — but worth it for anything you will read aloud or type from paper.</source>
-        <translation type="unfinished"></translation>
+        <translation>Omite los cinco glifos que se confunden al leerlos en pantalla o en papel: el cero, la O mayúscula, el uno, la L minúscula y la i mayúscula.
+
+Cuesta un poco de entropía (el alfabeto se reduce), pero vale la pena para cualquier cosa que vayas a leer en voz alta o a escribir desde un papel.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>At least one from each set</source>
-        <translation type="unfinished"></translation>
+        <translation>Al menos uno de cada conjunto</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Guarantees every selected set appears. This narrows the set of possible passwords, so the entropy shown above drops slightly when it is on — that is correct, not a display bug.</source>
-        <translation type="unfinished"></translation>
+        <translation>Garantiza que aparezca cada conjunto seleccionado. Esto reduce el conjunto de contraseñas posibles, así que la entropía que se muestra arriba baja un poco cuando está activado; es correcto, no un error de visualización.</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Settings for the passphrase mode: how many words to join, and how to join them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes del modo frase de contraseña: cuántas palabras unir y cómo unirlas.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Words</source>
-        <translation type="unfinished"></translation>
+        <translation>Palabras</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How many words to join, from %1 to %2.
 
 Each word is worth exactly %3 bits, so the total is simply words × %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuántas palabras unir, de %1 a %2.
+
+Cada palabra vale exactamente %3 bits, así que el total es simplemente palabras × %3.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Separator</source>
-        <translation type="unfinished"></translation>
+        <translation>Separador</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What to put between the words.
 
 The separator adds no entropy — it is fixed, not chosen at random — but it makes the phrase far easier to read and to type correctly.</source>
-        <translation type="unfinished"></translation>
+        <translation>Qué poner entre las palabras.
+
+El separador no añade entropía (es fijo, no se elige al azar), pero hace que la frase sea mucho más fácil de leer y de escribir correctamente.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>hyphen  -</source>
-        <translation type="unfinished"></translation>
+        <translation>guion  -</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>period  .</source>
-        <translation type="unfinished"></translation>
+        <translation>punto  .</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>underscore  _</source>
-        <translation type="unfinished"></translation>
+        <translation>guion bajo  _</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>space</source>
-        <translation type="unfinished"></translation>
+        <translation>espacio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>none</source>
-        <translation type="unfinished"></translation>
+        <translation>ninguno</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Capitalise each word</source>
-        <translation type="unfinished"></translation>
+        <translation>Poner en mayúscula cada palabra</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upper-case the first letter of every word.
 
 Adds no entropy — the change is applied to every word, so it is not a random choice — but some sites demand a capital letter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pone en mayúscula la primera letra de cada palabra.
+
+No añade entropía (el cambio se aplica a todas las palabras, así que no es una elección aleatoria), pero algunos sitios exigen una letra mayúscula.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Append two digits</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir dos dígitos al final</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add a random two-digit group on the end.
 
 Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Añade al final un grupo aleatorio de dos dígitos.
+
+Vale log2(100) ≈ 6.6 bits y satisface a los sitios que exigen un dígito.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1 words in the built-in list — %2 bits per word. The list ships with Notepatra; no dictionary file is read at runtime.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 palabras en la lista integrada: %2 bits por palabra. La lista viene con Notepatra; no se lee ningún archivo de diccionario durante la ejecución.</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>%1 bits · %2</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 bits · %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Drawing from %1 characters. This panel writes nothing to disk; a copied password is taken back off the clipboard after %2 seconds, though a clipboard-history tool may still keep its own copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se usan %1 caracteres. Este panel no escribe nada en el disco; una contraseña copiada se retira del portapapeles al cabo de %2 segundos, aunque una herramienta de historial del portapapeles puede conservar su propia copia.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This panel writes nothing to disk; a copied passphrase is taken back off the clipboard after %1 seconds, though a clipboard-history tool may still keep its own copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este panel no escribe nada en el disco; una frase de contraseña copiada se retira del portapapeles al cabo de %1 segundos, aunque una herramienta de historial del portapapeles puede conservar su propia copia.</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Could not generate with these settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo generar con estos ajustes.</translation>
     </message>
     <message>
         <location line="+174"/>
         <source>Copied — clipboard clears in %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiado: el portapapeles se borrará en %1 segundos.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Ed25519 — recommended</source>
-        <translation type="unfinished"></translation>
+        <translation>Ed25519 — recomendado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>256-bit key, ~128-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave de 256 bits, seguridad de ~128 bits</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The default for new keys. Small (one short line in authorized_keys), fast to sign with, and constant-time by construction. Supported by OpenSSH 6.5 and newer, which is everything shipped since 2014.</source>
-        <translation type="unfinished"></translation>
+        <translation>La opción predeterminada para claves nuevas. Pequeña (una línea corta en authorized_keys), rápida para firmar y de tiempo constante por diseño. Compatible con OpenSSH 6.5 y posteriores, es decir, todo lo publicado desde 2014.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>ECDSA P-256</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>ECDSA P-256</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+11"/>
         <source>~128-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>Seguridad de ~128 bits</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>Pick this only when a policy names a NIST curve — a FIPS-constrained environment, or a smartcard that offers nothing else. Ed25519 is the better key everywhere else.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elígela solo cuando una directiva exija una curva del NIST: un entorno restringido por FIPS o una tarjeta inteligente que no ofrezca nada más. En los demás casos, Ed25519 es mejor clave.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ECDSA P-384</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>ECDSA P-384</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~192-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>Seguridad de ~192 bits</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The larger NIST curve, for the same FIPS-constrained case as P-256 when a policy asks for more than 128-bit strength.</source>
-        <translation type="unfinished"></translation>
+        <translation>La curva del NIST más grande, para el mismo caso restringido por FIPS que P-256 cuando una directiva pide más de 128 bits de seguridad.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>RSA 3072</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>RSA 3072</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use RSA only for an old server or a hardware token that cannot do Ed25519. 3072 bits is the size that matches Ed25519&apos;s strength. Generating it takes a moment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Usa RSA solo para un servidor antiguo o un token de hardware que no admita Ed25519. 3072 bits es el tamaño que iguala la seguridad de Ed25519. Generarla tarda un momento.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>RSA 4096</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>RSA 4096</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~140-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>Seguridad de ~140 bits</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Larger RSA, for the same old-server case. The extra bits buy little over 3072 and cost noticeably more time to generate and to verify on every connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA más grande, para el mismo caso de servidor antiguo. Los bits adicionales aportan poco frente a 3072 y cuestan bastante más tiempo al generarla y al verificarla en cada conexión.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>RSA 2048 — legacy</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 2048 — heredado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~112-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>Seguridad de ~112 bits</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
-        <translation type="unfinished"></translation>
+        <translation>El tamaño de RSA más pequeño que aún vale la pena emitir, y solo para hardware que rechaza cualquier tamaño mayor. Por debajo de 112 bits de seguridad; no lo elijas para una clave que vayas a conservar.</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes para un nuevo par de claves OpenSSH: qué algoritmo, con qué comentario etiquetarlo y si la clave privada se cifra con una frase de contraseña.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Which signature algorithm the key uses. Hover an entry in the list for when to pick it.
 
 Ed25519 unless something forces your hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>Qué algoritmo de firma usa la clave. Pasa el puntero sobre una entrada de la lista para saber cuándo elegirla.
+
+Ed25519, salvo que algo te obligue a otra cosa.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Key type</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo de clave</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>optional — e.g. work-laptop</source>
-        <translation type="unfinished"></translation>
+        <translation>opcional; p. ej., portatil-trabajo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A label stored in the public key, and in every authorized_keys file you paste it into.
 
 ssh-keygen defaults this to user@host. This panel deliberately does not, so your username and machine name are not copied onto every server you use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Una etiqueta que se guarda en la clave pública y en cada archivo authorized_keys donde la pegues.
+
+ssh-keygen usa user@host de forma predeterminada. Este panel no lo hace a propósito, para que tu nombre de usuario y el nombre de tu equipo no se copien en todos los servidores que uses.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Comentario</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Encrypts the private key on disk (aes256-ctr with bcrypt-pbkdf, the same as ssh-keygen).
 
 Without one, anyone who can read the file can log in as you.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cifra la clave privada en el disco (aes256-ctr con bcrypt-pbkdf, igual que ssh-keygen).
+
+Sin ella, cualquiera que pueda leer el archivo puede iniciar sesión como tú.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Type the passphrase again. A key you cannot unlock is a key you have lost, so Generate stays off until these two match.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vuelve a escribir la frase de contraseña. Una clave que no puedes desbloquear es una clave perdida, así que Generar sigue deshabilitado hasta que ambas coincidan.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Confirm</source>
-        <translation type="unfinished"></translation>
+        <translation>Confirmar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reveal both passphrase fields so you can check what you typed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar ambos campos de la frase de contraseña para que puedas comprobar lo que escribiste.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Leave empty for an unencrypted key — fine for automation, not for a laptop.</source>
-        <translation type="unfinished"></translation>
+        <translation>Déjalo vacío para una clave sin cifrar: vale para automatización, no para un portátil.</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+209"/>
         <source>Generate key</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar clave</translation>
     </message>
     <message>
         <location line="-206"/>
         <source>Generate a fresh key pair with the settings above.
 
 Unlike the password pages this never runs on its own: changing a setting clears the result instead, so a key you are still using cannot be replaced under you.</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar un par de claves nuevo con los ajustes de arriba.
+
+A diferencia de las páginas de contraseñas, esto nunca se ejecuta solo: al cambiar un ajuste se borra el resultado, para que no se reemplace sin que te des cuenta una clave que aún estás usando.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Public key</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave pública</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The authorized_keys line. This half is meant to be handed out — paste it into a server, a Git host or a colleague&apos;s message.</source>
-        <translation type="unfinished"></translation>
+        <translation>La línea de authorized_keys. Esta mitad está pensada para compartirse: pégala en un servidor, en un host de Git o en un mensaje a un compañero.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Copy public key</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar clave pública</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy the authorized_keys line. This one is not taken back off the clipboard — a public key is meant to be pasted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar la línea de authorized_keys. Esta no se retira del portapapeles: una clave pública está pensada para pegarse.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Insert the PUBLIC key at the caret of the editor tab you were last in. The private key is never handed to an editor buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar la clave PÚBLICA en el cursor de la última pestaña del editor que usaste. La clave privada nunca se pasa a un búfer del editor.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Open the PUBLIC key as a new untitled editor tab. The private key is never handed to an editor buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la clave PÚBLICA en una pestaña nueva del editor sin título. La clave privada nunca se pasa a un búfer del editor.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Fingerprint</source>
-        <translation type="unfinished"></translation>
+        <translation>Huella digital</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The SHA256 fingerprint, in the same form ssh-keygen -l prints. Compare it against what the server shows to be sure you installed the key you meant to.</source>
-        <translation type="unfinished"></translation>
+        <translation>La huella digital SHA256, con el mismo formato que imprime ssh-keygen -l. Compárala con la que muestra el servidor para asegurarte de que instalaste la clave que querías.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save private key…</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar clave privada…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Write the private key and its .pub companion to disk. Nothing has reached the disk before this.
 
 An existing file is never overwritten — pick another name instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribir en el disco la clave privada y su compañera .pub. Hasta ahora no ha llegado nada al disco.
+
+Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show private key</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar clave privada</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reveal the private key text. It stays hidden by default so it cannot end up in a screenshot or a screen share by accident.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar el texto de la clave privada. Está oculta de forma predeterminada para que no acabe por accidente en una captura de pantalla o al compartir la pantalla.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Anyone who can read this can log in as you.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cualquiera que pueda leer esto puede iniciar sesión como tú.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>The private key, in OpenSSH format. Treat it the way you would treat a password.</source>
-        <translation type="unfinished"></translation>
+        <translation>La clave privada, en formato OpenSSH. Trátala como tratarías una contraseña.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy private key</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar clave privada</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy the private key. It is taken back off the clipboard after %1 seconds unless you copy something else first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar la clave privada. Se retira del portapapeles al cabo de %1 segundos, salvo que antes copies otra cosa.</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Public key copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave pública copiada.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Private key copied — clipboard clears in %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave privada copiada: el portapapeles se borrará en %1 segundos.</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+36"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>Generando…</translation>
     </message>
     <message>
         <location line="-24"/>
         <source>Generated in Rust from the OS random source (getrandom). Nothing is written to disk until you choose Save. An unencrypted private key is only as secret as the file it lives in.
 
 %1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Generada en Rust a partir de la fuente aleatoria del SO (getrandom). No se escribe nada en el disco hasta que eliges Guardar. Una clave privada sin cifrar solo es tan secreta como el archivo en el que está.
+
+%1: %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The passphrase and its confirmation do not match — Generate stays off until they do.</source>
-        <translation type="unfinished"></translation>
+        <translation>La frase de contraseña y su confirmación no coinciden: Generar sigue deshabilitado hasta que coincidan.</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Key generation failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al generar la clave.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Key ready. Nothing has been written to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave lista. No se ha escrito nada en el disco.</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+81"/>
         <source>Generate a key first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Genera primero una clave.</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>%1 already exists. Pick another name — a key file is never overwritten.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ya existe. Elige otro nombre: un archivo de clave nunca se sobrescribe.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Could not create %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo crear %1: %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Could not restrict the permissions on %1, so nothing was written.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudieron restringir los permisos de %1, así que no se escribió nada.</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+8"/>
         <source>Could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir %1: %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Wrote %1 but could not create %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Se escribió %1, pero no se pudo crear %2: %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Wrote %1 but could not write %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Se escribió %1, pero no se pudo escribir %2: %3</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Saved %1 and %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se guardaron %1 y %2.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Check the file&apos;s permissions — OpenSSH refuses a private key other users can read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprueba los permisos del archivo: OpenSSH rechaza una clave privada que puedan leer otros usuarios.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Save private key</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar clave privada</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Clipboard cleared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Portapapeles borrado.</translation>
     </message>
 </context>
 <context>
@@ -9356,315 +9888,318 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+3"/>
         <source>Toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>Barra de herramientas</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hide toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>Ocultar la barra de herramientas</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tab Bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Barra de pestañas</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Double-click to close tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Doble clic para cerrar la pestaña</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show close button on each tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar el botón de cerrar en cada pestaña</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Startup</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicio</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Welcome tab on startup (when no session files to restore)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar la pestaña de bienvenida al iniciar (cuando no hay archivos de sesión que restaurar)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>General</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Fuente</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Family:</source>
-        <translation type="unfinished"></translation>
+        <translation>Familia:</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Show all fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todas las fuentes</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Anti-aliased (smooth) font rendering</source>
-        <translation type="unfinished"></translation>
+        <translation>Representación de fuentes suavizada (antialiasing)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Caret</source>
-        <translation type="unfinished"></translation>
+        <translation>Cursor</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ancho:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Highlight current line</source>
-        <translation type="unfinished"></translation>
+        <translation>Resaltar la línea actual</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Word wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajuste de línea</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Auto-indent</source>
-        <translation type="unfinished"></translation>
+        <translation>Sangría automática</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Right-margin guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guía del margen derecho</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show vertical line at column</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar una línea vertical en la columna</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Large files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos grandes</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Memory limit for opening a file:</source>
-        <translation type="unfinished"></translation>
+        <translation>Límite de memoria para abrir un archivo:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source> GB</source>
         <extracomment>unit after the memory-limit number (gigabytes); keep the leading space</extracomment>
-        <translation type="unfinished"></translation>
+        <translation> GB</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Default is 2 GB. Notepatra can still open files larger than this — it just asks you to confirm first, because the load needs that much free RAM. Raise the limit if your machine has the memory to spare.</source>
-        <translation type="unfinished"></translation>
+        <translation>El valor predeterminado es 2 GB. Notepatra puede abrir archivos más grandes: solo te pide confirmación antes, porque la carga necesita esa cantidad de RAM libre. Aumenta el límite si tu equipo tiene memoria de sobra.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>Edición</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Fold margin style</source>
-        <translation type="unfinished"></translation>
+        <translation>Estilo del margen de plegado</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Boxed tree (default)</source>
         <extracomment>one of the fold-margin marker styles listed in this combo box</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Árbol con recuadros (predeterminado)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circle tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Árbol con círculos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plain</source>
-        <translation type="unfinished"></translation>
+        <translation>Simple</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Boxed</source>
-        <translation type="unfinished"></translation>
+        <translation>Con recuadros</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circle</source>
-        <translation type="unfinished"></translation>
+        <translation>Círculos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>None (no folding)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ninguno (sin plegado)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Display line numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar los números de línea</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display bookmark margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar el margen de marcadores</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display indent guides</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar las guías de sangría</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display document rulers (horizontal + vertical)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar las reglas del documento (horizontal + vertical)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show crosshair overlay (caret guide)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar la retícula superpuesta (guía del cursor)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Margins</source>
-        <translation type="unfinished"></translation>
+        <translation>Márgenes</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Tab settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de tabulación</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tab size (columns):</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño de tabulación (columnas):</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Replace tabs with spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar las tabulaciones por espacios</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use tab character</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar el carácter de tabulación</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Tab Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulación</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Enable auto-completion</source>
-        <translation type="unfinished"></translation>
+        <translation>Habilitar el autocompletado</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Trigger after N characters:</source>
         <extracomment>N stands for the number chosen in the spin box next to this label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Activar después de N caracteres:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Auto-Completion</source>
-        <translation type="unfinished"></translation>
+        <translation>Autocompletado</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Default line ending for new documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de línea predeterminado para documentos nuevos</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Windows (CR LF)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Windows (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Unix (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR — classic Mac OS)</source>
-        <translation type="unfinished"></translation>
+        <translation>Macintosh (CR — Mac OS clásico)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>New Document</source>
-        <translation type="unfinished"></translation>
+        <translation>Documento nuevo</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>AI Backend</source>
-        <translation type="unfinished"></translation>
+        <translation>Backend de IA</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama — ollama serve (default, auto-detect)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama — ollama serve (predeterminado, detección automática)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>llama.cpp — llama-server --port 8080 (loads GGUF directly)</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp — llama-server --port 8080 (carga GGUF directamente)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Custom OpenAI-compatible endpoint — set Base URL + key below</source>
-        <translation type="unfinished"></translation>
+        <translation>Punto de conexión personalizado compatible con OpenAI: establece la URL base + la clave abajo</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Base URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL base:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Leave empty to use the default for the chosen backend</source>
-        <translation type="unfinished"></translation>
+        <translation>Déjalo vacío para usar el valor predeterminado del backend elegido</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>API Key:</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave de API:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Optional — only needed for OpenAI / OpenRouter / authed endpoints</source>
-        <translation type="unfinished"></translation>
+        <translation>Opcional: solo se necesita para OpenAI / OpenRouter / puntos de conexión con autenticación</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Looking for OpenRouter, OpenAI, Azure, or Ollama Cloud? Add those in the AI panel — open it and use its Settings (gear) button to enter the API key. Cloud backends are configured there so your keys stay in one place.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Buscas OpenRouter, OpenAI, Azure u Ollama Cloud? Añádelos en el panel de IA: ábrelo y usa su botón Configuración (engranaje) para introducir la clave de API. Los backends en la nube se configuran allí para que tus claves estén en un solo lugar.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>IA</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Invalid Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL base no válida</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9672,24 +10207,29 @@ An existing file is never overwritten — pick another name instead.</source>
 
 Example: https://api.openai.com/v1
 Or leave empty to use the default for the chosen backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>La URL base no parece una URL http(s) válida.
+
+Ejemplo: https://api.openai.com/v1
+O déjala vacía para usar el valor predeterminado del backend elegido.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Insecure Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL base no segura</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The Base URL uses http:// to a public host. Your API key would be sent in plaintext and visible to anyone on the network path.
 
 Use https:// or leave the Base URL empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>La URL base usa http:// hacia un host público. Tu clave de API se enviaría en texto sin cifrar y sería visible para cualquiera en la ruta de red.
+
+Usa https:// o deja vacía la URL base.</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Non-vendor Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL base de un proveedor no oficial</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9700,7 +10240,13 @@ Use https:// or leave the Base URL empty.</source>
 Only continue if you explicitly trust this host. A malicious &quot;faster mirror&quot; URL is a known way to harvest API keys.
 
 Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás a punto de enviar tu clave de API y tus instrucciones de chat a un host que no es del proveedor:
+
+    %1
+
+Continúa solo si confías expresamente en este host. Una URL de &quot;réplica más rápida&quot; maliciosa es una forma conocida de robar claves de API.
+
+¿Continuar?</translation>
     </message>
 </context>
 <context>
@@ -9708,88 +10254,88 @@ Continue?</source>
     <message>
         <location filename="../src/preview_pane.cpp" line="+80"/>
         <source>Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks (cells separated by -- %%).</source>
-        <translation type="unfinished"></translation>
+        <translation>La vista previa muestra Markdown, HTML, cuadernos de Jupyter (.ipynb) y cuadernos SQL (celdas separadas por -- %%).</translation>
     </message>
     <message>
         <location line="+57"/>
         <location line="+239"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa</translation>
     </message>
     <message>
         <location line="-232"/>
         <source>Open in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir en el navegador</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>Save the file to open it in a browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Guarda el archivo para abrirlo en un navegador</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the saved file in your default browser. It shows the last saved version; unsaved edits are not included.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre el archivo guardado en tu navegador predeterminado. Muestra la última versión guardada; no incluye las ediciones sin guardar.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open the saved file in your default browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre el archivo guardado en tu navegador predeterminado</translation>
     </message>
     <message>
         <location line="+127"/>
         <source>untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>sin título</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Markdown preview — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa de Markdown — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML preview — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa HTML — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notebook — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuaderno — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL notebook — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuaderno SQL — %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>This file is too large to preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este archivo es demasiado grande para la vista previa.</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Scripts are off and nothing is loaded from the network. Use Open in browser to run the page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los scripts están desactivados y no se carga nada de la red. Usa Abrir en el navegador para ejecutar la página.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This file is too large for the full preview, so basic rendering is shown. Use Open in browser for the real page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este archivo es demasiado grande para la vista previa completa, así que se muestra la representación básica. Usa Abrir en el navegador para ver la página real.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Basic rendering: modern CSS and scripts are not shown. Use Open in browser for the real page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Representación básica: no se muestran el CSS moderno ni los scripts. Usa Abrir en el navegador para ver la página real.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Cannot render this notebook: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede representar este cuaderno: %1</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>HTML preview (basic) — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa HTML (básica) — %1</translation>
     </message>
 </context>
 <context>
@@ -9797,69 +10343,70 @@ Continue?</source>
     <message>
         <location filename="../src/projectsearch.cpp" line="+788"/>
         <source>🔍 Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>🔍 Búsqueda en el proyecto</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Close Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar Búsqueda en el proyecto</translation>
     </message>
     <message>
         <location line="+16"/>
         <location line="+16"/>
         <source>Stream search across file names + contents. Double-click a match to jump to that line.</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda en tiempo real en nombres + contenido de archivos. Haz doble clic en una coincidencia para ir a esa línea.</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Stream search across file names + contents. Double-click a match to jump to that line.  ·  Each row shows match=N% — 100% means your full phrase is on that line; lower % means some of your words are missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda en tiempo real en nombres + contenido de archivos. Haz doble clic en una coincidencia para ir a esa línea.  ·  Cada fila muestra coinc.=N%: 100% significa que tu frase completa está en esa línea; un % menor significa que faltan algunas de tus palabras.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Search any text — words, phrases like &quot;import os&quot;, or regex patterns…</source>
-        <translation type="unfinished"></translation>
+        <translation>Busca cualquier texto: palabras, frases como &quot;import os&quot; o patrones de regex…</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>Carpeta:</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Browse…</source>
-        <translation type="unfinished"></translation>
+        <translation>Examinar…</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Search in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar en la carpeta</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Files:</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>*.py, *.js, *.cpp  (empty = all files)</source>
-        <translation type="unfinished"></translation>
+        <translation>*.py, *.js, *.cpp  (vacío = todos los archivos)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Match case</source>
-        <translation type="unfinished"></translation>
+        <translation>Coincidir mayúsculas y minúsculas</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Tick to make the search case-sensitive (Apple ≠ apple).
 Default OFF — most casual searches don&apos;t care about case.</source>
-        <translation type="unfinished"></translation>
+        <translation>Márcalo para que la búsqueda distinga mayúsculas y minúsculas (Apple ≠ apple).
+DESACTIVADO de forma predeterminada: a la mayoría de las búsquedas informales no les importa.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>Palabra completa</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9867,12 +10414,16 @@ Default OFF — most casual searches don&apos;t care about case.</source>
 by non-word characters (or start/end of line).
 
 Example: &apos;log&apos; will match &apos;log(x)&apos; but NOT &apos;logger&apos; or &apos;catalog&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Encuentra la consulta solo cuando aparece como palabra completa, rodeada
+de caracteres que no son de palabra (o del inicio/final de la línea).
+
+Ejemplo: &apos;log&apos; coincide con &apos;log(x)&apos; pero NO con &apos;logger&apos; ni &apos;catalog&apos;.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Regex</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Regex</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9885,12 +10436,20 @@ Examples:
 
 When Regex is on, Whole word and Match all words are ignored —
 the regex pattern is used verbatim.</source>
-        <translation type="unfinished"></translation>
+        <translation>Interpreta la consulta como una expresión regular (estilo PCRE).
+
+Ejemplos:
+   \bclass\s+\w+   — palabra clave class seguida de un identificador
+   TODO|FIXME|XXX    — cualquiera de tres marcadores
+   ^\s*import\s     — instrucción import al inicio de la línea
+
+Cuando Regex está activado, se ignoran Palabra completa y Coincidir todas las palabras:
+el patrón regex se usa literalmente.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Match all words</source>
-        <translation type="unfinished"></translation>
+        <translation>Coincidir todas las palabras</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9907,12 +10466,24 @@ of the results; files with the words scattered separately appear
 lower.
 
 Ignored when Regex is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>DESACTIVADO de forma predeterminada: tu consulta se busca como frase exacta.
+
+Márcalo para dividir la consulta por los espacios y encontrar archivos que
+contengan TODAS las palabras, en cualquier orden y en cualquier línea.
+
+Ejemplo: con esta opción, &apos;Create abcd&apos; coincide con &apos;CREATE OR ALTER
+PROCEDURE sp_abcd&apos;.
+
+Los archivos que contienen la frase literal que escribiste aparecen ARRIBA
+de los resultados; los archivos con las palabras dispersas aparecen
+más abajo.
+
+Se ignora cuando Regex está activado.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Also match file names</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar también en los nombres de archivo</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9922,12 +10493,17 @@ by filename or by file body.
 
 Example: &apos;utils&apos; will find utils.py (name match) AND any file that
 mentions the word &apos;utils&apos; inside (content match).</source>
-        <translation type="unfinished"></translation>
+        <translation>Un archivo aparece en los resultados si su nombre O su contenido
+coinciden con la consulta. Márcalo cuando no estés seguro de si buscar
+por nombre de archivo o por contenido.
+
+Ejemplo: &apos;utils&apos; encontrará utils.py (coincidencia de nombre) Y cualquier archivo que
+mencione la palabra &apos;utils&apos; dentro (coincidencia de contenido).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Include binary files</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir archivos binarios</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9935,238 +10511,246 @@ mentions the word &apos;utils&apos; inside (content match).</source>
 PDFs) are skipped for speed — they contain bytes that aren&apos;t
 human-readable text. Tick to force-search them too (slow on
 large media folders).</source>
-        <translation type="unfinished"></translation>
+        <translation>De forma predeterminada, los archivos binarios (imágenes, archivos comprimidos, objetos compilados,
+PDF) se omiten por velocidad: contienen bytes que no son texto
+legible. Márcalo para buscar también en ellos (lento en
+carpetas grandes de multimedia).</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+498"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="-486"/>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar el historial</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove every stacked search session</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar todas las sesiones de búsqueda acumuladas</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Enter a query to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduce una consulta para empezar.</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Copy location (path:line:col)</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar la ubicación (ruta:línea:columna)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy full path</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar la ruta completa</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Copy match line text</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el texto de la línea coincidente</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>⚠ Enter something to search for.</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ Introduce algo que buscar.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>⚠ Folder does not exist: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ La carpeta no existe: %1</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot;  %2 — buscando… · %3 · %4</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Recorriendo el árbol de carpetas: 0 archivos encontrados (0%)…</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Cancelling… (stopping worker threads)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelando… (deteniendo los hilos de trabajo)</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ Se encontraron más de %1 coincidencias: la búsqueda es amplia. Pulsa Cancelar cuando quieras o acota la consulta.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Project Search — large result set</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda en el proyecto: conjunto de resultados grande</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;b&gt;Found %1 matches across %2 file(s).&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Se encontraron %1 coincidencias en %2 archivo(s).&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Scanned %1 of %2 files (%3%). %4 file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
-        <translation type="unfinished"></translation>
+        <translation>Se examinaron %1 de %2 archivos (%3%). Quedan %4 archivo(s).&lt;br&gt;&lt;br&gt;Continuar puede usar más de 500&amp;nbsp;MB de RAM y tardar más. ¿Qué quieres hacer?</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Continue (find more)</source>
-        <translation type="unfinished"></translation>
+        <translation>Continuar (buscar más)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show me these</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar estos</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>▶ Continuing past %1 matches — full scan in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>▶ Continuando más allá de %1 coincidencias: examen completo en curso.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>⏸ Stopping at your request — wrapping up worker threads… (%1 matches kept)</source>
-        <translation type="unfinished"></translation>
+        <translation>⏸ Deteniendo a petición tuya: finalizando los hilos de trabajo… (se conservan %1 coincidencias)</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>filename matches query</source>
-        <translation type="unfinished"></translation>
+        <translation>el nombre de archivo coincide con la consulta</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>match=%1%</source>
         <extracomment>Relevance badge on a search result row; %1 = percentage, right-aligned</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>coinc.=%1%</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>%1 ms</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 s</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 min %2 s</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 min %2 s</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 h %2 min %3 s</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 h %2 min %3 s</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin coincidencias: se examinaron %1 archivos, %2 líneas en %3.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
-        <translation type="unfinished"></translation>
+        <translation>⏸ Detenido a petición del usuario: se muestran %1 coincidencias en %2 archivo(s) · %3 líneas examinadas · %4. Vuelve a buscar para ver más resultados.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 coincidencias en %2 archivo(s) · se examinaron %3 archivos, %4 líneas en %5.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Notepatra — Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — Búsqueda en el proyecto</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin coincidencias · se examinaron %1 archivos en %2.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Notepatra — Project Search (partial)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — Búsqueda en el proyecto (parcial)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Detenido a petición tuya · se conservan %1 coincidencias en %2 archivos · %3.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra — Project Search done</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — Búsqueda en el proyecto terminada</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se encontraron %1 coincidencias en %2 archivos en %3.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>no hits</source>
-        <translation type="unfinished"></translation>
+        <translation>sin resultados</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 in %2</source>
         <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 en %2</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n resultado</numerusform>
+            <numerusform>%n resultados</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n archivo</numerusform>
+            <numerusform>%n archivos</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Walking folder tree — %1 files discovered · %2 elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>Recorriendo el árbol de carpetas: %1 archivos encontrados · %2 transcurridos</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscando: %1 / %2 archivos (%3%) · %4 líneas · %5 coincidencias · %6 transcurridos</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>
 · current: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>
+· actual: %1</translation>
     </message>
 </context>
 <context>
@@ -10174,7 +10758,7 @@ large media folders).</source>
     <message>
         <location line="-1757"/>
         <source>Invalid regex: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Regex no válida: %1</translation>
     </message>
 </context>
 <context>
@@ -10182,50 +10766,50 @@ large media folders).</source>
     <message>
         <location filename="../src/restclient.cpp" line="+103"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente REST</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Environment:</source>
-        <translation type="unfinished"></translation>
+        <translation>Entorno:</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+407"/>
         <source>No environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin entorno</translation>
     </message>
     <message>
         <location line="-406"/>
         <location line="+412"/>
         <source>Environments come from http-client.env.json, and http-client.private.env.json for secrets, next to the .http file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los entornos proceden de http-client.env.json, y de http-client.private.env.json para los secretos, junto al archivo .http.</translation>
     </message>
     <message>
         <location line="-392"/>
         <source>https://api.example.com/users  or  {{baseUrl}}/users</source>
-        <translation type="unfinished"></translation>
+        <translation>https://api.example.com/users  o  {{baseUrl}}/users</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stop the request that is running</source>
-        <translation type="unfinished"></translation>
+        <translation>Detener la solicitud en curso</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+41"/>
         <source>Headers</source>
-        <translation type="unfinished"></translation>
+        <translation>Encabezados</translation>
     </message>
     <message>
         <location line="-37"/>
@@ -10235,369 +10819,377 @@ large media folders).</source>
 }
 
 For POST/PUT/PATCH requests. {{variables}} work here too.</source>
-        <translation type="unfinished"></translation>
+        <translation>{
+  &quot;name&quot;: &quot;Asha&quot;,
+  &quot;role&quot;: &quot;admin&quot;
+}
+
+Para solicitudes POST/PUT/PATCH. Las {{variables}} también funcionan aquí.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+34"/>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuerpo</translation>
     </message>
     <message>
         <location line="-28"/>
         <location line="+999"/>
         <source>Import cURL</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar cURL</translation>
     </message>
     <message>
         <location line="-998"/>
         <source>Fill the request from a pasted curl command</source>
-        <translation type="unfinished"></translation>
+        <translation>Rellenar la solicitud a partir de un comando curl pegado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy as cURL</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar como cURL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy this request as a curl command. {{variables}} stay unexpanded so tokens are not put on the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar esta solicitud como comando curl. Las {{variables}} no se expanden para que los tokens no acaben en el portapapeles.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Response will appear here.</source>
-        <translation type="unfinished"></translation>
+        <translation>La respuesta aparecerá aquí.</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Open in tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir en una pestaña</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open the whole response body in a new editor tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el cuerpo completo de la respuesta en una pestaña nueva del editor</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save…</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save the raw response bytes to a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar en un archivo los bytes sin procesar de la respuesta</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy the text shown below</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el texto que se muestra abajo</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Set a method and URL, or press Send Request (%1) in a .http file. The response body shows here; JSON is pretty-printed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Establece un método y una URL, o pulsa Enviar solicitud (%1) en un archivo .http. El cuerpo de la respuesta aparece aquí; el JSON se muestra formateado.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Status line and response headers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Línea de estado y encabezados de la respuesta.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>History</source>
-        <translation type="unfinished"></translation>
+        <translation>Historial</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Double-click to load a request, then press Send. Secret header values are saved as &lt;redacted&gt;; fill them in before re-sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz doble clic para cargar una solicitud y luego pulsa Enviar. Los valores de encabezados secretos se guardan como &lt;redacted&gt;; rellénalos antes de volver a enviar.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar el historial</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Hora</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Method</source>
-        <translation type="unfinished"></translation>
+        <translation>Método</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Estado</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>ms</source>
-        <translation type="unfinished"></translation>
+        <translation>ms</translation>
     </message>
     <message>
         <location line="+262"/>
         <source>Environment file problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Problema con el archivo de entorno: %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+21"/>
         <location line="+677"/>
         <source>A request is still running. Cancel it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hay una solicitud en curso. Cancélala primero.</translation>
     </message>
     <message>
         <location line="-693"/>
         <location line="+22"/>
         <source>Not sent</source>
-        <translation type="unfinished"></translation>
+        <translation>No enviado</translation>
     </message>
     <message>
         <location line="-22"/>
         <source>The selection has no request line (METHOD URL).</source>
-        <translation type="unfinished"></translation>
+        <translation>La selección no tiene línea de solicitud (MÉTODO URL).</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>There is no request at line %1. Put the caret inside a request block (between ### lines).</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ninguna solicitud en la línea %1. Pon el cursor dentro de un bloque de solicitud (entre líneas ###).</translation>
     </message>
     <message numerus="yes">
         <location line="+207"/>
         <source>Not sent: undefined variable(s) %1</source>
         <extracomment>%1 = the variable name(s), comma-separated; the count picks the plural form</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>No enviado: variable no definida %1</numerusform>
+            <numerusform>No enviado: variables no definidas %1</numerusform>
         </translation>
     </message>
     <message>
         <location line="-40"/>
         <source>Enter a URL first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduce primero una URL.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not sent: fill in the &lt;redacted&gt; values</source>
-        <translation type="unfinished"></translation>
+        <translation>No enviado: rellena los valores &lt;redacted&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>History never stores secrets. Replace each &lt;redacted&gt; value in the URL, headers or body (or use a {{variable}}), or paste back a body history did not keep, and press Send again.</source>
-        <translation type="unfinished"></translation>
+        <translation>El historial nunca guarda secretos. Reemplaza cada valor &lt;redacted&gt; de la URL, los encabezados o el cuerpo (o usa una {{variable}}), o vuelve a pegar un cuerpo que el historial no conservó, y pulsa Enviar de nuevo.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not sent: body from a file</source>
-        <translation type="unfinished"></translation>
+        <translation>No enviado: cuerpo desde un archivo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A body read from a file (%1) is not supported. Paste the body into the Body tab instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se admite un cuerpo leído desde un archivo (%1). Pega el cuerpo en la pestaña Cuerpo.</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Define variables with @name = value in the .http file, or in http-client.env.json / http-client.private.env.json next to it and pick that environment above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Define variables con @nombre = valor en el archivo .http, o en http-client.env.json / http-client.private.env.json junto a él, y elige ese entorno arriba.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 refers back to itself. Define variables with @name = value in the .http file, or in http-client.env.json / http-client.private.env.json next to it and pick that environment above.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hace referencia a sí misma. Define variables con @nombre = valor en el archivo .http, o en http-client.env.json / http-client.private.env.json junto a él, y elige ese entorno arriba.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Not sent: unsupported URL</source>
-        <translation type="unfinished"></translation>
+        <translation>No enviado: URL no admitida</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only http:// and https:// URLs can be sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo se pueden enviar URL http:// y https://.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Not sent: invalid URL</source>
-        <translation type="unfinished"></translation>
+        <translation>No enviado: URL no válida</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Sending…</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviando…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 %2
 Sending…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2
+Enviando…</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Timed out after %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera tras %1 s</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped: response larger than %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Detenido: respuesta mayor que %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelado</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Redirect not followed. Location: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se siguió la redirección. Location: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+47"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Error</translation>
     </message>
     <message>
         <location line="-42"/>
         <source>DNS lookup failed: check the URL or your network.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error en la búsqueda DNS: comprueba la URL o tu red.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connection refused: nothing is listening on that port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Conexión rechazada: no hay nada escuchando en ese puerto.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TLS handshake failed: invalid, expired or self-signed certificate. Certificate errors are never ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error en el protocolo de enlace TLS: certificado no válido, caducado o autofirmado. Los errores de certificado nunca se ignoran.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>TLS: %1</source>
         <extracomment>%1 lists the TLS errors Qt reported, separated by semicolons.</extracomment>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>TLS: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>No response.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin respuesta.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary response, %1 bytes%2. Use Save… to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Respuesta binaria, %1 bytes%2. Usa Guardar… para conservarla.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Showing the first %1 of %2. Open in tab or Save… gets the whole response.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrando los primeros %1 de %2. Abrir en una pestaña o Guardar… obtiene la respuesta completa.</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Binary response: not shown as text. Use Save… to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Respuesta binaria: no se muestra como texto. Usa Guardar… para conservarla.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The response has no body.</source>
-        <translation type="unfinished"></translation>
+        <translation>La respuesta no tiene cuerpo.</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 files (*.%2);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos %1 (*.%2);;Todos los archivos (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save Response</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar la respuesta</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Saved %1 bytes to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Se guardaron %1 bytes en %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Could not save: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo guardar: %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Import failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al importar</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Imported from cURL. Press Send to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Importado desde cURL. Pulsa Enviar para ejecutarlo.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Copied as cURL. {{variables}} are left unexpanded so tokens are not put on the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiado como cURL. Las {{variables}} no se expanden para que los tokens no acaben en el portapapeles.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copied as cURL.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiado como cURL.</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Paste a curl command (bash or Windows cmd). Files (-d @file) are never read, and -k does not turn certificate checks off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pega un comando curl (bash o cmd de Windows). Los archivos (-d @file) nunca se leen, y -k no desactiva las comprobaciones de certificados.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Loaded from history. Press Send to run it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargado desde el historial. Pulsa Enviar para volver a ejecutarlo.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Values marked &lt;redacted&gt; were not saved; fill them in before sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los valores marcados como &lt;redacted&gt; no se guardaron; rellénalos antes de enviar.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>History did not keep this body (too large, or not text); paste it in before sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>El historial no conservó este cuerpo (demasiado grande o no es texto); pégalo antes de enviar.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Could not clear history: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo borrar el historial: %1</translation>
     </message>
 </context>
 <context>
@@ -10605,7 +11197,7 @@ Sending…</source>
     <message>
         <location filename="../src/rustbridge.cpp" line="+240"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los números de línea y columna se refieren al texto anterior a la corrección; Mostrar diferencias muestra ambos lados.</translation>
     </message>
 </context>
 <context>
@@ -10613,111 +11205,111 @@ Sending…</source>
     <message>
         <location filename="../src/searchresults.cpp" line="+62"/>
         <source>  Search Results</source>
-        <translation type="unfinished"></translation>
+        <translation>  Resultados de la búsqueda</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Close Search Results</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar Resultados de la búsqueda</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Clear all stacked search sessions (and on-disk history)</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar todas las sesiones de búsqueda acumuladas (y el historial en el disco)</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>&amp;Open</source>
-        <translation type="unfinished"></translation>
+        <translation>A&amp;brir</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Copiar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy &amp;Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar &amp;ruta</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&amp;Expand all</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Expandir todo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Co&amp;llapse all</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraer &amp;todo</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccion&amp;ar todo</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Clear &amp;all sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar todas &amp;las sesiones</translation>
     </message>
     <message>
         <location line="+167"/>
         <source>🔎  Search &quot;%1&quot; — searching… · %2</source>
         <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  Búsqueda &quot;%1&quot; — buscando… · %2</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>no hits</source>
-        <translation type="unfinished"></translation>
+        <translation>sin resultados</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 in %2</source>
         <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 en %2</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n resultado</numerusform>
+            <numerusform>%n resultados</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n archivo</numerusform>
+            <numerusform>%n archivos</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>🔎  Search &quot;%1&quot; — %2 · %3</source>
         <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  Búsqueda &quot;%1&quot; — %2 · %3</translation>
     </message>
     <message numerus="yes">
         <location line="+20"/>
         <source>  %1 (%n hit(s))</source>
         <extracomment>Search results file row: %1 = file name, %n = number of hits.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>  %1 (%n resultado)</numerusform>
+            <numerusform>  %1 (%n resultados)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+16"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>  Línea %1:	%2</translation>
     </message>
 </context>
 <context>
@@ -10725,143 +11317,143 @@ Sending…</source>
     <message>
         <location filename="../src/sqlfmtpanel.cpp" line="+29"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>Formateador SQL</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Dialect:</source>
-        <translation type="unfinished"></translation>
+        <translation>Dialecto:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>UPPERCASE keywords</source>
-        <translation type="unfinished"></translation>
+        <translation>Palabras clave en MAYÚSCULAS</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Indent:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sangría:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Claude-style expanded formatting — one column per line, JOINs aligned, WHERE predicates stacked, CASE/WHEN expanded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Formato expandido al estilo Claude: una columna por línea, JOIN alineados, predicados WHERE apilados, CASE/WHEN expandido.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Compact</source>
-        <translation type="unfinished"></translation>
+        <translation>Compactar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Compact / one-line-where-possible. Short queries stay on a single line; long ones break only at major clauses (SELECT / FROM / WHERE / GROUP BY).</source>
-        <translation type="unfinished"></translation>
+        <translation>Compacto / en una línea cuando sea posible. Las consultas cortas quedan en una sola línea; las largas solo se dividen en las cláusulas principales (SELECT / FROM / WHERE / GROUP BY).</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+433"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrección con IA (Ollama)</translation>
     </message>
     <message>
         <location line="-467"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
-        <translation type="unfinished"></translation>
+        <translation>Pedir a un LLM local que corrija los errores de sintaxis SQL (conserva la intención).</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar salida</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>💡 Paste SQL into the panel below, choose dialect, click Format</source>
-        <translation type="unfinished"></translation>
+        <translation>💡 Pega el SQL en el panel de abajo, elige el dialecto y haz clic en Formatear</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Dialect: %1 — keyword set updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Dialecto: %1 — conjunto de palabras clave actualizado</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Nothing to copy — panel is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay nada que copiar: el panel está vacío</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>✓ Copied %1 chars to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Se copiaron %1 caracteres al portapapeles</translation>
     </message>
     <message>
         <location line="+123"/>
         <location line="+37"/>
         <location line="+137"/>
         <source>Empty input — paste SQL into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrada vacía: pega primero el SQL en el panel de abajo</translation>
     </message>
     <message>
         <location line="-169"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Formateando %1 caracteres (%2)...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ Format failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ Error al formatear: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ Format failed (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ Error al formatear (error desconocido)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ Formatter returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ El formateador devolvió una salida vacía</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Formateado: %1 caracteres, %2 líneas</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Compacting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Compactando %1 caracteres (%2)...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ Compact failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ Error al compactar: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ Compact failed (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ Error al compactar (error desconocido)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ Compact formatter returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ El formateador compacto devolvió una salida vacía</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Compactado: %1 caracteres, %2 líneas</translation>
     </message>
     <message>
         <location line="+121"/>
         <source>Ollama not running — start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama no se está ejecutando; inícialo con: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -10873,46 +11465,52 @@ Sending…</source>
 --   4. Click AI Fix again
 </source>
         <extracomment>Shown as SQL comments in the output pane; keep the leading &quot;--&quot; on every line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>-- Ollama no se está ejecutando.
+-- Configuración:
+--   1. Instalar:   curl -fsSL https://ollama.com/install.sh | sh
+--   2. Descargar:  ollama pull qwen2.5-coder:7b
+--   3. Iniciar:    ollama serve
+--   4. Vuelve a hacer clic en Corrección con IA
+</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>No models installed — run: ollama pull qwen2.5-coder:7b</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay modelos instalados; ejecuta: ollama pull qwen2.5-coder:7b</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Calling Ollama (%1)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Llamando a Ollama (%1)…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Fixing…</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrigiendo con IA…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI Fixing… (%1 chars)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrigiendo con IA… (%1 caracteres)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI fix returned empty output — try a different model</source>
-        <translation type="unfinished"></translation>
+        <translation>La corrección con IA devolvió una salida vacía; prueba otro modelo</translation>
     </message>
     <message numerus="yes">
         <location line="+25"/>
         <source>Fixed in %1 s with %2 char(s) changed</source>
         <extracomment>%1 is seconds, %2 a signed character delta such as +12 or -3.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Corregido en %1 s con %2 carácter cambiado</numerusform>
+            <numerusform>Corregido en %1 s con %2 caracteres cambiados</numerusform>
         </translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI fix failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>La corrección con IA falló: %1</translation>
     </message>
 </context>
 <context>
@@ -10921,158 +11519,160 @@ Sending…</source>
         <location filename="../src/sql_notebook.cpp" line="+49"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... (%n línea más)</numerusform>
+            <numerusform>... (%n líneas más)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+109"/>
         <source>Connection the cells run against</source>
-        <translation type="unfinished"></translation>
+        <translation>Conexión en la que se ejecutan las celdas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Allow writes</source>
-        <translation type="unfinished"></translation>
+        <translation>Permitir escrituras</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Let cells run statements that change data. Always on for the temporary scratch databases.</source>
-        <translation type="unfinished"></translation>
+        <translation>Permite que las celdas ejecuten instrucciones que modifican datos. Siempre activado para las bases de datos temporales de pruebas.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Run All</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar todo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Detener</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Tip: add -- %% lines to split this file into cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Consejo: añade líneas -- %% para dividir este archivo en celdas</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sin líneas -- %%, %1 ejecuta la instrucción que está bajo el cursor.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
-        <translation type="unfinished"></translation>
+        <translation>Todavía no hay celdas SQL. Divide el archivo en celdas con líneas que contengan -- %%</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Timed out after %1 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera tras %1 s.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Timed out after %1 ms.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se agotó el tiempo de espera tras %1 ms.</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Scratch (SQLite, temporary)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pruebas (SQLite, temporal)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Scratch (DuckDB, temporary)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pruebas (DuckDB, temporal)</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>The selected connection no longer exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>La conexión seleccionada ya no existe.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Could not create a temporary folder for the scratch database.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo crear una carpeta temporal para la base de datos de pruebas.</translation>
     </message>
     <message>
         <location line="+119"/>
         <source>[%1] Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>[%1] Notas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>[%1] SQL</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>[%1] SQL</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run this cell (%1 in the editor; %2 runs and moves to the next cell)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar esta celda (%1 en el editor; %2 la ejecuta y pasa a la siguiente celda)</translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Running...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutando...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(stale: the cell changed since this run) %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(obsoleto: la celda cambió desde esta ejecución) %1</translation>
     </message>
     <message>
         <location line="+67"/>
         <location line="+86"/>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Error: %1</translation>
     </message>
     <message>
         <location line="-43"/>
         <source>The database may still finish the query in the background; its result is discarded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es posible que la base de datos termine la consulta en segundo plano; su resultado se descarta.</translation>
     </message>
     <message numerus="yes">
         <location line="+28"/>
         <source>%n row(s) in %1 ms (truncated: showing the first %2 rows)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n fila en %1 ms (truncado: se muestran las primeras %2 filas)</numerusform>
+            <numerusform>%n filas en %1 ms (truncado: se muestran las primeras %2 filas)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n row(s) in %1 ms</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n fila en %1 ms</numerusform>
+            <numerusform>%n filas en %1 ms</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Done in %1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo en %1 ms</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+101"/>
         <source>Stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Detenido.</translation>
     </message>
     <message>
         <location line="-99"/>
         <source>Error: read-only connection. This statement changes data or is not a single statement; tick &quot;Allow writes&quot; to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: conexión de solo lectura. Esta instrucción modifica datos o no es una sola instrucción; marca &quot;Permitir escrituras&quot; para ejecutarla.</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Statement at line %1: </source>
-        <translation type="unfinished"></translation>
+        <translation>Instrucción en la línea %1: </translation>
     </message>
 </context>
 <context>
@@ -11080,132 +11680,132 @@ Sending…</source>
     <message>
         <location filename="../src/tabmanager.cpp" line="+117"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Close Multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar varias</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All BUT This</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todas EXCEPTO esta</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todas las de la izquierda</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todas las de la derecha</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar todo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar como...</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar nombre...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Copy Full Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar ruta completa</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar nombre de archivo</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Directory Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar ruta del directorio</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Open Containing Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir la carpeta contenedora</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Terminal Here</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir una terminal aquí</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Read-Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo lectura</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Apply Color to Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar color a la pestaña</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Red</source>
-        <translation type="unfinished"></translation>
+        <translation>Rojo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Orange</source>
-        <translation type="unfinished"></translation>
+        <translation>Naranja</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>Amarillo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Verde</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Azul</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Purple</source>
-        <translation type="unfinished"></translation>
+        <translation>Morado</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>Rosa</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Custom Color...</source>
-        <translation type="unfinished"></translation>
+        <translation>Color personalizado...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pick Tab Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Elegir el color de la pestaña</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar color</translation>
     </message>
 </context>
 <context>
@@ -11213,89 +11813,93 @@ Sending…</source>
     <message>
         <location filename="../src/terminal.cpp" line="+310"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Type a command and press Enter…</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe un comando y pulsa Intro…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Detener</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Terminate the running command</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminar el comando en ejecución</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar salida</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[exit %1]&lt;/span&gt;&lt;br&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[código de salida %1]&lt;/span&gt;&lt;br&gt;</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Terminal — %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;Notepatra Terminal&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;Terminal de Notepatra&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:#808080;&apos;&gt;Shell: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; · &amp;nbsp; %2&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>&lt;span style=&apos;color:#808080;&apos;&gt;Shell: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; · &amp;nbsp; %2&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;span style=&apos;color:#808080;&apos;&gt;Type commands below. cd, clear, and any %1 syntax work.&lt;/span&gt;
 </source>
         <extracomment>%1 = shell name (bash, zsh, pwsh...); &quot;cd&quot; and &quot;clear&quot; are commands, keep them</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#808080;&apos;&gt;Escribe comandos abajo. Funcionan cd, clear y cualquier sintaxis de %1.&lt;/span&gt;
+</translation>
     </message>
     <message>
         <location line="+117"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: No such directory&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: no existe el directorio&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; is interactive — opening in a system console window.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; es interactivo: se abre en una ventana de consola del sistema.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;Could not start cmd.exe.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;No se pudo iniciar cmd.exe.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` not found — install util-linux to run interactive CLIs inline.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;No se encontró `script`: instala util-linux para ejecutar CLI interactivas en línea.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 en ejecución: escribe abajo para enviar entrada y pulsa Detener para terminarlo&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; is a fullscreen TTY app — opening in your system terminal.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; es una aplicación TTY de pantalla completa: se abre en la terminal del sistema.&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;No terminal emulator found on PATH.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;No se encontró ningún emulador de terminal en PATH.&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -11303,17 +11907,17 @@ Sending…</source>
     <message>
         <location filename="../src/updater.cpp" line="+339"/>
         <source>Downloading — %1 / %2 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando — %1 / %2 MB</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Downloading — %1 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando — %1 MB</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Launch Installer</source>
-        <translation type="unfinished"></translation>
+        <translation>Iniciar el instalador</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11321,123 +11925,140 @@ Sending…</source>
 %1
 
 The file has been downloaded and verified. You can run it manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo iniciar el instalador:
+%1
+
+El archivo se descargó y se verificó. Puedes ejecutarlo manualmente.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Open DMG</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el DMG</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not open the disk image.
 It has been downloaded to:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo abrir la imagen de disco.
+Se descargó en:
+%1</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Notepatra could not tell how this copy was installed, so it will not guess which installer to use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra no pudo determinar cómo se instaló esta copia, así que no adivinará qué instalador usar.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This release has no %1 download, the kind of install this copy came from. Notepatra will not switch it to a different kind of install.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta versión no tiene una descarga %1, el tipo de instalación del que procede esta copia. Notepatra no la cambiará a otro tipo de instalación.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>No installer matching your platform was found in this release.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró en esta versión ningún instalador que corresponda a tu plataforma.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+21"/>
         <location line="+13"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar</translation>
     </message>
     <message>
         <location line="-33"/>
         <source>%1 Opening the release page so you can pick a download manually.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Se abrirá la página de la versión para que elijas una descarga manualmente.
+
+Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>This release does not publish a SHA256SUMS file, so we cannot verify the download. Opening the release page so you can download + verify manually.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta versión no publica un archivo SHA256SUMS, así que no podemos verificar la descarga. Se abrirá la página de la versión para que descargues y verifiques manualmente.
+
+Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Could not locate a writable Downloads folder. Aborting.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró una carpeta Descargas con permisos de escritura. Se cancela.
+
+Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Downloading Notepatra %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando Notepatra %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Starting download…</source>
-        <translation type="unfinished"></translation>
+        <translation>Iniciando la descarga…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Download Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error en la descarga</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The download did not complete. Your current installation is untouched.
 
 You can try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>La descarga no se completó. Tu instalación actual no se modifica.
+
+Puedes volver a intentarlo más tarde.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Verifying checksum…</source>
-        <translation type="unfinished"></translation>
+        <translation>Verificando la suma de comprobación…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Checksum Unreachable</source>
-        <translation type="unfinished"></translation>
+        <translation>Suma de comprobación inaccesible</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not download the SHA256SUMS file. Refusing to install an unverified download.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo descargar el archivo SHA256SUMS. No se instalará una descarga sin verificar.
+
+Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checksum Missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Falta la suma de comprobación</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The SHA256SUMS file does not list %1. Refusing to install an unverified download.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>El archivo SHA256SUMS no incluye %1. No se instalará una descarga sin verificar.
+
+Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Checksum Mismatch</source>
-        <translation type="unfinished"></translation>
+        <translation>La suma de comprobación no coincide</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11447,83 +12068,88 @@ Expected: %1
 Actual:&amp;nbsp;&amp;nbsp; %2
 
 The download has been deleted. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>La descarga no coincide con el SHA-256 esperado. Puede haberse dañado durante la transferencia.
+
+Esperado: %1
+Real:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; %2
+
+La descarga se eliminó. Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Verifying signature…</source>
-        <translation type="unfinished"></translation>
+        <translation>Verificando la firma…</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Signature Verification Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al verificar la firma</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;b&gt;Cosign signature verification failed.&lt;/b&gt;&lt;br&gt;&lt;br&gt;The downloaded file (&lt;code&gt;%1&lt;/code&gt;) does not appear to be a legitimate signed build of Notepatra %2. Refusing to install.&lt;br&gt;&lt;br&gt;The download has been deleted. Your current installation is untouched.&lt;br&gt;&lt;br&gt;&lt;small&gt;cosign stderr: %3&lt;/small&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Error al verificar la firma de Cosign.&lt;/b&gt;&lt;br&gt;&lt;br&gt;El archivo descargado (&lt;code&gt;%1&lt;/code&gt;) no parece una compilación firmada legítima de Notepatra %2. No se instalará.&lt;br&gt;&lt;br&gt;La descarga se eliminó. Tu instalación actual no se modifica.&lt;br&gt;&lt;br&gt;&lt;small&gt;stderr de cosign: %3&lt;/small&gt;</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Rename Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al cambiar el nombre</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not finalize the download file. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo finalizar el archivo descargado. Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder. Close Notepatra, then unpack the zip over the folder this copy runs from:&lt;br&gt;&lt;code&gt;%3&lt;/code&gt;&lt;br&gt;&lt;br&gt;Your current installation is untouched until you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Descarga verificada.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 se guardó en tu carpeta Descargas:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Abriremos la carpeta. Cierra Notepatra y descomprime el zip sobre la carpeta desde la que se ejecuta esta copia:&lt;br&gt;&lt;code&gt;%3&lt;/code&gt;&lt;br&gt;&lt;br&gt;Tu instalación actual no se modifica hasta que lo hagas.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 is ready to install.&lt;br&gt;&lt;br&gt;&lt;b&gt;This running copy of Notepatra will close now&lt;/b&gt; so the installer can replace it — otherwise Windows will refuse with &amp;ldquo;app already running.&amp;rdquo; Make sure you&apos;ve saved any open files before continuing.&lt;br&gt;&lt;br&gt;The installer launches immediately after; Windows will ask for permission — accept it to complete the install.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Descarga verificada.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 está listo para instalarse.&lt;br&gt;&lt;br&gt;&lt;b&gt;Esta copia de Notepatra en ejecución se cerrará ahora&lt;/b&gt; para que el instalador pueda reemplazarla; de lo contrario, Windows se negará con &amp;ldquo;la aplicación ya se está ejecutando&amp;rdquo;. Asegúrate de haber guardado los archivos abiertos antes de continuar.&lt;br&gt;&lt;br&gt;El instalador se inicia inmediatamente después; Windows te pedirá permiso: acéptalo para completar la instalación.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;The Notepatra %1 disk image will open in Finder. Drag Notepatra.app into your Applications folder to replace the current version.&lt;br&gt;&lt;br&gt;Your current installation is untouched until you drop the new one in.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Descarga verificada.&lt;/b&gt;&lt;br&gt;&lt;br&gt;La imagen de disco de Notepatra %1 se abrirá en el Finder. Arrastra Notepatra.app a tu carpeta Aplicaciones para reemplazar la versión actual.&lt;br&gt;&lt;br&gt;Tu instalación actual no se modifica hasta que sueltes la nueva.</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can move the new AppImage into place (e.g. replace your existing &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or wherever you keep it). Don&apos;t forget &lt;code&gt;chmod +x&lt;/code&gt; if your file manager strips the executable bit. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Descarga verificada.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 se guardó en tu carpeta Descargas:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Abriremos la carpeta para que muevas la nueva AppImage a su sitio (p. ej., reemplaza tu &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; actual o donde la tengas). No olvides &lt;code&gt;chmod +x&lt;/code&gt; si tu gestor de archivos elimina el bit de ejecución. Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can extract the tarball and replace the existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; if you used the install script, or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt; for a system-wide install). Example: &lt;code&gt;tar xzf %3 &amp;amp;&amp;amp; mv notepatra ~/.local/bin/&lt;/code&gt;. Your current installation is untouched.</source>
         <extracomment>%1 = version tag, %2 = downloaded file path, %3 = downloaded file name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Descarga verificada.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 se guardó en tu carpeta Descargas:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Abriremos la carpeta para que extraigas el tarball y reemplaces el binario &lt;code&gt;notepatra&lt;/code&gt; actual (normalmente &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; si usaste el script de instalación, o &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt; en una instalación para todo el sistema). Ejemplo: &lt;code&gt;tar xzf %3 &amp;amp;&amp;amp; mv notepatra ~/.local/bin/&lt;/code&gt;. Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can open the downloaded file and replace your current Notepatra installation with its contents. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Descarga verificada.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 se guardó en tu carpeta Descargas:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Abriremos la carpeta para que abras el archivo descargado y reemplaces tu instalación actual de Notepatra con su contenido. Tu instalación actual no se modifica.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Ready to Install</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo para instalar</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Close Notepatra &amp;&amp; Install</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar Notepatra &amp;&amp; instalar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Continuar</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep file, do it later</source>
-        <translation type="unfinished"></translation>
+        <translation>Conservar el archivo y hacerlo más tarde</translation>
     </message>
 </context>
 <context>
@@ -11531,47 +12157,47 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/charts/vega_chart_renderer.cpp" line="+235"/>
         <source>WebEngine page failed to load</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo cargar la página de WebEngine</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Web view not initialised</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista web no inicializada</translation>
     </message>
     <message>
         <location line="+217"/>
         <source>Inline Vega-Lite charts aren&apos;t available in the macOS build</source>
-        <translation type="unfinished"></translation>
+        <translation>Los gráficos Vega-Lite en línea no están disponibles en la compilación de macOS</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Inline Vega-Lite charts need the Full build (Linux / Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>Los gráficos Vega-Lite en línea necesitan la compilación Full (Linux / Windows)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los gráficos Vega-Lite en línea no están disponibles en macOS (no existe Qt5 WebEngine para Apple Silicon). Usa Ver JSON o un bloque ```chart nativo: esos se muestran en todas las plataformas.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Available in the Full build (Linux &amp; Windows) — swap your Lite binary for the Full download to render charts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Disponible en la compilación Full (Linux y Windows): cambia tu binario Lite por la descarga Full para representar gráficos.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Install charts pack</source>
-        <translation type="unfinished"></translation>
+        <translation>Instalar el paquete de gráficos</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>View JSON instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Ver JSON en su lugar</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>JSON shown below</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON mostrado abajo</translation>
     </message>
 </context>
 <context>
@@ -11579,275 +12205,277 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/welcome.cpp" line="+223"/>
         <source>Welcome to Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Te damos la bienvenida a Notepatra</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A native C++/Rust code editor with local-first AI (cloud-optional). Built for the AI era — free forever, no telemetry, no mandatory API key*.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un editor de código nativo en C++/Rust con IA local primero (la nube es opcional). Creado para la era de la IA: gratis para siempre, sin telemetría, sin clave de API obligatoria*.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via Settings → AI; those requests leave your machine if you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>* Puedes optar por LLM en la nube (OpenAI / OpenRouter / etc.) en Configuración → IA; si lo haces, esas solicitudes salen de tu equipo.</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>  New file</source>
-        <translation type="unfinished"></translation>
+        <translation>  Archivo nuevo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>  Open file…</source>
-        <translation type="unfinished"></translation>
+        <translation>  Abrir archivo…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>  Open folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>  Abrir carpeta…</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Recent files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos recientes</translation>
     </message>
     <message>
         <location line="+107"/>
         <source>Everything built-in — no plugins to install</source>
-        <translation type="unfinished"></translation>
+        <translation>Todo integrado: no hay complementos que instalar</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Project Search (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda en el proyecto (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Lightning-fast recursive search across file names AND contents. Any size, any language. Exact line:col coordinates — double-click a match to jump the caret to the exact character.</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda recursiva ultrarrápida en nombres Y contenido de archivos. Cualquier tamaño, cualquier lenguaje. Coordenadas línea:columna exactas: haz doble clic en una coincidencia para llevar el cursor al carácter exacto.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+117"/>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>Asistente de IA</translation>
     </message>
     <message>
         <location line="-116"/>
         <source>Local-first AI — Ollama · llama.cpp (GGUF) · LM Studio · any OpenAI-compatible server. Cloud backends optional: OpenRouter, OpenAI, Azure, Ollama Cloud. Explain · Find Bugs · Refactor · Tests. Zero telemetry.</source>
-        <translation type="unfinished"></translation>
+        <translation>IA local primero: Ollama · llama.cpp (GGUF) · LM Studio · cualquier servidor compatible con OpenAI. Backends en la nube opcionales: OpenRouter, OpenAI, Azure, Ollama Cloud. Explicar · Buscar errores · Refactorizar · Pruebas. Cero telemetría.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+115"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal</translation>
     </message>
     <message>
         <location line="-114"/>
         <source>Built-in shell tab. Run git, npm, make, cargo — without leaving the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestaña de shell integrada. Ejecuta git, npm, make o cargo sin salir del editor.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Word-level diff with red/green intra-line highlighting. Pick any two tabs or any file on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diferencias a nivel de palabra con resaltado rojo/verde dentro de la línea. Elige dos pestañas cualesquiera o cualquier archivo del disco.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas JSON</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format · Minify · Fix + Format · AI Fix. Fixes trailing commas, unquoted keys, single quotes; says where anything else is wrong.</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear · Minificar · Corregir + formatear · Corrección con IA. Corrige comas finales, claves sin comillas y comillas simples; indica dónde está cualquier otro error.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas HTML</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format with configurable indent, minify, check structure, AI Fix suggestions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Formatear con sangría configurable, minificar, validar la estructura, sugerencias de Corrección con IA.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>Formateador SQL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite. UPPERCASE/lowercase keywords, custom indent.</source>
-        <translation type="unfinished"></translation>
+        <translation>T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite. Palabras clave en MAYÚSCULAS/minúsculas, sangría personalizada.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de corchetes</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checks for mismatched brackets / braces / parens. Auto-fix + AI Fix for anything the parser can&apos;t repair.</source>
-        <translation type="unfinished"></translation>
+        <translation>Detecta corchetes, llaves y paréntesis desemparejados. Corrección automática + Corrección con IA para lo que el analizador no pueda reparar.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente REST</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Built-in HTTP request tester. Pretty-prints JSON responses. Import curl commands.</source>
-        <translation type="unfinished"></translation>
+        <translation>Probador de solicitudes HTTP integrado. Formatea las respuestas JSON. Importa comandos curl.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Noter (%1)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Noter (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Meeting notes. AI Extract pulls a summary + action items; reminders fire while Notepatra runs (Noter tab not required), all in a central Reminders list. Local-first, no bots.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notas de reuniones. Extract de IA obtiene un resumen + tareas pendientes; los recordatorios avisan mientras Notepatra está en ejecución (no hace falta la pestaña de Noter), todos en una lista central de Reminders. Local primero, sin bots.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Password Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>Generador de contraseñas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Random passwords, word passphrases and SSH key pairs (Ed25519 / ECDSA / RSA) from the OS random source, with a real entropy readout. Fully offline · nothing written to disk unless you save a key · the clipboard clears itself after 30 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Contraseñas aleatorias, frases de contraseña con palabras y pares de claves SSH (Ed25519 / ECDSA / RSA) a partir de la fuente aleatoria del SO, con un indicador de entropía real. Totalmente sin conexión · no se escribe nada en el disco salvo que guardes una clave · el portapapeles se borra solo al cabo de 30 segundos.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Preview Pane (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Panel de vista previa (%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Live Markdown and HTML preview beside the editor, a read-only Jupyter .ipynb viewer, and SQL notebook cells (split on &quot;-- %%&quot; lines) you run one at a time with %1.</source>
         <extracomment>%1 = a keyboard shortcut; &quot;-- %%&quot; is literal SQL notebook cell syntax, keep it.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Vista previa en vivo de Markdown y HTML junto al editor, un visor de solo lectura de Jupyter .ipynb y celdas de cuaderno SQL (divididas por líneas &quot;-- %%&quot;) que ejecutas de una en una con %1.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data Analyst</source>
-        <translation type="unfinished"></translation>
+        <translation>Analista de datos</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The Data mode of the AI dock: ask about your CSV files and saved database connections in plain words and get answers with charts inline. Add sources with Manage Connections…</source>
-        <translation type="unfinished"></translation>
+        <translation>El modo Datos del panel de IA: pregunta por tus archivos CSV y tus conexiones de base de datos guardadas con palabras sencillas y obtén respuestas con gráficos en línea. Añade orígenes con Administrar conexiones…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagrama</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write flow charts, ER diagrams and system designs as .npd text with a live canvas beside it. AI Generate, Mermaid import, PNG and PDF export. Tools › Diagram.</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe diagramas de flujo, diagramas ER y diseños de sistemas como texto .npd con un lienzo en vivo al lado. Generar con IA, importación de Mermaid, exportación a PNG y PDF. Herramientas › Diagrama.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The notepatra-mcp sidecar lets Claude Desktop and other MCP clients read and edit your open tabs, local only. Every write waits for your Approve in this window. Click for the setup guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>El proceso auxiliar notepatra-mcp permite a Claude Desktop y a otros clientes MCP leer y editar tus pestañas abiertas, solo en local. Cada escritura espera a que pulses Aprobar en esta ventana. Haz clic para ver la guía de configuración.</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>Essential keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Atajos de teclado esenciales</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New file</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo nuevo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir archivo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar como…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar todo</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerrar pestaña</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>Reemplazar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to line</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir a la línea</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Duplicate line</source>
-        <translation type="unfinished"></translation>
+        <translation>Duplicar línea</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar comentario</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Jump to matching brace</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir a la llave correspondiente</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find next / previous</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar siguiente / anterior</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Fold all</source>
-        <translation type="unfinished"></translation>
+        <translation>Plegar todo</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Tip: run &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; for a local AI Assistant. With Ollama, your code stays on your machine. Cloud backends (OpenAI, OpenRouter, Azure, Ollama Cloud) are available too — opt-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Consejo: ejecuta &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; para tener un Asistente de IA local. Con Ollama, tu código se queda en tu equipo. También hay backends en la nube (OpenAI, OpenRouter, Azure, Ollama Cloud), si los activas.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Don&apos;t show this tab on startup</source>
-        <translation type="unfinished"></translation>
+        <translation>No mostrar esta pestaña al iniciar</translation>
     </message>
 </context>
 <context>
@@ -11855,18 +12483,18 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/main.cpp" line="+547"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Otra instancia de Notepatra se está ejecutando pero no responde; se abrió una ventana temporal y tu sesión guardada no se modificó.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Notepatra closed unexpectedly last time.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra se cerró inesperadamente la última vez.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <extracomment>%1 is a comma-separated list of the file paths given on the command line</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo abrir: %1 (no se encontró o no es un archivo)</translation>
     </message>
 </context>
 </TS>
