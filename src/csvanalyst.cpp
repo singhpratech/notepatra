@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "csvanalyst.h"
+#include "unicode_text.h"
 #include "sql_ident.h"
 
 #include <QDate>
@@ -178,8 +179,23 @@ static bool isCurrencySymbol(QChar c) {
     return u == '$' || u == 0x20AC || u == 0x00A3 || u == 0x00A5 || u == 0x20B9;
 }
 
+// Devanagari digits (०-९, U+0966-U+096F) read as 0-9, so a Hindi column of
+// numbers is numeric. Values without them come back unchanged, which keeps
+// every ASCII value typed exactly as before.
+static QString asciiDigits(const QString &v) {
+    QString out;
+    for (int i = 0; i < v.size(); ++i) {
+        const ushort c = v.at(i).unicode();
+        if (c >= 0x0966 && c <= 0x096F) {
+            if (out.isNull()) out = v;
+            out[i] = QChar(ushort('0' + (c - 0x0966)));
+        }
+    }
+    return out.isNull() ? v : out;
+}
+
 static bool parseNumber(const QString &raw, NumParse *out) {
-    const QString s = raw.trimmed();
+    const QString s = asciiDigits(raw).trimmed();
     if (s.isEmpty()) return false;
     *out = NumParse();
     bool ok = false;
@@ -329,8 +345,9 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
     int pct = 0, nonEmpty = 0;
     QSet<QChar> currencies;
     bool iso = true, isoDt = false, ymd = true, mdy = true, dmy = true;
-    for (const QString &v : values) {
-        if (v.isEmpty()) continue;
+    for (const QString &raw : values) {
+        if (raw.isEmpty()) continue;
+        const QString v = asciiDigits(raw);
         any = true;
         ++nonEmpty;
         bool okI = false, okR = false;
@@ -381,8 +398,10 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
 }
 
 // The value bound into SQLite for column `ci` (null for an empty field).
-static QVariant storedValue(const ColumnInfo &ci, const QString &v) {
-    if (v.isEmpty()) return QVariant();
+static QVariant storedValue(const ColumnInfo &ci, const QString &raw) {
+    if (raw.isEmpty()) return QVariant();
+    // Converted columns read Devanagari digits as ASCII; Text keeps them.
+    const QString v = ci.type == ColumnType::Text ? raw : asciiDigits(raw);
     switch (ci.type) {
         case ColumnType::Integer: {
             bool ok = false;
@@ -395,7 +414,7 @@ static QVariant storedValue(const ColumnInfo &ci, const QString &v) {
                 const double d = np.clean.toDouble(&ok);
                 if (ok) return QVariant(d);
             }
-            return QVariant(v);
+            return QVariant(raw);
         }
         case ColumnType::Real: {
             bool ok = false;
@@ -406,22 +425,22 @@ static QVariant storedValue(const ColumnInfo &ci, const QString &v) {
                 const double e = np.clean.toDouble(&ok);
                 if (ok) return QVariant(e);
             }
-            return QVariant(v);
+            return QVariant(raw);
         }
         case ColumnType::Boolean: {
             bool ok = false;
             const double d = v.toDouble(&ok);
-            return ok ? QVariant(d) : QVariant(v);
+            return ok ? QVariant(d) : QVariant(raw);
         }
         case ColumnType::Date: {
             const QDate d = parseDate(v, ci.dateLayout);
-            return d.isValid() ? QVariant(d.toString(QStringLiteral("yyyy-MM-dd"))) : QVariant(v);
+            return d.isValid() ? QVariant(d.toString(QStringLiteral("yyyy-MM-dd"))) : QVariant(raw);
         }
         case ColumnType::DateTime:
         case ColumnType::Text:
             break;
     }
-    return QVariant(v);
+    return QVariant(raw);
 }
 
 // ── Header detection ───────────────────────────────────────────────────
@@ -433,14 +452,15 @@ static bool firstRowLooksLikeHeader(const QStringList &row) {
     for (const QString &f : row) {
         if (f.isEmpty()) return false;
         bool ok = false;
-        f.toDouble(&ok);
+        asciiDigits(f).toDouble(&ok);
         if (!ok) ++alphaFields;
     }
     return alphaFields == row.size();
 }
 
 // Does a first-row cell fit the type inferred from the rows below it?
-static bool fitsColumn(const QString &v, const ColumnInfo &ci) {
+static bool fitsColumn(const QString &raw, const ColumnInfo &ci) {
+    const QString v = asciiDigits(raw);
     NumParse np;
     switch (ci.type) {
         case ColumnType::Integer:
@@ -455,11 +475,12 @@ static bool fitsColumn(const QString &v, const ColumnInfo &ci) {
 
 // Sanitize a column name to a safe SQL identifier — letters, digits,
 // underscore. SQLite quoting via "" is fine but the model is happier with
-// simple names.
+// simple names. Combining marks and joiners are part of a name: with
+// isLetterOrNumber alone नाम (न + ा + म) became न_म.
 static QString sanitizeIdent(const QString &raw) {
     QString out;
     for (QChar c : raw) {
-        if (c.isLetterOrNumber() || c == '_') out += c;
+        if (UnicodeText::isWordChar(c)) out += c;
         else out += '_';
     }
     if (out.isEmpty()) return QStringLiteral("col");

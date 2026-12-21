@@ -697,6 +697,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_db_names.cpp")
     set_tests_properties(test_db_names PROPERTIES LABELS "unit;db;security" TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_db_names")
 endif()
+# CSV analyst with Hindi headers and Devanagari / Indian-grouped numbers.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_csv_unicode.cpp")
+    add_executable(test_csv_unicode
+        test_csv_unicode.cpp
+        src/csvanalyst.cpp
+    )
+    target_include_directories(test_csv_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_csv_unicode PRIVATE Qt5::Core Qt5::Sql)
+    notepatra_add_qt_test(test_csv_unicode)
+    set_tests_properties(test_csv_unicode PROPERTIES
+        LABELS "unit;ai;data-analyst;unicode" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_csv_unicode")
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_csv_loader_typing.cpp")
     add_executable(test_csv_loader_typing
         test_csv_loader_typing.cpp
