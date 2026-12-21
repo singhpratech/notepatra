@@ -158,6 +158,10 @@ int main(int argc, char *argv[]) {
     std::printf("[test_notes_panel_widget] tmpHome=%s\n",
                 qPrintable(tmpHome.path()));
 
+    // The 5 s autosave repeats and fires inside any processEvents(); on a slow
+    // runner it saved a section's "unsaved" delta mid-step (§29b). Sections
+    // drive saves through saveCurrentNote() themselves, so keep the tick out.
+    Config::instance().autoSaveIntervalSec = 300;
     NotesPanel panel;
 
     // ── 1. Construction + folder layout ────────────────────────────
@@ -965,15 +969,26 @@ int main(int argc, char *argv[]) {
         QTextEdit *ed = panel.findChild<QTextEdit *>();
         QTcpServer server;
         int probeHits = 0;
+        // Answer ONLY the /api/tags probe. The generate request that follows is
+        // held unanswered (a slow model), so the flight stays live until
+        // cancelExtract(). Answering it raced cancelExtract() under load: the
+        // reply could land first, end the flight in error() and open a modal
+        // "Extract failed" box that nothing dismissed (hang).
         QObject::connect(&server, &QTcpServer::newConnection, &server, [&]() {
             while (QTcpSocket *sock = server.nextPendingConnection()) {
+                auto buf = std::make_shared<QByteArray>();
                 QObject::connect(sock, &QTcpSocket::readyRead, sock,
-                                 [sock, &probeHits]() {
-                    const QByteArray req = sock->readAll();
-                    if (req.contains("/api/tags")) ++probeHits;  // count ONLY the probe
-                    sock->write("HTTP/1.1 200 OK\r\nContent-Length: 13\r\n\r\n"
-                                "{\"models\":[]}");
-                    sock->flush();
+                                 [sock, buf, &probeHits]() {
+                    buf->append(sock->readAll());
+                    int end;
+                    while ((end = buf->indexOf("\r\n\r\n")) >= 0) {
+                        if (!buf->startsWith("GET /api/tags")) return;  // hold it
+                        ++probeHits;
+                        buf->remove(0, end + 4);
+                        sock->write("HTTP/1.1 200 OK\r\nContent-Length: 13\r\n\r\n"
+                                    "{\"models\":[]}");
+                        sock->flush();
+                    }
                 });
             }
         });
@@ -990,14 +1005,28 @@ int main(int argc, char *argv[]) {
             if (ed) ed->setPlainText(QStringLiteral("EXTRACT_REENTRY_BODY"));
             QApplication::processEvents();
 
+            // Any modal here means the flight ended early: dismiss it and fail.
+            bool sawModal = false;
+            QTimer modalGuard;
+            QObject::connect(&modalGuard, &QTimer::timeout, [&sawModal]() {
+                for (QWidget *w : QApplication::topLevelWidgets())
+                    if (auto *d = qobject_cast<QDialog *>(w))
+                        if (d->isVisible()) { sawModal = true; d->reject(); }
+            });
+            modalGuard.start(200);
+
             // Pre-arm a re-entry that fires INSIDE the outer probe's loop.exec()
             // (the only event loop between m_extractStarting=true and the reply).
             QTimer::singleShot(0, &panel, [&]() { panel.endMeetingSweep(); });
             panel.endMeetingSweep();                 // outer flight: probes, then starts
             for (int i = 0; i < 5; ++i) QApplication::processEvents();
+            EXPECT("the outer flight is live (probe answered, request held)",
+                   panel.extractBusy());
             panel.cancelExtract();                   // settle: abort + restore cursor
             for (int i = 0; i < 3; ++i) QApplication::processEvents();
+            modalGuard.stop();
 
+            EXPECT("no modal box during the flight (it ended early)", !sawModal);
             EXPECT("pre-flight probe ran exactly once (re-entrant call no-opped)",
                    probeHits == 1);
             EXPECT("no leaked wait cursor after the flight settles (FAILS on HEAD)",
