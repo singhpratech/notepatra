@@ -145,9 +145,10 @@
 // Files matching PathDenylist::isSecretPath are refused by open_file,
 // read_tab and find_in_tab, and skipped by both legs of search_project.
 // ═══════════════════════════════════════════════════════════════════════
+#include "unicode_text.h"
 #include "mcp_bridge.h"
 #include "git_branch_name.h"
-#include "unicode_text.h"
+#include "save_report.h"
 #include "build_flavor.h"
 #include "config.h"
 #include "diagram/npd_parser.h"
@@ -352,10 +353,9 @@ struct LineMatcher {
         }
         const Qt::CaseSensitivity cs =
             matchCase ? Qt::CaseSensitive : Qt::CaseInsensitive;
-        // A vowel sign or other mark continues the word before it.
-        const auto isWord = [](QChar c) {
-            return NpText::isNameChar(c) || NpText::isJoiner(c) || c == QLatin1Char('_');
-        };
+        // Combining marks and joiners are part of a word (कर्मो is one word,
+        // not कर्म + a separator).
+        const auto isWord = [](QChar c) { return UnicodeText::isWordChar(c); };
         for (int at = line.indexOf(query, 0, cs); at >= 0;
              at = line.indexOf(query, at + 1, cs)) {
             if (!wholeWord) return at;
@@ -380,9 +380,8 @@ QString makeLineMatcher(const QJsonObject &args, LineMatcher *m) {
     m->matchCase = args.value(QLatin1String("match_case")).toBool(m->regex);
     m->wholeWord = args.value(QLatin1String("whole_word")).toBool(false);
     if (m->regex) {
-        const QString pat = m->wholeWord
-                                ? QStringLiteral("\\b(?:%1)\\b").arg(m->query)
-                                : m->query;
+        const QString widened = UnicodeText::widenWordEscapes(m->query);
+        const QString pat = m->wholeWord ? UnicodeText::wholeWordPattern(widened) : widened;
         QRegularExpression::PatternOptions o =
             QRegularExpression::UseUnicodePropertiesOption;
         if (!m->matchCase) o |= QRegularExpression::CaseInsensitiveOption;
@@ -2578,8 +2577,8 @@ void McpBridge::verbSaveTab(QLocalSocket *client, int id,
             ok = m_host.saveTab(live);
         }
         if (!ok) {
-            *execErr = QStringLiteral("could not save: %1")
-                           .arg(QDir::toNativeSeparators(destPath));
+            *execErr = SaveReport::wireError(
+                destPath, m_host.saveError ? m_host.saveError(live) : QString());
             return QJsonObject();
         }
         QJsonObject r;
@@ -3776,8 +3775,12 @@ void McpBridge::verbSaveAll(QLocalSocket *client, int id,
             if (live >= 0 && QFileInfo(now).absoluteFilePath() !=
                                  QFileInfo(t.path).absoluteFilePath())
                 why = QStringLiteral("the tab now points at another file");
-            if (why.isEmpty() && !m_host.saveTab(live))
-                why = QStringLiteral("could not save");
+            if (why.isEmpty() && !m_host.saveTab(live)) {
+                const QString refusal = m_host.saveError ? m_host.saveError(live) : QString();
+                why = SaveReport::isEncodingRefusal(refusal)
+                          ? QStringLiteral("could not save: %1").arg(refusal)
+                          : QStringLiteral("could not save");
+            }
             if (why.isEmpty()) {
                 saved.append(QDir::toNativeSeparators(t.path));
             } else {

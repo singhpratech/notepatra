@@ -2,6 +2,7 @@
 
 #include "gitpanel.h"
 #include "unicode_text.h"
+#include "fonts.h"
 #include "theme_detect.h"
 
 #include <QAction>
@@ -217,7 +218,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
 
         m_diffView = new QPlainTextEdit;
         m_diffView->setReadOnly(true);
-        m_diffView->setFont(QFont("monospace", 10));
+        m_diffView->setFont(notepatraMonoFont(10));
         m_diffView->setLineWrapMode(QPlainTextEdit::NoWrap);
         m_diffView->setFrameShape(QFrame::NoFrame);
         diffLay->addWidget(m_diffView, 1);

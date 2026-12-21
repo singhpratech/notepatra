@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "csvanalyst.h"
+#include "unicode_text.h"
 #include "sql_ident.h"
 
 #include <QDate>
@@ -165,12 +166,17 @@ static QChar sniffDelimiter(const QStringList &sampleLines, QString *warning) {
 // Numbers: plain, plus "$1,234.50", "1,234", "(1,234.50)" (accounting
 // negative) and "12.5%" (stored as 12.5). Grouping must be exact (1,234 not
 // 12,34) and the decimal mark is '.', so "1.234,50" stays text (no locale guess).
+// Indian grouping (lakh / crore: 1,23,456 and ₹12,34,56,789.50) is read when
+// the caller allows it; inferColumn() allows it only for a column that never
+// also uses Western 3-3 grouping (123,456), so one style holds per column.
+enum Grouping { GroupNone = 0, GroupWestern = 1, GroupIndian = 2 };
 struct NumParse {
     QString clean;          // canonical "-1234.50" form
     bool integral = false;  // no fractional part written
     bool decorated = false; // had $, grouping, parentheses or %
     bool percent = false;
     QChar currency;
+    int grouping = GroupNone;  // a style only this value's commas fit, if any
 };
 
 static bool isCurrencySymbol(QChar c) {
@@ -178,8 +184,23 @@ static bool isCurrencySymbol(QChar c) {
     return u == '$' || u == 0x20AC || u == 0x00A3 || u == 0x00A5 || u == 0x20B9;
 }
 
-static bool parseNumber(const QString &raw, NumParse *out) {
-    const QString s = raw.trimmed();
+// Devanagari digits (०-९, U+0966-U+096F) read as 0-9, so a Hindi column of
+// numbers is numeric. Values without them come back unchanged, which keeps
+// every ASCII value typed exactly as before.
+static QString asciiDigits(const QString &v) {
+    QString out;
+    for (int i = 0; i < v.size(); ++i) {
+        const ushort c = v.at(i).unicode();
+        if (c >= 0x0966 && c <= 0x096F) {
+            if (out.isNull()) out = v;
+            out[i] = QChar(ushort('0' + (c - 0x0966)));
+        }
+    }
+    return out.isNull() ? v : out;
+}
+
+static bool parseNumber(const QString &raw, NumParse *out, bool allowIndian = false) {
+    const QString s = asciiDigits(raw).trimmed();
     if (s.isEmpty()) return false;
     *out = NumParse();
     bool ok = false;
@@ -207,32 +228,42 @@ static bool parseNumber(const QString &raw, NumParse *out) {
     if (b < e && s[e - 1] == QLatin1Char('%')) { out->percent = true; --e; }
 
     QString digits;
-    int intDigits = 0, groupLen = -1, nDigits = 0;  // groupLen: digits since last ','
-    bool dot = false;
+    QVector<int> groups;  // digit counts of the integer part's comma groups
+    int run = 0, nDigits = 0;
+    bool dot = false, comma = false;
     for (int i = b; i < e; ++i) {
         const ushort c = s[i].unicode();
         if (c >= '0' && c <= '9') {
-            if (!dot) {
-                if (groupLen >= 0) { if (++groupLen > 3) return false; }
-                else ++intDigits;
-            }
+            if (!dot) ++run;
             digits += QChar(c);
             ++nDigits;
         } else if (c == ',') {
-            if (dot || (groupLen < 0 ? (intDigits < 1 || intDigits > 3 || digits[0] == QLatin1Char('0'))
-                                     : groupLen != 3))
-                return false;
-            groupLen = 0;
+            if (dot || run == 0) return false;
+            groups << run;
+            run = 0;
+            comma = true;
         } else if (c == '.') {
-            if (dot || (groupLen >= 0 && groupLen != 3)) return false;
+            if (dot) return false;
             dot = true;
             digits += QLatin1Char('.');
         } else {
             return false;
         }
     }
-    if (nDigits == 0 || (!dot && groupLen >= 0 && groupLen != 3)) return false;
-    out->decorated = paren || !out->currency.isNull() || out->percent || groupLen >= 0;
+    if (nDigits == 0) return false;
+    if (comma) {
+        groups << run;
+        if (digits[0] == QLatin1Char('0')) return false;
+        bool western = groups.first() >= 1 && groups.first() <= 3;
+        bool indian = groups.first() >= 1 && groups.first() <= 2 && groups.last() == 3;
+        for (int g = 1; g < groups.size(); ++g) {
+            western = western && groups[g] == 3;
+            if (g < groups.size() - 1) indian = indian && groups[g] == 2;
+        }
+        if (!western && !(indian && allowIndian)) return false;
+        out->grouping = western && indian ? GroupNone : western ? GroupWestern : GroupIndian;
+    }
+    out->decorated = paren || !out->currency.isNull() || out->percent || comma;
     if (!out->decorated) return false;  // plain forms were handled above
     out->clean = (neg ? QStringLiteral("-") : QString()) + digits;
     out->integral = !dot;
@@ -328,9 +359,11 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
     bool allNum = true, anyDecorated = false, allIntegral = true;
     int pct = 0, nonEmpty = 0;
     QSet<QChar> currencies;
+    bool sawWestern = false, sawIndian = false;
     bool iso = true, isoDt = false, ymd = true, mdy = true, dmy = true;
-    for (const QString &v : values) {
-        if (v.isEmpty()) continue;
+    for (const QString &raw : values) {
+        if (raw.isEmpty()) continue;
+        const QString v = asciiDigits(raw);
         any = true;
         ++nonEmpty;
         bool okI = false, okR = false;
@@ -342,9 +375,11 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
         if (allBool && !isBoolLike(v)) allBool = false;
         if (allNum) {
             NumParse np;
-            if (!parseNumber(v, &np)) {
+            if (!parseNumber(v, &np, /*allowIndian=*/true)) {
                 allNum = false;
             } else {
+                sawWestern = sawWestern || np.grouping == GroupWestern;
+                sawIndian = sawIndian || np.grouping == GroupIndian;
                 anyDecorated = anyDecorated || np.decorated;
                 allIntegral = allIntegral && np.integral;
                 if (np.percent) ++pct;
@@ -360,6 +395,7 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
         if (dmy && !parseDate(v, Dmy).isValid()) dmy = false;
     }
     if (!any) return;
+    if (sawWestern && sawIndian) allNum = false;  // 123,456 beside 1,23,456: no guess
     if (allInt) { ci->type = ColumnType::Integer; return; }
     if (allBool) { ci->type = ColumnType::Boolean; return; }
     if (allReal && sawNonInt) { ci->type = ColumnType::Real; return; }
@@ -381,47 +417,49 @@ static void inferColumn(const QStringList &values, ColumnInfo *ci) {
 }
 
 // The value bound into SQLite for column `ci` (null for an empty field).
-static QVariant storedValue(const ColumnInfo &ci, const QString &v) {
-    if (v.isEmpty()) return QVariant();
+static QVariant storedValue(const ColumnInfo &ci, const QString &raw) {
+    if (raw.isEmpty()) return QVariant();
+    // Converted columns read Devanagari digits as ASCII; Text keeps them.
+    const QString v = ci.type == ColumnType::Text ? raw : asciiDigits(raw);
     switch (ci.type) {
         case ColumnType::Integer: {
             bool ok = false;
             const qint64 i = v.toLongLong(&ok);
             if (ok) return QVariant(i);
             NumParse np;
-            if (parseNumber(v, &np)) {
+            if (parseNumber(v, &np, /*allowIndian=*/true)) {
                 const qint64 j = np.clean.toLongLong(&ok);
                 if (ok) return QVariant(j);
                 const double d = np.clean.toDouble(&ok);
                 if (ok) return QVariant(d);
             }
-            return QVariant(v);
+            return QVariant(raw);
         }
         case ColumnType::Real: {
             bool ok = false;
             const double d = v.toDouble(&ok);
             if (ok) return QVariant(d);
             NumParse np;
-            if (parseNumber(v, &np)) {
+            if (parseNumber(v, &np, /*allowIndian=*/true)) {
                 const double e = np.clean.toDouble(&ok);
                 if (ok) return QVariant(e);
             }
-            return QVariant(v);
+            return QVariant(raw);
         }
         case ColumnType::Boolean: {
             bool ok = false;
             const double d = v.toDouble(&ok);
-            return ok ? QVariant(d) : QVariant(v);
+            return ok ? QVariant(d) : QVariant(raw);
         }
         case ColumnType::Date: {
             const QDate d = parseDate(v, ci.dateLayout);
-            return d.isValid() ? QVariant(d.toString(QStringLiteral("yyyy-MM-dd"))) : QVariant(v);
+            return d.isValid() ? QVariant(d.toString(QStringLiteral("yyyy-MM-dd"))) : QVariant(raw);
         }
         case ColumnType::DateTime:
         case ColumnType::Text:
             break;
     }
-    return QVariant(v);
+    return QVariant(raw);
 }
 
 // ── Header detection ───────────────────────────────────────────────────
@@ -433,18 +471,19 @@ static bool firstRowLooksLikeHeader(const QStringList &row) {
     for (const QString &f : row) {
         if (f.isEmpty()) return false;
         bool ok = false;
-        f.toDouble(&ok);
+        asciiDigits(f).toDouble(&ok);
         if (!ok) ++alphaFields;
     }
     return alphaFields == row.size();
 }
 
 // Does a first-row cell fit the type inferred from the rows below it?
-static bool fitsColumn(const QString &v, const ColumnInfo &ci) {
+static bool fitsColumn(const QString &raw, const ColumnInfo &ci) {
+    const QString v = asciiDigits(raw);
     NumParse np;
     switch (ci.type) {
         case ColumnType::Integer:
-        case ColumnType::Real:     return parseNumber(v, &np);
+        case ColumnType::Real:     return parseNumber(v, &np, /*allowIndian=*/true);
         case ColumnType::Boolean:  return isBoolLike(v);
         case ColumnType::Date:     return parseDate(v, ci.dateLayout).isValid() || isIsoDateTime(v);
         case ColumnType::DateTime: return parseDate(v, IsoDate).isValid() || isIsoDateTime(v);
@@ -455,12 +494,72 @@ static bool fitsColumn(const QString &v, const ColumnInfo &ci) {
 
 // Sanitize a column name to a safe SQL identifier — letters, digits,
 // underscore. SQLite quoting via "" is fine but the model is happier with
-// simple names.
+// simple names. Combining marks and joiners are part of a name: with
+// isLetterOrNumber alone नाम (न + ा + म) became न_म.
+//
+// Emoji become their code point ("u1F600"), so 😀 and 🙂 stay distinct,
+// readable names instead of both collapsing to "__" (each UTF-16 surrogate
+// used to turn into its own underscore). Every other symbol and punctuation
+// mark is '_' as it always was ("Price (€)" is Price____, "Temp °C" is
+// Temp__C), so existing queries keep their column names. Variation
+// selectors are dropped; a joiner is kept only inside a word (क्‌ष), and
+// between emoji it separates them like a space.
+//
+// Emoji: Extended_Pictographic (Unicode emoji-data; the Misc Symbols,
+// Dingbats and supplementary emoji blocks whole), regional indicators,
+// skin tones and the keycap mark.
+static bool isEmojiForIdent(uint cp) {
+    if (cp >= 0x1F000 && cp <= 0x1FAFF) return true;  // incl. flags and skin tones
+    if (cp >= 0x2600 && cp <= 0x27BF) return true;
+    static const uint ranges[][2] = {
+        {0x00A9, 0x00A9}, {0x00AE, 0x00AE}, {0x203C, 0x203C}, {0x2049, 0x2049},
+        {0x20E3, 0x20E3}, {0x2122, 0x2122}, {0x2139, 0x2139}, {0x2194, 0x2199},
+        {0x21A9, 0x21AA}, {0x231A, 0x231B}, {0x2328, 0x2328}, {0x2388, 0x2388},
+        {0x23CF, 0x23CF}, {0x23E9, 0x23F3}, {0x23F8, 0x23FA}, {0x24C2, 0x24C2},
+        {0x25AA, 0x25AB}, {0x25B6, 0x25B6}, {0x25C0, 0x25C0}, {0x25FB, 0x25FE},
+        {0x2934, 0x2935}, {0x2B05, 0x2B07}, {0x2B1B, 0x2B1C}, {0x2B50, 0x2B50},
+        {0x2B55, 0x2B55}, {0x3030, 0x3030}, {0x303D, 0x303D}, {0x3297, 0x3297},
+        {0x3299, 0x3299}};
+    for (const auto &r : ranges)
+        if (cp >= r[0] && cp <= r[1]) return true;
+    return false;
+}
+
 static QString sanitizeIdent(const QString &raw) {
     QString out;
-    for (QChar c : raw) {
-        if (c.isLetterOrNumber() || c == '_') out += c;
-        else out += '_';
+    bool lastWasLetter = false;  // last code point kept was a letter or mark
+    bool afterCode = false;      // last thing written was a "u1F600" code
+    for (int i = 0, units = 0; i < raw.size(); i += units) {
+        const QChar h = raw.at(i);
+        uint cp = h.unicode();
+        units = 1;
+        if (h.isHighSurrogate() && i + 1 < raw.size() && raw.at(i + 1).isLowSurrogate()) {
+            cp = QChar::surrogateToUcs4(h, raw.at(i + 1));
+            units = 2;
+        }
+        // Variation selectors (FE00-FE0F) are marks, but only choose how a
+        // symbol is drawn: dropped.
+        const bool selector = cp >= 0xFE00 && cp <= 0xFE0F;
+        const bool emoji = isEmojiForIdent(cp);
+        const bool letter = !selector && !emoji &&
+                            (QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == '_');
+        const bool joiner = cp == 0x200C || cp == 0x200D;
+        if (letter || (joiner && lastWasLetter)) {
+            if (afterCode) out += QLatin1Char('_');
+            out += raw.mid(i, units);
+            lastWasLetter = letter;
+            afterCode = false;
+        } else if (selector) {
+        } else if (emoji) {
+            if (!out.isEmpty() && !out.endsWith(QLatin1Char('_'))) out += QLatin1Char('_');
+            out += QLatin1Char('u') + QString::number(cp, 16).toUpper();
+            lastWasLetter = false;
+            afterCode = true;
+        } else {
+            out += QString(units, QLatin1Char('_'));  // one per UTF-16 unit, as before
+            lastWasLetter = false;
+            afterCode = false;
+        }
     }
     if (out.isEmpty()) return QStringLiteral("col");
     if (out[0].isDigit()) out = QStringLiteral("col_") + out;

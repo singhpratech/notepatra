@@ -7,6 +7,8 @@
 #include <Qsci/qscilexer.h>
 #include <QString>
 #include <QSet>
+#include <QPoint>
+#include <QVariant>
 
 #include "editor_symbols.h"
 
@@ -47,7 +49,28 @@ public:
     // adds/removes BOM as appropriate).
     void setEncoding(const QString &name);
     bool reloadWithEncoding(const QString &name, bool force = false);
-    void convertEncoding(const QString &name);
+    // Returns false (and leaves the encoding alone) when the document holds
+    // characters the target encoding cannot store, e.g. Hindi in
+    // Windows-1252: saving would have written them as '?'. *problem gets a
+    // message for the user.
+    bool convertEncoding(const QString &name, QString *problem = nullptr);
+
+    // Empty when every character of `text` can be written in `encoding`;
+    // otherwise a user-facing message naming the first character that
+    // cannot. Unicode encodings (UTF-8/16/32) always return empty.
+    static QString unencodableReport(const QString &encoding, const QString &text);
+
+    // Why the last saveFile() returned false, when it refused on purpose
+    // (unencodable characters). Empty after a successful save or a plain
+    // write error.
+    // Edit > Normalize Unicode (NFC): the selection, or the whole document
+    // when nothing is selected, in Unicode NFC, as one undo step. Returns
+    // false when the text was already NFC (nothing changes).
+    bool normalizeToNfc();
+    // After a save refused for unencodable text: switch the document to
+    // UTF-8 and save it to `path` (empty = its own path).
+    bool saveAsUtf8Instead(const QString &path = QString());
+    QString lastSaveError() const { return m_lastSaveError; }
 
     // v0.1.42 — EOL mode by name. Updates QsciScintilla's eol mode AND
     // m_eolName so the status bar reflects the change. Optionally
@@ -178,8 +201,18 @@ signals:
     // entries to `menu`. `pos` is the click position in viewport pixels.
     void contextMenuAboutToShow(QMenu *menu, const QPoint &pos);
 
+public slots:
+    // Word completion for non-ASCII words (Hindi, CJK, accented Latin); see
+    // showUnicodeWordCompletion(). ASCII prefixes go to QScintilla as before.
+    void autoCompleteFromDocument() override;
+    void autoCompleteFromAll() override;
+
 protected:
+    void keyPressEvent(QKeyEvent *event) override;
+    void inputMethodEvent(QInputMethodEvent *event) override;
+    QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
@@ -213,6 +246,15 @@ private:
     QString m_filePath;
     QString m_language = "Plain Text";
     QString m_encoding = "UTF-8";
+    QString m_lastSaveError;
+    bool showUnicodeWordCompletion(bool fromTyping);
+    bool handleClusterKey(QKeyEvent *event);
+    bool joinerBridgeAt(long pos) const;
+    void fixDoubleClickSelection(int clickPos);
+    // Selection fixDoubleClickSelection() chose; re-applied on the button
+    // release, where Scintilla may reset a word selection it did not make.
+    long m_dblClickSelStart = -1, m_dblClickSelEnd = -1;
+    QPoint m_dblClickPoint;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the
@@ -227,6 +269,10 @@ private:
     QSet<int> m_savedLines;
     int m_wordCount = -1;
     bool m_wordCountDirty = true;
+    // Distinct document words holding a non-ASCII character, for
+    // showUnicodeWordCompletion(); rebuilt only after the text changed.
+    QStringList m_unicodeWords;
+    bool m_unicodeWordsDirty = true;
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
 
 public:

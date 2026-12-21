@@ -217,6 +217,49 @@ pub unsafe extern "C" fn npc_convert_whitespace(
 // Search
 // ═══════════════════════════════════════════════════════════
 
+/// Matches starting in `from..to` (byte offsets, half-open), at most `limit`, searched
+/// with the whole text as context. `text` need not be valid UTF-8: when it is
+/// not, nothing is searched and `*invalid` is set to 1 (else 0).
+///
+/// # Safety
+/// `text` must point to `len` readable bytes, `pattern` to a NUL-terminated
+/// string, and `invalid` to a writable int (or be null).
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn npc_find_from(
+    text: *const c_char,
+    len: size_t,
+    pattern: *const c_char,
+    is_regex: c_int,
+    case_sensitive: c_int,
+    from: size_t,
+    to: size_t,
+    limit: size_t,
+    invalid: *mut c_int,
+) -> SearchResult {
+    let bytes = if text.is_null() || len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(text as *const u8, len) }
+    };
+    let needle = unsafe { CStr::from_ptr(pattern) }.to_str().unwrap_or("");
+    let mut bad = false;
+    let r = search::find_from_bytes(
+        bytes,
+        needle,
+        is_regex != 0,
+        case_sensitive != 0,
+        from,
+        to,
+        limit,
+        &mut bad,
+    );
+    if !invalid.is_null() {
+        unsafe { *invalid = c_int::from(bad) };
+    }
+    r
+}
+
 /// Find all matches. Returns byte offset positions.
 /// is_regex: 1=regex, 0=literal. case_sensitive: 1=yes, 0=no. whole_word: 1=yes, 0=no.
 #[no_mangle]
@@ -263,6 +306,17 @@ pub unsafe extern "C" fn npc_count_matches(
         Err(_) => return 0,
     };
     search::count_matches(haystack, needle, is_regex != 0, case_sensitive != 0)
+}
+
+/// Escape a literal for use inside a regex pattern given to the search
+/// functions above. Only regex metacharacters are escaped; every other
+/// character (including all non-ASCII text) passes through unchanged.
+/// Qt's QRegularExpression::escape backslash-escapes every non-ASCII char,
+/// which this engine rejects as an unknown escape.
+#[no_mangle]
+pub unsafe extern "C" fn npc_regex_escape(text: *const c_char, text_len: size_t) -> TextResult {
+    let s = unsafe { str_from_raw(text, text_len) };
+    text_to_result(regex::escape(s))
 }
 
 /// Replace all matches.

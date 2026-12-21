@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "diagram_ai_dialog.h"
+#include "../fonts.h"
 
 #include "../ollama.h"
 
@@ -92,7 +93,7 @@ DiagramAiDialog::DiagramAiDialog(QWidget *parent) : QDialog(parent) {
 
     root->addWidget(new QLabel(tr("Review — edit freely before inserting:"), this));
     m_review = new QPlainTextEdit(this);
-    m_review->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    m_review->setFont(notepatraMonoFont(QFontDatabase::systemFont(QFontDatabase::FixedFont).pointSize()));
     m_review->setPlaceholderText(tr("Generated .npd appears here for review."));
     root->addWidget(m_review, 1);
 
