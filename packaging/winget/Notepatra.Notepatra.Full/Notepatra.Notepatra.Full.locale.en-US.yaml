@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: Notepatra.Notepatra.Full
-PackageVersion: 0.1.137
+PackageVersion: 0.1.138
 PackageLocale: en-US
 Publisher: Prateek Singh
 PublisherUrl: https://notepatra.org
@@ -29,7 +29,7 @@ Tags:
 - qt
 - rust
 - text-editor
-ReleaseNotesUrl: https://github.com/singhpratech/notepatra/releases/tag/v0.1.137
+ReleaseNotesUrl: https://github.com/singhpratech/notepatra/releases/tag/v0.1.138
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://notepatra.org/docs.html

@@ -1,6 +1,6 @@
 pkgbase = notepatra-bin
 	pkgdesc = Native Qt code editor with a Rust core and local AI assistance (prebuilt Lite build)
-	pkgver = 0.1.137
+	pkgver = 0.1.138
 	pkgrel = 1
 	url = https://notepatra.org
 	arch = x86_64
@@ -15,17 +15,17 @@ pkgbase = notepatra-bin
 	depends = qt5-charts
 	depends = qt5-svg
 	optdepends = ollama: run AI models locally
-	provides = notepatra=0.1.137
+	provides = notepatra=0.1.138
 	conflicts = notepatra
 	options = !strip
 	options = !debug
-	source = notepatra-0.1.137.desktop::https://raw.githubusercontent.com/singhpratech/notepatra/v0.1.137/notepad-pp-linux.desktop
-	source = notepatra-0.1.137.svg::https://raw.githubusercontent.com/singhpratech/notepatra/v0.1.137/resources/notepatra.svg
+	source = notepatra-0.1.138.desktop::https://raw.githubusercontent.com/singhpratech/notepatra/v0.1.138/notepad-pp-linux.desktop
+	source = notepatra-0.1.138.svg::https://raw.githubusercontent.com/singhpratech/notepatra/v0.1.138/resources/notepatra.svg
 	sha256sums = 45afc5b1074be3ea0cb3a4bf0443bcf62c3bbd90535d14d41ba890346c8af88a
 	sha256sums = 9f520b706a1424518797c1c066bc0ea373242d9cfd0645591dd1e565f887579a
-	source_x86_64 = notepatra-0.1.137-x86_64.tar.gz::https://github.com/singhpratech/notepatra/releases/download/v0.1.137/notepatra-linux-x64.tar.gz
-	sha256sums_x86_64 = a139d3628683dfda28a62b9fec0f0754502dd9002e6b2d3fa264e48ff7bc2764
-	source_aarch64 = notepatra-0.1.137-aarch64.tar.gz::https://github.com/singhpratech/notepatra/releases/download/v0.1.137/notepatra-linux-arm64.tar.gz
-	sha256sums_aarch64 = 87281e01a186abfae883d18a4f295c256d06742ca4ac6161ec9a1ec9f67b52fb
+	source_x86_64 = notepatra-0.1.138-x86_64.tar.gz::https://github.com/singhpratech/notepatra/releases/download/v0.1.138/notepatra-linux-x64.tar.gz
+	sha256sums_x86_64 = c277bd3c333cbd351ef4f4797b27ce6349ec0e0cd769356cef0593a5731f9023
+	source_aarch64 = notepatra-0.1.138-aarch64.tar.gz::https://github.com/singhpratech/notepatra/releases/download/v0.1.138/notepatra-linux-arm64.tar.gz
+	sha256sums_aarch64 = a7c592bf8460562dfba9293f7b877317bd072267785bb4f9767891ecfc79ca24
 
 pkgname = notepatra-bin
