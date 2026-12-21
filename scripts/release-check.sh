@@ -212,6 +212,11 @@ else
 fi
 
 echo
+echo "── generated data ──"
+check "rust-core/data/translit/lexicon_hi.txt matches scripts/translit/hi_lexicon/gen.py" \
+    "python3 scripts/translit/hi_lexicon/gen.py --check >/dev/null"
+
+echo
 echo "── working tree ──"
 check "git working tree clean (no uncommitted changes)" \
     "[[ -z \$(git status --porcelain) ]]"
