@@ -2462,12 +2462,12 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     // ── v0.1.45 — explicit Comment / Uncomment, NPP-style ───────────
     menu.addSeparator();
 
-    auto *cmtLineAct = menu.addAction(tr("&Comment Line"), this,
+    auto *cmtLineAct = menu.addAction(tr("Comm&ent Line"), this,
         [this]() { commentLine(); });
     cmtLineAct->setShortcut(QKeySequence("Ctrl+K"));
     cmtLineAct->setEnabled(!cs.line.isEmpty());
 
-    auto *uncmtLineAct = menu.addAction(tr("&Uncomment Line"), this,
+    auto *uncmtLineAct = menu.addAction(tr("U&ncomment Line"), this,
         [this]() { uncommentLine(); });
     // Ctrl+Alt+U — Ctrl+Shift+K is reserved for Delete Current Line (v0.1.107).
     uncmtLineAct->setShortcut(QKeySequence("Ctrl+Alt+U"));
@@ -2477,7 +2477,7 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
         [this]() { commentBlock(); });
     cmtBlockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 
-    auto *uncmtBlockAct = menu.addAction(tr("Un&comment Block"), this,
+    auto *uncmtBlockAct = menu.addAction(tr("Uncomment Bl&ock"), this,
         [this]() { uncommentBlock(); });
     uncmtBlockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 

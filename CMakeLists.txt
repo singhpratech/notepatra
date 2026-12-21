@@ -2314,6 +2314,55 @@ endif()
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_statusbar_wordcount_perf.cpp")
     set(WORDCOUNT_PERF_SOURCES ${SOURCES})
     list(FILTER WORDCOUNT_PERF_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+# No two items of one menu or one Find-dialog page share an Alt letter.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menu_mnemonics.cpp")
+    set(MENU_MNEMONICS_SOURCES ${SOURCES})
+    list(FILTER MENU_MNEMONICS_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_menu_mnemonics
+        test_menu_mnemonics.cpp
+        ${MENU_MNEMONICS_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_menu_mnemonics rust_core)
+    target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_menu_mnemonics PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_menu_mnemonics PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_menu_mnemonics PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_menu_mnemonics PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_menu_mnemonics PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_menu_mnemonics PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_menu_mnemonics PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_menu_mnemonics PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_menu_mnemonics PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_menu_mnemonics COMMAND $<TARGET_FILE:test_menu_mnemonics>)
+    set_tests_properties(test_menu_mnemonics PROPERTIES
+        LABELS "integration;mainwindow;menus;i18n"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_menu_mnemonics")
+endif()
+
     add_executable(test_statusbar_wordcount_perf
         test_statusbar_wordcount_perf.cpp
         ${WORDCOUNT_PERF_SOURCES}

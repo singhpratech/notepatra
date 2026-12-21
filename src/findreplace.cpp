@@ -320,14 +320,14 @@ void FindReplaceDialog::buildFindTab(QWidget *tab) {
     // Search mode
     auto *modeGroup = new QGroupBox(tr("Search Mode"));
     auto *modeLay = new QVBoxLayout(modeGroup);
-    m_modeNormal = new QRadioButton(tr("&Normal"));
+    m_modeNormal = new QRadioButton(tr("No&rmal"));
     m_modeNormal->setChecked(true);
     m_modeExtended = new QRadioButton(tr("E&xtended (\\n, \\r, \\t, \\0, \\x...)"));
     m_modeRegex = new QRadioButton(tr("Regular &expression"));
     modeLay->addWidget(m_modeNormal);
     modeLay->addWidget(m_modeExtended);
     modeLay->addWidget(m_modeRegex);
-    m_dotMatchesNewline = new QCheckBox(tr(". matches &newline"));
+    m_dotMatchesNewline = new QCheckBox(tr(". matches newl&ine"));
     m_dotMatchesNewline->setEnabled(false);
     modeLay->addWidget(m_dotMatchesNewline);
     layout->addWidget(modeGroup, 2, 0, 1, 2);

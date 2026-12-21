@@ -246,7 +246,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
             m_tree->selectAll();
         });
         menu.addSeparator();
-        menu.addAction(tr("Clear &all sessions"), this, [this]() { clear(); });
+        menu.addAction(tr("Clea&r all sessions"), this, [this]() { clear(); });
         menu.exec(m_tree->viewport()->mapToGlobal(pos));
     });
 
