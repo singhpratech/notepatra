@@ -8,10 +8,10 @@ script Knda
 digits ascii
 quick ಕ್ಷ ತ್ರ ಜ್ಞ ಶ್ರ ಓಂ ₹ । ॥ ಽ
 TLDE ೊ ಒ
-AE01 1 -- \u{200D} ೧
-AE02 2 -- \u{200C} ೨
+AE01 1 -- ೧ \u{200D}
+AE02 2 -- ೨ \u{200C}
 AE03 3 ್ರ ೩
-AE04 4 ರ್ ₹ ೪
+AE04 4 ರ್ ೪ ₹
 AE05 5 ಜ್ಞ ೫
 AE06 6 ತ್ರ ೬
 AE07 7 ಕ್ಷ ೭

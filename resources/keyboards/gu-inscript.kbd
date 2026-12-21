@@ -7,10 +7,10 @@ geometry ansi
 script Gujr
 digits ascii
 quick ક્ષ ત્ર જ્ઞ શ્ર ૐ ₹ ૱ । ॥ ઽ
-AE01 1 ઍ \u{200D} ૧
-AE02 2 ૅ \u{200C} ૨
+AE01 1 ઍ ૧ \u{200D}
+AE02 2 ૅ ૨ \u{200C}
 AE03 3 ્ર ૩
-AE04 4 ર્ ₹ ૪
+AE04 4 ર્ ૪ ₹
 AE05 5 જ્ઞ ૫
 AE06 6 ત્ર ૬
 AE07 7 ક્ષ ૭

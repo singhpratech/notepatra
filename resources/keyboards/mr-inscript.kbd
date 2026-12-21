@@ -8,10 +8,10 @@ script Deva
 digits ascii
 quick क्ष त्र ज्ञ श्र ळ ॲ ॐ ₹ । ॥
 TLDE ॊ ऒ
-AE01 1 ॲ \u{200D} १
-AE02 2 ॅ \u{200C} २
+AE01 1 ॲ १ \u{200D}
+AE02 2 ॅ २ \u{200C}
 AE03 3 ्र ३
-AE04 4 र् ₹ ४
+AE04 4 र् ४ ₹
 AE05 5 ज्ञ ५
 AE06 6 त्र ६
 AE07 7 क्ष ७
