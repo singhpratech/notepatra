@@ -16,7 +16,7 @@ build/quality/CodeQL workflows or the release scripts reads it;
 
 | File | What |
 |---|---|
-| `../docs/site-counter.js` | The page script (included once on every `docs/*.html` page) |
+| `../docs/site-counter.js` | The page script (included once on every `docs/*.html` and `docs/<lang>/*.html` page) |
 | `counters.mjs` | The fixed allow-list of counter names (single source of truth) |
 | `generate.mjs`, `assets/` | Generator and the 31 counter files to upload |
 | `release-notes.md` | Body text for the `site-stats` pre-release |
@@ -195,10 +195,13 @@ The daily workflow makes one API call per day with the built-in token
    run: the summary shows the first reading (every row noted `first`).
 6. **Switch the site on** in one PR:
    - `docs/site-counter.js`: `var BASE = 'https://github.com/singhpratech/notepatra/releases/download/site-stats/';`
-   - every page with a CSP meta tag (`index.html`, `docs.html`, `mcp.html`):
+   - every page with a CSP meta tag (`index.html`, `docs.html`, `mcp.html`,
+     `languages.html` and both pages in every `docs/<lang>/` folder):
      append that same URL to `connect-src`, e.g.
      `connect-src 'self' https://api.github.com https://github.com/singhpratech/notepatra/releases/download/site-stats/;`
-   - replace the two "off" privacy answers with the blocks below.
+   - replace the two "off" privacy answers with the blocks below, and the
+     translated card in each `docs/<lang>/index.html` (same `id`, same
+     `data-site-counter` marker) with a translation of the "on" block.
    - `bash scripts/site-counter-check.sh` must pass (it fails on any of the
      three missing), then `bash scripts/stale-text-check.sh`.
    - Add a CHANGELOG line saying the website now counts visits.
