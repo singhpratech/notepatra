@@ -28,6 +28,8 @@
 #include <QTemporaryFile>
 #include <QPointer>
 #include <QScopeGuard>
+#include <QFutureWatcher>
+#include <QtConcurrent>
 #include <numeric>
 #include <algorithm>
 #ifdef Q_OS_WIN
@@ -7886,16 +7888,42 @@ void MainWindow::rememberPreviewPaneState() {
 
 // With the "System" theme, probe the OS again and re-apply when its
 // light/dark preference changed. Runs on events that can follow an OS switch
-// (Qt's theme/palette change, the window becoming active), at most once
-// every 3 s, never while our own theme is being applied.
+// (Qt's theme/palette change, the window becoming active), never while our
+// own theme is being applied. Qt's ThemeChange probes at once. Activation and
+// palette changes, at most once every 3 s, probe on a worker thread: the
+// probe starts gsettings (up to 2 x 500 ms) or `defaults` (up to 800 ms),
+// and the window must not freeze each time it is clicked into.
 void MainWindow::followSystemTheme(bool force) {
     if (m_applyingTheme) return;
     if (Config::instance().theme.compare("System", Qt::CaseInsensitive) != 0) return;
-    if (!force && m_systemThemeChecked.isValid() && m_systemThemeChecked.elapsed() < 3000) return;
+    if (force) {
+        m_systemThemeChecked.start();
+        const QString before = systemThemeCache().valid ? systemThemeCache().value : QString();
+        const QString now = refreshSystemTheme();
+        if (now != before) applyThemeToAll(resolveTheme("System"));
+        return;
+    }
+    if (!qgetenv("NOTEPATRA_THEME").isEmpty()) return;  // pinned: nothing to follow
+    if (m_systemThemeProbing) return;
+    if (m_systemThemeChecked.isValid() && m_systemThemeChecked.elapsed() < 3000) return;
     m_systemThemeChecked.start();
-    const QString before = systemThemeCache().valid ? systemThemeCache().value : QString();
-    const QString now = refreshSystemTheme();
-    if (now != before) applyThemeToAll(resolveTheme("System"));
+    m_systemThemeProbing = true;
+    QString (*const probe)() = systemThemeCache().probe;
+    const unsigned startedAt = systemThemeCache().generation;
+    auto *watcher = new QFutureWatcher<QString>(this);
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, startedAt]() {
+        watcher->deleteLater();
+        m_systemThemeProbing = false;
+        const QString now = watcher->result();
+        const SystemThemeCache &cache = systemThemeCache();
+        const QString before = cache.valid ? cache.value : QString();
+        // Outdated if a ThemeChange or the menu probed while this ran.
+        if (!storeSystemTheme(now, startedAt)) return;
+        if (now != before && !m_applyingTheme
+            && Config::instance().theme.compare("System", Qt::CaseInsensitive) == 0)
+            applyThemeToAll(resolveTheme("System"));
+    });
+    watcher->setFuture(QtConcurrent::run(probe));
 }
 
 void MainWindow::changeEvent(QEvent *event) {

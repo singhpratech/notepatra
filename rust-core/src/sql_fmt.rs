@@ -107,6 +107,12 @@ fn protect_bracket_identifiers(input: &str, only_plain: bool) -> (String, Vec<St
     let mut in_double = false;
     let mut in_line_comment = false;
     let mut in_block_comment = false;
+    // The scan from a `[`: where it started, the `]` that closes it, and
+    // the last place before that `]` that is not plain text. Every later
+    // `[` up to that `]` closes there too (it reaches the same `]]` pairs
+    // from the left), so a run of `[` costs one scan, not one per `[`
+    // (1 MB of them took 4 minutes).
+    let mut scanned: Option<(usize, Option<usize>, Option<usize>)> = None;
 
     while i < bytes.len() {
         let c = bytes[i];
@@ -183,26 +189,42 @@ fn protect_bracket_identifiers(input: &str, only_plain: bool) -> (String, Vec<St
         // T-SQL escapes a literal `]` inside the identifier as `]]`.
         if c == b'[' {
             let start = i;
-            let mut j = i + 1;
-            let mut found_end = false;
-            while j < bytes.len() {
-                if bytes[j] == b']' {
-                    if j + 1 < bytes.len() && bytes[j + 1] == b']' {
-                        j += 2; // escaped ]] — keep scanning
-                        continue;
-                    }
-                    found_end = true;
-                    break;
+            let (close, last_bad) = match scanned {
+                Some((from, close, last_bad))
+                    if from <= start && close.is_none_or(|e| start < e) =>
+                {
+                    (close, last_bad)
                 }
-                j += 1;
-            }
-            let plain = |inner: &[u8]| {
-                !inner
-                    .iter()
-                    .any(|&b| matches!(b, b'\n' | b'\r' | b'\'' | b'"' | b'`' | b'#'))
-                    && !inner.windows(2).any(|w| w == b"--" || w == b"/*")
+                _ => {
+                    let (mut close, mut last_bad) = (None, None);
+                    let mut j = i + 1;
+                    while j < bytes.len() {
+                        if bytes[j] == b']' {
+                            if j + 1 < bytes.len() && bytes[j + 1] == b']' {
+                                j += 2; // escaped ]] — keep scanning
+                                continue;
+                            }
+                            close = Some(j);
+                            break;
+                        }
+                        // Not plain: a line break, a quote, `#`, or a
+                        // comment opener (whole, as `]` ends neither).
+                        let opener = matches!(
+                            (bytes[j], bytes.get(j + 1)),
+                            (b'-', Some(b'-')) | (b'/', Some(b'*'))
+                        );
+                        if opener || matches!(bytes[j], b'\n' | b'\r' | b'\'' | b'"' | b'`' | b'#')
+                        {
+                            last_bad = Some(j);
+                        }
+                        j += 1;
+                    }
+                    scanned = Some((start, close, last_bad));
+                    (close, last_bad)
+                }
             };
-            if found_end && (!only_plain || plain(&bytes[start + 1..j])) {
+            let plain = last_bad.is_none_or(|b| b <= start);
+            if let Some(j) = close.filter(|_| !only_plain || plain) {
                 let original = std::str::from_utf8(&bytes[start..=j])
                     .unwrap_or("")
                     .to_string();
@@ -230,12 +252,51 @@ fn restore_bracket_identifiers(output: &str, originals: &[String]) -> String {
     if originals.is_empty() {
         return output.to_string();
     }
-    let mut result = output.to_string();
-    for (i, original) in originals.iter().enumerate() {
-        let placeholder = format!("__NP_BR_{}__", i);
-        result = result.replace(&placeholder, original);
+    substitute_placeholders(output, &["BR"], |out, _, n, whole, _| {
+        out.push_str(originals.get(n).map_or(whole, String::as_str));
+        0
+    })
+}
+
+/// Rebuild `output`, handing each `__NP_<tag>_<n>__` (tag one of `tags`) to
+/// `sub(result, tag, n, placeholder, text after it)`, which pushes the
+/// replacement and returns how many bytes of that text it used up as well
+/// (at a char boundary). One pass, so the cost
+/// is linear in the output however many placeholders it holds (a replace per
+/// placeholder made 2 MB of commented SQL take 18 s), and text already
+/// substituted is never scanned again.
+fn substitute_placeholders(
+    output: &str,
+    tags: &[&str],
+    mut sub: impl FnMut(&mut String, &str, usize, &str, &str) -> usize,
+) -> String {
+    let mut out = String::with_capacity(output.len());
+    let mut rest = output;
+    while let Some(at) = rest.find("__NP_") {
+        out.push_str(&rest[..at]);
+        let cand = &rest[at..];
+        let parsed = tags.iter().find_map(|&tag| {
+            let r = cand[5..].strip_prefix(tag)?.strip_prefix('_')?;
+            let digits = r.bytes().take_while(u8::is_ascii_digit).count();
+            if digits == 0 || !r[digits..].starts_with("__") {
+                return None;
+            }
+            let n: usize = r[..digits].parse().ok()?;
+            Some((tag, n, 5 + tag.len() + 1 + digits + 2))
+        });
+        match parsed {
+            Some((tag, n, len)) => {
+                let used = sub(&mut out, tag, n, &cand[..len], &cand[len..]);
+                rest = &cand[len + used..];
+            }
+            None => {
+                out.push_str("__NP_");
+                rest = &cand[5..];
+            }
+        }
     }
-    result
+    out.push_str(rest);
+    out
 }
 
 /// v0.1.92 — Split a T-SQL input on `GO` batch separators. `GO` must be on
@@ -526,18 +587,24 @@ fn restore_print_statements(output: &str, originals: &[String]) -> String {
     if originals.is_empty() {
         return output.to_string();
     }
-    let mut result = output.to_string();
-    for (idx, original) in originals.iter().enumerate() {
-        // The placeholder was emitted as `SELECT '__NP_PR_N__'` and the
-        // pretty-printer may have appended `;` and surrounding whitespace.
-        // Replace both the bare placeholder body and the wrapping SELECT
-        // form so PRINT replaces the whole synthetic statement.
-        let wrapped = format!("SELECT '__NP_PR_{}__'", idx);
-        let wrapped_lower = format!("select '__NP_PR_{}__'", idx);
-        result = result.replace(&wrapped, original);
-        result = result.replace(&wrapped_lower, original);
-    }
-    result
+    // The placeholder was emitted as `SELECT '__NP_PR_N__'`; the whole
+    // synthetic statement (in either keyword case) becomes the PRINT again.
+    substitute_placeholders(output, &["PR"], |out, _, n, whole, tail| {
+        match originals.get(n) {
+            Some(original)
+                if (out.ends_with("SELECT '") || out.ends_with("select '"))
+                    && tail.starts_with('\'') =>
+            {
+                out.truncate(out.len() - "SELECT '".len());
+                out.push_str(original);
+                1
+            }
+            _ => {
+                out.push_str(whole);
+                0
+            }
+        }
+    })
 }
 
 fn format_sql_inner(
@@ -649,7 +716,12 @@ fn format_one_batch(
                 })
             })
             .unwrap_or(false);
-    let raw = match Parser::parse_sql(&*dialect, parse_target) {
+    let mut used_sqlformat = false;
+    // Parsed once: a second parse just to choose the note below cost as
+    // much as the first (0.8 s on 5 MB).
+    let parsed = Parser::parse_sql(&*dialect, parse_target);
+    let parse_ok = parsed.is_ok();
+    let printed = match parsed {
         Ok(stmts) if !stmts.is_empty() && !has_comment => {
             let mut out = String::new();
             for (i, stmt) in stmts.iter().enumerate() {
@@ -668,9 +740,25 @@ fn format_one_batch(
                     out.push(';');
                 }
             }
-            out
+            Some(out)
         }
+        _ => None,
+    };
+    // The AST printer may add `AS` and reorder clauses; anything else it
+    // changes (a dropped keyword or literal) goes to sqlformat instead.
+    let ast_kept_tokens = |out: &str| {
+        let sig = |s: &str| {
+            let mut v = token_signature(s, rules);
+            v.retain(|t| t != "as");
+            v
+        };
+        sig(out) == sig(parse_target)
+    };
+    let ast_changed_tokens = printed.as_deref().is_some_and(|o| !ast_kept_tokens(o));
+    let raw = match printed {
+        Some(out) if !ast_changed_tokens => out,
         _ => {
+            used_sqlformat = true;
             // Graceful fallback — parser failed, use sqlformat and leave a note.
             // sqlformat 0.5 added several fields (dialect, inline,
             // joins_as_top_level, etc.) — use Default + override the ones
@@ -693,7 +781,7 @@ fn format_one_batch(
             } else {
                 (masked, Vec::new())
             };
-            let legacy = legacy_format(&fmt_input, &QueryParams::None, &options);
+            let legacy = sqlformat_in_pieces(&fmt_input, &options, SQLFORMAT_PIECE);
             let body = if compact {
                 compress_whitespace(&legacy, rules)
             } else {
@@ -701,20 +789,28 @@ fn format_one_batch(
             };
             let body = restore_placeholders(&body, "TT", &temp_tables);
             let body = restore_masked(&body, &keys, &originals);
-            if has_comment && Parser::parse_sql(&*dialect, parse_target).is_ok() {
-                // Parsed fine; sqlformat ran only to keep the comments.
+            if (has_comment || ast_changed_tokens) && parse_ok {
+                // Parsed fine; sqlformat ran only to keep the comments, or
+                // the words the printer would have changed.
                 body
             } else {
-                format!(
-                    "-- (parser fallback: syntax unsupported by our parser)\n{}",
-                    body
-                )
+                format!("{FALLBACK_NOTE}{body}")
             }
         }
     };
 
     let with_brackets = restore_bracket_identifiers(&raw, &bracket_originals);
     let out = restore_print_statements(&with_brackets, &print_originals);
+    // sqlformat may only change whitespace and keyword case. If the result
+    // splits or joins a word, moves code into or out of a comment, or
+    // changes a quoted text, by the dialect's own lexing, the input is
+    // given back untouched.
+    if used_sqlformat {
+        let body = out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out);
+        if token_signature(body, rules) != token_signature(input, rules) {
+            return input.to_string();
+        }
+    }
     // A placeholder the formatter split or respaced cannot be restored, and
     // left in place it would drop a comment or a literal: give the input
     // back untouched rather than SQL that means something else.
@@ -722,6 +818,77 @@ fn format_one_batch(
         return input.to_string();
     }
     out
+}
+
+const FALLBACK_NOTE: &str = "-- (parser fallback: syntax unsupported by our parser)\n";
+
+/// What a formatter must not change, by `rules`: the code's words (case
+/// aside) and operators (`;` aside), every quoted text with any prefix
+/// touching it (`N'x'` is not `N 'x'`), and every comment (trailing
+/// whitespace aside), in order. Whitespace elsewhere is not part of it.
+fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
+    // Longest first: `->>` before `->`.
+    const OPERATORS: [&str; 30] = [
+        "!~~*", "->>", "#>>", "<=>", "<->", "!~*", "!~~", "||/", "<=", ">=", "<>", "!=", "||",
+        "::", "->", "<<", ">>", "**", "!<", "!>", ":=", "=>", "@>", "<@", "&&", "#>", "~~", "!~",
+        "~*", "|/",
+    ];
+    let mut sig: Vec<String> = Vec::new();
+    // The last token is a word that ends where the next segment starts.
+    let mut word_touches = false;
+    for (kind, r) in sql_segments(sql, rules) {
+        let text = &sql[r];
+        match kind {
+            Seg::Code => {
+                let chars: Vec<char> = text.chars().collect();
+                let mut word = String::new();
+                let mut i = 0;
+                while i < chars.len() {
+                    let ch = chars[i];
+                    let next_is_word = chars
+                        .get(i + 1)
+                        .is_some_and(|&n| n.is_alphanumeric() || matches!(n, '_' | '@' | '#'));
+                    let in_word = ch.is_alphanumeric()
+                        || matches!(ch, '_' | '$')
+                        || !ch.is_ascii()
+                        || (matches!(ch, '@' | '#') && (next_is_word || !word.is_empty()));
+                    if in_word {
+                        word.extend(ch.to_lowercase());
+                        i += 1;
+                        continue;
+                    }
+                    if !word.is_empty() {
+                        sig.push(std::mem::take(&mut word));
+                    }
+                    if ch.is_whitespace() || ch == ';' {
+                        i += 1;
+                        continue;
+                    }
+                    let rest: String = chars[i..chars.len().min(i + 4)].iter().collect();
+                    let op = OPERATORS
+                        .iter()
+                        .find(|op| rest.starts_with(*op))
+                        .map_or_else(|| ch.to_string(), |op| op.to_string());
+                    i += op.chars().count();
+                    sig.push(op);
+                }
+                word_touches = !word.is_empty();
+                if word_touches {
+                    sig.push(word);
+                }
+            }
+            Seg::Quoted => {
+                let prefix = if word_touches { sig.pop() } else { None };
+                sig.push(format!("{}'{text}", prefix.unwrap_or_default()));
+                word_touches = false;
+            }
+            Seg::LineComment | Seg::BlockComment => {
+                sig.push(format!("/{}", text.trim_end()));
+                word_touches = false;
+            }
+        }
+    }
+    sig
 }
 
 /// How one dialect splits text into code, quoted text and comments. Used to
@@ -745,6 +912,9 @@ struct LexRules {
     /// MySQL: `--` starts a comment only before whitespace or a control
     /// character (`a--1` is a minus a minus one).
     dash_needs_space: bool,
+    /// PostgreSQL and T-SQL: `/* a /* b */ c */` is one comment (block
+    /// comments nest). Elsewhere the first `*/` ends it.
+    nested_comments: bool,
 }
 
 fn lex_rules(dialect_name: &str) -> LexRules {
@@ -756,14 +926,25 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             e_strings: false,
             dollar_quote: false,
             dash_needs_space: true,
+            nested_comments: false,
         },
-        "mssql" | "tsql" | "sqlserver" | "t-sql" | "sqlite" => LexRules {
+        "mssql" | "tsql" | "sqlserver" | "t-sql" => LexRules {
             hash_comment: false,
             backslash_escape: false,
             bracket_quote: true,
             e_strings: false,
             dollar_quote: false,
             dash_needs_space: false,
+            nested_comments: true,
+        },
+        "sqlite" => LexRules {
+            hash_comment: false,
+            backslash_escape: false,
+            bracket_quote: true,
+            e_strings: false,
+            dollar_quote: false,
+            dash_needs_space: false,
+            nested_comments: false,
         },
         "postgres" | "postgresql" => LexRules {
             hash_comment: false,
@@ -772,6 +953,7 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             e_strings: true,
             dollar_quote: true,
             dash_needs_space: false,
+            nested_comments: true,
         },
         _ => LexRules {
             hash_comment: false,
@@ -780,6 +962,7 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             e_strings: false,
             dollar_quote: false,
             dash_needs_space: false,
+            nested_comments: false,
         },
     }
 }
@@ -821,23 +1004,27 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
                         && c == b'\''
                         && i > 0
                         && matches!(b[i - 1], b'E' | b'e')
-                        && (i < 2 || !(b[i - 2].is_ascii_alphanumeric() || b[i - 2] == b'_')));
-                i += 1;
-                while i < b.len() {
-                    if backslash && b[i] == b'\\' {
-                        i += 2;
-                        continue;
-                    }
-                    if b[i] == c {
-                        if b.get(i + 1) == Some(&c) {
-                            i += 2;
-                            continue;
-                        }
-                        break;
-                    }
-                    i += 1;
-                }
-                i = (i + 1).min(b.len());
+                        // `नामE'…'` is a name, then a plain string. (After a
+                        // `$$…$$` body, `E'…'` is an E-string.)
+                        && (i < 2
+                            || !(b[i - 2].is_ascii_alphanumeric()
+                                || b[i - 2] == b'_'
+                                || b[i - 2] >= 0x80)));
+                i = quote_end(b, i, backslash);
+                push(Seg::Quoted, start..i);
+            }
+            // PostgreSQL `U&'…'` strings and `U&"…"` names: the prefix is part
+            // of the token (`U & '…'` is an operator and a plain string).
+            b'U' | b'u'
+                if rules.e_strings
+                    && b.get(i + 1) == Some(&b'&')
+                    && matches!(b.get(i + 2), Some(b'\'' | b'"'))
+                    && (i == 0
+                        || !(b[i - 1].is_ascii_alphanumeric()
+                            || matches!(b[i - 1], b'_' | b'$')
+                            || b[i - 1] >= 0x80)) =>
+            {
+                i = quote_end(b, i + 2, false);
                 push(Seg::Quoted, start..i);
             }
             b'[' if rules.bracket_quote => {
@@ -885,10 +1072,24 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
             }
             b'/' if b.get(i + 1) == Some(&b'*') => {
                 i += 2;
-                while i < b.len() && !(b[i] == b'*' && b.get(i + 1) == Some(&b'/')) {
+                let mut depth = 1;
+                while i < b.len() {
+                    if b[i] == b'*' && b.get(i + 1) == Some(&b'/') {
+                        i += 2;
+                        depth -= 1;
+                        if depth == 0 {
+                            break;
+                        }
+                        continue;
+                    }
+                    if rules.nested_comments && b[i] == b'/' && b.get(i + 1) == Some(&b'*') {
+                        i += 2;
+                        depth += 1;
+                        continue;
+                    }
                     i += 1;
                 }
-                i = (i + 2).min(b.len());
+                i = i.min(b.len());
                 push(Seg::BlockComment, start..i);
             }
             _ => {
@@ -898,6 +1099,29 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
         }
     }
     out
+}
+
+/// End (exclusive) of the quoted text whose opening quote is at `at`; a
+/// doubled quote stays inside, and so does a backslash-escaped character
+/// when `backslash`. Unterminated: the end of the text.
+fn quote_end(b: &[u8], at: usize, backslash: bool) -> usize {
+    let q = b[at];
+    let mut i = at + 1;
+    while i < b.len() {
+        if backslash && b[i] == b'\\' {
+            i += 2;
+            continue;
+        }
+        if b[i] == q {
+            if b.get(i + 1) == Some(&q) {
+                i += 2;
+                continue;
+            }
+            break;
+        }
+        i += 1;
+    }
+    (i + 1).min(b.len())
 }
 
 /// Length of the `$tag$` opener at `i` (`$$` is 2), or None. A tag is an
@@ -1035,6 +1259,13 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
             out.push(' ');
         }
     }
+    if out.contains('\r') {
+        // Every quoted text and comment is a placeholder now, so a CR left
+        // is a line break in code. sqlformat ends a line comment only at
+        // LF: after a lone CR (old Mac line ends) the next line's code
+        // joined the masked comment and was lost.
+        out = out.replace("\r\n", "\n").replace('\r', "\n");
+    }
     if rules.dash_needs_space && out.contains("--") {
         // MySQL `a--1` is not a comment, but sqlformat would read it as one.
         out = split_dashes_outside_comments(&out);
@@ -1042,21 +1273,26 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
     if !rules.bracket_quote && out.contains('[') {
         // An array subscript such as `ARRAY['a']`: kept whole, as sqlformat
         // would otherwise space it out. Only a one-line run with no comment
-        // in it; its inner placeholders are restored after it.
+        // in it; the placeholders inside it are expanded into its original.
+        // The scan for `]` stops at a line end or the next `[`, so runs of
+        // `[` cost no more than their length.
         let mut masked = String::with_capacity(out.len());
         let mut rest = out.as_str();
         while let Some(open) = rest.find('[') {
             masked.push_str(&rest[..open]);
             let after = &rest[open..];
-            match after.find(']') {
+            let stop = after[1..].find([']', '[', '\n', '\r']).map(|i| i + 1);
+            match stop {
                 Some(close)
-                    if !after[1..close].contains(['\n', '\r', '#', '['])
+                    if after.as_bytes()[close] == b']'
+                        && !after[1..close].contains('#')
                         && !after[1..close].contains("--") =>
                 {
+                    let original = restore_masked(&after[..=close], &keys, &originals);
                     let key = format!("__NP_Q_{}__", keys.len());
                     masked.push_str(&key);
                     keys.push(key);
-                    originals.push(after[..=close].to_string());
+                    originals.push(original);
                     rest = &after[close + 1..];
                 }
                 _ => {
@@ -1069,6 +1305,42 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
         out = masked;
     }
     (out, keys, originals)
+}
+
+/// sqlformat's time grows with the square of its input (2 MB: 4 s, 5 MB:
+/// 30 s), which froze the SQL panel on a large commented script. It starts
+/// afresh after every `;`, so the masked text (every quote and comment a
+/// placeholder, so each `;` left ends a statement) is fed to it in pieces of
+/// about this many bytes, cut after a `;`, and the pieces are joined as it
+/// joins statements.
+const SQLFORMAT_PIECE: usize = 16 * 1024;
+
+fn sqlformat_in_pieces(masked: &str, options: &FormatOptions, piece: usize) -> String {
+    let mut out = String::new();
+    let mut add = |text: &str| {
+        let formatted = legacy_format(text, &QueryParams::None, options);
+        if formatted.is_empty() {
+            return;
+        }
+        if !out.is_empty() {
+            for _ in 0..options.lines_between_queries {
+                out.push('\n');
+            }
+        }
+        out.push_str(&formatted);
+    };
+    let mut start = 0;
+    for (at, _) in masked.match_indices(';') {
+        if at + 1 - start >= piece {
+            add(&masked[start..=at]);
+            start = at + 1;
+        }
+    }
+    if start == 0 {
+        return legacy_format(masked, &QueryParams::None, options);
+    }
+    add(&masked[start..]);
+    out
 }
 
 /// `--` outside the masked comments becomes `- -` (the masked comments are
@@ -1090,22 +1362,34 @@ fn split_dashes_outside_comments(masked: &str) -> String {
     out
 }
 
+/// Each key back to its original, at its first place only (input may hold
+/// the same text literally). A key is its placeholder with any comment
+/// markers around it (`-- __NP_C_0__`, `/*__NP_C_1__*/`), which must still
+/// be there unchanged.
 fn restore_masked(output: &str, keys: &[String], originals: &[String]) -> String {
-    let mut result = output.to_string();
-    for (key, original) in keys.iter().zip(originals).rev() {
-        result = result.replacen(key.as_str(), original, 1);
-    }
-    result
+    let mut used = vec![false; keys.len()];
+    substitute_placeholders(output, &["Q", "C"], |out, _, n, whole, tail| {
+        if let (Some(key), Some(seen)) = (keys.get(n), used.get_mut(n)) {
+            if let Some(at) = key.find(whole) {
+                let (before, after) = (&key[..at], &key[at + whole.len()..]);
+                if !*seen && out.ends_with(before) && tail.starts_with(after) {
+                    *seen = true;
+                    out.truncate(out.len() - before.len());
+                    out.push_str(&originals[n]);
+                    return after.len();
+                }
+            }
+        }
+        out.push_str(whole);
+        0
+    })
 }
 
 fn restore_placeholders(output: &str, tag: &str, originals: &[String]) -> String {
-    let mut result = output.to_string();
-    // Highest index first: `__NP_TT_1__` is not a prefix of `__NP_TT_10__`,
-    // but replacing in reverse keeps that true even for odd originals.
-    for (i, original) in originals.iter().enumerate().rev() {
-        result = result.replace(&format!("__NP_{tag}_{i}__"), original);
-    }
-    result
+    substitute_placeholders(output, &[tag], |out, _, n, whole, _| {
+        out.push_str(originals.get(n).map_or(whole, String::as_str));
+        0
+    })
 }
 
 // Collapse the writer's expanded form into a tight one-line-where-possible
@@ -1621,7 +1905,9 @@ impl Writer {
                     // Fall back to Display for the INSERT body. Case applied
                     // via `apply_keyword_case` so identifiers don't get
                     // mangled — same fix as ON CONFLICT.
-                    let raw = format!("{}", ins);
+                    // sqlparser's MergeInsertExpr prints without its
+                    // keyword: `THEN (id) VALUES (1)` dropped the INSERT.
+                    let raw = format!("INSERT {}", ins);
                     apply_keyword_case(&raw, self.uppercase)
                 }
             };
@@ -3517,5 +3803,592 @@ mod unicode_tests {
         assert!(contains_sql_comment("SELECT 'it''s' /* x */", tsql));
         assert!(contains_sql_comment("SELECT 1 # x", lex_rules("mysql")));
         assert!(!contains_sql_comment("SELECT * FROM #tmp", tsql));
+    }
+
+    // PostgreSQL and T-SQL nest block comments: `/* a /* b */ c */` is one
+    // comment and `*` is the select list. A space put between `*/` and
+    // `/*` made it `c * /* FROM t`, commenting out the FROM clause.
+    #[test]
+    fn nested_block_comments_keep_the_code_after_them() {
+        let sql = "SELECT /* a /* b */ c */* FROM t";
+        for d in ["postgres", "mssql"] {
+            for out in both(sql, d) {
+                // Formatted, not handed back untouched.
+                assert_ne!(out, sql, "[{d}]");
+                assert!(out.contains("/* a /* b */ c */"), "[{d}] {out:?}");
+                assert_eq!(
+                    oracle_lex(body(&out), d),
+                    oracle_lex(sql, d),
+                    "[{d}] {out:?}"
+                );
+                let after = out.split("c */").nth(1).unwrap_or_default();
+                assert!(
+                    after.contains('*') && after.contains("FROM"),
+                    "[{d}] {out:?}"
+                );
+                assert!(!after.contains("/*"), "[{d}] {out:?}");
+            }
+        }
+        // Where comments do not nest, the first `*/` ends the comment.
+        let rules = lex_rules("mysql");
+        let segs = sql_segments(sql, rules);
+        assert_eq!(segs[1].0, Seg::BlockComment);
+        assert_eq!(&sql[segs[1].1.clone()], "/* a /* b */");
+        for out in both(sql, "ansi") {
+            assert_eq!(
+                oracle_lex(body(&out), "ansi"),
+                oracle_lex(sql, "ansi"),
+                "{out:?}"
+            );
+        }
+    }
+
+    // A lone CR ends a line comment. sqlformat ends one only at LF, so in
+    // the fallback the next line's code joined the comment.
+    #[test]
+    fn lone_cr_ends_a_line_comment_in_the_fallback() {
+        for d in ["postgres", "mssql", "ansi", "mysql", "sqlite", "plsql"] {
+            for sql in ["SELECT a -- c\r= = 1", "SELECT a -- c\rFROM t WHERE x = 1"] {
+                for out in both(sql, d) {
+                    assert_eq!(
+                        oracle_lex(body(&out), d),
+                        oracle_lex(sql, d),
+                        "[{d}] {out:?}"
+                    );
+                    // Formatted (with LF line ends), not handed back as is.
+                    let after = out.split("-- c").nth(1).unwrap_or_default();
+                    assert!(after.starts_with('\n'), "[{d}] {out:?}");
+                }
+            }
+        }
+    }
+
+    // PostgreSQL: `E'…'` takes backslash escapes, unless the E ends a name.
+    #[test]
+    fn e_string_prefix_follows_postgres() {
+        let pg = lex_rules("postgres");
+        let quoted = |sql: &str| -> Vec<String> {
+            sql_segments(sql, pg)
+                .into_iter()
+                .filter(|(k, _)| *k == Seg::Quoted)
+                .map(|(_, r)| sql[r].to_string())
+                .collect()
+        };
+        assert_eq!(quoted("SELECT E'a\\'b'"), ["'a\\'b'"]);
+        assert_eq!(quoted("SELECT $$x$$E'a\\'b'"), ["$$x$$", "'a\\'b'"]);
+        assert_eq!(quoted("SELECT नामE'a\\'b'"), ["'a\\'", "'"]);
+        assert_eq!(quoted("SELECT xE'a\\'b'"), ["'a\\'", "'"]);
+    }
+
+    // PostgreSQL `U&'…'` strings and `U&"…"` names are one token: split
+    // into `U & '…'` they are an operator and a plain string.
+    #[test]
+    fn unicode_escape_strings_keep_their_prefix() {
+        let forms = [
+            "U&'d\\0061t\\+000061'",
+            "u&'caf\\00e9'",
+            "U&'d!0061t' UESCAPE '!'",
+            "U&\"d\\0061t a\"",
+            "U&\"x!0061\" UESCAPE '!'",
+        ];
+        for form in forms {
+            for sql in [
+                format!("SELECT {form} AS v FROM t"),
+                format!("SELECT {form} AS v -- note\nFROM t /* c */ WHERE x=U&'\\0041'"),
+                format!("SELECT a,{form}/* c */FROM t;"),
+            ] {
+                for out in both(&sql, "postgres") {
+                    let prefix = &form[..form.find(['\'', '"']).unwrap_or(0) + 1];
+                    assert!(out.contains(prefix), "{sql:?} -> {out:?}");
+                    assert!(!out.contains("U & ") && !out.contains("u & "), "{out:?}");
+                    assert_eq!(
+                        oracle_lex(body(&out), "postgres"),
+                        oracle_lex(&sql, "postgres"),
+                        "{sql:?} -> {out:?}"
+                    );
+                }
+            }
+        }
+        // Elsewhere `U&'x'` is a name, `&`, and a string.
+        let segs = sql_segments("SELECT U&'x'", lex_rules("mysql"));
+        assert_eq!(segs.last().map(|s| s.1.clone()), Some(9..12));
+        let segs = sql_segments("SELECT aU&'x'", lex_rules("postgres"));
+        assert_eq!(segs.last().map(|s| s.1.clone()), Some(10..13));
+    }
+
+    // sqlparser prints a MERGE's INSERT action without its keyword.
+    #[test]
+    fn merge_insert_keeps_its_keyword() {
+        let sql = "MERGE INTO t USING s ON t.id = s.id \
+                   WHEN NOT MATCHED THEN INSERT (id) VALUES (s.id)";
+        for out in both(sql, "mssql") {
+            assert!(out.contains("INSERT (id)"), "{out:?}");
+        }
+    }
+
+    fn body(out: &str) -> &str {
+        out.strip_prefix(FALLBACK_NOTE).unwrap_or(out)
+    }
+
+    /// Each database's own lexing, written apart from `sql_segments`:
+    /// (comments, quoted texts, code without whitespace, `;` or `AS`).
+    fn oracle_lex(sql: &str, d: &str) -> (Vec<String>, Vec<String>, String) {
+        let c: Vec<char> = sql.chars().collect();
+        let n = c.len();
+        let mysql = d == "mysql";
+        let pg = d == "postgres";
+        let ms = d == "mssql";
+        let lite = d == "sqlite";
+        let nested = pg || ms;
+        let is_name = |ch: char| ch.is_alphanumeric() || ch == '_' || ch == '$';
+        let at = |i: usize, s: &str| {
+            s.chars()
+                .enumerate()
+                .all(|(k, ch)| c.get(i + k) == Some(&ch))
+        };
+        let (mut comments, mut quoted, mut code) = (Vec::new(), Vec::new(), String::new());
+        let mut i = 0;
+        while i < n {
+            let ch = c[i];
+            let mut start = i;
+            if pg
+                && matches!(ch, '\'' | '"')
+                && i >= 2
+                && c[i - 1] == '&'
+                && matches!(c[i - 2], 'U' | 'u')
+                && (i < 3 || !is_name(c[i - 3]))
+            {
+                // `U&'…'`: the prefix already went into `code`; take it back.
+                start = i - 2;
+                code.truncate(code.len() - 2);
+            }
+            if matches!(ch, '\'' | '"')
+                || (ch == '`' && (mysql || lite))
+                || (ch == '[' && (ms || lite))
+            {
+                let close = if ch == '[' { ']' } else { ch };
+                let bs = (mysql && ch != '`')
+                    || (pg
+                        && ch == '\''
+                        && i > 0
+                        && matches!(c[i - 1], 'E' | 'e')
+                        && (i < 2 || !(c[i - 2].is_alphanumeric() || c[i - 2] == '_')));
+                i += 1;
+                while i < n {
+                    if bs && c[i] == '\\' {
+                        i += 2;
+                        continue;
+                    }
+                    if c[i] == close {
+                        if c.get(i + 1) == Some(&close) {
+                            i += 2;
+                            continue;
+                        }
+                        break;
+                    }
+                    i += 1;
+                }
+                i = (i + 1).min(n);
+                quoted.push(c[start..i].iter().collect::<String>());
+                continue;
+            }
+            if pg && ch == '$' && (i == 0 || !is_name(c[i - 1])) {
+                let mut j = i + 1;
+                if !c.get(j).is_some_and(|x| x.is_ascii_digit()) {
+                    while j < n && (c[j].is_ascii_alphanumeric() || c[j] == '_') {
+                        j += 1;
+                    }
+                    if c.get(j) == Some(&'$') {
+                        let tag: String = c[i..=j].iter().collect();
+                        let mut k = j + 1;
+                        while k < n && !at(k, &tag) {
+                            k += 1;
+                        }
+                        i = (k + tag.chars().count()).min(n);
+                        quoted.push(c[start..i].iter().collect::<String>());
+                        continue;
+                    }
+                }
+            }
+            let dash = at(i, "--")
+                && (!mysql
+                    || c.get(i + 2)
+                        .is_none_or(|x| x.is_whitespace() || (*x as u32) < 32));
+            if dash || (mysql && ch == '#') {
+                while i < n && c[i] != '\n' && c[i] != '\r' {
+                    i += 1;
+                }
+                comments.push(
+                    c[start..i]
+                        .iter()
+                        .collect::<String>()
+                        .trim_end()
+                        .to_string(),
+                );
+                continue;
+            }
+            if at(i, "/*") {
+                let mut depth = 1;
+                i += 2;
+                while i < n && depth > 0 {
+                    if at(i, "*/") {
+                        depth -= 1;
+                        i += 2;
+                    } else if nested && at(i, "/*") {
+                        depth += 1;
+                        i += 2;
+                    } else {
+                        i += 1;
+                    }
+                }
+                comments.push(
+                    c[start..i.min(n)]
+                        .iter()
+                        .collect::<String>()
+                        .trim_end()
+                        .to_string(),
+                );
+                continue;
+            }
+            if !ch.is_whitespace() && ch != ';' {
+                code.extend(ch.to_lowercase());
+            }
+            i += 1;
+        }
+        comments.sort();
+        // An unterminated quote runs to the end, and the end is trimmed.
+        if let Some(last) = quoted.last_mut() {
+            *last = last.trim_end().to_string();
+        }
+        (comments, quoted, code.replace("as", ""))
+    }
+
+    // Random text, every dialect, glued anyhow: the output lexes, by the
+    // database's own rules, to the same comments, quoted texts and code as
+    // the input (or the input comes back unchanged).
+    #[test]
+    fn random_sql_keeps_every_token_by_the_dialect() {
+        const PIECES: &[&str] = &[
+            "SELECT",
+            "FROM",
+            "WHERE",
+            "AND",
+            "JOIN",
+            "ON",
+            "GROUP BY",
+            "AS",
+            "CASE",
+            "WHEN",
+            "THEN",
+            "END",
+            "IN",
+            "NOT",
+            "NULL",
+            "INSERT INTO",
+            "VALUES",
+            "UPDATE",
+            "SET",
+            "LIMIT",
+            "a",
+            "b",
+            "t",
+            "id",
+            "s.a",
+            "dbo.t",
+            "naïve",
+            "नाम",
+            "名前",
+            "COUNT(*)",
+            "=",
+            "<>",
+            "!=",
+            "<=",
+            ">=",
+            "+",
+            "-",
+            "*",
+            "/",
+            "%",
+            "||",
+            "::",
+            "->",
+            "->>",
+            ",",
+            "(",
+            ")",
+            ";",
+            "?",
+            "@v",
+            ":p",
+            "$1",
+            "~",
+            "^",
+            "&",
+            "|",
+            "'abc'",
+            "'it''s'",
+            "''",
+            "'--not'",
+            "'/*no*/'",
+            "'a\\'b'",
+            "N'राम'",
+            "0",
+            "42",
+            "1e5",
+            "\"q c\"",
+            "`b t`",
+            "[br]",
+            "[a b]",
+            "$$ x -- y $$",
+            "$t$ /* z */ $t$",
+            "E'x\\'y'",
+            "--c",
+            "-- c",
+            "--",
+            "#c",
+            "# c",
+            "/*c*/",
+            "/* c */",
+            "/**/",
+            "/* a\nb */",
+            "/* /* n */ */",
+            "/* a /* b */ c */",
+            "/*--*/",
+            "--/*",
+            "-- टिप्पणी",
+            "/* 注释 */",
+            "*/*c*/",
+            "=/*c*/",
+            "<>--c\n",
+            "-/*c*/-",
+            "/*a*//*b*/",
+            "--a\n--b\n",
+            "a--1",
+            "arr[1]",
+            "ARRAY[1,2]",
+            "-- c\r",
+            "#c\r",
+        ];
+        const GLUE: &[&str] = &["", "", " ", "\n", "\r\n", "\t", "\r"];
+        let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+        let mut next = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let mut failures = Vec::new();
+        for _ in 0..2000 {
+            let mut sql = String::new();
+            for _ in 0..(1 + next(18)) {
+                sql.push_str(PIECES[next(PIECES.len())]);
+                sql.push_str(GLUE[next(GLUE.len())]);
+            }
+            for d in ["mysql", "postgres", "mssql", "sqlite", "ansi", "plsql"] {
+                let want = oracle_lex(&sql, d);
+                for out in both(&sql, d) {
+                    if out.contains("__NP_") && !sql.contains("__NP_") {
+                        failures.push(format!("[{d}] leak: {sql:?} -> {out:?}"));
+                    } else if oracle_lex(body(&out), d) != want {
+                        failures.push(format!("[{d}] {sql:?}\n  -> {out:?}"));
+                    }
+                }
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures[..failures.len().min(10)].join("\n")
+        );
+    }
+
+    // 2 MB of commented SQL took 18 s (5 MB: 3 minutes) and froze the SQL
+    // panel: one replace over the whole output per placeholder, and sqlformat
+    // itself is quadratic in its input. Now it costs about what main took,
+    // which dropped the comments: compared here with the same SQL without
+    // them, which takes that same AST path.
+    #[test]
+    fn commented_sql_formats_in_linear_time() {
+        let (mut sql, mut bare) = (String::new(), String::new());
+        let mut comments = 0;
+        let mut i = 0;
+        while sql.len() < 2_000_000 {
+            let (s, b) = if i % 3 == 0 {
+                comments += 2;
+                (
+                    format!(
+                        "SELECT a{i}, c.name -- note {i}\nFROM t{i} c WHERE b <> 'x' /* c{i} */;\n"
+                    ),
+                    format!("SELECT a{i}, c.name\nFROM t{i} c WHERE b <> 'x';\n"),
+                )
+            } else {
+                let u = format!("UPDATE t SET a = a + {i}, b = 'x' WHERE id IN (SELECT id FROM u WHERE v = {i});\n");
+                (u.clone(), u)
+            };
+            sql.push_str(&s);
+            bare.push_str(&b);
+            i += 1;
+        }
+        let time = |text: &str, compact: bool| {
+            let t = std::time::Instant::now();
+            let out = if compact {
+                format_sql_compact(text, 4, true, "postgres")
+            } else {
+                format_sql_dialect(text, 4, true, "postgres")
+            };
+            (t.elapsed().as_secs_f64(), out)
+        };
+        for compact in [false, true] {
+            let (base, _) = time(&bare, compact);
+            let (ours, out) = time(&sql, compact);
+            eprintln!(
+                "{} bytes, {comments} comments, compact {compact}: {ours:.2} s; \
+                 without comments {base:.2} s",
+                sql.len()
+            );
+            assert!(
+                out.contains("-- note 9\n") && out.contains("/* c9 */"),
+                "comments kept"
+            );
+            assert!(!out.contains("__NP_") && !out.contains("parser fallback"));
+            // Twice the AST path, plus half a second for a loaded CI runner.
+            assert!(
+                ours < 2.0 * base + 0.5,
+                "{ours:.2} s vs {base:.2} s without comments"
+            );
+        }
+    }
+
+    // A `[` with no `]` after it was scanned to the end of the text, once per
+    // `[`: 1 MB of `[[[[ x;` lines took 4 minutes (on main as well).
+    #[test]
+    fn bracket_runs_scan_once() {
+        let mut runs = String::new();
+        let mut plain = String::new();
+        let mut i = 0;
+        while runs.len() < 300_000 {
+            runs.push_str(&format!("{} x{i};\n", "[".repeat(40)));
+            plain.push_str(&format!("{} x{i};\n", "a ".repeat(20)));
+            i += 1;
+        }
+        // One `]` at the very end: every `[` before it reaches it.
+        runs.push(']');
+        plain.push('a');
+        for d in ["postgres", "mssql", "mysql"] {
+            let time = |text: &str| {
+                let t = std::time::Instant::now();
+                let out = format_sql_compact(text, 4, true, d);
+                (t.elapsed().as_secs_f64(), out)
+            };
+            let (base, _) = time(&plain);
+            let (ours, out) = time(&runs);
+            eprintln!(
+                "[{d}] {} bytes of `[` runs: {ours:.2} s; of words: {base:.2} s",
+                runs.len()
+            );
+            assert_eq!(out.matches('[').count(), 40 * i, "[{d}]");
+            assert!(ours < 2.0 * base + 0.5, "[{d}] {ours:.2} s vs {base:.2} s");
+        }
+    }
+
+    // sqlformat starts afresh after each `;`: formatting the masked text in
+    // pieces (here cut at every `;`) gives what formatting it whole gives.
+    #[test]
+    fn sqlformat_pieces_match_the_whole() {
+        const PIECES: &[&str] = &[
+            "SELECT",
+            "FROM",
+            "WHERE",
+            "AND",
+            "JOIN",
+            "ON",
+            "GROUP BY",
+            "ORDER BY",
+            "CASE",
+            "WHEN",
+            "THEN",
+            "END",
+            "BEGIN",
+            "IN",
+            "INSERT INTO",
+            "VALUES",
+            "UPDATE",
+            "SET",
+            "LIMIT",
+            "UNION ALL",
+            "a",
+            "b",
+            "t",
+            "s.a",
+            "COUNT(*)",
+            "=",
+            "<>",
+            "+",
+            "-",
+            "*",
+            ",",
+            "(",
+            ")",
+            "(",
+            ")",
+            ";",
+            ";",
+            ";",
+            "'abc'",
+            "'a;b'",
+            "42",
+            "\"q;c\"",
+            "-- c;\n",
+            "/* c; */",
+            "/*c*/",
+            "#c\n",
+            "$1",
+            "$$ x; $$",
+            "[br]",
+            "@v",
+            "\n",
+            "\n\n",
+        ];
+        const GLUE: &[&str] = &["", " ", " ", "\n", "\r\n", "\t"];
+        let mut seed: u64 = 0xD1B5_4A32_D192_ED03;
+        let mut next = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let mut failures = Vec::new();
+        for _ in 0..1500 {
+            let mut sql = String::new();
+            for _ in 0..(1 + next(30)) {
+                sql.push_str(PIECES[next(PIECES.len())]);
+                sql.push_str(GLUE[next(GLUE.len())]);
+            }
+            for d in ["mysql", "postgres", "mssql", "sqlite", "ansi"] {
+                let (masked, _, _) = mask_for_sqlformat(&sql, lex_rules(d));
+                for lines in [1, 2] {
+                    let options = FormatOptions {
+                        indent: Indent::Spaces(4),
+                        uppercase: Some(true),
+                        lines_between_queries: lines,
+                        ..FormatOptions::default()
+                    };
+                    let whole = legacy_format(&masked, &QueryParams::None, &options);
+                    let pieces = sqlformat_in_pieces(&masked, &options, 1);
+                    if whole != pieces {
+                        failures.push(format!(
+                            "[{d}] {masked:?}\n whole {whole:?}\n piece {pieces:?}"
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures[..failures.len().min(6)].join("\n")
+        );
     }
 }

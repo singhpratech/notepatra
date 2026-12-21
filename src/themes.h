@@ -149,6 +149,7 @@ struct SystemThemeCache {
     QString value;
     bool valid = false;
     int probes = 0;  // OS probes so far (tests check no hot path probes)
+    unsigned generation = 0;  // bumped by every answer stored
     QString (*probe)() = probeSystemTheme;  // tests may count or fake it
 };
 inline SystemThemeCache &systemThemeCache() {
@@ -157,9 +158,10 @@ inline SystemThemeCache &systemThemeCache() {
 }
 
 // The OS light/dark preference: probed once, then cached. MainWindow
-// re-probes with refreshSystemTheme() when the user picks "System", when Qt
-// reports a theme or palette change, and when the window is activated (at
-// most every few seconds), and re-applies the theme if it changed.
+// re-probes with refreshSystemTheme() when the user picks "System" or Qt
+// reports a theme change; on a palette change or window activation (at most
+// every few seconds) it probes on a worker thread and stores the answer
+// with storeSystemTheme(). Either way it re-applies the theme if it changed.
 inline QString detectSystemTheme() {
     // Explicit override via env so power users / CI can pin this.
     const QByteArray np = qgetenv("NOTEPATRA_THEME");
@@ -169,8 +171,23 @@ inline QString detectSystemTheme() {
         c.value = c.probe();
         c.valid = true;
         ++c.probes;
+        ++c.generation;
     }
     return c.value;
+}
+
+// Store the answer of a probe run elsewhere (off the GUI thread), started
+// when the cache's generation was `startedAt`. If an answer came in since
+// (a ThemeChange or the menu probed meanwhile), this one is older: it is
+// dropped and false returned. Call on the GUI thread only.
+inline bool storeSystemTheme(const QString &value, unsigned startedAt) {
+    SystemThemeCache &c = systemThemeCache();
+    if (c.generation != startedAt) return false;
+    c.value = value;
+    c.valid = true;
+    ++c.probes;
+    ++c.generation;
+    return true;
 }
 
 // Probe the OS again (not on a hot path); returns the fresh preference.

@@ -183,6 +183,7 @@ protected:
     void followSystemTheme(bool force);
     bool m_applyingTheme = false;
     QElapsedTimer m_systemThemeChecked;
+    bool m_systemThemeProbing = false;  // a worker-thread probe is running
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
