@@ -6755,6 +6755,20 @@ void MainWindow::buildMenus() {
 
     // F11 elsewhere; macOS uses the standard Ctrl+Cmd+F.
     fullScreenAct->setShortcut(Shortcuts::fullScreen());
+
+    // macOS moves a menu item into the application menu when its text starts
+    // with "Config", "Setting", "Options", "About", "Quit"... (Qt's
+    // TextHeuristicRole). Translated text trips it: Spanish/Portuguese
+    // "Configuración de tabulación" (Tab Settings) would leave the Settings
+    // menu. Only Quit, Preferences and About above go there, by explicit role.
+    std::function<void(QMenu *)> noHeuristicRoles = [&](QMenu *menu) {
+        for (QAction *a : menu->actions()) {
+            if (a->menuRole() == QAction::TextHeuristicRole) a->setMenuRole(QAction::NoRole);
+            if (a->menu()) noHeuristicRoles(a->menu());
+        }
+    };
+    for (QAction *top : menuBar()->actions())
+        if (top->menu()) noHeuristicRoles(top->menu());
 }
 
 // ── Noter app-lifetime reminder service ────────────────────────────────
