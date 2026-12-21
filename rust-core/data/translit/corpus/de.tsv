@@ -1,0 +1,69 @@
+# German umlauts corpus
+a"	ä
+o"	ö
+u"	ü
+A"	Ä
+O"	Ö
+U"	Ü
+a"pfel	äpfel
+mu"de	müde
+scho"n	schön
+fu"r	für
+u"ber	über
+ma"dchen	mädchen
+ho"ren	hören
+ko"nnen	können
+mu"ssen	müssen
+ta"glich	täglich
+Gru"n	Grün
+A"rger	Ärger
+O"l	Öl
+U"bung	Übung
+Mu"nchen	München
+Ko"ln	Köln
+Zu"rich	Zürich
+ga"ste	gäste
+schlo"sser	schlösser
+fu"nf	fünf
+zwo"lf	zwölf
+Ma"rz	März
+Mu"ller	Müller
+Fra"ulein	Fräulein
+Bu"ro	Büro
+Ta"tigkeit	Tätigkeit
+Gebu"hr	Gebühr
+O"sterreich	Österreich
+schu"ler	schüler
+ku"che	küche
+bru"cke	brücke
+hu"bsch	hübsch
+nu"tzlich	nützlich
+gefa"hrlich	gefährlich
+ma"nner	männer
+spa"t	spät
+strasse	straße	in
+gross	groß	in
+fuss	fuß	in
+weiss	weiß	in
+heissen	heißen	in
+schliessen	schließen	in
+Strasse	Straße	in
+ma"ssig	mässig
+ma"ssig	mäßig	in
+# must not compose
+strasse	strasse
+gross	gross
+haus	haus
+hallo	hallo
+danke	danke
+a""	a"
+u""ber	u"ber
+e"	e"
+i"	i"
+cafe'	cafe'
+a`	a`
+n~	n~
+c,a	c,a
+don't	don't
+"	"
+""	""

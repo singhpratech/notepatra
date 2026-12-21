@@ -1,0 +1,337 @@
+# Hindi corpus: input<TAB>expected<TAB>mode (top by default; see tests.rs)
+# ── rules: vowels and final a ──
+kaam	काम
+kaam	कम	in
+kamal	कमल
+nagar	नगर
+jal	जल
+mahal	महल
+raaja	राजा
+raani	रानी
+gulaab	गुलाब
+samosa	समोसा
+baadal	बादल
+paagal	पागल
+makaan	मकान
+imaarat	इमारत
+kahaani	कहानी
+kitaab	किताब
+deewaar	दीवार
+seb	सेब
+tel	तेल
+mel	मेल
+bol	बोल
+mor	मोर
+chor	चोर
+jor	जोर
+gol	गोल
+kaun	कौन
+mauka	मौका
+paise	पैसे
+hai	है
+kai	कई
+pai	पाई	in
+aai	आई
+nai	नई
+uThaa	उठा
+Thag	ठग	in
+Thag	थग
+ghaas	घास
+khet	खेत
+ghee	घी
+jeeb	जीब
+neem	नीम
+deep	दीप
+geet	गीत
+roop	रूप
+dhool	धूल
+phool	फूल
+sooraj	सूरज
+peeli	पीली
+neela	नीला
+laal	लाल
+hara	हरा
+# ── rules: initial clusters and conjuncts ──
+kya	क्या
+pyaas	प्यास
+pyaala	प्याला
+swaad	स्वाद
+svar	स्वर
+prem	प्रेम
+pran	प्रण	nottop
+pradesh	प्रदेश
+kram	क्रम
+shri	श्री
+trishul	त्रिशूल	in
+trishool	त्रिशूल
+dhyaan	ध्यान
+vyakti	व्यक्ति	in
+pustak	पुस्तक
+dost	दोस्त
+mast	मस्त
+rasta	रास्ता
+nashta	नश्ता	in
+uttar	उत्तर
+patta	पत्ता
+pakka	पक्का
+dilli	दिल्ली
+billi	बिल्ली
+sachchai	सच्चाई
+acchha	अच्छा
+kutta	कुत्ता
+gadda	गद्दा
+ladka	लड़का
+sabka	सबका
+patni	पत्नी
+shakti	शक्ति
+shakti	शक्ति	in
+mitra	मित्र
+lakshya	लक्ष्य	in
+# ── rules: schwa kept in weak medial clusters ──
+karna	करना
+milna	मिलना
+bolna	बोलना
+chalta	चलता
+sakta	सकता
+rakhna	रखना
+barsaat	बरसात
+mehnat	मेहनत
+samajhna	समझना
+dekhna	देखना
+padhna	पढ़ना
+likhta	लिखता
+garmi	गर्मी
+gamla	गमला
+kapda	कपड़ा
+karna	कर्ना	in
+# ── rules: nasals ──
+hindi	हिंदी
+hindi	हिन्दी	in
+Hindi	हिंदी
+ghanTa	घंटा
+sansaar	संसार
+vansh	वंश
+aanand	आनंद
+insaan	इंसान
+sundar	सुंदर
+sundar	सुन्दर	in
+mandir	मंदिर
+andar	अंदर
+pankha	पंखा
+rang	रंग
+ambar	अंबर
+kampan	कंपन
+khamba	खंबा
+anna	अन्ना
+kanya	कन्या
+janm	जन्म
+unhone	उन्होंने	in
+tumhara	तुम्हारा
+nahin	नहीं
+hain	हैं
+# ── ITRANS uppercase and signs ──
+TamaaTar	टमाटर
+Tamaatar	टमाटर	in
+Tamaatar	तमातर
+jhaNDa	झण्डा
+kaShT	कष्ट
+kRShNa	कृष्ण	exact
+RShi	ऋषि	exact
+kripa	कृपा	in
+kripa	क्रिपा
+Rtu	ऋतु	in
+RtU	ऋतू	exact
+duHkh	दुःख
+antaH	अंतः
+maa~	माँ
+maaMM	माँ
+ha.Nsa	हँसा
+maaM	मां
+saM	सं
+OM	ॐ
+AUM	ॐ
+so.ahaM	सोऽहं
+raam|	राम।
+raam||	राम॥
+|	।
+||	॥
+k_	क्
+k_sh	क्श
+k__Sh	क्‌ष
+r_=y	र्‍य
+saK_t	सख्त
+x	क्ष
+ksh	क्ष
+laksh	लक्ष
+kShatriya	क्षत्रिय	in
+GYaan	ज्ञान
+dnyaan	ज्ञान
+pa.Dhaai	पढ़ाई
+la.Daai	लड़ाई
+miThaai	मिठाई
+ka.Dvaa	कड़वा
+LaLa	ळळा
+# ── nukta ──
+qila	क़िला
+zara	ज़रा
+zara	जरा	in
+fauj	फ़ौज
+fal	फ़ल
+Gam	ग़म	in
+khaas	खास
+khaas	ख़ास	in
+Khaas	खास
+# ── digits ──
+2024	२०२४	digits
+2024	2024
+kaam2	काम२	digits
+12	12
+# ── word table ──
+main	मैं
+mein	में
+hum	हम
+tum	तुम
+aap	आप
+kyon	क्यों
+kyun	क्यों
+nahi	नहीं
+haan	हाँ
+kya	क्या
+namaste	नमस्ते
+Namaste	नमस्ते
+dhanyavad	धन्यवाद
+shukriya	शुक्रिया
+accha	अच्छा
+acha	अच्छा
+theek	ठीक
+bahut	बहुत
+zyada	ज़्यादा
+thoda	थोड़ा
+bada	बड़ा
+chhota	छोटा
+pyar	प्यार
+dil	दिल
+zindagi	ज़िंदगी
+duniya	दुनिया
+bharat	भारत
+desh	देश
+ghar	घर
+pani	पानी
+khana	खाना
+roti	रोटी
+chai	चाय
+doodh	दूध
+din	दिन
+raat	रात
+subah	सुबह
+shaam	शाम
+aaj	आज
+kal	कल
+samay	समय
+waqt	वक़्त
+saal	साल
+log	लोग
+aadmi	आदमी
+aurat	औरत
+bachcha	बच्चा
+ladki	लड़की
+dost	दोस्त
+bhai	भाई
+behen	बहन
+maa	माँ
+pita	पिता
+beta	बेटा
+beti	बेटी
+kitab	किताब
+school	स्कूल
+shahar	शहर
+gaon	गाँव
+sadak	सड़क
+gaadi	गाड़ी
+paisa	पैसा
+kaam	काम
+naam	नाम
+baat	बात
+sawal	सवाल
+jawab	जवाब
+khabar	ख़बर
+mausam	मौसम
+barish	बारिश
+aasman	आसमान
+chaand	चाँद
+ped	पेड़
+nadi	नदी
+pahad	पहाड़
+kutta	कुत्ता
+ghoda	घोड़ा
+haath	हाथ
+aankh	आँख
+munh	मुँह
+doctor	डॉक्टर
+kamra	कमरा
+darwaza	दरवाज़ा
+kursi	कुर्सी
+bazaar	बाज़ार
+dukaan	दुकान
+naukri	नौकरी
+sarkar	सरकार
+shiksha	शिक्षा
+pariksha	परीक्षा
+gyan	ज्ञान
+vigyan	विज्ञान
+itihas	इतिहास
+mushkil	मुश्किल
+aasan	आसान
+ek	एक
+do	दो
+teen	तीन
+char	चार
+paanch	पाँच
+saat	सात
+aath	आठ
+nau	नौ
+das	दस
+sau	सौ
+hazaar	हज़ार
+jana	जाना
+gaya	गया
+gayi	गई
+aaya	आया
+aao	आओ
+dekho	देखो
+suno	सुनो
+bolo	बोलो
+samjha	समझा
+padho	पढ़ो
+likho	लिखो
+khao	खाओ
+chalo	चलो
+mila	मिला
+dijiye	दीजिए
+lijiye	लीजिए
+chahiye	चाहिए
+sakta	सकता
+pata	पता
+batao	बताओ
+koshish	कोशिश
+madad	मदद
+intezaar	इंतज़ार
+shuru	शुरू
+khatam	ख़त्म
+garam	गरम
+thanda	ठंडा
+khush	ख़ुश
+saaf	साफ़
+jaldi	जल्दी
+hamesha	हमेशा
+agar	अगर
+lekin	लेकिन
+aur	और
+kyonki	क्योंकि
+isliye	इसलिए
+shri	श्री
+bhagwan	भगवान
+om	ॐ
+computer	कंप्यूटर
+phone	फ़ोन
+film	फ़िल्म

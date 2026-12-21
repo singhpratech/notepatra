@@ -1,0 +1,51 @@
+# Bengali, Avro-like: o is the inherent vowel, a is আ/া, y is য় (্য after a
+# consonant), R is ড়, final t may be ৎ. Clusters are written as conjuncts.
+a	आ	अ:2
+^a	आ	अ:2
+<Ca$	आ	अ:2
+o	अ	ओ:2
+^o	अ	ओ:2
+o$	ओ	अ:2
+O	ओ
+oi	ऐ
+ou	औ
+OI	ऐ
+OU	औ
+<Ci$	इ	ई:2
+<Vi$	इ	ई:2
+ri$	रइ	रई:2
+<Cri$	रइ	ऋ:2	रई:3
+ai	आइ	ऐ:2
+<Cai$	आइ	ऐ:2
+v	भ
+y	य़	य:2
+<Cy	य
+Y	य
+z	ज	य:2
+Z	ज
+f	फ
+q	क
+kh	ख
+K	ख
+gh	घ
+G	ग
+ph	फ
+R	ड़
+Rh	ढ़
+.D	ड़
+.Dh	ढ़
+D	ड
+Dh	ढ
+d	द	ड:3
+dh	ध	ढ:3
+ng	ं	ङ:2
+Ng	ङ
+NG	ञ
+n>S	न	ं:3
+m>P	म
+<Vn$	न
+<Vt$	त	{khandata}:2
+t``	{khandata}
+x	क्स	क्ष:2
+kkh	क्ष
+rri	ऋ
