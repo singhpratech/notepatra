@@ -127,7 +127,8 @@ fi
 
 echo
 echo "── UI language count derived from translations/ ──"
-derived_ui_language_count=$(( $(find translations -maxdepth 1 -name 'notepatra_*.ts' 2>/dev/null | wc -l) + 1 ))
+# notepatra_en.ts holds English plural forms only; English is the "+ 1".
+derived_ui_language_count=$(( $(find translations -maxdepth 1 -name 'notepatra_*.ts' ! -name 'notepatra_en.ts' 2>/dev/null | wc -l) + 1 ))
 if [[ "$derived_ui_language_count" == "$UI_LANGUAGE_COUNT" ]]; then
     printf "  ✓ translations/ has English + %s catalogues = %s UI languages (matches UI_LANGUAGE_COUNT)\n" \
            "$((derived_ui_language_count - 1))" "$derived_ui_language_count"

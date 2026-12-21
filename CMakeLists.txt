@@ -560,6 +560,12 @@ get_target_property(_np_lrelease_path Qt5::lrelease IMPORTED_LOCATION)
 message(STATUS "UI translations: lrelease ${_np_lrelease_path}")
 
 file(GLOB NOTEPATRA_TS_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/notepatra_*.ts")
+# notepatra_en.ts is not a UI language: it holds only the %n (plural)
+# messages with their English forms ("1 file" / "5 files") and is installed
+# under every language (src/ui_language.cpp). lupdate fills it -pluralonly.
+set(NOTEPATRA_EN_TS "${CMAKE_SOURCE_DIR}/translations/notepatra_en.ts")
+set(NOTEPATRA_LANGUAGE_TS_FILES ${NOTEPATRA_TS_FILES})
+list(REMOVE_ITEM NOTEPATRA_LANGUAGE_TS_FILES "${NOTEPATRA_EN_TS}")
 file(GLOB NOTEPATRA_QT_QM_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/qt/qtbase_*.qm")
 set(_np_i18n_dir "${CMAKE_BINARY_DIR}/i18n")
 file(MAKE_DIRECTORY "${_np_i18n_dir}")
@@ -609,8 +615,8 @@ endforeach()
 # <build>/i18n/notepatra_en_XA.qm by the notepatra_pseudo target; used by
 # test_i18n_ui_audit (clipping) and `scripts/i18n-suite.sh en_XA` (leaks).
 find_package(Python3 COMPONENTS Interpreter QUIET)
-if(Python3_Interpreter_FOUND AND NOTEPATRA_TS_FILES)
-    list(GET NOTEPATRA_TS_FILES 0 _np_pseudo_from)
+if(Python3_Interpreter_FOUND AND NOTEPATRA_LANGUAGE_TS_FILES)
+    list(GET NOTEPATRA_LANGUAGE_TS_FILES 0 _np_pseudo_from)
     add_custom_command(OUTPUT "${_np_i18n_dir}/notepatra_en_XA.qm"
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/i18n-pseudo.py"
                 "${_np_pseudo_from}" "${_np_i18n_dir}/notepatra_en_XA.ts"
@@ -625,7 +631,8 @@ endif()
 # `cmake --build <dir> --target notepatra_lupdate` refreshes every
 # translations/notepatra_*.ts from the UI sources. Noter (src/notes*) is out
 # of scope and excluded. Obsolete entries are kept (marked vanished/obsolete),
-# locations are written relative to the .ts file.
+# locations are written relative to the .ts file. notepatra_en.ts gets only
+# the plural (%n) messages.
 file(GLOB _np_lupdate_sources CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/*.cpp" "${CMAKE_SOURCE_DIR}/src/*.h"
     "${CMAKE_SOURCE_DIR}/src/charts/*.cpp" "${CMAKE_SOURCE_DIR}/src/charts/*.h"
@@ -637,7 +644,9 @@ file(WRITE "${_np_i18n_dir}/lupdate_sources.lst.tmp" "${_np_lupdate_list}\n")
 configure_file("${_np_i18n_dir}/lupdate_sources.lst.tmp" "${_np_i18n_dir}/lupdate_sources.lst" COPYONLY)
 add_custom_target(notepatra_lupdate
     COMMAND Qt5::lupdate -locations relative -source-language en
-            "@${_np_i18n_dir}/lupdate_sources.lst" -ts ${NOTEPATRA_TS_FILES}
+            "@${_np_i18n_dir}/lupdate_sources.lst" -ts ${NOTEPATRA_LANGUAGE_TS_FILES}
+    COMMAND Qt5::lupdate -pluralonly -locations relative -source-language en
+            "@${_np_i18n_dir}/lupdate_sources.lst" -ts "${NOTEPATRA_EN_TS}"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     COMMENT "lupdate: refreshing translations/notepatra_*.ts from src/ (Noter excluded)"
     VERBATIM)

@@ -130,6 +130,12 @@ QString displayName(const Language &language) {
 
 QString install(QCoreApplication &app, const QString &code) {
     removeInstalled(app);
+    // English plurals: notepatra_en.qm holds only the %n messages ("%n
+    // file(s)" -> "1 file" / "5 files"). It is always installed first, so it
+    // is also the fallback for a %n message another language has not
+    // translated yet; any catalogue installed after it is searched first.
+    const QString english = findCatalogue(kAppPrefix, englishCode());
+    if (!english.isEmpty()) loadAndInstall(app, english);
     QString wanted = code.trimmed();
     wanted.replace(QLatin1Char('-'), QLatin1Char('_'));
     if (wanted.isEmpty() || wanted == englishCode() || !validCode(wanted)) return englishCode();

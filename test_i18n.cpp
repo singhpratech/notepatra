@@ -70,6 +70,7 @@ QStringList tsCodes() {
     const QDir dir(QStringLiteral(NOTEPATRA_SOURCE_DIR "/translations"));
     for (const QString &f : dir.entryList({QStringLiteral("notepatra_*.ts")}, QDir::Files))
         codes << f.mid(10, f.size() - 13);
+    codes.removeAll(QStringLiteral("en"));  // English plural forms only, not a language
     codes.sort();
     return codes;
 }

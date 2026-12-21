@@ -49,9 +49,11 @@ QList<Language> availableLanguages();
 QString displayName(const Language &language);
 
 // Loads notepatra_<code>.qm and, when bundled, qtbase_<code>.qm, replacing
-// any translators an earlier call installed. Returns the code in effect:
-// the requested one, or englishCode() (no translator) when the code is
-// empty, English, unknown, or its catalogue fails to load.
+// any translators an earlier call installed. notepatra_en.qm (English
+// plural forms of the %n messages, not a language of its own) is installed
+// first in every case. Returns the code in effect: the requested one, or
+// englishCode() when the code is empty, English, unknown, or its catalogue
+// fails to load.
 QString install(QCoreApplication &app, const QString &code);
 
 }  // namespace UiLanguage
