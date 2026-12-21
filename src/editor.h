@@ -12,6 +12,7 @@
 #include <QVariant>
 
 #include "editor_symbols.h"
+#include "unicode_hex.h"
 
 class QContextMenuEvent;
 class QMenu;
@@ -72,6 +73,12 @@ public:
     // when nothing is selected, in Unicode NFC, as one undo step. Returns
     // false when the text was already NFC (nothing changes).
     bool normalizeToNfc();
+    // Edit > Insert > Unicode Code/Character (Alt+X, as in Word): hex before
+    // each caret (or selected) becomes its character, a character becomes
+    // U+XXXX. One undo step. Returns an error message, or empty on success.
+    QString toggleUnicodeAtCaret(NpUnicodeHex::Known known = nullptr);
+    // The status message for a refused Alt+X (`selection`: it was a selection).
+    static QString unicodeToggleMessage(const NpUnicodeHex::Result &r, bool selection);
     // After a save refused for unencodable text: switch the document to
     // UTF-8 and save it to `path` (empty = its own path).
     bool saveAsUtf8Instead(const QString &path = QString());
@@ -305,6 +312,12 @@ private:
     long m_wordEditFrom = -1, m_wordEditTo = -1;  // the edit under way
     CompletionStats m_completionStats;
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
+    // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
+    qint64 m_editStamp = 0;
+    qint64 m_altXStamp = -1;
+    long m_altXPos = -1;
+    long m_altXSelStart = -1;  // the made character is selected from here
+    QString m_altXChar;
 
 public:
     int modifiedLineCount() const { return m_modifiedLines.size(); }

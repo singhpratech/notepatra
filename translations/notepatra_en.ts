@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message numerus="yes">
-        <location filename="../src/aipanel.cpp" line="+2403"/>
+        <location filename="../src/aipanel.cpp" line="+2388"/>
         <source>Ollama: %n model(s) detected · using %1</source>
         <extracomment>%n = number of models, %1 = selected model</extracomment>
         <translation>
@@ -45,7 +45,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+521"/>
+        <location line="+544"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ Redacted %n credential from outgoing prompt — rotate any real secrets</numerusform>
@@ -103,7 +103,7 @@
 <context>
     <name>DiagramEditor</name>
     <message numerus="yes">
-        <location filename="../src/diagram/diagram_editor.cpp" line="+198"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+200"/>
         <source>%n node(s)</source>
         <translation>
             <numerusform>%n node</numerusform>
@@ -129,9 +129,29 @@
     </message>
 </context>
 <context>
+    <name>Editor</name>
+    <message numerus="yes">
+        <location filename="../src/editor.cpp" line="+585"/>
+        <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
+        <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
+        <translation>
+            <numerusform>%1 cannot store %n character in this document, starting on line %2: %3. Saving in %1 would replace it with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</numerusform>
+            <numerusform>%1 cannot store %n characters in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>FindReplaceDialog</name>
     <message numerus="yes">
-        <location filename="../src/findreplace.cpp" line="+689"/>
+        <location filename="../src/findreplace.cpp" line="+812"/>
+        <source>Count: %n match(es) for &quot;%1&quot;</source>
+        <translation>
+            <numerusform>Count: %n match for &quot;%1&quot;</numerusform>
+            <numerusform>Count: %n matches for &quot;%1&quot;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+57"/>
         <source>Find All in Current Document: %n hit(s)</source>
         <translation>
             <numerusform>Find All in Current Document: %n hit</numerusform>
@@ -139,8 +159,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+56"/>
-        <location line="+245"/>
+        <location line="+55"/>
+        <location line="+291"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n hit</numerusform>
@@ -148,9 +168,9 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-245"/>
-        <location line="+150"/>
-        <location line="+95"/>
+        <location line="-290"/>
+        <location line="+198"/>
+        <location line="+93"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n file</numerusform>
@@ -158,7 +178,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-144"/>
+        <location line="-135"/>
         <source>Replace All: %n occurrence(s) replaced</source>
         <translation>
             <numerusform>Replace All: %n occurrence replaced</numerusform>
@@ -166,18 +186,61 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+48"/>
+        <location line="+41"/>
         <source>%n occurrence(s)</source>
         <translation>
             <numerusform>%n occurrence</numerusform>
             <numerusform>%n occurrences</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location line="+147"/>
+        <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
+        <translation>
+            <numerusform>Marked first %1 of %n occurrence — capped for performance on large files</numerusform>
+            <numerusform>Marked first %1 of %n occurrences — capped for performance on large files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>Marked %n occurrence(s)</source>
+        <translation>
+            <numerusform>Marked %n occurrence</numerusform>
+            <numerusform>Marked %n occurrences</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FontPackDialog</name>
+    <message numerus="yes">
+        <location filename="../src/fontpack_dialog.cpp" line="+237"/>
+        <source>Downloading %n font(s)…</source>
+        <translation>
+            <numerusform>Downloading %n font…</numerusform>
+            <numerusform>Downloading %n fonts…</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+19"/>
+        <source>Removed %n font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
+        <translation>
+            <numerusform>Removed %n font. Currently-rendered text keeps the previous family until you restart Notepatra.</numerusform>
+            <numerusform>Removed %n fonts. Currently-rendered text keeps the previous family until you restart Notepatra.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+33"/>
+        <source>Done — installed %n font(s).</source>
+        <translation>
+            <numerusform>Done — installed %n font.</numerusform>
+            <numerusform>Done — installed %n fonts.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>FormatterPanel</name>
     <message numerus="yes">
-        <location filename="../src/fmtpanel.cpp" line="+471"/>
+        <location filename="../src/fmtpanel.cpp" line="+473"/>
         <source>%n comma(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
         <translation>
@@ -231,9 +294,40 @@
     </message>
 </context>
 <context>
+    <name>GitPanel</name>
+    <message numerus="yes">
+        <location filename="../src/gitpanel.cpp" line="+1104"/>
+        <source>… and %n more</source>
+        <translation>
+            <numerusform>… and %n more</numerusform>
+            <numerusform>… and %n more</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
+%1</source>
+        <extracomment>%1 = the list of files, one per line.</extracomment>
+        <translation>
+            <numerusform>This is not tracked by Git, so discarding it permanently deletes %n file from disk (git clean -f). It cannot be recovered:
+%1</numerusform>
+            <numerusform>This is not tracked by Git, so discarding it permanently deletes %n files from disk (git clean -f). They cannot be recovered:
+%1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>%n nested repository folder(s) are left in place.</source>
+        <translation>
+            <numerusform>%n nested repository folder is left in place.</numerusform>
+            <numerusform>%n nested repository folders are left in place.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>InlineEditDialog</name>
     <message numerus="yes">
-        <location filename="../src/inlineedit.cpp" line="+70"/>
+        <location filename="../src/inlineedit.cpp" line="+71"/>
         <source>%1 · %n line(s)</source>
         <extracomment>%1 = language name, %n = number of selected lines</extracomment>
         <translation>
@@ -245,11 +339,129 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6813"/>
+        <location filename="../src/mainwindow.cpp" line="+6749"/>
+        <source>Macro played %n time(s).</source>
+        <translation>
+            <numerusform>Macro played %n time.</numerusform>
+            <numerusform>Macro played %n times.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+362"/>
         <source>Noter — %n reminder(s) fired while you were away</source>
         <translation>
             <numerusform>Noter — %n reminder fired while you were away</numerusform>
             <numerusform>Noter — %n reminders fired while you were away</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>McpBridge</name>
+    <message numerus="yes">
+        <location filename="../src/mcp_bridge.cpp" line="+3783"/>
+        <source>save_all: save %n modified file(s) to disk</source>
+        <translation>
+            <numerusform>save_all: save %n modified file to disk</numerusform>
+            <numerusform>save_all: save %n modified files to disk</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>%n modified file(s)</source>
+        <translation>
+            <numerusform>%n modified file</numerusform>
+            <numerusform>%n modified files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n untitled tab(s)</source>
+        <translation>
+            <numerusform>%n untitled tab</numerusform>
+            <numerusform>%n untitled tabs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+47"/>
+        <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <translation>
+            <numerusform>%1 in &apos;%2&apos;: %1 the last %n edit</numerusform>
+            <numerusform>%1 in &apos;%2&apos;: %1 the last %n edits</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+467"/>
+        <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
+        <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
+        <translation>
+            <numerusform>apply_edit in %1 open tab(s): %2 (%n match in total)</numerusform>
+            <numerusform>apply_edit in %1 open tab(s): %2 (%n matches in total)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
+        <translation>
+            <numerusform>apply_edit in &apos;%1&apos;: %2 (%n match)</numerusform>
+            <numerusform>apply_edit in &apos;%1&apos;: %2 (%n matches)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+575"/>
+        <source>git add in %1: stage %n file(s)</source>
+        <translation>
+            <numerusform>git add in %1: stage %n file</numerusform>
+            <numerusform>git add in %1: stage %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
+        <translation>
+            <numerusform>git reset in %1: unstage %n file (the working copy is kept)</numerusform>
+            <numerusform>git reset in %1: unstage %n files (the working copy is kept)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
+        <translation>
+            <numerusform>git checkout -- in %1: discard the uncommitted changes in %n file</numerusform>
+            <numerusform>git checkout -- in %1: discard the uncommitted changes in %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+37"/>
+        <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
+        <translation>
+            <numerusform>git commit on branch &apos;%1&apos; in %2: %n staged file; hooks run</numerusform>
+            <numerusform>git commit on branch &apos;%1&apos; in %2: %n staged files; hooks run</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+93"/>
+        <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
+        <translation>
+            <numerusform>git stash push -u in %1: set aside the changes in %n file, untracked ones included</numerusform>
+            <numerusform>git stash push -u in %1: set aside the changes in %n files, untracked ones included</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
+        <extracomment>%2 is the stash message the client supplied.</extracomment>
+        <translation>
+            <numerusform>git stash push -u in %1: set aside the changes in %n file, untracked ones included (&apos;%2&apos;)</numerusform>
+            <numerusform>git stash push -u in %1: set aside the changes in %n files, untracked ones included (&apos;%2&apos;)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+264"/>
+        <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
+        <translation>
+            <numerusform>snooze the reminder on note &apos;%1&apos; for %n minute, until %2</numerusform>
+            <numerusform>snooze the reminder on note &apos;%1&apos; for %n minutes, until %2</numerusform>
         </translation>
     </message>
 </context>
@@ -274,7 +486,39 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/projectsearch.cpp" line="+1901"/>
+        <location filename="../src/projectsearch.cpp" line="+1535"/>
+        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <translation>
+            <numerusform>&lt;b&gt;Found %1 matches across %n file.&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;Found %1 matches across %n files.&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
+        <translation>
+            <numerusform>Scanned %1 of %2 files (%3%). %n file still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</numerusform>
+            <numerusform>Scanned %1 of %2 files (%3%). %n files still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+333"/>
+        <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <translation>
+            <numerusform>⏸ Stopped at user request — showing %1 matches across %n file · %2 lines scanned · %3. Search again to see more results.</numerusform>
+            <numerusform>⏸ Stopped at user request — showing %1 matches across %n files · %2 lines scanned · %3. Search again to see more results.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
+        <translation>
+            <numerusform>✓ %1 matches across %n file · scanned %2 files, %3 lines in %4.</numerusform>
+            <numerusform>✓ %1 matches across %n files · scanned %2 files, %3 lines in %4.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+87"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n hit</numerusform>
@@ -305,7 +549,7 @@
 <context>
     <name>SearchResultsPanel</name>
     <message numerus="yes">
-        <location filename="../src/searchresults.cpp" line="+415"/>
+        <location filename="../src/searchresults.cpp" line="+459"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n hit</numerusform>
@@ -321,7 +565,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+22"/>
+        <location line="+24"/>
         <source>  %1 (%n hit(s))</source>
         <extracomment>Search results file row: %1 = file name, %n = number of hits.</extracomment>
         <translation>

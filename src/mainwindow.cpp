@@ -4,6 +4,9 @@
 #include "unicode_text.h"
 #include "save_report.h"
 #include "editor.h"
+#include "emoji_data.h"
+#include "emoji_picker.h"
+#include "text_field.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
 #include "inlineedit.h"
@@ -4658,6 +4661,41 @@ void MainWindow::buildMenus() {
     insertMenu->addAction(tr("ISO 8601 timestamp"), this, [E]() {
         if (auto *e = E()) e->insert(QDateTime::currentDateTime().toString(Qt::ISODate));
     });
+    insertMenu->addSeparator();
+    // Both act where the user is typing: the editor or a plain text field.
+    // Focus in another window (a dialog): nothing; no text input here: the editor.
+    auto textTarget = [this, E]() -> QWidget * {
+        QWidget *fw = QApplication::focusWidget();
+        if (fw && !fw->isVisible()) fw = nullptr;
+        if (fw && fw->window() != this) return nullptr;
+        return NpTextField::target(fw, E());
+    };
+    auto *emojiAct = insertMenu->addAction(tr("&Emoji && Symbols..."), this, [this, E, textTarget]() {
+        QWidget *target = textTarget();
+        if (!target) return;
+        if (target != E() && !NpTextField::isPlainField(target)) {
+            statusBar()->showMessage(tr("This field is read-only."), 5000);
+            return;
+        }
+        if (!m_emojiPicker) m_emojiPicker = new EmojiPicker(this);
+        m_emojiPicker->popupFor(target);
+    }, Shortcuts::emojiPicker());
+    emojiAct->setObjectName(QStringLiteral("actionEmojiPicker"));
+    auto *unicodeAct = insertMenu->addAction(tr("Toggle &Unicode Code / Character"), this, [this, E, textTarget]() {
+        Editor *e = E();
+        QWidget *target = textTarget();
+        if (!target) return;
+        if (target != e && !NpTextField::isPlainField(target)) {
+            statusBar()->showMessage(tr("This field is read-only."), 5000);
+            return;
+        }
+        const QString problem = target == e ? e->toggleUnicodeAtCaret(&EmojiCatalog::knows)
+                                            : NpTextField::toggleUnicode(target, &EmojiCatalog::knows);
+        if (!problem.isEmpty()) statusBar()->showMessage(problem, 5000);
+    }, Shortcuts::unicodeToggle());
+    unicodeAct->setObjectName(QStringLiteral("actionUnicodeToggle"));
+    unicodeAct->setStatusTip(tr("Hex code before the caret (1F525 or U+1F525) to its character, "
+                                "or the character before the caret to its code"));
 
     // Phonetic typing: on/off for this window, then the (global) language.
     // The status-bar indicator pops up the same menu.
@@ -6934,7 +6972,11 @@ void MainWindow::buildMenus() {
             //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
             + tr("\n\nTYPING\n  %1Phonetic Typing on/off").arg(col(Shortcuts::phoneticTyping()))
             //: Appended to the TYPING section of the Keyboard Shortcuts list; %1 = the key, padded.
-            + tr("\n  %1On-Screen Keyboard").arg(col(Shortcuts::onScreenKeyboard())));
+            + tr("\n  %1On-Screen Keyboard").arg(col(Shortcuts::onScreenKeyboard()))
+            + tr("\n\nINSERT\n"
+                 "  %1Emoji & Symbols\n"
+                 "  %2Hex code <-> character (as in Word)")
+                  .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle())));
     });
 
     help->addSeparator();

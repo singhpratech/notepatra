@@ -293,6 +293,9 @@ public:
     int vkbOpacity = 75;
     int vkbX = 0, vkbY = 0, vkbW = 0, vkbH = 0;
     int vkbDockHeight = 0;
+    // v0.1.139 — Emoji & Symbols picker: recent inserts (newest first) and skin tone 0-5.
+    QStringList recentSymbols;
+    int emojiSkinTone = 0;
 
     // Window
     int windowX = -1, windowY = -1, windowW = 1280, windowH = 800;
@@ -395,6 +398,12 @@ public:
         for (const auto &v : o.value("explorerHiddenPaths").toArray())
             explorerHiddenPaths.append(v.toString());
 
+        recentSymbols.clear();
+        for (const auto &v : o.value("recentSymbols").toArray())
+            if (recentSymbols.size() < 36 && !v.toString().isEmpty())
+                recentSymbols.append(v.toString());
+        emojiSkinTone = qBound(0, o.value("emojiSkinTone").toInt(emojiSkinTone), 5);
+
         previewPaneVisible = o.value("previewPaneVisible").toBool(previewPaneVisible);
         const QJsonArray paneSizes = o.value("previewPaneSizes").toArray();
         if (paneSizes.size() == 2)
@@ -487,6 +496,10 @@ public:
         QJsonArray hidden;
         for (const auto &p : explorerHiddenPaths) hidden.append(p);
         o["explorerHiddenPaths"] = hidden;
+        QJsonArray symbols;
+        for (const auto &t : recentSymbols) symbols.append(t);
+        o["recentSymbols"] = symbols;
+        o["emojiSkinTone"] = emojiSkinTone;
         o["previewPaneVisible"] = previewPaneVisible;
         QJsonArray paneSizes;
         for (int v : previewPaneSizes) paneSizes.append(v);

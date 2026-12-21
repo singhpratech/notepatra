@@ -4,12 +4,12 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+314"/>
+        <location filename="../src/aipanel.cpp" line="+312"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ コードをコピー&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+293"/>
+        <location line="+295"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>AIパネルをウィンドウ全体に広げます。もう一度クリックすると元に戻ります。(F11)</translation>
     </message>
@@ -86,7 +86,7 @@
         <translation>リセット</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Reset the AI Assistant session</source>
         <translation>AIアシスタントのセッションをリセット</translation>
     </message>
@@ -168,29 +168,28 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+6615"/>
+        <location line="+6627"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
-        <location line="-6614"/>
-        <location line="+6615"/>
+        <location line="-6626"/>
+        <location line="+6627"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
-        <location line="-6614"/>
-        <location line="+6615"/>
+        <location line="-6626"/>
+        <location line="+6627"/>
         <source>Type a message and press Enter to send…</source>
         <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
     <message>
-        <location line="-6609"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with the [Apply] button paste. Switch to Chat or Data to use thinking mode.</source>
-        <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
+        <translation type="vanished">コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="+267"/>
+        <location line="-6354"/>
         <source>Manage Connections…</source>
         <translation>接続の管理…</translation>
     </message>
@@ -313,12 +312,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1450"/>
+        <location line="+1433"/>
         <source>none sent</source>
         <translation>送信なし</translation>
     </message>
     <message>
-        <location line="-1425"/>
+        <location line="-1408"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>画像、PDF、DOCX、PPTX、コード、または任意のテキストファイルをコンテキストとして添付</translation>
     </message>
@@ -338,17 +337,17 @@
         <translation>コードについて何でも質問するか、コード片を貼り付けてください…</translation>
     </message>
     <message>
-        <location line="+159"/>
+        <location line="+138"/>
         <source>Send</source>
         <translation>送信</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
         <translation>質問</translation>
@@ -382,12 +381,12 @@
     </message>
     <message>
         <location line="+158"/>
-        <location line="+2326"/>
+        <location line="+2349"/>
         <source>AI request failed.</source>
         <translation>AI リクエストに失敗しました。</translation>
     </message>
     <message>
-        <location line="-2292"/>
+        <location line="-2315"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 読み込み済み: %1</translation>
@@ -549,12 +548,12 @@ GGUF のダウンロード URL: %5</translation>
         <translation>Qt が認識できない画像形式です</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+23"/>
         <source>file is %1 KB — truncated to 100 KB</source>
         <translation>ファイルは %1 KB です — 100 KB に切り詰めました</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>pdftotext not installed (apt install poppler-utils)</source>
         <translation>pdftotext がインストールされていません (apt install poppler-utils)</translation>
     </message>
@@ -564,7 +563,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>PDF のテキスト抽出結果が空でした (スキャンされた PDF?)</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+16"/>
         <source>unzip not installed (apt install unzip)</source>
         <translation>unzip がインストールされていません (apt install unzip)</translation>
     </message>
@@ -574,7 +573,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>%2 から %1 を抽出できませんでした</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>unsupported file kind: %1</source>
         <translation>サポートされていないファイルの種類: %1</translation>
     </message>
@@ -741,12 +740,11 @@ GGUF のダウンロード URL: %5</translation>
         <translation>このメッセージの先頭に固定のコンテキストブロックは追加されません。コーディングモードでは、AI は read_file / 検索ツールで必要に応じてワークスペースのファイルを読み取ります (下の [含める] の切り替えは、説明やリファクタリングのアクションなどでブロックが追加される場合に適用されます)。</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Nothing is prepended — the privacy gate is off, or this message doesn&apos;t trigger workspace context.</source>
-        <translation>何も追加されません — プライバシーゲートがオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
+        <translation type="vanished">何も追加されません — プライバシーゲートがオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+7"/>
         <source>~%1 KB · ~%2 tokens%3 prepended to your message.</source>
         <translation>約 %1 KB · 約 %2 トークン%3 がメッセージの先頭に追加されます。</translation>
     </message>
@@ -824,7 +822,61 @@ GGUF のダウンロード URL: %5</translation>
         <translation>このアクションの対象にするコードを選択してから、もう一度お試しください。コーディングモードに切り替えて [開いているファイルを自動添付] をオンにしない限り、AI はファイルの残りの部分を参照できません。</translation>
     </message>
     <message>
-        <location line="+309"/>
+        <location line="+224"/>
+        <source>Explain this code:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
+        <translation>次のコードを説明してください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Find bugs in:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Find Bugs quick action; the code follows.</extracomment>
+        <translation>次のコードのバグを見つけてください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Refactor:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Refactor quick action; the code follows.</extracomment>
+        <translation>次のコードをリファクタリングしてください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Write unit tests for:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Write Tests quick action; the code follows.</extracomment>
+        <translation>次のコードの単体テストを書いてください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Add comments to:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Add Comments quick action; the code follows.</extracomment>
+        <translation>次のコードにコメントを追加してください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Generate docs for:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Generate Docs quick action; the code follows.</extracomment>
+        <translation>次のコードのドキュメントを生成してください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Optimize:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Optimize quick action; the code follows.</extracomment>
+        <translation>次のコードを最適化してください:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Translate Python ↔ JavaScript:</source>
+        <extracomment>AI chat: the user&apos;s bubble for the Translate quick action; the code follows.</extracomment>
+        <translation>Python ↔ JavaScript に変換してください:</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Fix %1 (minimal change):</source>
+        <extracomment>AI chat: the user&apos;s bubble for Fix JSON / HTML / SQL; %1 = JSON, HTML or SQL; the code follows.</extracomment>
+        <translation>次の %1 を修正してください (変更は最小限に):</translation>
+    </message>
+    <message>
+        <location line="+67"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ 添付ファイルのエラー: %1</translation>
     </message>
@@ -863,18 +915,18 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1198"/>
+        <location line="+1202"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 トークン · %2 トークン/秒 · %3 秒</translation>
     </message>
     <message>
-        <location line="-1193"/>
-        <location line="+1198"/>
+        <location line="-1197"/>
+        <location line="+1202"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 トークン · %2 秒</translation>
     </message>
     <message>
-        <location line="-1194"/>
+        <location line="-1198"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 秒</translation>
     </message>
@@ -895,13 +947,13 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+181"/>
-        <location line="+2224"/>
+        <location line="+2228"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — コンテキストとして含まれます。チップをクリックすると削除します。</translation>
     </message>
     <message>
-        <location line="-2216"/>
+        <location line="-2220"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ 添付しました (ドロップ): %1 (%2)</translation>
@@ -1029,7 +1081,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  モデル:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+74"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
         <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(git を読み取れませんでした)&lt;/i&gt;</translation>
     </message>
@@ -1105,12 +1157,11 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>&lt;i&gt;エージェントによる git / ファイル編集には、ツール対応のモデルを使ってください: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder。&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+10"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Composer&lt;/b&gt; tab for multi-file edits&lt;/i&gt;</source>
-        <translation>&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;Composer&lt;/b&gt; タブ&lt;/i&gt;</translation>
+        <translation type="vanished">&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;Composer&lt;/b&gt; タブ&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+41"/>
         <source>Assistant reply copied</source>
         <translation>アシスタントの回答をコピーしました</translation>
     </message>
@@ -1125,7 +1176,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>そのコードブロックをコピーできませんでした</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+61"/>
         <source>⏱ generating…</source>
         <translation>⏱ 生成中…</translation>
     </message>
@@ -1349,7 +1400,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>チャット — 通常の会話。ファイルツールはありません。</translation>
     </message>
     <message>
-        <location line="+360"/>
+        <location line="+362"/>
         <source>OpenRouter  ·  recommended for variety</source>
         <translation>OpenRouter  ·  多様なモデルにおすすめ</translation>
     </message>
@@ -1566,12 +1617,11 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>%1 (未書き込み: 新しいテキストに %2 でエンコードできない文字が含まれています。ファイルは変更されていません)</translation>
     </message>
     <message>
-        <location line="+53"/>
         <source>Composer Apply: %1 wrote, %2 failed:</source>
-        <translation>Composer の適用: %1 件書き込み、%2 件失敗:</translation>
+        <translation type="vanished">Composer の適用: %1 件書き込み、%2 件失敗:</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+203"/>
         <source>%1 (delete failed)</source>
         <translation>%1 (削除に失敗しました)</translation>
     </message>
@@ -1657,12 +1707,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-1999"/>
+        <location line="-2001"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-5257"/>
+        <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
+        <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [カーソル位置に挿入] / [選択範囲を置換] の妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
+    </message>
+    <message>
+        <location line="+2134"/>
+        <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
+        <translation>何も追加されません — [開いているファイルを自動添付] がオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
+    </message>
+    <message>
+        <location line="+2005"/>
+        <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
+        <translation>&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;コンポーズ&lt;/b&gt; (コーディングモード)&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <location line="+1119"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>エージェントがこのファイルへの書き込みを求めています。ディスクに書き込まれる前に確認してください。</translation>
     </message>
@@ -1687,7 +1752,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>却下</translation>
     </message>
     <message>
-        <location line="+1597"/>
+        <location line="+1494"/>
+        <source>Compose Apply: %1 wrote, %2 failed:</source>
+        <translation>コンポーズの適用: %1 件書き込み、%2 件失敗:</translation>
+    </message>
+    <message>
+        <location line="+105"/>
         <source>Undo apply — files changed since apply</source>
         <translation>適用の取り消し — 適用後に変更されたファイル</translation>
     </message>
@@ -1715,7 +1785,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>AiLogDialog</name>
     <message>
-        <location filename="../src/ai_log_dialog.cpp" line="+52"/>
+        <location filename="../src/ai_log_dialog.cpp" line="+53"/>
         <source>AI Interaction Log</source>
         <translation>AI対話ログ</translation>
     </message>
@@ -1951,8 +2021,12 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+1"/>
+        <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable it with this toggle.</source>
+        <translation>AI とのやり取りの記録はオフになりました。既存の行は保持されますが、この切り替えで再度有効にするまで、新しいイベントは書き込まれません。</translation>
+    </message>
+    <message>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable from this toggle or Settings → Privacy.</source>
-        <translation>AI とのやり取りの記録はオフになりました。既存の行は保持されますが、この切り替えか [設定] → [プライバシー] で再度有効にするまで、新しいイベントは書き込まれません。</translation>
+        <translation type="vanished">AI とのやり取りの記録はオフになりました。既存の行は保持されますが、この切り替えか [設定] → [プライバシー] で再度有効にするまで、新しいイベントは書き込まれません。</translation>
     </message>
 </context>
 <context>
@@ -2170,14 +2244,14 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>ChartRender</name>
     <message>
-        <location filename="../src/chartrender.cpp" line="+131"/>
+        <location filename="../src/chartrender.cpp" line="+260"/>
         <source>line/scatter spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
         <translation>折れ線/散布図の仕様には &apos;x&apos; と &apos;y&apos; の列名が必要です。</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+105"/>
-        <location line="+121"/>
+        <location line="+128"/>
         <location line="+40"/>
         <location line="+74"/>
         <location line="+91"/>
@@ -2187,7 +2261,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>data 配列が空です。</translation>
     </message>
     <message>
-        <location line="-490"/>
+        <location line="-497"/>
         <source>bar spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
         <translation>棒グラフの仕様には &apos;x&apos; と &apos;y&apos; の列名が必要です。</translation>
     </message>
@@ -2197,7 +2271,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>棒グラフに使える行がありません。</translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+108"/>
         <source>pie spec needs &apos;label&apos; + &apos;value&apos; (or &apos;x&apos; + &apos;y&apos;) column names.</source>
         <translation>円グラフの仕様には &apos;label&apos; + &apos;value&apos; (または &apos;x&apos; + &apos;y&apos;) の列名が必要です。</translation>
     </message>
@@ -2292,7 +2366,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>拡大表示 · PNG/SVG/HTML/仕様をエクスポート</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+81"/>
         <source>%1 charts need the WebEngine-backed Vega renderer, which isn&apos;t available on macOS. Use a bar / line / scatter ```chart block instead.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
         <translation>%1 グラフには WebEngine ベースの Vega レンダラーが必要ですが、macOS では使用できません。代わりに棒 / 折れ線 / 散布図の ```chart ブロックを使ってください。</translation>
@@ -2327,7 +2401,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1512"/>
+        <location filename="../src/compare.cpp" line="+1520"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>比較 — %1 ↔ %2</translation>
     </message>
@@ -2474,7 +2548,7 @@ No differences found.</source>
 <context>
     <name>CurlConvert</name>
     <message>
-        <location filename="../src/curl_convert.cpp" line="+125"/>
+        <location filename="../src/curl_convert.cpp" line="+152"/>
         <source>Unterminated &apos; quote.</source>
         <translation>&apos; の引用符が閉じられていません。</translation>
     </message>
@@ -2799,8 +2873,12 @@ No differences found.</source>
     </message>
     <message>
         <location line="+7"/>
+        <source>:memory:    or    /path/to/file.duckdb    or    /path/to/file.csv    or    /path/to/file.parquet    or    s3://bucket/key</source>
+        <translation>:memory:    または    /path/to/file.duckdb    または    /path/to/file.csv    または    /path/to/file.parquet    または    s3://bucket/key</translation>
+    </message>
+    <message>
         <source>:memory:    or    /path/to.duckdb    or    /path/to.csv    or    /path/to.parquet    or    s3://bucket/key</source>
-        <translation>:memory:    または    /path/to.duckdb    または    /path/to.csv    または    /path/to.parquet    または    s3://bucket/key</translation>
+        <translation type="vanished">:memory:    または    /path/to.duckdb    または    /path/to.csv    または    /path/to.parquet    または    s3://bucket/key</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -2977,12 +3055,11 @@ No differences found.</source>
         <translation>詳細</translation>
     </message>
     <message>
-        <location line="+51"/>
         <source>No DB connections saved. Add one in Tools → Database Connections.</source>
-        <translation>保存済みのDB接続がありません。[ツール] → [データベース接続] で追加してください。</translation>
+        <translation type="vanished">保存済みのDB接続がありません。[ツール] → [データベース接続] で追加してください。</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+54"/>
         <source>Click a connection to load its schema.</source>
         <translation>接続をクリックするとスキーマを読み込みます。</translation>
     </message>
@@ -3033,7 +3110,12 @@ No differences found.</source>
         <translation>✗ %1: %2</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-86"/>
+        <source>No DB connections saved. Add one with Manage Connections… in the AI panel&apos;s Data row.</source>
+        <translation>保存済みのDB接続がありません。AI パネルの [データ] 行にある [接続の管理…] で追加してください。</translation>
+    </message>
+    <message>
+        <location line="+92"/>
         <source>(no tables)</source>
         <translation>(テーブルなし)</translation>
     </message>
@@ -3081,7 +3163,7 @@ No differences found.</source>
 <context>
     <name>DiagramAiDialog</name>
     <message>
-        <location filename="../src/diagram/diagram_ai_dialog.cpp" line="+65"/>
+        <location filename="../src/diagram/diagram_ai_dialog.cpp" line="+66"/>
         <source>Generate diagram with AI</source>
         <translation>AI でダイアグラムを生成</translation>
     </message>
@@ -3155,7 +3237,7 @@ No differences found.</source>
 <context>
     <name>DiagramEditor</name>
     <message>
-        <location filename="../src/diagram/diagram_editor.cpp" line="+47"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+48"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
         <translation>新規</translation>
@@ -3213,12 +3295,12 @@ No differences found.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+218"/>
+        <location line="+219"/>
         <source>Import Mermaid</source>
         <translation>Mermaid をインポート</translation>
     </message>
     <message>
-        <location line="-216"/>
+        <location line="-217"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
         <translation>Mermaid のフローチャートを貼り付けて .npd に変換</translation>
     </message>
@@ -3259,7 +3341,7 @@ No differences found.</source>
         <translation>新しいダイアグラム</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Write .npd here — or pick New ▾ for a template.
 
 node a (Start)
@@ -3582,7 +3664,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>すべて適用</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Write every file in the plan to disk</source>
         <translation>プラン内のすべてのファイルをディスクに書き込む</translation>
     </message>
@@ -3620,7 +3702,7 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>EditPlanRow</name>
     <message>
-        <location line="-189"/>
+        <location line="-190"/>
         <source>Include in Apply Selected</source>
         <translation>[選択項目を適用] に含める</translation>
     </message>
@@ -3648,13 +3730,66 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+303"/>
+        <location filename="../src/editor.cpp" line="+316"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 px、%2 px</translation>
     </message>
+    <message numerus="yes">
+        <location line="+269"/>
+        <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
+        <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
+        <translation>
+            <numerusform>%1 では、このドキュメントの %n 個の文字 (%2 行目から) を保存できません: %3。%1 で保存すると、これらの文字は &apos;?&apos; に置き換えられます。代わりにファイルを UTF-8 のままにしてください ([エンコード] &gt; [変換] &gt; [UTF-8])。</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+540"/>
+        <location line="+586"/>
+        <source>Select a hex code such as 1F525, or one character.</source>
+        <translation>1F525 などの 16 進コード、または 1 文字を選択してください。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Type a hex code such as 1F525 before the caret first.</source>
+        <translation>まず、カーソルの直前に 1F525 などの 16 進コードを入力してください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is a surrogate code point, not a character.</source>
+        <translation>%1 はサロゲートコードポイントで、文字ではありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is a noncharacter and cannot be inserted.</source>
+        <translation>%1 は非文字のため挿入できません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>U+0000 (NUL) cannot be inserted.</source>
+        <translation>U+0000 (NUL) は挿入できません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is a control character and is not inserted this way.</source>
+        <translation>%1 は制御文字のため、この方法では挿入されません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unicode ends at U+10FFFF.</source>
+        <translation>Unicode は U+10FFFF までです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is not an assigned character.</source>
+        <translation>%1 には文字が割り当てられていません。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The document is read-only.</source>
+        <translation>ドキュメントは読み取り専用です。</translation>
+    </message>
+    <message>
+        <location line="+503"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>「%1」を開きませんでした: %2 GB はメモリ上限の %3 GB を超えています。[環境設定] → [編集] → [大きなファイル] で上限を引き上げてから、もう一度ファイルを開いてください。</translation>
     </message>
@@ -3687,7 +3822,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>エラー</translation>
     </message>
     <message>
-        <location line="+135"/>
+        <location line="+172"/>
         <source>Unknown encoding</source>
         <translation>不明なエンコード</translation>
     </message>
@@ -3697,7 +3832,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>%1 のコーデックが見つかりませんでした。UTF-8 を使用します。</translation>
     </message>
     <message>
-        <location line="+180"/>
+        <location line="+182"/>
         <source>Pixel rulers</source>
         <translation>ピクセルルーラー</translation>
     </message>
@@ -3727,7 +3862,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>貼り付け(&amp;P)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+7"/>
+        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <translation>絵文字 &amp;&amp; 記号(&amp;S)...</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Select &amp;All</source>
         <translation>すべて選択(&amp;A)</translation>
     </message>
@@ -3753,29 +3893,221 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
     <message>
         <location line="+8"/>
-        <source>&amp;Comment Line</source>
-        <translation>行をコメント化(&amp;K)</translation>
+        <source>Comm&amp;ent Line</source>
+        <translation>行をコメント化(&amp;E)</translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>&amp;Uncomment Line</source>
+        <source>U&amp;ncomment Line</source>
         <translation>行のコメントを解除(&amp;N)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
+        <source>Uncomment Bl&amp;ock</source>
+        <translation>ブロックのコメントを解除(&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;Comment Line</source>
+        <translation type="vanished">行をコメント化(&amp;K)</translation>
+    </message>
+    <message>
+        <source>&amp;Uncomment Line</source>
+        <translation type="vanished">行のコメントを解除(&amp;N)</translation>
+    </message>
+    <message>
+        <location line="-4"/>
         <source>Co&amp;mment Block</source>
         <translation>ブロックをコメント化(&amp;M)</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Un&amp;comment Block</source>
-        <translation>ブロックのコメントを解除(&amp;E)</translation>
+        <translation type="vanished">ブロックのコメントを解除(&amp;E)</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <location filename="../src/emoji_picker.cpp" line="+299"/>
+        <source>Recent</source>
+        <translation>最近使用</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Smileys</source>
+        <translation>スマイリー</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>People</source>
+        <translation>人々</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Animals &amp; Nature</source>
+        <translation>動物と自然</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Food &amp; Drink</source>
+        <translation>食べ物と飲み物</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Travel &amp; Places</source>
+        <translation>旅行と場所</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Activities</source>
+        <translation>アクティビティ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Objects</source>
+        <translation>物</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Symbols</source>
+        <translation>記号</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flags</source>
+        <translation>旗</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+20"/>
+        <source>Characters</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>Punctuation</source>
+        <translation>句読点</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Spaces and joiners</source>
+        <translation>スペースと結合子</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Arrows</source>
+        <translation>矢印</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Math</source>
+        <translation>数学</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Currency</source>
+        <translation>通貨</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Devanagari</source>
+        <translation>デーヴァナーガリー</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Box drawing</source>
+        <translation>罫線</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shapes and marks</source>
+        <translation>図形とマーク</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+1"/>
+        <source>Search emoji and symbols</source>
+        <translation>絵文字と記号を検索</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Categories</source>
+        <translation>カテゴリ</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>No skin tone</source>
+        <translation>肌の色なし</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Light skin tone</source>
+        <translation>薄い肌色</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Medium-light skin tone</source>
+        <translation>やや薄い肌色</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Medium skin tone</source>
+        <translation>中間の肌色</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Medium-dark skin tone</source>
+        <translation>やや濃い肌色</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Dark skin tone</source>
+        <translation>濃い肌色</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Enter or click: insert. Shift+Enter or Shift+click: insert and stay open. Ctrl+PgDn / Ctrl+PgUp: next or previous category.</source>
+        <translation>Enter またはクリック: 挿入。Shift+Enter または Shift+click: 挿入して開いたままにする。Ctrl+PgDn / Ctrl+PgUp: 次または前のカテゴリ。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Install a colour emoji font to see these in colour.</source>
+        <translation>カラーで表示するには、カラー絵文字フォントをインストールしてください。</translation>
+    </message>
+    <message>
+        <location line="+171"/>
+        <source>No matches</source>
+        <translation>一致する項目はありません</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Nothing inserted yet</source>
+        <translation>まだ何も挿入していません</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>The editor this was opened for is closed.</source>
+        <translation>挿入先のエディターは閉じられています。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The document is read-only.</source>
+        <translation>ドキュメントは読み取り専用です。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This field is read-only.</source>
+        <translation>このフィールドは読み取り専用です。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This does not fit in the field.</source>
+        <translation>フィールドに収まりません。</translation>
     </message>
 </context>
 <context>
     <name>FileExplorer</name>
     <message>
-        <location filename="../src/fileexplorer.cpp" line="+202"/>
+        <location filename="../src/fileexplorer.cpp" line="+197"/>
         <source>Hide &quot;%1&quot;</source>
         <translation>「%1」を非表示</translation>
     </message>
@@ -3788,7 +4120,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+53"/>
+        <location filename="../src/findreplace.cpp" line="+212"/>
         <source>Find / Replace</source>
         <translation>検索 / 置換</translation>
     </message>
@@ -3820,13 +4152,13 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     <message>
         <location line="+33"/>
         <location line="+108"/>
-        <location line="+88"/>
+        <location line="+98"/>
         <location line="+68"/>
         <source>Find what:</source>
         <translation>検索する文字列:</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-260"/>
         <location line="+113"/>
         <source>Match &amp;case</source>
         <translation>大文字と小文字を区別する(&amp;C)</translation>
@@ -3850,12 +4182,11 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>検索モード</translation>
     </message>
     <message>
-        <location line="-111"/>
         <source>&amp;Normal</source>
-        <translation>標準(&amp;M)</translation>
+        <translation type="vanished">標準(&amp;M)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-109"/>
         <source>E&amp;xtended (\n, \r, \t, \0, \x...)</source>
         <translation>拡張(&amp;X) (\n, \r, \t, \0, \x...)</translation>
     </message>
@@ -3865,12 +4196,11 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>正規表現(&amp;E)</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>. matches &amp;newline</source>
-        <translation>. を改行にも一致させる(&amp;I)</translation>
+        <translation type="vanished">. を改行にも一致させる(&amp;I)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Direction</source>
         <translation>方向</translation>
     </message>
@@ -3918,14 +4248,14 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     <message>
         <location line="+1"/>
         <location line="+87"/>
-        <location line="+82"/>
+        <location line="+92"/>
         <location line="+47"/>
-        <location line="+45"/>
+        <location line="+46"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location line="-218"/>
+        <location line="-229"/>
         <source>Replace with:</source>
         <translation>置換後の文字列:</translation>
     </message>
@@ -3941,13 +4271,13 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
     <message>
         <location line="+1"/>
-        <location line="+84"/>
+        <location line="+94"/>
         <location line="+48"/>
         <source>Regex</source>
         <translation>正規表現</translation>
     </message>
     <message>
-        <location line="-126"/>
+        <location line="-136"/>
         <source>In selection</source>
         <translation>選択範囲内</translation>
     </message>
@@ -3967,7 +4297,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>開いているすべてのドキュメントですべて置換(&amp;O)</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+54"/>
         <source>Directory:</source>
         <translation>ディレクトリ:</translation>
     </message>
@@ -4044,23 +4374,28 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>行番号またはバイトオフセットを入力...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Go</source>
         <translation>移動</translation>
     </message>
     <message>
-        <location line="+74"/>
-        <location line="+212"/>
+        <location line="+21"/>
+        <source>Enter a whole number of 1 or more</source>
+        <translation>1 以上の整数を入力してください</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <location line="+213"/>
         <source>No editor tab active</source>
         <translation>アクティブなエディタータブがありません</translation>
     </message>
     <message>
-        <location line="-207"/>
+        <location line="-208"/>
         <source>Type something to find</source>
         <translation>検索する文字列を入力してください</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+31"/>
         <source>Found: &quot;%1&quot;</source>
         <translation>見つかりました: 「%1」</translation>
     </message>
@@ -4085,7 +4420,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>ドキュメントの先頭に達しました — もう一度 [前を検索] を押すと末尾に戻ります</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+17"/>
         <source>Search wrapped — resumed from top: &quot;%1&quot;</source>
         <translation>折り返して先頭から検索を再開しました: 「%1」</translation>
     </message>
@@ -4099,48 +4434,61 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <source>Not found anywhere: &quot;%1&quot;</source>
         <translation>どこにも見つかりません: 「%1」</translation>
     </message>
-    <message>
-        <location line="+22"/>
-        <source>Count: %1 match(es) for &quot;%2&quot;</source>
-        <translation>カウント: 「%2」の一致は %1 件</translation>
+    <message numerus="yes">
+        <location line="+474"/>
+        <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
+        <translation>
+            <numerusform>%n 件中、最初の %1 件をマークしました — 大きなファイルでのパフォーマンスのため上限を設けています</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>Marked %n occurrence(s)</source>
+        <translation>
+            <numerusform>%n 件をマークしました</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+26"/>
+        <source>Count: %1 match(es) for &quot;%2&quot;</source>
+        <translation type="vanished">カウント: 「%2」の一致は %1 件</translation>
+    </message>
+    <message>
+        <location line="-436"/>
         <source>Untitled</source>
         <translation>無題</translation>
     </message>
     <message numerus="yes">
-        <location line="+31"/>
+        <location line="+32"/>
         <source>Find All in Current Document: %n hit(s)</source>
         <translation>
             <numerusform>現在のドキュメントですべて検索: %n 件ヒット</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+54"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>開いているすべてのドキュメントですべて検索: %2で %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+245"/>
+        <location line="+291"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n 件ヒット</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-245"/>
-        <location line="+150"/>
-        <location line="+95"/>
+        <location line="-290"/>
+        <location line="+198"/>
+        <location line="+93"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n 個のファイル</numerusform>
         </translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-95"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
         <translation>開いているドキュメントですべて置換: %2で %1</translation>
@@ -4153,57 +4501,81 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         </translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+92"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>ファイル内検索: %2で %1</translation>
     </message>
     <message>
-        <location line="-189"/>
+        <location line="-205"/>
+        <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>1 件置換しました — 次の一致箇所を選択しました</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-723"/>
+        <source>No&amp;rmal</source>
+        <translation>標準(&amp;R)</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>. matches newl&amp;ine</source>
+        <translation>. を改行にも一致させる(&amp;I)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+488"/>
+        <source>Count: %n match(es) for &quot;%1&quot;</source>
+        <translation>
+            <numerusform>カウント: 「%1」の一致は %n 件</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+181"/>
+        <source>This match depends on the text around it and cannot be replaced on its own; use Replace All</source>
+        <translation>この一致は前後のテキストに依存するため、単独では置換できません。[すべて置換] を使ってください</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+31"/>
         <source>Replaced 1 occurrence — no further matches</source>
         <translation>1 件置換しました — これ以上一致する箇所はありません</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-29"/>
+        <location line="+31"/>
         <source>Next match selected — press Replace again to replace it</source>
         <translation>次の一致箇所を選択しました — もう一度 [置換] を押すと置換します</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-29"/>
+        <location line="+31"/>
         <source>Not found: &quot;%1&quot;</source>
         <translation>見つかりません: 「%1」</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+25"/>
         <source>Replace All: 0 occurrences replaced</source>
         <translation>すべて置換: 0 件置換しました</translation>
     </message>
     <message numerus="yes">
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Replace All: %n occurrence(s) replaced</source>
         <translation>
             <numerusform>すべて置換: %n 件置換しました</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+141"/>
+        <location line="+131"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>ファイル内検索: 「%1」は 0 件ヒット</translation>
     </message>
     <message>
-        <location line="+57"/>
         <source>Marked first %1 of %2 occurrence(s) — capped for performance on large files</source>
-        <translation>%2 件中、最初の %1 件をマークしました — 大きなファイルでのパフォーマンスのため上限を設けています</translation>
+        <translation type="vanished">%2 件中、最初の %1 件をマークしました — 大きなファイルでのパフォーマンスのため上限を設けています</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Marked %1 occurrence(s)</source>
-        <translation>%1 件をマークしました</translation>
+        <translation type="vanished">%1 件をマークしました</translation>
     </message>
 </context>
 <context>
@@ -4334,23 +4706,42 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <source>Selected fonts are already installed.</source>
         <translation>選択したフォントはすでにインストールされています。</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location line="+10"/>
-        <source>Downloading %1 font(s)…</source>
-        <translation>%1 個のフォントをダウンロードしています…</translation>
+        <source>Downloading %n font(s)…</source>
+        <translation>
+            <numerusform>%n 個のフォントをダウンロードしています…</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+19"/>
+        <source>Removed %n font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
+        <translation>
+            <numerusform>%n 個のフォントを削除しました。現在表示中のテキストは、Notepatra を再起動するまで以前のフォントのままです。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+33"/>
+        <source>Done — installed %n font(s).</source>
+        <translation>
+            <numerusform>完了 — %n 個のフォントをインストールしました。</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+8"/>
+        <source>Downloading %1 font(s)…</source>
+        <translation type="vanished">%1 個のフォントをダウンロードしています…</translation>
+    </message>
+    <message>
+        <location line="-44"/>
         <source>Tick the fonts you want to remove, then click Remove.</source>
         <translation>削除するフォントにチェックを付けてから、[削除] をクリックしてください。</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>Removed %1 font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
-        <translation>%1 個のフォントを削除しました。現在表示中のテキストは、Notepatra を再起動するまで以前のフォントのままです。</translation>
+        <translation type="vanished">%1 個のフォントを削除しました。現在表示中のテキストは、Notepatra を再起動するまで以前のフォントのままです。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+25"/>
         <source>Downloading %1 %2 — %3 / %4</source>
         <translation>%1 %2 をダウンロードしています — %3 / %4</translation>
     </message>
@@ -4360,9 +4751,8 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>失敗: %1 %2 — %3</translation>
     </message>
     <message>
-        <location line="+10"/>
         <source>Done — installed %1 font(s).</source>
-        <translation>完了 — %1 個のフォントをインストールしました。</translation>
+        <translation type="vanished">完了 — %1 個のフォントをインストールしました。</translation>
     </message>
 </context>
 <context>
@@ -4388,7 +4778,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>差分: %1</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Copy Output</source>
         <translation>出力をコピー</translation>
     </message>
@@ -4418,7 +4808,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>%1 文字、%2 行を読み込みました — ボタンをクリックして変換してください</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>Empty input — paste content into the panel below first</source>
         <translation>入力が空です — 先に下のパネルに内容を貼り付けてください</translation>
     </message>
@@ -4529,7 +4919,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>構造の変更なし</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+81"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
         <translation>[%1] %2: %3 → %4 文字 (%5)</translation>
@@ -4543,7 +4933,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>入れ子の誤りや余分なタグは見つかりませんでした。スペース 2 個で再インデントしました (空白のみ)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+14"/>
         <source>Format (2 spaces)</source>
         <translation>整形 (スペース 2 個)</translation>
     </message>
@@ -4587,7 +4977,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>FunctionList</name>
     <message>
-        <location filename="../src/functionlist.cpp" line="+14"/>
+        <location filename="../src/functionlist.cpp" line="+15"/>
         <source>  Function List</source>
         <translation>  関数リスト</translation>
     </message>
@@ -4605,7 +4995,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>GitPanel</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+107"/>
+        <location filename="../src/gitpanel.cpp" line="+110"/>
         <source>SOURCE CONTROL</source>
         <translation>ソース管理</translation>
     </message>
@@ -4616,12 +5006,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
     <message>
         <location line="+12"/>
-        <location line="+646"/>
+        <location line="+665"/>
         <source>⎇  no repo</source>
         <translation>⎇  リポジトリなし</translation>
     </message>
     <message>
-        <location line="-643"/>
+        <location line="-662"/>
         <source>Fetch</source>
         <translation>フェッチ</translation>
     </message>
@@ -4657,34 +5047,34 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
     <message>
         <location line="+46"/>
-        <location line="+551"/>
+        <location line="+570"/>
         <source>↓ Pull</source>
         <translation>↓ プル</translation>
     </message>
     <message>
-        <location line="-545"/>
-        <location line="+546"/>
+        <location line="-564"/>
+        <location line="+565"/>
         <source>↑ Push</source>
         <translation>↑ プッシュ</translation>
     </message>
     <message>
-        <location line="-538"/>
+        <location line="-557"/>
         <source>Stash ▾</source>
         <translation>スタッシュ ▾</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+704"/>
+        <location line="+723"/>
         <source>▸  HISTORY</source>
         <translation>▸  履歴</translation>
     </message>
     <message>
-        <location line="-685"/>
+        <location line="-703"/>
         <source>Load 20 more</source>
         <translation>さらに 20 件読み込む</translation>
     </message>
     <message>
-        <location line="+144"/>
+        <location line="+162"/>
         <source>git command timed out</source>
         <translation>git コマンドがタイムアウトしました</translation>
     </message>
@@ -4726,19 +5116,19 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     <message>
         <location line="+15"/>
         <location line="+278"/>
-        <location line="+175"/>
+        <location line="+220"/>
         <source>Unstage</source>
         <translation>ステージ解除</translation>
     </message>
     <message>
-        <location line="-453"/>
+        <location line="-498"/>
         <location line="+268"/>
-        <location line="+187"/>
+        <location line="+232"/>
         <source>Stage</source>
         <translation>ステージ</translation>
     </message>
     <message>
-        <location line="-410"/>
+        <location line="-455"/>
         <source>↓ Pull (%1)</source>
         <translation>↓ プル (%1)</translation>
     </message>
@@ -4830,20 +5220,49 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <source>▾  HISTORY</source>
         <translation>▾  履歴</translation>
     </message>
+    <message numerus="yes">
+        <location line="+103"/>
+        <source>… and %n more</source>
+        <translation>
+            <numerusform>… ほか %n 個</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
+%1</source>
+        <extracomment>%1 = the list of files, one per line.</extracomment>
+        <translation>
+            <numerusform>これは Git で追跡されていないため、破棄すると %n 個のファイルがディスクから完全に削除されます (git clean -f)。元に戻すことはできません:
+%1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>%n nested repository folder(s) are left in place.</source>
+        <translation>
+            <numerusform>入れ子になったリポジトリのフォルダー %n 個はそのまま残ります。</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+67"/>
+        <location line="+4"/>
         <source>Discard changes</source>
         <translation>変更の破棄</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-20"/>
         <source>Discard local changes for:
 %1</source>
         <translation>次のファイルのローカルの変更を破棄します:
 %1</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+20"/>
+        <source>Delete untracked files</source>
+        <translation>追跡されていないファイルの削除</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <location line="+156"/>
         <source>Discard</source>
         <translation>破棄</translation>
@@ -4962,7 +5381,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>HexEditorDialog</name>
     <message>
-        <location filename="../src/hexeditor.cpp" line="+23"/>
+        <location filename="../src/hexeditor.cpp" line="+20"/>
         <source>Hex Editor — %1</source>
         <translation>16進エディター — %1</translation>
     </message>
@@ -4998,7 +5417,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>HttpFile</name>
     <message>
-        <location filename="../src/http_file.cpp" line="+367"/>
+        <location filename="../src/http_file.cpp" line="+370"/>
         <source>%1 at offset %2</source>
         <translation>%1 (オフセット %2)</translation>
     </message>
@@ -5011,7 +5430,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>InlineEditDialog</name>
     <message>
-        <location filename="../src/inlineedit.cpp" line="+50"/>
+        <location filename="../src/inlineedit.cpp" line="+51"/>
         <source>Inline Edit</source>
         <translation>インライン編集</translation>
     </message>
@@ -5104,7 +5523,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+976"/>
+        <location filename="../src/mainwindow.cpp" line="+998"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -5161,7 +5580,6 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 </translation>
     </message>
     <message>
-        <location line="+10"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -5255,7 +5673,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 &lt;/ul&gt;
 
 </source>
-        <translation>&lt;h2&gt;組み込みツール列&lt;/h2&gt;
+        <translation type="vanished">&lt;h2&gt;組み込みツール列&lt;/h2&gt;
 &lt;h3&gt;AIアシスタント&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;タブで開き、ローカルの Ollama モデルで動作します。&lt;/li&gt;
@@ -5350,7 +5768,6 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 </translation>
     </message>
     <message>
-        <location line="+93"/>
         <source>&lt;h2&gt;Tools, Utilities, and Panels&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Markdown tools:&lt;/b&gt; convert selections into lists, tables, headings, links, and code blocks.&lt;/li&gt;
@@ -5364,7 +5781,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 &lt;/ul&gt;
 
 </source>
-        <translation>&lt;h2&gt;ツール、ユーティリティ、パネル&lt;/h2&gt;
+        <translation type="vanished">&lt;h2&gt;ツール、ユーティリティ、パネル&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Markdown ツール:&lt;/b&gt; 選択範囲をリスト、表、見出し、リンク、コードブロックに変換します。&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;16進ビューアー:&lt;/b&gt; 保存済みのファイルを16進表示で開きます。&lt;/li&gt;
@@ -5379,7 +5796,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 </translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+116"/>
         <source>&lt;h2&gt;Language and Lexer Behavior&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Language detection follows file extensions where possible, but you can override it at any time from the &lt;b&gt;Language&lt;/b&gt; menu.&lt;/li&gt;
@@ -5430,7 +5847,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 </translation>
     </message>
     <message>
-        <location line="+252"/>
+        <location line="+264"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
         <translation>ファイルエクスプローラーの切り替え · オンの場合は AIドック内に表示 (Ctrl+Shift+E)</translation>
     </message>
@@ -5485,16 +5902,13 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>ファイルを開く</translation>
     </message>
     <message>
-        <location line="+177"/>
-        <location line="+2168"/>
-        <location line="+84"/>
-        <location line="+39"/>
+        <location line="+2375"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存に失敗しました</translation>
     </message>
     <message>
-        <location line="-2317"/>
+        <location filename="../src/save_report.h" line="+44"/>
         <source>Could not write to:
 
 %1</source>
@@ -5503,103 +5917,99 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 %1</translation>
     </message>
     <message>
-        <location line="+124"/>
+        <location filename="../src/mainwindow.cpp" line="-2100"/>
         <source>Restoring session...</source>
         <translation>セッションを復元しています...</translation>
     </message>
     <message>
-        <location line="+1771"/>
+        <location line="+1804"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>開けませんでした: %1 (見つからないか、ファイルではありません)</translation>
     </message>
     <message>
-        <location line="+273"/>
         <source>Could not write to:
 
 %1
 
 The file may be read-only, locked by another application, or you may lack write permission.</source>
-        <translation>次の場所に書き込めませんでした:
+        <translation type="vanished">次の場所に書き込めませんでした:
 
 %1
 
 ファイルが読み取り専用か、別のアプリケーションにロックされているか、書き込み権限がない可能性があります。</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+354"/>
         <source>Save As</source>
         <translation>名前を付けて保存</translation>
     </message>
     <message>
-        <location line="+42"/>
         <source>Could not write to:
 
 %1
 
 The path may be invalid, the target drive read-only, or you may lack write permission.</source>
-        <translation>次の場所に書き込めませんでした:
+        <translation type="vanished">次の場所に書き込めませんでした:
 
 %1
 
 パスが無効か、書き込み先のドライブが読み取り専用か、書き込み権限がない可能性があります。</translation>
     </message>
     <message>
-        <location line="+31"/>
-        <location line="+64"/>
+        <location line="+70"/>
+        <location line="+55"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location line="-63"/>
-        <location line="+64"/>
+        <location line="-54"/>
+        <location line="+55"/>
         <source>Save changes to %1?</source>
         <translation>%1 への変更を保存しますか?</translation>
     </message>
     <message>
-        <location line="-57"/>
         <source>Could not write to:
 
 %1
 
 Close cancelled — your edits are still in the tab.</source>
-        <translation>次の場所に書き込めませんでした:
+        <translation type="vanished">次の場所に書き込めませんでした:
 
 %1
 
 閉じる操作をキャンセルしました — 編集内容はタブに残っています。</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="-39"/>
         <source>Save File</source>
         <translation>ファイルを保存</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>Could not write to:
 
 %1
 
 Close cancelled.</source>
-        <translation>次の場所に書き込めませんでした:
+        <translation type="vanished">次の場所に書き込めませんでした:
 
 %1
 
 閉じる操作をキャンセルしました。</translation>
     </message>
     <message>
-        <location line="+156"/>
-        <location line="+6"/>
+        <location line="+200"/>
+        <location line="+16"/>
         <location line="+5"/>
         <source>Rename</source>
         <translation>名前の変更</translation>
     </message>
     <message>
-        <location line="-10"/>
+        <location line="-20"/>
         <source>New filename:</source>
         <translation>新しいファイル名:</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+16"/>
         <source>&quot;%1&quot; is not a valid file name. A name cannot contain a path separator.</source>
         <translation>「%1」は有効なファイル名ではありません。名前にパス区切り文字を含めることはできません。</translation>
     </message>
@@ -5627,7 +6037,7 @@ Nothing was renamed.</source>
 %3</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+52"/>
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
     </message>
@@ -5693,7 +6103,7 @@ Nothing was renamed.</source>
         <translation>すべて保存</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+13"/>
         <source>Rename...</source>
         <translation>名前の変更...</translation>
     </message>
@@ -5828,12 +6238,11 @@ Nothing was renamed.</source>
         <translation>大文字と小文字を反転(&amp;I)</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Line Opera&amp;tions</source>
-        <translation>行の操作(&amp;L)</translation>
+        <translation type="vanished">行の操作(&amp;L)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+20"/>
         <source>&amp;Duplicate Current Line</source>
         <translation>現在の行を複製(&amp;D)</translation>
     </message>
@@ -5848,22 +6257,20 @@ Nothing was renamed.</source>
         <translation>行を上へ移動(&amp;U)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Move Line &amp;Down</source>
-        <translation>行を下へ移動(&amp;N)</translation>
+        <translation type="vanished">行を下へ移動(&amp;N)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Sort Lexicographically &amp;Ascending</source>
         <translation>辞書順で昇順に並べ替え(&amp;A)</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Sort Lexicographically &amp;Descending</source>
-        <translation>辞書順で降順に並べ替え(&amp;S)</translation>
+        <translation type="vanished">辞書順で降順に並べ替え(&amp;S)</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Sort as &amp;Integers Ascending</source>
         <translation>整数として昇順に並べ替え(&amp;I)</translation>
     </message>
@@ -5898,22 +6305,21 @@ Nothing was renamed.</source>
         <translation>空行を削除</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Remove Blank Lines</source>
         <translation>空行を削除 (空白文字だけの行も含む)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+8"/>
         <source>&amp;Join Lines</source>
         <translation>行を結合(&amp;J)</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>&amp;Reverse Line Order</source>
-        <translation>行の順序を反転(&amp;O)</translation>
+        <translation type="vanished">行の順序を反転(&amp;O)</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>Comment/Uncomment</source>
         <translation>コメント/コメント解除</translation>
     </message>
@@ -5943,12 +6349,11 @@ Nothing was renamed.</source>
         <translation>ブロックをコメント化(&amp;M)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Un&amp;comment Block</source>
-        <translation>ブロックのコメントを解除(&amp;E)</translation>
+        <translation type="vanished">ブロックのコメントを解除(&amp;E)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Blank Operations</source>
         <translation>空白の操作</translation>
     </message>
@@ -5973,12 +6378,11 @@ Nothing was renamed.</source>
         <translation>タブをスペースに変換(&amp;S)</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Space to TA&amp;B</source>
-        <translation>スペースをタブに変換(&amp;A)</translation>
+        <translation type="vanished">スペースをタブに変換(&amp;A)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+12"/>
         <source>EOL Conversion</source>
         <translation>改行コードの変換</translation>
     </message>
@@ -5998,12 +6402,11 @@ Nothing was renamed.</source>
         <translation>日付 (yyyy-MM-dd)(&amp;D)</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Date (long)  — April 20, 2026</source>
-        <translation>日付 (長い形式)  — 2026年4月20日</translation>
+        <translation type="vanished">日付 (長い形式)  — 2026年4月20日</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+8"/>
         <source>T&amp;ime (HH:mm:ss)</source>
         <translation>時刻 (HH:mm:ss)(&amp;I)</translation>
     </message>
@@ -6013,7 +6416,7 @@ Nothing was renamed.</source>
         <translation>ISO 8601 タイムスタンプ</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+72"/>
         <source>&amp;Search</source>
         <translation>検索(&amp;S)</translation>
     </message>
@@ -6239,7 +6642,7 @@ Nothing was renamed.</source>
         <translation>概要...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Summary</source>
         <translation>概要</translation>
     </message>
@@ -6264,7 +6667,7 @@ EOL: %6</source>
         <translation>(未保存)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Folder as Workspace</source>
         <translation>フォルダーをワークスペースとして表示</translation>
     </message>
@@ -6334,7 +6737,7 @@ EOL: %6</source>
         <translation>フォルダーツリー全体でファイル名とファイルの内容の両方を再帰的に検索し、結果をクリック可能なツリーに順次表示します。</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+42"/>
         <source>Project Search</source>
         <translation>プロジェクト検索</translation>
     </message>
@@ -6470,7 +6873,7 @@ EOL: %6</source>
         <translation>16進モードで表示するには、先にファイルを保存してください。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>How AI Assistant Works...</source>
         <translation>AIアシスタントのしくみ...</translation>
     </message>
@@ -6480,7 +6883,6 @@ EOL: %6</source>
         <translation>AIアシスタント — しくみ</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>AI ASSISTANT (Ollama Integration)
 
 Prerequisites:
@@ -6507,7 +6909,7 @@ Models: qwen3.5:9b (default), llama3.2:3b, codellama:7b,
         deepseek-coder:6.7b, mistral:7b, phi3:mini
 
 All processing is LOCAL. Nothing leaves your machine.</source>
-        <translation>AIアシスタント (Ollama 連携)
+        <translation type="vanished">AIアシスタント (Ollama 連携)
 
 前提条件:
   1. Ollama をインストール:  curl -fsSL https://ollama.com/install.sh | sh
@@ -6533,6 +6935,436 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         deepseek-coder:6.7b、mistral:7b、phi3:mini
 
 処理はすべてローカルで行われます。データがマシンの外に出ることはありません。</translation>
+    </message>
+    <message>
+        <location line="-4432"/>
+        <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
+&lt;h3&gt;AI Assistant&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Opens as a panel on the right and works with local models (Ollama, llama.cpp) or a cloud backend you add in the AI panel.&lt;/li&gt;
+&lt;li&gt;Use it to explain code, find bugs, refactor, generate tests, add comments, translate, optimize, and draft docs.&lt;/li&gt;
+&lt;li&gt;The paperclip button attaches text files, images, PDFs, and Office documents as extra prompt context.&lt;/li&gt;
+&lt;li&gt;The microphone button supports speech-to-text when local recording and &lt;code&gt;whisper&lt;/code&gt; CLI are available.&lt;/li&gt;
+&lt;li&gt;The &lt;code&gt;Reset&lt;/code&gt; button clears the visible chat and the assistant session state.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;AI Interaction Log:&lt;/b&gt; every request and response to any AI backend — local or cloud, including Noter&apos;s Extract — is recorded for 7 days in &lt;b&gt;Tools &amp;gt; AI Interaction Log…&lt;/b&gt;, a browsable, credential-scrubbed audit table. It is on by default and can be turned off with &lt;b&gt;Log AI interactions&lt;/b&gt; in that window.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Terminal&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Opens a built-in terminal tab, typically rooted to the current file’s directory.&lt;/li&gt;
+&lt;li&gt;Useful for build commands, git, package managers, and quick shell work.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Compare&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Open side-by-side file or tab comparisons from the Compare entry.&lt;/li&gt;
+&lt;li&gt;Navigation buttons move between differences, and &lt;code&gt;Recompare&lt;/code&gt; recalculates the diff after changes.&lt;/li&gt;
+&lt;li&gt;Modified rows and character-level edits are highlighted separately so you can spot both changed lines and changed characters.&lt;/li&gt;
+&lt;li&gt;Use the lock toggle to unlock the panes, make fixes directly in compare mode, then press &lt;code&gt;Recompare&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;The overview bar gives you a quick visual map of where differences live across the file pair.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / Brackets&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;JSON Tools:&lt;/b&gt; format, minify, fix malformed JSON, compare before/after output, and optionally use local AI fixing.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML Tools:&lt;/b&gt; format and clean up HTML-oriented content in a dedicated tool panel.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL Formatter:&lt;/b&gt; uppercase/lowercase SQL formatting and before/after compare support.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Bracket Tools:&lt;/b&gt; bracket matching and structural editing helpers for code cleanup.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST and Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (or the icon row, or &lt;b&gt;Tools &amp;gt; Noter — Meeting Thinkpad&lt;/b&gt;) toggles Noter: it opens the tab, and pressing it again while the tab is focused closes it. Noter is a two-pane meeting workspace (notes list on the left, editor on the right). Fully local — notes live under &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt;, with no accounts and no bots.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (or &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) creates a note. A small top toolbar inserts &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; section headers and checkbox bullets; click a checkbox to mark it done and strike the line through.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Extract&lt;/b&gt; (footer button or &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) runs your configured AI backend over the note and returns a short &lt;b&gt;summary&lt;/b&gt; plus &lt;b&gt;action items, decisions, questions and risks&lt;/b&gt;. An action that mentions a time (&quot;ship the build 10am tomorrow&quot;) comes back with that date/time pre-filled.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Reminders:&lt;/b&gt; right-click a note to set a reminder, or schedule action items straight from Extract (each with a calendar + time picker). Every reminder appears in the central &lt;b&gt;Reminders&lt;/b&gt; section of the sidebar, grouped &lt;i&gt;Overdue / Today / This week / Later&lt;/i&gt; — click to open the note, the pencil to change the time, the ✕ to delete. Desktop notifications fire at the due time whenever Notepatra is running — the Noter tab does not need to be open. Reminders that come due while Notepatra is closed arrive as a single catch-up notification on the next launch. Re-running Extract flags items already scheduled so you don&apos;t get duplicates.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Noter shortcuts&lt;/b&gt; (active while the Noter tab has focus): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; new note, &lt;code&gt;Ctrl+Alt+J&lt;/code&gt; jump to the note search box (quick-switch between notes), &lt;code&gt;Ctrl+Alt+E&lt;/code&gt; Extract, &lt;code&gt;Ctrl+Alt+T&lt;/code&gt; jump to the Reminders section in the sidebar, &lt;code&gt;Ctrl+Alt+B&lt;/code&gt; show/hide the sidebar, &lt;code&gt;Ctrl+Alt+P&lt;/code&gt; pop the current note out into its own window, &lt;code&gt;F4&lt;/code&gt; toggle the checkbox on the current line. &lt;code&gt;Ctrl+Alt+N&lt;/code&gt; toggles the Noter tab itself from anywhere.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Password Generator&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The icon row (next to &lt;b&gt;AI&lt;/b&gt;) or &lt;b&gt;Tools &amp;gt; Password Generator — Passwords / Passphrases / SSH keys&lt;/b&gt; toggles it: pressing it again while the tab is focused closes it. It runs entirely offline — there is no wordlist download, no network call, and no backend.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Three pages&lt;/b&gt;, chosen from the left rail with &lt;code&gt;Alt+1&lt;/code&gt;, &lt;code&gt;Alt+2&lt;/code&gt; and &lt;code&gt;Alt+3&lt;/code&gt;. &lt;i&gt;Password&lt;/i&gt; draws single characters from a-z, A-Z, 0-9 and a shell-safe symbol set (quotes, backslash, backtick and pipe are left out so a password survives being pasted into a command line, a YAML file or a connection string); you can add your own characters, exclude the look-alikes &lt;code&gt;0 O 1 l I&lt;/code&gt;, and require at least one character from every set. &lt;i&gt;Passphrase&lt;/i&gt; joins words from a 2,048-word built-in list, so each word is worth exactly 11 bits.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SSH key.&lt;/b&gt; Generates an OpenSSH pair — Ed25519 (recommended), ECDSA P-256 / P-384, RSA 3072 / 4096, or RSA 2048 (legacy) — with an optional passphrase that encrypts the private key the same way &lt;code&gt;ssh-keygen&lt;/code&gt; does. The comment is left &lt;b&gt;empty&lt;/b&gt; on purpose: &lt;code&gt;ssh-keygen&lt;/code&gt; would put &lt;code&gt;user@host&lt;/code&gt; there, which copies your username and machine name into every &lt;code&gt;authorized_keys&lt;/code&gt; the key is pasted into. The public line and its SHA256 fingerprint are shown at once; the private key stays hidden until you tick &lt;b&gt;Show private key&lt;/b&gt;. &lt;b&gt;Save private key…&lt;/b&gt; sets the file to &lt;code&gt;0600&lt;/code&gt; before writing, refuses to overwrite, and writes the &lt;code&gt;.pub&lt;/code&gt; beside it. Generation happens off the UI thread, so RSA-4096 takes a few seconds without freezing the window.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;The bits figure is the real one.&lt;/b&gt; It is the base-2 logarithm of how many distinct values the current settings can produce, not a guess at how complicated the result looks. Ticking &lt;b&gt;At least one from each set&lt;/b&gt; makes the number drop slightly — that is correct, because the guarantee rules out every password that misses a set.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Nothing is stored.&lt;/b&gt; The tab is not an editor, so nothing it shows is written to &lt;code&gt;session.json&lt;/code&gt;, sent to an AI backend, or readable by a connected MCP client. Nothing reaches the disk unless you choose &lt;b&gt;Save private key…&lt;/b&gt;. &lt;b&gt;Copy&lt;/b&gt; puts the value on the system clipboard and takes it back after 30 seconds, unless you copied something else in the meantime — that wipe arms for the private key, not for the public one. Use &lt;b&gt;Insert into editor&lt;/b&gt; or &lt;b&gt;Open in new tab&lt;/b&gt; when you do want it in a file.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Randomness&lt;/b&gt; comes from the operating system&apos;s random source through the Rust core, for passwords, passphrases and keys alike.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Preview Pane&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;View &amp;gt; Preview Pane&lt;/b&gt; (&lt;code&gt;%7&lt;/code&gt;, or &lt;b&gt;Preview&lt;/b&gt; in the icon row) opens a pane beside the editor that renders the current tab and follows you when you switch tabs.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Markdown&lt;/b&gt; and &lt;b&gt;HTML&lt;/b&gt; tabs render live as you type.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML rendering:&lt;/b&gt; the Lite edition and every macOS build use basic rendering (older HTML and a small part of CSS, no scripts); the header then says &lt;b&gt;HTML preview (basic)&lt;/b&gt;. The Full edition on Linux and Windows uses a browser engine with scripts off and nothing loaded from the network, and falls back to basic rendering for files over about 1.5 MB. A line under the header says which one you are seeing.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Open in browser&lt;/b&gt; in the pane header (HTML tabs only) opens the saved file in your default browser, which shows the real page. It shows the last saved version, so save first; an untitled tab has to be saved before it can be opened.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Jupyter notebooks&lt;/b&gt; (&lt;code&gt;.ipynb&lt;/code&gt;) show read-only: markdown and code cells with their saved outputs.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL notebooks:&lt;/b&gt; a SQL file split on &lt;code&gt;-- %%&lt;/code&gt; lines becomes a list of cells. Pick a saved connection, then press &lt;b&gt;Run&lt;/b&gt; on a cell, &lt;b&gt;Run All&lt;/b&gt;, or &lt;code&gt;%8&lt;/code&gt; in the editor to run the cell at the cursor. Cells run one at a time.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Data Analyst&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;A mode of the AI dock: open the dock (&lt;code&gt;%3&lt;/code&gt;) and choose &lt;b&gt;Data&lt;/b&gt;. Ask about your data in plain words; the assistant queries CSV files and your saved database connections and draws charts inline in the chat.&lt;/li&gt;
+&lt;li&gt;Data mode needs at least one saved connection. Add one with &lt;b&gt;Manage Connections…&lt;/b&gt; in the Data row: SQLite, PostgreSQL, MySQL or SQL Server, plus DuckDB in the Full edition.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Diagram&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tools &amp;gt; Diagram — Flow / ER / System (.npd)&lt;/b&gt; (or &lt;b&gt;Diagram&lt;/b&gt; in the icon row) toggles a Diagram tab: &lt;code&gt;.npd&lt;/code&gt; text on one side, a live canvas on the other.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;New&lt;/b&gt; starts from a Flow chart, ER diagram or System design template. &lt;b&gt;AI Generate&lt;/b&gt; turns a description into &lt;code&gt;.npd&lt;/code&gt; that you review before it is inserted; &lt;b&gt;Import Mermaid&lt;/b&gt; converts a pasted Mermaid flowchart.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Export&lt;/b&gt; writes PNG, JPEG or PDF, plus SVG and HTML when the build includes Qt SVG.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;MCP sidecar (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; is a separate, optional program that lets Claude Desktop, Claude Code and other MCP clients see your open tabs, search, read Noter notes and, with your approval, edit and save.&lt;/li&gt;
+&lt;li&gt;Install it with &lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; or from the release page, then register it with your client using the &lt;code&gt;--socket&lt;/code&gt; flag so it talks to the running editor.&lt;/li&gt;
+&lt;li&gt;It is local only: the client starts it over stdio and it reaches Notepatra through a per-user local socket (a named pipe on Windows).&lt;/li&gt;
+&lt;li&gt;Every write shows an &lt;b&gt;Approve / Deny&lt;/b&gt; card inside Notepatra and is denied automatically if you do not answer. Credential files (SSH keys, &lt;code&gt;.env&lt;/code&gt;, &lt;code&gt;*.pem&lt;/code&gt; and similar) are never readable through it.&lt;/li&gt;
+&lt;li&gt;Setup snippets for each client: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+
+</source>
+        <translation>&lt;h2&gt;組み込みツール列&lt;/h2&gt;
+&lt;h3&gt;AIアシスタント&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;右側のパネルとして開き、ローカルモデル (Ollama、llama.cpp) または AI パネルで追加したクラウドバックエンドで動作します。&lt;/li&gt;
+&lt;li&gt;コードの説明、バグ探し、リファクタリング、テストの生成、コメントの追加、翻訳、最適化、ドキュメントの下書きに使えます。&lt;/li&gt;
+&lt;li&gt;クリップボタンで、テキストファイル、画像、PDF、Office ドキュメントを追加のプロンプトコンテキストとして添付できます。&lt;/li&gt;
+&lt;li&gt;マイクボタンは、ローカルでの録音と &lt;code&gt;whisper&lt;/code&gt; CLI が利用できる場合に音声入力に対応します。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;リセット&lt;/code&gt; ボタンは、表示中のチャットとアシスタントのセッション状態を消去します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;AI対話ログ:&lt;/b&gt; ローカルかクラウドかを問わず、Noter の抽出も含めて、あらゆる AI バックエンドへのリクエストとレスポンスはすべて 7 日間記録され、&lt;b&gt;ツール &amp;gt; AI対話ログ…&lt;/b&gt; で閲覧できます。認証情報を除去した監査用の表です。既定でオンになっており、そのウィンドウの &lt;b&gt;AI とのやり取りを記録&lt;/b&gt; でオフにできます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;ターミナル&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;組み込みのターミナルタブを開きます。通常は現在のファイルのディレクトリが起点になります。&lt;/li&gt;
+&lt;li&gt;ビルドコマンド、git、パッケージマネージャー、ちょっとしたシェル作業に便利です。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;比較&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;[比較] から、ファイルやタブを左右に並べて比較できます。&lt;/li&gt;
+&lt;li&gt;ナビゲーションボタンで差分の間を移動し、&lt;code&gt;再比較&lt;/code&gt; で変更後の差分を再計算します。&lt;/li&gt;
+&lt;li&gt;変更された行と文字単位の編集は別々に強調表示されるため、変更された行と変更された文字の両方を見つけられます。&lt;/li&gt;
+&lt;li&gt;ロックの切り替えでペインのロックを解除すると比較モードで直接修正でき、その後 &lt;code&gt;再比較&lt;/code&gt; を押します。&lt;/li&gt;
+&lt;li&gt;概要バーで、ファイルのペア全体のどこに差分があるかをひと目で把握できます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / かっこ&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;JSONツール:&lt;/b&gt; 整形、圧縮、不正な JSON の修正、変更前後の出力の比較、必要に応じてローカル AI による修正。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTMLツール:&lt;/b&gt; 専用のツールパネルで HTML 系のコンテンツを整形・整理します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQLフォーマッター:&lt;/b&gt; SQL を大文字/小文字で整形し、変更前後の比較にも対応します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;かっこツール:&lt;/b&gt; コード整理のための、かっこの対応付けと構造編集の補助機能です。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST と Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;RESTクライアント:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; ファイルで &lt;code&gt;%9&lt;/code&gt; (ツール &amp;gt; リクエストを送信) を押すと、カーソル位置のリクエストを送信します。&lt;code&gt;{{variables}}&lt;/code&gt;、&lt;code&gt;http-client.env.json&lt;/code&gt; の環境、cURL のインポート / cURL としてコピー、リクエスト履歴に対応しています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git 連携:&lt;/b&gt; エディターを離れずに、リポジトリの状態や変更されたファイルを確認し、リポジトリのコンテキストで作業できます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Gitガター:&lt;/b&gt; 変更されたファイルでは、エディターの余白に変更行のマーカーが直接表示されます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (またはアイコン列、または &lt;b&gt;ツール &amp;gt; Noter — Meeting Thinkpad&lt;/b&gt;) で Noter を切り替えます: タブを開き、タブにフォーカスがある状態でもう一度押すと閉じます。Noter は 2 ペインの会議用ワークスペースです (左にノート一覧、右にエディター)。完全にローカルで動作し、ノートは &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt; に保存されます。アカウントもボットもありません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (または &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) でノートを作成します。上部の小さなツールバーで &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; のセクション見出しとチェックボックス付きの箇条書きを挿入できます。チェックボックスをクリックすると完了になり、その行に取り消し線が引かれます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;抽出&lt;/b&gt; (フッターのボタンまたは &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) は、設定した AI バックエンドでノートを処理し、短い&lt;b&gt;要約&lt;/b&gt;と&lt;b&gt;アクション項目、決定事項、質問、リスク&lt;/b&gt;を返します。時刻に言及したアクション (「明日 10 時にビルドを出荷」) は、その日時があらかじめ入力された状態で返されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;リマインダー:&lt;/b&gt; ノートを右クリックしてリマインダーを設定するか、抽出結果からアクション項目を直接スケジュールします (それぞれにカレンダーと時刻の選択があります)。すべてのリマインダーはサイドバー中央の &lt;b&gt;リマインダー&lt;/b&gt; セクションに、&lt;i&gt;期限切れ / 今日 / 今週 / 後で&lt;/i&gt; に分けて表示されます — クリックでノートを開き、鉛筆で時刻を変更し、✕ で削除します。Notepatra が起動していれば、期限の時刻にデスクトップ通知が表示されます — Noter タブを開いている必要はありません。Notepatra を閉じている間に期限が来たリマインダーは、次回の起動時に 1 つの通知にまとめて届きます。抽出を再実行すると、スケジュール済みの項目にはフラグが付くため、重複しません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Noter のショートカット&lt;/b&gt; (Noter タブにフォーカスがあるときに有効): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; 新しいノート、&lt;code&gt;Ctrl+Alt+J&lt;/code&gt; ノートの検索ボックスへ移動 (ノート間のクイック切り替え)、&lt;code&gt;Ctrl+Alt+E&lt;/code&gt; 抽出、&lt;code&gt;Ctrl+Alt+T&lt;/code&gt; サイドバーのリマインダーセクションへ移動、&lt;code&gt;Ctrl+Alt+B&lt;/code&gt; サイドバーの表示/非表示、&lt;code&gt;Ctrl+Alt+P&lt;/code&gt; 現在のノートを別ウィンドウに切り離す、&lt;code&gt;F4&lt;/code&gt; 現在の行のチェックボックスを切り替え。&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; はどこからでも Noter タブ自体を切り替えます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;パスワード生成ツール&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;アイコン列 (&lt;b&gt;AI&lt;/b&gt; の隣) または &lt;b&gt;ツール &amp;gt; パスワード生成ツール — パスワード / パスフレーズ / SSHキー&lt;/b&gt; で切り替えます: タブにフォーカスがある状態でもう一度押すと閉じます。完全にオフラインで動作し、単語リストのダウンロードも、ネットワーク通信も、バックエンドもありません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;3 つのページ&lt;/b&gt;があり、左のレールから &lt;code&gt;Alt+1&lt;/code&gt;、&lt;code&gt;Alt+2&lt;/code&gt;、&lt;code&gt;Alt+3&lt;/code&gt; で選びます。&lt;i&gt;パスワード&lt;/i&gt; は a-z、A-Z、0-9 と、シェルで安全な記号セット (コマンドライン、YAML ファイル、接続文字列に貼り付けても壊れないよう、引用符、バックスラッシュ、バッククォート、パイプは除外) から 1 文字ずつ選びます。独自の文字を追加したり、紛らわしい文字 &lt;code&gt;0 O 1 l I&lt;/code&gt; を除外したり、各セットから少なくとも 1 文字を必須にしたりできます。&lt;i&gt;パスフレーズ&lt;/i&gt; は 2,048 語の組み込みリストから単語をつなげるため、1 語あたりちょうど 11 ビットになります。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SSHキー。&lt;/b&gt; OpenSSH の鍵ペアを生成します — Ed25519 (推奨)、ECDSA P-256 / P-384、RSA 3072 / 4096、または RSA 2048 (レガシー)。省略可能なパスフレーズを指定すると、&lt;code&gt;ssh-keygen&lt;/code&gt; と同じ方法で秘密鍵を暗号化します。コメントは意図的に&lt;b&gt;空&lt;/b&gt;にしています: &lt;code&gt;ssh-keygen&lt;/code&gt; はそこに &lt;code&gt;user@host&lt;/code&gt; を入れるため、鍵を貼り付けたすべての &lt;code&gt;authorized_keys&lt;/code&gt; にユーザー名とマシン名がコピーされてしまいます。公開鍵の行とその SHA256 フィンガープリントはすぐに表示されます。秘密鍵は &lt;b&gt;秘密鍵を表示&lt;/b&gt; にチェックを付けるまで非表示のままです。&lt;b&gt;秘密鍵を保存…&lt;/b&gt; は書き込む前にファイルを &lt;code&gt;0600&lt;/code&gt; に設定し、上書きを拒否し、隣に &lt;code&gt;.pub&lt;/code&gt; を書き出します。生成は UI スレッドの外で行われるため、RSA-4096 に数秒かかってもウィンドウは固まりません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ビット数は実際の値です。&lt;/b&gt; 結果がどれだけ複雑に見えるかの推測ではなく、現在の設定で生成できる異なる値の数の、2 を底とする対数です。&lt;b&gt;各セットから少なくとも 1 文字&lt;/b&gt; にチェックを付けると数値がわずかに下がりますが、それは正しい動作です。この保証によって、いずれかのセットを含まないパスワードがすべて除外されるからです。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;何も保存されません。&lt;/b&gt; このタブはエディターではないため、表示内容が &lt;code&gt;session.json&lt;/code&gt; に書き込まれたり、AI バックエンドに送信されたり、接続中の MCP クライアントから読み取られたりすることはありません。&lt;b&gt;秘密鍵を保存…&lt;/b&gt; を選ばない限り、何もディスクに書き込まれません。&lt;b&gt;コピー&lt;/b&gt; は値をシステムのクリップボードに入れ、30 秒後に消去します (その間に別のものをコピーした場合を除く) — この消去は秘密鍵に対して働き、公開鍵には働きません。ファイルに入れたい場合は &lt;b&gt;エディターに挿入&lt;/b&gt; または &lt;b&gt;新しいタブで開く&lt;/b&gt; を使ってください。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;乱数&lt;/b&gt; は、パスワード、パスフレーズ、鍵のいずれも、Rust コアを通じてオペレーティングシステムの乱数源から取得します。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;プレビューペイン&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;表示 &amp;gt; プレビューペイン&lt;/b&gt; (&lt;code&gt;%7&lt;/code&gt;、またはアイコン列の &lt;b&gt;プレビュー&lt;/b&gt;) で、現在のタブを描画するペインをエディターの横に開きます。タブを切り替えるとそれに追従します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Markdown&lt;/b&gt; と &lt;b&gt;HTML&lt;/b&gt; のタブは、入力に合わせてライブで描画されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML の描画:&lt;/b&gt; Lite 版とすべての macOS ビルドは基本的な描画 (古い HTML と CSS の一部のみ、スクリプトなし) を使います。その場合、ヘッダーに &lt;b&gt;HTML プレビュー (基本)&lt;/b&gt; と表示されます。Linux と Windows の Full 版は、スクリプトを無効にし、ネットワークから何も読み込まないブラウザーエンジンを使い、約 1.5 MB を超えるファイルでは基本的な描画に切り替えます。ヘッダーの下の行に、どちらで表示しているかが示されます。&lt;/li&gt;
+&lt;li&gt;ペインのヘッダーにある &lt;b&gt;ブラウザーで開く&lt;/b&gt; (HTML タブのみ) は、保存済みのファイルを既定のブラウザーで開き、実際のページを表示します。表示されるのは最後に保存したバージョンなので、先に保存してください。無題のタブは、開く前に保存する必要があります。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Jupyter ノートブック&lt;/b&gt; (&lt;code&gt;.ipynb&lt;/code&gt;) は読み取り専用で表示されます: Markdown とコードのセル、およびその保存済みの出力。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL ノートブック:&lt;/b&gt; &lt;code&gt;-- %%&lt;/code&gt; 行で区切られた SQL ファイルはセルの一覧になります。保存済みの接続を選び、セルの &lt;b&gt;実行&lt;/b&gt;、&lt;b&gt;すべて実行&lt;/b&gt;、またはエディターで &lt;code&gt;%8&lt;/code&gt; を押してカーソル位置のセルを実行します。セルは 1 つずつ実行されます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;データ分析&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;AIドックのモードの 1 つです: ドックを開き (&lt;code&gt;%3&lt;/code&gt;)、&lt;b&gt;データ&lt;/b&gt; を選びます。データについて普通の言葉で質問すると、アシスタントが CSV ファイルと保存済みのデータベース接続にクエリを実行し、チャット内にグラフをインラインで描画します。&lt;/li&gt;
+&lt;li&gt;データモードには保存済みの接続が少なくとも 1 つ必要です。データ行の &lt;b&gt;接続の管理…&lt;/b&gt; で追加してください: SQLite、PostgreSQL、MySQL、SQL Server、および Full 版では DuckDB。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;ダイアグラム&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;ツール &amp;gt; ダイアグラム — フロー / ER / システム (.npd)&lt;/b&gt; (またはアイコン列の &lt;b&gt;ダイアグラム&lt;/b&gt;) でダイアグラムタブを切り替えます: 片側に &lt;code&gt;.npd&lt;/code&gt; テキスト、もう片側にライブキャンバスが表示されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;新規&lt;/b&gt; はフローチャート、ER図、システム設計のテンプレートから始めます。&lt;b&gt;AI 生成&lt;/b&gt; は説明を &lt;code&gt;.npd&lt;/code&gt; に変換し、挿入前に確認できます。&lt;b&gt;Mermaid をインポート&lt;/b&gt; は貼り付けた Mermaid のフローチャートを変換します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;エクスポート&lt;/b&gt; は PNG、JPEG、PDF に加え、ビルドに Qt SVG が含まれる場合は SVG と HTML を書き出します。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;MCP サイドカー (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; は独立した省略可能なプログラムで、Claude Desktop、Claude Code などの MCP クライアントが、開いているタブの参照、検索、Noter のノートの読み取り、そして承認を得たうえでの編集と保存を行えるようにします。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; またはリリースページからインストールし、実行中のエディターと通信できるよう &lt;code&gt;--socket&lt;/code&gt; フラグを付けてクライアントに登録してください。&lt;/li&gt;
+&lt;li&gt;ローカル専用です: クライアントが stdio 経由で起動し、ユーザーごとのローカルソケット (Windows では名前付きパイプ) を通じて Notepatra に接続します。&lt;/li&gt;
+&lt;li&gt;書き込みのたびに Notepatra 内に &lt;b&gt;承認 / 拒否&lt;/b&gt; カードが表示され、応答しなければ自動的に拒否されます。認証情報ファイル (SSHキー、&lt;code&gt;.env&lt;/code&gt;、&lt;code&gt;*.pem&lt;/code&gt; など) はこれを通じて読み取ることはできません。&lt;/li&gt;
+&lt;li&gt;クライアントごとの設定例: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>&lt;h2&gt;Tools, Utilities, and Panels&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Markdown tools:&lt;/b&gt; convert selections into lists, tables, headings, links, and code blocks.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Hex viewer:&lt;/b&gt; open a saved file in hex view.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Hash tools:&lt;/b&gt; MD5, SHA-1, SHA-256, and SHA-512 are available under &lt;b&gt;Utilities&lt;/b&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Base64 tools:&lt;/b&gt; encode or decode selected text directly from the &lt;b&gt;Utilities&lt;/b&gt; menu.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Measurement tools:&lt;/b&gt; &lt;b&gt;Utilities &amp;gt; Measurement&lt;/b&gt; lets you turn document rulers and a crosshair pixel measure on or off when you need them.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Encoding tools:&lt;/b&gt; UTF-8, BOM, UTF-16, legacy encodings, and EOL conversion are built into the menu bar workflow.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Macros:&lt;/b&gt; record and replay editor actions from the &lt;b&gt;Macro&lt;/b&gt; menu.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Plugins:&lt;/b&gt; the built-in formatter panels are in the Tools menu; the Plugins menu lists any compatible plugins you install.&lt;/li&gt;
+&lt;/ul&gt;
+
+</source>
+        <translation>&lt;h2&gt;ツール、ユーティリティ、パネル&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Markdown ツール:&lt;/b&gt; 選択範囲をリスト、表、見出し、リンク、コードブロックに変換します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;16進ビューアー:&lt;/b&gt; 保存済みのファイルを16進表示で開きます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ハッシュツール:&lt;/b&gt; MD5、SHA-1、SHA-256、SHA-512 は &lt;b&gt;ユーティリティ&lt;/b&gt; メニューで利用できます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Base64 ツール:&lt;/b&gt; 選択したテキストを &lt;b&gt;ユーティリティ&lt;/b&gt; メニューから直接エンコード/デコードします。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;計測ツール:&lt;/b&gt; &lt;b&gt;ユーティリティ &amp;gt; 計測&lt;/b&gt; で、ドキュメントのルーラーと十字線によるピクセル計測を、必要なときにオン/オフできます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;エンコードツール:&lt;/b&gt; UTF-8、BOM、UTF-16、従来のエンコード、改行コードの変換がメニューバーに組み込まれています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;マクロ:&lt;/b&gt; &lt;b&gt;マクロ&lt;/b&gt; メニューからエディターの操作を記録・再生します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;プラグイン:&lt;/b&gt; 組み込みのフォーマッターパネルは [ツール] メニューにあり、[プラグイン] メニューにはインストールした互換プラグインが表示されます。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
+    </message>
+    <message>
+        <location line="+2828"/>
+        <source>Save as UTF-8</source>
+        <translation>UTF-8 で保存</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>The file may be read-only, locked by another application, or you may lack write permission.</source>
+        <translation>ファイルが読み取り専用か、別のアプリケーションにロックされているか、書き込み権限がない可能性があります。</translation>
+    </message>
+    <message>
+        <location line="+80"/>
+        <source>The path may be invalid, the target drive read-only, or you may lack write permission.</source>
+        <translation>パスが無効か、書き込み先のドライブが読み取り専用か、書き込み権限がない可能性があります。</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Close cancelled — your edits are still in the tab.</source>
+        <translation>閉じる操作をキャンセルしました — 編集内容はタブに残っています。</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Close cancelled.</source>
+        <translation>閉じる操作をキャンセルしました。</translation>
+    </message>
+    <message>
+        <location line="+157"/>
+        <source>Could not save the current changes first.</source>
+        <translation>先に現在の変更を保存できませんでした。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Could not save the current changes first: %1</source>
+        <translation>先に現在の変更を保存できませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Nothing was renamed.</source>
+        <translation>名前は変更されていません。</translation>
+    </message>
+    <message>
+        <location line="+103"/>
+        <source>The other files are still saved.</source>
+        <translation>ほかのファイルは保存されます。</translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Normali&amp;ze Unicode (NFC)</source>
+        <translation>Unicode を正規化 (NFC)(&amp;Z)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Unicode in the selection normalized to NFC</source>
+        <translation>選択範囲の Unicode を NFC に正規化しました</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unicode in the document normalized to NFC</source>
+        <translation>ドキュメントの Unicode を NFC に正規化しました</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The selection is already in NFC</source>
+        <translation>選択範囲はすでに NFC です</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The document is already in NFC</source>
+        <translation>ドキュメントはすでに NFC です</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Line Operations</source>
+        <translation>行の操作(&amp;L)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Move Line Do&amp;wn</source>
+        <translation>行を下へ移動(&amp;W)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Sort Lexicographically Desce&amp;nding</source>
+        <translation>辞書順で降順に並べ替え(&amp;N)</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Delete lines that have no characters at all. Lines with only spaces or tabs stay.</source>
+        <translation>文字がまったくない行を削除します。スペースやタブだけの行は残ります。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete empty lines and lines that have only whitespace (spaces, tabs).</source>
+        <translation>空行と、空白文字 (スペース、タブ) だけの行を削除します。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Re&amp;verse Line Order</source>
+        <translation>行の順序を反転(&amp;V)</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Uncomment Bl&amp;ock</source>
+        <translation>ブロックのコメントを解除(&amp;O)</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Space to T&amp;AB</source>
+        <translation>スペースをタブに変換(&amp;A)</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Date (long)  — %1</source>
+        <extracomment>%1 = an example long date (20 April 2026) as it will be inserted.</extracomment>
+        <translation>日付 (長い形式)  — %1</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>&amp;Emoji &amp;&amp; Symbols...</source>
+        <translation>絵文字 &amp;&amp; 記号(&amp;E)...</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+12"/>
+        <source>This field is read-only.</source>
+        <translation>このフィールドは読み取り専用です。</translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>Toggle &amp;Unicode Code / Character</source>
+        <translation>Unicode コード / 文字の切り替え(&amp;U)</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Hex code before the caret (1F525 or U+1F525) to its character, or the character before the caret to its code</source>
+        <translation>カーソルの前の 16 進コード (1F525 または U+1F525) を文字に、またはカーソルの前の文字をコードに変換します</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Phonetic T&amp;yping</source>
+        <translation>音訳入力(&amp;Y)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Phonetic Typing</source>
+        <translation>音訳入力(&amp;P)</translation>
+    </message>
+    <message>
+        <location line="+737"/>
+        <source>On-Screen Keyboard</source>
+        <translation>スクリーンキーボード</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A keyboard for every supported language that types into the editor: click its keys, or type on yours through its layout.</source>
+        <translation>サポートされているすべての言語に対応し、エディターに入力するキーボードです。キーをクリックするか、手元のキーボードでこの配列に従って入力します。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>AI ASSISTANT (Ollama Integration)
+
+Prerequisites:
+  1. Install Ollama:  curl -fsSL https://ollama.com/install.sh | sh
+  2. Pull a model:    ollama pull qwen2.5-coder:3b
+  3. Start server:    ollama serve
+
+Usage:
+  1. Select code in the editor
+  2. Open AI panel:  Ctrl+Shift+A
+  3. Click an action:
+       Explain     — explains what the code does
+       Find Bugs   — spots issues and suggests fixes
+       Refactor    — rewrites code cleaner
+       Write Tests — generates unit tests
+       Add Comments — annotates the code
+       Generate Docs — adds docstrings/JSDoc
+       Optimize    — performance improvements
+       Translate   — converts to another language
+  4. Or type any custom prompt
+  5. Click &apos;Insert at Cursor&apos; or &apos;Replace Selection&apos;
+
+Models: qwen2.5-coder:3b (default), llama3.2:3b, codellama:7b,
+        deepseek-coder:6.7b, mistral:7b, phi3:mini
+
+With Ollama, all processing is local. Nothing leaves your machine.</source>
+        <translation>AIアシスタント (Ollama 連携)
+
+前提条件:
+  1. Ollama をインストール:  curl -fsSL https://ollama.com/install.sh | sh
+  2. モデルをダウンロード:  ollama pull qwen2.5-coder:3b
+  3. サーバーを起動:      ollama serve
+
+使い方:
+  1. エディターでコードを選択
+  2. AIパネルを開く:  Ctrl+Shift+A
+  3. アクションをクリック:
+       説明         — コードの動作を説明
+       バグを探す   — 問題を見つけて修正を提案
+       リファクタリング — コードをすっきり書き直す
+       テストを作成 — 単体テストを生成
+       コメントを追加 — コードに注釈を付ける
+       ドキュメントを生成 — docstring/JSDoc を追加
+       最適化       — パフォーマンスを改善
+       翻訳         — 別の言語に変換
+  4. または任意のプロンプトを入力
+  5. [カーソル位置に挿入] または [選択範囲を置換] をクリック
+
+モデル: qwen2.5-coder:3b (既定)、llama3.2:3b、codellama:7b、
+        deepseek-coder:6.7b、mistral:7b、phi3:mini
+
+Ollama を使う場合、処理はすべてローカルで行われます。データがマシンの外に出ることはありません。</translation>
     </message>
     <message>
         <location line="+24"/>
@@ -6638,7 +7470,12 @@ Continue?</source>
         <translation>変換</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+13"/>
+        <source>Cannot convert</source>
+        <translation>変換できません</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Convert to UTF-8 (legacy shortcut)</source>
         <translation>UTF-8 に変換 (従来のショートカット)</translation>
     </message>
@@ -6688,7 +7525,7 @@ Continue?</source>
         <translation>システム (OS に従う)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Light</source>
         <comment>theme</comment>
         <translation>ライト</translation>
@@ -6798,12 +7635,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2495"/>
+        <location line="+2600"/>
         <source>Compare</source>
         <translation>比較</translation>
     </message>
     <message>
-        <location line="-2495"/>
+        <location line="-2600"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>比較するには、少なくとも 2 つのタブを開いている必要があります。</translation>
     </message>
@@ -6838,7 +7675,7 @@ Continue?</source>
         <translation>Git 連携 (組み込み)</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+40"/>
         <source>Working copy</source>
         <translation>作業コピー</translation>
     </message>
@@ -6848,74 +7685,74 @@ Continue?</source>
         <translation>競合の解決 — %1</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>JSON Tools (inbuilt)</source>
         <translation>JSONツール (組み込み)</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+249"/>
+        <location line="+252"/>
         <source>JSON Tools</source>
         <translation>JSONツール</translation>
     </message>
     <message>
-        <location line="-234"/>
-        <location line="+258"/>
-        <location line="+215"/>
+        <location line="-237"/>
+        <location line="+261"/>
+        <location line="+218"/>
         <source>Show thinking (slower, may break format)</source>
         <translation>思考を表示 (遅くなり、書式が崩れる場合があります)</translation>
     </message>
     <message>
-        <location line="-468"/>
-        <location line="+146"/>
+        <location line="-474"/>
+        <location line="+148"/>
         <location line="+47"/>
         <location line="+16"/>
         <location line="+8"/>
-        <location line="+3"/>
+        <location line="+4"/>
         <location line="+38"/>
-        <location line="+118"/>
+        <location line="+120"/>
         <location line="+42"/>
         <location line="+8"/>
         <location line="+4"/>
-        <location line="+3"/>
+        <location line="+4"/>
         <location line="+40"/>
-        <location line="+120"/>
+        <location line="+122"/>
         <location line="+36"/>
         <location line="+2"/>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>AI Fix (Ollama)</source>
         <translation>AI修正 (Ollama)</translation>
     </message>
     <message>
-        <location line="-618"/>
-        <location line="+251"/>
-        <location line="+215"/>
+        <location line="-626"/>
+        <location line="+254"/>
+        <location line="+218"/>
         <source>Before</source>
         <translation>変更前</translation>
     </message>
     <message>
-        <location line="-466"/>
-        <location line="+251"/>
-        <location line="+215"/>
+        <location line="-472"/>
+        <location line="+254"/>
+        <location line="+218"/>
         <source>After</source>
         <translation>変更後</translation>
     </message>
     <message>
-        <location line="-441"/>
+        <location line="-446"/>
         <source>Empty input — paste JSON into the panel below first</source>
         <translation>入力が空です — 先に下のパネルに JSON を貼り付けてください</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+239"/>
-        <location line="+215"/>
+        <location line="+242"/>
+        <location line="+218"/>
         <source>Ollama not running — start it: ollama serve</source>
         <translation>Ollama が実行されていません — 起動してください: ollama serve</translation>
     </message>
     <message>
-        <location line="-453"/>
-        <location line="+239"/>
-        <location line="+215"/>
+        <location line="-459"/>
+        <location line="+242"/>
+        <location line="+218"/>
         <source>Ollama is not running.
 
 Setup:
@@ -6932,14 +7769,14 @@ Setup:
   4. もう一度 [AI修正] をクリック</translation>
     </message>
     <message>
-        <location line="-438"/>
-        <location line="+237"/>
-        <location line="+215"/>
+        <location line="-444"/>
+        <location line="+240"/>
+        <location line="+218"/>
         <source>No models installed — run: ollama pull qwen2.5:7b</source>
         <translation>モデルがインストールされていません — 次を実行してください: ollama pull qwen2.5:7b</translation>
     </message>
     <message>
-        <location line="-445"/>
+        <location line="-451"/>
         <source>Asking %1 to fix the JSON (with reasoning)...</source>
         <translation>%1 に JSON の修正を依頼しています (推論あり)...</translation>
     </message>
@@ -6950,24 +7787,24 @@ Setup:
     </message>
     <message>
         <location line="+2"/>
-        <location line="+237"/>
-        <location line="+215"/>
+        <location line="+240"/>
+        <location line="+218"/>
         <source>Asking %1...
 </source>
         <translation>%1 に依頼しています...
 </translation>
     </message>
     <message>
-        <location line="-390"/>
-        <location line="+230"/>
-        <location line="+217"/>
+        <location line="-396"/>
+        <location line="+233"/>
+        <location line="+220"/>
         <source>AI Fixing...</source>
         <translation>AI で修正しています...</translation>
     </message>
     <message>
-        <location line="-407"/>
-        <location line="+221"/>
-        <location line="+215"/>
+        <location line="-413"/>
+        <location line="+224"/>
+        <location line="+218"/>
         <source>(model returned empty response after stripping)
 
 Raw response:
@@ -6978,14 +7815,14 @@ Raw response:
 %1</translation>
     </message>
     <message>
-        <location line="-435"/>
-        <location line="+221"/>
-        <location line="+215"/>
+        <location line="-441"/>
+        <location line="+224"/>
+        <location line="+218"/>
         <source>Failed: AI Fix returned an empty reply — try a different model or enable Show thinking</source>
         <translation>失敗: AI修正が空の応答を返しました — 別のモデルを試すか、[思考を表示] を有効にしてください</translation>
     </message>
     <message>
-        <location line="-430"/>
+        <location line="-436"/>
         <source>Failed: AI Fix — the model&apos;s reply is not valid JSON: %1 (the reply is shown below)</source>
         <translation>失敗: AI修正 — モデルの応答が有効な JSON ではありません: %1 (応答を下に表示しています)</translation>
     </message>
@@ -6996,22 +7833,22 @@ Raw response:
     </message>
     <message>
         <location line="+11"/>
-        <location line="+210"/>
-        <location line="+211"/>
+        <location line="+213"/>
+        <location line="+214"/>
         <source>Done: AI Fix — %1 chars, %2 lines (%3). Click Show Diff to see changes.</source>
         <translation>完了: AI修正 — %1 文字、%2 行 (%3)。変更を確認するには [差分を表示] をクリックしてください。</translation>
     </message>
     <message>
-        <location line="-405"/>
-        <location line="+213"/>
-        <location line="+202"/>
+        <location line="-410"/>
+        <location line="+216"/>
+        <location line="+205"/>
         <source>Failed: AI Fix — %1</source>
         <translation>失敗: AI修正 — %1</translation>
     </message>
     <message>
-        <location line="-414"/>
-        <location line="+213"/>
-        <location line="+202"/>
+        <location line="-420"/>
+        <location line="+216"/>
+        <location line="+205"/>
         <source>Error: %1
 
 Is Ollama running? Try: ollama serve</source>
@@ -7020,18 +7857,18 @@ Is Ollama running? Try: ollama serve</source>
 Ollama は実行されていますか? 次をお試しください: ollama serve</translation>
     </message>
     <message>
-        <location line="-402"/>
+        <location line="-408"/>
         <source>HTML Tools (inbuilt)</source>
         <translation>HTMLツール (組み込み)</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+205"/>
+        <location line="+208"/>
         <source>HTML Tools</source>
         <translation>HTMLツール</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-157"/>
         <source>Empty input — paste HTML into the panel below first</source>
         <translation>入力が空です — 先に下のパネルに HTML を貼り付けてください</translation>
     </message>
@@ -7056,18 +7893,18 @@ Ollama は実行されていますか? 次をお試しください: ollama serve
         <translation>応答は整形されていません: %1</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Bracket Tools (inbuilt)</source>
         <translation>かっこツール (組み込み)</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+189"/>
+        <location line="+192"/>
         <source>Bracket Tools</source>
         <translation>かっこツール</translation>
     </message>
     <message>
-        <location line="-143"/>
+        <location line="-144"/>
         <source>Empty input — paste code into the panel below first</source>
         <translation>入力が空です — 先に下のパネルにコードを貼り付けてください</translation>
     </message>
@@ -7082,7 +7919,7 @@ Ollama は実行されていますか? 次をお試しください: ollama serve
         <translation>%1 にかっこの修正を依頼しています...</translation>
     </message>
     <message>
-        <location line="+124"/>
+        <location line="+125"/>
         <source>Pl&amp;ugins</source>
         <translation>プラグイン(&amp;U)</translation>
     </message>
@@ -7199,13 +8036,31 @@ Notepatra を再起動してください。</translation>
         <source>Number of times to run:</source>
         <translation>実行する回数:</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location line="+5"/>
-        <source>Macro played %1 time(s).</source>
-        <translation>マクロを %1 回再生しました。</translation>
+        <source>Macro played %n time(s).</source>
+        <translation>
+            <numerusform>マクロを %n 回再生しました。</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+271"/>
+        <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;%3 file extensions · %4 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
+        <extracomment>%1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.</extracomment>
+        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 時代のために作られた初めてのエディター。&lt;/p&gt;&lt;p&gt;Linux、macOS、Windows 向けの非常に高速なネイティブコードエディター。&lt;br&gt;ネイティブ C++ + Rust。Electron は不使用。&lt;br&gt;%3 種類のファイル拡張子 · %4 種類の言語レキサー。プラグインシステム。2 GB のファイルに対応。&lt;br&gt;6 つの AI バックエンド — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。テレメトリは一切なし。&lt;/p&gt;&lt;p&gt;Web サイト: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;ソース: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;構想: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;。Claude を使って開発。&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location line="+2085"/>
+        <source>Typing: %1</source>
+        <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
+        <translation>音訳入力: %1</translation>
+    </message>
+    <message>
+        <source>Macro played %1 time(s).</source>
+        <translation type="vanished">マクロを %1 回再生しました。</translation>
+    </message>
+    <message>
+        <location line="-2347"/>
         <source>&amp;Save Current Macro...</source>
         <translation>現在のマクロを保存(&amp;S)...</translation>
     </message>
@@ -7216,13 +8071,13 @@ Notepatra を再起動してください。</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Save Macro</source>
         <translation>マクロの保存</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+16"/>
+        <location line="-10"/>
+        <location line="+17"/>
         <source>Macro Files (*.macro);;All Files (*)</source>
         <comment>file dialog filters: translate the words only; keep the (*.macro) and (*) patterns, the ;; separator, and add no other ASCII parentheses</comment>
         <translation>マクロファイル (*.macro);;すべてのファイル (*)</translation>
@@ -7245,17 +8100,17 @@ Notepatra を再起動してください。</translation>
     <message>
         <location line="+3"/>
         <location line="+4"/>
-        <location line="+13"/>
+        <location line="+12"/>
         <source>Load Macro</source>
         <translation>マクロの読み込み</translation>
     </message>
     <message>
-        <location line="-13"/>
+        <location line="-12"/>
         <source>Could not read %1</source>
         <translation>%1 を読み込めませんでした</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>Macro loaded from %1</source>
         <translation>%1 からマクロを読み込みました</translation>
     </message>
@@ -7482,7 +8337,38 @@ TABS
   ダブルクリック  新しいタブ (空いている領域で)</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+52"/>
+        <source>
+
+TYPING
+  %1Phonetic Typing on/off</source>
+        <translation>
+
+入力
+  %1音訳入力のオン/オフ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>
+  %1On-Screen Keyboard</source>
+        <translation>
+  %1スクリーンキーボード</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>
+
+INSERT
+  %1Emoji &amp; Symbols
+  %2Hex code &lt;-&gt; character (as in Word)</source>
+        <translation>
+
+挿入
+  %1絵文字と記号
+  %2コード (16 進) &lt;-&gt; 文字 (Word と同様)</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Check for Updates...</source>
         <translation>更新を確認...</translation>
     </message>
@@ -7512,13 +8398,12 @@ TABS
         <translation>%1 について</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;238 file extensions · 82 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;🌐 Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number.</extracomment>
-        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 時代のために作られた初めてのエディター。&lt;/p&gt;&lt;p&gt;Linux、macOS、Windows 向けの非常に高速なネイティブコードエディター。&lt;br&gt;ネイティブ C++ + Rust。Electron は不使用。&lt;br&gt;238 種類のファイル拡張子 · 82 種類の言語レキサー。プラグインシステム。2 GB のファイルに対応。&lt;br&gt;6 つの AI バックエンド — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。テレメトリは一切なし。&lt;/p&gt;&lt;p&gt;🌐 Web サイト: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 ソース: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;構想: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;。Claude を使って開発。&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 時代のために作られた初めてのエディター。&lt;/p&gt;&lt;p&gt;Linux、macOS、Windows 向けの非常に高速なネイティブコードエディター。&lt;br&gt;ネイティブ C++ + Rust。Electron は不使用。&lt;br&gt;238 種類のファイル拡張子 · 82 種類の言語レキサー。プラグインシステム。2 GB のファイルに対応。&lt;br&gt;6 つの AI バックエンド — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。テレメトリは一切なし。&lt;/p&gt;&lt;p&gt;🌐 Web サイト: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 ソース: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;構想: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;。Claude を使って開発。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+87"/>
         <source>Noter reminder</source>
         <translation>Noter のリマインダー</translation>
     </message>
@@ -7711,7 +8596,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>セッションのタブを除外しました — ファイルがもう存在しません: %1</translation>
     </message>
     <message>
-        <location line="+120"/>
+        <location line="+123"/>
         <source>…and %1 more</source>
         <translation>…ほか %1 件</translation>
     </message>
@@ -7721,7 +8606,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra — 起動時のお知らせ</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+153"/>
         <source>File Deleted</source>
         <translation>ファイルが削除されました</translation>
     </message>
@@ -7755,36 +8640,36 @@ Do you want to reload it?
   いいえ = 現在の内容を保持</translation>
     </message>
     <message>
-        <location line="+165"/>
+        <location line="+167"/>
         <source>Clear Recent Files</source>
         <translation>最近使ったファイルの一覧をクリア</translation>
     </message>
     <message>
-        <location line="+65"/>
-        <location line="+404"/>
+        <location line="+73"/>
+        <location line="+419"/>
         <source>Open file(s)</source>
         <translation>ファイルを開く</translation>
     </message>
     <message>
-        <location line="-400"/>
-        <location line="+404"/>
+        <location line="-415"/>
+        <location line="+419"/>
         <source>Open folder</source>
         <translation>フォルダーを開く</translation>
     </message>
     <message>
-        <location line="-393"/>
-        <location line="+404"/>
+        <location line="-408"/>
+        <location line="+419"/>
         <source>Workspace: %1</source>
         <translation>ワークスペース: %1</translation>
     </message>
     <message>
-        <location line="-401"/>
-        <location line="+404"/>
+        <location line="-416"/>
+        <location line="+419"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>ワークスペースを %1 に設定しました — 参照するには AIドック (%2) でコーディングモードを有効にしてください。</translation>
     </message>
     <message>
-        <location line="-333"/>
+        <location line="-348"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>タブ %1: %2</translation>
@@ -7840,7 +8725,7 @@ Do you want to reload it?
         <translation>右側のファイルを選択</translation>
     </message>
     <message>
-        <location line="+255"/>
+        <location line="+270"/>
         <source>Welcome</source>
         <translation>ようこそ</translation>
     </message>
@@ -7934,7 +8819,7 @@ Notepatra v%1</translation>
 <context>
     <name>McpBridge</name>
     <message>
-        <location filename="../src/mcp_bridge.cpp" line="+575"/>
+        <location filename="../src/mcp_bridge.cpp" line="+582"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
         <translation>テキストは %1 文字あります。プレビューでは中央の %2 文字を省略しています。</translation>
     </message>
@@ -7967,7 +8852,13 @@ Notepatra v%1</translation>
         <translation>... ほか %1 件</translation>
     </message>
     <message>
-        <location line="+1676"/>
+        <location line="+31"/>
+        <source>[code points: %1]</source>
+        <extracomment>Approval card: %1 lists the branch name&apos;s characters as U+XXXX code points.</extracomment>
+        <translation>[コードポイント: %1]</translation>
+    </message>
+    <message>
+        <location line="+1660"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
         <translation>&apos;%2&apos; の %3 行目 %4 列目に %1 文字を挿入</translation>
     </message>
@@ -8003,7 +8894,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1849"/>
+        <location line="+1854"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -8011,8 +8902,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1847"/>
-        <location line="+1849"/>
+        <location line="-1852"/>
+        <location line="+1854"/>
         <source>
 
 Replace with:
@@ -8024,7 +8915,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1848"/>
+        <location line="-1853"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(なし: 一致箇所は削除されます)</translation>
     </message>
@@ -8062,12 +8953,12 @@ Replace with:
         <location line="+82"/>
         <location line="+369"/>
         <location line="+85"/>
-        <location line="+1873"/>
+        <location line="+1880"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>既存のファイルを上書き: %1</translation>
     </message>
     <message>
-        <location line="-2324"/>
+        <location line="-2331"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>&apos;%1&apos; を %2 として %3 にエクスポート</translation>
     </message>
@@ -8102,23 +8993,20 @@ Replace with:
         <translation>close_tab: &apos;%1&apos; を閉じる。この種類のタブは未保存の作業があるかどうかを報告できません。入力した内容や実行中の処理は失われます</translation>
     </message>
     <message>
-        <location line="+62"/>
         <source>save_all: save %1 modified file(s) to disk</source>
-        <translation>save_all: 変更された %1 個のファイルをディスクに保存</translation>
+        <translation type="vanished">save_all: 変更された %1 個のファイルをディスクに保存</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>save_all: save %1 modified file(s) to disk (%2 untitled tab(s) skipped)</source>
-        <translation>save_all: 変更された %1 個のファイルをディスクに保存 (無題のタブ %2 個はスキップ)</translation>
+        <translation type="vanished">save_all: 変更された %1 個のファイルをディスクに保存 (無題のタブ %2 個はスキップ)</translation>
     </message>
     <message>
-        <location line="+45"/>
         <source>%1 in &apos;%2&apos;: %1 the last %3 edit(s)</source>
         <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
-        <translation>&apos;%2&apos; で %1: 直近 %3 件の編集を %1</translation>
+        <translation type="vanished">&apos;%2&apos; で %1: 直近 %3 件の編集を %1</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+125"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the selection</source>
         <extracomment>%2 is a line operation name (kept in English).</extracomment>
         <translation>&apos;%1&apos; で transform_lines: 選択範囲に %2</translation>
@@ -8230,17 +9118,15 @@ Replace with:
         <translation>&apos;%2&apos; に一致する最初の箇所 (%1) を &apos;%3&apos; に置換</translation>
     </message>
     <message>
-        <location line="+9"/>
         <source>apply_edit in %1 open tab(s): %2 (%3 match(es) in total)</source>
-        <translation>開いている %1 個のタブで apply_edit: %2 (合計 %3 件の一致)</translation>
+        <translation type="vanished">開いている %1 個のタブで apply_edit: %2 (合計 %3 件の一致)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%3 match(es))</source>
-        <translation>&apos;%1&apos; で apply_edit: %2 (%3 件の一致)</translation>
+        <translation type="vanished">&apos;%1&apos; で apply_edit: %2 (%3 件の一致)</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+30"/>
         <source>(nothing: each match is deleted)</source>
         <translation>(なし: 各一致箇所は削除されます)</translation>
     </message>
@@ -8256,7 +9142,7 @@ Matches per tab:
 </translation>
     </message>
     <message>
-        <location line="+202"/>
+        <location line="+203"/>
         <source>AI tool (MCP) requests: %1</source>
         <extracomment>Approval card heading; %1 describes the requested change.</extracomment>
         <translation>AI ツール (MCP) からの要求: %1</translation>
@@ -8277,22 +9163,19 @@ Matches per tab:
         <translation>%1:%2 後に自動拒否</translation>
     </message>
     <message>
-        <location line="+251"/>
         <source>git add in %1: stage %2 file(s)</source>
-        <translation>%1 で git add: %2 個のファイルをステージ</translation>
+        <translation type="vanished">%1 で git add: %2 個のファイルをステージ</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>git reset in %1: unstage %2 file(s) (the working copy is kept)</source>
-        <translation>%1 で git reset: %2 個のファイルのステージを解除 (作業コピーは保持されます)</translation>
+        <translation type="vanished">%1 で git reset: %2 個のファイルのステージを解除 (作業コピーは保持されます)</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %2 file(s)</source>
-        <translation>%1 で git checkout --: %2 個のファイルの未コミットの変更を破棄</translation>
+        <translation type="vanished">%1 で git checkout --: %2 個のファイルの未コミットの変更を破棄</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+260"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
         <translation>データ損失: これらのファイルの作業ツリーの変更は破棄され、復元できません。各ファイルはステージ済み (または最後にコミットされた) 内容に戻ります。ステージ済みの変更は保持され、追跡されていないファイルには一切触れません。</translation>
     </message>
@@ -8302,12 +9185,11 @@ Matches per tab:
         <translation>認証情報の拒否リストに含まれるステージ済みのファイル: %1</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
-        <translation>%2 のブランチ &apos;%1&apos; で git commit: ステージ済みのファイル %3 個。フックが実行されます</translation>
+        <translation type="vanished">%2 のブランチ &apos;%1&apos; で git commit: ステージ済みのファイル %3 個。フックが実行されます</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>Message:
 %1
 
@@ -8330,23 +9212,21 @@ Staged files:
         <translation>%3 で &apos;%2&apos; の現在のコミットにブランチ &apos;%1&apos; を作成</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
         <translation>%1 でブランチを切り替え: &apos;%2&apos; -&gt; &apos;%3&apos; (ローカルの変更を上書きする場合、git は拒否します。開いているファイルはディスクから再読み込みされます)</translation>
     </message>
     <message>
-        <location line="+32"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
-        <translation>%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む)</translation>
+        <translation type="vanished">%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む)</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included (&apos;%3&apos;)</source>
         <extracomment>%3 is the stash message the client supplied.</extracomment>
-        <translation>%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む) (&apos;%3&apos;)</translation>
+        <translation type="vanished">%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む) (&apos;%3&apos;)</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+47"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
         <translation>%2 で git stash %1: 最新のスタッシュ (stash@{0}) を再適用し、問題なく適用できた場合は削除</translation>
@@ -8426,12 +9306,111 @@ Staged files:
         <translation>ノート &apos;%1&apos; のリマインダーを解除 (期限 %2)。今後は通知されません</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>snooze the reminder on note &apos;%1&apos; for %2 minute(s), until %3</source>
-        <translation>ノート &apos;%1&apos; のリマインダーを %2 分間 (%3 まで) スヌーズ</translation>
+        <translation type="vanished">ノート &apos;%1&apos; のリマインダーを %2 分間 (%3 まで) スヌーズ</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-1498"/>
+        <source>save_all: save %n modified file(s) to disk</source>
+        <translation>
+            <numerusform>save_all: 変更された %n 個のファイルをディスクに保存</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+2"/>
+        <source>save_all: save %1 to disk (%2 skipped)</source>
+        <extracomment>%1 = &quot;N modified file(s)&quot;, %2 = &quot;N untitled tab(s)&quot;.</extracomment>
+        <translation>save_all: %1 をディスクに保存 (%2 はスキップ)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n modified file(s)</source>
+        <translation>
+            <numerusform>変更されたファイル %n 個</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n untitled tab(s)</source>
+        <translation>
+            <numerusform>無題のタブ %n 個</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+47"/>
+        <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <translation>
+            <numerusform>&apos;%2&apos; で %1: 直近 %n 件の編集を %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+467"/>
+        <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
+        <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
+        <translation>
+            <numerusform>開いている %1 個のタブで apply_edit: %2 (合計 %n 件の一致)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
+        <translation>
+            <numerusform>&apos;%1&apos; で apply_edit: %2 (%n 件の一致)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+575"/>
+        <source>git add in %1: stage %n file(s)</source>
+        <translation>
+            <numerusform>%1 で git add: %n 個のファイルをステージ</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
+        <translation>
+            <numerusform>%1 で git reset: %n 個のファイルのステージを解除 (作業コピーは保持されます)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
+        <translation>
+            <numerusform>%1 で git checkout --: %n 個のファイルの未コミットの変更を破棄</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+37"/>
+        <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
+        <translation>
+            <numerusform>%2 のブランチ &apos;%1&apos; で git commit: ステージ済みのファイル %n 個。フックが実行されます</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+93"/>
+        <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
+        <translation>
+            <numerusform>%1 で git stash push -u: %n 個のファイルの変更を退避 (追跡されていないファイルを含む)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
+        <extracomment>%2 is the stash message the client supplied.</extracomment>
+        <translation>
+            <numerusform>%1 で git stash push -u: %n 個のファイルの変更を退避 (追跡されていないファイルを含む) (&apos;%2&apos;)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+264"/>
+        <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
+        <translation>
+            <numerusform>ノート &apos;%1&apos; のリマインダーを %n 分間 (%2 まで) スヌーズ</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+47"/>
         <source>rename note &apos;%1&apos; to &apos;%2&apos; (the file is renamed to match)</source>
         <translation>ノート &apos;%1&apos; の名前を &apos;%2&apos; に変更 (ファイル名もそれに合わせて変更されます)</translation>
     </message>
@@ -8680,9 +9659,39 @@ Staged files:
     </message>
 </context>
 <context>
+    <name>MermaidImport</name>
+    <message>
+        <location filename="../src/diagram/mermaid_import.cpp" line="+168"/>
+        <source>Supported: Mermaid flowcharts, i.e. text that starts with &quot;flowchart&quot; or &quot;graph&quot; (TD, TB, BT, LR or RL).</source>
+        <translation>対応形式: Mermaid のフローチャート、つまり &quot;flowchart&quot; または &quot;graph&quot; (TD、TB、BT、LR、RL) で始まるテキストです。</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>there is no Mermaid text to import</source>
+        <translation>インポートする Mermaid テキストがありません</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Mermaid &quot;%1&quot; diagrams cannot be imported. %2</source>
+        <extracomment>%1 = a Mermaid diagram type (sequenceDiagram, ...), %2 = the &quot;Supported: ...&quot; sentence.</extracomment>
+        <translation>Mermaid の &quot;%1&quot; ダイアグラムはインポートできません。%2</translation>
+    </message>
+    <message>
+        <location line="+149"/>
+        <source>the Mermaid flowchart has no nodes or edges to import</source>
+        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
+        <translation>Mermaid フローチャートにインポートするノードやエッジがありません</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>found no Mermaid flowchart nodes or edges to import. %1</source>
+        <translation>インポートできる Mermaid フローチャートのノードやエッジが見つかりませんでした。%1</translation>
+    </message>
+</context>
+<context>
     <name>NotebookRender</name>
     <message>
-        <location filename="../src/notebook_render.cpp" line="+180"/>
+        <location filename="../src/notebook_render.cpp" line="+185"/>
         <source>invalid notebook JSON: %1</source>
         <translation>無効なノートブック JSON: %1</translation>
     </message>
@@ -8744,36 +9753,47 @@ Staged files:
     </message>
 </context>
 <context>
+    <name>NpTextField</name>
+    <message>
+        <location filename="../src/text_field.cpp" line="+165"/>
+        <source>The result does not fit in this field.</source>
+        <translation>結果がこのフィールドに収まりません。</translation>
+    </message>
+</context>
+<context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+39"/>
+        <location filename="../src/statusbar.cpp" line="+43"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>長さ : %1   行数 : %2   単語数 : %3</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>length : %1   lines : %2</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count.</extracomment>
         <translation>長さ : %1   行数 : %2</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location filename="../src/mainwindow.cpp" line="-4367"/>
+        <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows 形式 (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../src/statusbar.cpp" line="+1"/>
         <source>Unix (LF)</source>
         <translation>Unix 形式 (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../src/statusbar.cpp" line="+1"/>
         <source>Macintosh (CR)</source>
         <translation>Macintosh 形式 (CR)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../src/statusbar.cpp" line="+1"/>
         <source>Plain Text</source>
         <translation>プレーンテキスト</translation>
     </message>
@@ -8785,17 +9805,22 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+83"/>
+        <location line="+92"/>
         <source>Click to change language</source>
         <translation>クリックして言語を変更</translation>
     </message>
     <message>
-        <location line="-64"/>
+        <location line="-73"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
         <translation>変更済み (未保存) の行 · このセッションで保存済みの行</translation>
     </message>
     <message>
         <location line="+7"/>
+        <source>Phonetic typing is on. Click to change the language or turn it off</source>
+        <translation>音訳入力がオンです。クリックすると言語を変更したりオフにしたりできます</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Click to change line endings</source>
         <translation>クリックして改行コードを変更</translation>
     </message>
@@ -8806,31 +9831,31 @@ Staged files:
     </message>
     <message>
         <location line="+4"/>
-        <location line="+100"/>
+        <location line="+124"/>
         <source>INS</source>
         <comment>status bar: insert mode</comment>
         <translation>挿入</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-67"/>
         <source>Ln : %1   Col : %2   Pos : %3</source>
         <extracomment>Status bar: cursor line, column and character position.</extracomment>
         <translation>行 : %1   列 : %2   位置 : %3</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+18"/>
         <source>%1   |   Sel : %2 | %3</source>
         <extracomment>Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.</extracomment>
         <translation>%1   |   選択 : %2 | %3</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+35"/>
         <source>%1 modified  ·  %2 saved</source>
         <extracomment>Status bar: lines modified and not saved, lines saved this session.</extracomment>
         <translation>%1 行変更  ·  %2 行保存済み</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+13"/>
         <source>OVR</source>
         <comment>status bar: overwrite mode</comment>
         <translation>上書き</translation>
@@ -8886,22 +9911,22 @@ Staged files:
     <message>
         <location line="+40"/>
         <location line="+179"/>
-        <location line="+312"/>
+        <location line="+314"/>
         <source>Network manager unavailable</source>
         <translation>ネットワークマネージャーを使用できません</translation>
     </message>
     <message>
-        <location line="-479"/>
-        <location line="+277"/>
+        <location line="-481"/>
+        <location line="+279"/>
         <location line="+46"/>
         <location line="+104"/>
-        <location line="+140"/>
+        <location line="+142"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>無効なバックエンド URL: %1</translation>
     </message>
     <message>
-        <location line="-597"/>
+        <location line="-601"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>クラウド不使用ビルドのため %1 を拒否しました — ローカルのバックエンド (Ollama / llama.cpp) を選んでください。</translation>
     </message>
@@ -8922,17 +9947,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1111"/>
+        <location line="+1183"/>
         <source>No local-AI server reachable at %1</source>
         <translation>%1 で到達可能なローカル AI サーバーがありません</translation>
     </message>
     <message>
-        <location line="-1100"/>
+        <location line="-1172"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>バックエンドが不正な形式の JSON を返しました: %1</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+239"/>
         <source>Failed to start chat request</source>
         <translation>チャットリクエストを開始できませんでした</translation>
     </message>
@@ -8947,7 +9972,7 @@ Staged files:
         <translation>OpenAI 互換リクエストを開始できませんでした</translation>
     </message>
     <message>
-        <location line="+134"/>
+        <location line="+136"/>
         <source>Failed to start tool-result continuation</source>
         <translation>ツール結果の続行を開始できませんでした</translation>
     </message>
@@ -8957,7 +9982,7 @@ Staged files:
         <translation>OpenAI 互換の続行を開始できませんでした</translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+595"/>
         <source>Connection failed</source>
         <translation>接続に失敗しました</translation>
     </message>
@@ -9135,12 +10160,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+785"/>
+        <location line="+786"/>
         <source>Insert into editor</source>
         <translation>エディターに挿入</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-785"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -9150,12 +10175,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+784"/>
+        <location line="+785"/>
         <source>Open in new tab</source>
         <translation>新しいタブで開く</translation>
     </message>
     <message>
-        <location line="-783"/>
+        <location line="-784"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -9182,12 +10207,12 @@ Alt+1</translation>
     <message>
         <location line="+3"/>
         <location line="+179"/>
-        <location line="+460"/>
+        <location line="+461"/>
         <source>Passphrase</source>
         <translation>パスフレーズ</translation>
     </message>
     <message>
-        <location line="-638"/>
+        <location line="-639"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -9199,12 +10224,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+597"/>
+        <location line="+598"/>
         <source>SSH key</source>
         <translation>SSHキー</translation>
     </message>
     <message>
-        <location line="-596"/>
+        <location line="-597"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -9525,11 +10550,15 @@ log2(100) ≈ 6.6 ビットに相当し、数字を必須とするサイトの�
     </message>
     <message>
         <location line="+1"/>
-        <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
-        <translation>今でも発行する価値のある最小の RSA サイズで、それより大きい鍵を受け付けないハードウェアの場合にのみ使います。強度は 112 ビット未満です。長く使う鍵には選ばないでください。</translation>
+        <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. At about 112-bit strength it is weaker than the 128 bits of the other choices; do not pick it for a key you will keep.</source>
+        <translation>今でも発行する価値のある最小の RSA サイズで、それより大きい鍵を受け付けないハードウェアの場合にのみ使います。強度は約 112 ビットで、ほかの選択肢の 128 ビットより弱いため、長く使う鍵には選ばないでください。</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
+        <translation type="vanished">今でも発行する価値のある最小の RSA サイズで、それより大きい鍵を受け付けないハードウェアの場合にのみ使います。強度は 112 ビット未満です。長く使う鍵には選ばないでください。</translation>
+    </message>
+    <message>
+        <location line="+36"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
         <translation>新しい OpenSSH 鍵ペアの設定: アルゴリズム、付けるコメント、秘密鍵をパスフレーズで暗号化するかどうか。</translation>
     </message>
@@ -9805,12 +10834,12 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+31"/>
+        <location filename="../src/preferences.cpp" line="+34"/>
         <source>Preferences</source>
         <translation>環境設定</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Language</source>
         <translation>言語</translation>
     </message>
@@ -9820,12 +10849,41 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>インターフェイス言語:</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+27"/>
+        <source>Numbers:</source>
+        <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
+        <translation>数字:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Devanagari (१२३)</source>
+        <extracomment>Numbers option: Devanagari digits; keep the sample digits as they are.</extracomment>
+        <translation>デーヴァナーガリー (१२३)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>English (123)</source>
+        <extracomment>Numbers option: the digits 0-9; keep the sample digits as they are.</extracomment>
+        <translation>英語 (123)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Takes effect the next time Notepatra starts.</source>
         <translation>Notepatra の次回起動時に反映されます。</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
+        <source>Typing language:</source>
+        <translation>音訳入力の言語:</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 turns phonetic typing on and off.</source>
+        <extracomment>Preferences &gt; General &gt; Language: %1 = the key that turns phonetic typing on and off.</extracomment>
+        <translation>%1 で音訳入力のオン/オフを切り替えます。</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Toolbar</source>
         <translation>ツールバー</translation>
     </message>
@@ -10188,7 +11246,7 @@ Continue?</source>
 <context>
     <name>PreviewPane</name>
     <message>
-        <location filename="../src/preview_pane.cpp" line="+80"/>
+        <location filename="../src/preview_pane.cpp" line="+81"/>
         <source>Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks (cells separated by -- %%).</source>
         <translation>プレビューでは、Markdown、HTML、Jupyter ノートブック (.ipynb)、SQL ノートブック (-- %% で区切られたセル) を表示できます。</translation>
     </message>
@@ -10277,9 +11335,18 @@ Continue?</source>
 <context>
     <name>ProjectSearch</name>
     <message>
-        <location filename="../src/projectsearch.cpp" line="+788"/>
         <source>🔍 Project Search</source>
-        <translation>🔍 プロジェクト検索</translation>
+        <translation type="vanished">🔍 プロジェクト検索</translation>
+    </message>
+    <message>
+        <location filename="../src/projectsearch.cpp" line="+783"/>
+        <source>Error: %1</source>
+        <translation>エラー: %1</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>Project Search</source>
+        <translation>プロジェクト検索</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -10458,12 +11525,12 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
     </message>
     <message>
         <location line="+19"/>
-        <location line="+498"/>
+        <location line="+504"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-486"/>
+        <location line="-492"/>
         <source>Clear history</source>
         <translation>履歴をクリア</translation>
     </message>
@@ -10478,7 +11545,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>検索語を入力して開始してください。</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+89"/>
         <source>Copy location (path:line:col)</source>
         <translation>場所をコピー (path:line:col)</translation>
     </message>
@@ -10493,7 +11560,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>一致した行のテキストをコピー</translation>
     </message>
     <message>
-        <location line="+159"/>
+        <location line="+160"/>
         <source>⚠ Enter something to search for.</source>
         <translation>⚠ 検索する文字列を入力してください。</translation>
     </message>
@@ -10504,11 +11571,49 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
     </message>
     <message>
         <location line="+51"/>
-        <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
-        <translation>🔎  &quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
+        <source>&quot;%1&quot;  %2 — searching… · %3 · %4</source>
+        <translation>&quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+133"/>
+        <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
+        <translation>
+            <numerusform>&lt;b&gt;%n 個のファイルで %1 件の一致が見つかりました。&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
+        <translation>
+            <numerusform>%2 個中 %1 個のファイルを検索しました (%3%)。残り %n 個のファイルがあります。&lt;br&gt;&lt;br&gt;続行すると 500&amp;nbsp;MB 以上の RAM を使用し、時間がかかる場合があります。どうしますか?</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+333"/>
+        <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <translation>
+            <numerusform>⏸ ユーザーの要求により停止しました — %n 個のファイルで %1 件の一致を表示中 · %2 行を検索 · %3。さらに結果を見るには再度検索してください。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
+        <translation>
+            <numerusform>✓ %n 個のファイルで %1 件の一致 · %2 個のファイル、%3 行を %4 で検索しました。</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+91"/>
+        <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
+        <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
+        <translation>&quot;%1&quot;  %2 — %3 · %4 · %5</translation>
+    </message>
+    <message>
+        <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
+        <translation type="vanished">🔎  &quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
+    </message>
+    <message>
+        <location line="-533"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>フォルダーツリーを走査中 — 0 個のファイルを検出 (0%)…</translation>
     </message>
@@ -10528,17 +11633,15 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>プロジェクト検索 — 大量の結果</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>&lt;b&gt;Found %1 matches across %2 file(s).&lt;/b&gt;</source>
-        <translation>&lt;b&gt;%2 個のファイルで %1 件の一致が見つかりました。&lt;/b&gt;</translation>
+        <translation type="vanished">&lt;b&gt;%2 個のファイルで %1 件の一致が見つかりました。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>Scanned %1 of %2 files (%3%). %4 file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
-        <translation>%2 個中 %1 個のファイルを検索しました (%3%)。残り %4 個のファイルがあります。&lt;br&gt;&lt;br&gt;続行すると 500&amp;nbsp;MB 以上の RAM を使用し、時間がかかる場合があります。どうしますか?</translation>
+        <translation type="vanished">%2 個中 %1 個のファイルを検索しました (%3%)。残り %4 個のファイルがあります。&lt;br&gt;&lt;br&gt;続行すると 500&amp;nbsp;MB 以上の RAM を使用し、時間がかかる場合があります。どうしますか?</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+15"/>
         <source>Continue (find more)</source>
         <translation>続行 (さらに検索)</translation>
     </message>
@@ -10563,13 +11666,13 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>ファイル名が検索語に一致</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+66"/>
         <source>match=%1%</source>
         <extracomment>Relevance badge on a search result row; %1 = percentage, right-aligned</extracomment>
         <translation>一致=%1%</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+93"/>
         <source>%1 ms</source>
         <translation>%1 ミリ秒</translation>
     </message>
@@ -10579,7 +11682,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>%1 秒</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>%1 min %2 s</source>
         <translation>%1 分 %2 秒</translation>
     </message>
@@ -10589,22 +11692,20 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>%1 時間 %2 分 %3 秒</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+71"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
         <translation>一致なし — %1 個のファイル、%2 行を %3 で検索しました。</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
-        <translation>⏸ ユーザーの要求により停止しました — %2 個のファイルで %1 件の一致を表示中 · %3 行を検索 · %4。さらに結果を見るには再度検索してください。</translation>
+        <translation type="vanished">⏸ ユーザーの要求により停止しました — %2 個のファイルで %1 件の一致を表示中 · %3 行を検索 · %4。さらに結果を見るには再度検索してください。</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.</source>
-        <translation>✓ %2 個のファイルで %1 件の一致 · %3 個のファイル、%4 行を %5 で検索しました。</translation>
+        <translation type="vanished">✓ %2 個のファイルで %1 件の一致 · %3 個のファイル、%4 行を %5 で検索しました。</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+42"/>
         <source>Notepatra — Project Search</source>
         <translation>Notepatra — プロジェクト検索</translation>
     </message>
@@ -10659,13 +11760,12 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         </translation>
     </message>
     <message>
-        <location line="+3"/>
         <source>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
-        <translation>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</translation>
+        <translation type="vanished">🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+27"/>
         <source>Walking folder tree — %1 files discovered · %2 elapsed</source>
         <translation>フォルダーツリーを走査中 — %1 個のファイルを検出 · 経過 %2</translation>
     </message>
@@ -10685,7 +11785,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1757"/>
+        <location line="-1797"/>
         <source>Invalid regex: %1</source>
         <translation>無効な正規表現: %1</translation>
     </message>
@@ -10763,12 +11863,12 @@ POST/PUT/PATCH リクエスト用です。ここでも {{variables}} を使え�
     </message>
     <message>
         <location line="-28"/>
-        <location line="+999"/>
+        <location line="+1004"/>
         <source>Import cURL</source>
         <translation>cURL をインポート</translation>
     </message>
     <message>
-        <location line="-998"/>
+        <location line="-1003"/>
         <source>Fill the request from a pasted curl command</source>
         <translation>貼り付けた curl コマンドからリクエストを入力</translation>
     </message>
@@ -10875,12 +11975,12 @@ POST/PUT/PATCH リクエスト用です。ここでも {{variables}} を使え�
     <message>
         <location line="+10"/>
         <location line="+21"/>
-        <location line="+677"/>
+        <location line="+682"/>
         <source>A request is still running. Cancel it first.</source>
         <translation>リクエストがまだ実行中です。先にキャンセルしてください。</translation>
     </message>
     <message>
-        <location line="-693"/>
+        <location line="-698"/>
         <location line="+22"/>
         <source>Not sent</source>
         <translation>未送信</translation>
@@ -11028,7 +12128,7 @@ Sending…</source>
         <translation>%2 のうち最初の %1 を表示しています。レスポンス全体を取得するには [タブで開く] または [保存…] を使ってください。</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Binary response: not shown as text. Use Save… to keep it.</source>
         <translation>バイナリのレスポンス: テキストとしては表示されません。保持するには [保存…] を使ってください。</translation>
     </message>
@@ -11121,7 +12221,7 @@ Sending…</source>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+240"/>
+        <location filename="../src/rustbridge.cpp" line="+296"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>行番号と列番号は修正前のテキストを基準にしています。[差分を表示] で両方を確認できます。</translation>
     </message>
@@ -11129,7 +12229,7 @@ Sending…</source>
 <context>
     <name>SearchResultsPanel</name>
     <message>
-        <location filename="../src/searchresults.cpp" line="+62"/>
+        <location filename="../src/searchresults.cpp" line="+98"/>
         <source>  Search Results</source>
         <translation>  検索結果</translation>
     </message>
@@ -11149,7 +12249,7 @@ Sending…</source>
         <translation>積み重なったすべての検索セッション (とディスク上の履歴) をクリア</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+91"/>
         <source>&amp;Open</source>
         <translation>開く(&amp;O)</translation>
     </message>
@@ -11180,17 +12280,32 @@ Sending…</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>Clear &amp;all sessions</source>
-        <translation>すべてのセッションをクリア(&amp;S)</translation>
+        <source>Clea&amp;r all sessions</source>
+        <translation>すべてのセッションをクリア(&amp;R)</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+171"/>
+        <source>Search &quot;%1&quot; — searching… · %2</source>
+        <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
+        <translation>「%1」を検索 — 検索中… · %2</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Search &quot;%1&quot; — %2 · %3</source>
+        <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
+        <translation>「%1」を検索 — %2 · %3</translation>
+    </message>
+    <message>
+        <source>Clear &amp;all sessions</source>
+        <translation type="vanished">すべてのセッションをクリア(&amp;S)</translation>
+    </message>
+    <message>
         <source>🔎  Search &quot;%1&quot; — searching… · %2</source>
         <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
-        <translation>🔎  「%1」を検索 — 検索中… · %2</translation>
+        <translation type="vanished">🔎  「%1」を検索 — 検索中… · %2</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="-6"/>
         <source>no hits</source>
         <translation>ヒットなし</translation>
     </message>
@@ -11215,13 +12330,12 @@ Sending…</source>
         </translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>🔎  Search &quot;%1&quot; — %2 · %3</source>
         <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
-        <translation>🔎  「%1」を検索 — %2 · %3</translation>
+        <translation type="vanished">🔎  「%1」を検索 — %2 · %3</translation>
     </message>
     <message numerus="yes">
-        <location line="+20"/>
+        <location line="+24"/>
         <source>  %1 (%n hit(s))</source>
         <extracomment>Search results file row: %1 = file name, %n = number of hits.</extracomment>
         <translation>
@@ -11229,10 +12343,19 @@ Sending…</source>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
         <translation>  %1 行目:	%2</translation>
+    </message>
+</context>
+<context>
+    <name>Shortcuts</name>
+    <message>
+        <location filename="../src/shortcut_hints.h" line="+101"/>
+        <source>%1 or %2</source>
+        <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
+        <translation>%1 または %2</translation>
     </message>
 </context>
 <context>
@@ -11295,9 +12418,13 @@ Sending…</source>
         <translation>出力をコピー</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>💡 Paste SQL into the panel below, choose dialect, click Format</source>
-        <translation>💡 下のパネルに SQL を貼り付け、方言を選んで [整形] をクリックしてください</translation>
+        <translation type="vanished">💡 下のパネルに SQL を貼り付け、方言を選んで [整形] をクリックしてください</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Paste SQL into the panel below, choose dialect, click Format</source>
+        <translation>下のパネルに SQL を貼り付け、方言を選んで [整形] をクリックしてください</translation>
     </message>
     <message>
         <location line="+35"/>
@@ -11728,7 +12855,7 @@ Sending…</source>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+310"/>
+        <location filename="../src/terminal.cpp" line="+318"/>
         <source>Terminal</source>
         <translation>ターミナル</translation>
     </message>
@@ -11781,7 +12908,7 @@ Sending…</source>
 </translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+125"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: No such directory&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: そのようなディレクトリはありません&lt;/span&gt;</translation>
     </message>
@@ -11801,7 +12928,7 @@ Sending…</source>
         <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` が見つかりません — 対話型の CLI をインラインで実行するには util-linux をインストールしてください。&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 を実行中 — 下に入力すると入力として送信されます。終了するには [停止] を押してください&lt;/span&gt;</translation>
     </message>
@@ -11814,6 +12941,21 @@ Sending…</source>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;No terminal emulator found on PATH.&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;PATH にターミナルエミュレーターが見つかりません。&lt;/span&gt;</translation>
+    </message>
+</context>
+<context>
+    <name>TypingComposer</name>
+    <message>
+        <location filename="../src/typing_composer.cpp" line="+261"/>
+        <source>You are typing:</source>
+        <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
+        <translation>入力中:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Space: pick  ·  Up/Down: choose  ·  Esc: keep Latin</source>
+        <extracomment>Typing popup footer: the keys that choose a candidate.</extracomment>
+        <translation>Space: 確定  ·  上下キー: 選択  ·  Esc: ラテン文字のまま</translation>
     </message>
 </context>
 <context>
@@ -12090,8 +13232,12 @@ The download has been deleted. Your current installation is untouched.</source>
     </message>
     <message>
         <location line="+15"/>
+        <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use the View JSON instead button, or a native ```chart block — those render on every platform.</source>
+        <translation>インラインの Vega-Lite グラフは macOS では使用できません (Apple Silicon 向けの Qt5 WebEngine がないため)。[代わりに JSON を表示] ボタンを使うか、ネイティブの ```chart ブロックを使ってください — これらはすべてのプラットフォームで描画されます。</translation>
+    </message>
+    <message>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
-        <translation>インラインの Vega-Lite グラフは macOS では使用できません (Apple Silicon 向けの Qt5 WebEngine がないため)。[JSON を表示] を使うか、ネイティブの ```chart ブロックを使ってください — これらはすべてのプラットフォームで描画されます。</translation>
+        <translation type="vanished">インラインの Vega-Lite グラフは macOS では使用できません (Apple Silicon 向けの Qt5 WebEngine がないため)。[JSON を表示] を使うか、ネイティブの ```chart ブロックを使ってください — これらはすべてのプラットフォームで描画されます。</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -12115,9 +13261,143 @@ The download has been deleted. Your current installation is untouched.</source>
     </message>
 </context>
 <context>
+    <name>VirtualKeyboard</name>
+    <message>
+        <location filename="../src/vkeyboard.cpp" line="+239"/>
+        <source>Keys</source>
+        <translation>キー</translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <location line="+46"/>
+        <source>Quick insert:</source>
+        <translation>クイック挿入:</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>Shift</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Shift</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>AltGr</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>AltGr</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Space</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Space</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>← Backspace</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>← Backspace</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enter</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Enter</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>%1 (Shift: %2)</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 (Shift: %2)</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <location line="+10"/>
+        <location line="+94"/>
+        <source>On-Screen Keyboard</source>
+        <translation>スクリーンキーボード</translation>
+    </message>
+    <message>
+        <location line="-32"/>
+        <source>Drag to move · resize from the corner</source>
+        <translation>ドラッグで移動 · 角からサイズを変更</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Transparent</source>
+        <translation>透過</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Let the editor show through the floating keyboard</source>
+        <translation>フローティングキーボードを透かしてエディターを表示</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+1"/>
+        <source>Opacity</source>
+        <translation>不透明度</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Layout</source>
+        <translation>キー配列</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Click with the mouse</source>
+        <translation>マウスでクリック</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Type on your keyboard</source>
+        <translation>キーボードで入力</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Each key you press on your own keyboard types the key in the same place on this layout. Shortcuts with Ctrl, Alt or Cmd work as usual.</source>
+        <translation>手元のキーボードで押したキーは、この配列の同じ位置にあるキーとして入力されます。Ctrl、Alt、Cmd を使うショートカットは通常どおり動作します。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+1"/>
+        <source>Close the keyboard</source>
+        <translation>キーボードを閉じる</translation>
+    </message>
+    <message>
+        <location line="+192"/>
+        <source>Float</source>
+        <translation>フローティング</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Dock at bottom</source>
+        <translation>下部にドッキング</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undock into a window you can move</source>
+        <translation>ドッキングを解除して移動できるウィンドウにする</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dock the keyboard at the bottom of the window</source>
+        <translation>キーボードをウィンドウの下部にドッキング</translation>
+    </message>
+    <message>
+        <location line="+155"/>
+        <source>Key pressed: %1</source>
+        <translation>押されたキー: %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Click a text field first</source>
+        <translation>先にテキストフィールドをクリックしてください</translation>
+    </message>
+</context>
+<context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+223"/>
+        <location filename="../src/welcome.cpp" line="+221"/>
         <source>Welcome to Notepatra</source>
         <translation>Notepatra へようこそ</translation>
     </message>
@@ -12127,9 +13407,13 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>ローカル優先の AI (クラウドは任意) を備えたネイティブ C++/Rust コードエディター。AI 時代のために作られ、永久に無料、テレメトリなし、必須の APIキーもありません*。</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via Settings → AI; those requests leave your machine if you do.</source>
-        <translation>* [設定] → [AI] でクラウドの LLM (OpenAI / OpenRouter など) をオプトインで利用することもできます。その場合、リクエストはマシンの外に送信されます。</translation>
+        <translation type="vanished">* [設定] → [AI] でクラウドの LLM (OpenAI / OpenRouter など) をオプトインで利用することもできます。その場合、リクエストはマシンの外に送信されます。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) in the AI panel; those requests leave your machine if you do.</source>
+        <translation>* AI パネルでクラウドの LLM (OpenAI / OpenRouter など) をオプトインで利用することもできます。その場合、リクエストはマシンの外に送信されます。</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -12380,7 +13664,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>すべて折りたたむ</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+44"/>
         <source>Tip: run &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; for a local AI Assistant. With Ollama, your code stays on your machine. Cloud backends (OpenAI, OpenRouter, Azure, Ollama Cloud) are available too — opt-in.</source>
         <translation>ヒント: ローカルの AIアシスタントを使うには &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; を実行してください。Ollama なら、コードはマシンの外に出ません。クラウドのバックエンド (OpenAI、OpenRouter、Azure、Ollama Cloud) もオプトインで利用できます。</translation>
     </message>
@@ -12393,7 +13677,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+547"/>
+        <location filename="../src/main.cpp" line="+553"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>別の Notepatra が実行中ですが応答していません — 一時的なウィンドウを開きました。保存済みのセッションは変更されていません。</translation>
     </message>

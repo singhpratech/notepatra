@@ -1,0 +1,5 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/emoji">
+    <file alias="emoji_table.txt" compress="9" threshold="0">emoji/emoji_table.txt</file>
+</qresource>
+</RCC>
