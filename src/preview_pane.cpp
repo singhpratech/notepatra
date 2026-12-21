@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "preview_pane.h"
+#include "fonts.h"
 
 #include "config.h"
 #include "editor.h"
@@ -330,12 +331,12 @@ void PreviewPane::applyChrome() {
     m_browser->document()->setDefaultStyleSheet(QStringLiteral(
         "body { color: %1; }"
         "a { color: %2; }"
-        "pre, code { background-color: %3; font-family: monospace; }"
+        "pre, code { background-color: %3; font-family: '%6', monospace; }"
         "table { border-color: %4; }"
         "th { background-color: %3; }"
         "td, th { border-color: %4; padding: 4px; }"
         "blockquote { color: %5; }")
-        .arg(c.fg, c.linkFg, c.codeBg, c.border, c.dimFg));
+        .arg(c.fg, c.linkFg, c.codeBg, c.border, c.dimFg, notepatraMonoFamily()));
     m_sql->applyColors(c);
 }
 

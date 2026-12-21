@@ -22,6 +22,19 @@ static QString textFromResult(TextResult r) {
     return result;
 }
 
+// The decoded text of a file. QString::fromUtf8 drops a leading EF BB BF as
+// if it were a byte-order mark, but the core has already taken the file's
+// BOM off: one still at the start is a character of the text (a file saved
+// with two BOMs, or one starting with U+FEFF), so it is kept.
+static QString fileTextFromUtf8(const char *p, qint64 len) {
+    qint64 i = 0;
+    while (i + 3 <= len && uchar(p[i]) == 0xEF && uchar(p[i + 1]) == 0xBB &&
+           uchar(p[i + 2]) == 0xBF)
+        i += 3;
+    if (i == 0) return QString::fromUtf8(p, int(len));
+    return QString(int(i / 3), QChar(0xFEFF)) + QString::fromUtf8(p + i, int(len - i));
+}
+
 static QByteArray toUtf8(const QString &s) {
     return s.toUtf8();
 }
@@ -33,7 +46,7 @@ LoadResult loadFile(const QString &path) {
     FileLoadResult r = npc_load_file(pathBytes.constData());
 
     LoadResult result;
-    result.text = r.text ? QString::fromUtf8(r.text, r.text_len) : QString();
+    result.text = r.text ? fileTextFromUtf8(r.text, qint64(r.text_len)) : QString();
     result.encoding = fromRust(r.encoding);
     result.eolMode = r.eol_mode;
     result.fileSize = r.file_size;
@@ -120,6 +133,23 @@ QVector<Match> findAll(const QString &text, const QString &pattern,
     return matches;
 }
 
+QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
+                        bool isRegex, bool caseSensitive, qint64 from, qint64 to,
+                        qint64 limit) {
+    int invalid = 0;
+    SearchResult r = npc_find_from(data, size_t(len), pattern.constData(), isRegex ? 1 : 0,
+                                   caseSensitive ? 1 : 0, size_t(from), size_t(to),
+                                   size_t(limit), &invalid);
+    QVector<Match> matches;
+    if (r.positions && r.count > 0) {
+        matches.reserve(int(r.count));
+        for (size_t i = 0; i < r.count; i++)
+            matches.append(Match{ r.positions[i], r.lengths ? r.lengths[i] : 0 });
+        npc_free_matches(r);
+    }
+    return matches;
+}
+
 size_t countMatches(const QString &text, const QString &pattern,
                     bool isRegex, bool caseSensitive) {
     QByteArray t = toUtf8(text);
@@ -136,6 +166,11 @@ QString replaceAll(const QString &text, const QString &pattern,
     return textFromResult(npc_replace_all(t.constData(), t.size(), p.constData(),
                                           r.constData(), isRegex ? 1 : 0,
                                           caseSensitive ? 1 : 0));
+}
+
+QString regexEscape(const QString &literal) {
+    QByteArray b = toUtf8(literal);
+    return textFromResult(npc_regex_escape(b.constData(), b.size()));
 }
 
 // ── Hashing ──

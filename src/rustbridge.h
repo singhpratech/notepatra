@@ -51,10 +51,20 @@ struct Match {
 
 QVector<Match> findAll(const QString &text, const QString &pattern,
                        bool isRegex, bool caseSensitive, bool wholeWord);
+// Matches starting in [from, to) of UTF-8 bytes searched in place (no copy;
+// the whole buffer is the context for ^ and \b), at most `limit` of them.
+QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
+                        bool isRegex, bool caseSensitive, qint64 from, qint64 to,
+                        qint64 limit);
 size_t countMatches(const QString &text, const QString &pattern,
                     bool isRegex, bool caseSensitive);
 QString replaceAll(const QString &text, const QString &pattern,
                    const QString &replacement, bool isRegex, bool caseSensitive);
+// Escape a literal for the patterns above. Use this, never
+// QRegularExpression::escape: Qt escapes every non-ASCII character and the
+// Rust regex engine rejects those escapes, so a whole-word search for
+// "café" or a Hindi/CJK word silently matched nothing.
+QString regexEscape(const QString &literal);
 
 // Hashing
 QString computeHash(const QByteArray &data, int algo);

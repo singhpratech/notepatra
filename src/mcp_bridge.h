@@ -87,6 +87,9 @@ struct McpEditorHost {
     // Literal (non-regex) find/replace; → occurrence count, -1 on failure.
     std::function<int(int, const QString &, const QString &, bool)> applyEdit;
     std::function<bool(int)> saveTab;             // path-ful tabs only
+    // Why the last save of tab i was refused for its encoding (the editor's
+    // lastSaveError(); empty for a plain write failure or when unset).
+    std::function<QString(int)> saveError;
     // v0.1.121 (issue #4): "Save As" — write tab i to a NEW absolute path
     // (the bridge has already validated it). Reuses Editor::saveFile(path);
     // unset ⇒ save_tab with a "path" arg is refused as unsupported.
