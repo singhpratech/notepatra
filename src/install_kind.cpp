@@ -3,6 +3,7 @@
 #include "install_kind.h"
 
 #include <QDir>
+#include <QCoreApplication>
 #include <QObject>
 #include <QVector>
 
@@ -95,12 +96,12 @@ InstallKind detectInstallKind(const WindowsInstallFacts &facts) {
 
 QString installKindLabel(InstallKind kind) {
     switch (kind) {
-    case InstallKind::Msi:          return QObject::tr("MSI installer");
-    case InstallKind::PerUserSetup: return QObject::tr("per-user setup");
-    case InstallKind::Portable:     return QObject::tr("portable zip");
+    case InstallKind::Msi:          return QCoreApplication::translate("InstallKind", "MSI installer");
+    case InstallKind::PerUserSetup: return QCoreApplication::translate("InstallKind", "per-user setup");
+    case InstallKind::Portable:     return QCoreApplication::translate("InstallKind", "portable zip");
     case InstallKind::Unknown:      break;
     }
-    return QObject::tr("unknown");
+    return QCoreApplication::translate("InstallKind", "unknown", "install kind");
 }
 
 #ifdef Q_OS_WIN
