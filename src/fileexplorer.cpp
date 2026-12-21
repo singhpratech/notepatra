@@ -157,23 +157,18 @@ FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
     // root and hands search_project the whole disk. The flag has no way back.
     //
     // Both signals below are user-commit events; neither can fire mid-typing.
-    auto navigateTo = [this](const QString &path) {
-        if (!QFileInfo(path).isDir()) return;
-        m_rootPath = path;
-        m_rootExplicit = true;  // a deliberate, committed choice
-        m_model->setRootPath(path);
-        m_tree->setRootIndex(m_proxy->mapFromSource(m_model->index(path)));
-    };
     connect(m_pathCombo, QOverload<int>::of(&QComboBox::activated), this,
-            [this, navigateTo](int) { navigateTo(m_pathCombo->currentText()); });
+            [this](int) { navigateTo(m_pathCombo->currentText(), true); });
     if (auto *edit = m_pathCombo->lineEdit())
         connect(edit, &QLineEdit::returnPressed, this,
-                [this, navigateTo] { navigateTo(m_pathCombo->currentText()); });
+                [this] { navigateTo(m_pathCombo->currentText(), true); });
 
+    // ↑ and double-click on a folder used to set only the path box text,
+    // which stopped navigating once the box stopped following its text, so
+    // the tree never moved. They re-root the tree directly now.
     connect(upBtn, &QPushButton::clicked, this, [this]() {
         QDir dir(m_rootPath);
-        if (dir.cdUp())
-            m_pathCombo->setCurrentText(QDir::toNativeSeparators(dir.absolutePath()));
+        if (dir.cdUp()) navigateTo(dir.absolutePath(), false);
     });
 
     connect(m_tree, &QTreeView::doubleClicked, this, [this](const QModelIndex &proxyIdx) {
@@ -182,7 +177,7 @@ FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
         if (QFileInfo(path).isFile())
             emit fileOpenRequested(path);
         else if (QFileInfo(path).isDir())
-            m_pathCombo->setCurrentText(QDir::toNativeSeparators(path));
+            navigateTo(path, false);
     });
 
     // v0.1.61 — right-click menu: Hide adds the clicked node's absolute
@@ -221,11 +216,22 @@ FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
 }
 
 void FileExplorer::setRoot(const QString &path) {
-    if (QFileInfo(path).isDir()) {
-        m_rootPath = path;
-        m_rootExplicit = true;  // Open Folder / restored workspace
-        m_pathCombo->setCurrentText(QDir::toNativeSeparators(path));
-    }
+    navigateTo(path, true);  // Open Folder / dropped folder / restored workspace
+}
+
+// Re-root the tree at `path` and show it in the path box. A commit (Open
+// Folder, a dropdown pick, Enter) makes it the workspace. Browsing (↑,
+// double-click) moves an already-chosen workspace along with the tree, but
+// never turns the home-directory placeholder into a workspace.
+void FileExplorer::navigateTo(const QString &path, bool commit) {
+    if (path.isEmpty() || !QFileInfo(path).isDir()) return;
+    // Stored as given: the workspace root keys per-workspace state (AI chat
+    // history), so it is not re-spelled here.
+    m_rootPath = path;
+    if (commit) m_rootExplicit = true;
+    m_model->setRootPath(path);
+    m_tree->setRootIndex(m_proxy->mapFromSource(m_model->index(path)));
+    m_pathCombo->setCurrentText(QDir::toNativeSeparators(path));
 }
 
 QStringList FileExplorer::hiddenPaths() const {

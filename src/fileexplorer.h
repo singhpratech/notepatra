@@ -50,6 +50,8 @@ signals:
     void hiddenPathsChanged(const QStringList &paths);
 
 private:
+    void navigateTo(const QString &path, bool commit);
+
     QFileSystemModel *m_model;
     QTreeView *m_tree;
     QComboBox *m_pathCombo;
