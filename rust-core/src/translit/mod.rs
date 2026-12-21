@@ -13,6 +13,7 @@ mod indic;
 mod kana;
 mod kbest;
 mod korean;
+mod lexicon;
 mod pinyin;
 mod table;
 #[cfg(test)]
