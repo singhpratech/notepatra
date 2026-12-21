@@ -298,6 +298,44 @@ static void testFollowUpStartedFromFinished(bool trailingNewline) {
                      qPrintable(errs.join('|')), server.requests);
 }
 
+static QStringList runOneBody(const QByteArray &body, int *finishedCount, qint64 *ms) {
+    SequenceServer server({body});
+    OllamaClient client;
+    client.setBackend(OllamaClient::Ollama);
+    client.setBaseUrl(QString("http://127.0.0.1:%1").arg(server.port()));
+    client.setModel("fake");
+    QStringList errs;
+    int fin = 0;
+    QObject::connect(&client, &OllamaClient::finished, [&](const QString &) { ++fin; });
+    QObject::connect(&client, &OllamaClient::error, [&](const QString &e) { errs << e; });
+    QElapsedTimer t;
+    t.start();
+    client.generate("hello");
+    while (t.elapsed() < 20000 && errs.isEmpty() && fin == 0)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    if (ms) *ms = t.elapsed();
+    QElapsedTimer tail;
+    tail.start();
+    while (tail.elapsed() < 300) QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    if (finishedCount) *finishedCount = fin;
+    return errs;
+}
+
+// A 200 reply that is not an Ollama stream must end the request with an
+// error, not leave the caller waiting; so must a "line" of many megabytes.
+static void testNotAStream() {
+    std::printf("-- 200 reply that is not an Ollama stream\n");
+    int fin = -1;
+    QStringList e = runOneBody("<html><body>proxy login</body></html>", &fin, nullptr);
+    CHECK(e.size() == 1 && fin == 0, "an HTML 200 reply is one error");
+    e = runOneBody(QByteArray(), &fin, nullptr);
+    CHECK(e.size() == 1 && fin == 0, "an empty 200 reply is one error");
+    qint64 ms = 0;
+    e = runOneBody(QByteArray(17 * 1024 * 1024, 'a'), &fin, &ms);
+    CHECK(e.size() == 1 && fin == 0, "17 MB with no line break is one error");
+    CHECK(ms < 15000, "and it does not take long");
+}
+
 int main(int argc, char **argv) {
     // The interaction log writes under the config dir: keep it in a temp HOME.
     QTemporaryDir home;
@@ -322,6 +360,7 @@ int main(int argc, char **argv) {
     testTruncatedStreamStillReported();
     testFollowUpStartedFromFinished(true);
     testFollowUpStartedFromFinished(false);
+    testNotAStream();
 
     std::printf("test_ollama_stream: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

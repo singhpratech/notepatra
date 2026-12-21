@@ -525,6 +525,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     m_fullResponse.clear();
     m_sseBuffer.clear();
     m_ndjsonBuffer.clear();
+    m_sawFrame = false;
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -843,6 +844,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     m_fullResponse.clear();
     m_sseBuffer.clear();
     m_ndjsonBuffer.clear();
+    m_sawFrame = false;
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -1007,12 +1009,33 @@ void OllamaClient::onReadyReadOllama() {
     // A network read can end in the middle of a line, even in the middle of
     // a UTF-8 character inside a token. Keep the unfinished tail for the
     // next read; parse only complete lines.
+    if (m_ndjsonOwner != m_reply) m_ndjsonBuffer.clear();
+    m_ndjsonOwner = m_reply;
+    const int scanFrom = m_ndjsonBuffer.size();
+    m_ndjsonBuffer += m_reply->readAll();  // amortised append, no re-copy
+    if (m_ndjsonBuffer.indexOf('\n', scanFrom) < 0) {
+        // No line ended in this read. Look only at the new bytes, so a long
+        // line costs O(n), and refuse a "line" no real frame comes near.
+        if (m_ndjsonBuffer.size() > kMaxNdjsonLineBytes) {
+            // Never abort() a reply inside its own readyRead (MAINTAINING.md
+            // socket rule): detach it now, abort it from the event loop.
+            QNetworkReply *r = m_reply;
+            disconnect(r, nullptr, this, nullptr);
+            m_reply = nullptr;
+            m_ndjsonBuffer.clear();
+            m_done = true;
+            QMetaObject::invokeMethod(r, [r] { r->abort(); r->deleteLater(); },
+                                      Qt::QueuedConnection);
+            emit error(QStringLiteral("The server sent more than %1 MB without a line "
+                                      "break; that is not an Ollama stream.")
+                           .arg(kMaxNdjsonLineBytes / (1024 * 1024)));
+        }
+        return;
+    }
     // The buffer is taken out before parsing: a handler below may start the
     // next request, and that request must start from an empty buffer.
-    if (m_ndjsonOwner != m_reply) m_ndjsonBuffer.clear();
-    const QByteArray buf = m_ndjsonBuffer + m_reply->readAll();
-    m_ndjsonBuffer.clear();
-    m_ndjsonOwner = m_reply;
+    QByteArray buf;
+    buf.swap(m_ndjsonBuffer);
     const QNetworkReply *reply = m_reply;
     int from = 0;
     int nl;
@@ -1031,6 +1054,7 @@ bool OllamaClient::handleOllamaLine(const QByteArray &line) {
     QJsonParseError perr{};  // hardening: capture parse errors
     QJsonDocument doc = QJsonDocument::fromJson(line, &perr);
     if (perr.error != QJsonParseError::NoError || doc.isNull() || !doc.isObject()) return true;  // hardening: skip malformed/non-object frames
+    m_sawFrame = true;
     QJsonObject obj = doc.object();
     if (obj.contains("error")) {
         // Single-outcome guard: mark the request terminal BEFORE emitting
@@ -1393,6 +1417,16 @@ void OllamaClient::onFinishedOllama() {
         if (!handleOllamaLine(line) || m_reply != reply) break;
     }
     if (m_reply != reply) return;  // replaced or cancelled: not ours any more
+    if (!m_done && !m_sawFrame) {
+        // HTTP 200 but not one Ollama frame (an HTML page, a proxy's reply,
+        // an empty body): say so instead of leaving the caller waiting.
+        m_done = true;
+        m_reply = nullptr;
+        reply->deleteLater();
+        emit error(QStringLiteral("The server's reply was not an Ollama stream (HTTP %1).")
+                       .arg(httpStatus));
+        return;
+    }
     if (!m_done && !m_fullResponse.isEmpty()) {
         m_done = true;
         // v0.1.115 — mid-stream truncation. The transport finished but no

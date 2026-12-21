@@ -196,6 +196,10 @@ private:
     // never be read as the start of the next one (a stale tool-call + done
     // frame replayed into the follow-up request loops the agent forever).
     QPointer<QNetworkReply> m_ndjsonOwner;
+    // At least one JSON frame arrived for the current request.
+    bool m_sawFrame = false;
+    // A line longer than this is not an Ollama frame; the request fails.
+    static constexpr int kMaxNdjsonLineBytes = 16 * 1024 * 1024;
     bool m_done = false;
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is
