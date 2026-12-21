@@ -1700,10 +1700,11 @@ static void testSystemThemeNotProbedPerClick(MainWindow &mw, Editor *ed) {
 // thread, every click into the window froze it that long. It now runs on a
 // worker, and the answer is applied when it arrives, if it changed.
 static std::atomic<int> g_slowProbes{0};
+static std::atomic<bool> g_slowProbeDark{true};  // the worker's answer
 static QString slowFakeThemeProbe() {
     ++g_slowProbes;
     QThread::msleep(500);
-    return g_fakeSystemTheme;
+    return g_slowProbeDark ? "Dark" : "Light";
 }
 
 static void testSystemThemeProbeOffGuiThread(MainWindow &mw, Editor *ed) {
@@ -1738,7 +1739,7 @@ static void testSystemThemeProbeOffGuiThread(MainWindow &mw, Editor *ed) {
            mw.isActiveWindow() && !paperIsDark());
 
     cache.probe = slowFakeThemeProbe;
-    g_fakeSystemTheme = "Dark";
+    g_slowProbeDark = true;
     const int before = g_slowProbes;
     QEvent activation(QEvent::ActivationChange);
     QElapsedTimer t;
@@ -1754,6 +1755,23 @@ static void testSystemThemeProbeOffGuiThread(MainWindow &mw, Editor *ed) {
                .arg(g_slowProbes - before).arg(npIsDarkTheme()).arg(paperIsDark())
                .toUtf8().constData(),
            g_slowProbes == before + 1 && npIsDarkTheme() && paperIsDark());
+
+    // A worker started before a ThemeChange finishes after it: its answer
+    // is older than the one the ThemeChange applied, and is dropped.
+    pump(3200, nullptr);  // the activation throttle again
+    g_slowProbeDark = false;  // the worker will say Light, after 500 ms
+    QApplication::sendEvent(&mw, &activation);
+    cache.probe = fakeThemeProbe;
+    g_fakeSystemTheme = "Dark";  // the OS, asked now, says Dark
+    QApplication::sendEvent(&mw, &themeChange);
+    const int slowBefore = g_slowProbes;
+    pump(1500, nullptr);
+    EXPECT(QString("a worker answer older than a ThemeChange is dropped (cache %1, editor "
+                   "dark %2, worker ran %3)")
+               .arg(systemThemeCache().value).arg(paperIsDark()).arg(g_slowProbes - before)
+               .toUtf8().constData(),
+           systemThemeCache().value == "Dark" && npIsDarkTheme() && paperIsDark()
+               && g_slowProbes == before + 2 && slowBefore >= before + 1);
 
     cache.probe = fakeThemeProbe;
     g_fakeSystemTheme = "Light";

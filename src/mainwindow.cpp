@@ -7673,14 +7673,16 @@ void MainWindow::followSystemTheme(bool force) {
     m_systemThemeChecked.start();
     m_systemThemeProbing = true;
     QString (*const probe)() = systemThemeCache().probe;
+    const unsigned startedAt = systemThemeCache().generation;
     auto *watcher = new QFutureWatcher<QString>(this);
-    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher]() {
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, startedAt]() {
         watcher->deleteLater();
         m_systemThemeProbing = false;
         const QString now = watcher->result();
         const SystemThemeCache &cache = systemThemeCache();
         const QString before = cache.valid ? cache.value : QString();
-        storeSystemTheme(now);
+        // Outdated if a ThemeChange or the menu probed while this ran.
+        if (!storeSystemTheme(now, startedAt)) return;
         if (now != before && !m_applyingTheme
             && Config::instance().theme.compare("System", Qt::CaseInsensitive) == 0)
             applyThemeToAll(resolveTheme("System"));
