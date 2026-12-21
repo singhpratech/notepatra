@@ -459,12 +459,8 @@ void testSummary(MainWindow *mw, const QString &dir) {
     }
     mw->openFile(path);
     pump(100);
-    QAction *summary = nullptr;
-    for (QAction *a : mw->findChildren<QAction *>())
-        // The window's menus keep the language they were built in.
-        if (a->text() == QLatin1String("Summary...") ||
-            a->text() == QCoreApplication::translate("MainWindow", "Summary..."))
-            summary = a;
+    // By name: the window's menus keep the language they were built in.
+    auto *summary = mw->findChild<QAction *>(QStringLiteral("actSummary"));
     EXPECT("Summary action found (setup)", summary != nullptr);
     if (!summary) return;
     QString text;

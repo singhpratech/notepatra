@@ -4938,7 +4938,7 @@ void MainWindow::buildMenus() {
     foldMenu->addAction(tr("Unfold All"), this, [E]() { if (auto *e = E()) e->clearFolds(); }, QKeySequence("Alt+Shift+0"));
 
     view->addSeparator();
-    view->addAction(tr("Summary..."), this, [E, this]() {
+    QAction *summaryAct = view->addAction(tr("Summary..."), this, [E, this]() {
         auto *e = E(); if (!e) return;
         // Native digits at full size: rich text only when there are any.
         QMessageBox::information(this, tr("Summary"), npRichDigits(
@@ -4948,6 +4948,7 @@ void MainWindow::buildMenus() {
             .arg(e->language()).arg(e->encoding()).arg(e->eolModeName()),
             QApplication::font("QMessageBox")));
     });
+    summaryAct->setObjectName(QStringLiteral("actSummary"));
     view->addSeparator();
 
     auto *explorerAct = view->addAction(tr("Folder as Workspace"));
