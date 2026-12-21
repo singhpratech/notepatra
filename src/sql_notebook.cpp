@@ -555,6 +555,7 @@ void SqlNotebookWidget::startRun(QObject *doc, int id, const QString &sql, const
         return;
     }
     const bool allow = m_allowWrites->isChecked();
+    rec.unvettedBatch = allow;  // the user's own batch: DuckDB may run every statement
     m_runInterruptible = rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0;
     slot->hasResult = false;
     m_runDoc = doc;

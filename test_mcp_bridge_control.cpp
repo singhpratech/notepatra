@@ -496,7 +496,7 @@ int main(int argc, char *argv[]) {
 
     // ── R2: line breaks and control characters on the card ──
     // A comment holding a line break engines read differently is refused by
-    // the gate before any card (round 9); outside a comment those breaks
+    // the gate before any card; outside a comment those breaks
     // are shown as line breaks on the card.
     r = call("execute_sql", {{"connection_name", "db"},
                              {"sql", "UPDATE t SET a=1 WHERE id=5 -- note\rOR 1=1"}});

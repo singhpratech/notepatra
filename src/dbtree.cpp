@@ -135,49 +135,23 @@ QVector<TableEntry> introspectViaDuckDb(const DbConnections::Record &r,
                                         QString *outError) {
     QVector<TableEntry> out;
     DuckDb::Client c;
-    QString openErr;
-    const QString dbField = r.database.trimmed();
-    QString openPath = ":memory:";
-    QString registerCsv, registerParquet, registerJson;
-    if (dbField.isEmpty() || dbField == ":memory:") openPath = ":memory:";
-    else if (dbField.endsWith(".duckdb", Qt::CaseInsensitive)
-          || dbField.endsWith(".db", Qt::CaseInsensitive))      openPath = dbField;
-    else if (dbField.endsWith(".csv",     Qt::CaseInsensitive)) registerCsv     = dbField;
-    else if (dbField.endsWith(".parquet", Qt::CaseInsensitive)) registerParquet = dbField;
-    else if (dbField.endsWith(".json",    Qt::CaseInsensitive)
-          || dbField.endsWith(".ndjson",  Qt::CaseInsensitive)) registerJson    = dbField;
-    DuckDb::Client::Use use;
-    use.who = QStringLiteral("the database tree");
-    // Reading the tree needs a reader slot only, so it works next to other
-    // readers; a file that does not exist yet is created as before.
-    const bool readOnly = openPath != QLatin1String(":memory:")
-                          && QFileInfo::exists(DuckDb::Client::localPath(openPath));
-    if (!c.open(openPath, &openErr, readOnly, use)) {
-        if (outError) *outError = openErr;
-        return out;
-    }
-    if (!registerCsv.isEmpty())     c.registerCsv(registerCsv, "data", &openErr);
-    if (!registerParquet.isEmpty()) c.registerParquet(registerParquet, "data", &openErr);
-    if (!registerJson.isEmpty())    c.registerJson(registerJson, "data", &openErr);
-    // The same file lockdown as the AI's reads: reading the catalog needs no
-    // file or network access, so nothing the database holds can reach one.
-    QString sandboxErr;
-    if (!c.disableExternalAccess(&sandboxErr)) {
-        if (outError) *outError = sandboxErr;
-        return out;
-    }
+    if (!DbSchema::openDuckDbForIntrospection(r, c, outError)) return out;
 
     QString tablesErr;
-    auto tables = c.listTables(&tablesErr);
+    const auto tables = c.listTables(&tablesErr);
     if (!tablesErr.isEmpty() && outError) *outError = tablesErr;
-    for (const auto &t : tables) {
+    // Every table's columns in one query (a query per table is quadratic in
+    // DuckDB), matched back by catalog, schema and name.
+    QString colErr;
+    const auto columns = c.describeTables(tables, &colErr);
+    if (!colErr.isEmpty() && outError && outError->isEmpty()) *outError = colErr;
+    for (int i = 0; i < tables.size(); ++i) {
+        const auto &t = tables[i];
         TableEntry e;
         e.schema = t.schema;
         e.name   = t.name;
         e.type   = t.kind;
-        QString colErr;
-        auto cols = c.describeTable(t.schema, t.name, &colErr, t.catalog);
-        for (const auto &col : cols) {
+        for (const auto &col : columns.value(i)) {
             e.columns.append(qMakePair(col.name, col.dataType));
         }
         out.append(e);
@@ -201,20 +175,89 @@ QVector<TableEntry> introspect(const DbConnections::Record &r, QString *outError
 
 }  // namespace
 
+#ifdef NOTEPATRA_HAVE_DUCKDB
+bool DbSchema::openDuckDbForIntrospection(const DbConnections::Record &r, DuckDb::Client &c,
+                                          QString *outError) {
+    const QString dbField = r.database.trimmed();
+    QString openPath = ":memory:";
+    QString registerCsv, registerParquet, registerJson;
+    if (dbField.isEmpty() || dbField == ":memory:") openPath = ":memory:";
+    else if (dbField.endsWith(".duckdb", Qt::CaseInsensitive)
+          || dbField.endsWith(".db", Qt::CaseInsensitive))      openPath = dbField;
+    else if (dbField.endsWith(".csv",     Qt::CaseInsensitive)) registerCsv     = dbField;
+    else if (dbField.endsWith(".parquet", Qt::CaseInsensitive)) registerParquet = dbField;
+    else if (dbField.endsWith(".json",    Qt::CaseInsensitive)
+          || dbField.endsWith(".ndjson",  Qt::CaseInsensitive)) registerJson    = dbField;
+    // Reading the catalog needs no file or network access and no extension.
+    // A DuckDB file (and the empty scratch database the tree opens for any
+    // other record) starts with all of that turned off, before anything in
+    // the file is read. A CSV / Parquet / JSON record must read its one file
+    // to register the view over it, so it is locked down right after.
+    const bool registersAView =
+        !registerCsv.isEmpty() || !registerParquet.isEmpty() || !registerJson.isEmpty();
+    DuckDb::Client::Use use;
+    use.who = QStringLiteral("the database tree");
+    // Reading the tree needs a reader slot only, so it works next to other
+    // readers; a file that does not exist yet is created as before.
+    const bool readOnly = openPath != QLatin1String(":memory:")
+                          && QFileInfo::exists(DuckDb::Client::localPath(openPath));
+    QString openErr;
+    if (!c.open(openPath, &openErr, readOnly, use, !registersAView)) {
+        if (outError) *outError = openErr;
+        return false;
+    }
+    if (!registerCsv.isEmpty())     c.registerCsv(registerCsv, "data", &openErr);
+    if (!registerParquet.isEmpty()) c.registerParquet(registerParquet, "data", &openErr);
+    if (!registerJson.isEmpty())    c.registerJson(registerJson, "data", &openErr);
+    if (registersAView && !c.disableExternalAccess(&openErr)) {
+        if (outError) *outError = openErr;
+        c.close();
+        return false;
+    }
+    return true;
+}
+#endif
+
 QString DbSchema::selectSnippet(const QString &driver, const QString &schema,
                                 const QString &name, int limit) {
     const QString sql = QStringLiteral("SELECT * FROM %1").arg(SqlIdent::qualifiedFor(schema, name, driver));
     return limit > 0 ? sql + QStringLiteral(" LIMIT %1").arg(limit) : sql;
 }
 
+namespace {
+// A name or type read from a database, on one line: every run of control
+// characters (newline, CR, tab, the rest of C0/C1) and Unicode line or
+// paragraph separators becomes one space, so the text cannot start a line of
+// its own in the schema text.
+QString oneLine(const QString &s) {
+    QString out;
+    out.reserve(s.size());
+    bool inRun = false;
+    for (const QChar ch : s) {
+        const QChar::Category cat = ch.category();
+        const bool breaks = cat == QChar::Other_Control || cat == QChar::Separator_Line
+                         || cat == QChar::Separator_Paragraph;
+        if (breaks) {
+            if (!inRun) out += QLatin1Char(' ');
+            inRun = true;
+        } else {
+            out += ch;
+            inRun = false;
+        }
+    }
+    return out;
+}
+}  // namespace
+
 QString DbSchema::schemaText(const QString &connection, const QString &driver, const QString &schema,
                              const QString &name, const QVector<QPair<QString, QString>> &columns) {
     QStringList cols;
-    for (const auto &c : columns) cols << QStringLiteral("%1 %2").arg(SqlIdent::quoteFor(c.first, driver), c.second);
+    for (const auto &c : columns)
+        cols << oneLine(QStringLiteral("%1 %2").arg(SqlIdent::quoteFor(c.first, driver), c.second));
     return QStringLiteral("Database connection: %1\n"
                           "Table: %2\n"
                           "Columns: %3\n")
-        .arg(connection, SqlIdent::qualifiedFor(schema, name, driver), cols.join(QStringLiteral(", ")));
+        .arg(oneLine(connection), oneLine(SqlIdent::qualifiedFor(schema, name, driver)), cols.join(QStringLiteral(", ")));
 }
 
 QVector<DbSchema::Table> DbSchema::introspect(const DbConnections::Record &r,

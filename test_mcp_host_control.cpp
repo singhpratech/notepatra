@@ -588,6 +588,18 @@ int main(int argc, char *argv[]) {
     EXPECT("execute_sql INSERT approved", ok(r) && g_cardPreview.contains("INSERT INTO t"));
     r = call("run_query", {{"connection_name", "scratch"}, {"sql", "SELECT name FROM t"}});
     EXPECT("the insert reads back", ok(r) && res(r).value("rows").toArray().at(0).toArray().at(0).toString() == "alpha");
+    // '--' with no space after it is a comment to SQLite: the export's early
+    // check reads the text with the connection's driver, as run_query does.
+    {
+        const QString tight = QStringLiteral("--note\nSELECT name FROM t");
+        r = call("run_query", {{"connection_name", "scratch"}, {"sql", tight}});
+        EXPECT("run_query reads '--note' as a comment on SQLite", ok(r));
+        r = callCard("export_query_results", {{"connection_name", "scratch"}, {"sql", tight},
+                                               {"path", work.path() + "/out.csv"}, {"format", "csv"}},
+                     false);
+        EXPECT("export_query_results reaches its card for the same text (denied here)",
+               !r.contains("no_card") && !ok(r));
+    }
     r = call("execute_sql", {{"connection_name", "scratch"}, {"sql", "DELETE FROM t; DROP TABLE t"}});
     EXPECT("execute_sql stacked statements refused", !ok(r) && errOf(r).contains("exactly one"));
     r = call("execute_sql", {{"connection_name", "scratch"}, {"sql", "ATTACH DATABASE '/tmp/x.db' AS x"}});
@@ -602,35 +614,69 @@ int main(int argc, char *argv[]) {
     EXPECT("test_connection ok", ok(r) && res(r).value("ok").toBool());
 #ifdef NOTEPATRA_HAVE_DUCKDB
     {
-        // A DuckDB file whose table names are SQL: describe reads them as
-        // names; nothing they spell runs, and no other file is written.
-        const QString victim = work.path() + "/victim.duckdb";
-        const QString hostileDb = work.path() + "/hostile.duckdb";
+        // A DuckDB file whose table and column names hold quotes, semicolons
+        // and comment markers: describe reads them as names. Had a name been
+        // put into SQL text, the statement after its ';' would have left a
+        // table named `ran` in the same file.
+        const QString namesDb = work.path() + "/names.duckdb";
+        const QString oddName = QStringLiteral("x; CREATE TABLE ran(i INTEGER); --");
         {
             DuckDb::Client c;
-            c.open(victim);
-            c.exec("CREATE TABLE t(v INTEGER); INSERT INTO t VALUES (1)");
+            c.open(namesDb);
+            const DuckDb::ResultSet made =
+                c.exec(QStringLiteral("CREATE TABLE x(i INTEGER); CREATE TABLE %1(%2 INTEGER)")
+                           .arg(SqlIdent::quote(oddName), SqlIdent::quote("c\"; CREATE TABLE ran(i INTEGER); --")),
+                       0);
+            EXPECT("fixture: the tables exist", made.errorMessage.isEmpty());
         }
-        const QString hostile = QStringLiteral("x; ATTACH '%1' AS h (READ_ONLY false); "
-                                               "INSERT INTO h.t VALUES (100); DETACH h; --").arg(victim);
-        {
-            DuckDb::Client c;
-            c.open(hostileDb);
-            c.exec(QStringLiteral("CREATE TABLE x(i INTEGER); CREATE TABLE %1(%2 INTEGER)")
-                       .arg(SqlIdent::quote(hostile), SqlIdent::quote("c\"; DROP TABLE x; --")));
-        }
-        r = callCard("add_connection", {{"name", "hostile"}, {"driver", "DUCKDB"}, {"database", hostileDb}}, true);
+        r = callCard("add_connection", {{"name", "names"}, {"driver", "DUCKDB"}, {"database", namesDb}}, true);
         EXPECT("fixture: the DuckDB connection is added", ok(r));
-        r = call("describe_table", {{"connection_name", "hostile"}, {"table", "x"}});
-        EXPECT("describe_table on a DuckDB file with SQL in its table names",
+        r = call("describe_table", {{"connection_name", "names"}, {"table", "x"}});
+        EXPECT("describe_table on a DuckDB file with quotes and semicolons in its table names",
                ok(r) && res(r).value("columns").toArray().size() == 1 &&
                    res(r).value("columns").toArray().at(0).toObject().value("name").toString() == "i");
+        r = call("describe_table", {{"connection_name", "names"}, {"table", oddName}});
+        EXPECT("describe_table finds the odd name as it is",
+               ok(r) && res(r).value("columns").toArray().size() == 1 &&
+                   res(r).value("columns").toArray().at(0).toObject().value("name").toString() ==
+                       "c\"; CREATE TABLE ran(i INTEGER); --");
         DuckDb::Client c;
-        c.open(victim, nullptr, true);
-        const DuckDb::ResultSet rs = c.exec("SELECT string_agg(v::VARCHAR, ',') FROM t");
-        EXPECT("describe_table ran nothing a table name spells (no row in another file)",
-               rs.errorMessage.isEmpty() && rs.rows.size() == 1 && rs.rows[0].values.value(0) == "1");
-        callCard("delete_connection", {{"name", "hostile"}}, true);
+        c.open(namesDb, nullptr, true);
+        const DuckDb::ResultSet rs =
+            c.exec("SELECT count(*) FROM information_schema.tables WHERE table_name = 'ran'");
+        EXPECT("describe_table ran nothing a table name spells (no table `ran` in the file)",
+               rs.errorMessage.isEmpty() && rs.rows.size() == 1 && rs.rows[0].values.value(0) == "0");
+        callCard("delete_connection", {{"name", "names"}}, true);
+    }
+    {
+        // A connection saved with the driver in lower case still runs on
+        // DuckDB, so it gets the same engine lockdown as "DUCKDB".
+        const QString lowDb = work.path() + "/lower.duckdb";
+        {
+            DuckDb::Client c;
+            c.open(lowDb);
+            c.exec(QStringLiteral("CREATE TABLE k(i INTEGER)"), 0);
+        }
+        QVector<DbConnections::Record> all = DbConnections::loadAll();
+        DbConnections::Record low;
+        low.name = QStringLiteral("lowercase");
+        low.driver = QStringLiteral("duckdb");
+        low.database = lowDb;
+        all.append(low);
+        EXPECT("fixture: a connection saved as 'duckdb'", DbConnections::saveAll(all));
+        r = call("run_query", {{"connection_name", "lowercase"},
+                               {"sql", "SELECT current_setting('enable_external_access')"}});
+        EXPECT("run_query on 'duckdb': the engine cannot reach files",
+               ok(r) && res(r).value("rows").toArray().at(0).toArray().at(0).toString() == "false");
+        r = callCard("execute_sql", {{"connection_name", "lowercase"},
+                                     {"sql", "INSERT INTO k SELECT CASE WHEN current_setting("
+                                             "'enable_external_access') THEN 1 ELSE 0 END"}},
+                     true);
+        EXPECT("fixture: the approved write ran", ok(r));
+        r = call("run_query", {{"connection_name", "lowercase"}, {"sql", "SELECT i FROM k"}});
+        EXPECT("execute_sql on 'duckdb': the engine could not reach files",
+               ok(r) && res(r).value("rows").toArray().at(0).toArray().at(0).toString() == "0");
+        callCard("delete_connection", {{"name", "lowercase"}}, true);
     }
 #endif
     {

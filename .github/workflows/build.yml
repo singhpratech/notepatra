@@ -18,8 +18,8 @@ concurrency:
 jobs:
   build-linux:
     runs-on: ubuntu-24.04
-    # Fail fast instead of burning the 360-minute default on a wedge. 150,
-    # not 120: the job also builds and runs the Full-tree DuckDB tests.
+    # Fail fast instead of burning the 360-minute default on a wedge. 150, not
+    # 120: the last step builds and runs the Full-only DuckDB tests too.
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -286,23 +286,28 @@ jobs:
           [ -f "$APPIMAGE" ] || { echo "::error::expected exactly one x86_64 AppImage"; exit 1; }
           bash scripts/linux-launch-smoke.sh "$APPIMAGE" 8
 
-      # Every other ctest run is a Lite tree, where DuckDB is not built:
-      # test_duckdb and test_db_query_runner are not even registered there,
-      # and test_ai_agent_loop compiles without its DuckDB sections. Run
-      # those three in the Full tree. Last in the job: reconfiguring
-      # build-full changes nothing that is uploaded or smoke-tested above.
-      - name: DuckDB regression tests (Full tree)
+      # Tests that need DuckDB (the DuckDB wrapper, the database tree on
+      # DuckDB files, MCP describe on a DuckDB file, and the DuckDB sections
+      # of test_ai_agent_loop, which the Lite trees compile without). No Lite
+      # tree builds them, so they run here, in the existing build-full tree,
+      # configured with the same flags as above plus -DBUILD_TESTING=ON. LAST
+      # in the job, after every upload and smoke test, and it builds only these
+      # four test targets: no shipped artifact is rebuilt, repacked or uploaded
+      # again.
+      - name: Full-only DuckDB tests (build-full)
         timeout-minutes: 45
+        shell: bash
         run: |
           cd build-full
           cmake .. -DCMAKE_BUILD_TYPE=Release -DNOTEPATRA_WITH_WEBENGINE=ON -DBUILD_TESTING=ON
           cmake --build . --parallel "$(nproc)" \
-            --target test_duckdb test_db_query_runner test_ai_agent_loop
-          ctest -N | grep -q 'test_duckdb$' || { echo "::error::test_duckdb is not registered in the Full tree"; exit 1; }
-          ctest -N | grep -q 'test_db_query_runner$' || { echo "::error::test_db_query_runner is not registered in the Full tree"; exit 1; }
-          ctest -N | grep -q 'test_ai_agent_loop$' || { echo "::error::test_ai_agent_loop is not registered in the Full tree"; exit 1; }
+            --target test_duckdb test_db_query_runner test_mcp_host_control test_ai_agent_loop
+          for T in test_duckdb test_db_query_runner test_mcp_host_control test_ai_agent_loop; do
+            LISTED=$(ctest -N -R "^${T}\$")
+            grep -q "Total Tests: 1" <<<"$LISTED" || { echo "::error::$T is not registered in build-full"; echo "$LISTED"; exit 1; }
+          done
           QT_QPA_PLATFORM=offscreen NOTEPATRA_NO_UPDATE_CHECK=1 \
-            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_ai_agent_loop)$'
+            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_mcp_host_control|test_ai_agent_loop)$'
 
   build-linux-arm:
     runs-on: ubuntu-24.04-arm

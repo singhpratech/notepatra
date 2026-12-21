@@ -112,6 +112,34 @@ int main() {
         EXPECT(cols[2].name == "signed_up");
         EXPECT(cols[0].dataType == "INTEGER");
         EXPECT(!cols[0].nullable && cols[1].nullable);
+
+        // An empty catalog means the default one, not any: a table of the
+        // same name in another attached database is not mixed in.
+        EXPECT(c.exec("ATTACH ':memory:' AS other").errorMessage.isEmpty());
+        EXPECT(c.exec("CREATE TABLE other.main.customers (z INTEGER)").errorMessage.isEmpty());
+        cols = c.describeTable("main", "customers", &err);
+        EXPECT(err.isEmpty() && cols.size() == 3 && cols[0].name == "id");
+        cols = c.describeTable("main", "customers", &err, "other");
+        EXPECT(err.isEmpty() && cols.size() == 1 && cols[0].name == "z");
+
+        // Every table's columns in one statement, matched back by catalog,
+        // schema and name, parallel to the list it was given.
+        tables = c.listTables(&err);
+        EXPECT(err.isEmpty() && tables.size() == 3);
+        const quint64 before = DuckDb::Client::statementsRun();
+        const auto all = c.describeTables(tables, &err);
+        EXPECT(DuckDb::Client::statementsRun() - before == 1);
+        EXPECT(err.isEmpty() && all.size() == tables.size());
+        for (int i = 0; i < tables.size(); ++i) {
+            const auto &t = tables[i];
+            std::printf("test_duckdb: %s.%s.%s: %d columns\n", qPrintable(t.catalog), qPrintable(t.schema),
+                        qPrintable(t.name), int(all[i].size()));
+            if (t.catalog == "other") EXPECT(t.name == "customers" && all[i].size() == 1 && all[i][0].name == "z");
+            else if (t.name == "customers")
+                EXPECT(all[i].size() == 3 && all[i][2].name == "signed_up" && !all[i][0].nullable);
+            else EXPECT(t.name == "orders" && all[i].size() == 3 && all[i][2].dataType == "DECIMAL(10,2)");
+        }
+        EXPECT(c.describeTables({}, &err).isEmpty() && err.isEmpty());
     }
 
     // ── The app's own statements run one statement at a time ────────────
@@ -120,34 +148,35 @@ int main() {
         EXPECT(c.open(":memory:"));
         // A second statement is refused, and nothing of the text runs.
         const DuckDb::ResultSet two =
-            c.execOne(QStringLiteral("SELECT 1; CREATE TABLE smuggled(i INTEGER)"));
+            c.execOne(QStringLiteral("SELECT 1; CREATE TABLE second_one(i INTEGER)"));
         std::printf("test_duckdb: two statements through execOne: '%s'\n", qPrintable(two.errorMessage));
         EXPECT(!two.errorMessage.isEmpty());
         EXPECT(two.rows.isEmpty());
         const DuckDb::ResultSet after = c.exec(
-            QStringLiteral("SELECT count(*) FROM information_schema.tables WHERE table_name = 'smuggled'"));
+            QStringLiteral("SELECT count(*) FROM information_schema.tables WHERE table_name = 'second_one'"));
         EXPECT(after.errorMessage.isEmpty() && after.rows.size() == 1 && after.rows[0].values[0] == "0");
         // One statement (a trailing ';' is still one) runs, values bound.
         const DuckDb::ResultSet one = c.execOne(QStringLiteral("SELECT $1 || '!';"), {QStringLiteral("a'; b")});
         EXPECT(one.errorMessage.isEmpty() && one.rows.size() == 1 && one.rows[0].values[0] == "a'; b!");
         EXPECT(!c.execOne(QString()).errorMessage.isEmpty());
 
-        // A table whose name and column hold SQL: listed and described by
-        // its own name, and nothing in it runs.
-        const QString hostile = QStringLiteral("x\"; CREATE TABLE ran(i INTEGER); --'[`]");
-        const QString hostileCol = QStringLiteral("c\"ol; DROP TABLE t --");
+        // A table and a column whose names hold quotes, semicolons and
+        // comment markers: listed and described by their own names, and
+        // nothing they spell runs.
+        const QString oddName = QStringLiteral("x\"; CREATE TABLE ran(i INTEGER); --'[`]");
+        const QString oddCol = QStringLiteral("c\"ol; DROP TABLE t --");
         QString create = QStringLiteral("CREATE TABLE \"%1\"(\"%2\" INTEGER, v VARCHAR)");
-        create = create.arg(QString(hostile).replace("\"", "\"\""), QString(hostileCol).replace("\"", "\"\""));
+        create = create.arg(QString(oddName).replace("\"", "\"\""), QString(oddCol).replace("\"", "\"\""));
         EXPECT(c.exec(create).errorMessage.isEmpty());
         QString err;
         bool listed = false;
         for (const auto &t : c.listTables(&err)) {
-            if (t.name != hostile) continue;
+            if (t.name != oddName) continue;
             listed = true;
             EXPECT(t.schema == "main");
             const auto cols = c.describeTable(t.schema, t.name, &err, t.catalog);
             EXPECT(err.isEmpty());
-            EXPECT(cols.size() == 2 && cols[0].name == hostileCol && cols[1].name == "v");
+            EXPECT(cols.size() == 2 && cols[0].name == oddCol && cols[1].name == "v");
         }
         EXPECT(err.isEmpty() && listed);
         const DuckDb::ResultSet ran = c.exec(
@@ -598,14 +627,22 @@ int main() {
 
     // ── Statements the notebook runs with writes allowed never meet another
     // instance of the file they ATTACH, however they name it ─────────────────
+    // Each cell only reads the file it attaches (no test writes across
+    // files; what it read goes to a table in its own in-memory database): it
+    // must wait until the holder is done, and then see every row the holder
+    // wrote.
     {
         using Use = DuckDb::Client::Use;
         struct Case { const char *label; const char *sql; };
         const Case cases[] = {
-            {"a -- comment ended by a bare CR", "SELECT 1; -- x\rATTACH '%F' AS h; INSERT INTO h.t VALUES (100); DETACH h;"},
-            {"a duckdb: prefix", "ATTACH 'duckdb:%F' AS h; INSERT INTO h.t VALUES (100); DETACH h;"},
-            {"an alias named read_only", "ATTACH '%F' AS read_only; INSERT INTO read_only.t VALUES (100);"},
-            {"READ_ONLY 'false'", "ATTACH '%F' AS h (READ_ONLY 'false'); INSERT INTO h.t VALUES (100);"},
+            {"a -- comment ended by a bare CR",
+             "SELECT 1; -- x\rATTACH '%F' AS h; CREATE TABLE seen AS SELECT string_agg(v::VARCHAR, ',' ORDER BY v) AS s FROM h.t"},
+            {"a duckdb: prefix",
+             "ATTACH 'duckdb:%F' AS h; CREATE TABLE seen AS SELECT string_agg(v::VARCHAR, ',' ORDER BY v) AS s FROM h.t"},
+            {"an alias named read_only",
+             "ATTACH '%F' AS read_only; CREATE TABLE seen AS SELECT string_agg(v::VARCHAR, ',' ORDER BY v) AS s FROM read_only.t"},
+            {"READ_ONLY 'false'",
+             "ATTACH '%F' AS h (READ_ONLY 'false'); CREATE TABLE seen AS SELECT string_agg(v::VARCHAR, ',' ORDER BY v) AS s FROM h.t"},
             // DuckDB 1.1 itself refuses ATTACH inside an import ("statement
             // type mismatch"); it still waits, and loses nothing.
             {"IMPORT DATABASE whose load.sql ATTACHes it", "IMPORT DATABASE '%D/exp'"},
@@ -625,7 +662,7 @@ int main() {
                 EXPECT(sch.open(QIODevice::WriteOnly));
                 QFile load(dir.path() + "/exp/load.sql");
                 EXPECT(load.open(QIODevice::WriteOnly));
-                load.write(QStringLiteral("ATTACH '%1' AS h;\nINSERT INTO h.t VALUES (100);\n").arg(path).toUtf8());
+                load.write(QStringLiteral("ATTACH '%1' AS h;\nSELECT count(*) FROM h.t;\n").arg(path).toUtf8());
             }
             QString sql = QString::fromUtf8(c.sql);
             sql.replace("%F", path).replace("%D", dir.path());
@@ -635,13 +672,17 @@ int main() {
             EXPECT(holder->exec("INSERT INTO t VALUES (2)").errorMessage.isEmpty());
             DuckDb::Client nb;
             std::atomic<bool> nbWaiting{false}, nbOpen{false}, nbRan{false};
-            QString nbErr;
+            QString nbErr, nbSaw;
             QThread *nt = QThread::create([&]() {
                 Use u{QStringLiteral("the SQL notebook"), []() { return false; },
                       [&](const QString &h) { if (!h.isEmpty()) nbWaiting = true; }, /*exclusive=*/true};
                 nbOpen = nb.open(":memory:", nullptr, false, u);
                 if (!nbOpen) return;
                 nbErr = nb.exec(sql).errorMessage;
+                // What the cell read, kept in the notebook's own in-memory
+                // database (a multi-statement exec returns one result only).
+                const DuckDb::ResultSet seen = nb.exec("SELECT s FROM seen");
+                nbSaw = seen.rows.isEmpty() ? QString() : seen.rows[0].values.value(0);
                 nbRan = true;
                 nb.close();  // what it attached closes with it
             });
@@ -658,13 +699,15 @@ int main() {
             EXPECT(check.open(path, nullptr, true));
             const DuckDb::ResultSet rs = check.exec("SELECT string_agg(v::VARCHAR, ',' ORDER BY v) FROM t");
             const QString rows = rs.rows.isEmpty() ? QString() : rs.rows[0].values[0];
-            std::printf("  %s: waited=%d, notebook error='%s', rows %s\n", c.label, int(waited),
-                        qPrintable(nbErr.left(80)), qPrintable(rows));
+            std::printf("  %s: waited=%d, notebook error='%s', notebook saw %s, rows %s\n", c.label, int(waited),
+                        qPrintable(nbErr.left(80)), qPrintable(nbSaw), qPrintable(rows));
             EXPECT(waited);
             const bool imports = sql.startsWith(QLatin1String("IMPORT"));
             EXPECT(nbOpen.load() && (nbErr.isEmpty() || imports));
-            // No row lost: the holder's and, when it ran, the notebook's.
-            EXPECT(rows == QStringLiteral("1,2,3,100") || (imports && rows == QStringLiteral("1,2,3")));
+            // It ran after the holder was done: it saw every row the holder
+            // wrote, and none was lost.
+            EXPECT(imports || nbSaw == QStringLiteral("1,2,3"));
+            EXPECT(rows == QStringLiteral("1,2,3"));
         }
     }
 

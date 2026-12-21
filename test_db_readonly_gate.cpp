@@ -237,8 +237,8 @@ static void testV0131ReviewFindings() {
         const SqlVerdict v = classifySql(sql, rf);
         return v.singleStatement && v.readOnly;
     };
-    // Since round 9 such a comment is refused outright (engines disagree on
-    // where it ends); it still counts as a mutation for what follows the break.
+    // Such a comment is refused outright (engines disagree on where it ends);
+    // it still counts as a mutation for what follows the break.
     std::printf("== F1: a -- / # comment holding another line break is refused ==\n");
     const QChar ends[] = {QChar(0x0D), QChar(0x0B), QChar(0x0C), QChar(0x85),
                           QChar(0x2028), QChar(0x2029)};

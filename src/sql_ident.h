@@ -20,18 +20,14 @@ inline QString quote(const QString &name) {
 }
 
 // Quoted for the connection's engine (a DbConnections::Record driver name):
-// MySQL `name` (` doubled), SQL Server over ODBC [name] (] doubled),
-// everything else "name".
+// MySQL `name` (` doubled), everything else "name". An ODBC connection can
+// reach any engine, so it gets the standard double quotes, which PostgreSQL,
+// Oracle and SQL Server (with its default QUOTED_IDENTIFIER ON) all read.
 inline QString quoteFor(const QString &name, const QString &driver) {
     if (driver == QLatin1String("QMYSQL")) {
         QString out = name;
         out.replace(QLatin1Char('`'), QLatin1String("``"));
         return QLatin1Char('`') + out + QLatin1Char('`');
-    }
-    if (driver == QLatin1String("QODBC")) {
-        QString out = name;
-        out.replace(QLatin1Char(']'), QLatin1String("]]"));
-        return QLatin1Char('[') + out + QLatin1Char(']');
     }
     return quote(name);
 }

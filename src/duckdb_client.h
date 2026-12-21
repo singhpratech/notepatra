@@ -79,6 +79,13 @@ public:
     // ":memory:" databases: those are the writable scratch space used to
     // ingest CSV/Parquet/JSON views for analysis, and must stay writable.
     //
+    // `noExternalAccess` opens the database with external access and
+    // extension auto-install / auto-load turned off in the configuration the
+    // engine starts with (enable_external_access, autoinstall_known_extensions,
+    // autoload_known_extensions = false), so nothing, from the moment the file
+    // is opened, can read another file, ATTACH one, reach the network or fetch
+    // an extension. For callers that only read the catalog of the file.
+    //
     // One database file, one writer: in this process a file is open by one
     // read-write instance and nothing else, or by read-only instances only.
     // DuckDB's file lock does not separate instances of one process: a second
@@ -123,8 +130,10 @@ public:
     // DuckDB this path (DuckDB's own open fails on the prefix).
     static QString localPath(const QString &path);
     enum class OpenFailure { None, InUse, Cancelled, Other };
-    bool open(const QString &path, QString *outError = nullptr, bool readOnly = false);
-    bool open(const QString &path, QString *outError, bool readOnly, const Use &use);
+    bool open(const QString &path, QString *outError = nullptr,
+              bool readOnly = false, bool noExternalAccess = false);
+    bool open(const QString &path, QString *outError, bool readOnly, const Use &use,
+              bool noExternalAccess = false);
     // Why the last open() failed.
     OpenFailure lastOpenFailure() const;
 
@@ -191,10 +200,26 @@ public:
         bool nullable = true;
     };
     // The columns of one table, found by its catalog names (bound as
-    // values, never put into SQL text). An empty `catalog` matches any.
+    // values, never put into SQL text). An empty `catalog` means the
+    // default catalog (the database that was opened); an empty `schema`
+    // matches any schema in it.
     QVector<ColumnInfo> describeTable(const QString &schema, const QString &name,
                                       QString *outError = nullptr,
                                       const QString &catalog = QString());
+
+    // The columns of every table in `tables` (as listTables() returns them),
+    // read with ONE query over information_schema.columns for the catalogs
+    // the list names and grouped here by (catalog, schema, name). The result
+    // is parallel to `tables`. One query, not one per table: DuckDB rebuilds
+    // information_schema.columns on every query, so a per-table read of a
+    // file with thousands of tables is quadratic.
+    QVector<QVector<ColumnInfo>> describeTables(const QVector<TableInfo> &tables,
+                                                QString *outError = nullptr);
+
+    // How many statements the app has sent to DuckDB through exec(),
+    // execOne() and execStreaming() in this process, on any Client. Tests
+    // use it to pin how many statements an operation costs.
+    static quint64 statementsRun();
 
     // The path for statements the app writes itself (introspection, ingestion,
     // settings): `sql` must be exactly one statement, or nothing runs and the

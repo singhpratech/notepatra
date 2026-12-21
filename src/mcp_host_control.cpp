@@ -963,7 +963,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
         }
         rec.usedBy = op == QLatin1String("execute_sql") ? QStringLiteral("a change approved for an MCP client")
                                                         : QStringLiteral("a query from an MCP client");
-        if (rec.driver == QLatin1String("DUCKDB")) {
+        if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
             rec.sandboxFilesystem = true; // engine-level file-read lockdown
 #else
