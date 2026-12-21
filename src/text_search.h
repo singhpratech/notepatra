@@ -322,7 +322,9 @@ inline QVector<Match> canonicalSpans(const char *d, qint64 len, const Query &q, 
 }
 
 // Every match in `d[0, len)`, filtered, in order.
-inline QVector<Match> findAll(const char *d, qint64 len, const Query &q) {
+// `dropped`, when given, receives how many engine matches were left out
+// (whole word, emoji splits): 0 means the spans are exactly the engine's.
+inline QVector<Match> findAll(const char *d, qint64 len, const Query &q, int *dropped = nullptr) {
     QVector<Match> raw;
     if (q.pattern.isEmpty()) return raw;
     if (usesCanonical(q)) {
@@ -335,6 +337,7 @@ inline QVector<Match> findAll(const char *d, qint64 len, const Query &q) {
     out.reserve(raw.size());
     for (const Match &m : raw)
         if (keep(d, len, m, q)) out.append(m);
+    if (dropped) *dropped = raw.size() - out.size();
     return out;
 }
 
@@ -357,14 +360,19 @@ inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart,
     const qint64 margin = canonical ? qint64(pattern8.size()) * 3 + 64 : 0;
     if (forward) {
         if (!canonical) {
-            qint64 from = selEnd;
+            qint64 from = selEnd, skipEmptyAt = -1;
             while (from <= len) {
                 const auto raw =
                     rawFind(d, len, pattern8, q.regex, q.caseSensitive, from, len, 64);
-                for (const Match &m : raw)
+                for (const Match &m : raw) {
+                    // A batch starts afresh: an empty match where the last
+                    // batch's final match ended is not one (as in Count).
+                    if (m.length == 0 && qint64(m.start) == skipEmptyAt) continue;
                     if (acceptForward(m) && keep(d, len, m, q)) { *hit = m; return true; }
+                }
                 if (raw.size() < 64) return false;
                 const Match &last = raw.last();
+                skipEmptyAt = last.length > 0 ? qint64(last.start + last.length) : -1;
                 from = qint64(last.start + last.length) + (last.length == 0 ? 1 : 0);
             }
             return false;

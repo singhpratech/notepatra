@@ -106,11 +106,11 @@ inline QMap<QString, Theme> allThemes() {
 #include <QByteArray>
 #include <QSettings>
 
-inline QString detectSystemTheme() {
-    // 1. Explicit override via env so power users / CI can pin this
-    QByteArray np = qgetenv("NOTEPATRA_THEME");
-    if (!np.isEmpty()) return QString::fromUtf8(np);
-
+// The OS probe itself. It starts a process on Linux (gsettings) and macOS
+// (defaults, up to 800 ms), so it runs only through detectSystemTheme()'s
+// cache and refreshSystemTheme(): npPalette() asks on every status line
+// and every panel paint, which once meant a process per Find Next click.
+inline QString probeSystemTheme() {
 #if defined(Q_OS_MAC)
     QProcess p;
     p.start("defaults", {"read", "-g", "AppleInterfaceStyle"});
@@ -143,6 +143,40 @@ inline QString detectSystemTheme() {
     if (QString::fromUtf8(gtkTheme).toLower().contains("dark")) return "Dark";
     return "Light";
 #endif
+}
+
+struct SystemThemeCache {
+    QString value;
+    bool valid = false;
+    int probes = 0;  // OS probes so far (tests check no hot path probes)
+    QString (*probe)() = probeSystemTheme;  // tests may count or fake it
+};
+inline SystemThemeCache &systemThemeCache() {
+    static SystemThemeCache cache;
+    return cache;
+}
+
+// The OS light/dark preference: probed once, then cached. MainWindow
+// re-probes with refreshSystemTheme() when the user picks "System", when Qt
+// reports a theme or palette change, and when the window is activated (at
+// most every few seconds), and re-applies the theme if it changed.
+inline QString detectSystemTheme() {
+    // Explicit override via env so power users / CI can pin this.
+    const QByteArray np = qgetenv("NOTEPATRA_THEME");
+    if (!np.isEmpty()) return QString::fromUtf8(np);
+    SystemThemeCache &c = systemThemeCache();
+    if (!c.valid) {
+        c.value = c.probe();
+        c.valid = true;
+        ++c.probes;
+    }
+    return c.value;
+}
+
+// Probe the OS again (not on a hot path); returns the fresh preference.
+inline QString refreshSystemTheme() {
+    systemThemeCache().valid = false;
+    return detectSystemTheme();
 }
 
 // Resolve a theme name stored in Config::theme to a concrete Theme

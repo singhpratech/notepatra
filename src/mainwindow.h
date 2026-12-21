@@ -28,6 +28,7 @@
 #include "searchresults.h"
 #include "welcome.h"
 #include "projectsearch.h"
+#include <QElapsedTimer>
 #include "themes.h"
 #include "config.h"
 // QVector<TodoRow> member (m_noterUndelivered) needs the complete type.
@@ -119,10 +120,11 @@ public:
 
     // Rename the file behind tab `idx` in place; never overwrites an existing file.
     // errorOut is English (MCP), errorLocalized the same text for the dialog.
+    // `checkOnly`: validate the name and touch nothing (Renamed = it would go ahead).
     enum class RenameResult { Renamed, Unchanged, NoFile, InvalidName, TargetExists,
                               SaveFailed, RenameFailed };
     RenameResult renameTabFile(int idx, const QString &newName, QString *errorOut = nullptr,
-                               QString *errorLocalized = nullptr);
+                               QString *errorLocalized = nullptr, bool checkOnly = false);
 
     // Tools > Markdown Converter transform (op: table, list, code_block, bold,
     // italic, link, heading, html_to_markdown); null = nothing to replace.
@@ -165,11 +167,14 @@ protected:
     void closeEvent(QCloseEvent *event) override;
     void showEvent(QShowEvent *event) override;
     void changeEvent(QEvent *event) override;
+    void followSystemTheme(bool force);
+    bool m_applyingTheme = false;
+    QElapsedTimer m_systemThemeChecked;
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
 private:
-    bool offerSaveAsUtf8(Editor *e, const QString &path);
+    bool offerSaveAsUtf8(Editor *e, const QString &path, bool *written);
     bool saveEditorOrReport(Editor *e, const QString &path, const QString &consequence);
     void buildMenus();
     void buildToolbar();

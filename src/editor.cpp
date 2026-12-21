@@ -358,9 +358,10 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // is byte-based and never sees them). Runs after QScintilla's handler.
     connect(this, &QsciScintillaBase::SCN_CHARADDED, this,
             [this](int) { showUnicodeWordCompletion(true); });
-    connect(this, &QsciScintillaBase::SCN_MODIFIED, this, [this](int, int type) {
-        if (type & (0x01 | 0x02)) m_unicodeWordsDirty = true;  // insert / delete
-    });
+    connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
+            [this](int pos, int type, const char *, int length) {
+                trackCompletionWords(pos, type, length);
+            });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
@@ -887,96 +888,69 @@ uint decodeUtf8At(const char *d, long n, long i, int *len) {
 //
 // It runs on every typed character, so it does no work unless that
 // character ends a word holding non-ASCII text: it reads at most 256 bytes
-// before the caret, and the document's words are collected once per change
-// of the text, from its bytes in place.
+// before the caret (64 for a short word). The document's words are counted
+// once, the first time a list is needed, and then kept up to date edit by
+// edit: each change reads only the words it touches (see
+// trackCompletionWords), so a key costs the same in a 10 MB document as in
+// a small one.
 bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
     if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
     const long caret = SendScintilla(SCI_GETCURRENTPOS);
     if (caret <= 0) return false;
-    // The word before the caret, from a bounded window of bytes.
-    constexpr long kWindow = 256;
-    long from = qMax(0L, caret - kWindow);
-    char window[kWindow + 1];
-    SendScintilla(SCI_GETTEXTRANGE, from, caret, window);
-    const char *w = window;
-    // Start on a character boundary.
-    while (from < caret && (uchar(*w) & 0xC0) == 0x80) { ++w; ++from; }
-    const long wn = caret - from;
-    // Code point starts in the window, walked back from the caret.
-    long start = wn;
+    // The word before the caret, from a bounded window of bytes: 64, then
+    // 256 when the word reaches the start of the first window.
+    QByteArray window;
+    long from = 0, start = 0, wn = 0;
     bool nonAscii = false;
-    while (start > 0) {
-        long k = start - 1;
-        while (k > 0 && (uchar(w[k]) & 0xC0) == 0x80) --k;
-        int len = 0;
-        const uint cp = decodeUtf8At(w, wn, k, &len);
-        if (k + len != start || !isCompletionWordCp(cp)) break;
-        if (cp >= 0x80) nonAscii = true;
-        start = k;
+    for (long size : {64L, 256L}) {
+        from = qMax(0L, caret - size);
+        window = completionBytes(from, caret);
+        const char *w = window.constData();
+        long skip = 0;
+        // Start on a character boundary.
+        while (from + skip < caret && (uchar(w[skip]) & 0xC0) == 0x80) ++skip;
+        window.remove(0, int(skip));
+        from += skip;
+        w = window.constData();
+        wn = caret - from;
+        // Code point starts in the window, walked back from the caret.
+        start = wn;
+        nonAscii = false;
+        while (start > 0) {
+            long k = start - 1;
+            while (k > 0 && (uchar(w[k]) & 0xC0) == 0x80) --k;
+            int len = 0;
+            const uint cp = decodeUtf8At(w, wn, k, &len);
+            if (k + len != start || !isCompletionWordCp(cp)) break;
+            if (cp >= 0x80) nonAscii = true;
+            start = k;
+        }
+        if (start > 0 || from == 0) break;
     }
     if (start == wn || !nonAscii) return false;
     if (start == 0 && from > 0) return false;  // a word longer than the window
-    const QString prefix = QString::fromUtf8(w + start, int(wn - start));
+    const QString prefix = QString::fromUtf8(window.constData() + start, int(wn - start));
     if (fromTyping && prefix.size() < qMax(1, autoCompletionThreshold())) return false;
 
-    // The document's non-ASCII words, collected again only after an edit.
     const long docLen = SendScintilla(SCI_GETLENGTH);
     if (docLen > 16L * 1024 * 1024) return false;
-    if (m_unicodeWordsDirty) {
-        m_unicodeWords.clear();
-        const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
-        if (!d) return false;
-        QSet<QByteArray> seen;
-        long i = 0;
-        while (i < docLen && m_unicodeWords.size() < 50000) {
-            // Skip to the next non-ASCII byte, eight bytes at a time.
-            while (i + 8 <= docLen) {
-                quint64 v;
-                std::memcpy(&v, d + i, 8);
-                if (v & 0x8080808080808080ULL) break;
-                i += 8;
-            }
-            while (i < docLen && uchar(d[i]) < 0x80) ++i;
-            if (i >= docLen) break;
-            int len = 0;
-            if (!isCompletionWordCp(decodeUtf8At(d, docLen, i, &len))) { i += len; continue; }
-            // The whole word around it: back over word characters, then forward.
-            long a = i;
-            while (a > 0) {
-                long k = a - 1;
-                while (k > 0 && (uchar(d[k]) & 0xC0) == 0x80) --k;
-                int l = 0;
-                if (!isCompletionWordCp(decodeUtf8At(d, docLen, k, &l)) || k + l != a) break;
-                a = k;
-            }
-            long b = i;
-            while (b < docLen) {
-                int l = 0;
-                if (!isCompletionWordCp(decodeUtf8At(d, docLen, b, &l))) break;
-                b += l;
-            }
-            const QByteArray word(d + a, int(b - a));
-            if (!seen.contains(word)) {
-                seen.insert(word);
-                m_unicodeWords << QString::fromUtf8(word);
-            }
-            i = b;
-        }
-        m_unicodeWordsDirty = false;
-    }
+    if (!m_unicodeWordsBuilt && !buildCompletionWords()) return false;
 
     // A list already open (QScintilla's, from the ASCII start of "café", or
     // ours from the previous keystroke) is rebuilt for the longer prefix.
     if (SendScintilla(SCI_AUTOCACTIVE)) SendScintilla(SCI_AUTOCCANCEL);
-    const Qt::CaseSensitivity cs =
-        autoCompletionCaseSensitivity() ? Qt::CaseSensitive : Qt::CaseInsensitive;
+    const bool caseSensitive = autoCompletionCaseSensitivity();
     QStringList words;
-    for (const QString &word : qAsConst(m_unicodeWords)) {
-        if (word.size() > prefix.size() && word.startsWith(prefix, cs)) {
+    // Case-sensitive: the words with this prefix sit together in the map.
+    auto it = caseSensitive ? m_unicodeWords.lowerBound(prefix) : m_unicodeWords.cbegin();
+    for (; it != m_unicodeWords.cend() && words.size() < 500; ++it) {
+        const QString &word = it.key();
+        if (word.size() > prefix.size() &&
+            word.startsWith(prefix, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive))
             words << word;
-            if (words.size() >= 500) break;
-        }
+        else if (caseSensitive && !word.startsWith(prefix))
+            break;
     }
     if (words.isEmpty()) return false;
     const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);
@@ -992,6 +966,163 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     SendScintilla(SCI_AUTOCSETORDER, oldOrder);
     SendScintilla(SCI_AUTOCSETCHOOSESINGLE, oldSingle);
     return SendScintilla(SCI_AUTOCACTIVE) != 0;
+}
+
+// Bytes [from, to) of the document, without moving Scintilla's gap.
+QByteArray Editor::completionBytes(long from, long to) {
+    QByteArray buf;
+    if (to <= from) return buf;
+    buf.resize(int(to - from) + 1);
+    SendScintilla(SCI_GETTEXTRANGE, from, to, buf.data());
+    buf.chop(1);
+    m_completionStats.bytesRead += to - from;
+    return buf;
+}
+
+// Where the run of word characters that ends at `pos` starts (`pos` when
+// none does). Reads 32 bytes, more only for a longer word.
+long Editor::completionWordStart(long pos) {
+    for (long size = 32;; size *= 4) {
+        const long from = qMax(0L, pos - size);
+        const QByteArray b = completionBytes(from, pos);
+        const char *d = b.constData();
+        const long n = b.size();
+        long lo = 0;
+        while (lo < n && (uchar(d[lo]) & 0xC0) == 0x80) ++lo;
+        long start = n;
+        while (start > lo) {
+            long k = start - 1;
+            while (k > lo && (uchar(d[k]) & 0xC0) == 0x80) --k;
+            int len = 0;
+            const uint cp = decodeUtf8At(d, n, k, &len);
+            if (k + len != start || !isCompletionWordCp(cp)) return from + start;
+            start = k;
+        }
+        if (from == 0 || size >= 4096) return from + start;
+    }
+}
+
+// Where the run of word characters that starts at `pos` ends.
+long Editor::completionWordEnd(long pos) {
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    for (long size = 32;; size *= 4) {
+        const long to = qMin(docLen, pos + size);
+        const QByteArray b = completionBytes(pos, to);
+        const char *d = b.constData();
+        const long n = b.size();
+        long e = 0;
+        bool cut = false;
+        while (e < n) {
+            const uchar c = uchar(d[e]);
+            const int need = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+            if (e + need >= n && to < docLen) { cut = true; break; }
+            int len = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, n, e, &len))) return pos + e;
+            e += len;
+        }
+        if ((!cut && to >= docLen) || size >= 4096) return pos + e;
+    }
+}
+
+// Counts (delta +1) or uncounts (-1) every word holding a non-ASCII
+// character in [from, to), a range that starts and ends at word edges.
+void Editor::countCompletionWords(long from, long to, int delta) {
+    const QByteArray b = completionBytes(from, to);
+    const char *d = b.constData();
+    const long n = b.size();
+    long i = 0;
+    while (i < n) {
+        int len = 0;
+        if (!isCompletionWordCp(decodeUtf8At(d, n, i, &len))) { i += len; continue; }
+        const long a = i;
+        bool nonAscii = false;
+        while (i < n) {
+            const uint cp = decodeUtf8At(d, n, i, &len);
+            if (!isCompletionWordCp(cp)) break;
+            if (cp >= 0x80) nonAscii = true;
+            i += len;
+        }
+        if (!nonAscii) continue;
+        const QString word = QString::fromUtf8(d + a, int(i - a));
+        auto it = m_unicodeWords.find(word);
+        if (delta > 0) {
+            if (it == m_unicodeWords.end()) m_unicodeWords.insert(word, delta);
+            else it.value() += delta;
+        } else if (it != m_unicodeWords.end()) {
+            it.value() += delta;
+            if (it.value() <= 0) m_unicodeWords.erase(it);
+        }
+    }
+}
+
+// The document's non-ASCII words, counted from its bytes in place.
+bool Editor::buildCompletionWords() {
+    m_unicodeWords.clear();
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+    if (!d) return false;
+    ++m_completionStats.rebuilds;
+    m_completionStats.bytesRead += docLen;
+    long i = 0;
+    while (i < docLen) {
+        // Skip to the next non-ASCII byte, eight bytes at a time.
+        while (i + 8 <= docLen) {
+            quint64 v;
+            std::memcpy(&v, d + i, 8);
+            if (v & 0x8080808080808080ULL) break;
+            i += 8;
+        }
+        while (i < docLen && uchar(d[i]) < 0x80) ++i;
+        if (i >= docLen) break;
+        int len = 0;
+        if (!isCompletionWordCp(decodeUtf8At(d, docLen, i, &len))) { i += len; continue; }
+        // The whole word around it: back over word characters, then forward.
+        long a = i;
+        while (a > 0) {
+            long k = a - 1;
+            while (k > 0 && (uchar(d[k]) & 0xC0) == 0x80) --k;
+            int l = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, docLen, k, &l)) || k + l != a) break;
+            a = k;
+        }
+        long b = i;
+        while (b < docLen) {
+            int l = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, docLen, b, &l))) break;
+            b += l;
+        }
+        m_unicodeWords[QString::fromUtf8(d + a, int(b - a))] += 1;
+        i = b;
+    }
+    m_unicodeWordsBuilt = true;
+    return true;
+}
+
+// Keeps the counted words in step with an edit: before it, the words it
+// touches are uncounted; after it, the same stretch (now longer or
+// shorter) is counted again. A large edit (loading, Replace All, a big
+// paste or undo) drops the words instead; they are counted again when a
+// list is next needed. Nothing is done until a list has been needed once.
+void Editor::trackCompletionWords(int pos, int type, int length) {
+    if (!m_unicodeWordsBuilt) return;
+    constexpr int kInsert = 0x1, kDelete = 0x2, kBeforeInsert = 0x400, kBeforeDelete = 0x800;
+    auto drop = [this] {
+        m_unicodeWords.clear();
+        m_unicodeWordsBuilt = false;
+        m_wordEditFrom = m_wordEditTo = -1;
+    };
+    if (type & (kBeforeInsert | kBeforeDelete)) {
+        if (length > 64 * 1024 || m_wordEditFrom >= 0) return drop();
+        const long end = (type & kBeforeDelete) ? long(pos) + length : long(pos);
+        m_wordEditFrom = completionWordStart(pos);
+        m_wordEditTo = completionWordEnd(end);
+        countCompletionWords(m_wordEditFrom, m_wordEditTo, -1);
+    } else if (type & (kInsert | kDelete)) {
+        if (m_wordEditFrom < 0) return drop();
+        const long to = (type & kInsert) ? m_wordEditTo + length : m_wordEditTo - length;
+        countCompletionWords(m_wordEditFrom, to, +1);
+        m_wordEditFrom = m_wordEditTo = -1;
+    }
 }
 
 void Editor::autoCompleteFromDocument() {

@@ -7,6 +7,7 @@
 #include <Qsci/qscilexer.h>
 #include <QString>
 #include <QSet>
+#include <QMap>
 #include <QPoint>
 #include <QVariant>
 
@@ -206,6 +207,19 @@ signals:
     // entries to `menu`. `pos` is the click position in viewport pixels.
     void contextMenuAboutToShow(QMenu *menu, const QPoint &pos);
 
+public:
+    // Completion for a word holding non-ASCII text before the caret (run on
+    // every typed character when `fromTyping`). True when a list is shown.
+    bool showUnicodeWordCompletion(bool fromTyping);
+    // What that completion has cost so far: full word counts, bytes read.
+    struct CompletionStats {
+        int rebuilds = 0;
+        qint64 bytesRead = 0;
+    };
+    CompletionStats completionStats() const { return m_completionStats; }
+    // The counted words (empty until a list was needed once).
+    QMap<QString, int> completionWords() const { return m_unicodeWords; }
+
 public slots:
     // Word completion for non-ASCII words (Hindi, CJK, accented Latin); see
     // showUnicodeWordCompletion(). ASCII prefixes go to QScintilla as before.
@@ -253,7 +267,12 @@ private:
     QString m_encoding = "UTF-8";
     QString m_lastSaveError;
     QString m_lastSaveErrorLocalized;
-    bool showUnicodeWordCompletion(bool fromTyping);
+    QByteArray completionBytes(long from, long to);
+    long completionWordStart(long pos);
+    long completionWordEnd(long pos);
+    void countCompletionWords(long from, long to, int delta);
+    bool buildCompletionWords();
+    void trackCompletionWords(int pos, int type, int length);
     bool handleClusterKey(QKeyEvent *event);
     bool joinerBridgeAt(long pos) const;
     void fixDoubleClickSelection(int clickPos);
@@ -275,10 +294,13 @@ private:
     QSet<int> m_savedLines;
     int m_wordCount = -1;
     bool m_wordCountDirty = true;
-    // Distinct document words holding a non-ASCII character, for
-    // showUnicodeWordCompletion(); rebuilt only after the text changed.
-    QStringList m_unicodeWords;
-    bool m_unicodeWordsDirty = true;
+    // Document words holding a non-ASCII character and how often each
+    // occurs, for showUnicodeWordCompletion(); counted once, then kept up to
+    // date by trackCompletionWords().
+    QMap<QString, int> m_unicodeWords;
+    bool m_unicodeWordsBuilt = false;
+    long m_wordEditFrom = -1, m_wordEditTo = -1;  // the edit under way
+    CompletionStats m_completionStats;
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
 
 public:

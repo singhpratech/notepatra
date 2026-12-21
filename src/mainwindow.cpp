@@ -3895,9 +3895,9 @@ void configureSaveDialogUx(QFileDialog &dialog) {
 
 // A save refused because the encoding cannot hold some characters (Hindi
 // in ANSI, emoji in ISO-8859-1): show which ones and offer to save in UTF-8.
-// True when the file was saved in UTF-8. Other failures return false
-// without a box; the caller reports them.
-bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
+// True when the user chose UTF-8; `*written` says whether that save worked.
+bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path, bool *written) {
+    if (written) *written = false;
     if (!e || e->lastSaveError().isEmpty()) return false;
     QMessageBox box(QMessageBox::Warning, tr("Save failed"), e->lastSaveErrorLocalized(),
                     QMessageBox::Cancel, this);
@@ -3905,21 +3905,35 @@ bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
     box.setDefaultButton(utf8);
     box.exec();
     if (box.clickedButton() != utf8) return false;
-    // A write failure here leaves lastSaveError() empty: the caller reports it.
-    return e->saveAsUtf8Instead(path);
+    const bool ok = e->saveAsUtf8Instead(path);
+    if (written) *written = ok;
+    return true;
 }
 
 // Saves `e` (to `path`, or its own path when empty) and reports a failure:
-// an encoding refusal offers a UTF-8 save, any other failure names the file
-// and `consequence`. True when the file was saved.
+// an encoding refusal offers a UTF-8 save, any write failure (including
+// that UTF-8 save) names the file and `consequence`. True when the file was
+// saved; the watcher then learns the new time stamp, so our own write is
+// not reported as an outside change.
 bool MainWindow::saveEditorOrReport(Editor *e, const QString &path, const QString &consequence) {
     if (!e) return false;
-    if (path.isEmpty() ? e->saveFile() : e->saveFile(path)) return true;
-    if (SaveReport::isEncodingRefusal(e->lastSaveError())) return offerSaveAsUtf8(e, path);
-    QMessageBox::warning(this, tr("Save failed"),
-                         SaveReport::writeFailedText(path.isEmpty() ? e->filePath() : path,
-                                                     consequence));
-    return false;
+    const bool saved = path.isEmpty() ? e->saveFile() : e->saveFile(path);
+    SaveReport::Next next = SaveReport::afterSave(saved, e->lastSaveError());
+    if (next == SaveReport::Next::OfferUtf8) {
+        bool written = false;
+        const bool accepted = offerSaveAsUtf8(e, path, &written);
+        next = SaveReport::afterUtf8Offer(accepted, written);
+        if (next == SaveReport::Next::Done && !written) return false;  // declined
+    }
+    if (next == SaveReport::Next::ReportWriteError) {
+        QMessageBox::warning(this, tr("Save failed"),
+                             SaveReport::writeFailedText(path.isEmpty() ? e->filePath() : path,
+                                                         consequence));
+        return false;
+    }
+    if (m_fileWatcher && !e->filePath().isEmpty())
+        m_fileTimestamps[e->filePath()] = QFileInfo(e->filePath()).lastModified();
+    return true;
 }
 
 void MainWindow::saveFile() {
@@ -4176,7 +4190,8 @@ void MainWindow::updateStatusBar() {
 }
 
 MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newName,
-                                                   QString *errorOut, QString *errorLocalized) {
+                                                   QString *errorOut, QString *errorLocalized,
+                                                   bool checkOnly) {
     auto *ed = m_tabs->editorAt(idx);
     if (!ed || ed->filePath().isEmpty()) return RenameResult::NoFile;
     const QString oldPath = ed->filePath();
@@ -4194,6 +4209,7 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
                           .entryList(QDir::AllEntries | QDir::Hidden | QDir::System)
                           .contains(newName)))
         return RenameResult::TargetExists;
+    if (checkOnly) return RenameResult::Renamed;
     // Save the buffer to the old path first, so a failed rename loses nothing.
     if (ed->isModified() && !ed->saveFile()) {
         if (errorOut)
@@ -4208,6 +4224,7 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
                       .arg(ed->lastSaveErrorLocalized());
         return RenameResult::SaveFailed;
     }
+    if (m_fileWatcher) m_fileTimestamps[oldPath] = QFileInfo(oldPath).lastModified();
     QFile f(oldPath);
     if (!f.rename(newPath)) {
         // Qt's or the system's own text, the same for both copies.
@@ -4235,13 +4252,18 @@ void MainWindow::promptRenameTab(int idx) {
     const QString name = QInputDialog::getText(this, tr("Rename"),
         tr("New filename:"), QLineEdit::Normal, oldName, &ok);
     if (!ok || name.isEmpty()) return;
-    // Unsaved changes are saved first, reported like any other save (a
+    // The name is checked first: an invalid or taken name saves nothing.
+    // Then unsaved changes are saved, reported like any other save (a
     // document its encoding cannot hold is offered as UTF-8).
-    if (ed->isModified() &&
-        !saveEditorOrReport(ed, QString(), tr("Nothing was renamed.")))
-        return;
     QString err;
-    switch (renameTabFile(idx, name, nullptr, &err)) {
+    RenameResult result = renameTabFile(idx, name, nullptr, &err, /*checkOnly=*/true);
+    if (result == RenameResult::Renamed) {
+        if (ed->isModified() &&
+            !saveEditorOrReport(ed, QString(), tr("Nothing was renamed.")))
+            return;
+        result = renameTabFile(idx, name, nullptr, &err);
+    }
+    switch (result) {
     case RenameResult::InvalidName:
         QMessageBox::warning(this, tr("Rename"),
             tr("\"%1\" is not a valid file name. A name cannot contain "
@@ -5505,6 +5527,7 @@ void MainWindow::buildMenus() {
     };
 
     addTheme(tr("System (follow OS)"), "System", [this]() {
+        refreshSystemTheme();
         applyThemeToAll(resolveTheme("System"));
     });
     themeMenu->addSeparator();
@@ -7731,8 +7754,35 @@ void MainWindow::rememberPreviewPaneState() {
         cfg.previewPaneSizes = sizes;
 }
 
+// With the "System" theme, probe the OS again and re-apply when its
+// light/dark preference changed. Runs on events that can follow an OS switch
+// (Qt's theme/palette change, the window becoming active), at most once
+// every 3 s, never while our own theme is being applied.
+void MainWindow::followSystemTheme(bool force) {
+    if (m_applyingTheme) return;
+    if (Config::instance().theme.compare("System", Qt::CaseInsensitive) != 0) return;
+    if (!force && m_systemThemeChecked.isValid() && m_systemThemeChecked.elapsed() < 3000) return;
+    m_systemThemeChecked.start();
+    const QString before = systemThemeCache().valid ? systemThemeCache().value : QString();
+    const QString now = refreshSystemTheme();
+    if (now != before) applyThemeToAll(resolveTheme("System"));
+}
+
 void MainWindow::changeEvent(QEvent *event) {
     QMainWindow::changeEvent(event);
+    switch (event->type()) {
+    case QEvent::ThemeChange:
+        followSystemTheme(true);
+        return;
+    case QEvent::PaletteChange:  // also follows our own applyThemeToAll: throttled
+        followSystemTheme(false);
+        return;
+    case QEvent::ActivationChange:
+        if (isActiveWindow()) followSystemTheme(false);
+        return;
+    default:
+        break;
+    }
     if (event->type() != QEvent::WindowStateChange) return;
     if (isMinimized()) return;
     drainDeferredFileChanges();
@@ -8003,6 +8053,14 @@ void MainWindow::updateRecentMenu() {
 // ═══════════════════════════════════════
 
 void MainWindow::applyThemeToAll(const Theme &t) {
+    // Our own palette changes must not look like an OS switch.
+    const bool wasApplying = m_applyingTheme;
+    m_applyingTheme = true;
+    struct Restore {
+        bool &flag;
+        bool old;
+        ~Restore() { flag = old; }
+    } restore{m_applyingTheme, wasApplying};
     // Editor tabs
     if (m_tabs) for (int i = 0; i < m_tabs->count(); i++) {
         auto *ed = m_tabs->editorAt(i);

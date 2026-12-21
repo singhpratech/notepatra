@@ -6,6 +6,8 @@
 #include <QCoreApplication>
 #include <QStringList>
 
+#include <vector>
+
 namespace RustCore {
 
 static QString fromRust(char *s) {
@@ -136,10 +138,9 @@ QVector<Match> findAll(const QString &text, const QString &pattern,
 QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
                         bool isRegex, bool caseSensitive, qint64 from, qint64 to,
                         qint64 limit) {
-    int invalid = 0;
     SearchResult r = npc_find_from(data, size_t(len), pattern.constData(), isRegex ? 1 : 0,
                                    caseSensitive ? 1 : 0, size_t(from), size_t(to),
-                                   size_t(limit), &invalid);
+                                   size_t(limit));
     QVector<Match> matches;
     if (r.positions && r.count > 0) {
         matches.reserve(int(r.count));
@@ -166,6 +167,23 @@ QString replaceAll(const QString &text, const QString &pattern,
     return textFromResult(npc_replace_all(t.constData(), t.size(), p.constData(),
                                           r.constData(), isRegex ? 1 : 0,
                                           caseSensitive ? 1 : 0));
+}
+
+QString replaceSpans(const QString &text, const QString &pattern, bool caseSensitive,
+                     const QString &replacement, const QVector<Match> &spans) {
+    QByteArray t = toUtf8(text);
+    QByteArray p = toUtf8(pattern);
+    QByteArray r = toUtf8(replacement);
+    std::vector<size_t> starts, lengths;
+    starts.reserve(size_t(spans.size()));
+    lengths.reserve(size_t(spans.size()));
+    for (const Match &m : spans) {
+        starts.push_back(m.start);
+        lengths.push_back(m.length);
+    }
+    return textFromResult(npc_replace_spans(t.constData(), size_t(t.size()), p.constData(),
+                                            caseSensitive ? 1 : 0, r.constData(),
+                                            starts.data(), lengths.data(), starts.size()));
 }
 
 QString regexEscape(const QString &literal) {
