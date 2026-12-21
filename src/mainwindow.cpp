@@ -3164,7 +3164,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 bool patRegex = isRegex;
                 if (ww) {
                     pattern = QStringLiteral("\\b(?:%1)\\b")
-                                  .arg(isRegex ? find : QRegularExpression::escape(find));
+                                  .arg(isRegex ? find : RustCore::regexEscape(find));
                     // Literal promoted to regex: keep the caller's dollars literal.
                     if (!isRegex) replAll.replace(QLatin1String("$"), QLatin1String("$$"));
                     patRegex = true;

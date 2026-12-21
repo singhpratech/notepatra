@@ -34,7 +34,7 @@ static QString comboText(QComboBox *cb) {
 // \b anchors, mirroring rust-core's literal whole-word findAll path.
 static QString wholeWordWrap(const QString &pattern, bool isRegex) {
     return QStringLiteral("\\b(?:%1)\\b")
-        .arg(isRegex ? pattern : QRegularExpression::escape(pattern));
+        .arg(isRegex ? pattern : RustCore::regexEscape(pattern));
 }
 
 void FindReplaceDialog::setDialogStatus(const QString &msg, bool isError) {

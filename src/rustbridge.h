@@ -55,6 +55,11 @@ size_t countMatches(const QString &text, const QString &pattern,
                     bool isRegex, bool caseSensitive);
 QString replaceAll(const QString &text, const QString &pattern,
                    const QString &replacement, bool isRegex, bool caseSensitive);
+// Escape a literal for the patterns above. Use this, never
+// QRegularExpression::escape: Qt escapes every non-ASCII character and the
+// Rust regex engine rejects those escapes, so a whole-word search for
+// "café" or a Hindi/CJK word silently matched nothing.
+QString regexEscape(const QString &literal);
 
 // Hashing
 QString computeHash(const QByteArray &data, int algo);

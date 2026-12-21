@@ -3126,6 +3126,47 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_replace_correctnes
     message(STATUS "Regression test enabled — target: test_replace_correctness")
 endif()
 
+# ─── Unicode text handling (Hindi / CJK / accented Latin) ────────────────
+# Integration test over a real MainWindow: search, replace, save, analysis.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
+    set(UNICODE_TEXT_SOURCES ${SOURCES})
+    list(FILTER UNICODE_TEXT_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_unicode_text
+        test_unicode_text.cpp ${UNICODE_TEXT_SOURCES} ${HEADERS})
+    add_dependencies(test_unicode_text rust_core)
+    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_unicode_text PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_unicode_text PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_unicode_text PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_unicode_text PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_unicode_text PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_unicode_text PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_unicode_text PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_unicode_text PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_unicode_text PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_unicode_text)
+    set_tests_properties(test_unicode_text PROPERTIES
+        LABELS "regression;findreplace;unicode" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_unicode_text")
+endif()
+
 # ─── v0.1.92 Find→Replace carry-forward regression ──────────────────────
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_findreplace_carry_forward.cpp")
     set(FR_CARRY_SOURCES ${SOURCES})

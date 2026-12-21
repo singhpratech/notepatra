@@ -79,6 +79,8 @@ size_t npc_count_matches(const char *text, size_t len, const char *pattern,
                          int is_regex, int case_sensitive);
 TextResult npc_replace_all(const char *text, size_t len, const char *pattern,
                            const char *replacement, int is_regex, int case_sensitive);
+/* Escape regex metacharacters only; non-ASCII passes through unchanged. */
+TextResult npc_regex_escape(const char *text, size_t len);
 
 /* ═══════════ Hashing ═══════════ */
 

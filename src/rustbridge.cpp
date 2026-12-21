@@ -137,6 +137,11 @@ QString replaceAll(const QString &text, const QString &pattern,
                                           caseSensitive ? 1 : 0));
 }
 
+QString regexEscape(const QString &literal) {
+    QByteArray b = toUtf8(literal);
+    return textFromResult(npc_regex_escape(b.constData(), b.size()));
+}
+
 // ── Hashing ──
 
 QString computeHash(const QByteArray &data, int algo) {

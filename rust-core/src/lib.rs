@@ -265,6 +265,17 @@ pub unsafe extern "C" fn npc_count_matches(
     search::count_matches(haystack, needle, is_regex != 0, case_sensitive != 0)
 }
 
+/// Escape a literal for use inside a regex pattern given to the search
+/// functions above. Only regex metacharacters are escaped; every other
+/// character (including all non-ASCII text) passes through unchanged.
+/// Qt's QRegularExpression::escape backslash-escapes every non-ASCII char,
+/// which this engine rejects as an unknown escape.
+#[no_mangle]
+pub unsafe extern "C" fn npc_regex_escape(text: *const c_char, text_len: size_t) -> TextResult {
+    let s = unsafe { str_from_raw(text, text_len) };
+    text_to_result(regex::escape(s))
+}
+
 /// Replace all matches.
 #[no_mangle]
 pub unsafe extern "C" fn npc_replace_all(
