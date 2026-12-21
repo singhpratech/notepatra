@@ -1908,7 +1908,17 @@ MainWindow::MainWindow(bool standaloneNoSession)
         m_startupCwd = QDir::currentPath();
         McpEditorHost host;
         host.tabCount = [this] { return m_tabs->count(); };
-        host.tabTitle = [this](int i) { return m_tabs->tabText(i); };
+        // A tool tab is named in English over MCP, whatever the UI language:
+        // its key is the English title while the tab still shows that title.
+        host.tabTitle = [this](int i) {
+            const QString shown = m_tabs->tabText(i);
+            const QWidget *w = m_tabs->widget(i);
+            const QString key = w ? w->property(kToolKeyProp).toString() : QString();
+            if (!key.isEmpty() &&
+                shown == QCoreApplication::translate("MainWindow", key.toUtf8().constData()))
+                return key;
+            return shown;
+        };
         host.tabPath = [this](int i) {
             auto *ed = m_tabs->editorAt(i);
             return ed ? ed->filePath() : QString();
@@ -4452,6 +4462,10 @@ void MainWindow::buildMenus() {
     auto *removeBlankAct = lineOps->addAction(tr("Remove Blank Lines"), this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::removeEmptyLines(e->text(), 1)); }
     });
+    removeBlankAct->setStatusTip(tr("Delete empty lines and lines that have only "
+                                    "whitespace (spaces, tabs)."));
+    removeBlankAct->setToolTip(removeBlankAct->statusTip());
+    lineOps->setToolTipsVisible(true);
     lineOps->addSeparator();
     lineOps->addAction(tr("&Join Lines"), this, [E]() {
         if (auto *e = E(); e && e->hasSelectedText()) e->replaceSelectedText(RustCore::joinLines(e->selectedText(), " "));
@@ -4462,10 +4476,6 @@ void MainWindow::buildMenus() {
 
     // Comment / Uncomment — v0.1.44 added Toggle Block Comment + Notepad++
     // shortcuts (Ctrl+Q / Ctrl+Shift+Q). Both menu items are always present;
-    removeBlankAct->setStatusTip(tr("Delete empty lines and lines that have only "
-                                    "whitespace (spaces, tabs)."));
-    removeBlankAct->setToolTip(removeBlankAct->statusTip());
-    lineOps->setToolTipsVisible(true);
     // they no-op silently when the active language has no syntax for that
     // kind of comment (right-click context menu greys them out instead).
     auto *commentMenu = edit->addMenu(tr("Comment/Uncomment"));

@@ -29,7 +29,9 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTranslator>
 
+#include <algorithm>
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
@@ -416,6 +418,46 @@ int main(int argc, char *argv[]) {
     EXPECT("close_tab discard after approval", ok(r) && !editorById(pt));
     r = call("activate_tab", {{"tab_id", ct}});
     EXPECT("a closed tab's id is an error", !ok(r));
+
+    // ── list_open_tabs: tool tabs keep their English title on the wire ──
+    // A pseudo translator makes every UI string visibly non-English; the tab
+    // bar shows that, while MCP clients still see "Password Generator".
+    {
+        struct PseudoTranslator : QTranslator {
+            bool isEmpty() const override { return false; }
+            QString translate(const char *, const char *src, const char *, int) const override {
+                return QStringLiteral("\u1E8A[") + QString::fromUtf8(src) + QLatin1Char(']');
+            }
+        } pseudo;
+        QCoreApplication::installTranslator(&pseudo);
+        const char *const keys[] = {"PasswordGenerator", "JSONTools", "Diagram"};
+        for (const char *key : keys)
+            for (QAction *a : g_mw->findChildren<QAction *>())
+                if (a->property("npFeatureAction").toString() == QLatin1String(key)) {
+                    a->trigger();
+                    break;
+                }
+        pump(100);
+        auto *tm = g_mw->findChild<TabManager *>();
+        QStringList shown;
+        for (int i = 0; i < tm->count(); ++i) shown << tm->tabText(i);
+        EXPECT("the tool tabs are shown in the pseudo language",
+               shown.contains(QStringLiteral("\u1E8A[Password Generator]")) &&
+                   shown.contains(QStringLiteral("\u1E8A[JSON Tools]")) &&
+                   shown.contains(QStringLiteral("\u1E8A[Diagram]")));
+        QStringList titles;
+        for (const QJsonValue &v : res(call("list_open_tabs")).value("tabs").toArray())
+            titles << v.toObject().value("title").toString();
+        EXPECT("list_open_tabs reports the tool tabs' English titles",
+               titles.contains("Password Generator") && titles.contains("JSON Tools") &&
+                   titles.contains("Diagram"));
+        EXPECT("no translated title goes over the wire",
+               !titles.join(QLatin1Char('|')).contains(QChar(0x1E8A)));
+        EXPECT("a document keeps its file name",
+               std::any_of(titles.cbegin(), titles.cend(),
+                           [](const QString &t) { return t.startsWith("lines.txt"); }));
+        QCoreApplication::removeTranslator(&pseudo);
+    }
 
     delete g_mw;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
