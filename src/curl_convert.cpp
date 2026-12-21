@@ -2,6 +2,8 @@
 
 #include "curl_convert.h"
 
+#include <QTextCodec>
+
 #include <QHash>
 #include <QRegularExpression>
 #include <QUrl>
@@ -25,18 +27,42 @@ int hexValue(QChar c) {
 
 // Body of $'...' starting just after the opening quote. Returns the index of
 // the closing quote, or -1.
-int readAnsiC(const QString &s, int i, QString *out) {
+int readAnsiC(const QString &s, int i, QString *outFinal) {
     const int n = s.size();
+    // \xHH and \NNN give bytes, not characters: bash writes them out as
+    // is, so $'\xe0\xa4\xb9' is the UTF-8 of "ह". Collect a run of them and
+    // decode it as UTF-8, or as Latin-1 (one character per byte, the old
+    // reading) when the run is not valid UTF-8.
+    QString text;
+    QByteArray bytes;
+    auto flushBytes = [&]() {
+        if (bytes.isEmpty()) return;
+        QTextCodec::ConverterState state(QTextCodec::IgnoreHeader);  // keep a U+FEFF
+        const QString u = QTextCodec::codecForName("UTF-8")->toUnicode(bytes.constData(),
+                                                                       bytes.size(), &state);
+        text += (state.invalidChars == 0 && state.remainingChars == 0)
+                    ? u : QString::fromLatin1(bytes);
+        bytes.clear();
+    };
+    QString *const out = &text;
     while (i < n) {
         const QChar c = s.at(i);
-        if (c == QLatin1Char('\'')) return i;
+        if (c == QLatin1Char('\'')) {
+            flushBytes();
+            *outFinal += text;
+            return i;
+        }
         if (c != QLatin1Char('\\') || i + 1 >= n) {
+            flushBytes();
             *out += c;
             ++i;
             continue;
         }
         const QChar e = s.at(i + 1);
         i += 2;
+        const bool byteEscape = e == QLatin1Char('x') ||
+                                (e >= QLatin1Char('0') && e <= QLatin1Char('7'));
+        if (!byteEscape) flushBytes();
         switch (e.unicode()) {
         case 'n': *out += QLatin1Char('\n'); break;
         case 't': *out += QLatin1Char('\t'); break;
@@ -56,10 +82,11 @@ int readAnsiC(const QString &s, int i, QString *out) {
                 ++d;
             }
             if (d == 0) {
+                flushBytes();
                 *out += QLatin1Char('\\');
                 *out += e;
             } else if (e == QLatin1Char('x')) {
-                *out += QChar(ushort(v));  // byte value as Latin-1
+                bytes += char(v);
             } else {
                 *out += QString::fromUcs4(&v, 1);
             }
@@ -74,7 +101,7 @@ int readAnsiC(const QString &s, int i, QString *out) {
                     ++i;
                     ++d;
                 }
-                *out += QChar(ushort(v & 0xFF));
+                bytes += char(v & 0xFF);
             } else {
                 *out += e;  // \\ \' \" \? and anything else
             }

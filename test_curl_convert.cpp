@@ -31,6 +31,28 @@ static void sectionTokenizer() {
     EXPECT("double quotes with escapes", tokenize("curl \"a \\\"b\\\" \\\\ c\"") == (QStringList{"curl", "a \"b\" \\ c"}));
     EXPECT("backslash line continuation", tokenize("curl \\\n  -H 'A: b' \\\r\n  https://x.test") ==
                                               (QStringList{"curl", "-H", "A: b", "https://x.test"}));
+    // Byte escapes form UTF-8 together (bash writes the bytes as is).
+    EXPECT("$'\\x..' bytes decode as UTF-8 (Hindi)",
+           tokenize("curl $'\\xe0\\xa4\\xb9\\xe0\\xa4\\xbf'") == (QStringList{"curl", QString::fromUtf8("हि")}));
+    EXPECT("$'\\NNN' octal bytes decode as UTF-8",
+           tokenize("curl $'\\340\\244\\250\\340\\244\\276\\340\\244\\256'") ==
+               (QStringList{"curl", QString::fromUtf8("नाम")}));
+    EXPECT("mixed: text, \\x and \\u in one $'...'",
+           tokenize("curl $'a=\\xe0\\xa4\\xb9&b=\\u0928\\n'") ==
+               (QStringList{"curl", QString::fromUtf8("a=ह&b=न\n")}));
+    EXPECT("invalid UTF-8 bytes stay Latin-1 (old reading)",
+           tokenize("curl $'caf\\xe9 \\xff'") == (QStringList{"curl", QString::fromUtf8("café ÿ")}));
+    EXPECT("a lone lead byte stays Latin-1",
+           tokenize("curl $'\\xe0'") == (QStringList{"curl", QString(QChar(0xE0))}));
+    EXPECT("$'\\xef\\xbb\\xbf' keeps the U+FEFF",
+           tokenize("curl $'\\xef\\xbb\\xbfx'") == (QStringList{"curl", QString(QChar(0xFEFF)) + "x"}));
+    EXPECT("ASCII \\x41\\102 unchanged", tokenize("curl $'\\x41\\102'") == (QStringList{"curl", "AB"}));
+    {
+        const ImportResult r = fromCurl(QString::fromUtf8(
+            "curl -X POST https://x.test/api --data-raw $'{\"नाम\":\"\\xe0\\xa4\\xb0\\xe0\\xa4\\xbe\\xe0\\xa4\\xae\"}'"));
+        EXPECT("--data-raw $'...' with byte escapes imports Hindi",
+               r.request.body == QString::fromUtf8("{\"नाम\":\"राम\"}"));
+    }
     EXPECT("$'...' ANSI-C quoting", tokenize("curl $'it\\'s\\n\\u00e9'") == (QStringList{"curl", QString::fromUtf8("it's\n\xc3\xa9")}));
     EXPECT("adjacent quoted parts join", tokenize("curl 'a'\"b\"c") == (QStringList{"curl", "abc"}));
     QString err;
