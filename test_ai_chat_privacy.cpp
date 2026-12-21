@@ -90,7 +90,9 @@ public:
 using TA = AIPanelTestAccess;
 
 // ── Minimal fake Ollama HTTP server ────────────────────────────────────
-// Records every request body. /api/tags lists one model; chat/generate
+// Records every request body. /api/tags lists one model, /api/show gives it
+// a 128k trained window (used only when a section sets a Context limit: the
+// default window stays 8192); chat/generate
 // requests either answer immediately or "hold" (stream one token, keep the
 // connection open) to simulate a reply in progress.
 class FakeOllama : public QObject {
@@ -145,6 +147,8 @@ private:
         b.clear();
         if (path.startsWith("/api/tags")) {
             respond(s, R"({"models":[{"name":"test-model","model":"test-model"}]})");
+        } else if (path.startsWith("/api/show")) {
+            respond(s, R"({"model_info":{"general.architecture":"llama","llama.context_length":131072}})");
         } else if (path.startsWith("/api/generate") || path.startsWith("/api/chat")) {
             chatBodies << body;
             if (holdNext) {
@@ -496,12 +500,16 @@ static void testAttachmentEncodingAndCap(AIPanel *p, FakeOllama &srv, const QStr
         f.write(body);
     }
     before = srv.chatBodies.size();
+    // 100 KB of Hindi needs more than the default 8192-token window for local
+    // models (the request would be refused, not sent): raise the Context limit.
+    Config::instance().aiContextCap = 65536;
     TA::attach(p, big);
     TA::input(p)->setPlainText(QStringLiteral("BIG_ATTACH_Q"));
     TA::send(p, QStringLiteral("custom"));
     pumpUntil([&] { return srv.chatBodies.size() > before; }, 5000);
     settle(p);
     const QString gotBig = srv.chatBodies.size() > before ? attachedText(srv.chatBodies.last()) : QString();
+    Config::instance().aiContextCap = 0;
     const QString whole = QString::fromUtf8(body);
     EXPECT("big attachment: request sent with the file", !gotBig.isEmpty());
     EXPECT("big attachment: capped at 100 KB", gotBig.toUtf8().size() <= 100 * 1024 && gotBig.size() > 1000);
