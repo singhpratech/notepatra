@@ -49,6 +49,7 @@ public:
     // reads or writes session/recovery state — can't clobber the primary's
     // session.json or destroy its crash evidence.
     explicit MainWindow(bool standaloneNoSession = false);
+    ~MainWindow() override;
     Editor *currentEditor();
 
     // ── Workspace roots ──────────────────────────────────────────────────

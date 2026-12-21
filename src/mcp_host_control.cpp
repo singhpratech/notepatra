@@ -209,6 +209,10 @@ void runGuarded(QObject *ctx, int timeoutMs, std::function<QJsonObject(QString *
 
 } // namespace
 
+// MCP git runs still going answer "cancelled" now, while the bridge that
+// replies and the tabs their success path refreshes still exist.
+MainWindow::~MainWindow() { GitWrite::cancelAsync(this); }
+
 void MainWindow::installMcpControlHost(McpEditorHost &host) {
     // ── Git (workspace repository only) ────────────────────────────────
     auto refreshGit = [this]() {

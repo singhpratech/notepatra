@@ -20,6 +20,7 @@ namespace GitWrite {
 struct Result {
     bool started = false;
     bool timedOut = false;
+    bool cancelled = false; // stopped by cancelAsync (the window is closing)
     bool ok = false;
     int exitCode = -1;
     QString out;
@@ -36,6 +37,9 @@ Result run(const QString &dir, const QStringList &args, int timeoutMs = 15000,
 // Same, asynchronously: done() runs on the GUI thread, once.
 void runAsync(QObject *context, const QString &dir, const QStringList &args, int timeoutMs,
               std::function<void(const Result &)> done);
+// Stops every runAsync whose context is `context`; each done() runs now with
+// a cancelled Result. Call it while the context is still whole.
+void cancelAsync(QObject *context);
 
 // Top level of the repository containing dir; "" + *err when it is none.
 QString repoRoot(const QString &dir, QString *err);

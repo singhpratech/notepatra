@@ -1043,6 +1043,48 @@ int main(int argc, char *argv[]) {
         QTextCodec::setCodecForLocale(oldLocale);
     }
 
+    // ── closing the window during an approved git_fetch ──
+    // A git wrapper first on PATH makes fetch sleep. Deleting the window must
+    // stop it and answer the request in English, not leave it unanswered.
+#ifndef Q_OS_WIN
+    if (haveGit) {
+        const QString realGit = QStandardPaths::findExecutable("git");
+        QTemporaryDir bin;
+        QFile wrapper(bin.path() + "/git");
+        wrapper.open(QIODevice::WriteOnly);
+        wrapper.write(QStringLiteral("#!/bin/sh\n"
+                                     "for a in \"$@\"; do [ \"$a\" = fetch ] && exec sleep 30; done\n"
+                                     "exec '%1' \"$@\"\n").arg(realGit).toUtf8());
+        wrapper.close();
+        wrapper.setPermissions(wrapper.permissions() | QFileDevice::ExeOwner);
+        const QByteArray oldPath = qgetenv("PATH");
+        qputenv("PATH", bin.path().toUtf8() + ":" + oldPath);
+        send("git_fetch", {});
+        bool running = false;
+        if (QFrame *card = liveCard()) {
+            card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+            QElapsedTimer w;
+            w.start();
+            while (!running && w.elapsed() < 5000) {
+                pump(20);
+                for (QProcess *p : g_mw->findChildren<QProcess *>())
+                    if (p->state() == QProcess::Running && p->arguments().contains("fetch")) running = true;
+            }
+        }
+        EXPECT("an approved git_fetch is running when the window is deleted", running);
+        QElapsedTimer t;
+        t.start();
+        delete g_mw;
+        g_mw = nullptr;
+        const qint64 ms = t.elapsed();
+        const QJsonObject r2 = readObj(3000);
+        EXPECT("deleting the window returns promptly", ms < 5000);
+        EXPECT("the pending git_fetch is told Notepatra is closing",
+               !ok(r2) && errOf(r2) == "git fetch cancelled: Notepatra is closing");
+        qputenv("PATH", oldPath);
+    }
+#endif
+
     delete g_mw;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
