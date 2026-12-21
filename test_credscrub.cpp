@@ -210,6 +210,28 @@ int main() {
         EXPECT(out.contains("[REDACTED-AWS-ACCESS-KEY-ID]"));
     }
 
+    // ── HTTP auth headers: the VALUE goes, the header name stays ───────
+    // The rule captured the header name as group 1, and redact() replaces
+    // group 1, so "Authorization: Bearer <token>" became
+    // "[REDACTED-AUTH-HEADER]: Bearer <token>" with the token intact.
+    {
+        const QString tok = joinKey("opaque", "Tok3nValue0123456789abcdef");
+        for (const QString &line : {QString("Authorization: Bearer ") + tok,
+                                    QString("authorization: token ") + tok,
+                                    QString("X-API-Key: ") + tok,
+                                    QString("X-Auth-Token: '") + tok + "'",
+                                    QString("Authorization: Basic ") + tok}) {
+            int n = -1;
+            const QString out = CredScrub::redact(line, &n);
+            if (out.contains(tok) || n != 1 || !out.contains("[REDACTED-AUTH-HEADER]")) {
+                std::fprintf(stderr, "FAIL: %s line %d: header token survived or count %d:\n  %s\n",
+                             __FILE__, __LINE__, n, out.toUtf8().constData());
+                std::exit(1);
+            }
+            EXPECT(out.startsWith(line.left(line.indexOf(':'))));  // header name kept
+        }
+    }
+
     // ── Hindi key words: पासवर्ड (password), टोकन (token) ──────────────
     {
         const QString secret = joinKey("hunter2", "hunter2hunter2xyz");

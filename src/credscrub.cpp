@@ -90,7 +90,10 @@ static const QVector<Rule> &rules() {
             QStringLiteral("AccountKey=[REDACTED-AZURE-KEY]"));
         // HTTP header form — X-API-Key: <value>, Authorization: Bearer <value>
         // (the colon form isn't caught by the key=value rule below)
-        add(QStringLiteral("(?i)(X-(?:API-?Key|Auth(?:-?Token)?)|Authorization)\\s*:\\s*(?:Bearer\\s+)?[\"']?([A-Za-z0-9+/_=.\\-]{16,})[\"']?"),
+        // The header name is a non-capturing group: redact() replaces only
+        // capture group 1 when there is one, and with the name captured that
+        // was the name, so the token itself went out next to the marker.
+        add(QStringLiteral("(?i)(?:X-(?:API-?Key|Auth(?:-?Token)?)|Authorization)\\s*:\\s*(?:(?:Bearer|Basic|Token)\\s+)?[\"']?([A-Za-z0-9+/_=.\\-]{16,})[\"']?"),
             QStringLiteral("[REDACTED-AUTH-HEADER]"));
         // JWT — three base64url segments separated by dots
         add(QStringLiteral("\\beyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b"),
