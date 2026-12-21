@@ -16,6 +16,8 @@
 #include "tabmanager.h"
 
 #include <QApplication>
+#include <QSqlQuery>
+#include <QSqlDatabase>
 #include <QDialog>
 #include <QDir>
 #include <QElapsedTimer>
@@ -622,6 +624,78 @@ int main(int argc, char *argv[]) {
                      false);
         EXPECT("export_query_results reaches its card for the same text (denied here)",
                !r.contains("no_card") && !ok(r));
+    }
+    {
+        // The connection the card showed is the one that runs. Edited (its
+        // file, or only its password), removed, or removed and added again
+        // with other values while the card waits: nothing runs.
+        const QString otherPath = work.path() + "/other.db";
+        QFile::copy(dbPath, otherPath);  // the same table t
+        auto edit = [](const std::function<void(DbConnections::Record &)> &f) {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            for (auto &rec : all)
+                if (rec.name == QLatin1String("scratch")) f(rec);
+            DbConnections::saveAll(all);
+        };
+        DbConnections::Record original;
+        DbConnections::findByName("scratch", &original);
+        auto restore = [&]() {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            bool had = false;
+            for (auto &rec : all)
+                if (rec.name == QLatin1String("scratch")) { rec = original; had = true; }
+            if (!had) all.append(original);
+            DbConnections::saveAll(all);
+        };
+        auto moved = [&](const QString &db) {
+            int n = -1;
+            QString cname, e;
+            DbConnections::Record rec = original;
+            rec.database = db;
+            if (DbConnections::open(rec, &cname, &e)) {
+                {
+                    QSqlQuery q(QSqlDatabase::database(cname));
+                    if (q.exec("SELECT COUNT(*) FROM t WHERE name = 'moved'") && q.next()) n = q.value(0).toInt();
+                }
+                QSqlDatabase::removeDatabase(cname);
+            }
+            return n;
+        };
+        const QJsonObject ins{{"connection_name", "scratch"}, {"sql", "INSERT INTO t (name) VALUES ('moved')"}};
+        r = callCard("execute_sql", ins, true, [&]() { edit([&](DbConnections::Record &c) { c.database = otherPath; }); });
+        EXPECT("execute_sql: the connection's file changed while the card waited -> not run",
+               !ok(r) && errOf(r).startsWith("connection_changed:") && moved(dbPath) == 0 && moved(otherPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true, [&]() { edit([&](DbConnections::Record &c) { c.password = "other"; }); });
+        EXPECT("execute_sql: only its password changed -> not run",
+               !ok(r) && errOf(r).startsWith("connection_changed:") && moved(dbPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true, [&]() {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            for (int i = all.size() - 1; i >= 0; --i)
+                if (all.at(i).name == QLatin1String("scratch")) all.remove(i);
+            DbConnections::saveAll(all);
+        });
+        EXPECT("execute_sql: the connection removed while the card waited -> not run",
+               !ok(r) && errOf(r).startsWith("connection_unknown:") && moved(dbPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true, [&]() {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            for (int i = all.size() - 1; i >= 0; --i)
+                if (all.at(i).name == QLatin1String("scratch")) all.remove(i);
+            DbConnections::Record again = original;
+            again.database = otherPath;
+            all.append(again);
+            DbConnections::saveAll(all);
+        });
+        EXPECT("execute_sql: removed and added again with another file -> not run",
+               !ok(r) && errOf(r).startsWith("connection_changed:") && moved(dbPath) == 0 && moved(otherPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true);
+        EXPECT("execute_sql: unchanged, it runs on the connection the card showed",
+               ok(r) && moved(dbPath) == 1 && moved(otherPath) == 0);
+        r = callCard("execute_sql", {{"connection_name", "scratch"}, {"sql", "DELETE FROM t WHERE name = 'moved'"}}, true);
+        EXPECT("fixture: the row is removed again", ok(r) && moved(dbPath) == 0);
     }
     r = call("execute_sql", {{"connection_name", "scratch"}, {"sql", "DELETE FROM t; DROP TABLE t"}});
     EXPECT("execute_sql stacked statements refused", !ok(r) && errOf(r).contains("exactly one"));

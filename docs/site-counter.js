@@ -30,8 +30,9 @@
     }, true);
 
     function view() {
-        var p = w.location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
-        var page = { '/': 'index', '/docs': 'docs', '/mcp': 'mcp', '/enterprise': 'enterprise' }[p] || 'notfound';
+        // Translated copies (/hi/, /hi/languages.html, ...) count as their English page.
+        var p = w.location.pathname.replace(/\.html$/, '').replace(/^\/(hi|ja|ko|fr|es|de|pt|zh|ru)\//, '/').replace(/\/index$/, '/');
+        var page = { '/': 'index', '/docs': 'docs', '/mcp': 'mcp', '/enterprise': 'enterprise', '/languages': 'languages' }[p] || 'notfound';
         var h = '', ref = 'direct';
         try { h = new URL(d.referrer).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) {}
         if (h === 'notepatra.org') ref = 'internal';

@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ コードをコピー&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>接続の管理…</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>AI リクエストに失敗しました。</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 読み込み済み: %1</translation>
@@ -765,7 +765,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AIパネルの準備ができていません — しばらくしてからもう一度お試しください</translation>
     </message>
@@ -875,19 +875,19 @@ GGUF のダウンロード URL: %5</translation>
         <translation>次の %1 を修正してください (変更は最小限に):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ 添付ファイルのエラー: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ 送信するプロンプトから %n 件の認証情報を伏せ字化しました — 本物のシークレットはローテーションしてください</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)</translation>
     </message>
@@ -914,18 +914,18 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 トークン · %2 トークン/秒 · %3 秒</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 トークン · %2 秒</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 秒</translation>
     </message>
@@ -945,73 +945,73 @@ GGUF のダウンロード URL: %5</translation>
         <translation>✓ 回答をクリップボードにコピーしました</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — コンテキストとして含まれます。チップをクリックすると削除します。</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 設定: コンテキスト上限、OpenRouter と OpenAI のキー</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings: the context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 設定: コンテキスト上限</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信されませんでした: サーバーを待っている間に停止しました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
-        <translation type="unfinished"></translation>
+        <translation>このモデルについてサーバーに問い合わせています…</translation>
     </message>
     <message>
         <location line="-115"/>
         <source>%1 was not attached again: %2 is attached now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は再添付されませんでした: 現在は %2 が添付されています。</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Not sent: the mode changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信されませんでした: 質問の待機中にモードが変わりました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not sent: another model was picked while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信されませんでした: 質問の待機中に別のモデルが選択されました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Not sent: the backend changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信されませんでした: 質問の待機中にバックエンドが変わりました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信されませんでした: 質問の待機中に [質問] / [コンポーズ] / [エージェント] の選択が変わりました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>質問の待機中にモデルが変わったため、何も送信されませんでした。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)。</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ 添付しました (ドロップ): %1 (%2)</translation>
@@ -1029,7 +1029,7 @@ GGUF のダウンロード URL: %5</translation>
     <message>
         <location line="+4"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (in use elsewhere in Notepatra just now)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; (現在 Notepatra の別の場所で使用中)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1276,62 +1276,62 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+22"/>
         <source>Older tool results in this turn were replaced by a short note.</source>
-        <translation type="unfinished"></translation>
+        <translation>このターンの古いツール結果は短いメモに置き換えられました。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier steps of this turn were reduced to one line each.</source>
-        <translation type="unfinished"></translation>
+        <translation>このターンの以前のステップはそれぞれ一行に短縮されました。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large tool results were cut.</source>
-        <translation type="unfinished"></translation>
+        <translation>大きなツール結果は切り詰められました。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Some results of the last step did not fit and were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>直前のステップの結果の一部は収まらなかったため省略されました。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long arguments of the last step&apos;s tool calls were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>直前のステップのツール呼び出しの長い引数は省略されました。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier messages of this chat were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>このチャットの以前のメッセージは省略されました。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context shortened to fit the model&apos;s context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルのコンテキストウィンドウに収まるようにコンテキストを短縮しました。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.</source>
-        <translation type="unfinished"></translation>
+        <translation>ターンが長くなりすぎてツールを使い続けられないため、アシスタントには手元の情報で回答するよう指示しました。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The assistant may need to read something again.</source>
-        <translation type="unfinished"></translation>
+        <translation>アシスタントが内容をもう一度読み込む必要があるかもしれません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context truncated: a request filled the model&apos;s context window, so Ollama dropped its start and the model did not see all of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>コンテキストが切り詰められました: リクエストでモデルのコンテキストウィンドウがいっぱいになったため、Ollama がその先頭を削除し、モデルは全体を参照できませんでした。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいチャットを開始するか、マシンのメモリに余裕があれば AI 設定でコンテキスト上限を引き上げてください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start a new chat, or use a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいチャットを開始するか、コンテキストウィンドウの大きいモデルを使用してください。</translation>
     </message>
     <message>
         <location line="+55"/>
@@ -1340,21 +1340,28 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>再試行</translation>
     </message>
     <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>質問は入力欄に戻っています。</translation>
+    </message>
+    <message>
         <location line="+24"/>
         <source>A question is waiting to be sent; Retry works once it is sent, or after Stop.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信待ちの質問があります。[再試行] は、質問の送信後、または [停止] の後に使用できます。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Retry sends the same request to %1 on the server it went to; the backend or server has changed since. Send the question again instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>[再試行] は、同じリクエストを送信先だったサーバーの %1 に送ります。その後バックエンドまたはサーバーが変わっています。代わりに質問をもう一度送信してください。</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Notepatra に質問</translation>
     </message>
@@ -1468,114 +1475,120 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+119"/>
         <source>Waiting for %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を待っています…</translation>
     </message>
     <message>
         <location line="+63"/>
         <source>A query waited for %1, and did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>クエリは %1 を待ちましたが、実行されませんでした。</translation>
     </message>
     <message>
         <location line="+181"/>
         <source>Stopping… waiting for the database to report what happened.</source>
-        <translation type="unfinished"></translation>
+        <translation>停止しています… データベースからの結果の報告を待っています。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>停止を要求しましたが、このデータベースは実行中のステートメントをキャンセルできません。終了すると結果がここに表示されます。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Waiting for %1; it starts when that ends. Stop cancels it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を待っています。それが終わると開始します。[停止] でキャンセルできます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Still applying after you moved on. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>次に進んだ後も適用中です。終了すると結果がここに表示されます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Applying…</source>
-        <translation type="unfinished"></translation>
+        <translation>適用しています…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it; it still runs after you moved on, and the outcome will be shown here.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に承認された変更を待っています。次に進んだ後も実行され、結果はここに表示されます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it…</source>
-        <translation type="unfinished"></translation>
+        <translation>先に承認された変更を待っています…</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>not run: stopped before it started, nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行: 開始前に停止されたため、何も変更されていません</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>not run: its connection was changed after you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行: 承認後に接続が変更されたため、何も変更されていません</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>not run: no connection had this name when you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行: 承認時にこの名前の接続がなかったため、何も変更されていません</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>still running when Notepatra closed; its outcome is not known</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra の終了時にまだ実行中でした。結果は不明です</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>interrupted; the database rolled it back (it reports: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>中断されました。データベースはロールバックしました (報告内容: %1)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>failed; the database reports: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗しました。データベースの報告内容: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>applied, %n row(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>適用済み、%n 行を変更</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>applied</source>
-        <translation type="unfinished"></translation>
+        <translation>適用済み</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2。</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>承認済みのステートメントは実行されませんでした: 開始前に Notepatra が終了処理中でした (%1)。何も変更されていません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement was still running when Notepatra closed (%1); its outcome is not known.</source>
-        <translation type="unfinished"></translation>
+        <translation>承認済みのステートメントが、Notepatra の終了時にまだ実行中でした (%1)。結果は不明です。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>以前のステップの承認済みステートメントは実行されませんでした: 開始前に停止されました (%1)。何も変更されていません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step finished after you moved on: %1 : %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>以前のステップの承認済みステートメントが、次に進んだ後に終了しました: %1 : %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>An approved change of a conversation in another mode has ended; its outcome is shown there.</source>
-        <translation type="unfinished"></translation>
+        <translation>別のモードの会話で承認された変更が終了しました。結果はその会話に表示されています。</translation>
     </message>
     <message>
         <location line="+199"/>
@@ -1585,7 +1598,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+8"/>
         <source>The turn ended: the backend or model changed while it ran.</source>
-        <translation type="unfinished"></translation>
+        <translation>ターンが終了しました: 実行中にバックエンドまたはモデルが変わりました。</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -1833,22 +1846,22 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+39"/>
         <source>AI Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 設定</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
-        <translation type="unfinished"></translation>
+        <translation>コンテキスト上限 (トークン):</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Default (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>既定 (%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルの Ollama モデルのみ。既定: %1 トークン (通常のチャットの最初のメッセージでは %2。Ollama がこれを単一のプロンプトとして応答するため)。モデル自体の学習済みウィンドウの方が小さい場合はそのサイズ。Modelfile の num_ctx の方が大きい場合はそれも使用されます。値を設定すると、アシスタントはこの上限までモデルのウィンドウを使用できます。ウィンドウが大きいほどモデルが参照できる量が増え、メモリ使用量も増えます。既定値より小さい Modelfile の num_ctx では既定値は下がりません。下げるには、ここで小さい上限を設定してください。クラウドやその他のサーバーでは、サーバーが報告するウィンドウを使用します。</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -1977,27 +1990,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [カーソル位置に挿入] / [選択範囲を置換] の妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>何も追加されません — [開いているファイルを自動添付] がオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;コンポーズ&lt;/b&gt; (コーディングモード)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>エージェントがこのファイルへの書き込みを求めています。ディスクに書き込まれる前に確認してください。</translation>
     </message>
@@ -2022,7 +2035,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>却下</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>コンポーズの適用: %1 件書き込み、%2 件失敗:</translation>
     </message>
@@ -3931,73 +3944,73 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/ai_tools.cpp" line="+2031"/>
         <source>an approved change from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントからの承認済みの変更</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a query from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントからのクエリ</translation>
     </message>
     <message>
         <location filename="../src/dbconnections.cpp" line="-880"/>
         <source>a table listing</source>
-        <translation type="unfinished"></translation>
+        <translation>テーブル一覧の取得</translation>
     </message>
     <message>
         <location filename="../src/dbtree.cpp" line="-343"/>
         <source>the database tree</source>
-        <translation type="unfinished"></translation>
+        <translation>データベースツリー</translation>
     </message>
     <message>
         <location filename="../src/duckdb_client.cpp" line="+97"/>
         <source>DuckDB, which %1 is using to run statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が書き込みを許可したステートメントの実行に使用している DuckDB</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>DuckDB, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が使用中の DuckDB</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>DuckDB, which %1 is waiting to use for statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が書き込みを許可したステートメントのために使用を待っている DuckDB</translation>
     </message>
     <message>
         <location line="+26"/>
         <location line="+144"/>
         <location line="+149"/>
         <source>another query</source>
-        <translation type="unfinished"></translation>
+        <translation>別のクエリ</translation>
     </message>
     <message>
         <location line="-158"/>
         <source>the database file, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が使用中のデータベースファイル</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the database file, which %1 is waiting to write to</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 が書き込みを待っているデータベースファイル</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP クライアントからのクエリ</translation>
     </message>
     <message>
         <location filename="../src/mcp_host_control.cpp" line="-1"/>
         <source>a change approved for an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP クライアント向けに承認された変更</translation>
     </message>
     <message>
         <location filename="../src/sql_notebook.cpp" line="+582"/>
         <source>the SQL notebook</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL ノートブック</translation>
     </message>
 </context>
 <context>
@@ -9847,7 +9860,7 @@ Staged files:
         <translation>接続 &apos;%1&apos; (%2) で SQL を実行: 1 ステートメント</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>保存済みのデータベース接続 &apos;%1&apos; (%2) を削除。データベース自体には触れません。</translation>
     </message>
@@ -10274,87 +10287,87 @@ Staged files:
     <message>
         <location line="+71"/>
         <source>The window is your Context limit of %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウは、設定したコンテキスト上限の %1 トークンです。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the app&apos;s default of %1 tokens for local models.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウは、ローカルモデル用のアプリ既定値の %1 トークンです。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the model&apos;s own, %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウは、モデル自体の %1 トークンです。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Raise the Context limit in AI Settings: the model is trained on %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 設定でコンテキスト上限を引き上げてください: このモデルは %1 トークンで学習されています。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Pick a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>コンテキストウィンドウの大きいモデルを選択してください。</translation>
     </message>
     <message>
         <location line="+93"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャットモード (コーディングやデータではなく) に切り替えてください。チャットモードではツール定義を送信しません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Send less with your message: a shorter question, or a smaller selection or file.</source>
-        <translation type="unfinished"></translation>
+        <translation>メッセージと一緒に送る量を減らしてください: 質問を短くするか、選択範囲やファイルを小さくします。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>モデル一覧の横にある更新ボタンを押すと、通常の見積もりからやり直せます: サーバーが以前のリクエストを見積もりより多くカウントしたため、見積もりが %1 倍になっています。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, the tool definitions, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>このターンは次のリクエストの前に停止されました: サーバーはこのモデルのプロンプトを見積もりより多くカウントします。現在、システムプロンプト、ツール定義、メッセージ、このターンのステップは、できる限り短縮しても約 %1 トークン必要で、応答用の領域を確保した後のウィンドウの残りを超えています。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>このターンは次のリクエストの前に停止されました: サーバーはこのモデルのプロンプトを見積もりより多くカウントします。現在、システムプロンプト、メッセージ、このターンのステップは、できる限り短縮しても約 %1 トークン必要で、応答用の領域を確保した後のウィンドウの残りを超えています。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリクエストは送信されませんでした: システムプロンプト、ツール定義、メッセージに約 %1 トークン必要で、応答用の領域を確保した後のウィンドウの残りを超えています。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリクエストは送信されませんでした: システムプロンプトとメッセージに約 %1 トークン必要で、応答用の領域を確保した後のウィンドウの残りを超えています。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
-        <translation type="unfinished"></translation>
+        <translation>解決するには、次のいずれかを行ってください:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>ネットワークマネージャーを使用できません</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>無効なバックエンド URL: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>クラウド不使用ビルドのため %1 を拒否しました — ローカルのバックエンド (Ollama / llama.cpp) を選んでください。</translation>
     </message>
@@ -10375,17 +10388,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>%1 で到達可能なローカル AI サーバーがありません</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>バックエンドが不正な形式の JSON を返しました: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>チャットリクエストを開始できませんでした</translation>
     </message>
@@ -10400,7 +10413,7 @@ Staged files:
         <translation>OpenAI 互換リクエストを開始できませんでした</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>ツール結果の続行を開始できませんでした</translation>
     </message>
@@ -10412,28 +10425,28 @@ Staged files:
     <message>
         <location line="+85"/>
         <source>The server sent a single line of more than %1 MB without ending it; the reply was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>サーバーが %1 MB を超える 1 行を終端なしで送信したため、応答を停止しました。</translation>
     </message>
     <message>
         <location line="+449"/>
         <source>The server reported an error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>サーバーがエラーを報告しました: %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルがツールを要求した後、応答が終わる前に AI サーバーとの接続が切れました (%1)。ターンは終了しました。続けるにはもう一度質問してください。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The AI server ended its reply without sending anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI サーバーが何も送信せずに応答を終了しました。</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>The server&apos;s reply was not an Ollama stream (HTTP %1).</source>
         <extracomment>%1 = HTTP status code</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>サーバーの応答は Ollama のストリームではありませんでした (HTTP %1)。</translation>
     </message>
     <message>
         <location line="+102"/>
@@ -13132,27 +13145,27 @@ Sending…</source>
     <message>
         <location line="+13"/>
         <source>%1 s</source>
-        <translation type="unfinished">%1 秒</translation>
+        <translation>%1 秒</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 ms</source>
-        <translation type="unfinished">%1 ミリ秒</translation>
+        <translation>%1 ミリ秒</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Timed out after %1 before the statement started; the cell did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>ステートメントの開始前に %1 でタイムアウトしました。セルは実行されませんでした。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waited %1 for %2; the cell did not run. Run it again when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 を %1 待ちましたが、セルは実行されませんでした。それが終わってからもう一度実行してください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Timed out after %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 でタイムアウトしました。</translation>
     </message>
     <message>
         <location line="+37"/>
@@ -13202,7 +13215,7 @@ Sending…</source>
     <message>
         <location line="+1"/>
         <source>Waiting for %1. The cell runs when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を待っています。それが終わるとセルが実行されます。</translation>
     </message>
     <message>
         <location line="+8"/>

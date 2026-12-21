@@ -99,7 +99,9 @@ UI_LOOKUPS = [
         "records it as not run", "recorded as not run", "not sent, with the reason",
         "a line over 64 MB", "Retry does not start", "both approved changes go on",
         "Stop said", "unknown model:", "SSE2", "K4 a factor", "'raise the limit' advice",
-        "the second waits for the first", "Stop cancels the queued change")],
+        "the second waits for the first", "Stop cancels the queued change",
+        "vacuity: refused, nothing sent", "N16 vacuity: the change ended",
+        "the line ends with the translation's full stop")],
 ]
 def excused_line(test, line):
     return any(t == test and (c == "" or c in line) for t, c in UI_LOOKUPS)

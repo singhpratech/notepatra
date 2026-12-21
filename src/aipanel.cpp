@@ -90,39 +90,80 @@
 
 #ifdef Q_OS_LINUX
 #include <QDir>
+#include <QElapsedTimer>
+#include <QThread>
 #include <signal.h>
 #include <sys/types.h>
 #endif
 
 namespace {
 
+#ifdef Q_OS_LINUX
+// A live process's start time (and parent) from /proc/<pid>/stat; empty when
+// it is gone or a zombie. With the pid it names one process: a pid freed and
+// taken by another process meanwhile has another start time.
+QByteArray procStartTime(qint64 pid, qint64 *parent = nullptr) {
+    QFile f(QStringLiteral("/proc/%1/stat").arg(pid));
+    if (!f.open(QIODevice::ReadOnly)) return QByteArray();
+    const QByteArray st = f.readAll();
+    const int rp = st.lastIndexOf(')');  // the name may hold spaces
+    if (rp < 0) return QByteArray();
+    const QList<QByteArray> rest = st.mid(rp + 2).split(' ');  // state, ppid, …
+    if (rest.size() < 20 || rest.at(0) == "Z") return QByteArray();
+    if (parent) *parent = rest.at(1).toLongLong();
+    return rest.at(19);  // field 22, starttime
+}
+#endif
+
 // Stops a speech-to-text child process and, on Linux, everything it started
 // (whisper runs ffmpeg): those would otherwise outlive it, re-parented to init.
-// The descendants are found before the parent goes, from /proc.
+// The descendants are found before anything is signalled, from /proc. Gently:
+// SIGTERM to all, a wait of up to 300 ms, then SIGKILL to whatever of the
+// tree is still alive, also when the parent itself ended at once.
 void stopProcessTree(QProcess *proc, bool gently) {
 #ifdef Q_OS_LINUX
-    QVector<qint64> tree{proc->processId()};
-    if (tree.first() > 0) {
-        QHash<qint64, qint64> parentOf;
+    QVector<QPair<qint64, QByteArray>> tree;  // descendants and their start times
+    if (proc->processId() > 0) {
+        QHash<qint64, QPair<qint64, QByteArray>> procs;  // pid -> parent, start time
         for (const QString &d : QDir(QStringLiteral("/proc")).entryList(QDir::Dirs)) {
             bool num = false;
             const qint64 pid = d.toLongLong(&num);
-            if (!num) continue;
-            QFile f(QStringLiteral("/proc/%1/stat").arg(pid));
-            if (!f.open(QIODevice::ReadOnly)) continue;
-            const QByteArray st = f.readAll();
-            const int rp = st.lastIndexOf(')');  // the name may hold spaces
-            const QList<QByteArray> rest = st.mid(rp + 2).split(' ');
-            if (rp > 0 && rest.size() > 1) parentOf.insert(pid, rest.at(1).toLongLong());
+            qint64 parent = 0;
+            const QByteArray start = num ? procStartTime(pid, &parent) : QByteArray();
+            if (!start.isEmpty()) procs.insert(pid, qMakePair(parent, start));
         }
-        for (int i = 0; i < tree.size(); ++i)
-            for (auto it = parentOf.cbegin(); it != parentOf.cend(); ++it)
-                if (it.value() == tree.at(i)) tree.append(it.key());
+        QVector<qint64> ids{proc->processId()};
+        for (int i = 0; i < ids.size(); ++i)
+            for (auto it = procs.cbegin(); it != procs.cend(); ++it)
+                if (it.value().first == ids.at(i)) {
+                    ids.append(it.key());
+                    tree.append(qMakePair(it.key(), it.value().second));
+                }
     }
-    for (int i = 1; i < tree.size(); ++i) ::kill(pid_t(tree.at(i)), gently ? SIGTERM : SIGKILL);
+    const auto alive = [](const QPair<qint64, QByteArray> &m) {
+        return procStartTime(m.first) == m.second;
+    };
+    for (const auto &m : qAsConst(tree))
+        if (alive(m)) ::kill(pid_t(m.first), gently ? SIGTERM : SIGKILL);
+    QElapsedTimer waited;
+    waited.start();
 #endif
-    if (gently) proc->terminate();
-    else proc->kill();
+    if (!gently) {
+        proc->kill();
+        return;
+    }
+    proc->terminate();
+    if (!proc->waitForFinished(300)) proc->kill();
+#ifdef Q_OS_LINUX
+    const auto anyAlive = [&]() {
+        for (const auto &m : qAsConst(tree))
+            if (alive(m)) return true;
+        return false;
+    };
+    while (waited.elapsed() < 300 && anyAlive()) QThread::msleep(10);
+    for (const auto &m : qAsConst(tree))
+        if (alive(m)) ::kill(pid_t(m.first), SIGKILL);
+#endif
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -1321,6 +1362,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // is inert without an active notice.
         m_truncatedActive = false;
         m_truncatedReason.clear();
+        m_refusedActive = m_refusedWholeTurn = m_refusedQuestionBack = false;
+        m_refusedInput.clear();
+        m_refusedFile.clear();
         saveChatHistoryNow();  // v0.1.67 — flush outgoing mode's pending bubbles
         applyMode();           // calls renderTranscript() which now reads activeMessages()
         decorateModelsByMode();
@@ -3491,7 +3535,11 @@ void AIPanel::releaseHeldSend(const QString &key) {
     m_releasedKey.clear();
     // The send stopped before it took the question: it goes back, and so
     // does its attachment.
-    if (custom && !taken) giveBackQuestion(text);
+    if (custom && !taken) {
+        const QString inserted = giveBackQuestion(text);
+        if (m_refusedAwaitsGiveBack) m_refusedInput = inserted;  // refused: see takeBackRefusedRequest
+    }
+    m_refusedAwaitsGiveBack = false;
     const QString notTaken = m_pendingFilePath, notTakenKind = m_pendingFileKind;
     m_pendingFilePath.clear();
     m_pendingFileKind.clear();
@@ -3511,8 +3559,8 @@ QString AIPanel::inputTextForSend() const {
 // before anything typed there since: inserted at the start, as an edit (it
 // can be undone, the undo history is kept), and the user's cursor stays in
 // the text it was in (it moves on by what was inserted before it).
-void AIPanel::giveBackQuestion(const QString &text) {
-    if (text.isEmpty() || !m_customInput) return;
+QString AIPanel::giveBackQuestion(const QString &text) {
+    if (text.isEmpty() || !m_customInput) return QString();
     QString insert = text;
     const QString typed = m_customInput->toPlainText();
     if (!typed.trimmed().isEmpty()) {
@@ -3526,6 +3574,7 @@ void AIPanel::giveBackQuestion(const QString &text) {
     QTextCursor at(m_customInput->document());
     at.movePosition(QTextCursor::Start);
     at.insertText(insert);
+    return insert;
 }
 
 void AIPanel::cancelHeldSend() {
@@ -4082,7 +4131,8 @@ void AIPanel::sendPrompt(const QString &action) {
     } else if (action == "custom") {
         // Scrub the user-typed text too, in case they pasted a key directly
         // into the chat input.
-        const QString userText = scrubAndCount(inputTextForSend());
+        m_sentQuestion = inputTextForSend();  // given back as typed if refused unsent
+        const QString userText = scrubAndCount(m_sentQuestion);
         customUserText = userText;
         // v0.1.38 — only inline m_context if it's a REAL user selection.
         // Pre-v0.1.38 every casual chat appended the entire open file
@@ -4152,6 +4202,8 @@ void AIPanel::sendPrompt(const QString &action) {
         }
 
         // Clear the attachment after sending so the next message is fresh
+        m_sentFile = m_pendingFilePath;
+        m_sentFileKind = m_pendingFileKind;
         m_pendingFilePath.clear();
         m_pendingFileKind.clear();
         m_attachmentChip->setVisible(false);
@@ -4220,6 +4272,7 @@ void AIPanel::sendPrompt(const QString &action) {
     if (!m_openApprovals.isEmpty())
         cancelPendingWriteApprovals(QStringLiteral("new-turn-started"));
 
+    dropUnsentQuestion();  // a question refused before sending is replaced by this one
     appendUserBubble(userBubbleText, userBubbleDisplay);
     beginTurnContextNotice();
 
@@ -4377,6 +4430,49 @@ void AIPanel::sendPrompt(const QString &action) {
     m_ollama->generate(prompt, systemPrompt, m_thinkingCheck->isChecked(),
                        imagesBase64, toolsForRequest, priorJson);
     m_turnClientKey = m_ollama->capsKey(m_ollama->model());
+    if (m_ollama->refusedUnsent()) takeBackRefusedRequest(action);
+    m_sentQuestion.clear();
+    m_sentFile.clear();
+    m_sentFileKind.clear();
+}
+
+// Nothing of the request reached the model: the question goes back into the
+// input and its file back into the attachment slot, as a held question that
+// is not sent does, and the refusal offers Retry.
+void AIPanel::takeBackRefusedRequest(const QString &action) {
+    m_refusedActive = true;
+    m_refusedWholeTurn = true;
+    m_refusedInput.clear();
+    m_refusedFile = m_sentFile;
+    m_refusedQuestionBack = action == QLatin1String("custom") && !m_sentQuestion.isEmpty();
+    m_refusedAwaitsGiveBack = false;
+    if (m_refusedQuestionBack) {
+        if (m_useSendOverride) {
+            // A released held question: releaseHeldSend gives it back, once.
+            m_sendOverrideTaken = false;
+            m_refusedAwaitsGiveBack = true;
+        } else {
+            m_refusedInput = giveBackQuestion(m_sentQuestion);
+        }
+    }
+    giveBackAttachment(m_sentFile, m_sentFileKind);
+    renderRefusedNotice();
+}
+
+// The previous question was refused before it was sent and is not retried:
+// it and its refusal leave the conversation (they were never a turn).
+void AIPanel::dropUnsentQuestion() {
+    if (!m_refusedActive) return;
+    QVector<ChatMessage> &msgs = activeMessages();
+    if (m_refusedWholeTurn && msgs.size() >= 2 && msgs.last().role == ChatMessage::Error
+        && msgs.at(msgs.size() - 2).role == ChatMessage::User) {
+        msgs.removeLast();
+        msgs.removeLast();
+        scheduleChatSave();
+    }
+    m_refusedActive = m_refusedWholeTurn = m_refusedQuestionBack = false;
+    m_refusedInput.clear();
+    m_refusedFile.clear();
 }
 
 // ───── Chat-bubble rendering ──────────────────────────────────────────
@@ -4433,9 +4529,7 @@ void AIPanel::clearChat() {
         QProcess *recordProcess = m_recordProcess;
         m_recordProcess = nullptr;
         disconnect(recordProcess, nullptr, this, nullptr);
-        stopProcessTree(recordProcess, /*gently=*/true);
-        if (!recordProcess->waitForFinished(300))
-            stopProcessTree(recordProcess, /*gently=*/false);
+        stopProcessTree(recordProcess, /*gently=*/true);  // waits, then kills what is left
         recordProcess->deleteLater();
     }
 
@@ -4443,9 +4537,7 @@ void AIPanel::clearChat() {
         QProcess *transcribeProcess = m_transcribeProcess;
         m_transcribeProcess = nullptr;
         disconnect(transcribeProcess, nullptr, this, nullptr);
-        stopProcessTree(transcribeProcess, /*gently=*/true);
-        if (!transcribeProcess->waitForFinished(300))
-            stopProcessTree(transcribeProcess, /*gently=*/false);
+        stopProcessTree(transcribeProcess, /*gently=*/true);  // waits, then kills what is left
         transcribeProcess->deleteLater();
     }
 
@@ -4468,6 +4560,9 @@ void AIPanel::clearChat() {
     // v0.1.115 — a reset drops any pending truncation notice + retry snapshot.
     m_truncatedActive = false;
     m_truncatedReason.clear();
+    m_refusedActive = m_refusedWholeTurn = m_refusedQuestionBack = false;
+    m_refusedInput.clear();
+    m_refusedFile.clear();
     m_turnMessages = nullptr;
     m_turnUserIndex = -1;
     m_turnNoticeFlags = 0;
@@ -4949,6 +5044,8 @@ void AIPanel::renderTranscript() {
     // AFTER the message loop (tail insert) so it reads as attached to the reply.
     if (m_truncatedActive)
         renderTruncationNotice(m_truncatedReason);
+    if (m_refusedActive)
+        renderRefusedNotice();
 
     // v0.1.114 (B1, item 6) — re-create the card for every STILL-OPEN approval
     // so a held mutating tool call survives this re-render (theme/mode/history)
@@ -6126,6 +6223,40 @@ void AIPanel::renderTruncationNotice(const QString &reason) {
     m_chatLayout->insertWidget(m_chatLayout->count() - 1, row);
 }
 
+void AIPanel::renderRefusedNotice() {
+    if (!m_chatLayout) return;
+    const AiPalette pal = aiPalette();
+    auto *card = new QFrame(m_chatContent);
+    card->setObjectName(QStringLiteral("refusedNotice"));
+    card->setStyleSheet(QString(
+        "#refusedNotice { background:%1; border:1px solid %2; "
+        "border-left:3px solid %3; border-radius:8px; }")
+        .arg(pal.assistBg, pal.assistBorder, pal.errFg));
+    auto *lay = new QHBoxLayout(card);
+    lay->setContentsMargins(10, 6, 10, 6);
+    lay->setSpacing(8);
+    //: Under a request that was not sent because it does not fit the model's
+    //: window; the question the user typed is back in the input box.
+    auto *lbl = new QLabel(m_refusedQuestionBack ? tr("Your question is back in the input.")
+                                                 : QString(), card);
+    lbl->setWordWrap(true);
+    lbl->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;")
+                           .arg(pal.muted));
+    lay->addWidget(lbl, 1);
+    auto *retryBtn = new QPushButton(tr("Retry"), card);
+    retryBtn->setObjectName(QStringLiteral("refusedRetry"));
+    retryBtn->setIcon(style()->standardIcon(QStyle::SP_BrowserReload));
+    retryBtn->setCursor(Qt::PointingHandCursor);
+    retryBtn->setEnabled(m_retryValid);
+    retryBtn->setStyleSheet(QString(
+        "QPushButton{background:%1;color:%2;border:1px solid %3;border-radius:6px;"
+        "padding:4px 10px;font-weight:600;} QPushButton:hover{background:%4;}")
+        .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover));
+    connect(retryBtn, &QPushButton::clicked, this, [this]() { retryLastTurn(); });
+    lay->addWidget(retryBtn);
+    m_chatLayout->insertWidget(m_chatLayout->count() - 1, card);
+}
+
 void AIPanel::retryLastTurn() {
     if (!m_retryValid || !m_ollama) return;
     // A question waits to be sent: its release would end the retried reply.
@@ -6147,9 +6278,13 @@ void AIPanel::retryLastTurn() {
     }
 
     // Drop the truncated partial so the retry replaces it rather than
-    // appending a second assistant bubble.
+    // appending a second assistant bubble; likewise a refusal before sending.
     QVector<ChatMessage> &msgs = activeMessages();
+    const bool wasRefused = m_refusedActive;
+    m_refusedActive = false;
     if (!msgs.isEmpty() && msgs.last().role == ChatMessage::Assistant)
+        msgs.removeLast();
+    else if (wasRefused && !msgs.isEmpty() && msgs.last().role == ChatMessage::Error)
         msgs.removeLast();
     m_truncatedActive = false;
     m_truncatedReason.clear();
@@ -6203,6 +6338,34 @@ void AIPanel::retryLastTurn() {
     m_ollama->generate(m_retryPrompt, m_retrySystemPrompt, m_retryThinking,
                        m_retryImages, m_retryTools, m_retryPriorJson);
     m_turnClientKey = m_ollama->capsKey(m_ollama->model());
+    if (m_ollama->refusedUnsent()) {
+        // Still too large: the refusal stands, with its Retry; what was
+        // given back stays where it is.
+        if (!wasRefused) {
+            m_refusedWholeTurn = m_refusedQuestionBack = false;
+            m_refusedInput.clear();
+            m_refusedFile.clear();
+        }
+        m_refusedActive = true;
+        renderRefusedNotice();
+        return;
+    }
+    if (wasRefused) {
+        // Sent now: what was given back for it leaves the input again, when
+        // it is still there as it was put back.
+        if (!m_refusedInput.isEmpty() && m_customInput
+            && m_customInput->toPlainText().startsWith(m_refusedInput)) {
+            QTextCursor at(m_customInput->document());
+            at.movePosition(QTextCursor::Start);
+            at.setPosition(m_refusedInput.size(), QTextCursor::KeepAnchor);
+            at.removeSelectedText();
+        }
+        if (!m_refusedFile.isEmpty() && m_pendingFilePath == m_refusedFile)
+            restorePendingAttachment(QString(), QString());
+        m_refusedWholeTurn = m_refusedQuestionBack = false;
+        m_refusedInput.clear();
+        m_refusedFile.clear();
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -7880,9 +8043,13 @@ void AIPanel::finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run
     if (!first.isEmpty()) first[0] = first[0].toUpper();
     pa->liveStatus.clear();
     pa->outcome = first;
-    setApprovalLiveStatus(pa, QStringLiteral("<span style='color:%1;'>%2 %3.</span>")
-                                  .arg(ok ? okFg : p.errFg, ok ? QStringLiteral("✓") : QStringLiteral("✗"),
-                                       first.toHtmlEscaped()));
+    //: The outcome line on an approved data change's card. %1 = a check mark
+    //: (it worked) or a cross (it did not); %2 = the outcome, such as "Applied,
+    //: 3 row(s) changed" or "Not run: …". End it with your language's own full stop.
+    const QString sentence = tr("%1 %2.").arg(ok ? QStringLiteral("✓") : QStringLiteral("✗"),
+                                              first.toHtmlEscaped());
+    setApprovalLiveStatus(pa, QStringLiteral("<span style='color:%1;'>%2</span>")
+                                  .arg(ok ? okFg : p.errFg, sentence));
     if (ok) m_repeatGuard.stateChanged();  // the data changed
 
     // Its turn still waits for it: the outcome is the tool result.
@@ -9097,7 +9264,8 @@ void AIPanel::openAiSettingsDialog() {
 // assistant uses is what the backend reports for the model (Ollama
 // /api/show, OpenAI-compatible /v1/models), never more than this cap.
 namespace {
-// The Context limit box. 0 is "Default (8192)" and sits in the step sequence
+// The Context limit box. 0 is "Default (8192)" (the /api/chat default; a plain
+// Chat's first message, sent to /api/generate, defaults to 4096) and sits in the step sequence
 // where its size belongs (after 4096, before 16384), so one step up from
 // Default never lowers the window. Values 1..2047 are shown as 2048, the
 // value that applies. Steps (arrows, wheel, keys) save at once; typed

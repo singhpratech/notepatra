@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ 코드 복사&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>코딩 모드 · 예: 이 함수 리팩터링 / 타입 추가 / TypeScript로 변환</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>데이터 모드 · 예: 이 CSV 요약 / 상위 10개 고객 표시 / 월별 매출 차트</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>메시지를 입력하고 Enter 키를 눌러 보내세요…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 [적용] 버튼의 붙여넣기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>연결 관리…</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>AI 요청에 실패했습니다.</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 불러옴: %1</translation>
@@ -765,7 +765,7 @@ GGUF URL: %5</translation>
         <translation>닫기</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AI 패널이 준비되지 않았습니다 — 잠시 후 다시 시도하세요</translation>
     </message>
@@ -875,19 +875,19 @@ GGUF URL: %5</translation>
         <translation>다음 %1을(를) 수정해 주세요(최소한으로 변경):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ 첨부 오류: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ 보내는 프롬프트에서 자격 증명 %n개를 가렸습니다 — 실제 비밀 정보는 교체하세요</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AI 어시스턴트 세션을 초기화했습니다(현재 모드만)</translation>
     </message>
@@ -914,18 +914,18 @@ GGUF URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 토큰 · %2 토큰/초 · %3초</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 토큰 · %2초</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1초</translation>
     </message>
@@ -945,73 +945,73 @@ GGUF URL: %5</translation>
         <translation>✓ 응답을 클립보드에 복사했습니다</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — 컨텍스트로 포함됩니다. 제거하려면 칩을 클릭하세요.</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 설정: 컨텍스트 한도와 OpenRouter 및 OpenAI 키</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings: the context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 설정: 컨텍스트 한도</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>전송되지 않았습니다: 서버를 기다리는 동안 중지했습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
-        <translation type="unfinished"></translation>
+        <translation>서버에 이 모델에 대해 묻는 중…</translation>
     </message>
     <message>
         <location line="-115"/>
         <source>%1 was not attached again: %2 is attached now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 다시 첨부되지 않았습니다: 지금은 %2이(가) 첨부되어 있습니다.</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Not sent: the mode changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>전송되지 않았습니다: 질문이 대기하는 동안 모드가 바뀌었습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not sent: another model was picked while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>전송되지 않았습니다: 질문이 대기하는 동안 다른 모델이 선택되었습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Not sent: the backend changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>전송되지 않았습니다: 질문이 대기하는 동안 백엔드가 바뀌었습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>전송되지 않았습니다: 질문이 대기하는 동안 질문/작성/에이전트 선택이 바뀌었습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>질문이 대기하는 동안 모델이 바뀌어 아무것도 전송되지 않았습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 어시스턴트 세션을 초기화했습니다(현재 모드만).</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ 첨부됨(끌어 놓기): %1 (%2)</translation>
@@ -1029,7 +1029,7 @@ GGUF URL: %5</translation>
     <message>
         <location line="+4"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (in use elsewhere in Notepatra just now)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;(지금 Notepatra의 다른 곳에서 사용 중)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1276,62 +1276,62 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+22"/>
         <source>Older tool results in this turn were replaced by a short note.</source>
-        <translation type="unfinished"></translation>
+        <translation>이번 턴의 오래된 도구 결과를 짧은 메모로 대체했습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier steps of this turn were reduced to one line each.</source>
-        <translation type="unfinished"></translation>
+        <translation>이번 턴의 이전 단계를 각각 한 줄로 줄였습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large tool results were cut.</source>
-        <translation type="unfinished"></translation>
+        <translation>큰 도구 결과를 잘랐습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Some results of the last step did not fit and were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 단계의 결과 일부가 들어가지 않아 제외했습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long arguments of the last step&apos;s tool calls were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 단계 도구 호출의 긴 인수를 제외했습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier messages of this chat were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 채팅의 이전 메시지를 제외했습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context shortened to fit the model&apos;s context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>모델의 컨텍스트 창에 맞도록 컨텍스트를 줄였습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.</source>
-        <translation type="unfinished"></translation>
+        <translation>턴이 너무 길어져 도구를 계속 사용할 수 없으므로, 어시스턴트에게 지금 가진 정보로 답하도록 요청했습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The assistant may need to read something again.</source>
-        <translation type="unfinished"></translation>
+        <translation>어시스턴트가 일부 내용을 다시 읽어야 할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context truncated: a request filled the model&apos;s context window, so Ollama dropped its start and the model did not see all of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>컨텍스트 잘림: 요청이 모델의 컨텍스트 창을 가득 채워 Ollama가 앞부분을 버렸으므로, 모델이 전체를 보지 못했습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 채팅을 시작하거나, 컴퓨터 메모리가 충분하면 AI 설정에서 컨텍스트 한도를 높이세요.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start a new chat, or use a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 채팅을 시작하거나, 컨텍스트 창이 더 큰 모델을 사용하세요.</translation>
     </message>
     <message>
         <location line="+55"/>
@@ -1340,21 +1340,28 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>질문이 입력란으로 돌아왔습니다.</translation>
+    </message>
+    <message>
         <location line="+24"/>
         <source>A question is waiting to be sent; Retry works once it is sent, or after Stop.</source>
-        <translation type="unfinished"></translation>
+        <translation>전송을 기다리는 질문이 있습니다. 다시 시도는 질문이 전송된 뒤나 중지한 뒤에 사용할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Retry sends the same request to %1 on the server it went to; the backend or server has changed since. Send the question again instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 시도는 같은 요청을 처음 보냈던 서버의 %1(으)로 보냅니다. 그 뒤로 백엔드나 서버가 바뀌었습니다. 대신 질문을 다시 보내세요.</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Notepatra에 질문</translation>
     </message>
@@ -1468,114 +1475,120 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+119"/>
         <source>Waiting for %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 기다리는 중…</translation>
     </message>
     <message>
         <location line="+63"/>
         <source>A query waited for %1, and did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>쿼리가 %1을(를) 기다렸지만 실행되지 않았습니다.</translation>
     </message>
     <message>
         <location line="+181"/>
         <source>Stopping… waiting for the database to report what happened.</source>
-        <translation type="unfinished"></translation>
+        <translation>중지하는 중… 데이터베이스가 결과를 알려 주기를 기다리고 있습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>중지를 요청했지만 이 데이터베이스는 이미 실행 중인 문을 취소할 수 없습니다. 끝나면 결과가 여기에 표시됩니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Waiting for %1; it starts when that ends. Stop cancels it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 기다리는 중입니다. 그것이 끝나면 시작됩니다. 중지하면 취소됩니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Still applying after you moved on. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>다음으로 넘어간 뒤에도 적용 중입니다. 끝나면 결과가 여기에 표시됩니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Applying…</source>
-        <translation type="unfinished"></translation>
+        <translation>적용 중…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it; it still runs after you moved on, and the outcome will be shown here.</source>
-        <translation type="unfinished"></translation>
+        <translation>앞서 승인된 변경을 기다리는 중입니다. 다음으로 넘어간 뒤에도 실행되며, 결과는 여기에 표시됩니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it…</source>
-        <translation type="unfinished"></translation>
+        <translation>앞서 승인된 변경을 기다리는 중…</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>not run: stopped before it started, nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 안 됨: 시작 전에 중지되어 아무것도 변경되지 않음</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>not run: its connection was changed after you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 안 됨: 승인한 뒤 연결이 변경되어 아무것도 변경되지 않음</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>not run: no connection had this name when you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 안 됨: 승인할 때 이 이름의 연결이 없어 아무것도 변경되지 않음</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>still running when Notepatra closed; its outcome is not known</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra가 종료될 때 아직 실행 중이었음. 결과를 알 수 없음</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>interrupted; the database rolled it back (it reports: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>중단됨. 데이터베이스가 롤백함(보고 내용: %1)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>failed; the database reports: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>실패함. 데이터베이스 보고 내용: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>applied, %n row(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>적용됨, %n개 행 변경됨</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>applied</source>
-        <translation type="unfinished"></translation>
+        <translation>적용됨</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>승인된 문이 실행되지 않았습니다: 시작 전에 Notepatra가 종료 중이었습니다(%1). 아무것도 변경되지 않았습니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement was still running when Notepatra closed (%1); its outcome is not known.</source>
-        <translation type="unfinished"></translation>
+        <translation>승인된 문이 Notepatra가 종료될 때 아직 실행 중이었습니다(%1). 결과를 알 수 없습니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 단계에서 승인된 문이 실행되지 않았습니다: 시작 전에 중지되었습니다(%1). 아무것도 변경되지 않았습니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step finished after you moved on: %1 : %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 단계에서 승인된 문이 다음으로 넘어간 뒤에 끝났습니다: %1 : %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>An approved change of a conversation in another mode has ended; its outcome is shown there.</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 모드의 대화에서 승인된 변경이 끝났습니다. 결과는 해당 대화에 표시됩니다.</translation>
     </message>
     <message>
         <location line="+199"/>
@@ -1585,7 +1598,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+8"/>
         <source>The turn ended: the backend or model changed while it ran.</source>
-        <translation type="unfinished"></translation>
+        <translation>턴이 끝났습니다: 실행 중에 백엔드나 모델이 바뀌었습니다.</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -1833,22 +1846,22 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+39"/>
         <source>AI Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 설정</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
-        <translation type="unfinished"></translation>
+        <translation>컨텍스트 한도(토큰):</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Default (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>기본값(%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation type="unfinished"></translation>
+        <translation>로컬 Ollama 모델에만 적용됩니다. 기본값: %1토큰(일반 채팅의 첫 메시지는 Ollama가 단일 프롬프트로 응답하므로 %2토큰), 또는 모델 자체의 학습된 창이 더 작으면 그 크기입니다. Modelfile의 num_ctx가 더 크면 그 값도 사용됩니다. 값을 설정하면 어시스턴트가 이 한도까지 모델의 창을 사용할 수 있습니다. 창이 클수록 모델이 더 많이 볼 수 있고 메모리를 더 많이 사용합니다. 기본값보다 작은 Modelfile num_ctx는 기본값을 낮추지 않으므로, 낮추려면 여기서 더 작은 한도를 설정하세요. 클라우드 및 기타 서버는 서버가 보고하는 창을 사용합니다.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -1977,27 +1990,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>이 쿼리는 데이터를 변경합니다. 실행하기 전에 SQL을 검토하세요.</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 커서 위치에 삽입 / 선택 영역 바꾸기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>추가되는 내용이 없습니다 — 열린 파일 자동 첨부가 꺼져 있거나 이 메시지는 작업 영역 컨텍스트를 사용하지 않습니다.</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;팁: 편집기에서 &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 여러 파일 편집은 &lt;b&gt;작성&lt;/b&gt;(코딩 모드)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>에이전트가 이 파일을 쓰려고 합니다. 디스크에 기록되기 전에 검토하세요.</translation>
     </message>
@@ -2022,7 +2035,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>거절</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>작성 적용: %1개 기록, %2개 실패:</translation>
     </message>
@@ -3931,73 +3944,73 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/ai_tools.cpp" line="+2031"/>
         <source>an approved change from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 어시스턴트의 승인된 변경</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a query from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 어시스턴트의 쿼리</translation>
     </message>
     <message>
         <location filename="../src/dbconnections.cpp" line="-880"/>
         <source>a table listing</source>
-        <translation type="unfinished"></translation>
+        <translation>테이블 목록 조회</translation>
     </message>
     <message>
         <location filename="../src/dbtree.cpp" line="-343"/>
         <source>the database tree</source>
-        <translation type="unfinished"></translation>
+        <translation>데이터베이스 트리</translation>
     </message>
     <message>
         <location filename="../src/duckdb_client.cpp" line="+97"/>
         <source>DuckDB, which %1 is using to run statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 쓰기가 허용된 문을 실행하는 데 사용 중인 DuckDB</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>DuckDB, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 사용 중인 DuckDB</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>DuckDB, which %1 is waiting to use for statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 쓰기가 허용된 문을 위해 사용하려고 기다리는 DuckDB</translation>
     </message>
     <message>
         <location line="+26"/>
         <location line="+144"/>
         <location line="+149"/>
         <source>another query</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 쿼리</translation>
     </message>
     <message>
         <location line="-158"/>
         <source>the database file, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 사용 중인 데이터베이스 파일</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the database file, which %1 is waiting to write to</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 쓰려고 기다리는 데이터베이스 파일</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP 클라이언트의 쿼리</translation>
     </message>
     <message>
         <location filename="../src/mcp_host_control.cpp" line="-1"/>
         <source>a change approved for an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP 클라이언트를 위해 승인된 변경</translation>
     </message>
     <message>
         <location filename="../src/sql_notebook.cpp" line="+582"/>
         <source>the SQL notebook</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL 노트북</translation>
     </message>
 </context>
 <context>
@@ -9847,7 +9860,7 @@ Staged files:
         <translation>연결 &apos;%1&apos;(%2)에서 SQL 실행: 문 1개</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>저장된 데이터베이스 연결 &apos;%1&apos;(%2) 삭제. 데이터베이스 자체는 변경되지 않습니다.</translation>
     </message>
@@ -10274,87 +10287,87 @@ Staged files:
     <message>
         <location line="+71"/>
         <source>The window is your Context limit of %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>창 크기는 설정한 컨텍스트 한도인 %1토큰입니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the app&apos;s default of %1 tokens for local models.</source>
-        <translation type="unfinished"></translation>
+        <translation>창 크기는 로컬 모델용 앱 기본값인 %1토큰입니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the model&apos;s own, %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>창 크기는 모델 자체의 크기인 %1토큰입니다.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Raise the Context limit in AI Settings: the model is trained on %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 설정에서 컨텍스트 한도를 높이세요: 이 모델은 %1토큰으로 학습되었습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Pick a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>컨텍스트 창이 더 큰 모델을 선택하세요.</translation>
     </message>
     <message>
         <location line="+93"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
-        <translation type="unfinished"></translation>
+        <translation>채팅 모드(코딩이나 데이터가 아님)로 전환하세요. 채팅 모드는 도구 정의를 보내지 않습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Send less with your message: a shorter question, or a smaller selection or file.</source>
-        <translation type="unfinished"></translation>
+        <translation>메시지와 함께 보내는 양을 줄이세요: 더 짧은 질문, 또는 더 작은 선택 영역이나 파일.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>모델 목록 옆의 새로 고침 버튼을 누르면 기본 추정치부터 다시 시작합니다: 서버가 이전 요청을 추정치보다 많이 계산해서 추정치를 %1배로 늘렸습니다.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, the tool definitions, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>다음 요청 전에 이번 턴을 중지했습니다: 서버가 이 모델의 프롬프트를 추정치보다 많이 계산하며, 이제 시스템 프롬프트, 도구 정의, 메시지, 이번 턴의 단계를 최대한 줄여도 약 %1토큰이 필요해, 응답용 공간을 남긴 뒤 창에 남는 크기를 넘습니다.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>다음 요청 전에 이번 턴을 중지했습니다: 서버가 이 모델의 프롬프트를 추정치보다 많이 계산하며, 이제 시스템 프롬프트, 메시지, 이번 턴의 단계를 최대한 줄여도 약 %1토큰이 필요해, 응답용 공간을 남긴 뒤 창에 남는 크기를 넘습니다.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 요청은 전송되지 않았습니다: 시스템 프롬프트, 도구 정의, 메시지에 약 %1토큰이 필요해, 응답용 공간을 남긴 뒤 창에 남는 크기를 넘습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 요청은 전송되지 않았습니다: 시스템 프롬프트와 메시지에 약 %1토큰이 필요해, 응답용 공간을 남긴 뒤 창에 남는 크기를 넘습니다.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
-        <translation type="unfinished"></translation>
+        <translation>해결하려면 다음 중 하나를 하세요:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>네트워크 관리자를 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>잘못된 백엔드 URL: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>클라우드 없는 빌드에서 %1을(를) 거부했습니다 — 로컬 백엔드(Ollama / llama.cpp)를 선택하세요.</translation>
     </message>
@@ -10375,17 +10388,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>%1에서 연결 가능한 로컬 AI 서버가 없습니다</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>백엔드가 잘못된 JSON을 반환했습니다: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>채팅 요청을 시작하지 못했습니다</translation>
     </message>
@@ -10400,7 +10413,7 @@ Staged files:
         <translation>OpenAI 호환 요청을 시작하지 못했습니다</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>도구 결과 후속 요청을 시작하지 못했습니다</translation>
     </message>
@@ -10412,28 +10425,28 @@ Staged files:
     <message>
         <location line="+85"/>
         <source>The server sent a single line of more than %1 MB without ending it; the reply was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버가 %1MB를 넘는 한 줄을 끝내지 않고 보내서 응답을 중지했습니다.</translation>
     </message>
     <message>
         <location line="+449"/>
         <source>The server reported an error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>서버가 오류를 보고했습니다: %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.</source>
-        <translation type="unfinished"></translation>
+        <translation>모델이 도구를 요청한 뒤 응답이 끝나기 전에 AI 서버와의 연결이 끊어졌습니다(%1). 턴이 끝났습니다. 계속하려면 다시 질문하세요.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The AI server ended its reply without sending anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 서버가 아무것도 보내지 않고 응답을 끝냈습니다.</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>The server&apos;s reply was not an Ollama stream (HTTP %1).</source>
         <extracomment>%1 = HTTP status code</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>서버 응답이 Ollama 스트림이 아니었습니다(HTTP %1).</translation>
     </message>
     <message>
         <location line="+102"/>
@@ -13132,27 +13145,27 @@ Sending…</source>
     <message>
         <location line="+13"/>
         <source>%1 s</source>
-        <translation type="unfinished">%1초</translation>
+        <translation>%1초</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 ms</source>
-        <translation type="unfinished">%1ms</translation>
+        <translation>%1ms</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Timed out after %1 before the statement started; the cell did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>문이 시작되기 전에 %1 후 시간 초과되었습니다. 셀이 실행되지 않았습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waited %1 for %2; the cell did not run. Run it again when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2을(를) %1 동안 기다렸지만 셀이 실행되지 않았습니다. 그것이 끝나면 다시 실행하세요.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Timed out after %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 후 시간 초과되었습니다.</translation>
     </message>
     <message>
         <location line="+37"/>
@@ -13202,7 +13215,7 @@ Sending…</source>
     <message>
         <location line="+1"/>
         <source>Waiting for %1. The cell runs when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 기다리는 중입니다. 그것이 끝나면 셀이 실행됩니다.</translation>
     </message>
     <message>
         <location line="+8"/>

@@ -540,6 +540,7 @@ int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayF
                 : tr("This request was not sent: the system prompt and your message need about %1 "
                      "tokens, more than the window leaves after room for the reply.");
         m_done = true;
+        m_refusedUnsent = !mayForceFinal;  // nothing of this turn reached the server
         emit error(QStringList{what.arg(need), windowDescription(window),
                                tr("To fix it, do one of these:")}
                        .join(QLatin1Char(' '))
@@ -812,6 +813,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     m_sseNest = JsonNesting();
     m_sawFrame = false;
     m_done = false;
+    m_refusedUnsent = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
     m_startMs = QDateTime::currentMSecsSinceEpoch();
@@ -1162,6 +1164,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     m_sseNest = JsonNesting();
     m_sawFrame = false;
     m_done = false;
+    m_refusedUnsent = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
     m_startMs = QDateTime::currentMSecsSinceEpoch();

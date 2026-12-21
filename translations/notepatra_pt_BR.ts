@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copiar código&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Modo Programação · ex.: Refatore esta função / Adicione tipos / Traduza para TypeScript</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Modo Dados · ex.: resuma este CSV / mostre os 10 maiores clientes / gráfico da receita por mês</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Digite uma mensagem e pressione Enter para enviar…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam a colagem do botão [Apply]. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>Gerenciar conexões…</translation>
     </message>
@@ -381,12 +381,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>A requisição à IA falhou.</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Carregado: %1</translation>
@@ -771,7 +771,7 @@ URL do GGUF: %5</translation>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>Painel da IA não está pronto — tente de novo em instantes</translation>
     </message>
@@ -881,12 +881,12 @@ URL do GGUF: %5</translation>
         <translation>Corrigir %1 (alteração mínima):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ erro no anexo: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ %n credencial ocultada do prompt enviado — troque qualquer segredo real</numerusform>
@@ -894,7 +894,7 @@ URL do GGUF: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>Sessão do Assistente de IA redefinida (somente o modo ativo)</translation>
     </message>
@@ -921,18 +921,18 @@ URL do GGUF: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 tokens · %2 tokens/s · %3 s</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 tokens · %2 s</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>⏱ %1 s</translation>
@@ -953,73 +953,73 @@ URL do GGUF: %5</translation>
         <translation>✓ Resposta copiada para a área de transferência</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — será incluído como contexto. Clique no chip para remover.</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurações de IA: o limite de contexto e as chaves do OpenRouter e da OpenAI</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings: the context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurações de IA: o limite de contexto</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não enviada: você a interrompeu enquanto ela aguardava o servidor; sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
-        <translation type="unfinished"></translation>
+        <translation>Consultando o servidor sobre este modelo…</translation>
     </message>
     <message>
         <location line="-115"/>
         <source>%1 was not attached again: %2 is attached now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 não foi anexado novamente: %2 está anexado agora.</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Not sent: the mode changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não enviada: o modo mudou enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not sent: another model was picked while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não enviada: outro modelo foi escolhido enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Not sent: the backend changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não enviada: o back-end mudou enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não enviada: o segmento mudou enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>O modelo mudou enquanto sua pergunta aguardava; nada foi enviado. Sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
-        <translation type="unfinished"></translation>
+        <translation>Sessão do Assistente de IA redefinida (somente o modo ativo).</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ Anexado (arrastado): %1 (%2)</translation>
@@ -1037,7 +1037,7 @@ URL do GGUF: %5</translation>
     <message>
         <location line="+4"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (in use elsewhere in Notepatra just now)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; (em uso em outra parte do Notepatra no momento)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1285,62 +1285,62 @@ Contexto: %3 tokens · Preço: %4</translation>
     <message>
         <location line="+22"/>
         <source>Older tool results in this turn were replaced by a short note.</source>
-        <translation type="unfinished"></translation>
+        <translation>Os resultados de ferramentas mais antigos deste turno foram substituídos por uma nota curta.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier steps of this turn were reduced to one line each.</source>
-        <translation type="unfinished"></translation>
+        <translation>As etapas anteriores deste turno foram reduzidas a uma linha cada.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large tool results were cut.</source>
-        <translation type="unfinished"></translation>
+        <translation>Resultados de ferramentas grandes foram cortados.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Some results of the last step did not fit and were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alguns resultados da última etapa não couberam e foram omitidos.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long arguments of the last step&apos;s tool calls were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>Argumentos longos das chamadas de ferramenta da última etapa foram omitidos.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier messages of this chat were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mensagens anteriores deste chat foram omitidas.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context shortened to fit the model&apos;s context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Contexto reduzido para caber na janela de contexto do modelo.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.</source>
-        <translation type="unfinished"></translation>
+        <translation>O turno ficou longo demais para continuar usando ferramentas, então o assistente foi instruído a responder com o que tem.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The assistant may need to read something again.</source>
-        <translation type="unfinished"></translation>
+        <translation>O assistente pode precisar ler algo novamente.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context truncated: a request filled the model&apos;s context window, so Ollama dropped its start and the model did not see all of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Contexto truncado: uma requisição preencheu a janela de contexto do modelo, então o Ollama descartou o início dela e o modelo não a viu por completo.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicie um novo chat ou aumente o limite de contexto nas Configurações de IA, se sua máquina tiver memória suficiente.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start a new chat, or use a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicie um novo chat ou use um modelo com uma janela de contexto maior.</translation>
     </message>
     <message>
         <location line="+55"/>
@@ -1349,21 +1349,28 @@ Contexto: %3 tokens · Preço: %4</translation>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>Tentar novamente</translation>
     </message>
     <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>Sua pergunta voltou ao campo de entrada.</translation>
+    </message>
+    <message>
         <location line="+24"/>
         <source>A question is waiting to be sent; Retry works once it is sent, or after Stop.</source>
-        <translation type="unfinished"></translation>
+        <translation>Há uma pergunta aguardando envio; Tentar novamente funciona depois que ela for enviada, ou depois de Parar.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Retry sends the same request to %1 on the server it went to; the backend or server has changed since. Send the question again instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tentar novamente envia a mesma requisição para %1 no servidor para onde ela foi; o back-end ou o servidor mudou desde então. Em vez disso, envie a pergunta novamente.</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Pergunte ao Notepatra</translation>
     </message>
@@ -1477,115 +1484,121 @@ Contexto: %3 tokens · Preço: %4</translation>
     <message>
         <location line="+119"/>
         <source>Waiting for %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>Aguardando %1…</translation>
     </message>
     <message>
         <location line="+63"/>
         <source>A query waited for %1, and did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma consulta aguardou %1, e não foi executada.</translation>
     </message>
     <message>
         <location line="+181"/>
         <source>Stopping… waiting for the database to report what happened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Parando… aguardando o banco de dados informar o que aconteceu.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>Parada solicitada, mas este banco de dados não pode cancelar uma instrução que já está em execução. O resultado será mostrado aqui quando ela terminar.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Waiting for %1; it starts when that ends. Stop cancels it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aguardando %1; começa quando isso terminar. Parar cancela a operação.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Still applying after you moved on. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicação ainda em andamento depois que você seguiu em frente. O resultado será mostrado aqui quando terminar.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Applying…</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicando…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it; it still runs after you moved on, and the outcome will be shown here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aguardando a alteração aprovada antes desta; a execução continuará mesmo que você tenha seguido em frente, e o resultado será mostrado aqui.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it…</source>
-        <translation type="unfinished"></translation>
+        <translation>Aguardando a alteração aprovada antes desta…</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>not run: stopped before it started, nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>não executado: interrompido antes de começar, nada foi alterado</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>not run: its connection was changed after you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>não executado: a conexão foi alterada depois que você o aprovou; nada foi alterado</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>not run: no connection had this name when you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>não executado: nenhuma conexão tinha esse nome quando você o aprovou; nada foi alterado</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>still running when Notepatra closed; its outcome is not known</source>
-        <translation type="unfinished"></translation>
+        <translation>ainda em execução quando o Notepatra foi fechado; o resultado é desconhecido</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>interrupted; the database rolled it back (it reports: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>interrompido; o banco de dados o reverteu (ele informa: %1)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>failed; the database reports: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>falhou; o banco de dados informa: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>applied, %n row(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>aplicado, %n linha alterada</numerusform>
+            <numerusform>aplicado, %n linhas alteradas</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>applied</source>
-        <translation type="unfinished"></translation>
+        <translation>aplicado</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma instrução aprovada não foi executada: o Notepatra estava fechando antes que ela começasse (%1). Nada foi alterado.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement was still running when Notepatra closed (%1); its outcome is not known.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma instrução aprovada ainda estava em execução quando o Notepatra foi fechado (%1); o resultado é desconhecido.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma instrução aprovada de uma etapa anterior não foi executada: Parar foi acionado antes que ela começasse (%1). Nada foi alterado.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step finished after you moved on: %1 : %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma instrução aprovada de uma etapa anterior terminou depois que você seguiu em frente: %1 : %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>An approved change of a conversation in another mode has ended; its outcome is shown there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma alteração aprovada de uma conversa em outro modo terminou; o resultado é mostrado nessa conversa.</translation>
     </message>
     <message>
         <location line="+199"/>
@@ -1595,7 +1608,7 @@ Contexto: %3 tokens · Preço: %4</translation>
     <message>
         <location line="+8"/>
         <source>The turn ended: the backend or model changed while it ran.</source>
-        <translation type="unfinished"></translation>
+        <translation>O turno terminou: o back-end ou o modelo mudou durante a execução.</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -1843,22 +1856,22 @@ Contexto: %3 tokens · Preço: %4</translation>
     <message>
         <location line="+39"/>
         <source>AI Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurações de IA</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
-        <translation type="unfinished"></translation>
+        <translation>Limite de contexto (tokens):</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Default (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Padrão (%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation type="unfinished"></translation>
+        <translation>Somente modelos locais do Ollama. Padrão: %1 tokens (%2 para a primeira mensagem de um Chat simples, que o Ollama responde como um único prompt), ou a janela de treinamento do próprio modelo, se for menor; um num_ctx maior no Modelfile também é usado. Defina um valor para permitir que o assistente use a janela do modelo até este limite. Uma janela maior permite que o modelo veja mais e usa mais memória. Um num_ctx no Modelfile menor que o padrão não o reduz: para isso, defina aqui um limite menor. Provedores de nuvem e outros servidores usam a janela que informam.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -1987,27 +2000,27 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Esta consulta altera dados. Revise o SQL antes de executá-lo.</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam Inserir no cursor / Substituir seleção. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>Nada é adicionado — a opção Anexar arquivo aberto automaticamente está desligada, ou esta mensagem não aciona o contexto do espaço de trabalho.</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;Dicas: &lt;b&gt;Ctrl+I&lt;/b&gt; no editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compor&lt;/b&gt; (modo Programação) para edições em vários arquivos&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>O agente quer gravar este arquivo. Revise antes que ele vá para o disco.</translation>
     </message>
@@ -2032,7 +2045,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Rejeitar</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>Aplicação do Compor: %1 gravados, %2 falharam:</translation>
     </message>
@@ -3956,73 +3969,73 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/ai_tools.cpp" line="+2031"/>
         <source>an approved change from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>uma alteração aprovada do assistente de IA</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a query from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>uma consulta do assistente de IA</translation>
     </message>
     <message>
         <location filename="../src/dbconnections.cpp" line="-880"/>
         <source>a table listing</source>
-        <translation type="unfinished"></translation>
+        <translation>uma listagem de tabelas</translation>
     </message>
     <message>
         <location filename="../src/dbtree.cpp" line="-343"/>
         <source>the database tree</source>
-        <translation type="unfinished"></translation>
+        <translation>a árvore de bancos de dados</translation>
     </message>
     <message>
         <location filename="../src/duckdb_client.cpp" line="+97"/>
         <source>DuckDB, which %1 is using to run statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>o DuckDB, que %1 está usando para executar instruções com gravação permitida</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>DuckDB, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>o DuckDB, que %1 está usando</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>DuckDB, which %1 is waiting to use for statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>o DuckDB, que %1 está aguardando para usar em instruções com gravação permitida</translation>
     </message>
     <message>
         <location line="+26"/>
         <location line="+144"/>
         <location line="+149"/>
         <source>another query</source>
-        <translation type="unfinished"></translation>
+        <translation>outra consulta</translation>
     </message>
     <message>
         <location line="-158"/>
         <source>the database file, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>o arquivo do banco de dados, que %1 está usando</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the database file, which %1 is waiting to write to</source>
-        <translation type="unfinished"></translation>
+        <translation>o arquivo do banco de dados, no qual %1 está aguardando para gravar</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>uma consulta de um cliente MCP</translation>
     </message>
     <message>
         <location filename="../src/mcp_host_control.cpp" line="-1"/>
         <source>a change approved for an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>uma alteração aprovada para um cliente MCP</translation>
     </message>
     <message>
         <location filename="../src/sql_notebook.cpp" line="+582"/>
         <source>the SQL notebook</source>
-        <translation type="unfinished"></translation>
+        <translation>o notebook SQL</translation>
     </message>
 </context>
 <context>
@@ -9929,7 +9942,7 @@ Arquivos no stage:
         <translation>executar SQL na conexão &apos;%1&apos; (%2): 1 instrução</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>excluir a conexão de banco de dados salva &apos;%1&apos; (%2). O banco de dados em si não é tocado.</translation>
     </message>
@@ -10360,87 +10373,87 @@ Arquivos no stage:
     <message>
         <location line="+71"/>
         <source>The window is your Context limit of %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>A janela é o seu limite de contexto de %1 tokens.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the app&apos;s default of %1 tokens for local models.</source>
-        <translation type="unfinished"></translation>
+        <translation>A janela é o padrão do aplicativo para modelos locais: %1 tokens.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the model&apos;s own, %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>A janela é a do próprio modelo: %1 tokens.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Raise the Context limit in AI Settings: the model is trained on %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aumente o limite de contexto nas Configurações de IA: o modelo foi treinado com %1 tokens.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Pick a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Escolha um modelo com uma janela de contexto maior.</translation>
     </message>
     <message>
         <location line="+93"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mude para o modo Chat (não Programação nem Dados), que não envia definições de ferramentas.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Send less with your message: a shorter question, or a smaller selection or file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Envie menos junto com sua mensagem: uma pergunta mais curta, ou uma seleção ou um arquivo menor.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clique em Atualizar ao lado da lista de modelos para recomeçar da estimativa básica: ela foi multiplicada por %1 depois que o servidor contou mais tokens que o estimado em uma requisição anterior.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, the tool definitions, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este turno foi interrompido antes da próxima requisição: o servidor conta mais tokens que o estimado nos prompts deste modelo, e agora o prompt do sistema, as definições de ferramentas, sua mensagem e as etapas deste turno, reduzidos ao máximo, precisam de cerca de %1 tokens, mais do que a janela deixa depois de reservar espaço para a resposta.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este turno foi interrompido antes da próxima requisição: o servidor conta mais tokens que o estimado nos prompts deste modelo, e agora o prompt do sistema, sua mensagem e as etapas deste turno, reduzidos ao máximo, precisam de cerca de %1 tokens, mais do que a janela deixa depois de reservar espaço para a resposta.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta requisição não foi enviada: o prompt do sistema, as definições de ferramentas e sua mensagem precisam de cerca de %1 tokens, mais do que a janela deixa depois de reservar espaço para a resposta.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta requisição não foi enviada: o prompt do sistema e sua mensagem precisam de cerca de %1 tokens, mais do que a janela deixa depois de reservar espaço para a resposta.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
-        <translation type="unfinished"></translation>
+        <translation>Para corrigir, faça uma das seguintes ações:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>Gerenciador de rede indisponível</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>URL de back-end inválida: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>A compilação sem nuvem recusou %1 — escolha um back-end local (Ollama / llama.cpp).</translation>
     </message>
@@ -10461,17 +10474,17 @@ Arquivos no stage:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>Nenhum servidor de IA local acessível em %1</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>O back-end retornou JSON malformado: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>Falha ao iniciar a requisição de chat</translation>
     </message>
@@ -10486,7 +10499,7 @@ Arquivos no stage:
         <translation>Falha ao iniciar a requisição compatível com OpenAI</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>Falha ao iniciar a continuação com o resultado da ferramenta</translation>
     </message>
@@ -10498,28 +10511,28 @@ Arquivos no stage:
     <message>
         <location line="+85"/>
         <source>The server sent a single line of more than %1 MB without ending it; the reply was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>O servidor enviou uma única linha de mais de %1 MB sem terminá-la; a resposta foi interrompida.</translation>
     </message>
     <message>
         <location line="+449"/>
         <source>The server reported an error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>O servidor informou um erro: %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.</source>
-        <translation type="unfinished"></translation>
+        <translation>A conexão com o servidor de IA foi perdida antes do fim da resposta (%1), depois que o modelo pediu uma ferramenta. O turno terminou; pergunte novamente para continuar.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The AI server ended its reply without sending anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>O servidor de IA terminou a resposta sem enviar nada.</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>The server&apos;s reply was not an Ollama stream (HTTP %1).</source>
         <extracomment>%1 = HTTP status code</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>A resposta do servidor não era um fluxo do Ollama (HTTP %1).</translation>
     </message>
     <message>
         <location line="+102"/>
@@ -13246,27 +13259,29 @@ Enviando…</translation>
     <message>
         <location line="+13"/>
         <source>%1 s</source>
-        <translation type="unfinished">%1 s</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 s</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 ms</source>
-        <translation type="unfinished">%1 ms</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Timed out after %1 before the statement started; the cell did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempo esgotado após %1 antes de a instrução começar; a célula não foi executada.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waited %1 for %2; the cell did not run. Run it again when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>A célula aguardou durante %1 %2, e não foi executada. Execute-a novamente quando isso terminar.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Timed out after %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempo esgotado após %1.</translation>
     </message>
     <message>
         <location line="+37"/>
@@ -13317,7 +13332,7 @@ Enviando…</translation>
     <message>
         <location line="+1"/>
         <source>Waiting for %1. The cell runs when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aguardando %1. A célula será executada quando isso terminar.</translation>
     </message>
     <message>
         <location line="+8"/>

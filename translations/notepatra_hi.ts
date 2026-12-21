@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+350"/>
+        <location filename="../src/aipanel.cpp" line="+391"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ कोड कॉपी करें&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8082"/>
+        <location line="+8209"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>कोडिंग मोड · जैसे इस फ़ंक्शन को रीफ़ैक्टर करें / टाइप जोड़ें / TypeScript में अनुवाद करें</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>डेटा मोड · जैसे इस CSV का सारांश दें / शीर्ष 10 ग्राहक दिखाएँ / महीने के हिसाब से राजस्व का चार्ट</translation>
     </message>
     <message>
-        <location line="-8081"/>
-        <location line="+8082"/>
+        <location line="-8208"/>
+        <location line="+8209"/>
         <source>Type a message and press Enter to send…</source>
         <translation>संदेश टाइप करें और भेजने के लिए Enter दबाएँ…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक [लागू करें] बटन से पेस्ट करने में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="-7802"/>
+        <location line="-7926"/>
         <source>Manage Connections…</source>
         <translation>कनेक्शन प्रबंधित करें…</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2710"/>
+        <location line="+2763"/>
         <source>AI request failed.</source>
         <translation>AI अनुरोध विफल रहा।</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2729"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● लोड किया गया: %1</translation>
@@ -770,7 +770,7 @@ GGUF का URL: %5</translation>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+275"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AI पैनल तैयार नहीं है — थोड़ी देर में फिर से प्रयास करें</translation>
     </message>
@@ -880,12 +880,12 @@ GGUF का URL: %5</translation>
         <translation>%1 ठीक करें (न्यूनतम बदलाव):</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ अटैचमेंट त्रुटि: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+47"/>
+        <location line="+49"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ भेजे जा रहे प्रॉम्प्ट से %n क्रेडेंशियल छिपाया गया — कोई भी असली सीक्रेट बदल दें</numerusform>
@@ -893,7 +893,7 @@ GGUF का URL: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+306"/>
+        <location line="+349"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)</translation>
     </message>
@@ -920,18 +920,18 @@ GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1228"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 टोकन · %2 टोकन/सेकंड · %3 सेकंड</translation>
     </message>
     <message>
-        <location line="-1223"/>
-        <location line="+1228"/>
+        <location line="-1225"/>
+        <location line="+1230"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 टोकन · %2 सेकंड</translation>
     </message>
     <message>
-        <location line="-1224"/>
+        <location line="-1226"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 सेकंड</translation>
     </message>
@@ -951,73 +951,73 @@ GGUF का URL: %5</translation>
         <translation>✓ जवाब क्लिपबोर्ड पर कॉपी किया गया</translation>
     </message>
     <message>
-        <location line="-1289"/>
-        <location line="+1492"/>
-        <location line="+3150"/>
+        <location line="-1335"/>
+        <location line="+1540"/>
+        <location line="+3220"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — संदर्भ के रूप में शामिल किया जाएगा। हटाने के लिए चिप पर क्लिक करें।</translation>
     </message>
     <message>
-        <location line="-7263"/>
+        <location line="-7389"/>
         <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सेटिंग्स: संदर्भ सीमा और OpenRouter व OpenAI कुंजियाँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings: the context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सेटिंग्स: संदर्भ सीमा</translation>
     </message>
     <message>
-        <location line="+2435"/>
+        <location line="+2438"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: सर्वर की प्रतीक्षा के दौरान आपने इसे रोक दिया; आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
         <location line="+42"/>
-        <location line="+78"/>
+        <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर से इस मॉडल के बारे में पूछा जा रहा है…</translation>
     </message>
     <message>
         <location line="-115"/>
         <source>%1 was not attached again: %2 is attached now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 को दोबारा संलग्न नहीं किया गया: अभी %2 संलग्न है।</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Not sent: the mode changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी मोड बदल गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not sent: another model was picked while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी दूसरा मॉडल चुना गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Not sent: the backend changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी बैकएंड बदल गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5611"/>
+        <location line="+5730"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी पूछें/कंपोज़/एजेंट का चयन बदल गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="-5431"/>
+        <location line="-5550"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
-        <translation type="unfinished"></translation>
+        <translation>आपका प्रश्न प्रतीक्षा में था, तभी मॉडल बदल गया; कुछ भी नहीं भेजा गया। आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="+704"/>
+        <location line="+750"/>
         <source>AI Assistant session reset (active mode only).</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)।</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+597"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ संलग्न किया गया (ड्रॉप): %1 (%2)</translation>
@@ -1035,7 +1035,7 @@ GGUF का URL: %5</translation>
     <message>
         <location line="+4"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (in use elsewhere in Notepatra just now)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; (अभी Notepatra में कहीं और उपयोग में है)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1283,62 +1283,62 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+22"/>
         <source>Older tool results in this turn were replaced by a short note.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस बारी के पुराने टूल परिणामों की जगह एक छोटा नोट रखा गया।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier steps of this turn were reduced to one line each.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस बारी के पहले के चरणों को एक-एक पंक्ति में छोटा किया गया।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Large tool results were cut.</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़े टूल परिणामों को काटकर छोटा किया गया।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Some results of the last step did not fit and were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>आख़िरी चरण के कुछ परिणाम नहीं समा सके, इसलिए छोड़ दिए गए।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Long arguments of the last step&apos;s tool calls were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>आख़िरी चरण की टूल कॉल के लंबे आर्ग्युमेंट छोड़ दिए गए।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Earlier messages of this chat were left out.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस चैट के पहले के संदेश छोड़ दिए गए।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context shortened to fit the model&apos;s context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल की संदर्भ विंडो में समाने के लिए संदर्भ छोटा किया गया।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.</source>
-        <translation type="unfinished"></translation>
+        <translation>बारी इतनी लंबी हो गई कि टूल का उपयोग जारी नहीं रखा जा सकता था, इसलिए सहायक से कहा गया कि जो जानकारी उसके पास है उसी से जवाब दे।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The assistant may need to read something again.</source>
-        <translation type="unfinished"></translation>
+        <translation>सहायक को कुछ चीज़ें दोबारा पढ़नी पड़ सकती हैं।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Context truncated: a request filled the model&apos;s context window, so Ollama dropped its start and the model did not see all of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>संदर्भ कट गया: एक अनुरोध से मॉडल की संदर्भ विंडो भर गई, इसलिए Ollama ने उसका शुरुआती हिस्सा हटा दिया और मॉडल ने उसे पूरा नहीं देखा।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>नई चैट शुरू करें, या अगर आपकी मशीन में पर्याप्त मेमोरी है तो AI सेटिंग्स में संदर्भ सीमा बढ़ाएँ।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start a new chat, or use a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>नई चैट शुरू करें, या बड़ी संदर्भ विंडो वाला मॉडल उपयोग करें।</translation>
     </message>
     <message>
         <location line="+55"/>
@@ -1347,21 +1347,28 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+6"/>
+        <location line="+40"/>
         <source>Retry</source>
         <translation>फिर से प्रयास करें</translation>
     </message>
     <message>
+        <location line="-6"/>
+        <source>Your question is back in the input.</source>
+        <extracomment>Under a request that was not sent because it does not fit the model&apos;s window; the question the user typed is back in the input box.</extracomment>
+        <translation>आपका प्रश्न वापस इनपुट में है।</translation>
+    </message>
+    <message>
         <location line="+24"/>
         <source>A question is waiting to be sent; Retry works once it is sent, or after Stop.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक प्रश्न भेजे जाने की प्रतीक्षा में है; “फिर से प्रयास करें” उसके भेजे जाने के बाद, या “रोकें” के बाद काम करेगा।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Retry sends the same request to %1 on the server it went to; the backend or server has changed since. Send the question again instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>“फिर से प्रयास करें” वही अनुरोध उसी सर्वर पर %1 को भेजता है जहाँ वह पहले गया था; तब से बैकएंड या सर्वर बदल चुका है। इसके बजाय प्रश्न दोबारा भेजें।</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+115"/>
         <source>Ask Notepatra</source>
         <translation>Notepatra से पूछें</translation>
     </message>
@@ -1475,115 +1482,121 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+119"/>
         <source>Waiting for %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 की प्रतीक्षा की जा रही है…</translation>
     </message>
     <message>
         <location line="+63"/>
         <source>A query waited for %1, and did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक क्वेरी ने %1 की प्रतीक्षा की, और वह नहीं चली।</translation>
     </message>
     <message>
         <location line="+181"/>
         <source>Stopping… waiting for the database to report what happened.</source>
-        <translation type="unfinished"></translation>
+        <translation>रोका जा रहा है… डेटाबेस के यह बताने की प्रतीक्षा है कि क्या हुआ।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>रोकने का अनुरोध किया गया, पर यह डेटाबेस पहले से चल रहे स्टेटमेंट को रद्द नहीं कर सकता। उसके ख़त्म होने पर परिणाम यहाँ दिखाया जाएगा।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Waiting for %1; it starts when that ends. Stop cancels it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 की प्रतीक्षा है; उसके ख़त्म होने पर यह शुरू होगा। “रोकें” से यह रद्द हो जाएगा।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Still applying after you moved on. The outcome will be shown here when it ends.</source>
-        <translation type="unfinished"></translation>
+        <translation>आपके आगे बढ़ जाने के बाद भी लागू किया जा रहा है। ख़त्म होने पर परिणाम यहाँ दिखाया जाएगा।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Applying…</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू किया जा रहा है…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it; it still runs after you moved on, and the outcome will be shown here.</source>
-        <translation type="unfinished"></translation>
+        <translation>इससे पहले स्वीकृत बदलाव की प्रतीक्षा है; आपके आगे बढ़ जाने के बाद भी यह चलेगा, और परिणाम यहाँ दिखाया जाएगा।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waiting for the change approved before it…</source>
-        <translation type="unfinished"></translation>
+        <translation>इससे पहले स्वीकृत बदलाव की प्रतीक्षा है…</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>not run: stopped before it started, nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं चला: शुरू होने से पहले रोका गया, कुछ नहीं बदला गया</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>not run: its connection was changed after you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं चला: आपके स्वीकृत करने के बाद इसका कनेक्शन बदला गया; कुछ नहीं बदला गया</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>not run: no connection had this name when you approved it; nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>नहीं चला: आपके स्वीकृत करते समय इस नाम का कोई कनेक्शन नहीं था; कुछ नहीं बदला गया</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>still running when Notepatra closed; its outcome is not known</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra बंद होते समय यह अभी चल रहा था; इसका परिणाम ज्ञात नहीं है</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>interrupted; the database rolled it back (it reports: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>बीच में रोका गया; डेटाबेस ने इसे रोलबैक कर दिया (उसके अनुसार: %1)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>failed; the database reports: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल; डेटाबेस के अनुसार: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>applied, %n row(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>लागू किया गया, %n पंक्ति बदली</numerusform>
+            <numerusform>लागू किया गया, %n पंक्तियाँ बदलीं</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>applied</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू किया गया</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+20"/>
+        <source>%1 %2.</source>
+        <extracomment>The outcome line on an approved data change&apos;s card. %1 = a check mark (it worked) or a cross (it did not); %2 = the outcome, such as &quot;Applied, 3 row(s) changed&quot; or &quot;Not run: …&quot;. End it with your language&apos;s own full stop.</extracomment>
+        <translation>%1 %2।</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक स्वीकृत स्टेटमेंट नहीं चला: उसके शुरू होने से पहले Notepatra बंद हो रहा था (%1)। कुछ नहीं बदला गया।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement was still running when Notepatra closed (%1); its outcome is not known.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra बंद होते समय एक स्वीकृत स्टेटमेंट अभी चल रहा था (%1); उसका परिणाम ज्ञात नहीं है।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी पिछले चरण का एक स्वीकृत स्टेटमेंट नहीं चला: उसके शुरू होने से पहले “रोकें” दबाया गया (%1)। कुछ नहीं बदला गया।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>An approved statement from an earlier step finished after you moved on: %1 : %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी पिछले चरण का एक स्वीकृत स्टेटमेंट आपके आगे बढ़ जाने के बाद पूरा हुआ: %1 : %2।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>An approved change of a conversation in another mode has ended; its outcome is shown there.</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी दूसरे मोड की बातचीत का एक स्वीकृत बदलाव पूरा हो गया है; उसका परिणाम वहीं दिखाया गया है।</translation>
     </message>
     <message>
         <location line="+199"/>
@@ -1593,7 +1606,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+8"/>
         <source>The turn ended: the backend or model changed while it ran.</source>
-        <translation type="unfinished"></translation>
+        <translation>बारी समाप्त हुई: उसके चलते समय बैकएंड या मॉडल बदल गया।</translation>
     </message>
     <message>
         <location line="+46"/>
@@ -1841,22 +1854,22 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+39"/>
         <source>AI Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सेटिंग्स</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+88"/>
         <source>Context limit (tokens):</source>
-        <translation type="unfinished"></translation>
+        <translation>संदर्भ सीमा (टोकन):</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Default (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट (%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation type="unfinished"></translation>
+        <translation>केवल लोकल Ollama मॉडल। डिफ़ॉल्ट: %1 टोकन (साधारण चैट के पहले संदेश के लिए %2, जिसका जवाब Ollama एक ही प्रॉम्प्ट के रूप में देता है), या मॉडल की अपनी प्रशिक्षित विंडो, अगर वह छोटी है; Modelfile में इससे बड़ा num_ctx हो तो वह भी उपयोग होता है। कोई मान सेट करें ताकि सहायक इस सीमा तक मॉडल की विंडो का उपयोग कर सके। बड़ी विंडो से मॉडल ज़्यादा देख पाता है और ज़्यादा मेमोरी लगती है। डिफ़ॉल्ट से छोटा Modelfile num_ctx इसे कम नहीं करता: उसके लिए यहाँ छोटी सीमा सेट करें। क्लाउड और अन्य सर्वर वही विंडो उपयोग करते हैं जो वे बताते हैं।</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -1985,27 +1998,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2903"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>यह क्वेरी डेटा बदलती है। चलने से पहले SQL की समीक्षा करें।</translation>
     </message>
     <message>
-        <location line="-5815"/>
+        <location line="-5937"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक &quot;कर्सर पर डालें&quot; / &quot;चयन बदलें&quot; में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="+2192"/>
+        <location line="+2195"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>कुछ भी पहले नहीं जोड़ा जाता — &quot;खुली फ़ाइल अपने-आप संलग्न करें&quot; बंद है, या यह संदेश वर्कस्पेस संदर्भ को ट्रिगर नहीं करता।</translation>
     </message>
     <message>
-        <location line="+2365"/>
+        <location line="+2418"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;सुझाव: एडिटर में &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · कई फ़ाइलों के बदलावों के लिए &lt;b&gt;कंपोज़&lt;/b&gt; (कोडिंग मोड)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1259"/>
+        <location line="+1325"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>एजेंट यह फ़ाइल लिखना चाहता है। डिस्क पर लिखे जाने से पहले समीक्षा करें।</translation>
     </message>
@@ -2030,7 +2043,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>अस्वीकार करें</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2396"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>कंपोज़ लागू: %1 लिखी गईं, %2 विफल:</translation>
     </message>
@@ -3947,73 +3960,73 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/ai_tools.cpp" line="+2031"/>
         <source>an approved change from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक का एक स्वीकृत बदलाव</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>a query from the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सहायक की एक क्वेरी</translation>
     </message>
     <message>
         <location filename="../src/dbconnections.cpp" line="-880"/>
         <source>a table listing</source>
-        <translation type="unfinished"></translation>
+        <translation>टेबलों की सूची लाने वाली क्वेरी</translation>
     </message>
     <message>
         <location filename="../src/dbtree.cpp" line="-343"/>
         <source>the database tree</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस ट्री</translation>
     </message>
     <message>
         <location filename="../src/duckdb_client.cpp" line="+97"/>
         <source>DuckDB, which %1 is using to run statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB (अभी %1 के उपयोग में, लिखने की अनुमति वाले स्टेटमेंट चलाने के लिए)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>DuckDB, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB (अभी %1 के उपयोग में)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>DuckDB, which %1 is waiting to use for statements with writes allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB (लिखने की अनुमति वाले स्टेटमेंट के लिए %1 इसकी प्रतीक्षा में है)</translation>
     </message>
     <message>
         <location line="+26"/>
         <location line="+144"/>
         <location line="+149"/>
         <source>another query</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई दूसरी क्वेरी</translation>
     </message>
     <message>
         <location line="-158"/>
         <source>the database file, which %1 is using</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस फ़ाइल (अभी %1 के उपयोग में)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>the database file, which %1 is waiting to write to</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटाबेस फ़ाइल (%1 इसमें लिखने की प्रतीक्षा में है)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="+2450"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+881"/>
-        <location line="+127"/>
+        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location line="+146"/>
         <source>a query from an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी MCP क्लाइंट की क्वेरी</translation>
     </message>
     <message>
         <location filename="../src/mcp_host_control.cpp" line="-1"/>
         <source>a change approved for an MCP client</source>
-        <translation type="unfinished"></translation>
+        <translation>किसी MCP क्लाइंट के लिए स्वीकृत बदलाव</translation>
     </message>
     <message>
         <location filename="../src/sql_notebook.cpp" line="+582"/>
         <source>the SQL notebook</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL नोटबुक</translation>
     </message>
 </context>
 <context>
@@ -9904,7 +9917,7 @@ Staged files:
         <translation>कनेक्शन &apos;%1&apos; (%2) पर SQL चलाएँ: 1 स्टेटमेंट</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+48"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
         <translation>संचित डेटाबेस कनेक्शन &apos;%1&apos; (%2) हटाएँ। डेटाबेस को खुद छुआ नहीं जाता।</translation>
     </message>
@@ -10336,87 +10349,87 @@ Staged files:
     <message>
         <location line="+71"/>
         <source>The window is your Context limit of %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>विंडो आपकी संदर्भ सीमा के अनुसार %1 टोकन की है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the app&apos;s default of %1 tokens for local models.</source>
-        <translation type="unfinished"></translation>
+        <translation>विंडो लोकल मॉडलों के लिए ऐप के डिफ़ॉल्ट के अनुसार %1 टोकन की है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The window is the model&apos;s own, %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>विंडो मॉडल की अपनी है, %1 टोकन।</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Raise the Context limit in AI Settings: the model is trained on %1 tokens.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सेटिंग्स में संदर्भ सीमा बढ़ाएँ: मॉडल %1 टोकन पर प्रशिक्षित है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Pick a model with a larger context window.</source>
-        <translation type="unfinished"></translation>
+        <translation>बड़ी संदर्भ विंडो वाला मॉडल चुनें।</translation>
     </message>
     <message>
         <location line="+93"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
-        <translation type="unfinished"></translation>
+        <translation>चैट मोड पर जाएँ (कोडिंग या डेटा नहीं), जो कोई टूल परिभाषा नहीं भेजता।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Send less with your message: a shorter question, or a smaller selection or file.</source>
-        <translation type="unfinished"></translation>
+        <translation>अपने संदेश के साथ कम भेजें: छोटा प्रश्न, या छोटा चयन या फ़ाइल।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>साधारण अनुमान से फिर शुरू करने के लिए मॉडल सूची के पास रीफ़्रेश बटन दबाएँ: सर्वर ने एक पिछले अनुरोध को ज़्यादा गिना था, इसलिए अनुमान को %1 से गुणा किया गया।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, the tool definitions, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह बारी अपने अगले अनुरोध से पहले रोक दी गई: सर्वर इस मॉडल के प्रॉम्प्ट अनुमान से ज़्यादा गिनता है, और अब सिस्टम प्रॉम्प्ट, टूल परिभाषाओं, आपके संदेश और इस बारी के चरणों को, जितना हो सके छोटा करने के बाद भी, लगभग %1 टोकन चाहिए, जो जवाब के लिए जगह छोड़ने के बाद विंडो में बची जगह से ज़्यादा है।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह बारी अपने अगले अनुरोध से पहले रोक दी गई: सर्वर इस मॉडल के प्रॉम्प्ट अनुमान से ज़्यादा गिनता है, और अब सिस्टम प्रॉम्प्ट, आपके संदेश और इस बारी के चरणों को, जितना हो सके छोटा करने के बाद भी, लगभग %1 टोकन चाहिए, जो जवाब के लिए जगह छोड़ने के बाद विंडो में बची जगह से ज़्यादा है।</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह अनुरोध नहीं भेजा गया: सिस्टम प्रॉम्प्ट, टूल परिभाषाओं और आपके संदेश को लगभग %1 टोकन चाहिए, जो जवाब के लिए जगह छोड़ने के बाद विंडो में बची जगह से ज़्यादा है।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह अनुरोध नहीं भेजा गया: सिस्टम प्रॉम्प्ट और आपके संदेश को लगभग %1 टोकन चाहिए, जो जवाब के लिए जगह छोड़ने के बाद विंडो में बची जगह से ज़्यादा है।</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>To fix it, do one of these:</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक करने के लिए, इनमें से कोई एक करें:</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+214"/>
-        <location line="+345"/>
+        <location line="+346"/>
         <source>Network manager unavailable</source>
         <translation>नेटवर्क मैनेजर उपलब्ध नहीं</translation>
     </message>
     <message>
-        <location line="-547"/>
-        <location line="+321"/>
+        <location line="-548"/>
+        <location line="+322"/>
         <location line="+67"/>
         <location line="+107"/>
-        <location line="+156"/>
+        <location line="+157"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>अमान्य बैकएंड URL: %1</translation>
     </message>
     <message>
-        <location line="-681"/>
+        <location line="-683"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>क्लाउड-मुक्त बिल्ड ने %1 को अस्वीकार किया — कोई लोकल बैकएंड (Ollama / llama.cpp) चुनें।</translation>
     </message>
@@ -10437,17 +10450,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1465"/>
+        <location line="+1467"/>
         <source>No local-AI server reachable at %1</source>
         <translation>%1 पर कोई लोकल-AI सर्वर उपलब्ध नहीं</translation>
     </message>
     <message>
-        <location line="-1454"/>
+        <location line="-1456"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>बैकएंड ने गलत JSON लौटाया: %1</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+281"/>
         <source>Failed to start chat request</source>
         <translation>चैट अनुरोध शुरू नहीं हो सका</translation>
     </message>
@@ -10462,7 +10475,7 @@ Staged files:
         <translation>OpenAI-संगत अनुरोध शुरू नहीं हो सका</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+151"/>
         <source>Failed to start tool-result continuation</source>
         <translation>टूल-परिणाम के बाद का अनुरोध शुरू नहीं हो सका</translation>
     </message>
@@ -10474,28 +10487,28 @@ Staged files:
     <message>
         <location line="+85"/>
         <source>The server sent a single line of more than %1 MB without ending it; the reply was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर ने %1 MB से लंबी एक पंक्ति बिना समाप्त किए भेजी; जवाब रोक दिया गया।</translation>
     </message>
     <message>
         <location line="+449"/>
         <source>The server reported an error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर ने त्रुटि बताई: %1</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल के टूल माँगने के बाद, जवाब पूरा होने से पहले AI सर्वर से कनेक्शन टूट गया (%1)। बारी समाप्त हुई; जारी रखने के लिए फिर से पूछें।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The AI server ended its reply without sending anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI सर्वर ने कुछ भी भेजे बिना जवाब समाप्त कर दिया।</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>The server&apos;s reply was not an Ollama stream (HTTP %1).</source>
         <extracomment>%1 = HTTP status code</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर का रिस्पॉन्स Ollama स्ट्रीम नहीं था (HTTP %1)।</translation>
     </message>
     <message>
         <location line="+102"/>
@@ -13226,27 +13239,28 @@ Sending…</source>
     <message>
         <location line="+13"/>
         <source>%1 s</source>
-        <translation type="unfinished">%1 सेकंड</translation>
+        <translation>%1 सेकंड</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 ms</source>
-        <translation type="unfinished">%1 ms</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Timed out after %1 before the statement started; the cell did not run.</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टेटमेंट शुरू होने से पहले %1 बाद टाइमआउट हुआ; सेल नहीं चला।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Waited %1 for %2; the cell did not run. Run it again when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 की %1 तक प्रतीक्षा की; सेल नहीं चला। वह पूरा होने पर इसे फिर से चलाएँ।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Timed out after %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 बाद टाइमआउट हुआ।</translation>
     </message>
     <message>
         <location line="+37"/>
@@ -13296,7 +13310,7 @@ Sending…</source>
     <message>
         <location line="+1"/>
         <source>Waiting for %1. The cell runs when that has finished.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 की प्रतीक्षा है। उसके पूरा होने पर सेल चलेगा।</translation>
     </message>
     <message>
         <location line="+8"/>

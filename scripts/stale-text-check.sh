@@ -257,7 +257,9 @@ allowed = {total, *tiers.values()}
 files = sys.argv[1:] or (
     ["README.md", "notepatra-mcp/README.md", "notepatra-mcp/Cargo.toml",
      "notepatra-mcp/mcpb/manifest.json", "docs/llms.txt", "scripts/make-og-card.py"]
-    + sorted("docs/" + f for f in os.listdir("docs") if f.endswith(".html")))
+    + sorted("docs/" + f for f in os.listdir("docs") if f.endswith(".html"))
+    + sorted("docs/%s/%s" % (d, f) for d in os.listdir("docs") if os.path.isdir("docs/" + d)
+             for f in os.listdir("docs/" + d) if f.endswith(".html")))
 count_re = re.compile(r"\b(\d+)(?:-tool\b| (?:MCP )?tools\b)", re.I)
 tier_res = [
     re.compile(r"\b(Read|Act|Write)(?:\*\*|</strong>)? \((\d+)\b"),          # Read (46)  **Read** (46)
@@ -766,7 +768,7 @@ echo "── no stale \"new in vX\" freshness badges (X must be the current vers
 # So: any "new in v0.1.<N>" where N != the current version is stale by
 # construction. (This is about the literal phrase "new in"; "since v0.1.118"
 # etc. are fine and expected.)
-stale_new_in=$(grep -rhoE "new in v0\.1\.[0-9]+" docs/*.html 2>/dev/null \
+stale_new_in=$(grep -rhoE "new in v0\.1\.[0-9]+" docs/*.html docs/*/*.html 2>/dev/null \
     | grep -oE "0\.1\.[0-9]+" | sort -u | grep -v "^$VERSION$" || true)
 if [[ -z "$stale_new_in" ]]; then
     printf "  ✓ no \"new in vX\" badge names a stale version\n"
@@ -775,7 +777,7 @@ else
     echo "  ✗ stale \"new in v0.1.X\" freshness badge(s) in docs/*.html: $stale_new_in"
     echo "      current version is $VERSION — reword older introductions as"
     echo "      \"since v0.1.X\" / \"introduced in v0.1.X\", which do not decay"
-    grep -rnE "new in v0\.1\.[0-9]+" docs/*.html | grep -v "$VERSION" | sed 's/^/      /' | head -8
+    grep -rnE "new in v0\.1\.[0-9]+" docs/*.html docs/*/*.html | grep -v "$VERSION" | sed 's/^/      /' | head -8
     FAIL=$((FAIL + 1))
 fi
 
@@ -801,7 +803,7 @@ done < <(grep -rhnoE \
 |this page describes v?0\.1\.[0-9]+\
 |described on this page ship in v?0\.1\.[0-9]+\
 |TOOLS · v?0\.1\.[0-9]+\
-|class=\"tag\">[^<]*v?0\.1\.[0-9]+)" docs/*.html 2>/dev/null || true)
+|class=\"tag\">[^<]*v?0\.1\.[0-9]+)" docs/*.html docs/*/*.html 2>/dev/null || true)
 if [[ -z "$stale_current" ]]; then
     printf "  ✓ no present-tense \"current version\" claim names a stale version\n"
     PASS=$((PASS + 1))
@@ -985,6 +987,41 @@ else
     echo "  ✗ install-script copies outside docs/ (delete them; docs/ is what notepatra.org serves):"
     echo "$dup_install" | sed 's/^/      /'
     FAIL=$((FAIL + 1))
+fi
+
+echo
+echo "── translated website pages match the English ones ──"
+# v0.1.139: the home and Languages pages exist in every UI language
+# (docs/<lang>/index.html, docs/<lang>/languages.html; the list is derived from
+# translations/notepatra_*.ts). The gates above pin counts, versions and sizes on
+# the English pages; scripts/site-i18n-check.py holds each translation to its
+# English page: same markup, same versions / sizes / stat numbers / counts (and
+# no number English does not show), the pinned hero badge byte for byte,
+# identical inline scripts, hreflang set + x-default, self canonical, the
+# language bar, and no rival product names or AI-assistant attribution. So a
+# release that edits English (new release card, new size) fails until all nine
+# translations are updated too.
+assert_contains "index.html home section: $UI_LANGUAGE_COUNT languages" \
+    docs/index.html ">$UI_LANGUAGE_COUNT languages<"
+assert_contains "languages.html: $UI_LANGUAGE_COUNT languages" \
+    docs/languages.html ">$UI_LANGUAGE_COUNT languages<"
+if i18n_out="$(FILE_EXT_COUNT="$FILE_EXT_COUNT" LEXER_COUNT="$LEXER_COUNT" MCP_TOOL_COUNT="$MCP_TOOL_COUNT" \
+        UI_LANGUAGE_COUNT="$UI_LANGUAGE_COUNT" python3 scripts/site-i18n-check.py docs 2>&1)"; then
+    echo "  ✓ translated pages ($(printf '%s\n' "$i18n_out" | sed -n 's/^LANGS //p')) match docs/index.html and docs/languages.html"
+    PASS=$((PASS + 1))
+else
+    if ! grep -q '^LANGS ' <<<"$i18n_out"; then
+        echo "  ✗ site-i18n-check.py did not run (python3 missing or crashed):"
+        printf '%s\n' "$i18n_out" | tail -5 | sed 's/^/      /'
+    else
+        echo "  ✗ translated pages differ from English (run: python3 scripts/site-i18n-check.py):"
+        printf '%s\n' "$i18n_out" | sed -n 's/^BAD /      /p' | head -20
+    fi
+    FAIL=$((FAIL + 1))
+fi
+todo_review=$(grep -o 'TODO-REVIEW' docs/*.html docs/*/*.html 2>/dev/null | wc -l)
+if (( todo_review > 0 )); then
+    echo "  ⓘ $todo_review TODO-REVIEW marker(s) in docs/ (text about features still in review; resolve before release)"
 fi
 
 echo
