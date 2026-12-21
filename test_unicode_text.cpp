@@ -586,6 +586,45 @@ static void testMultiCodePointInput() {
     }
 }
 
+// ── A: completion lists Hindi / CJK words ────────────────────────────────────
+// QScintilla's word scan is byte-based: non-ASCII words never completed.
+static void typeText(Editor &ed, const QString &t) {
+    for (int i = 0; i < t.size(); ++i) {
+        const int len = t.at(i).isHighSurrogate() ? 2 : 1;
+        QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, t.mid(i, len));
+        QApplication::sendEvent(&ed, &ev);
+        i += len - 1;
+    }
+    QApplication::processEvents();
+}
+
+static void testUnicodeCompletion() {
+    std::printf("-- completion: Hindi / CJK words\n");
+    struct Case { const char *doc, *typed, *want; };
+    for (const Case &c : {Case{"प्रकृति प्रकाश\n", "प्रक", "प्रकाश"},
+                          Case{"文件夹 文件名\n", "文件", "文件名"},
+                          Case{"conventional convert\n", "con", "conventional"},
+                          Case{"café cafétéria\n", "café", "cafétéria"}}) {
+        Editor ed;
+        ed.show();
+        ed.setFocus();
+        ed.setAutoCompletionSource(QsciScintilla::AcsDocument);
+        ed.setAutoCompletionThreshold(1);
+        ed.setText(u(c.doc));
+        ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+        typeText(ed, u(c.typed));
+        const bool active = ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE) != 0;
+        EXPECT(QString("typing %1 opens a completion list").arg(u(c.typed)).toUtf8().constData(),
+               active);
+        if (!active) continue;
+        ed.SendScintilla(QsciScintilla::SCI_AUTOCCOMPLETE);
+        const QString last = ed.text(ed.lines() - 1);
+        EXPECT(QString("accepting completes to %1 (got %2)").arg(u(c.want), last)
+                   .toUtf8().constData(),
+               last == u(c.want));
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -621,6 +660,7 @@ int main(int argc, char *argv[]) {
     testCompareWholeWords();
     testCodeFontDevanagariFallback();
     testMultiCodePointInput();
+    testUnicodeCompletion();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

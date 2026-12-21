@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "editor.h"
+#include "unicode_text.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "rustbridge.h"
@@ -128,6 +129,7 @@
 #include <QScrollBar>
 #include <QTextCodec>
 #include <QScopedPointer>
+#include <QSet>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
 #include <QToolTip>
@@ -346,6 +348,10 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // v0.1.91 — manual change-history tracking. SCN_MODIFIED tells us which
     // lines changed; SCN_SAVEPOINTREACHED tells us the user just saved (or
     // we just loaded — guarded by m_loadingFile).
+    // Typed-word completion for non-ASCII words (QScintilla's own word scan
+    // is byte-based and never sees them). Runs after QScintilla's handler.
+    connect(this, &QsciScintillaBase::SCN_CHARADDED, this,
+            [this](int) { showUnicodeWordCompletion(true); });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
@@ -796,6 +802,76 @@ void Editor::setupMargins() {
     }
     SendScintilla(SCI_INDICSETALPHA, 9, 160);
     SendScintilla(SCI_INDICSETOUTLINEALPHA, 9, 255);
+}
+
+// QScintilla collects completion words with a byte-based word-character
+// set (ASCII letters, digits, '_'), set per lexer and not changeable from
+// outside, so a Hindi, CJK or accented word never got a completion list:
+// every byte of it reads as a separator. When the word before the caret
+// holds a non-ASCII character, the list is built here from the document's
+// words (letters, digits, combining marks, joiners) and shown with
+// SCI_AUTOCSHOW; Scintilla then filters it as the user keeps typing. ASCII
+// prefixes are left to QScintilla, so English completion is unchanged.
+bool Editor::showUnicodeWordCompletion(bool fromTyping) {
+    if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
+    if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    const long line = SendScintilla(SCI_LINEFROMPOSITION, caret);
+    const long lineStart = SendScintilla(SCI_POSITIONFROMLINE, line);
+    const QString before =
+        QString::fromUtf8(text(int(line)).toUtf8().left(int(caret - lineStart)));
+    int start = before.size();
+    while (start > 0 && UnicodeText::isWordChar(before.at(start - 1))) --start;
+    const QString prefix = before.mid(start);
+    if (prefix.isEmpty()) return false;
+    bool nonAscii = false;
+    for (QChar c : prefix) nonAscii = nonAscii || c.unicode() >= 0x80;
+    if (!nonAscii) return false;
+    if (fromTyping && prefix.size() < qMax(1, autoCompletionThreshold())) return false;
+    // A list already open (QScintilla's, from the ASCII start of "café", or
+    // ours from the previous keystroke) is rebuilt for the longer prefix.
+    if (SendScintilla(SCI_AUTOCACTIVE)) SendScintilla(SCI_AUTOCCANCEL);
+
+    // Gather distinct document words that extend the prefix (bounded).
+    const QString doc = text();
+    if (doc.size() > 8 * 1024 * 1024) return false;
+    const Qt::CaseSensitivity cs =
+        autoCompletionCaseSensitivity() ? Qt::CaseSensitive : Qt::CaseInsensitive;
+    QSet<QString> seen;
+    QStringList words;
+    for (int i = 0, n = doc.size(); i < n && words.size() < 500;) {
+        if (!UnicodeText::isWordChar(doc.at(i))) { ++i; continue; }
+        int j = i;
+        while (j < n && UnicodeText::isWordChar(doc.at(j))) ++j;
+        const QString w = doc.mid(i, j - i);
+        if (w.size() > prefix.size() && w.startsWith(prefix, cs) && !seen.contains(w)) {
+            seen.insert(w);
+            words << w;
+        }
+        i = j;
+    }
+    if (words.isEmpty()) return false;
+    const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);
+    const long oldOrder = SendScintilla(SCI_AUTOCGETORDER);
+    const long oldSingle = SendScintilla(SCI_AUTOCGETCHOOSESINGLE);
+    SendScintilla(SCI_AUTOCSETSEPARATOR, long(' '));
+    SendScintilla(SCI_AUTOCSETORDER, 1L /* SC_ORDER_PERFORMSORT */);
+    // While typing, never insert a lone match by itself.
+    SendScintilla(SCI_AUTOCSETCHOOSESINGLE, fromTyping ? 0L : oldSingle);
+    const QByteArray list = words.join(QLatin1Char(' ')).toUtf8();
+    SendScintilla(SCI_AUTOCSHOW, (unsigned long)prefix.toUtf8().size(), list.constData());
+    SendScintilla(SCI_AUTOCSETSEPARATOR, oldSep);
+    SendScintilla(SCI_AUTOCSETORDER, oldOrder);
+    SendScintilla(SCI_AUTOCSETCHOOSESINGLE, oldSingle);
+    return SendScintilla(SCI_AUTOCACTIVE) != 0;
+}
+
+void Editor::autoCompleteFromDocument() {
+    if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromDocument();
+}
+
+void Editor::autoCompleteFromAll() {
+    if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromAll();
 }
 
 // Split text into single code points (surrogate pairs stay together).

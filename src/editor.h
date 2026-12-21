@@ -192,6 +192,12 @@ signals:
     // entries to `menu`. `pos` is the click position in viewport pixels.
     void contextMenuAboutToShow(QMenu *menu, const QPoint &pos);
 
+public slots:
+    // Word completion for non-ASCII words (Hindi, CJK, accented Latin); see
+    // showUnicodeWordCompletion(). ASCII prefixes go to QScintilla as before.
+    void autoCompleteFromDocument() override;
+    void autoCompleteFromAll() override;
+
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     void inputMethodEvent(QInputMethodEvent *event) override;
@@ -230,6 +236,7 @@ private:
     QString m_language = "Plain Text";
     QString m_encoding = "UTF-8";
     QString m_lastSaveError;
+    bool showUnicodeWordCompletion(bool fromTyping);
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the
