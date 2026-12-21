@@ -7,6 +7,7 @@
 #include "text_commit.h"
 
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QTemporaryDir>
 
 #include <Qsci/qscimacro.h>
@@ -177,6 +178,55 @@ static void testPlainQScintilla() {
     EXPECT("and use the event path", p == Path::KeyEvents);
 }
 
+// Long text (a paste, a long entry) goes in with one insert: linear, still one undo step.
+static void testLongText() {
+    std::printf("-- long text: one insert\n");
+    Editor ed;
+    ed.setText(QStringLiteral("ab"));
+    ed.SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 1L);
+    QString text;
+    for (int i = 0; i < 2000; ++i) text += (i % 3 == 0) ? u("क") : QStringLiteral("x");
+    QElapsedTimer t;
+    t.start();
+    const Path path = NpTextCommit::commit(&ed, text);
+    const qint64 ms = t.elapsed();
+    EXPECT("2,000 characters take the one-insert path", path == Path::Insert);
+    EXPECT(QByteArray("2,000 characters in under 50 ms (") + QByteArray::number(ms) + " ms)", ms < 50);
+    EXPECT("inserted at the caret", ed.text() == QStringLiteral("a") + text + QStringLiteral("b"));
+    ed.undo();
+    EXPECT(shown(QStringLiteral("one undo step"), ed.text()), ed.text() == QStringLiteral("ab"));
+
+    // Overtype replaces as many characters as were typed, up to the line end.
+    ed.setText(QStringLiteral("0123456789\nnext"));
+    ed.SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 2L);
+    ed.setOverwriteMode(true);
+    NpTextCommit::commit(&ed, QString(70, QLatin1Char('y')));
+    EXPECT(shown(QStringLiteral("overtype stops at the line end"), ed.text()),
+           ed.text() == QStringLiteral("01") + QString(70, QLatin1Char('y')) + QStringLiteral("\nnext"));
+    ed.setOverwriteMode(false);
+
+    // Line endings follow the document.
+    ed.setText(QString());
+    ed.setEolMode(QsciScintilla::EolWindows);
+    NpTextCommit::commit(&ed, QString(40, QLatin1Char('a')) + QStringLiteral("\n") + QString(40, QLatin1Char('b')));
+    EXPECT("a newline becomes the document's CRLF", ed.text().contains(QStringLiteral("a\r\nb")));
+    ed.setEolMode(QsciScintilla::EolUnix);
+
+    // A macro records it.
+    ed.setText(QString());
+    QsciMacro macro(&ed);
+    macro.startRecording();
+    NpTextCommit::commit(&ed, QString(100, QLatin1Char('m')));
+    macro.endRecording();
+    ed.setText(QString());
+    macro.play();
+    EXPECT("a macro plays it back", ed.text() == QString(100, QLatin1Char('m')));
+
+    // Short text keeps the key path (auto-indent and the rest).
+    ed.setText(QString());
+    EXPECT("short text still types key by key", NpTextCommit::commit(&ed, QStringLiteral("abc")) == Path::KeyEvents);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -197,6 +247,7 @@ int main(int argc, char *argv[]) {
     testReadOnlyAndEmpty();
     testFallback();
     testPlainQScintilla();
+    testLongText();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
