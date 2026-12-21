@@ -50,6 +50,7 @@
 #include <QRawFont>
 #include <QTextLayout>
 
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <limits>
@@ -1658,6 +1659,32 @@ static void testSaveRefusalReporting(const QString &dir) {
     ed.setModified(false);
 }
 
+// ── Review L11: a second BOM is text and survives open + save ───────────────
+static void testDoubleBomRoundTrip(const QString &dir) {
+    std::printf("-- a file with two UTF-8 BOMs\n");
+    const QByteArray bom("\xEF\xBB\xBF");
+    for (const QByteArray &body : {bom + bom + QByteArray("abc\n"), bom + bom + bom + QByteArray("x"),
+                                   bom + QByteArray("\xEF\xBB\xBF") + u("नमस्ते\n").toUtf8()}) {
+        const QString path = dir + "/two-boms.txt";
+        writeFile(path, body);
+        Editor ed;
+        ed.loadFile(path);
+        const QString t = ed.text();
+        const int lead = int(std::count(body.begin(), body.begin() + 9, '\xEF')) - 1;
+        EXPECT(QString("opens as UTF-8 BOM (%1)").arg(ed.encoding()).toUtf8().constData(),
+               ed.encoding() == "UTF-8 BOM");
+        ed.setModified(true);
+        ed.saveFile();
+        QFile f(path);
+        f.open(QIODevice::ReadOnly);
+        const QByteArray after = f.readAll();
+        EXPECT(QString("%1 leading U+FEFF kept: save is byte-identical (%2 -> %3 bytes)")
+                   .arg(lead).arg(body.size()).arg(after.size()).toUtf8().constData(),
+               after == body);
+        Q_UNUSED(t);
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1706,6 +1733,7 @@ int main(int argc, char *argv[]) {
     testRegexReplacementSyntax(mw, ed);
     testEditMenuMnemonics(mw);
     testSaveRefusalReporting(wd.path());
+    testDoubleBomRoundTrip(wd.path());
     testCompletionTypingCost(mw, wd.path());  // last: leaves a big tab open
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
