@@ -254,6 +254,17 @@
     </message>
 </context>
 <context>
+    <name>OllamaStatus</name>
+    <message numerus="yes">
+        <location filename="../src/ollamastatus.h" line="+66"/>
+        <source>Ollama running (%n model(s))</source>
+        <translation>
+            <numerusform>Ollama running (%n model)</numerusform>
+            <numerusform>Ollama running (%n models)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ProjectSearch</name>
     <message numerus="yes">
         <source>%1 hits in %n file(s)</source>

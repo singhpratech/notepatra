@@ -29,11 +29,11 @@ public:
         m_statusDot->setFixedSize(12, 12);
         layout->addWidget(m_statusDot);
 
-        m_statusLabel = new QLabel("Checking Ollama...");
+        m_statusLabel = new QLabel(tr("Checking Ollama..."));
         m_statusLabel->setStyleSheet("font-size: 11px;");
         layout->addWidget(m_statusLabel);
 
-        layout->addWidget(new QLabel("Model:"));
+        layout->addWidget(new QLabel(tr("Model:")));
         m_modelCombo = new QComboBox;
         m_modelCombo->setEditable(true);
         // 150 was tight on Windows where "(not connected)" rendered as
@@ -63,8 +63,7 @@ public:
 
                 m_available = true;
                 m_statusDot->setStyleSheet("background: #4CAF50; border-radius: 6px;");
-                m_statusLabel->setText(QString("Ollama running (%1 model%2)")
-                                       .arg(models.size()).arg(models.size() != 1 ? "s" : ""));
+                m_statusLabel->setText(tr("Ollama running (%n model(s))", nullptr, int(models.size())));
                 m_statusLabel->setStyleSheet("font-size: 11px; color: #2E7D32;");
 
                 m_modelCombo->clear();
@@ -74,9 +73,10 @@ public:
             } else {
                 m_available = false;
                 m_statusDot->setStyleSheet("background: #F44336; border-radius: 6px;");
-                m_statusLabel->setText("Ollama not running");
+                m_statusLabel->setText(tr("Ollama not running"));
                 m_statusLabel->setStyleSheet("font-size: 11px; color: #D32F2F;");
                 m_modelCombo->clear();
+                // Not translated: selectedModel() returns the combo text.
                 m_modelCombo->addItem("(not connected)");
             }
             reply->deleteLater();
