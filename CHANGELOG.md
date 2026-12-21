@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ### Changed
 - The Settings menu opens with `Alt+G`; `Alt+S` is now only Search. In the editor's right-click menu, Comment Line, Uncomment Line and Uncomment Block use `Alt+E`, `Alt+N` and `Alt+O`; in the Find dialog, Normal and ". matches newline" use `Alt+R` and `Alt+I`; Search Results' "Clear all sessions" uses `Alt+R`. No menu uses the same Alt letter twice.
-- The Lite binary is larger: about 19 MB on Linux x64, because the translations, the typing data and the emoji table are compiled in. No new runtime library is needed.
+- The Lite binary is larger: about 18 MB on Linux x64 (it was about 15 MB), because the translations, the typing data and the emoji table are compiled in. No new runtime library is needed.
 - Building from source needs Qt's Linguist tools (`lrelease` and `lupdate`; Debian/Ubuntu `qttools5-dev qttools5-dev-tools`, Fedora `qt5-linguist qt5-qttools-devel`); CMake stops with that list when they are missing.
 - Hindi uses a font that shapes conjuncts, and colour emoji fonts are used as fallbacks in the editor and the interface, when such fonts are installed. Devanagari digits and words in the status bar and result rows are drawn at full size.
 - Project Search, Search Results and the SQL Formatter no longer use emoji in their titles and hints (they showed as boxes on Linux without a colour emoji font).
