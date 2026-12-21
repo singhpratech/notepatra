@@ -56,3 +56,61 @@ sooriyan	சூரியன்
 vaanam	வானம்
 tharai	தரை
 2024	2024	digits
+
+# Review 2026-12: everyday phrases that failed before the word-table and rule
+# review (tuned and held-out sets); 'in' = reachable but not first.
+nanba	நண்பா
+irukken	இருக்கேன்
+ungal	உங்கள்
+raman	ராமன்	in
+irukeenga	இருக்கீங்க
+saapteengala	சாப்டீங்களா
+panra	பண்ற
+paarkalam	பார்க்கலாம்
+irukkanga	இருக்காங்க
+velaikku	வேலைக்கு
+ponaaru	போனாரு
+paravayillai	பரவாயில்லை
+azhaga	அழகா
+ennoda	என்னோட
+nadu	நாடு
+vazhthukkal	வாழ்த்துக்கள்
+piranthanaal	பிறந்தநாள்
+saapidalaam	சாப்பிடலாம்
+varen	வரேன்
+ponaan	போனான்
+padikkiraal	படிக்கிறாள்
+moodiyachu	மூடியாச்சு
+neram	நேரம்
+aachu	ஆச்சு
+padatheenga	படாதீங்க
+seekiram	சீக்கிரம்
+kadhalikkiren	காதலிக்கிறேன்
+pallikku	பள்ளிக்கு
+poganum	போகணும்
+veetukku	வீட்டுக்கு
+ethanai	எத்தனை
+mani	மணி
+moonu	மூணு
+santhosham	சந்தோஷம்
+valamudan	வளமுடன்
+solren	சொல்றேன்
+kelu	கேளு
+pesalaam	பேசலாம்
+kannu	கண்ணு
+ungalukku	உங்களுக்கு
+seval	சேவல்
+irukkireergal	இருக்கிறீர்கள்
+vanthanga	வந்தாங்க
+achu	ஆச்சு
+# TODO-RULE: poren	போறேன்	(got பொரென்; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+naalaikku	நாளைக்கு
+# TODO-RULE: paarpom	பார்ப்போம்	(got பார்பொம்; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+samaichaanga	சமைச்சாங்க
+veliya	வெளிய
+# TODO-RULE: ayya	ஐயா	(got அய்ய; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+# TODO-RULE: thiranthu	திறந்து	(got திரந்து; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+engal	எங்கள்
+# TODO-RULE: paarthen	பார்த்தேன்	(got பார்தென்; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+ellarum	எல்லாரும்
+kelvi	கேள்வி

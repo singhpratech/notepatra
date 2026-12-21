@@ -5,7 +5,8 @@
 //! literal (e'' -> e'). Elisions and contractions are never composed first:
 //! qu' never composes, and an apostrophe followed by t/d/m/re/ve/ll (we're,
 //! we'll) or a cedilla comma at the end of the word (donc,) keep the literal
-//! as the first candidate. A word with no modifier comes back unchanged.
+//! as the first candidate, as does a final quote closing an opening one
+//! ("Auto"). A word with no modifier comes back unchanged.
 
 use super::Output;
 
@@ -108,8 +109,10 @@ fn build(lang: &str, chars: &[char]) -> (String, String) {
         let contraction =
             m == '\'' && CONTRACTIONS.contains(&rest.as_str()) && !(lang == "pt" && rest == "m");
         let trailing_comma = m == ',' && i + 2 == n;
+        // "Auto" / 'chose': a final quote that closes an opening one.
+        let closing_quote = matches!(m, '"' | '\'') && i + 2 == n && i > 0 && chars[0] == m;
         all.push(composed);
-        if contraction || trailing_comma {
+        if contraction || trailing_comma || closing_quote {
             first.push(c);
             first.push(m);
         } else {

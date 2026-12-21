@@ -49,3 +49,24 @@ t``	{khandata}
 x	क्स	क्ष:2
 kkh	क्ष
 rri	ऋ
+# 2026-12 review.
+# The progressive -chh- after a consonant stem: korche করছে, bolchi বলছি,
+# lagche লাগছে, dekhchi দেখছি (চ stays one candidate down).
+<Cch	छ	च:1
+# s + ch in verbs keeps the vowel (aschi আসছি, boschi বসছি); শ্চ via shch
+# (poshchim পশ্চিম, nishchoy নিশ্চয়) and as a candidate of sch.
+sch	स{schwa}छ	शच:1	सच:2
+shch	शच
+# ng before a vowel is ঙ (bangali বাঙালি, angul আঙুল), never ং + a vowel
+# letter; ঙ্গ is the candidate (songe সঙ্গে).
+ng>V	ङ	ङग:1
+# oi after a consonant at the end of a word is ও + ই (boi বই, doi দই, noi নই);
+# ৈ stays a candidate and is first elsewhere (toiri তৈরি).
+oi	ऐ	अइ:1
+<Coi$	अइ	ऐ:1
+# sht is ষ্ট (mishti মিষ্টি, brishti বৃষ্টি, koshto কষ্ট)
+sht	षट	शत:2
+shth	षठ
+# English loans: a doubled final s is one letter (class ক্লাস, pass, miss).
+ss$	स	सस:2
+ss	सस

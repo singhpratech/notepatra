@@ -40,13 +40,15 @@ fn umlauts(seg: &str, toned: bool) -> String {
     let mut i = 0;
     while i < chars.len() {
         let c = chars[i];
-        let prev_nl = i > 0 && "nlNL".contains(chars[i - 1]);
+        // Toned: after any n/l. Untoned: only a word-initial nü/lü, so English
+        // words (solve, envy, invite) are never touched.
+        let prev_nl = i > 0 && "nlNL".contains(chars[i - 1]) && (toned || i == 1);
         if (c == 'u' || c == 'U') && chars.get(i + 1) == Some(&':') {
             out.push(if c == 'u' { 'ü' } else { 'Ü' });
             i += 2;
             continue;
         }
-        if (c == 'v' || c == 'V') && (toned || prev_nl) {
+        if (c == 'v' || c == 'V') && prev_nl {
             out.push(if c == 'v' { 'ü' } else { 'Ü' });
         } else {
             out.push(c);
@@ -92,10 +94,18 @@ fn apply_tone(seg: &str, tone: u32) -> Option<String> {
     Some(out)
 }
 
+/// A syllable can carry a tone only if it ends like pinyin: a vowel, n, ng,
+/// r (er, erhua) or a ü spelling. Keeps covid1, step2, level3 as typed.
+fn toneable(seg: &str) -> bool {
+    let l = seg.to_lowercase();
+    l.ends_with(['a', 'e', 'i', 'o', 'u', 'ü', 'v', 'n', 'r', ':']) || l.ends_with("ng") || l == "m"
+}
+
 pub fn convert(input: &str) -> Output {
     let mut out = String::new();
     let mut seg = String::new();
-    for c in input.chars() {
+    let chars: Vec<char> = input.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
         if c.is_ascii_alphabetic()
             || c == 'ü'
             || c == 'Ü'
@@ -105,7 +115,9 @@ pub fn convert(input: &str) -> Output {
             continue;
         }
         if let Some(t @ 0..=5) = c.to_digit(10) {
-            if !seg.is_empty() {
+            // A tone is one digit: win10, iphone12 are numbers.
+            let lone = !chars.get(i + 1).is_some_and(|d| d.is_ascii_digit());
+            if !seg.is_empty() && lone && toneable(&seg) {
                 let u = umlauts(&seg, true);
                 match apply_tone(&u, t) {
                     Some(m) => out.push_str(&m),

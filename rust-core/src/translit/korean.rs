@@ -289,7 +289,13 @@ enum Piece {
 }
 
 /// Splits of a consonant run between two vowels (or at an edge).
-fn gap_splits(run: &str, before_vowel: bool, after_vowel: bool, nida: bool) -> Vec<(Split, u16)> {
+fn gap_splits(
+    run: &str,
+    before_vowel: bool,
+    next_vowel: Option<char>,
+    nida: bool,
+) -> Vec<(Split, u16)> {
+    let after_vowel = next_vowel.is_some();
     let mut out: Vec<(Split, u16)> = Vec::new();
     for cut in 0..=run.len() {
         let (coda, onset) = run.split_at(cut);
@@ -332,6 +338,17 @@ fn gap_splits(run: &str, before_vowel: bool, after_vowel: bool, nida: bool) -> V
         }
     }
     out.sort_by_key(|s| s.1);
+    // "ss" before eo/eu is usually a past or existence stem (있어, 했어요,
+    // 알겠습니다), not a ㅆ onset: ㅆ coda first, and before -seumnida ㅆ+ㅅ.
+    if run == "ss" && before_vowel && matches!(next_vowel, Some('ㅓ' | 'ㅡ')) {
+        let mut front = vec![((Some('ㅆ'), Some('ㅇ')), 0)];
+        if nida && next_vowel == Some('ㅡ') {
+            front.insert(0, ((Some('ㅆ'), Some('ㅅ')), 0));
+        }
+        out.retain(|s| !front.iter().any(|f| f.0 == s.0));
+        front.append(&mut out);
+        out = front;
+    }
     out
 }
 
@@ -378,8 +395,11 @@ pub fn convert_rr(input: &str) -> Output {
     // Reverse order: inserting literals must not shift runs still to come.
     for (at, text) in runs.into_iter().rev() {
         let before_vowel = at > 0 && matches!(pieces[at - 1], Piece::Vowel(_));
-        let after_vowel = matches!(pieces.get(at + 1), Some(Piece::Vowel(_)));
-        let mut splits = gap_splits(&text, before_vowel, after_vowel, nida);
+        let next_vowel = match pieces.get(at + 1) {
+            Some(Piece::Vowel(v)) => Some(*v),
+            _ => None,
+        };
+        let mut splits = gap_splits(&text, before_vowel, next_vowel, nida);
         if splits.is_empty() {
             // Not Korean: keep the letters.
             for c in text.chars().rev() {

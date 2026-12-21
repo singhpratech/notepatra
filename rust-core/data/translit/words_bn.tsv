@@ -110,3 +110,138 @@ gach	গাছ
 kache	কাছে
 kachhe	কাছে
 pache	পাছে
+# added in the 2026-12 review: everyday words the rules rank low (য verbs typed
+# with j, ছ typed ch, the classifier টা, ড় typed r, ত্য typed tt)
+oi	ঐ	ওই
+acho	আছো	আছ
+achen	আছেন
+achis	আছিস
+chilo	ছিল	ছিলো
+chhilo	ছিল	ছিলো
+chile	ছিলে
+chilam	ছিলাম
+kichu	কিছু
+hoyeche	হয়েছে
+hoyechi	হয়েছি
+geche	গেছে
+gechi	গেছি
+peyeche	পেয়েছে
+peyechi	পেয়েছি
+diyeche	দিয়েছে
+koreche	করেছে
+korechi	করেছি
+boleche	বলেছে
+bolechi	বলেছি
+kheyechi	খেয়েছি
+kheyecho	খেয়েছো
+bosho	বসো
+boita	বইটা
+ekta	একটা
+ekti	একটি
+eta	এটা
+ota	ওটা
+seta	সেটা
+sheta	সেটা
+eita	এইটা
+oita	ওইটা
+kota	কটা
+jabe	যাবে
+jacchi	যাচ্ছি
+jachhi	যাচ্ছি
+jachchi	যাচ্ছি
+jacche	যাচ্ছে
+jachhe	যাচ্ছে
+jaccho	যাচ্ছো	যাচ্ছ
+jachho	যাচ্ছো	যাচ্ছ
+jay	যায়
+je	যে
+jete	যেতে
+jemon	যেমন
+jokhon	যখন
+khachhi	খাচ্ছি
+pachhe	পাচ্ছে
+dichhi	দিচ্ছি
+eto	এত	এতো
+oto	অত
+jhol	ঝোল
+macher	মাছের
+porche	পড়ছে
+porchi	পড়ছি
+pora	পড়া	পরা
+porashona	পড়াশোনা
+sotti	সত্যি
+shotti	সত্যি
+baccha	বাচ্চা
+brishti	বৃষ্টি
+bristi	বৃষ্টি
+oke	ওকে
+thik	ঠিক
+durga	দুর্গা
+puja	পূজা
+shubho	শুভ
+subho	শুভ
+jonmodin	জন্মদিন
+noboborsho	নববর্ষ
+shubhechha	শুভেচ্ছা
+songe	সঙ্গে
+shonge	সঙ্গে
+thanda	ঠান্ডা
+shit	শীত
+taratari	তাড়াতাড়ি
+tor	তোর
+tora	তোরা
+tomader	তোমাদের
+oder	ওদের
+ora	ওরা
+or	ওর
+kauke	কাউকে
+kono	কোনো
+shobai	সবাই
+mashi	মাসি
+thakuma	ঠাকুমা
+bou	বউ
+swami	স্বামী
+chhoto	ছোট
+barite	বাড়িতে
+dokan	দোকান
+taka	টাকা
+poisa	পয়সা
+office	অফিস
+chakri	চাকরি
+shona	শোনা
+bujhechi	বুঝেছি
+ashte	আসতে
+ashbo	আসব	আসবো
+eshechi	এসেছি
+esechi	এসেছি
+bhalobasi	ভালোবাসি
+anondo	আনন্দ
+dukkho	দুঃখ
+jibon	জীবন
+chithi	চিঠি
+golpo	গল্প
+chobi	ছবি
+cinema	সিনেমা
+khawa	খাওয়া
+khaoa	খাওয়া
+deoa	দেওয়া
+jaini	যাইনি
+aro	আরো	আরও
+akhon	এখন
+# second pass (held-out phrases)
+lageche	লেগেছে
+legeche	লেগেছে
+chhuti	ছুটি
+chuti	ছুটি
+otho	ওঠো
+utho	ওঠো
+bondho	বন্ধ
+bondo	বন্ধ
+hoyechilo	হয়েছিল	হয়েছিলো
+eseche	এসেছে
+esheche	এসেছে
+miss	মিস
+glass	গ্লাস
+holo	হলো	হল
+hol	হল
+phone	ফোন

@@ -71,3 +71,10 @@ o'	o'
 n~	n~
 strasse	strasse
 strasse	straße	none
+# review 2026-12: a closing quote is a quote ("Bonne", 'chose')
+"Bonne"	"Bonne"
+"merci"	"merci"
+"oui"	"oui"
+'chose'	'chose'
+"Bonne"	"Bonnë	in
+he'd	he'd

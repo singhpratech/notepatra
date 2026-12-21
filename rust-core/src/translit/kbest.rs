@@ -36,7 +36,10 @@ pub fn enumerate(costs: &[Vec<u16>], max_visits: usize, mut visit: impl FnMut(&[
             if next < alts.len() {
                 let mut w = v.clone();
                 w[k] = next as u16;
-                let c = cost - alts[v[k] as usize] as u32 + alts[next] as u32;
+                // Ascending costs: the step is never negative. (The first
+                // alternative may cost more than 0, so `cost - alts[..]`
+                // would underflow.)
+                let c = cost + (alts[next] - alts[v[k] as usize]) as u32;
                 heap.push(Reverse((c, w)));
             }
         }
@@ -65,5 +68,18 @@ mod t {
         uniq.sort();
         uniq.dedup();
         assert_eq!(uniq.len(), 6);
+    }
+
+    /// The first alternative of a unit may cost more than 0 (Korean gaps).
+    #[test]
+    fn nonzero_first_cost() {
+        let costs = vec![vec![1, 2], vec![3, 3, 7]];
+        let mut seen = Vec::new();
+        enumerate(&costs, 100, |c| {
+            seen.push(c.to_vec());
+            false
+        });
+        assert_eq!(seen.len(), 6);
+        assert_eq!(seen[0], vec![0, 0]);
     }
 }

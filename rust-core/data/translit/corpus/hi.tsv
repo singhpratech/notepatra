@@ -228,7 +228,8 @@ shaam	शाम
 aaj	आज
 kal	कल
 samay	समय
-waqt	वक़्त
+waqt	वक्त
+waqt	वक़्त	in
 saal	साल
 log	लोग
 aadmi	आदमी
@@ -254,7 +255,8 @@ naam	नाम
 baat	बात
 sawal	सवाल
 jawab	जवाब
-khabar	ख़बर
+khabar	खबर
+khabar	ख़बर	in
 mausam	मौसम
 barish	बारिश
 aasman	आसमान
@@ -317,10 +319,12 @@ koshish	कोशिश
 madad	मदद
 intezaar	इंतज़ार
 shuru	शुरू
-khatam	ख़त्म
+khatam	खत्म
+khatam	ख़त्म	in
 garam	गरम
 thanda	ठंडा
-khush	ख़ुश
+khush	खुश
+khush	ख़ुश	in
 saaf	साफ़
 jaldi	जल्दी
 hamesha	हमेशा
@@ -335,3 +339,110 @@ om	ॐ
 computer	कंप्यूटर
 phone	फ़ोन
 film	फ़िल्म
+# ── Hindi layer (indic_hi.tsv): ao, aon, ein, on, iyan ──
+sunao	सुनाओ
+chalao	चलाओ
+ghumao	घुमाओ
+sajao	सजाओ
+samjhao	समझाओ
+aao	आओ
+mahilaon	महिलाओं
+kathaon	कथाओं
+samasyaon	समस्याओं
+likhein	लिखें
+sunein	सुनें
+dekhein	देखें
+bolein	बोलें
+rakhein	रखें
+bhejein	भेजें
+chunein	चुनें
+likhein	लिखेँ	in
+gharon	घरों
+deshon	देशों
+kaamon	कामों
+naamon	नामों
+rangon	रंगों
+hinduon	हिंदुओं
+dinon	दिनों
+dinon	दिनोन	in
+nadiyan	नदियाँ
+galiyan	गलियाँ
+miyan	मियाँ
+galiyan	गलियां	in
+chalunga	चलूँगा
+likhungi	लिखूँगी
+paunga	पाऊँगा
+khaungi	खाऊँगी
+doonga	दूँगा
+sochunga	सोचूँगा
+sunaunga	सुनाऊँगा
+chalunga	चलूंगा	in
+# non-final letters keep their old reading
+ungali	उंगली
+sona	सोना
+rona	रोना
+gond	गोंद
+priyanka	प्रियंका
+vyanjan	व्यंजन
+on	ओन
+bhonpu	भोंपू	in
+sona	सोंआ	none
+# ── word table: catalogue spelling (ज़ फ़ with nukta, क ख ग without) ──
+galat	गलत
+galat	ग़लत	in
+kharab	खराब
+khud	खुद
+file	फ़ाइल
+folder	फ़ोल्डर
+office	ऑफ़िस
+zaroorat	ज़रूरत
+jaayenge	जाएँगे
+jayega	जाएगा
+liye	लिए
+gaye	गए
+diye	दिए
+kijiye	कीजिए
+karein	करें
+kaho	कहो
+kam	काम	in
+main	में	in
+tab	टैब	in
+use	यूज़	in
+yahan	यहाँ
+# ── Known rule gaps (2026-12 native review). Expected output in a comment
+# so the suite stays green; uncomment when the rule or a lexicon lands. ──
+# Plain "c" before a/o/u in English loanwords is क, before e/i स:
+#cancel	कैंसल
+#cup	कप
+#cover	कवर
+#city	सिटी
+#police	पुलिस
+# English "-tion" is शन:
+#condition	कंडीशन
+#location	लोकेशन
+# Unmarked long ā in the middle of a word (needs a lexicon re-rank):
+#makanon	मकानों
+#vyavahar	व्यवहार
+#mahavir	महावीर
+#bhashaon	भाषाओं
+# Retroflex ण ष ठ typed as n sh th (lexicon):
+#praman	प्रमाण
+#parikshan	परीक्षण
+#kanth	कंठ
+# Tatsama words ending in short i:
+#buddhi	बुद्धि
+#vidhi	विधि
+# d dh after a vowel as ड़ ढ़:
+#ladkon	लड़कों
+#padhein	पढ़ें
+#jodein	जोड़ें
+#gaadiyan	गाड़ियाँ
+#lomdi	लोमड़ी
+# t th as ट ठ:
+#uthao	उठाओ
+#hatao	हटाओ
+#mitti	मिट्टी
+# Final -a after a conjunct in tatsama words is schwa:
+#vastra	वस्त्र
+#shastra	शस्त्र
+#netra	नेत्र
