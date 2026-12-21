@@ -3863,8 +3863,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
     <message>
         <location line="+7"/>
+        <source>Emoji &amp;&amp; &amp;Symbols...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
-        <translation>絵文字 &amp;&amp; 記号(&amp;S)...</translation>
+        <translation type="vanished">絵文字 &amp;&amp; 記号(&amp;S)...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -8894,7 +8898,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1854"/>
+        <location line="+1853"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -8902,8 +8906,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
-        <location line="+1854"/>
+        <location line="-1851"/>
+        <location line="+1853"/>
         <source>
 
 Replace with:
@@ -8915,7 +8919,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1853"/>
+        <location line="-1852"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(なし: 一致箇所は削除されます)</translation>
     </message>
@@ -8953,12 +8957,12 @@ Replace with:
         <location line="+82"/>
         <location line="+369"/>
         <location line="+85"/>
-        <location line="+1880"/>
+        <location line="+1879"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>既存のファイルを上書き: %1</translation>
     </message>
     <message>
-        <location line="-2331"/>
+        <location line="-2330"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>&apos;%1&apos; を %2 として %3 にエクスポート</translation>
     </message>
@@ -9126,7 +9130,7 @@ Replace with:
         <translation type="vanished">&apos;%1&apos; で apply_edit: %2 (%3 件の一致)</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>(nothing: each match is deleted)</source>
         <translation>(なし: 各一致箇所は削除されます)</translation>
     </message>
@@ -9310,7 +9314,7 @@ Staged files:
         <translation type="vanished">ノート &apos;%1&apos; のリマインダーを %2 分間 (%3 まで) スヌーズ</translation>
     </message>
     <message numerus="yes">
-        <location line="-1498"/>
+        <location line="-1497"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: 変更された %n 個のファイルをディスクに保存</numerusform>
@@ -9339,21 +9343,35 @@ Staged files:
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
-        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.</extracomment>
         <translation>
             <numerusform>&apos;%2&apos; で %1: 直近 %n 件の編集を %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+467"/>
         <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
         <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
-        <translation>
+        <translation type="vanished">
             <numerusform>開いている %1 個のタブで apply_edit: %2 (合計 %n 件の一致)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
+        <location line="+467"/>
+        <source>apply_edit in %1: %2 (%n match(es) in total)</source>
+        <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n open tab(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
         <translation>
             <numerusform>&apos;%1&apos; で apply_edit: %2 (%n 件の一致)</numerusform>
@@ -9677,14 +9695,14 @@ Staged files:
         <translation>Mermaid の &quot;%1&quot; ダイアグラムはインポートできません。%2</translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+148"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
-        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>Mermaid フローチャートにインポートするノードやエッジがありません</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
+        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>インポートできる Mermaid フローチャートのノードやエッジが見つかりませんでした。%1</translation>
     </message>
 </context>
@@ -11525,12 +11543,12 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
     </message>
     <message>
         <location line="+19"/>
-        <location line="+504"/>
+        <location line="+513"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-492"/>
+        <location line="-501"/>
         <source>Clear history</source>
         <translation>履歴をクリア</translation>
     </message>
@@ -11575,35 +11593,86 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>&quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
     </message>
     <message numerus="yes">
-        <location line="+133"/>
+        <location line="+142"/>
+        <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+332"/>
+        <source>No matches — scanned %n file(s), %1 lines in %2.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+30"/>
+        <source>No matches · scanned %n file(s) in %1.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Found %1 across %n file(s) in %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>&lt;b&gt;%n 個のファイルで %1 件の一致が見つかりました。&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+5"/>
+        <location line="-385"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
         <translation>
             <numerusform>%2 個中 %1 個のファイルを検索しました (%3%)。残り %n 個のファイルがあります。&lt;br&gt;&lt;br&gt;続行すると 500&amp;nbsp;MB 以上の RAM を使用し、時間がかかる場合があります。どうしますか?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>⏸ ユーザーの要求により停止しました — %n 個のファイルで %1 件の一致を表示中 · %2 行を検索 · %3。さらに結果を見るには再度検索してください。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>✓ %n 個のファイルで %1 件の一致 · %2 個のファイル、%3 行を %4 で検索しました。</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+438"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translation>&quot;%1&quot;  %2 — %3 · %4 · %5</translation>
@@ -11613,7 +11682,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-533"/>
+        <location line="-550"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>フォルダーツリーを走査中 — 0 個のファイルを検出 (0%)…</translation>
     </message>
@@ -11627,8 +11696,15 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
         <translation>⚠ %1 件以上の一致が見つかりました — 検索範囲が広すぎます。いつでも [キャンセル] を押すか、検索語を絞り込んでください。</translation>
     </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n match(es)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+18"/>
+        <location line="+14"/>
         <source>Project Search — large result set</source>
         <translation>プロジェクト検索 — 大量の結果</translation>
     </message>
@@ -11641,7 +11717,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation type="vanished">%2 個中 %1 個のファイルを検索しました (%3%)。残り %4 個のファイルがあります。&lt;br&gt;&lt;br&gt;続行すると 500&amp;nbsp;MB 以上の RAM を使用し、時間がかかる場合があります。どうしますか?</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Continue (find more)</source>
         <translation>続行 (さらに検索)</translation>
     </message>
@@ -11692,9 +11768,8 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>%1 時間 %2 分 %3 秒</translation>
     </message>
     <message>
-        <location line="+71"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation>一致なし — %1 個のファイル、%2 行を %3 で検索しました。</translation>
+        <translation type="vanished">一致なし — %1 個のファイル、%2 行を %3 で検索しました。</translation>
     </message>
     <message>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
@@ -11705,37 +11780,34 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation type="vanished">✓ %2 個のファイルで %1 件の一致 · %3 個のファイル、%4 行を %5 で検索しました。</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+117"/>
         <source>Notepatra — Project Search</source>
         <translation>Notepatra — プロジェクト検索</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation>一致なし · %1 個のファイルを %2 で検索しました。</translation>
+        <translation type="vanished">一致なし · %1 個のファイルを %2 で検索しました。</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Notepatra — Project Search (partial)</source>
         <translation>Notepatra — プロジェクト検索 (一部)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation>要求に応じて停止しました · %2 個のファイルで %1 件の一致を保持 · %3。</translation>
+        <translation type="vanished">要求に応じて停止しました · %2 個のファイルで %1 件の一致を保持 · %3。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Notepatra — Project Search done</source>
         <translation>Notepatra — プロジェクト検索が完了しました</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation>%2 個のファイルで %1 件の一致が %3 で見つかりました。</translation>
+        <translation type="vanished">%2 個のファイルで %1 件の一致が %3 で見つかりました。</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+48"/>
         <source>no hits</source>
         <translation>ヒットなし</translation>
     </message>
@@ -11753,7 +11825,8 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1"/>
+        <location line="-453"/>
+        <location line="+454"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n 個のファイル</numerusform>
@@ -11785,7 +11858,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1797"/>
+        <location line="-1814"/>
         <source>Invalid regex: %1</source>
         <translation>無効な正規表現: %1</translation>
     </message>

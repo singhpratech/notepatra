@@ -3863,8 +3863,12 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
     </message>
     <message>
         <location line="+7"/>
+        <source>Emoji &amp;&amp; &amp;Symbols...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Emoji &amp;&amp; Symbols...</source>
-        <translation>이모지 &amp;&amp; 기호(&amp;S)...</translation>
+        <translation type="vanished">이모지 &amp;&amp; 기호(&amp;S)...</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -8894,7 +8898,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1854"/>
+        <location line="+1853"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -8902,8 +8906,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
-        <location line="+1854"/>
+        <location line="-1851"/>
+        <location line="+1853"/>
         <source>
 
 Replace with:
@@ -8915,7 +8919,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1853"/>
+        <location line="-1852"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(없음: 일치 항목이 삭제됨)</translation>
     </message>
@@ -8953,12 +8957,12 @@ Replace with:
         <location line="+82"/>
         <location line="+369"/>
         <location line="+85"/>
-        <location line="+1880"/>
+        <location line="+1879"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>기존 파일 덮어쓰기: %1</translation>
     </message>
     <message>
-        <location line="-2331"/>
+        <location line="-2330"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>&apos;%1&apos;을(를) %2 형식으로 %3에 내보내기</translation>
     </message>
@@ -9126,7 +9130,7 @@ Replace with:
         <translation type="vanished">&apos;%1&apos;에서 apply_edit: %2 (%3개 일치)</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>(nothing: each match is deleted)</source>
         <translation>(없음: 각 일치 항목이 삭제됨)</translation>
     </message>
@@ -9310,7 +9314,7 @@ Staged files:
         <translation type="vanished">노트 &apos;%1&apos;의 미리 알림을 %2분 동안 다시 알림(%3까지)</translation>
     </message>
     <message numerus="yes">
-        <location line="-1498"/>
+        <location line="-1497"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: 수정된 파일 %n개를 디스크에 저장</numerusform>
@@ -9339,21 +9343,35 @@ Staged files:
     <message numerus="yes">
         <location line="+47"/>
         <source>%1 in &apos;%2&apos;: %1 the last %n edit(s)</source>
-        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
+        <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.</extracomment>
         <translation>
             <numerusform>&apos;%2&apos;에서 %1: 마지막 편집 %n개를 %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+467"/>
         <source>apply_edit in %1 open tab(s): %2 (%n match(es) in total)</source>
         <extracomment>%1 = number of open tabs, %2 = the edit; %n = matches in total.</extracomment>
-        <translation>
+        <translation type="vanished">
             <numerusform>열린 탭 %1개에서 apply_edit: %2 (총 %n개 일치)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
+        <location line="+467"/>
+        <source>apply_edit in %1: %2 (%n match(es) in total)</source>
+        <extracomment>%1 = &quot;N open tab(s)&quot;, %2 = the edit; %n = matches in total.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n open tab(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%n match(es))</source>
         <translation>
             <numerusform>&apos;%1&apos;에서 apply_edit: %2 (%n개 일치)</numerusform>
@@ -9677,14 +9695,14 @@ Staged files:
         <translation>Mermaid &quot;%1&quot; 다이어그램은 가져올 수 없습니다. %2</translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+148"/>
         <source>the Mermaid flowchart has no nodes or edges to import</source>
-        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>Mermaid 순서도에 가져올 노드나 연결선이 없습니다</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>found no Mermaid flowchart nodes or edges to import. %1</source>
+        <extracomment>%1 = the &quot;Supported: ...&quot; sentence.</extracomment>
         <translation>가져올 Mermaid 순서도 노드나 연결선을 찾지 못했습니다. %1</translation>
     </message>
 </context>
@@ -11525,12 +11543,12 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
     </message>
     <message>
         <location line="+19"/>
-        <location line="+504"/>
+        <location line="+513"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location line="-492"/>
+        <location line="-501"/>
         <source>Clear history</source>
         <translation>기록 지우기</translation>
     </message>
@@ -11575,35 +11593,86 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <translation>&quot;%1&quot;  %2 — 검색 중… · %3 · %4</translation>
     </message>
     <message numerus="yes">
-        <location line="+133"/>
+        <location line="+142"/>
+        <source>&lt;b&gt;Found %1 across %n file(s).&lt;/b&gt;</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+332"/>
+        <source>No matches — scanned %n file(s), %1 lines in %2.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>⏸ Stopped at user request — showing %1 across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>✓ %1 across %n file(s) · scanned %2, %3 lines in %4.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;, %2 = &quot;N file(s)&quot; scanned.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+30"/>
+        <source>No matches · scanned %n file(s) in %1.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Stopped at your request · kept %1 across %n file(s) · %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Found %1 across %n file(s) in %2.</source>
+        <extracomment>%1 = &quot;N match(es)&quot;.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>&lt;b&gt;Found %1 matches across %n file(s).&lt;/b&gt;</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>&lt;b&gt;파일 %n개에서 일치 항목 %1개를 찾았습니다.&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+5"/>
+        <location line="-385"/>
         <source>Scanned %1 of %2 files (%3%). %n file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
         <translation>
             <numerusform>파일 %2개 중 %1개를 검색했습니다(%3%). 남은 파일 %n개.&lt;br&gt;&lt;br&gt;계속하면 500&amp;nbsp;MB 이상의 RAM을 사용하고 시간이 더 걸릴 수 있습니다. 어떻게 하시겠습니까?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+333"/>
         <source>⏸ Stopped at user request — showing %1 matches across %n file(s) · %2 lines scanned · %3. Search again to see more results.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>⏸ 사용자 요청으로 중지됨 — 파일 %n개에서 일치 항목 %1개 표시 · %2줄 검색 · %3. 더 많은 결과를 보려면 다시 검색하세요.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+6"/>
         <source>✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>✓ 파일 %n개에서 일치 항목 %1개 · 파일 %2개, %3줄을 %4 동안 검색했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+438"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translation>&quot;%1&quot;  %2 — %3 · %4 · %5</translation>
@@ -11613,7 +11682,7 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — 검색 중… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-533"/>
+        <location line="-550"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>폴더 트리 탐색 중 — 발견된 파일 0개(0%)…</translation>
     </message>
@@ -11627,8 +11696,15 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
         <translation>⚠ 일치 항목을 %1개 이상 찾았습니다 — 검색 범위가 넓습니다. 언제든지 취소를 누르거나 검색어를 좁히세요.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n match(es)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+18"/>
+        <location line="+14"/>
         <source>Project Search — large result set</source>
         <translation>프로젝트 검색 — 결과가 많음</translation>
     </message>
@@ -11641,7 +11717,7 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <translation type="vanished">파일 %2개 중 %1개를 검색했습니다(%3%). 남은 파일 %4개.&lt;br&gt;&lt;br&gt;계속하면 500&amp;nbsp;MB 이상의 RAM을 사용하고 시간이 더 걸릴 수 있습니다. 어떻게 하시겠습니까?</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Continue (find more)</source>
         <translation>계속(더 찾기)</translation>
     </message>
@@ -11692,9 +11768,8 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <translation>%1시간 %2분 %3초</translation>
     </message>
     <message>
-        <location line="+71"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation>일치 항목 없음 — 파일 %1개, %2줄을 %3 동안 검색했습니다.</translation>
+        <translation type="vanished">일치 항목 없음 — 파일 %1개, %2줄을 %3 동안 검색했습니다.</translation>
     </message>
     <message>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
@@ -11705,37 +11780,34 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         <translation type="vanished">✓ 파일 %2개에서 일치 항목 %1개 · 파일 %3개, %4줄을 %5 동안 검색했습니다.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+117"/>
         <source>Notepatra — Project Search</source>
         <translation>Notepatra — 프로젝트 검색</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation>일치 항목 없음 · 파일 %1개를 %2 동안 검색했습니다.</translation>
+        <translation type="vanished">일치 항목 없음 · 파일 %1개를 %2 동안 검색했습니다.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Notepatra — Project Search (partial)</source>
         <translation>Notepatra — 프로젝트 검색(일부)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation>요청에 따라 중지됨 · 파일 %2개에서 일치 항목 %1개 유지 · %3.</translation>
+        <translation type="vanished">요청에 따라 중지됨 · 파일 %2개에서 일치 항목 %1개 유지 · %3.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Notepatra — Project Search done</source>
         <translation>Notepatra — 프로젝트 검색 완료</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation>%3 동안 파일 %2개에서 일치 항목 %1개를 찾았습니다.</translation>
+        <translation type="vanished">%3 동안 파일 %2개에서 일치 항목 %1개를 찾았습니다.</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+48"/>
         <source>no hits</source>
         <translation>결과 없음</translation>
     </message>
@@ -11753,7 +11825,8 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1"/>
+        <location line="-453"/>
+        <location line="+454"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>파일 %n개</numerusform>
@@ -11785,7 +11858,7 @@ PDF)은 속도를 위해 건너뜁니다 — 사람이 읽을 수 있는 텍스�
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1797"/>
+        <location line="-1814"/>
         <source>Invalid regex: %1</source>
         <translation>잘못된 정규식: %1</translation>
     </message>
