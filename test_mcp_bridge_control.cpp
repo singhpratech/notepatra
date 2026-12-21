@@ -7,6 +7,7 @@
 
 #include "dbconnections.h"
 #include "mcp_bridge.h"
+#include "src/git_branch_name.h"
 
 #include <QApplication>
 #include <QDir>
@@ -20,6 +21,7 @@
 #include <QLocalSocket>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
@@ -340,20 +342,24 @@ int main(int argc, char *argv[]) {
     }
     r = call("git_checkout", {{"name", QString::fromUtf8("नया काम")}});
     EXPECT("git_checkout applies the same check", !ok(r) && errOf(r).contains("invalid branch"));
-    // Look-alike names: invisible (Default_Ignorable) code points, a component
-    // that starts with a mark or punctuation, a stray joiner, and Latin mixed
-    // with Cyrillic or Greek letters in one component.
+    // Look-alike names: invisible (Default_Ignorable) code points, a part
+    // that starts with a mark or joiner, a joiner outside a joining script,
+    // and Latin mixed with Cyrillic, Greek or Armenian inside one word.
     for (const QString &bad :
          {QString::fromUtf8("नया\u034Fकाम"), QString::fromUtf8("a\u115Fb"), QString::fromUtf8("a\u1160b"),
           QString::fromUtf8("a\u17B4b"), QString::fromUtf8("a\u180Bb"), QString::fromUtf8("a\u180Eb"),
           QString::fromUtf8("a\u3164b"), QString::fromUtf8("a\uFE0Fb"), QString::fromUtf8("a\uFFA0b"),
           QString::fromUtf8("a\U000E0101b"), QString::fromUtf8("a\u2060b"), QString::fromUtf8("a\u00ADb"),
           QString::fromUtf8("a\u061Cb"), QString::fromUtf8("\u0301abc"), QString::fromUtf8("x/\u094Dक"),
-          QString::fromUtf8("feature/-x"), QString::fromUtf8("feature/_x"), QString::fromUtf8("feature/+x"),
-          QString::fromUtf8("_x"), QString::fromUtf8("क\u200D"), QString::fromUtf8("a\u200D-b"),
+          QString::fromUtf8("क\u200D"), QString::fromUtf8("a\u200D-b"),
           QString::fromUtf8("क\u200D\u200Dष"), QString::fromUtf8("x/\u200Cक"), QString::fromUtf8("1\u200Dक"),
           QString::fromUtf8("p\u0430ypal"), QString::fromUtf8("\u03B1lpha"), QString::fromUtf8("fix/\u0440\u0430y"),
-          QString::fromUtf8("\u0430\u03B2")}) {
+          QString::fromUtf8("\u0430\u03B2"), QString::fromUtf8("m\u0430in"), QString::fromUtf8("ma\u200Cin"),
+          QString::fromUtf8("ma\u200Din"), QString::fromUtf8("x\u200Dy"), QString::fromUtf8("main\u200C"),
+          QString::fromUtf8("\u200Dक"), QString::fromUtf8("g\u0585od"), QString::fromUtf8("main\u034F"),
+          QString::fromUtf8("main\uFE0F"), QString::fromUtf8("\u3164"), QString::fromUtf8("\u0301/x"),
+          QString::fromUtf8("x.lock/y.lock"), QString::fromUtf8("a@b"), QString::fromUtf8("ab~1"),
+          QString::fromUtf8("renovate/@types-node")}) {
         r = call("git_branch_create", {{"name", bad}});
         EXPECT(qPrintable("look-alike refused: " + QString(bad).toUtf8().toPercentEncoding()),
                !ok(r) && errOf(r).contains("invalid branch"));
@@ -361,9 +367,54 @@ int main(int argc, char *argv[]) {
     for (const QString &good : {QString::fromUtf8("fix/\u043F\u0440\u0438\u043C\u0435\u0440"),
                                 QString::fromUtf8("\u03B4\u03BF\u03BA\u03B9\u03BC\u03AE-2"),
                                 QString::fromUtf8("fix-नया"), QString::fromUtf8("日本語のブランチ"),
-                                QString::fromUtf8("२०२६/काम"), QString::fromUtf8("v2/क्\u200Cष")}) {
+                                QString::fromUtf8("२०२६/काम"), QString::fromUtf8("v2/क्\u200Cष"),
+                                // ASCII names git and the old rules accept
+                                QString("_wip"), QString("users/_shared"), QString("feature/_x"),
+                                QString("+experimental"), QString("feature/+x"), QString("a/-b"),
+                                QString("_archive/old"), QString("dependabot/npm_and_yarn/lodash-4.17.21"),
+                                // separate words in separate scripts
+                                QString::fromUtf8("ABC-123-исправить-вход"),
+                                QString::fromUtf8("bugfix/добавить-auth"), QString::fromUtf8("fix-сервер"),
+                                QString::fromUtf8("fix-α-decay"), QString::fromUtf8("\u0420\u0415\u0410\u0414\u041C\u0415"),
+                                QString::fromUtf8("user/jöhn"), QString::fromUtf8("cafe\u0301"),
+                                QString::fromUtf8("main\u0307"), QString::fromUtf8("ⅫⅪ"),
+                                QString::fromUtf8("ทดสอบ/ฟีเจอร์"), QString::fromUtf8("إصلاح/الدخول"),
+                                QString::fromUtf8("کار\u200Cها"), QString::fromUtf8("תיקון/כניסה"),
+                                QString::fromUtf8("சோதனை/புதிய"), QString::fromUtf8("한국어/기능"),
+                                QString::fromUtf8("कार्य-क्\u200Dष"), QString::fromUtf8("Ελλάδα/λύση")}) {
         r = callCard("git_branch_create", {{"name", good}}, false);
         EXPECT(qPrintable("still accepted: " + good), errOf(r) == "denied by user");
+    }
+    // Corpus: for every ASCII name over a small alphabet (all lengths 1-4),
+    // the rule is exactly the old ASCII rule.
+    {
+        auto oldAscii = [](const QString &n) {
+            static const QRegularExpression okRe(QStringLiteral("^[A-Za-z0-9._/+-]+$"));
+            if (n.isEmpty() || n.size() > 200 || !okRe.match(n).hasMatch()) return false;
+            return !(n.startsWith('-') || n.startsWith('/') || n.endsWith('/') || n.endsWith('.') ||
+                     n.endsWith(".lock") || n.contains("..") || n.contains("//") ||
+                     n.contains("/.") || n.startsWith('.') || n == "HEAD");
+        };
+        const QString alphabet = QStringLiteral("aZ0._/+-@ ~");
+        QStringList names{"HEAD", "x.lock", "a.lockb", "refs/heads/x"};
+        QStringList level{QString()};
+        for (int len = 1; len <= 4; ++len) {
+            QStringList next;
+            for (const QString &p : level)
+                for (const QChar c : alphabet) next << p + c;
+            names << next;
+            level = next;
+        }
+        int diffs = 0, accepted = 0;
+        for (const QString &n : names) {
+            const bool want = oldAscii(n), got = GitBranchName::isValid(n);
+            accepted += want;
+            if (want != got && ++diffs <= 5)
+                std::printf("    ASCII corpus differs: '%s' old=%d new=%d\n", qPrintable(n), want, got);
+        }
+        EXPECT(qPrintable(QString("ASCII corpus (%1 names, %2 accepted) matches the old rule exactly")
+                              .arg(names.size()).arg(accepted)),
+               diffs == 0 && accepted > 1000);
     }
     // The card spells out every code point of a non-ASCII name.
     r = callCard("git_branch_create", {{"name", QString::fromUtf8("नया")}}, false);

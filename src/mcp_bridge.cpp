@@ -146,6 +146,7 @@
 // read_tab and find_in_tab, and skipped by both legs of search_project.
 // ═══════════════════════════════════════════════════════════════════════
 #include "mcp_bridge.h"
+#include "git_branch_name.h"
 #include "unicode_text.h"
 #include "build_flavor.h"
 #include "config.h"
@@ -623,137 +624,9 @@ QStringList jsonStrings(const QJsonValue &v) {
     return out;
 }
 
-// Git ref-name rules (git check-ref-format --branch), checked before a card.
-// ASCII keeps the old allow-list ([A-Za-z0-9._/+-]): no space, control
-// character, shell metacharacter, '@', or any of git's forbidden ~^:?*[\.
-// Beyond ASCII only letters, digits and marks of any script (so Hindi
-// "फ़ीचर/नया-काम" works, as `git check-ref-format --branch` accepts it) plus
-// ZWJ/ZWNJ inside words. Everything else outside ASCII is refused: spaces
-// such as U+00A0, C1 controls, bidi and other format characters (which
-// could make the approval card read differently from the name), symbols,
-// punctuation, and broken surrogate pairs.
-// Default_Ignorable_Code_Point (Unicode DerivedCoreProperties.txt): drawn
-// as nothing, so two names that look the same on the approval card can be
-// different refs. ZWNJ/ZWJ are in this set too; they get their own rule
-// (only between two letters/marks, where Indic text needs them).
-bool isDefaultIgnorable(uint u) {
-    return u == 0x00AD || u == 0x034F || u == 0x061C || (u >= 0x115F && u <= 0x1160) ||
-           (u >= 0x17B4 && u <= 0x17B5) || (u >= 0x180B && u <= 0x180F) ||
-           (u >= 0x200B && u <= 0x200F) || (u >= 0x202A && u <= 0x202E) ||
-           (u >= 0x2060 && u <= 0x206F) || u == 0x3164 || (u >= 0xFE00 && u <= 0xFE0F) ||
-           u == 0xFEFF || u == 0xFFA0 || (u >= 0xFFF0 && u <= 0xFFF8) ||
-           (u >= 0x1BCA0 && u <= 0x1BCA3) || (u >= 0x1D173 && u <= 0x1D17A) ||
-           (u >= 0xE0000 && u <= 0xE0FFF);
-}
-
-bool isBranchLetter(uint u) {
-    switch (QChar::category(u)) {
-    case QChar::Letter_Uppercase:
-    case QChar::Letter_Lowercase:
-    case QChar::Letter_Titlecase:
-    case QChar::Letter_Modifier:
-    case QChar::Letter_Other:
-        return true;
-    default:
-        return false;
-    }
-}
-
-bool isBranchMark(uint u) {
-    const QChar::Category c = QChar::category(u);
-    return c == QChar::Mark_NonSpacing || c == QChar::Mark_SpacingCombining ||
-           c == QChar::Mark_Enclosing;
-}
-
-bool branchNameCharOk(uint u) {
-    if (u < 0x80) {
-        return (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || (u >= '0' && u <= '9') ||
-               u == '.' || u == '_' || u == '/' || u == '+' || u == '-';
-    }
-    if (u == 0x200C || u == 0x200D) return true;  // placement checked by the caller
-    if (isDefaultIgnorable(u)) return false;
-    switch (QChar::category(u)) {
-    case QChar::Number_DecimalDigit:
-    case QChar::Number_Letter:
-    case QChar::Number_Other:
-        return true;
-    default:
-        return isBranchLetter(u) || isBranchMark(u);
-    }
-}
-
-bool validBranchName(const QString &n) {
-    if (n.isEmpty() || n.size() > 200) return false;
-    QVector<uint> cps;
-    cps.reserve(n.size());
-    for (int i = 0; i < n.size(); ++i) {
-        uint u = n.at(i).unicode();
-        if (QChar::isHighSurrogate(u)) {
-            if (i + 1 >= n.size() || !n.at(i + 1).isLowSurrogate()) return false;
-            u = QChar::surrogateToUcs4(n.at(i), n.at(i + 1));
-            ++i;
-        } else if (QChar::isLowSurrogate(u)) {
-            return false;
-        }
-        if (!branchNameCharOk(u)) return false;
-        cps.append(u);
-    }
-    if (n.startsWith(QLatin1Char('-')) || n.startsWith(QLatin1Char('/')) ||
-        n.endsWith(QLatin1Char('/')) || n.endsWith(QLatin1Char('.')) ||
-        n.endsWith(QLatin1String(".lock")) || n.contains(QLatin1String("..")) ||
-        n.contains(QLatin1String("//")) || n.contains(QLatin1String("/.")) ||
-        n.startsWith(QLatin1Char('.')) || n == QLatin1String("HEAD"))
-        return false;
-    // Per '/'-component: starts with a letter or digit; ZWNJ/ZWJ only between
-    // two letters/marks; letters from at most one of Latin, Cyrillic, Greek
-    // (the scripts whose look-alikes pass for each other, e.g. Cyrillic а).
-    bool atStart = true;
-    int lcg = 0;  // bit set of Latin / Cyrillic / Greek letters seen in the component
-    for (int k = 0; k < cps.size(); ++k) {
-        const uint u = cps.at(k);
-        if (u == '/') {
-            atStart = true;
-            lcg = 0;
-            continue;
-        }
-        if (atStart) {
-            const bool digit = QChar::category(u) == QChar::Number_DecimalDigit;
-            if (!isBranchLetter(u) && !digit) return false;
-            atStart = false;
-        }
-        if (u == 0x200C || u == 0x200D) {
-            if (k == 0 || k + 1 >= cps.size()) return false;
-            const uint a = cps.at(k - 1), b = cps.at(k + 1);
-            if (!(isBranchLetter(a) || isBranchMark(a)) || !(isBranchLetter(b) || isBranchMark(b)))
-                return false;
-        }
-        if (isBranchLetter(u)) {
-            switch (QChar::script(u)) {
-            case QChar::Script_Latin: lcg |= 1; break;
-            case QChar::Script_Cyrillic: lcg |= 2; break;
-            case QChar::Script_Greek: lcg |= 4; break;
-            default: break;
-            }
-            if (lcg != 0 && (lcg & (lcg - 1)) != 0) return false;
-        }
-    }
-    return true;
-}
-
-// For the approval card: a name with any non-ASCII code point also shows
-// every one as U+XXXX, so look-alike letters cannot pass for each other.
-QString branchNameCodePoints(const QString &n) {
-    bool ascii = true;
-    for (const QChar c : n)
-        if (c.unicode() >= 0x80) ascii = false;
-    if (ascii) return QString();
-    QStringList parts;
-    const QVector<uint> cps = n.toUcs4();
-    for (int k = 0; k < cps.size() && k < 80; ++k)
-        parts << QStringLiteral("U+%1").arg(cps.at(k), 4, 16, QLatin1Char('0')).toUpper();
-    if (cps.size() > 80) parts << QStringLiteral("…");
-    return QStringLiteral(" [code points: %1]").arg(parts.join(QLatin1Char(' ')));
-}
+// Branch-name rules live in git_branch_name.h (shared with the tests).
+bool validBranchName(const QString &n) { return GitBranchName::isValid(n); }
+QString branchNameCodePoints(const QString &n) { return GitBranchName::codePointList(n); }
 
 struct SearchHit {
     QString path;
