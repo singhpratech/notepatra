@@ -369,6 +369,13 @@ static QChart *renderBar(const QJsonObject &spec, QString *outError) {
             series->attachAxis(xAxis);
             series->attachAxis(yAxis);
         }
+        // With one series per bar the axis took its range from the first
+        // series only, clipping every taller bar. Set it from all values.
+        double lo = 0.0, hi = 0.0;
+        for (double v : values) { lo = qMin(lo, v); hi = qMax(hi, v); }
+        if (hi <= lo) hi = lo + 1.0;
+        yAxis->setRange(lo, hi);
+        yAxis->applyNiceNumbers();
         chart->legend()->setVisible(false);
     } else {
         auto *set = new QBarSet(yCol);

@@ -5,6 +5,9 @@
 // 1. "1,23,456", "₹2,00,000" and Devanagari digits ("१२,३४५") were read as
 //    text by QString::toDouble(), so their rows were dropped from the chart.
 //    Anything toDouble() already read must give the same value as before.
+// 2. A single-metric bar chart with 3-20 categories draws one series per bar
+//    (one colour each). The y axis then took its range from the FIRST bar
+//    only, so every taller bar was cut off at the top.
 
 #include <QApplication>
 #include <QJsonArray>
@@ -16,6 +19,7 @@
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QValueAxis>
+#include <algorithm>
 #include <cstdio>
 
 #include "src/chartrender.h"
@@ -85,10 +89,46 @@ static void testAsciiUnchanged() {
     check(small == (QVector<double>{1234, 12345}), "below a lakh, Indian = Western grouping");
 }
 
+static QValueAxis *yAxisOf(QChart *c) {
+    for (QAbstractAxis *a : c->axes(Qt::Vertical))
+        if (auto *va = qobject_cast<QValueAxis *>(a)) return va;
+    return nullptr;
+}
+
+static void testMultiColourAxisRange() {
+    std::printf("=== multi-colour bar chart y axis covers every bar ===\n");
+    struct Case { const char *name; QVector<double> vals; };
+    const Case cases[] = {
+        {"first bar smallest", {10, 50, 30}},
+        {"ascending, 8 bars", {1, 2, 3, 4, 5, 6, 7, 800}},
+        {"negative values", {-5, 20, -40, 10}},
+        {"all zero", {0, 0, 0}},
+        {"20 bars", {3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3, 2, 3, 8, 46}},
+    };
+    for (const Case &k : cases) {
+        QJsonArray rows;
+        for (int i = 0; i < k.vals.size(); ++i)
+            rows.append(QJsonObject{{"k", QString::fromUtf8("राज्य %1").arg(i)}, {"v", k.vals[i]}});
+        QWidget *w = ChartRender::renderFromObject(
+            QJsonObject{{"type", "bar"}, {"x", "k"}, {"y", "v"}, {"data", rows}}, nullptr, nullptr, false);
+        QChart *c = chartOf(w);
+        QValueAxis *y = c ? yAxisOf(c) : nullptr;
+        const double hi = *std::max_element(k.vals.begin(), k.vals.end());
+        const double lo = *std::min_element(k.vals.begin(), k.vals.end());
+        check(c && c->series().size() == k.vals.size(),
+              QString("%1: one series per bar").arg(k.name));
+        check(y && y->max() >= hi && y->min() <= qMin(0.0, lo) && y->max() > y->min(),
+              QString("%1: axis [%2, %3] covers [%4, %5]").arg(k.name)
+                  .arg(y ? y->min() : 0).arg(y ? y->max() : 0).arg(qMin(0.0, lo)).arg(hi));
+        delete w;
+    }
+}
+
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
     testIndianNumbers();
     testAsciiUnchanged();
+    testMultiColourAxisRange();
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
