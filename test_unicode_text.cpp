@@ -23,6 +23,8 @@
 #include <QFile>
 #include <QFrame>
 #include <QLabel>
+#include <QMenu>
+#include <QMenuBar>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QTabWidget>
@@ -1532,6 +1534,57 @@ static void testRegexReplacementSyntax(MainWindow &mw, Editor *ed) {
     radioNamed(ui.replTab, "Normal")->setChecked(true);
 }
 
+// ── Review L8: no two Edit menu entries share an Alt letter ─────────────────
+// "Normalize Unicode (NF&C)" took C from &Copy, so Alt+E, C did one of them
+// at random; Line Opera&tions shared T with Cu&t, and four submenus had
+// pairs of their own.
+static QChar mnemonicOf(const QString &text) {
+    for (int i = 0; i + 1 < text.size(); ++i) {
+        if (text.at(i) != QLatin1Char('&')) continue;
+        if (text.at(i + 1) == QLatin1Char('&')) { ++i; continue; }
+        return text.at(i + 1).toLower();
+    }
+    return QChar();
+}
+
+static int menuClashes(QMenu *menu, const QString &path) {
+    int clashes = 0;
+    QHash<QChar, QString> used;
+    for (QAction *a : menu->actions()) {
+        if (a->isSeparator() || !a->isVisible()) continue;
+        const QChar m = mnemonicOf(a->text());
+        if (!m.isNull()) {
+            if (used.contains(m)) {
+                std::printf("    %s: '%s' and '%s' share Alt+%s\n", path.toUtf8().constData(),
+                            used.value(m).toUtf8().constData(), a->text().toUtf8().constData(),
+                            QString(m).toUtf8().constData());
+                ++clashes;
+            } else {
+                used.insert(m, a->text());
+            }
+        }
+        if (a->menu()) clashes += menuClashes(a->menu(), path + " > " + a->text().remove('&'));
+    }
+    return clashes;
+}
+
+static void testEditMenuMnemonics(MainWindow &mw) {
+    std::printf("-- Edit menu: one entry per Alt letter\n");
+    QMenu *edit = nullptr;
+    for (QAction *a : mw.menuBar()->actions())
+        if (a->text().remove('&') == "Edit") edit = a->menu();
+    EXPECT("the Edit menu exists", edit != nullptr);
+    if (!edit) return;
+    QAction *normalize = nullptr;
+    for (QAction *a : edit->actions())
+        if (a->text().remove('&') == "Normalize Unicode (NFC)") normalize = a;
+    EXPECT("Normalize Unicode (NFC) is in the Edit menu", normalize != nullptr);
+    EXPECT("Normalize Unicode has an Alt letter",
+           normalize && !mnemonicOf(normalize->text()).isNull());
+    EXPECT("no two entries in the Edit menu or its submenus share an Alt letter",
+           menuClashes(edit, "Edit") == 0);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1578,6 +1631,7 @@ int main(int argc, char *argv[]) {
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
     testRegexReplacementSyntax(mw, ed);
+    testEditMenuMnemonics(mw);
     testCompletionTypingCost(mw, wd.path());  // last: leaves a big tab open
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

@@ -4366,7 +4366,7 @@ void MainWindow::buildMenus() {
     });
     // Text that looks the same can be stored two ways (फ़ as U+095E or as
     // फ + nukta, é composed or as e + accent). NFC gives one spelling.
-    edit->addAction("Normalize Unicode (NF&C)", this, [this, E]() {
+    edit->addAction("Normali&ze Unicode (NFC)", this, [this, E]() {
         auto *e = E();
         if (!e) return;
         const QString scope = e->hasSelectedText() ? "selection" : "document";
@@ -4377,16 +4377,16 @@ void MainWindow::buildMenus() {
     });
 
     // Line operations
-    auto *lineOps = edit->addMenu("Line Opera&tions");
+    auto *lineOps = edit->addMenu("&Line Operations");
     lineOps->addAction("&Duplicate Current Line", this, [E]() { if (auto *e = E()) e->duplicateLine(); }, QKeySequence("Ctrl+D"));
     lineOps->addAction("D&elete Current Line", this, [E]() { if (auto *e = E()) e->deleteLine(); }, QKeySequence("Ctrl+Shift+K"));
     lineOps->addAction("Move Line &Up", this, [E]() { if (auto *e = E()) e->moveLineUp(); }, QKeySequence("Ctrl+Shift+Up"));
-    lineOps->addAction("Move Line &Down", this, [E]() { if (auto *e = E()) e->moveLineDown(); }, QKeySequence("Ctrl+Shift+Down"));
+    lineOps->addAction("Move Line Do&wn", this, [E]() { if (auto *e = E()) e->moveLineDown(); }, QKeySequence("Ctrl+Shift+Down"));
     lineOps->addSeparator();
     lineOps->addAction("Sort Lexicographically &Ascending", this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::sortLines(e->text(), 0)); }
     });
-    lineOps->addAction("Sort Lexicographically &Descending", this, [E]() {
+    lineOps->addAction("Sort Lexicographically Desce&nding", this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::sortLines(e->text(), 1)); }
     });
     lineOps->addAction("Sort as &Integers Ascending", this, [E]() {
@@ -4418,7 +4418,7 @@ void MainWindow::buildMenus() {
     lineOps->addAction("&Join Lines", this, [E]() {
         if (auto *e = E(); e && e->hasSelectedText()) e->replaceSelectedText(RustCore::joinLines(e->selectedText(), " "));
     });
-    lineOps->addAction("&Reverse Line Order", this, [E]() {
+    lineOps->addAction("Re&verse Line Order", this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::reverseLines(e->text())); }
     });
 
@@ -4449,7 +4449,7 @@ void MainWindow::buildMenus() {
     uncommentLineAct->setShortcut(QKeySequence("Ctrl+Alt+U"));
     commentMenu->addAction("Co&mment Block", this,
         [E]() { if (auto *e = E()) e->commentBlock(); });
-    commentMenu->addAction("Un&comment Block", this,
+    commentMenu->addAction("Uncomment Bl&ock", this,
         [E]() { if (auto *e = E()) e->uncommentBlock(); });
 
     // Blank operations
@@ -4467,7 +4467,7 @@ void MainWindow::buildMenus() {
     blankMenu->addAction("TAB to &Space", this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::convertWhitespace(e->text(), e->tabWidth(), 0)); }
     });
-    blankMenu->addAction("Space to TA&B", this, [E]() {
+    blankMenu->addAction("Space to T&AB", this, [E]() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::convertWhitespace(e->text(), e->tabWidth(), 1)); }
     });
 
