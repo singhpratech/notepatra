@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "editor.h"
+#include <cstring>
 #include "unicode_text.h"
 #include "grapheme.h"
 #include "editor_symbols.h"
@@ -354,6 +355,9 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // is byte-based and never sees them). Runs after QScintilla's handler.
     connect(this, &QsciScintillaBase::SCN_CHARADDED, this,
             [this](int) { showUnicodeWordCompletion(true); });
+    connect(this, &QsciScintillaBase::SCN_MODIFIED, this, [this](int, int type) {
+        if (type & (0x01 | 0x02)) m_unicodeWordsDirty = true;  // insert / delete
+    });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
@@ -829,43 +833,137 @@ void Editor::setupMargins() {
 // words (letters, digits, combining marks, joiners) and shown with
 // SCI_AUTOCSHOW; Scintilla then filters it as the user keeps typing. ASCII
 // prefixes are left to QScintilla, so English completion is unchanged.
+namespace {
+// A completion word character: letters, digits, marks, '_' and the joiners.
+bool isCompletionWordCp(uint cp) {
+    if (cp < 0x80) {
+        return (cp >= '0' && cp <= '9') || (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') ||
+               cp == '_';
+    }
+    return QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == 0x200C || cp == 0x200D;
+}
+
+// The code point starting at byte i (well-formed UTF-8 assumed; a stray
+// byte decodes as itself and is never a word character), and its length.
+uint decodeUtf8At(const char *d, long n, long i, int *len) {
+    const uchar b = uchar(d[i]);
+    int need = b >= 0xF0 ? 3 : b >= 0xE0 ? 2 : b >= 0xC0 ? 1 : 0;
+    if (b < 0x80 || need == 0 || i + need >= n) {
+        *len = 1;
+        return b < 0x80 ? b : 0xFFFD;
+    }
+    uint cp = b & (0x3F >> need);
+    for (int k = 1; k <= need; ++k) {
+        const uchar c = uchar(d[i + k]);
+        if ((c & 0xC0) != 0x80) { *len = 1; return 0xFFFD; }
+        cp = (cp << 6) | (c & 0x3F);
+    }
+    *len = need + 1;
+    return cp;
+}
+}  // namespace
+
+// QScintilla collects completion words with a byte-based word-character
+// set (ASCII letters, digits, '_'), set per lexer and not changeable from
+// outside, so a Hindi, CJK or accented word never got a completion list:
+// every byte of it reads as a separator. When the word before the caret
+// holds a non-ASCII character, the list is built here from the document's
+// words (letters, digits, combining marks, joiners) and shown with
+// SCI_AUTOCSHOW; Scintilla then filters it as the user keeps typing. ASCII
+// prefixes are left to QScintilla, so English completion is unchanged.
+//
+// It runs on every typed character, so it does no work unless that
+// character ends a word holding non-ASCII text: it reads at most 256 bytes
+// before the caret, and the document's words are collected once per change
+// of the text, from its bytes in place.
 bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
     if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
     const long caret = SendScintilla(SCI_GETCURRENTPOS);
-    const long line = SendScintilla(SCI_LINEFROMPOSITION, caret);
-    const long lineStart = SendScintilla(SCI_POSITIONFROMLINE, line);
-    const QString before =
-        QString::fromUtf8(text(int(line)).toUtf8().left(int(caret - lineStart)));
-    int start = before.size();
-    while (start > 0 && UnicodeText::isWordChar(before.at(start - 1))) --start;
-    const QString prefix = before.mid(start);
-    if (prefix.isEmpty()) return false;
+    if (caret <= 0) return false;
+    // The word before the caret, from a bounded window of bytes.
+    constexpr long kWindow = 256;
+    long from = qMax(0L, caret - kWindow);
+    char window[kWindow + 1];
+    SendScintilla(SCI_GETTEXTRANGE, from, caret, window);
+    const char *w = window;
+    // Start on a character boundary.
+    while (from < caret && (uchar(*w) & 0xC0) == 0x80) { ++w; ++from; }
+    const long wn = caret - from;
+    // Code point starts in the window, walked back from the caret.
+    long start = wn;
     bool nonAscii = false;
-    for (QChar c : prefix) nonAscii = nonAscii || c.unicode() >= 0x80;
-    if (!nonAscii) return false;
+    while (start > 0) {
+        long k = start - 1;
+        while (k > 0 && (uchar(w[k]) & 0xC0) == 0x80) --k;
+        int len = 0;
+        const uint cp = decodeUtf8At(w, wn, k, &len);
+        if (k + len != start || !isCompletionWordCp(cp)) break;
+        if (cp >= 0x80) nonAscii = true;
+        start = k;
+    }
+    if (start == wn || !nonAscii) return false;
+    if (start == 0 && from > 0) return false;  // a word longer than the window
+    const QString prefix = QString::fromUtf8(w + start, int(wn - start));
     if (fromTyping && prefix.size() < qMax(1, autoCompletionThreshold())) return false;
+
+    // The document's non-ASCII words, collected again only after an edit.
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    if (docLen > 16L * 1024 * 1024) return false;
+    if (m_unicodeWordsDirty) {
+        m_unicodeWords.clear();
+        const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+        if (!d) return false;
+        QSet<QByteArray> seen;
+        long i = 0;
+        while (i < docLen && m_unicodeWords.size() < 50000) {
+            // Skip to the next non-ASCII byte, eight bytes at a time.
+            while (i + 8 <= docLen) {
+                quint64 v;
+                std::memcpy(&v, d + i, 8);
+                if (v & 0x8080808080808080ULL) break;
+                i += 8;
+            }
+            while (i < docLen && uchar(d[i]) < 0x80) ++i;
+            if (i >= docLen) break;
+            int len = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, docLen, i, &len))) { i += len; continue; }
+            // The whole word around it: back over word characters, then forward.
+            long a = i;
+            while (a > 0) {
+                long k = a - 1;
+                while (k > 0 && (uchar(d[k]) & 0xC0) == 0x80) --k;
+                int l = 0;
+                if (!isCompletionWordCp(decodeUtf8At(d, docLen, k, &l)) || k + l != a) break;
+                a = k;
+            }
+            long b = i;
+            while (b < docLen) {
+                int l = 0;
+                if (!isCompletionWordCp(decodeUtf8At(d, docLen, b, &l))) break;
+                b += l;
+            }
+            const QByteArray word(d + a, int(b - a));
+            if (!seen.contains(word)) {
+                seen.insert(word);
+                m_unicodeWords << QString::fromUtf8(word);
+            }
+            i = b;
+        }
+        m_unicodeWordsDirty = false;
+    }
+
     // A list already open (QScintilla's, from the ASCII start of "café", or
     // ours from the previous keystroke) is rebuilt for the longer prefix.
     if (SendScintilla(SCI_AUTOCACTIVE)) SendScintilla(SCI_AUTOCCANCEL);
-
-    // Gather distinct document words that extend the prefix (bounded).
-    const QString doc = text();
-    if (doc.size() > 8 * 1024 * 1024) return false;
     const Qt::CaseSensitivity cs =
         autoCompletionCaseSensitivity() ? Qt::CaseSensitive : Qt::CaseInsensitive;
-    QSet<QString> seen;
     QStringList words;
-    for (int i = 0, n = doc.size(); i < n && words.size() < 500;) {
-        if (!UnicodeText::isWordChar(doc.at(i))) { ++i; continue; }
-        int j = i;
-        while (j < n && UnicodeText::isWordChar(doc.at(j))) ++j;
-        const QString w = doc.mid(i, j - i);
-        if (w.size() > prefix.size() && w.startsWith(prefix, cs) && !seen.contains(w)) {
-            seen.insert(w);
-            words << w;
+    for (const QString &word : qAsConst(m_unicodeWords)) {
+        if (word.size() > prefix.size() && word.startsWith(prefix, cs)) {
+            words << word;
+            if (words.size() >= 500) break;
         }
-        i = j;
     }
     if (words.isEmpty()) return false;
     const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);

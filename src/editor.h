@@ -269,6 +269,10 @@ private:
     QSet<int> m_savedLines;
     int m_wordCount = -1;
     bool m_wordCountDirty = true;
+    // Distinct document words holding a non-ASCII character, for
+    // showUnicodeWordCompletion(); rebuilt only after the text changed.
+    QStringList m_unicodeWords;
+    bool m_unicodeWordsDirty = true;
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
 
 public:

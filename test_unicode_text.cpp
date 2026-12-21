@@ -677,6 +677,91 @@ static void testUnicodeCompletion() {
     }
 }
 
+// Review L5: the list follows edits (words are collected again after a
+// change), and typing costs what it costs with completion off: a 10 MB
+// single line once paid a copy of the line (and of the whole document for
+// a non-ASCII word) on every key.
+static void testCompletionFollowsEditsAndIsCheap() {
+    std::printf("-- completion: follows edits, cheap per key\n");
+    {
+        Editor ed;
+        ed.show();
+        ed.setFocus();
+        ed.setAutoCompletionSource(QsciScintilla::AcsDocument);
+        ed.setAutoCompletionThreshold(1);
+        ed.setText(u("प्रकाश\n"));
+        ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+        typeText(ed, u("प्र"));
+        EXPECT("first list opens", ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE) != 0);
+        ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+        ed.setText(u("प्रकृति\n"));
+        ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+        typeText(ed, u("प्र"));
+        bool ok = ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE) != 0;
+        if (ok) {
+            ed.SendScintilla(QsciScintilla::SCI_AUTOCCOMPLETE);
+            ok = ed.text(ed.lines() - 1) == u("प्रकृति");
+        }
+        EXPECT("after the text changes, the list offers the new word, not the old one", ok);
+    }
+}
+
+// Typing on a 10 MB single line opened as a file (the app's own settings for
+// a big file): ASCII, spaces and Hindi, with completion on (the document
+// source) and off. Best of two batches. Runs last: it leaves the tab open.
+static void testCompletionTypingCost(MainWindow &mw, const QString &dir) {
+    std::printf("-- completion: typing cost on a 10 MB line\n");
+    QByteArray line;
+    line.reserve(10 * 1024 * 1024 + 64);
+    // Mostly ASCII, as a minified JSON or log line: a long line of shaped
+    // Hindi costs seconds per key in layout alone, with or without completion.
+    for (int i = 0; line.size() < 10 * 1024 * 1024; ++i)
+        line += (i % 2000 == 0) ? u("\"नमस्ते\": \"प्रकाश\", ").toUtf8()
+                                : QByteArray("\"lorem\": \"ipsum dolor\", ");
+    const QString path = dir + "/big-line.json";
+    writeFile(path, line);
+    mw.openFile(path);
+    QApplication::processEvents();
+    Editor *ed = mw.currentEditor();
+    EXPECT("the 10 MB file is open", ed && ed->filePath() == path);
+    if (!ed || ed->filePath() != path) return;
+    ed->setFocus();
+    ed->setAutoCompletionThreshold(3);
+    ed->SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    // One batch of keys, then a space (and any list closed) to end the word.
+    auto batch = [&](QsciScintilla::AutoCompletionSource src, const QString &keys) {
+        ed->setAutoCompletionSource(src);
+        QElapsedTimer t;
+        t.start();
+        typeText(*ed, keys);
+        const qint64 ns = t.nsecsElapsed();
+        if (ed->SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
+            ed->SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+        typeText(*ed, " ");
+        return ns;
+    };
+    struct Keys { const char *name; QString keys; };
+    // ASCII words stay under the threshold of 3: from the third letter on,
+    // QScintilla's own completion searches the document, which is its cost
+    // and not this code's. Hindi words go past it, so the list is built.
+    const Keys runs[] = {{"ASCII", "ab ab ab"}, {"spaces", "    "}, {"Hindi", u("कखगघ")}};
+    for (const Keys &k : runs) {
+        // Alternate the two settings so drift hits both; keep each one's best.
+        qint64 off = std::numeric_limits<qint64>::max(), on = off;
+        for (int round = 0; round < 4; ++round) {
+            off = std::min(off, batch(QsciScintilla::AcsNone, k.keys));
+            on = std::min(on, batch(QsciScintilla::AcsDocument, k.keys));
+        }
+        const double offMs = double(off) / 1e6 / k.keys.size();
+        const double onMs = double(on) / 1e6 / k.keys.size();
+        EXPECT(QString("typing %1 on a 10 MB line: %2 ms/key with completion, %3 off (ratio %4)")
+                   .arg(k.name).arg(onMs, 0, 'f', 1).arg(offMs, 0, 'f', 1)
+                   .arg(onMs / offMs, 0, 'f', 2).toUtf8().constData(),
+               onMs <= offMs * 1.1);
+    }
+    ed->setModified(false);
+}
+
 // ── B: canonically equivalent text finds itself ──────────────────────────────
 // फ़ typed as U+095E and as फ + nukta (U+092B U+093C) look the same; so do é
 // and e + U+0301, and two marks in either order. Find treated them as
@@ -1483,6 +1568,7 @@ int main(int argc, char *argv[]) {
     testCodeFontDevanagariFallback();
     testMultiCodePointInput();
     testUnicodeCompletion();
+    testCompletionFollowsEditsAndIsCheap();
     testCanonicalSearch(mw, ed, wd.path());
     testGraphemeCaret();
     testWidgetFontFallbacks(wd.path());
@@ -1492,6 +1578,7 @@ int main(int argc, char *argv[]) {
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
     testRegexReplacementSyntax(mw, ed);
+    testCompletionTypingCost(mw, wd.path());  // last: leaves a big tab open
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
