@@ -2,6 +2,7 @@
 # i18n-check.sh — gate for the UI translation catalogues (translations/*.ts).
 #
 #   bash scripts/i18n-check.sh                      # every translations/notepatra_*.ts
+#                                                   # and translations/qt/qtbase_*.ts
 #   bash scripts/i18n-check.sh --require-complete   # release gate (needs Qt's lupdate)
 #   bash scripts/i18n-check.sh [--require-complete] FILE.ts ...
 #
@@ -50,6 +51,10 @@
 # shipping untranslated) or re-activate one marked obsolete/vanished, or when
 # an active entry is no longer in the code. Set LUPDATE=<path> to choose the
 # binary; without one it fails (it cannot prove the catalogue is current).
+# translations/qt/qtbase_*.ts (Notepatra's own translation of Qt's built-in
+# texts for a language Qt has none for: Hindi) gets the same message checks
+# and must be complete under --require-complete; its sources are Qt's, so the
+# lupdate freshness check does not apply to it. It is not a UI language.
 # Python 3 standard library only.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -76,6 +81,7 @@ if not files:
     files = sorted(glob.glob(os.path.join(root, "translations", "notepatra_*.ts")))
     if not files:
         sys.exit("i18n-check: FAIL no translations/notepatra_*.ts found")
+    files += sorted(glob.glob(os.path.join(root, "translations", "qt", "qtbase_*.ts")))
 
 BRANDS = ["Notepatra", "Ollama", "DuckDB", "MCP", "GitHub", "Git", "SQLite",
           "PostgreSQL", "MySQL"]
@@ -342,7 +348,8 @@ try:
             print(f"i18n-check: FAIL {name}: cannot read: {e}")
             failed = True
             continue
-        lang = ts.get("language", "") or re.sub(r"^notepatra_|\.ts$", "", name)
+        qt_catalogue = name.startswith("qtbase_")
+        lang = ts.get("language", "") or re.sub(r"^(?:notepatra|qtbase)_|\.ts$", "", name)
         total = finished = unfinished = obsolete = 0
         problems = []
         english = lang.split("_")[0] == "en"
@@ -388,7 +395,9 @@ try:
             if unfinished:
                 print(f"    FAIL {unfinished} unfinished entr{'y' if unfinished == 1 else 'ies'} (--require-complete)")
                 failed = True
-            if lupdate is None:
+            if qt_catalogue:
+                pass  # Qt's source texts: lupdate over src/ does not produce them
+            elif lupdate is None:
                 print("    FAIL cannot check the catalogue is current: Qt 5 lupdate not found "
                       "(Debian/Ubuntu: qttools5-dev-tools; or set LUPDATE=<path>)")
                 failed = True

@@ -536,7 +536,9 @@ endif()
 # ── UI translations (v0.1.139) ──
 # translations/notepatra_<code>.ts → lrelease → <build>/i18n/notepatra_<code>.qm,
 # plus Qt's own translations vendored in translations/qt/qtbase_<code>.qm
-# (standard buttons, file dialogs; see translations/qt/LICENSE), all compiled
+# (standard buttons, file dialogs; see translations/qt/LICENSE) and, for
+# Hindi, which Qt does not translate, Notepatra's own translations/qt/
+# qtbase_hi.ts (lrelease like the app catalogues), all compiled
 # into the binary under :/i18n/ by an explicit rcc step (no AUTORCC: the .qm
 # files are generated, so the .qrc dependencies are spelled out here).
 # src/ui_language.cpp lists :/i18n/notepatra_*.qm, so adding a language is
@@ -575,6 +577,24 @@ foreach(_np_ts IN LISTS NOTEPATRA_TS_FILES)
     set(_np_qm "${_np_i18n_dir}/${_np_name}.qm")
     # -nounfinished: an entry ships only once a translator marked it finished
     # (scripts/i18n-check.sh checks exactly those); the rest shows English.
+    add_custom_command(OUTPUT "${_np_qm}"
+        COMMAND Qt5::lrelease -silent -nounfinished "${_np_ts}" -qm "${_np_qm}"
+        DEPENDS "${_np_ts}"
+        COMMENT "lrelease ${_np_name}.ts"
+        VERBATIM)
+    list(APPEND NOTEPATRA_QM_FILES "${_np_qm}")
+endforeach()
+# Qt's own texts for a language Qt 5.15 has no qtbase catalogue for (Hindi):
+# Notepatra's translation, kept as translations/qt/qtbase_<code>.ts and
+# compiled here like the app catalogues. Not a UI language (the language list
+# comes from notepatra_*.qm only).
+file(GLOB NOTEPATRA_QT_TS_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/qt/qtbase_*.ts")
+foreach(_np_ts IN LISTS NOTEPATRA_QT_TS_FILES)
+    get_filename_component(_np_name "${_np_ts}" NAME_WE)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/translations/qt/${_np_name}.qm")
+        message(FATAL_ERROR "translations/qt has both ${_np_name}.ts and ${_np_name}.qm; keep one.")
+    endif()
+    set(_np_qm "${_np_i18n_dir}/${_np_name}.qm")
     add_custom_command(OUTPUT "${_np_qm}"
         COMMAND Qt5::lrelease -silent -nounfinished "${_np_ts}" -qm "${_np_qm}"
         DEPENDS "${_np_ts}"

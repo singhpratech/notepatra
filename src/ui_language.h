@@ -9,9 +9,10 @@
 class QCoreApplication;
 
 // Interface language. The translations are compiled into the binary under
-// :/i18n/ (notepatra_<code>.qm from translations/*.ts, plus Qt's own
-// qtbase_<code>.qm for standard buttons and dialogs). English is the source
-// language and needs no catalogue.
+// :/i18n/ (notepatra_<code>.qm from translations/*.ts, plus qtbase_<code>.qm
+// for Qt's standard buttons and dialogs: Qt's own, or Notepatra's
+// translations/qt/qtbase_hi.ts for Hindi). English is the source language
+// and needs no catalogue.
 //
 // Only UI text changes: nothing here touches QLocale::setDefault, so number
 // and date parsing (CSV, SQL, JSON) behaves the same in every language.

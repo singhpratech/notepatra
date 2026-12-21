@@ -144,8 +144,10 @@ QString install(QCoreApplication &app, const QString &code) {
     if (wanted.isEmpty() || wanted == englishCode() || !validCode(wanted)) return englishCode();
     const QString catalogue = findCatalogue(kAppPrefix, wanted);
     if (catalogue.isEmpty() || !loadAndInstall(app, catalogue)) return englishCode();
-    // Qt's own strings (standard buttons, file dialogs, context menus).
-    // Not every language has one (Qt 5.15 ships no Hindi qtbase catalogue).
+    // Qt's own strings (standard buttons, file dialogs, context menus):
+    // Qt's vendored qtbase_<code>.qm, or for Hindi, which Qt 5.15 does not
+    // translate, Notepatra's own (translations/qt/qtbase_hi.ts). A language
+    // without one shows Qt's texts in English.
     const QString qt = findCatalogue(kQtPrefix, wanted);
     if (!qt.isEmpty()) loadAndInstall(app, qt);
     return wanted;

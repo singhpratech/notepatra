@@ -15,8 +15,18 @@ Files in this folder:
 They are Qt's own translations of the Qt Base module (standard dialog
 buttons, file dialogs, context menus), copied unmodified from the Qt 5.15.13
 translations (Debian/Ubuntu package qttranslations5-l10n 5.15.13-1) and
-compiled into the Notepatra binary under :/i18n/. Qt 5.15 has no Hindi
-qtbase translation, so in Hindi Qt's own buttons and dialogs stay in English.
+compiled into the Notepatra binary under :/i18n/.
+
+  qtbase_hi.ts     Notepatra's own Hindi translation of the Qt texts a
+                   Notepatra user can see (standard buttons, context menus,
+                   the Qt file, colour and print dialogs). Qt 5.15 has no
+                   Hindi qtbase translation. Only the source texts (Qt's
+                   English message strings, used as lookup keys) come from
+                   Qt; the translations were written for Notepatra and are
+                   licensed under the project licence, GPL-3.0-or-later
+                   (LICENSE at the root of this repository). The build
+                   compiles it to qtbase_hi.qm with lrelease. The notice
+                   below applies to the qtbase_*.qm files only.
 
 Copyright: (C) 2017-2020 The Qt Company Ltd.
 License:   GNU General Public License version 3, with The Qt Company GPL

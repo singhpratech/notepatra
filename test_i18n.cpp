@@ -6,8 +6,12 @@
 //    translations/notepatra_*.ts, found through the :/i18n/ resource, each
 //    with a QLocale-derived native and English name;
 //  - install() for every bundled code loads that catalogue (the seeded
-//    Preferences strings come back translated) and, for every language but
-//    Hindi, Qt's own qtbase catalogue (standard buttons);
+//    Preferences strings come back translated) and a qtbase catalogue for
+//    Qt's own texts (standard buttons): Qt's, or for Hindi, which Qt 5.15
+//    does not translate, Notepatra's translations/qt/qtbase_hi.ts;
+//  - under Hindi, real QDialogButtonBox / QMessageBox buttons, the line-edit
+//    context menu and the Qt file dialog are in Hindi, with shortcut names
+//    (Ctrl+Z) left in English; under English they are English again;
 //  - an empty, English or unknown code installs nothing and returns "en";
 //  - Preferences > General starts with the Language group, offers English
 //    plus every bundled language, and saves the item's userData code;
@@ -20,13 +24,20 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLayout>
+#include <QLineEdit>
+#include <QMenu>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <memory>
 
 #include "config.h"
 #include "preferences.h"
@@ -46,9 +57,10 @@ const QHash<QString, Seeded> &seeded() {
                                 "Notepatra の次回起動時に反映されます。", "キャンセル"}},
         {QStringLiteral("ko"), {"환경 설정", "언어", "인터페이스 언어:",
                                 "Notepatra를 다음에 시작할 때 적용됩니다.", "취소"}},
-        // Qt 5.15 ships no Hindi qtbase catalogue: Qt's buttons stay English.
+        // Qt 5.15 ships no Hindi qtbase catalogue; Notepatra's own
+        // translations/qt/qtbase_hi.ts covers Qt's buttons.
         {QStringLiteral("hi"), {"प्रेफ़रेंसेज़", "भाषा", "इंटरफ़ेस की भाषा:",
-                                "Notepatra के अगली बार शुरू होने पर लागू होगा।", "Cancel"}},
+                                "Notepatra के अगली बार शुरू होने पर लागू होगा।", "रद्द करें"}},
         {QStringLiteral("fr"), {"Préférences", "Langue", "Langue de l’interface :",
                                 "Prend effet au prochain démarrage de Notepatra.", "Annuler"}},
         {QStringLiteral("es"), {"Preferencias", "Idioma", "Idioma de la interfaz:",
@@ -144,15 +156,83 @@ private slots:
 
     void qtStandardButtonsAreTranslated() {
         for (const QString &code : {QStringLiteral("zh_CN"), QStringLiteral("ja"), QStringLiteral("ko"),
-                                    QStringLiteral("fr"), QStringLiteral("es"), QStringLiteral("de"),
-                                    QStringLiteral("pt_BR"), QStringLiteral("ru")}) {
+                                    QStringLiteral("hi"), QStringLiteral("fr"), QStringLiteral("es"),
+                                    QStringLiteral("de"), QStringLiteral("pt_BR"), QStringLiteral("ru")}) {
             QVERIFY2(QFile::exists(QStringLiteral(":/i18n/qtbase_%1.qm").arg(code)), qPrintable(code));
             QCOMPARE(UiLanguage::install(*qApp, code), code);
             QCOMPARE(tr8("QPlatformTheme", "Cancel"), QString::fromUtf8(seeded()[code].qtCancel));
         }
-        QVERIFY(!QFile::exists(QStringLiteral(":/i18n/qtbase_hi.qm")));
+        // Every bundled UI language has Qt's texts too (a qtbase catalogue),
+        // and qtbase_hi is not a UI language of its own.
+        for (const UiLanguage::Language &l : UiLanguage::availableLanguages())
+            QVERIFY2(QFile::exists(QStringLiteral(":/i18n/qtbase_%1.qm").arg(l.code)), qPrintable(l.code));
+    }
+
+    // The widgets a Hindi user sees, built after install("hi"): Qt creates
+    // their texts, so they come from qtbase_hi.qm, not from Notepatra's code.
+    void hindiQtWidgets() {
         QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("hi")), QStringLiteral("hi"));
-        QCOMPARE(tr8("QPlatformTheme", "Cancel"), QStringLiteral("Cancel"));
+        {
+            QDialogButtonBox box(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::Yes |
+                                 QDialogButtonBox::No | QDialogButtonBox::Save | QDialogButtonBox::Close |
+                                 QDialogButtonBox::Apply | QDialogButtonBox::Discard);
+            QCOMPARE(box.button(QDialogButtonBox::Ok)->text(), QStringLiteral("ठीक है"));
+            QCOMPARE(box.button(QDialogButtonBox::Cancel)->text(), QStringLiteral("रद्द करें"));
+            QCOMPARE(box.button(QDialogButtonBox::Yes)->text(), QStringLiteral("हाँ (&Y)"));
+            QCOMPARE(box.button(QDialogButtonBox::No)->text(), QStringLiteral("नहीं (&N)"));
+            QCOMPARE(box.button(QDialogButtonBox::Save)->text(), QStringLiteral("संचित करें"));
+            QCOMPARE(box.button(QDialogButtonBox::Close)->text(), QStringLiteral("बंद करें"));
+            QCOMPARE(box.button(QDialogButtonBox::Apply)->text(), QStringLiteral("लागू करें"));
+            QCOMPARE(box.button(QDialogButtonBox::Discard)->text(), QStringLiteral("मिटाएँ"));
+        }
+        // Any QMessageBox can crash Qt's offscreen plugin on Windows (a CI
+        // artifact; the buttons are the same QDialogButtonBox as above).
+#if defined(Q_OS_WIN)
+        if (QGuiApplication::platformName().compare(QLatin1String("offscreen"), Qt::CaseInsensitive) == 0) {
+            qInfo("[SKIP] QMessageBox section: offscreen platform on Windows");
+        } else
+#endif
+        {
+            QMessageBox mb(QMessageBox::Question, QStringLiteral("t"), QStringLiteral("q"),
+                           QMessageBox::Yes | QMessageBox::No);
+            QCOMPARE(mb.button(QMessageBox::Yes)->text(), QStringLiteral("हाँ (&Y)"));
+            QCOMPARE(mb.button(QMessageBox::No)->text(), QStringLiteral("नहीं (&N)"));
+        }
+        {
+            // The context menu of every QLineEdit (the Find box among them):
+            // the words are Hindi, the shortcut after the tab stays "Ctrl+Z".
+            QLineEdit edit(QStringLiteral("text"));
+            std::unique_ptr<QMenu> menu(edit.createStandardContextMenu());
+            QStringList texts;
+            for (QAction *a : menu->actions())
+                if (!a->isSeparator()) texts << a->text();
+            QVERIFY2(texts.size() >= 7, qPrintable(texts.join(QLatin1Char('|'))));
+            QVERIFY2(texts.at(0).startsWith(QStringLiteral("पूर्ववत करें (&U)")), qPrintable(texts.at(0)));
+            if (texts.at(0).contains(QLatin1Char('\t')))
+                QCOMPARE(texts.at(0).section(QLatin1Char('\t'), 1), QStringLiteral("Ctrl+Z"));
+            bool selectAll = false;
+            for (const QString &t : texts) {
+                QVERIFY2(!t.section(QLatin1Char('\t'), 0, 0).contains(QRegularExpression(QStringLiteral("[A-Za-z]{2}"))),
+                         qPrintable(t));
+                selectAll = selectAll || t.startsWith(QStringLiteral("सभी चुनें"));
+            }
+            QVERIFY(selectAll);
+        }
+        {
+            QFileDialog fd;
+            fd.setOption(QFileDialog::DontUseNativeDialog);
+            auto *lookIn = fd.findChild<QLabel *>(QStringLiteral("lookInLabel"));
+            QVERIFY(lookIn);
+            QCOMPARE(lookIn->text(), QStringLiteral("यहाँ देखें:"));
+        }
+        // English again: Qt's own English texts.
+        QCOMPARE(UiLanguage::install(*qApp, UiLanguage::englishCode()), QStringLiteral("en"));
+        QDialogButtonBox box(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::Yes |
+                             QDialogButtonBox::No);
+        QCOMPARE(box.button(QDialogButtonBox::Ok)->text(), QStringLiteral("OK"));
+        QCOMPARE(box.button(QDialogButtonBox::Cancel)->text(), QStringLiteral("Cancel"));
+        QCOMPARE(box.button(QDialogButtonBox::Yes)->text(), QStringLiteral("&Yes"));
+        QCOMPARE(box.button(QDialogButtonBox::No)->text(), QStringLiteral("&No"));
     }
 
     void preferencesLanguageGroup() {
