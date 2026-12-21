@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // test_i18n_plurals — the singular/plural string pairs that became one %n
-// message (v0.1.139) still render exactly the old English.
+// message (v0.1.139) still render exactly the old English (except the
+// hit/file summaries marked "Intended English changes" below, which now
+// read "1 hit in 1 file" where the old text said "1 hits" or "hit(s)").
 //
 // Each case below holds the OLD expression (two strings chosen by the count,
 // as the code had it) and the NEW one (one tr("... %n ...", nullptr, n)
@@ -167,14 +169,60 @@ QList<Case> cases() {
                 {"%1 · %n line(s)"}, {"%1 · %2 lines"},
                 overCounts([](int n) { return pick(n, "%1 · %2 line", "%1 · %2 lines").arg("Python").arg(n); }),
                 overCounts([](int n) { return t("InlineEditDialog", "%1 · %n line(s)", n).arg("Python"); })};
+    // Intended English changes (v0.1.139): these used to read "1 hits in 1
+    // file" / "1 hit(s) in 2 file(s)"; each count is now its own %n message
+    // inside a "%1 in %2" wrapper, so the expected text is the corrected
+    // English: "1 hit in 1 file", "2 hits in 1 file", "1 hit in 2 files".
+    auto counted = [](int n, const char *one, const char *many) {
+        return QString::fromUtf8(n == 1 ? one : many).arg(n);
+    };
     out << Case{"project search summary", "src/projectsearch.cpp",
-                {"%1 hits in %n file(s)"}, {"%1 hits in %2 files"},
-                overGrid([](int hits, int files) {
-                    return pick(files, "%1 hits in %2 file", "%1 hits in %2 files").arg(hits).arg(files);
+                {"\"%1 in %2\"", "%n hit(s)", "%n file(s)"}, {"%1 hits in %n file(s)", "%1 hits in %2 files"},
+                overGrid([counted](int hits, int files) {
+                    if (hits == 0) return QString("no hits");
+                    return counted(hits, "%1 hit", "%1 hits") + " in " + counted(files, "%1 file", "%1 files");
                 }),
                 overGrid([](int hits, int files) {
-                    return t("ProjectSearch", "%1 hits in %n file(s)", files).arg(hits);
+                    if (hits == 0) return t("ProjectSearch", "no hits");
+                    return t("ProjectSearch", "%1 in %2", 0, "search hit summary: %1 = N hit(s), %2 = M file(s)")
+                        .arg(t("ProjectSearch", "%n hit(s)", hits), t("ProjectSearch", "%n file(s)", files));
                 })};
+    out << Case{"find in files summary", "src/findreplace.cpp",
+                {"Find in Files: %1 in %2", "%n hit(s)", "%n file(s)"}, {"Find in Files: %1 hit(s) in %2 file(s)"},
+                overGrid([counted](int hits, int files) {
+                    return "Find in Files: " + counted(hits, "%1 hit", "%1 hits") + " in "
+                           + counted(files, "%1 file", "%1 files");
+                }),
+                overGrid([](int hits, int files) {
+                    return t("FindReplaceDialog", "Find in Files: %1 in %2", 0, "%1 = N hit(s), %2 = M file(s)")
+                        .arg(t("FindReplaceDialog", "%n hit(s)", hits), t("FindReplaceDialog", "%n file(s)", files));
+                })};
+    out << Case{"find all in opened summary", "src/findreplace.cpp",
+                {"Find All in All Opened: %1 in %2"}, {"Find All in All Opened: %1 hit(s) in %2 file(s)"},
+                overGrid([counted](int hits, int files) {
+                    return "Find All in All Opened: " + counted(hits, "%1 hit", "%1 hits") + " in "
+                           + counted(files, "%1 file", "%1 files");
+                }),
+                overGrid([](int hits, int files) {
+                    return t("FindReplaceDialog", "Find All in All Opened: %1 in %2", 0, "%1 = N hit(s), %2 = M file(s)")
+                        .arg(t("FindReplaceDialog", "%n hit(s)", hits), t("FindReplaceDialog", "%n file(s)", files));
+                })};
+    out << Case{"replace all in opened summary", "src/findreplace.cpp",
+                {"Replace All in Opened: %1 across %2", "%n occurrence(s)"},
+                {"Replace All in Opened: %1 occurrence(s) across %2 file(s)"},
+                overGrid([counted](int hits, int files) {
+                    return "Replace All in Opened: " + counted(hits, "%1 occurrence", "%1 occurrences") + " across "
+                           + counted(files, "%1 file", "%1 files");
+                }),
+                overGrid([](int hits, int files) {
+                    return t("FindReplaceDialog", "Replace All in Opened: %1 across %2", 0,
+                             "%1 = N occurrence(s), %2 = M file(s)")
+                        .arg(t("FindReplaceDialog", "%n occurrence(s)", hits), t("FindReplaceDialog", "%n file(s)", files));
+                })};
+    out << Case{"find all in document summary", "src/findreplace.cpp",
+                {"Find All in Current Document: %n hit(s)"}, {"Find All in Current Document: %1 hit(s)"},
+                overCounts([counted](int n) { return "Find All in Current Document: " + counted(n, "%1 hit", "%1 hits"); }),
+                overCounts([](int n) { return t("FindReplaceDialog", "Find All in Current Document: %n hit(s)", n); })};
     out << Case{"rest undefined variables", "src/restclient.cpp",
                 {"Not sent: undefined variable(s) %1"}, {"Not sent: undefined variables %1"},
                 []() {

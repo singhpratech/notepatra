@@ -686,7 +686,7 @@ void FindReplaceDialog::doFindAllCurrent() {
     sr->setVisible(true);
     mw->vertSplitter()->setSizes({500, 200});
 
-    setDialogStatus(tr("Find All in Current Document: %1 hit(s)").arg(positions.size()));
+    setDialogStatus(tr("Find All in Current Document: %n hit(s)", nullptr, int(positions.size())));
 }
 
 void FindReplaceDialog::doFindAllOpened() {
@@ -740,7 +740,9 @@ void FindReplaceDialog::doFindAllOpened() {
     sr->setHeader(needle, totalHits, fileCount);
     sr->setVisible(true);
     mw->vertSplitter()->setSizes({500, 200});
-    setDialogStatus(tr("Find All in All Opened: %1 hit(s) in %2 file(s)").arg(totalHits).arg(fileCount));
+    // Each count is its own %n message: "1 hit in 1 file", "2 hits in 1 file".
+    setDialogStatus(tr("Find All in All Opened: %1 in %2", "%1 = N hit(s), %2 = M file(s)")
+                        .arg(tr("%n hit(s)", nullptr, totalHits), tr("%n file(s)", nullptr, fileCount)));
 }
 
 void FindReplaceDialog::doReplace() {
@@ -888,8 +890,9 @@ void FindReplaceDialog::doReplaceAllOpened() {
         ++filesTouched;
     }
 
-    setDialogStatus(tr("Replace All in Opened: %1 occurrence(s) across %2 file(s)")
-                        .arg(totalReplaced).arg(filesTouched));
+    setDialogStatus(tr("Replace All in Opened: %1 across %2", "%1 = N occurrence(s), %2 = M file(s)")
+                        .arg(tr("%n occurrence(s)", nullptr, totalReplaced),
+                             tr("%n file(s)", nullptr, filesTouched)));
 }
 
 void FindReplaceDialog::doFindInFiles() {
@@ -983,7 +986,8 @@ void FindReplaceDialog::doFindInFiles() {
     if (totalHits == 0)
         setDialogStatus(tr("Find in Files: 0 hits for \"%1\"").arg(needle), true);
     else
-        setDialogStatus(tr("Find in Files: %1 hit(s) in %2 file(s)").arg(totalHits).arg(fileCount));
+        setDialogStatus(tr("Find in Files: %1 in %2", "%1 = N hit(s), %2 = M file(s)")
+                            .arg(tr("%n hit(s)", nullptr, totalHits), tr("%n file(s)", nullptr, fileCount)));
 }
 
 void FindReplaceDialog::doMarkAll() {

@@ -131,11 +131,46 @@
 <context>
     <name>FindReplaceDialog</name>
     <message numerus="yes">
-        <location filename="../src/findreplace.cpp" line="+844"/>
+        <location filename="../src/findreplace.cpp" line="+689"/>
+        <source>Find All in Current Document: %n hit(s)</source>
+        <translation>
+            <numerusform>Find All in Current Document: %n hit</numerusform>
+            <numerusform>Find All in Current Document: %n hits</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+56"/>
+        <location line="+245"/>
+        <source>%n hit(s)</source>
+        <translation>
+            <numerusform>%n hit</numerusform>
+            <numerusform>%n hits</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="-245"/>
+        <location line="+150"/>
+        <location line="+95"/>
+        <source>%n file(s)</source>
+        <translation>
+            <numerusform>%n file</numerusform>
+            <numerusform>%n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="-144"/>
         <source>Replace All: %n occurrence(s) replaced</source>
         <translation>
             <numerusform>Replace All: %n occurrence replaced</numerusform>
             <numerusform>Replace All: %n occurrences replaced</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+48"/>
+        <source>%n occurrence(s)</source>
+        <translation>
+            <numerusform>%n occurrence</numerusform>
+            <numerusform>%n occurrences</numerusform>
         </translation>
     </message>
 </context>
@@ -221,11 +256,26 @@
 <context>
     <name>ProjectSearch</name>
     <message numerus="yes">
-        <location filename="../src/projectsearch.cpp" line="+1900"/>
         <source>%1 hits in %n file(s)</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%1 hits in %n file</numerusform>
             <numerusform>%1 hits in %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/projectsearch.cpp" line="+1901"/>
+        <source>%n hit(s)</source>
+        <translation>
+            <numerusform>%n hit</numerusform>
+            <numerusform>%n hits</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n file(s)</source>
+        <translation>
+            <numerusform>%n file</numerusform>
+            <numerusform>%n files</numerusform>
         </translation>
     </message>
 </context>
