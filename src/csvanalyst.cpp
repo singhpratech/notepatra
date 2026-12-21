@@ -496,11 +496,46 @@ static bool fitsColumn(const QString &raw, const ColumnInfo &ci) {
 // underscore. SQLite quoting via "" is fine but the model is happier with
 // simple names. Combining marks and joiners are part of a name: with
 // isLetterOrNumber alone नाम (न + ा + म) became न_म.
+//
+// Emoji and other symbols become their code point ("u1F600"), so 😀 and 🙂
+// stay distinct, readable names instead of both collapsing to "__" (each
+// UTF-16 surrogate used to turn into its own underscore). Variation
+// selectors are dropped; a joiner is kept only inside a word (क्‌ष), and
+// between emoji it separates them like a space.
 static QString sanitizeIdent(const QString &raw) {
     QString out;
-    for (QChar c : raw) {
-        if (UnicodeText::isWordChar(c)) out += c;
-        else out += '_';
+    bool lastWasLetter = false;  // last code point kept was a letter or mark
+    bool afterCode = false;      // last thing written was a "u1F600" code
+    for (int i = 0, units = 0; i < raw.size(); i += units) {
+        const QChar h = raw.at(i);
+        uint cp = h.unicode();
+        units = 1;
+        if (h.isHighSurrogate() && i + 1 < raw.size() && raw.at(i + 1).isLowSurrogate()) {
+            cp = QChar::surrogateToUcs4(h, raw.at(i + 1));
+            units = 2;
+        }
+        // Variation selectors (FE00-FE0F) are marks, but only choose how a
+        // symbol is drawn: dropped.
+        const bool selector = cp >= 0xFE00 && cp <= 0xFE0F;
+        const bool letter =
+            !selector && (QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == '_');
+        const bool joiner = cp == 0x200C || cp == 0x200D;
+        if (letter || (joiner && lastWasLetter)) {
+            if (afterCode) out += QLatin1Char('_');
+            out += raw.mid(i, units);
+            lastWasLetter = letter;
+            afterCode = false;
+        } else if (selector) {
+        } else if (cp >= 0x80 && !joiner && !QChar::isSpace(cp)) {
+            if (!out.isEmpty() && !out.endsWith(QLatin1Char('_'))) out += QLatin1Char('_');
+            out += QLatin1Char('u') + QString::number(cp, 16).toUpper();
+            lastWasLetter = false;
+            afterCode = true;
+        } else {
+            out += QLatin1Char('_');
+            lastWasLetter = false;
+            afterCode = false;
+        }
     }
     if (out.isEmpty()) return QStringLiteral("col");
     if (out[0].isDigit()) out = QStringLiteral("col_") + out;

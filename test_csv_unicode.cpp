@@ -125,6 +125,22 @@ static void testIndianGrouping(const QTemporaryDir &dir) {
     check("a mixed-style column keeps its text", r.value(3) == "123,456", r.value(3));
 }
 
+// ── E6: emoji column names stay distinct and readable ───────────────────────
+static void testEmojiColumnNames(const QTemporaryDir &dir) {
+    std::printf("== emoji column names ==\n");
+    const QString p = writeFile(dir, "emoji.csv", u(
+        "😀,🙂,👍🏽,Sales 📈,👨‍👩‍👧,❤️,क्‌षेत्र,😀score\n1,2,3,4,5,6,7,8\n").toUtf8());
+    const QStringList r = run(p, {
+        "SELECT group_concat(name, ',') FROM pragma_table_info('csv')",
+        "SELECT \"u1F600\" + \"u1F642\" FROM csv",
+    });
+    check("emoji names are code points, not underscores",
+          r.value(0) == u("u1F600,u1F642,u1F44D_u1F3FD,Sales_u1F4C8,u1F468_u1F469_u1F467,u2764,"
+                          "क्‌षेत्र,u1F600_score"),
+          r.value(0));
+    check("😀 and 🙂 are separate, queryable columns", r.value(1) == "3", r.value(1));
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -132,6 +148,7 @@ int main(int argc, char **argv) {
     testHindiColumns(dir);
     testAsciiUnchanged(dir);
     testIndianGrouping(dir);
+    testEmojiColumnNames(dir);
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }
