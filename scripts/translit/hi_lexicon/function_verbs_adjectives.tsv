@@ -414,7 +414,7 @@
 थमा	v	2
 बटोर	v	2
 चुनवा	v	2
-जिता	v	2
+जिता	v	3
 हरा	v	2
 भुगत	v	2
 समा	v	2
@@ -859,7 +859,8 @@
 आर्थिक	n	1
 सामाजिक	n	1
 राजनीतिक	n	1
-महत्वपूर्ण	n	1
+महत्त्वपूर्ण	n	1
+महत्वपूर्ण	n	4
 मुख्य	n	1
 प्रमुख	n	1
 सरल	n	1
@@ -1453,7 +1454,6 @@
 तुलनात्मक	n	3
 विश्लेषणात्मक	n	4
 निर्णायक	n	2
-महत्त्वपूर्ण	n	3
 राजनैतिक	n	3
 पर्यावरणीय	n	4
 महानगरीय	n	4
@@ -1969,7 +1969,8 @@
 छिहत्तर	n	3
 सतहत्तर	n	3
 अठहत्तर	n	3
-उनासी	n	3
+उन्यासी	n	3
+उनासी	n	4
 इक्यासी	n	3
 बयासी	n	3
 तिरासी	n	3
@@ -2010,8 +2011,7 @@
 तीसरा	a1	1
 चौथा	a1	1
 छठा	a1	2
-# ordinals in -वाँ: a1 in meaning, but check.py requires final ा for a1,
-# so the lemma and its two inflected forms are listed as n
+# ordinals in -वाँ: their three forms are listed as n (a1 needs a final ा)
 पाँचवाँ	n	2
 पाँचवें	n	2
 पाँचवीं	n	2

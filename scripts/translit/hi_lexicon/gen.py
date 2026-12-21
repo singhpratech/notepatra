@@ -5,8 +5,9 @@
 The lemma lists were written for Notepatra from the authors' own knowledge
 (no third-party word list or corpus). Each line: word<TAB>class<TAB>tier.
 
-class: n no inflection; m1 masculine -आ (-े -ों); m2 masculine, oblique
-plural only (-ों -ियों -ुओं -ओं); f1 feminine -ई/-इ (-ियाँ -ियों); f2 feminine
+class: n no inflection (also mass and abstract nouns); m1 masculine -आ (-े -ों);
+m2 masculine, oblique plural only (-ों -ियों -ुओं -ओं); m3 masculine -आ
+without a plural (-े); f1 feminine -ई/-इ (-ियाँ -ियों); f2 feminine
 consonant/-आ/-ऊ (-ें/-एँ -ों/-ओं); f3 feminine -िया (-ियाँ -ियों); a1 adjective
 -आ (-े -ी); v verb stem (infinitive, participles, perfective, subjunctive,
 future, imperatives, -कर; irregular कर दे ले जा हो).
@@ -47,11 +48,12 @@ def ends_consonant(w):
     return ("\u0915" <= c <= "\u0939") or c == "\u093c"
 
 
-MATRA = set("\u093e\u093f\u0940\u0941\u0942\u0943\u0947\u0948\u094b\u094c\u0945\u0949")
 INDEP = set("अआइईउऊऋएऐओऔऑ")
 
 
 def noun_forms(w, cls):
+    if cls == "m3":
+        return noun_forms(w, "m1")[:2]
     out = [(w, 0.0)]
     if cls == "m1":
         if w.endswith("आँ"):  # कुआँ
@@ -100,7 +102,7 @@ def noun_forms(w, cls):
         if w.endswith("ाँ"):
             st = w[:-2]
             out += [(st + "ें", 0.3), (st + "ीं", 0.5)]
-        elif w.endswith("या") and len(w) > 2 and w[-3] not in MATRA and w[-3] not in INDEP:
+        elif w.endswith("या") and len(w) > 2 and w[-3] not in INDEP:
             st = w[:-2]
             out += [(st + "ए", 0.3), (st + "ई", 0.3)]
         elif w.endswith("ा"):
@@ -143,9 +145,16 @@ VOW = [
 ]
 
 
+# Modal stems: no imperative, polite or -कर forms.
+MODAL = {"सक", "चुक"}
+MODAL_SKIP = {"", "िए", "िएगा", "कर", "के"}
+
+
 def verb_forms(st):
     if st in IRREG:
         return IRREG[st]
+    if st in MODAL:
+        return [(st + s, p) for s, p in CONS if s not in MODAL_SKIP]
     out = []
     if ends_consonant(st):
         for suf, p in CONS:
