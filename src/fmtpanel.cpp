@@ -146,7 +146,8 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
             return;
         }
         emit showDiffRequested(m_lastFixInput, m_lastFixOutput,
-                               tr("Diff: %1").arg(m_lastFixActionName));
+                               tr("Diff: %1").arg(m_lastFixActionName),
+                               QStringLiteral("Diff: %1").arg(m_lastFixWireName));
     });
 
     auto *copyBtn = new QPushButton(tr("Copy Output"));
@@ -350,7 +351,8 @@ void FormatterPanel::setInput(const QString &text) {
     }
 }
 
-void FormatterPanel::addButton(const QString &label, std::function<QString(const QString &)> fn) {
+void FormatterPanel::addButton(const QString &label, std::function<QString(const QString &)> fn,
+                               const QString &wireLabel) {
     auto *btn = new QPushButton(label);
     btn->setFixedHeight(26);
     // v0.1.49 — guarantee buttons are wide enough on Windows where Segoe UI
@@ -367,7 +369,7 @@ void FormatterPanel::addButton(const QString &label, std::function<QString(const
         m_hasFirstAction = true;
     }
 
-    connect(btn, &QPushButton::clicked, this, [this, fn, label]() {
+    connect(btn, &QPushButton::clicked, this, [this, fn, label, wireLabel]() {
         QString input = inputText();
         if (input.isEmpty()) {
             setStatus(tr("Empty input — paste content into the panel below first"), true);
@@ -422,7 +424,7 @@ void FormatterPanel::addButton(const QString &label, std::function<QString(const
         int beforeLen = input.length();
         // Record this transformation for the Show Diff button — capture
         // BEFORE we mutate m_inputText below.
-        recordFix(input, output, label);
+        recordFix(input, output, label, wireLabel);
         m_lastOutput = output;
         m_output->setText(output);
         // Cache the result so the next button operates on the latest output
@@ -499,13 +501,14 @@ QString FormatterPanel::describeChanges(const QString &before, const QString &af
 }
 
 void FormatterPanel::recordFix(const QString &before, const QString &after,
-                                const QString &actionName) {
+                                const QString &actionName, const QString &wireName) {
     // Skip ONLY if input was completely empty — otherwise enable Show Diff
     // even when before == after (user might still want to see "no diff").
     if (before.isEmpty()) return;
     m_lastFixInput = before;
     m_lastFixOutput = after;
     m_lastFixActionName = actionName;
+    m_lastFixWireName = wireName.isEmpty() ? actionName : wireName;
     if (m_diffBtn) m_diffBtn->setEnabled(true);
 }
 

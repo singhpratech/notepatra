@@ -350,6 +350,15 @@ static const char kFeatureActionProp[] = "npFeatureAction";
 // is the English title, so every tool keeps exactly the colour it had.
 static const char kToolKeyProp[] = "npToolKey";
 
+// A tab titled from data ("Diff · a.txt"): MCP reads the English title while
+// the tab still shows the localized one it was opened with.
+static const char kWireTitleProp[] = "npWireTitle";
+static const char kShownTitleProp[] = "npShownTitle";
+static void setWireTitle(QWidget *w, const QString &wire, const QString &shown) {
+    w->setProperty(kWireTitleProp, wire);
+    w->setProperty(kShownTitleProp, shown);
+}
+
 static QAction *findFeatureAction(QObject *root, const QString &key) {
     for (QAction *action : root->findChildren<QAction *>()) {
         if (action && action->property(kFeatureActionProp).toString() == key) return action;
@@ -1917,6 +1926,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
             if (!key.isEmpty() &&
                 shown == QCoreApplication::translate("MainWindow", key.toUtf8().constData()))
                 return key;
+            const QString wire = w ? w->property(kWireTitleProp).toString() : QString();
+            if (!wire.isEmpty() && shown == w->property(kShownTitleProp).toString()) return wire;
             return shown;
         };
         host.tabPath = [this](int i) {
@@ -4189,6 +4200,26 @@ void MainWindow::updateStatusBar() {
     m_statusBar->updateChangeHistory(e->modifiedLineCount(), e->savedLineCount());
 }
 
+// English wire text for a failed QFile operation: errorString() follows the
+// UI language, a client reading the reply does not.
+static QString fileErrorWire(const QFile &f) {
+    // Qt's own words for the usual rename failures, with their contexts.
+    static const char *const known[][2] = {
+        {"QFile", "Source file does not exist."},
+        {"QFile", "Destination file exists"},
+        {"QFile", "Destination file is the same file."},
+        {"QIODevice", "Permission denied"},
+        {"QIODevice", "No such file or directory"},
+        {"QIODevice", "No space left on device"},
+        {"QIODevice", "Too many open files"},
+    };
+    const QString shown = f.errorString();
+    for (const auto &k : known)
+        if (shown == QLatin1String(k[1]) || shown == QCoreApplication::translate(k[0], k[1]))
+            return QStringLiteral("could not rename the file: %1").arg(QLatin1String(k[1]));
+    return QStringLiteral("could not rename the file (file error %1)").arg(int(f.error()));
+}
+
 MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newName,
                                                    QString *errorOut, QString *errorLocalized,
                                                    bool checkOnly) {
@@ -4227,8 +4258,9 @@ MainWindow::RenameResult MainWindow::renameTabFile(int idx, const QString &newNa
     if (m_fileWatcher) m_fileTimestamps[oldPath] = QFileInfo(oldPath).lastModified();
     QFile f(oldPath);
     if (!f.rename(newPath)) {
-        // Qt's or the system's own text, the same for both copies.
-        if (errorOut) *errorOut = f.errorString();
+        // errorString() is translated once Qt's catalogue is loaded: MCP
+        // gets fixed English, the dialog keeps the system's words.
+        if (errorOut) *errorOut = fileErrorWire(f);
         if (errorLocalized) *errorLocalized = f.errorString();
         return RenameResult::RenameFailed;
     }
@@ -5745,6 +5777,8 @@ void MainWindow::buildMenus() {
             auto *cmp = new CompareWidget;
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, QStringLiteral("Diff · %1").arg(QFileInfo(relPath).fileName()),
+                         title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -5839,12 +5873,14 @@ void MainWindow::buildMenus() {
         // pre-formatting — that was over-engineering and made things
         // worse by changing content the user didn't want changed.
         connect(p, &FormatterPanel::showDiffRequested, this,
-                [this](const QString &before, const QString &after, const QString &title) {
+                [this](const QString &before, const QString &after, const QString &title,
+                       const QString &wireTitle) {
             auto *cmp = new CompareWidget;
             // Theme propagation — diff markers re-render on theme flip.
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             cmp->compare(before, tr("Before"), after, tr("After"));
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, wireTitle, title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -6043,7 +6079,8 @@ void MainWindow::buildMenus() {
             // CompareWidget tab — same code path as Format/Minify/Fix.
             fixState->fixedOutput = result;
             fixState->hasResult = true;
-            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"));
+            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"),
+                         QStringLiteral("AI Fix (Ollama)"));
         });
         connect(ollama, &OllamaClient::error, p, [p, aiBtn, firstToken](const QString &msg) {
             aiBtn->setText(tr("AI Fix (Ollama)"));
@@ -6091,11 +6128,13 @@ void MainWindow::buildMenus() {
 
         // v0.1.48 — wire Show Diff (was missing for HTML Tools)
         connect(p, &FormatterPanel::showDiffRequested, this,
-                [this](const QString &before, const QString &after, const QString &title) {
+                [this](const QString &before, const QString &after, const QString &title,
+                       const QString &wireTitle) {
             auto *cmp = new CompareWidget;
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             cmp->compare(before, tr("Before"), after, tr("After"));
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, wireTitle, title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -6256,7 +6295,8 @@ void MainWindow::buildMenus() {
                              tr("reply not formatted: %1").arg(reply.error));
             }
             fixState->hasResult = true;
-            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"));
+            p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"),
+                         QStringLiteral("AI Fix (Ollama)"));
         });
         connect(ollama, &OllamaClient::error, p, [p, aiBtn, firstToken](const QString &msg) {
             aiBtn->setText(tr("AI Fix (Ollama)"));
@@ -6306,11 +6346,13 @@ void MainWindow::buildMenus() {
 
         // v0.1.48 — wire Show Diff (was missing for Bracket Tools)
         connect(p, &FormatterPanel::showDiffRequested, this,
-                [this](const QString &before, const QString &after, const QString &title) {
+                [this](const QString &before, const QString &after, const QString &title,
+                       const QString &wireTitle) {
             auto *cmp = new CompareWidget;
             connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
             cmp->compare(before, tr("Before"), after, tr("After"));
             exitAiFullscreenIfActive();
+            setWireTitle(cmp, wireTitle, title);
             int idx = m_tabs->addTab(cmp, title);
             m_tabs->setCurrentIndex(idx);
             connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
@@ -6457,7 +6499,8 @@ void MainWindow::buildMenus() {
                              .arg(newChars).arg(newLines).arg(desc), false);
                 p->logAction(tr("AI Fix (Ollama)"), origChars, newChars, desc);
                 fixState->hasResult = true;
-                p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"));
+                p->recordFix(fixState->originalInput, result, tr("AI Fix (Ollama)"),
+                             QStringLiteral("AI Fix (Ollama)"));
             }
         });
         connect(ollama, &OllamaClient::error, p, [p, aiBtn, firstToken](const QString &msg) {

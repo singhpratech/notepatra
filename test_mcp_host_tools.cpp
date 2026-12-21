@@ -11,6 +11,8 @@
 #include "tabmanager.h"
 #include "config.h"
 #include "mcp_bridge.h"
+#include "fmtpanel.h"
+#include "gitpanel.h"
 
 #include <QAction>
 #include <QApplication>
@@ -30,6 +32,10 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTranslator>
+#include <QDialog>
+#include <QTimer>
+#include <QAbstractButton>
+#include <QMessageBox>
 
 #include <algorithm>
 #include <cstdio>
@@ -457,6 +463,53 @@ int main(int argc, char *argv[]) {
                std::any_of(titles.cbegin(), titles.cend(),
                            [](const QString &t) { return t.startsWith("lines.txt"); }));
 
+        // Diff tabs are titled from data: English on the wire too.
+        QStringList dismissed;
+        QTimer noModal;
+        QObject::connect(&noModal, &QTimer::timeout, [&dismissed] {
+            if (auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                dismissed << dlg->windowTitle();
+                dlg->reject();
+            }
+        });
+        noModal.start(50);
+        if (auto *json = g_mw->findChild<FormatterPanel *>()) {
+            json->recordFix("{}", "{ }", QCoreApplication::translate("FormatterTools", "Format"),
+                            "Format");
+            for (QPushButton *b : json->findChildren<QPushButton *>())
+                if (b->text() == QCoreApplication::translate("FormatterPanel", "Show Diff"))
+                    b->click();
+        }
+        for (QAction *a : g_mw->findChildren<QAction *>())
+            // The menu was built before the pseudo translator went in.
+            if (a->text() == QLatin1String("Git Integration (inbuilt)") ||
+                a->text() == QCoreApplication::translate("MainWindow", "Git Integration (inbuilt)")) {
+                a->trigger();
+                break;
+            }
+        pump(50);
+        if (auto *gp = qobject_cast<GitPanel *>(tm->currentWidget()))
+            emit gp->openDiffInTabWithGit(
+                QCoreApplication::translate("GitPanel", "Diff · %1").arg("a.txt"), "x\n", "y\n",
+                d, "sub/a.txt");
+        pump(100);
+        noModal.stop();
+        if (!dismissed.isEmpty())
+            std::printf("  (dismissed: %s)\n", qPrintable(dismissed.join(" | ")));
+        QStringList diffShown;
+        for (int i = 0; i < tm->count(); ++i) diffShown << tm->tabText(i);
+        QStringList diffWire;
+        for (const QJsonValue &v : res(call("list_open_tabs")).value("tabs").toArray())
+            diffWire << v.toObject().value("title").toString();
+        EXPECT(qPrintable(QStringLiteral("Diff tabs show the translated title (%1)")
+                              .arg(diffShown.join(" | "))),
+               diffShown.contains(QStringLiteral("\u1E8A[Diff: %1]").arg("\u1E8A[Format]")) &&
+                   diffShown.contains(QStringLiteral("\u1E8A[Diff · %1]").arg("a.txt")));
+        EXPECT(qPrintable(QStringLiteral("list_open_tabs names Diff tabs in English (%1)")
+                              .arg(diffWire.join(" | "))),
+               diffWire.contains("Diff: Format") && diffWire.contains(QString::fromUtf8("Diff · a.txt")) &&
+                   !diffWire.join(QLatin1Char('|')).contains(QChar(0x1E8A)));
+
         // Rename that cannot save first (Hindi in an ISO-8859-1 tab): MCP gets
         // the English reason, the Rename dialog the translated one.
         writeFile(d + "/enc.txt", "plain\n");
@@ -484,6 +537,31 @@ int main(int argc, char *argv[]) {
                QFileInfo::exists(d + "/enc.txt") && !QFileInfo::exists(d + "/enc2.txt") &&
                    !QFileInfo::exists(d + "/enc3.txt"));
         if (ee) ee->setModified(false);
+
+        // A rename the system refuses: Qt's own error text follows the UI
+        // language (qtbase_<lang>, here the pseudo translator); MCP stays English.
+        // "File Deleted — keep it in the editor?" answers Yes.
+        QTimer keepBox;
+        QObject::connect(&keepBox, &QTimer::timeout, [] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                if (QAbstractButton *yes = box->button(QMessageBox::Yes)) yes->click();
+        });
+        keepBox.start(50);
+        writeFile(d + "/gone.txt", "x\n");
+        const qint64 gt = openFile(d + "/gone.txt");
+        QFile::remove(d + "/gone.txt");
+        r = callCard("rename_file", {{"tab_id", gt}, {"new_name", "gone2.txt"}}, true);
+        const QString gw = r.value("error").toString();
+        EXPECT(qPrintable(QStringLiteral("a refused rename reaches MCP in English (%1)").arg(gw)),
+               !ok(r) && gw.contains("Source file does not exist") && !gw.contains(QChar(0x1E8A)));
+        int gi = -1;
+        for (int i = 0; i < tm->count(); ++i)
+            if (tm->editorAt(i) == editorById(gt)) gi = i;
+        QString gen, gshown;
+        g_mw->renameTabFile(gi, QStringLiteral("gone3.txt"), &gen, &gshown);
+        EXPECT(qPrintable(QStringLiteral("the dialog keeps Qt's translated text (%1)").arg(gshown)),
+               gshown == QStringLiteral("\u1E8A[Source file does not exist.]") && gen == gw);
+        keepBox.stop();
         QCoreApplication::removeTranslator(&pseudo);
     }
 

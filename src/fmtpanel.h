@@ -24,7 +24,9 @@ public slots:
 
 public:
     void setInput(const QString &text);
-    void addButton(const QString &label, std::function<QString(const QString &)> fn);
+    // wireLabel: the English label, for the Diff tab title MCP reads.
+    void addButton(const QString &label, std::function<QString(const QString &)> fn,
+                   const QString &wireLabel = QString());
     void setOutput(const QString &text);
     void appendOutput(const QString &text);
     // Returns the panel's current effective input — prefers the editable
@@ -57,13 +59,16 @@ public:
     bool hasLastFix() const { return !m_lastFixInput.isEmpty() && !m_lastFixOutput.isEmpty(); }
     // Called by external AI Fix handlers to record their input/output so
     // the built-in Show Diff button works for them too.
-    void recordFix(const QString &before, const QString &after, const QString &actionName);
+    void recordFix(const QString &before, const QString &after, const QString &actionName,
+                   const QString &wireName = QString());
 
 signals:
     void applyToEditor(const QString &text);
     // Emitted when user clicks the Show Diff button. mainwindow connects
     // this to open a side-by-side CompareWidget tab.
-    void showDiffRequested(const QString &before, const QString &after, const QString &title);
+    // wireTitle: the same title in English (MCP tab lists).
+    void showDiffRequested(const QString &before, const QString &after, const QString &title,
+                           const QString &wireTitle);
 
 private:
     QsciScintilla *m_output;
@@ -78,6 +83,7 @@ private:
     QString m_lastFixInput;
     QString m_lastFixOutput;
     QString m_lastFixActionName;
+    QString m_lastFixWireName;
     std::function<QString(const QString &)> m_firstAction;
     bool m_hasFirstAction = false;
 
