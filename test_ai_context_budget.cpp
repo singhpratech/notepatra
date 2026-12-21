@@ -1228,7 +1228,41 @@ int main(int argc, char **argv) {
               p2.report.after * 10 >= p1.report.after * 4 && p2.report.after * 10 <= p1.report.after * 6);
         check(QStringLiteral("factor 2: twice the estimate and the reply fit (2 x %1 + %2 <= 8192)")
                   .arg(p2.report.after).arg(p2.replyTokens),
-              2 * p2.report.after + p2.replyTokens <= 8192 && p2.replyTokens == replyReserve(8192));
+              2 * p2.report.after + p2.replyTokens <= 8192 && p2.replyTokens >= kToolRoundReply);
+
+        // Earlier questions and answers stay while the whole request leaves
+        // the reply min(reserve, 1024); only past that is a pair dropped,
+        // and then only as many as needed (the reply never gets less).
+        for (const bool tools : {true, false}) {
+            const int defs = tools ? 3400 : 0;
+            QJsonArray conv{msg("system", filler(2400))};
+            int pairsKept = 0, pairsSent = 0, lastDropped = 0, lastReply = 0;
+            bool everDroppedWithRoom = false, everOver = false;
+            for (int q = 0; q < 30; ++q) {
+                conv.append(msg("user", "question " + filler(60)));
+                QJsonArray m = conv;
+                int c = m.size() - 1;
+                const int untrimmed = estimateMessagesTokens(m);
+                const RequestPlan p = planRequest(m, c, 8192, defs, tools ? 0 : 0, tools, false, 1.0);
+                const bool roomWithAll = untrimmed + defs + kToolRoundReply <= 8192;
+                if (p.report.dropped > 0 && roomWithAll) everDroppedWithRoom = true;
+                if (p.report.after + defs + p.replyTokens > 8192 || p.replyTokens < kToolRoundReply)
+                    everOver = true;
+                pairsSent = (m.size() - 2) / 2;
+                pairsKept = qMax(pairsKept, pairsSent);
+                lastDropped = p.report.dropped;
+                lastReply = p.replyTokens;
+                conv.append(msg("assistant", "answer " + filler(1900)));
+            }
+            const QString t = tools ? QStringLiteral("tools") : QStringLiteral("no tools");
+            check(QStringLiteral("history (%1): no pair is dropped while the whole request leaves 1024 "
+                                 "for the reply").arg(t),
+                  !everDroppedWithRoom);
+            check(QStringLiteral("history (%1): once it does not, pairs go and the reply keeps 1024 "
+                                 "(%2 pairs at most, %3 dropped last, reply %4)")
+                      .arg(t).arg(pairsKept).arg(lastDropped).arg(lastReply),
+                  lastDropped > 0 && !everOver);
+        }
 
         // The factor rises during a turn (a review's arithmetic case): on the
         // OpenAI-compatible wire the tool definitions (here 3450) stay in the

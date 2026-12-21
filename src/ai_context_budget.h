@@ -52,6 +52,10 @@
 // Reply room: min(2048, window / 4), at least 256, is kept free for the
 // reply. A request that is over that budget but still leaves kMinReply is
 // sent with a smaller reply limit (num_predict / max_tokens = what is left).
+// Earlier turns stay while the whole request leaves min(reserve, 1024) for
+// the reply, and are dropped only down to that; this turn's older tool
+// results are shortened first, toward the full reserve, and the steps after
+// the drop aim at the full reserve only once no earlier turn is left.
 //
 // Trimming (fitMessages), in order, until the estimate fits:
 //   (a) older tool results of the current turn become placeholders (tool
@@ -492,13 +496,15 @@ inline int replyReserve(int window) {
     return qMax(kMinReplyReserve, qMin(kMaxReply, window / 4));
 }
 // Tokens the messages may use, tool definitions already taken off.
+// None of the budgets has a floor: a request whose parts cannot fit gets a
+// budget it cannot meet and is refused, never sent past the window.
 inline int promptBudget(int window, int toolTokens) {
-    return qMax(256, window - replyReserve(window) - toolTokens - 64);
+    return qMax(0, window - replyReserve(window) - toolTokens - 64);
 }
 // The most the messages may take before a request is not sendable: the
 // budget with the reply room cut to kMinReply (or the reserve, if smaller).
 inline int hardPromptBudget(int window, int toolTokens) {
-    return qMax(256, window - toolTokens - qMin(kMinReply, replyReserve(window)));
+    return qMax(0, window - toolTokens - qMin(kMinReply, replyReserve(window)));
 }
 // The prompt size a round aims for, so its reply gets room: a tool round
 // keeps at least min(reserve, 1024) for the reply (a write_file call is
@@ -832,12 +838,16 @@ struct FitReport {
 // turn's user message in `messages` (updated when messages before it are
 // dropped). Index 0 is kept when it is the system prompt. hardBudget < 0
 // means the same as budget. finalRound: the request offers no tools, so the
-// newest round may collapse too (step e).
+// newest round may collapse too (step e). keepTarget (< 0: the budget):
+// earlier turns are dropped only down to it, and while one stays nothing
+// after step (b) is cut.
 inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int budget,
-                             int hardBudget = -1, bool finalRound = false, int roomTarget = -1) {
+                             int hardBudget = -1, bool finalRound = false, int roomTarget = -1,
+                             int keepTarget = -1) {
     if (hardBudget < 0) hardBudget = budget;
     hardBudget = qMax(hardBudget, budget);
     roomTarget = roomTarget < 0 ? hardBudget : qBound(budget, roomTarget, hardBudget);
+    const int keep = keepTarget < 0 ? budget : qBound(budget, keepTarget, hardBudget);
     FitReport r;
     QVector<int> sizes;
     sizes.reserve(messages.size());
@@ -1053,7 +1063,7 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
     // or anything after it, and never leave a non-user message first.
     const int firstHistory =
         (!messages.isEmpty() && roleOf(0) == QLatin1String("system")) ? 1 : 0;
-    while (total > budget && currentUserIndex > firstHistory) {
+    while (total > keep && currentUserIndex > firstHistory) {
         removeMsg(firstHistory);
         --currentUserIndex;
         ++r.dropped;
@@ -1062,6 +1072,14 @@ inline FitReport fitMessages(QJsonArray &messages, int &currentUserIndex, int bu
             --currentUserIndex;
             ++r.dropped;
         }
+    }
+    // An earlier turn is still there, so the request is within keep: the
+    // newest round is not cut while history stays.
+    if (currentUserIndex > firstHistory) {
+        r.after = total;
+        r.fits = total <= budget;
+        r.fitsHard = total <= hardBudget;
+        return r;
     }
 
     // (a2) still over the room the reply needs once no earlier turn is left
@@ -1475,6 +1493,7 @@ struct RequestPlan {
     int essentials = 0;       // system prompt + user message (+ a note's room);
                               // refused mid-turn: all the request still needs
     int budget = 0, hard = 0, room = 0;  // what fitMessages was given
+    int keep = 0;                        // earlier turns stay while within it
     int replyTokens = kMaxReply;         // num_predict / max_tokens
     FitReport report;
 };
@@ -1510,6 +1529,9 @@ inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int 
         p.budget = scaledBudget(promptBudget(window, defs), defs, f);
         p.hard = scaledBudget(hardPromptBudget(window, defs), defs, f);
         p.room = scaledBudget(roomBudget(window, defs, finalRound), defs, f);
+        // Earlier questions and answers stay while the reply keeps
+        // min(reserve, kToolRoundReply), in every round.
+        p.keep = scaledBudget(roomBudget(window, defs, false), defs, f);
     };
     setBudgets(offerTools ? defsOffered : defsFinal, !offerTools);
     if (!mayForceFinal) {
@@ -1526,7 +1548,7 @@ inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int 
     }
     const QJsonArray untrimmed = messages;
     const int untrimmedUser = currentUserIndex;
-    p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, !offerTools, p.room);
+    p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, !offerTools, p.room, p.keep);
     if (offerTools && mayForceFinal && (!p.report.fitsHard || p.report.after > p.room)) {
         // Another tool round cannot leave its reply the room: answer now
         // with what was gathered, from the untrimmed messages.
@@ -1538,7 +1560,7 @@ inline RequestPlan planRequest(QJsonArray &messages, int &currentUserIndex, int 
                                     {QStringLiteral("content"),
                                      forcedNote.isEmpty() ? contextFullNote() : forcedNote}});
         setBudgets(defsFinal, true);
-        p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, true, p.room);
+        p.report = fitMessages(messages, currentUserIndex, p.budget, p.hard, true, p.room, p.keep);
     }
     if (!p.report.fitsHard) {
         // Everything the request still needs, shortened as far as it goes

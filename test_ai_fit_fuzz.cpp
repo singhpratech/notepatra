@@ -298,7 +298,7 @@ static void idempotent(const Sim &s) {
     QJsonArray m2 = s.msgs;
     int cur2 = s.cur;
     const RequestPlan &p = s.plan;
-    fitMessages(m2, cur2, p.budget, p.hard, !p.offerTools, p.room);
+    fitMessages(m2, cur2, p.budget, p.hard, !p.offerTools, p.room, p.keep);
     if (m2 != s.msgs || cur2 != s.cur) violation("6-idempotent", "a second fit changes the request");
 }
 
@@ -376,6 +376,9 @@ static QJsonObject userMsg(bool openai, const QString &t, int images) {
 static const int kWindows[] = {2048, 3072, 4096, 6144, 8192, 12288, 16384, 32768, 65536, 131072};
 static int g_fits = 0, g_refused = 0, g_forced = 0, g_refusedMid = 0, g_sentAfterRise = 0;
 static std::map<int, int> g_minToolRoom;
+// Final (tool-less) rounds of a turn: the smallest reply room, and how often
+// it was below the full reserve.
+static std::map<int, int> g_minFinalRoom, g_finalBelowReserve;
 
 static void appendRound(Sim &s, const QVector<Call> &calls, const QString &prior, const QString &note) {
     QJsonObject a{{"role", "assistant"}, {"content", prior}};
@@ -459,6 +462,12 @@ static void doFit(Sim &s, bool &offer, bool mayForce, const QJsonObject &sys, co
         const int free = s.window - int(std::ceil(s.factor * (estimateMessagesTokens(s.msgs) + p.toolTokens)));
         auto it = g_minToolRoom.find(s.window);
         if (it == g_minToolRoom.end() || free < it->second) g_minToolRoom[s.window] = free;
+    }
+    if (!s.offerSent && mayForce && !p.refused) {
+        const int free = s.window - int(std::ceil(s.factor * (estimateMessagesTokens(s.msgs) + p.toolTokens)));
+        auto it = g_minFinalRoom.find(s.window);
+        if (it == g_minFinalRoom.end() || free < it->second) g_minFinalRoom[s.window] = free;
+        if (free < replyReserve(s.window)) ++g_finalBelowReserve[s.window];
     }
     if (s.offerSent && !mayForce) {
         // The first request of a turn is sent with tools only when it leaves
@@ -636,6 +645,9 @@ int main(int argc, char **argv) {
                 "monotonic pairs %d\n", g_fits, g_refused, g_refusedMid, g_forced, g_sentAfterRise, g_monoPairs);
     for (const auto &kv : g_minToolRoom)
         std::printf("  smallest reply room in a tool round, window %6d: %d\n", kv.first, kv.second);
+    for (const auto &kv : g_minFinalRoom)
+        std::printf("  final round, window %6d: smallest reply room %d (reserve %d), below it %d times\n",
+                    kv.first, kv.second, replyReserve(kv.first), g_finalBelowReserve[kv.first]);
     const char *inv[] = {"1-protocol", "2-argshape", "3-structure", "4-overflow", "5-toolroom",
                          "6-idempotent", "7-monotonic", "8-summary", "9-forced", "10-factor",
                          "11-floor"};
