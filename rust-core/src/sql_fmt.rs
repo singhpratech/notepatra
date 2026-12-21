@@ -75,6 +75,13 @@ pub fn format_sql_compact(
     )
 }
 
+/// The masking scanners below copy input bytes verbatim and only split or
+/// insert at ASCII bytes, so their output is always valid UTF-8. Lossy
+/// conversion is a belt-and-braces fallback, never expected to run.
+fn bytes_to_string(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
+}
+
 /// v0.1.92 — Protect T-SQL bracket-quoted identifiers (`[onelook-db-1]`,
 /// `[Order Details]`, `[my-db].[dbo].[my-table]`) so neither the primary
 /// parser nor the legacy sqlformat fallback can mangle them. Everything
@@ -86,7 +93,10 @@ pub fn format_sql_compact(
 /// placeholders in the formatted output.
 fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
     let bytes = input.as_bytes();
-    let mut out = String::with_capacity(input.len());
+    // Bytes, not chars: the scan walks UTF-8 bytes, and pushing each byte
+    // `as char` turned every non-ASCII character into mojibake (N'राम' came
+    // back as N'à¤°à¤¾à¤®'). Copy bytes verbatim; every split point is ASCII.
+    let mut out: Vec<u8> = Vec::with_capacity(input.len());
     let mut originals: Vec<String> = Vec::new();
     let mut i = 0;
     let mut in_single = false;
@@ -98,7 +108,7 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
         let c = bytes[i];
 
         if in_line_comment {
-            out.push(c as char);
+            out.push(c);
             if c == b'\n' {
                 in_line_comment = false;
             }
@@ -106,9 +116,9 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
             continue;
         }
         if in_block_comment {
-            out.push(c as char);
+            out.push(c);
             if c == b'*' && i + 1 < bytes.len() && bytes[i + 1] == b'/' {
-                out.push('/');
+                out.push(b'/');
                 in_block_comment = false;
                 i += 2;
                 continue;
@@ -117,11 +127,11 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
             continue;
         }
         if in_single {
-            out.push(c as char);
+            out.push(c);
             if c == b'\'' {
                 // Handle SQL '' escape — stays inside string.
                 if i + 1 < bytes.len() && bytes[i + 1] == b'\'' {
-                    out.push('\'');
+                    out.push(b'\'');
                     i += 2;
                     continue;
                 }
@@ -131,7 +141,7 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
             continue;
         }
         if in_double {
-            out.push(c as char);
+            out.push(c);
             if c == b'"' {
                 in_double = false;
             }
@@ -142,25 +152,25 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
         // Not inside any quote/comment — check for new state entry.
         if c == b'\'' {
             in_single = true;
-            out.push('\'');
+            out.push(b'\'');
             i += 1;
             continue;
         }
         if c == b'"' {
             in_double = true;
-            out.push('"');
+            out.push(b'"');
             i += 1;
             continue;
         }
         if c == b'-' && i + 1 < bytes.len() && bytes[i + 1] == b'-' {
             in_line_comment = true;
-            out.push_str("--");
+            out.extend_from_slice(b"--");
             i += 2;
             continue;
         }
         if c == b'/' && i + 1 < bytes.len() && bytes[i + 1] == b'*' {
             in_block_comment = true;
-            out.push_str("/*");
+            out.extend_from_slice(b"/*");
             i += 2;
             continue;
         }
@@ -188,17 +198,17 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
                     .to_string();
                 let placeholder = format!("__NP_BR_{}__", originals.len());
                 originals.push(original);
-                out.push_str(&placeholder);
+                out.extend_from_slice(placeholder.as_bytes());
                 i = j + 1;
                 continue;
             }
             // Unmatched `[` — leave as-is so the parser can flag the issue.
         }
 
-        out.push(c as char);
+        out.push(c);
         i += 1;
     }
-    (out, originals)
+    (bytes_to_string(out), originals)
 }
 
 /// Restore protected bracket identifiers in the formatted output. Walks
@@ -226,7 +236,8 @@ fn restore_bracket_identifiers(output: &str, originals: &[String]) -> String {
 fn split_tsql_go_batches(input: &str) -> Vec<String> {
     let bytes = input.as_bytes();
     let mut batches: Vec<String> = Vec::new();
-    let mut cur = String::with_capacity(input.len());
+    // Bytes, not chars — see protect_bracket_identifiers.
+    let mut cur: Vec<u8> = Vec::with_capacity(input.len());
     let mut i = 0;
     let mut in_single = false;
     let mut in_double = false;
@@ -236,7 +247,7 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
     while i < bytes.len() {
         let c = bytes[i];
         if in_line_comment {
-            cur.push(c as char);
+            cur.push(c);
             if c == b'\n' {
                 in_line_comment = false;
             }
@@ -244,9 +255,9 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
             continue;
         }
         if in_block_comment {
-            cur.push(c as char);
+            cur.push(c);
             if c == b'*' && i + 1 < bytes.len() && bytes[i + 1] == b'/' {
-                cur.push('/');
+                cur.push(b'/');
                 in_block_comment = false;
                 i += 2;
                 continue;
@@ -255,10 +266,10 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
             continue;
         }
         if in_single {
-            cur.push(c as char);
+            cur.push(c);
             if c == b'\'' {
                 if i + 1 < bytes.len() && bytes[i + 1] == b'\'' {
-                    cur.push('\'');
+                    cur.push(b'\'');
                     i += 2;
                     continue;
                 }
@@ -268,7 +279,7 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
             continue;
         }
         if in_double {
-            cur.push(c as char);
+            cur.push(c);
             if c == b'"' {
                 in_double = false;
             }
@@ -277,25 +288,25 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
         }
         if c == b'\'' {
             in_single = true;
-            cur.push('\'');
+            cur.push(b'\'');
             i += 1;
             continue;
         }
         if c == b'"' {
             in_double = true;
-            cur.push('"');
+            cur.push(b'"');
             i += 1;
             continue;
         }
         if c == b'-' && i + 1 < bytes.len() && bytes[i + 1] == b'-' {
             in_line_comment = true;
-            cur.push_str("--");
+            cur.extend_from_slice(b"--");
             i += 2;
             continue;
         }
         if c == b'/' && i + 1 < bytes.len() && bytes[i + 1] == b'*' {
             in_block_comment = true;
-            cur.push_str("/*");
+            cur.extend_from_slice(b"/*");
             i += 2;
             continue;
         }
@@ -324,21 +335,22 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
                 }
                 if k == bytes.len() || bytes[k] == b'\n' {
                     // Commit current batch, advance past the line.
-                    let trimmed = cur.trim_end_matches(['\n', '\r']).to_string();
+                    let batch = bytes_to_string(std::mem::take(&mut cur));
+                    let trimmed = batch.trim_end_matches(['\n', '\r']).to_string();
                     if !trimmed.trim().is_empty() {
                         batches.push(trimmed);
                     }
-                    cur = String::new();
                     i = if k < bytes.len() { k + 1 } else { k };
                     continue;
                 }
             }
         }
 
-        cur.push(c as char);
+        cur.push(c);
         i += 1;
     }
-    let trimmed = cur.trim_end_matches(['\n', '\r']).to_string();
+    let batch = bytes_to_string(cur);
+    let trimmed = batch.trim_end_matches(['\n', '\r']).to_string();
     if !trimmed.trim().is_empty() {
         batches.push(trimmed);
     }
@@ -355,7 +367,8 @@ fn split_tsql_go_batches(input: &str) -> Vec<String> {
 /// parses cleanly. The original PRINT is restored verbatim after format.
 fn protect_print_statements(input: &str) -> (String, Vec<String>) {
     let bytes = input.as_bytes();
-    let mut out = String::with_capacity(input.len());
+    // Bytes, not chars — see protect_bracket_identifiers.
+    let mut out: Vec<u8> = Vec::with_capacity(input.len());
     let mut originals: Vec<String> = Vec::new();
     let mut i = 0;
     let mut at_stmt_start = true; // true at file start; true after `;` + ws
@@ -367,7 +380,7 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
     while i < bytes.len() {
         let c = bytes[i];
         if in_line_comment {
-            out.push(c as char);
+            out.push(c);
             if c == b'\n' {
                 in_line_comment = false;
             }
@@ -375,9 +388,9 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
             continue;
         }
         if in_block_comment {
-            out.push(c as char);
+            out.push(c);
             if c == b'*' && i + 1 < bytes.len() && bytes[i + 1] == b'/' {
-                out.push('/');
+                out.push(b'/');
                 in_block_comment = false;
                 i += 2;
                 continue;
@@ -386,10 +399,10 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
             continue;
         }
         if in_single {
-            out.push(c as char);
+            out.push(c);
             if c == b'\'' {
                 if i + 1 < bytes.len() && bytes[i + 1] == b'\'' {
-                    out.push('\'');
+                    out.push(b'\'');
                     i += 2;
                     continue;
                 }
@@ -399,7 +412,7 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
             continue;
         }
         if in_double {
-            out.push(c as char);
+            out.push(c);
             if c == b'"' {
                 in_double = false;
             }
@@ -408,38 +421,38 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
         }
         if c == b'\'' {
             in_single = true;
-            out.push('\'');
+            out.push(b'\'');
             at_stmt_start = false;
             i += 1;
             continue;
         }
         if c == b'"' {
             in_double = true;
-            out.push('"');
+            out.push(b'"');
             at_stmt_start = false;
             i += 1;
             continue;
         }
         if c == b'-' && i + 1 < bytes.len() && bytes[i + 1] == b'-' {
             in_line_comment = true;
-            out.push_str("--");
+            out.extend_from_slice(b"--");
             i += 2;
             continue;
         }
         if c == b'/' && i + 1 < bytes.len() && bytes[i + 1] == b'*' {
             in_block_comment = true;
-            out.push_str("/*");
+            out.extend_from_slice(b"/*");
             i += 2;
             continue;
         }
         if c == b';' {
-            out.push(';');
+            out.push(b';');
             i += 1;
             at_stmt_start = true;
             continue;
         }
         if c == b' ' || c == b'\t' || c == b'\n' || c == b'\r' {
-            out.push(c as char);
+            out.push(c);
             i += 1;
             continue;
         }
@@ -485,7 +498,7 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
                     .to_string();
                 let placeholder = format!("SELECT '__NP_PR_{}__'", originals.len());
                 originals.push(original);
-                out.push_str(&placeholder);
+                out.extend_from_slice(placeholder.as_bytes());
                 i = j;
                 at_stmt_start = false;
                 continue;
@@ -493,10 +506,10 @@ fn protect_print_statements(input: &str) -> (String, Vec<String>) {
             at_stmt_start = false;
         }
 
-        out.push(c as char);
+        out.push(c);
         i += 1;
     }
-    (out, originals)
+    (bytes_to_string(out), originals)
 }
 
 fn restore_print_statements(output: &str, originals: &[String]) -> String {
@@ -602,8 +615,12 @@ fn format_one_batch(
         masked_input.as_str()
     };
 
+    // The AST printer has nowhere to put comments: every `-- note` and
+    // `/* note */` vanished from the output, in every dialect. Input that
+    // carries a comment goes through sqlformat, which keeps them.
+    let has_comment = contains_sql_comment(parse_target);
     let raw = match Parser::parse_sql(&*dialect, parse_target) {
-        Ok(stmts) if !stmts.is_empty() => {
+        Ok(stmts) if !stmts.is_empty() && !has_comment => {
             let mut out = String::new();
             for (i, stmt) in stmts.iter().enumerate() {
                 if i > 0 {
@@ -636,19 +653,48 @@ fn format_one_batch(
                 ..FormatOptions::default()
             };
             let legacy = legacy_format(parse_target, &QueryParams::None, &options);
-            format!(
-                "-- (parser fallback: syntax unsupported by our parser)\n{}",
-                if compact {
-                    compress_whitespace(&legacy)
-                } else {
-                    legacy
-                }
-            )
+            let body = if compact {
+                compress_whitespace(&legacy)
+            } else {
+                legacy
+            };
+            if has_comment && Parser::parse_sql(&*dialect, parse_target).is_ok() {
+                // Parsed fine; sqlformat ran only to keep the comments.
+                body
+            } else {
+                format!(
+                    "-- (parser fallback: syntax unsupported by our parser)\n{}",
+                    body
+                )
+            }
         }
     };
 
     let with_brackets = restore_bracket_identifiers(&raw, &bracket_originals);
     restore_print_statements(&with_brackets, &print_originals)
+}
+
+/// True when `sql` holds a `--` or `/* */` comment outside string literals
+/// and quoted identifiers (`'…'`, `"…"`, `` `…` ``, `[…]`).
+fn contains_sql_comment(sql: &str) -> bool {
+    let b = sql.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        match b[i] {
+            q @ (b'\'' | b'"' | b'`' | b'[') => {
+                let close = if q == b'[' { b']' } else { q };
+                i += 1;
+                while i < b.len() && b[i] != close {
+                    i += 1;
+                }
+            }
+            b'-' if b.get(i + 1) == Some(&b'-') => return true,
+            b'/' if b.get(i + 1) == Some(&b'*') => return true,
+            _ => {}
+        }
+        i += 1;
+    }
+    false
 }
 
 // Collapse the writer's expanded form into a tight one-line-where-possible
@@ -660,7 +706,27 @@ fn compress_whitespace(input: &str) -> String {
     let mut in_str = false;
     let mut last_was_space = false;
     let mut prev = '\0';
-    for ch in input.chars() {
+    let mut in_line_comment = false;
+    let mut chars = input.chars().peekable();
+    while let Some(ch) = chars.next() {
+        // A `--` comment runs to the end of its line: joining the next line
+        // onto it would comment out real SQL. Keep it and its newline.
+        if in_line_comment {
+            out.push(ch);
+            if ch == '\n' {
+                in_line_comment = false;
+                last_was_space = true;
+            }
+            prev = ch;
+            continue;
+        }
+        if !in_str && ch == '-' && chars.peek() == Some(&'-') {
+            in_line_comment = true;
+            out.push(ch);
+            last_was_space = false;
+            prev = ch;
+            continue;
+        }
         if ch == '\'' && prev != '\\' {
             in_str = !in_str;
             out.push(ch);
@@ -1004,13 +1070,13 @@ impl Writer {
             other => format!("{}", other),
         };
         let table = if let Some(alias) = &ins.table_alias {
-            format!("{} {} {}", table_str, self.kw("AS"), alias.value)
+            format!("{} {} {}", table_str, self.kw("AS"), alias)
         } else {
             table_str
         };
         head.push_str(&table);
         if !ins.columns.is_empty() {
-            let cols: Vec<String> = ins.columns.iter().map(|c| c.value.clone()).collect();
+            let cols: Vec<String> = ins.columns.iter().map(|c| c.to_string()).collect();
             // Stack columns one-per-line if there are 4+ or the inline form
             // is wide (matches SELECT projection behavior).
             let inline = format!("{} ({})", head, cols.join(", "));
@@ -1288,7 +1354,7 @@ impl Writer {
     }
 
     fn write_cte(&mut self, cte: &Cte) {
-        let name = cte.alias.name.value.clone();
+        let name = cte.alias.name.to_string();
         self.push(&format!("{} {} (\n", name, self.kw("AS")));
         self.level += 1;
         self.write_query(&cte.query);
@@ -1440,7 +1506,7 @@ impl Writer {
                     "{} {} {}",
                     self.fmt_expr_pretty(expr, 1),
                     self.kw("AS"),
-                    alias.value
+                    alias
                 )
             }
             SelectItem::QualifiedWildcard(kind, _) => match kind {
@@ -1552,7 +1618,7 @@ impl Writer {
             TableFactor::Table { name, alias, .. } => {
                 let base = fmt_object_name(name);
                 let s = if let Some(a) = alias {
-                    format!("{} {}", base, a.name.value)
+                    format!("{} {}", base, a.name)
                 } else {
                     base
                 };
@@ -1574,7 +1640,7 @@ impl Writer {
                 self.push(&self.indent());
                 self.push(")");
                 if let Some(a) = alias {
-                    self.push(&format!(" {}", a.name.value));
+                    self.push(&format!(" {}", a.name));
                 }
             }
             other => {
@@ -1752,7 +1818,9 @@ fn apply_keyword_case(input: &str, uppercase: bool) -> String {
         "WITH",
     ];
 
-    let mut out = String::with_capacity(input.len());
+    // Bytes, not chars: pushing each byte `as char` mangled every non-ASCII
+    // character in literals, quoted identifiers and comments.
+    let mut out: Vec<u8> = Vec::with_capacity(input.len());
     let bytes = input.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
@@ -1760,14 +1828,14 @@ fn apply_keyword_case(input: &str, uppercase: bool) -> String {
         // Single-quoted string literal — copy verbatim including the SQL ''
         // escape for embedded single-quote.
         if c == b'\'' {
-            out.push('\'');
+            out.push(b'\'');
             i += 1;
             while i < bytes.len() {
                 let b = bytes[i];
-                out.push(b as char);
+                out.push(b);
                 if b == b'\'' {
                     if i + 1 < bytes.len() && bytes[i + 1] == b'\'' {
-                        out.push('\'');
+                        out.push(b'\'');
                         i += 2;
                         continue;
                     }
@@ -1781,11 +1849,11 @@ fn apply_keyword_case(input: &str, uppercase: bool) -> String {
         // Quoted identifier — `"…"`, `` `…` ``, or `[…]`. Each preserved.
         if c == b'"' || c == b'`' || c == b'[' {
             let close = if c == b'[' { b']' } else { c };
-            out.push(c as char);
+            out.push(c);
             i += 1;
             while i < bytes.len() {
                 let b = bytes[i];
-                out.push(b as char);
+                out.push(b);
                 if b == close {
                     i += 1;
                     break;
@@ -1804,25 +1872,28 @@ fn apply_keyword_case(input: &str, uppercase: bool) -> String {
             let upper = word.to_uppercase();
             if KEYWORDS.binary_search(&upper.as_str()).is_ok() {
                 if uppercase {
-                    out.push_str(&upper);
+                    out.extend_from_slice(upper.as_bytes());
                 } else {
-                    out.push_str(&word.to_lowercase());
+                    out.extend_from_slice(word.to_lowercase().as_bytes());
                 }
             } else {
-                out.push_str(word);
+                out.extend_from_slice(word.as_bytes());
             }
             continue;
         }
-        out.push(c as char);
+        out.push(c);
         i += 1;
     }
-    out
+    bytes_to_string(out)
 }
 
+// Ident's Display keeps the quote style: `"My Table"`, `` `my table` ``,
+// `[My Table]`. Printing `ident.value` dropped the quotes, so
+// `FROM "My Table"` came back as `FROM My Table`, which no longer parses.
 fn fmt_object_name(n: &ObjectName) -> String {
     n.0.iter()
         .map(|p| match p {
-            ObjectNamePart::Identifier(ident) => ident.value.clone(),
+            ObjectNamePart::Identifier(ident) => ident.to_string(),
         })
         .collect::<Vec<_>>()
         .join(".")
@@ -2575,5 +2646,121 @@ mod tests {
         assert!(out.contains("    u.email,"));
         assert!(out.contains("    ON"));
         assert!(out.trim_end().ends_with(';'));
+    }
+}
+
+#[cfg(test)]
+mod unicode_tests {
+    use super::*;
+
+    fn both(sql: &str, dialect: &str) -> [String; 2] {
+        [
+            format_sql_dialect(sql, 4, true, dialect),
+            format_sql_compact(sql, 4, true, dialect),
+        ]
+    }
+
+    // The T-SQL masking scanners pushed each UTF-8 byte `as char`, so every
+    // non-ASCII character inside literals and identifiers became mojibake.
+    #[test]
+    fn tsql_keeps_non_ascii_literals_and_identifiers_byte_identical() {
+        let sql =
+            "SELECT N'राम', [नाम], 'café', 中文 FROM [दुकान].[dbo].[बिक्री] WHERE x = N'文件'\n";
+        for out in both(sql, "tsql") {
+            for piece in [
+                "N'राम'",
+                "[नाम]",
+                "'café'",
+                "中文",
+                "[दुकान].[dbo].[बिक्री]",
+                "N'文件'",
+            ] {
+                assert!(out.contains(piece), "missing {piece} in {out:?}");
+            }
+            assert!(!out.contains('\u{00E0}'), "mojibake in {out:?}");
+        }
+    }
+
+    #[test]
+    fn tsql_go_batches_and_print_keep_non_ascii() {
+        let sql = "PRINT N'नमस्ते दुनिया';\nGO\nSELECT 'é' AS [स्तंभ]\nGO\n";
+        for out in both(sql, "tsql") {
+            assert!(out.contains("PRINT N'नमस्ते दुनिया'"), "{out:?}");
+            assert!(out.contains("'é'"), "{out:?}");
+            assert!(out.contains("[स्तंभ]"), "{out:?}");
+        }
+    }
+
+    #[test]
+    fn keyword_case_pass_keeps_non_ascii() {
+        assert_eq!(
+            apply_keyword_case("select 'café', \"नाम\" from t", true),
+            "SELECT 'café', \"नाम\" FROM t"
+        );
+    }
+
+    // fmt_object_name printed ident.value and dropped the quotes, so
+    // `FROM "My Table"` came back as `FROM My Table`.
+    #[test]
+    fn quoted_identifiers_keep_their_quotes_in_every_dialect() {
+        for d in [
+            "postgres", "mysql", "sqlite", "tsql", "ansi", "generic", "oracle",
+        ] {
+            for out in both("SELECT \"a b\" FROM \"My Table\" AS \"t x\"", d) {
+                assert!(out.contains("\"My Table\""), "[{d}] {out:?}");
+                assert!(out.contains("\"t x\""), "[{d}] {out:?}");
+            }
+        }
+        for d in ["mysql", "generic"] {
+            for out in both("SELECT `a b` FROM `My Table`", d) {
+                assert!(out.contains("`My Table`"), "[{d}] {out:?}");
+                assert!(out.contains("`a b`"), "[{d}] {out:?}");
+            }
+        }
+        for out in both(
+            "INSERT INTO \"Sales Data\" (\"Unit Price\") VALUES (1)",
+            "postgres",
+        ) {
+            assert!(out.contains("\"Sales Data\""), "{out:?}");
+            assert!(out.contains("\"Unit Price\""), "{out:?}");
+        }
+        for out in both(
+            "WITH \"My CTE\" AS (SELECT 1) SELECT * FROM \"My CTE\"",
+            "postgres",
+        ) {
+            assert_eq!(out.matches("\"My CTE\"").count(), 2, "{out:?}");
+        }
+    }
+
+    // The AST printer dropped every comment, in every dialect.
+    #[test]
+    fn comments_survive_formatting_in_every_dialect() {
+        for d in ["mysql", "tsql", "postgres", "sqlite", "ansi"] {
+            for comment in ["-- trailing note", "-- टिप्पणी हिन्दी", "/* 中文 block */"]
+            {
+                let sql = format!("SELECT a, b FROM t {comment}\nWHERE a = 1;\n");
+                for out in both(&sql, d) {
+                    assert!(out.contains(comment), "[{d}] {comment} lost: {out:?}");
+                    // The line after a `--` comment must not be joined onto it.
+                    if comment.starts_with("--") {
+                        let line = out.lines().find(|l| l.contains(comment)).unwrap();
+                        assert!(
+                            !line.contains("WHERE"),
+                            "[{d}] WHERE commented out: {out:?}"
+                        );
+                    }
+                    assert!(!out.contains("parser fallback"), "[{d}] {out:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn comment_detector_ignores_quoted_text() {
+        assert!(!contains_sql_comment(
+            "SELECT '--x', \"/*y\", [a--b], `c--`"
+        ));
+        assert!(contains_sql_comment("SELECT 1 -- x"));
+        assert!(contains_sql_comment("SELECT 'it''s' /* x */"));
     }
 }
