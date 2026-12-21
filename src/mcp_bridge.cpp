@@ -630,7 +630,13 @@ QStringList jsonStrings(const QJsonValue &v) {
 
 // Branch-name rules live in git_branch_name.h (shared with the tests).
 bool validBranchName(const QString &n) { return GitBranchName::isValid(n); }
-QString branchNameCodePoints(const QString &n) { return GitBranchName::codePointList(n); }
+// " [code points: U+...]" after a non-ASCII branch name on the approval card.
+QString branchNameCodePoints(const QString &n) {
+    const QString cps = GitBranchName::codePointList(n);
+    if (cps.isEmpty()) return QString();
+    //: Approval card: %1 lists the branch name's characters as U+XXXX code points.
+    return QLatin1Char(' ') + QCoreApplication::translate("McpBridge", "[code points: %1]").arg(cps);
+}
 
 struct SearchHit {
     QString path;

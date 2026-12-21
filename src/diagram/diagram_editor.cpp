@@ -324,7 +324,7 @@ void DiagramEditor::importMermaid() {
     QString npd;
     connect(bb, &QDialogButtonBox::accepted, &dlg, [&] {
         QString why;
-        npd = Npd::mermaidToNpd(edit->toPlainText(), &why);
+        npd = Npd::mermaidToNpd(edit->toPlainText(), nullptr, &why);
         if (npd.trimmed().isEmpty()) {
             error->setText(why.isEmpty() ? tr("Nothing to import.") : why);
             error->show();
