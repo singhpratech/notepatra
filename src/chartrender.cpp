@@ -131,12 +131,42 @@ static int groupedNumberStyles(const QString &in, double *out, bool *evidence) {
     return styles;
 }
 
-// `data` with every qualifying column's string cells replaced by numbers.
-static QJsonArray normalizeGroupedNumberColumns(const QJsonArray &data) {
-    QStringList keys;
-    for (const QJsonValue &r : data)
-        for (const QString &k : r.toObject().keys())
-            if (!keys.contains(k)) keys << k;
+// The measure columns of a spec: the fields whose values are plotted as
+// numbers. Label / category columns (x, label, series) are never listed, so
+// "1,000,000" as a bar label keeps its digits. A histogram's x IS its measure.
+static QStringList measureColumns(const QJsonObject &spec) {
+    const QString type = spec.value("type").toString().toLower();
+    QStringList cols;
+    auto addField = [&](const char *key) {
+        const QJsonValue v = spec.value(QLatin1String(key));
+        if (v.isString() && !v.toString().isEmpty()) cols << v.toString();
+        else if (v.isArray())
+            for (const QJsonValue &e : v.toArray())
+                if (e.isString() && !e.toString().isEmpty()) cols << e.toString();
+    };
+    if (type == "histogram") {
+        addField("x");
+    } else if (type == "pie" || type == "donut") {
+        addField("value");
+        if (cols.isEmpty()) addField("y");
+    } else {
+        addField("y");
+        addField("value");
+    }
+    addField("size");
+    QStringList labels;
+    if (type != "histogram") labels << spec.value("x").toString();
+    labels << spec.value("label").toString() << spec.value("color").toString()
+           << spec.value("series").toString();
+    QStringList out;
+    for (const QString &c : cols)
+        if (!labels.contains(c) && !out.contains(c)) out << c;
+    return out;
+}
+
+// `data` with every qualifying measure column's string cells replaced by
+// numbers. Columns not in `keys` are left exactly as they were.
+static QJsonArray normalizeGroupedNumberColumns(const QJsonArray &data, const QStringList &keys) {
     QJsonArray out = data;
     for (const QString &k : keys) {
         int common = kPlain | kWestern | kIndian;
@@ -1157,7 +1187,8 @@ QWidget *renderFromObject(const QJsonObject &specIn,
                           bool withExpandButton) {
     QJsonObject spec = specIn;
     if (spec.value("data").isArray())
-        spec["data"] = normalizeGroupedNumberColumns(spec.value("data").toArray());
+        spec["data"] = normalizeGroupedNumberColumns(spec.value("data").toArray(),
+                                                     measureColumns(spec));
     const QString type = spec.value("type").toString().toLower();
 
 #ifdef NOTEPATRA_WITH_WEBENGINE

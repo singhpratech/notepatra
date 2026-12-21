@@ -16,6 +16,11 @@
 #include <QtCharts/QBarCategoryAxis>
 #include <QtCharts/QBarSeries>
 #include <QtCharts/QBarSet>
+#include <QtCharts/QBoxPlotSeries>
+#include <QtCharts/QBoxSet>
+#include <QtCharts/QCategoryAxis>
+#include <QtCharts/QPieSeries>
+#include <QtCharts/QPieSlice>
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QValueAxis>
@@ -112,6 +117,67 @@ static void testColumnDecision() {
     check(v.isEmpty(), "one-comma column with no other evidence stays text, as before");
 }
 
+// Every piece of text a chart shows: axis categories, slice and box labels,
+// series and bar-set names.
+static QStringList chartTexts(QChart *c) {
+    QStringList t;
+    if (!c) return t;
+    for (QAbstractAxis *a : c->axes()) {
+        if (auto *ba = qobject_cast<QBarCategoryAxis *>(a)) t << ba->categories();
+        if (auto *ca = qobject_cast<QCategoryAxis *>(a)) t << ca->categoriesLabels();
+    }
+    for (QAbstractSeries *s : c->series()) {
+        t << s->name();
+        if (auto *ps = qobject_cast<QPieSeries *>(s))
+            for (QPieSlice *sl : ps->slices()) t << sl->label();
+        if (auto *bs = qobject_cast<QAbstractBarSeries *>(s))
+            for (QBarSet *set : bs->barSets()) t << set->label();
+        if (auto *bx = qobject_cast<QBoxPlotSeries *>(s))
+            for (QBoxSet *set : bx->boxSets()) t << set->label();
+    }
+    return t;
+}
+
+// Labels that look like grouped numbers stay text in every chart type; only
+// the measure column is read as numbers.
+static void testLabelsKeepTheirText() {
+    std::printf("=== number-like labels keep their text ===\n");
+    const QStringList labels{"1,000,000", "2,500,000", "1,234,567", QString::fromUtf8("₹5,00,000")};
+    QJsonArray rows;
+    for (int i = 0; i < labels.size(); ++i)
+        rows.append(QJsonObject{{"band", labels[i]}, {"n", QString("1,%100,000").arg(i + 1)},
+                                {"m", QString::number(i + 2)}});
+    struct T { const char *type; QJsonObject extra; };
+    const T types[] = {
+        {"bar", {}},           {"bar", {{"multiColor", false}}}, {"horizontal-bar", {}},
+        {"line", {}},          {"area", {}},                     {"scatter", {}},
+        {"pie", {{"label", "band"}, {"value", "n"}}},           {"donut", {{"label", "band"}, {"value", "n"}}},
+        {"boxplot", {}},
+    };
+    for (const T &k : types) {
+        QJsonObject spec{{"type", k.type}, {"x", "band"}, {"y", "n"}, {"data", rows}};
+        for (auto it = k.extra.begin(); it != k.extra.end(); ++it) spec[it.key()] = it.value();
+        QWidget *w = ChartRender::renderFromObject(spec, nullptr, nullptr, false);
+        const QStringList texts = chartTexts(chartOf(w));
+        const QString all = texts.join(QLatin1Char('|'));
+        bool everyLabel = true;
+        for (const QString &l : labels)
+            if (!all.contains(l)) everyLabel = false;
+        check(chartOf(w) && everyLabel && !all.contains("e+0") && !all.contains("500000"),
+              QString("%1%2: labels shown as written (%3)")
+                  .arg(k.type, k.extra.contains("multiColor") ? " (one colour)" : "", all.left(160)));
+        delete w;
+    }
+    // A multi-measure bar keeps its labels too.
+    QWidget *w = ChartRender::renderFromObject(
+        QJsonObject{{"type", "bar"}, {"x", "band"}, {"y", QJsonArray{"n", "m"}}, {"data", rows}},
+        nullptr, nullptr, false);
+    const QString all = chartTexts(chartOf(w)).join('|');
+    check(all.contains("1,000,000") && all.contains(QString::fromUtf8("₹5,00,000")) && !all.contains("e+0"),
+          "multi-bar: labels shown as written (" + all.left(120) + ")");
+    delete w;
+}
+
 static QValueAxis *yAxisOf(QChart *c) {
     for (QAbstractAxis *a : c->axes(Qt::Vertical))
         if (auto *va = qobject_cast<QValueAxis *>(a)) return va;
@@ -152,6 +218,7 @@ int main(int argc, char **argv) {
     testIndianNumbers();
     testAsciiUnchanged();
     testColumnDecision();
+    testLabelsKeepTheirText();
     testMultiColourAxisRange();
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
