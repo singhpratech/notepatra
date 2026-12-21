@@ -935,10 +935,11 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
                         && c == b'\''
                         && i > 0
                         && matches!(b[i - 1], b'E' | b'e')
-                        // `नामE'…'` and `a$E'…'` are a name, then a plain string.
+                        // `नामE'…'` is a name, then a plain string. (After a
+                        // `$$…$$` body, `E'…'` is an E-string.)
                         && (i < 2
                             || !(b[i - 2].is_ascii_alphanumeric()
-                                || matches!(b[i - 2], b'_' | b'$')
+                                || b[i - 2] == b'_'
                                 || b[i - 2] >= 0x80)));
                 i += 1;
                 while i < b.len() {
@@ -3718,6 +3719,23 @@ mod unicode_tests {
         }
     }
 
+    // PostgreSQL: `E'…'` takes backslash escapes, unless the E ends a name.
+    #[test]
+    fn e_string_prefix_follows_postgres() {
+        let pg = lex_rules("postgres");
+        let quoted = |sql: &str| -> Vec<String> {
+            sql_segments(sql, pg)
+                .into_iter()
+                .filter(|(k, _)| *k == Seg::Quoted)
+                .map(|(_, r)| sql[r].to_string())
+                .collect()
+        };
+        assert_eq!(quoted("SELECT E'a\\'b'"), ["'a\\'b'"]);
+        assert_eq!(quoted("SELECT $$x$$E'a\\'b'"), ["$$x$$", "'a\\'b'"]);
+        assert_eq!(quoted("SELECT नामE'a\\'b'"), ["'a\\'", "'"]);
+        assert_eq!(quoted("SELECT xE'a\\'b'"), ["'a\\'", "'"]);
+    }
+
     // sqlparser prints a MERGE's INSERT action without its keyword.
     #[test]
     fn merge_insert_keeps_its_keyword() {
@@ -3763,7 +3781,7 @@ mod unicode_tests {
                         && ch == '\''
                         && i > 0
                         && matches!(c[i - 1], 'E' | 'e')
-                        && (i < 2 || !is_name(c[i - 2])));
+                        && (i < 2 || !(c[i - 2].is_alphanumeric() || c[i - 2] == '_')));
                 i += 1;
                 while i < n {
                     if bs && c[i] == '\\' {
