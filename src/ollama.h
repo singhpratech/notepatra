@@ -10,6 +10,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 
 class OllamaClient : public QObject {
@@ -191,6 +192,10 @@ private:
     QString m_fullResponse;
     QByteArray m_sseBuffer;  // for OpenAI SSE — frames span packets
     QByteArray m_ndjsonBuffer;  // for Ollama NDJSON — a line can span packets too
+    // The reply m_ndjsonBuffer belongs to. A buffer left by one reply must
+    // never be read as the start of the next one (a stale tool-call + done
+    // frame replayed into the follow-up request loops the agent forever).
+    QPointer<QNetworkReply> m_ndjsonOwner;
     bool m_done = false;
 
     // v0.1.35 — Conversation history for the agent loop. Each entry is

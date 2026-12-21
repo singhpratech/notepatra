@@ -1004,21 +1004,23 @@ void OllamaClient::onReadyReadOllama() {
     // A network read can end in the middle of a line, even in the middle of
     // a UTF-8 character inside a token. Keep the unfinished tail for the
     // next read; parse only complete lines.
-    m_ndjsonBuffer += m_reply->readAll();
+    // The buffer is taken out before parsing: a handler below may start the
+    // next request, and that request must start from an empty buffer.
+    if (m_ndjsonOwner != m_reply) m_ndjsonBuffer.clear();
+    const QByteArray buf = m_ndjsonBuffer + m_reply->readAll();
+    m_ndjsonBuffer.clear();
+    m_ndjsonOwner = m_reply;
     const QNetworkReply *reply = m_reply;
     int from = 0;
     int nl;
-    while ((nl = m_ndjsonBuffer.indexOf('\n', from)) >= 0) {
-        const QByteArray line = m_ndjsonBuffer.mid(from, nl - from);
+    while ((nl = buf.indexOf('\n', from)) >= 0) {
+        const QByteArray line = buf.mid(from, nl - from);
         from = nl + 1;
         // Stop if this request ended, or a signal handler cancelled it or
         // started another one: the rest of the buffer is not theirs.
-        if (!handleOllamaLine(line) || m_reply != reply) {
-            if (m_reply == reply) m_ndjsonBuffer.clear();
-            return;
-        }
+        if (!handleOllamaLine(line) || m_reply != reply) return;
     }
-    m_ndjsonBuffer.remove(0, from);
+    if (m_reply == reply) m_ndjsonBuffer = buf.mid(from);
 }
 
 bool OllamaClient::handleOllamaLine(const QByteArray &line) {
@@ -1339,8 +1341,10 @@ void OllamaClient::onFinishedOllama() {
     if (!m_reply) return;
     // Lines still waiting for their newline, plus the last bytes. A final
     // line without a newline is parsed too when it is complete JSON.
-    QByteArray remaining = m_ndjsonBuffer + m_reply->readAll();
+    QByteArray remaining =
+        (m_ndjsonOwner == m_reply ? m_ndjsonBuffer : QByteArray()) + m_reply->readAll();
     m_ndjsonBuffer.clear();
+    m_ndjsonOwner.clear();
     const int httpStatus =
         m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
