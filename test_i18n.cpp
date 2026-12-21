@@ -26,6 +26,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
+#include <QFontDatabase>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLayout>
@@ -35,6 +36,8 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
+#include <QStyle>
+#include <QStyleOptionGroupBox>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -364,6 +367,53 @@ private slots:
                                     .arg(last.left()).arg(last.right()).arg(bar->width())));
             QVERIFY2(bar->tabRect(0).left() >= 0, qPrintable(code));
         }
+    }
+
+    // Every group box title fits the rect the style draws it in, in every
+    // language: text past that rect is clipped ("Barra de herramientas" lost
+    // its last letter). Default font, and Noto Sans when installed.
+    void preferencesGroupTitlesFit() {
+        struct Box : QGroupBox {
+            using QGroupBox::initStyleOption;
+        };
+        QStringList codes{UiLanguage::englishCode()};
+        for (const UiLanguage::Language &l : UiLanguage::availableLanguages()) codes << l.code;
+        QVERIFY(codes.contains(QStringLiteral("es")) && codes.contains(QStringLiteral("pt_BR")));
+        const QFont appFont = QApplication::font();
+        QList<QFont> fonts{appFont};
+        if (QFontDatabase().families().contains(QStringLiteral("Noto Sans")))
+            fonts << QFont(QStringLiteral("Noto Sans"), appFont.pointSize());
+        QStringList clipped;
+        for (const QFont &font : fonts) {
+            QApplication::setFont(font);
+            qInfo("group titles in %s", qPrintable(QFontInfo(font).family()));
+            for (const QString &code : codes) {
+                UiLanguage::install(*qApp, code);
+                PreferencesDialog dlg;
+                dlg.resize(dlg.minimumSize());
+                dlg.show();
+                QApplication::processEvents();
+                int titled = 0;
+                for (QGroupBox *g : dlg.findChildren<QGroupBox *>()) {
+                    if (g->title().isEmpty()) continue;
+                    ++titled;
+                    QStyleOptionGroupBox opt;
+                    static_cast<Box *>(g)->initStyleOption(&opt);
+                    const QRect label = g->style()->subControlRect(QStyle::CC_GroupBox, &opt,
+                                                                   QStyle::SC_GroupBoxLabel, g);
+                    QString shown = g->title();
+                    shown.remove(QLatin1Char('&'));
+                    const int need = opt.fontMetrics.horizontalAdvance(shown);
+                    if (label.width() < need || label.right() >= g->width())
+                        clipped << QStringLiteral("%1, %2: \"%3\" needs %4 px, drawn in %5 px (box %6 px)")
+                                       .arg(code, QFontInfo(font).family(), shown)
+                                       .arg(need).arg(label.width()).arg(g->width());
+                }
+                QVERIFY2(titled >= 10, qPrintable(code));
+            }
+        }
+        QApplication::setFont(appFont);
+        QVERIFY2(clipped.isEmpty(), qPrintable(clipped.join(QLatin1Char('\n'))));
     }
 
     void preferencesInJapanese() {
