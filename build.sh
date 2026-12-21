@@ -58,7 +58,7 @@ check_deps() {
         echo "Install instructions:"
         case "$PLATFORM" in
             linux)
-                echo "  sudo apt install cmake build-essential qt5-qmake qtbase5-dev libqscintilla2-qt5-dev"
+                echo "  sudo apt install cmake build-essential qt5-qmake qtbase5-dev libqscintilla2-qt5-dev qttools5-dev qttools5-dev-tools"
                 echo "  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
                 ;;
             macos)

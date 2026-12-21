@@ -1,0 +1,286 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_i18n_ui_audit — the real UI in every bundled language.
+//
+// For each language (English, every :/i18n/notepatra_*.qm, and the
+// pseudo-locale en_XA when NOTEPATRA_I18N_DIR has it; or the comma list in
+// NOTEPATRA_AUDIT_LANGUAGES) it installs the translation, builds a real
+// MainWindow and walks:
+//   - the menu bar and every menu, recursively;
+//   - the main window's visible labels, buttons, group boxes and tab bars;
+//   - Preferences, every tab.
+// FAIL: a character with no glyph in the resolved font, Qt's font fallback
+//       included (QTextLayout glyph id 0), when the machine has a font for
+//       the language's script (otherwise the glyph check is reported as
+//       skipped for that language, naming the script);
+// FAIL: two top-level menus with the same mnemonic letter.
+// REPORT (not a failure yet): duplicate mnemonics inside a menu, text wider
+//       than its widget (label/button/group box/tab), menu-bar titles pushed
+//       into the overflow. A per-language summary goes to stdout and, when
+//       NOTEPATRA_AUDIT_REPORT=<file> is set, to that file.
+
+#include "mainwindow.h"
+#include "preferences.h"
+#include "ui_language.h"
+
+#include <QAbstractButton>
+#include <QAction>
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QFontDatabase>
+#include <QGlyphRun>
+#include <QGroupBox>
+#include <QHash>
+#include <QLabel>
+#include <QMenu>
+#include <QMenuBar>
+#include <QTabBar>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QTextDocument>
+#include <QTextLayout>
+#include <QTimer>
+
+#include <cstdio>
+
+namespace {
+
+int g_fail = 0;
+QStringList g_report;
+
+void line(const QString &s) {
+    std::printf("%s\n", qPrintable(s));
+    g_report << s;
+}
+
+QString plain(const QString &t) {
+    QString s = t;
+    s.replace(QLatin1String("&&"), QStringLiteral("\x01"));
+    s.remove(QLatin1Char('&'));
+    s.replace(QStringLiteral("\x01"), QStringLiteral("&"));
+    return s;
+}
+
+QChar mnemonic(const QString &t) {
+    for (int i = 0; i + 1 < t.size(); ++i) {
+        if (t.at(i) != QLatin1Char('&')) continue;
+        if (t.at(i + 1) == QLatin1Char('&')) { ++i; continue; }
+        return t.at(i + 1).toLower();
+    }
+    return QChar();
+}
+
+QFontDatabase::WritingSystem scriptOf(const QString &code) {
+    const QString base = code.section(QLatin1Char('_'), 0, 0);
+    if (code == QLatin1String("zh_CN") || code == QLatin1String("zh")) return QFontDatabase::SimplifiedChinese;
+    if (code == QLatin1String("zh_TW")) return QFontDatabase::TraditionalChinese;
+    if (base == QLatin1String("ja")) return QFontDatabase::Japanese;
+    if (base == QLatin1String("ko")) return QFontDatabase::Korean;
+    if (base == QLatin1String("hi")) return QFontDatabase::Devanagari;
+    return QFontDatabase::Latin;
+}
+
+struct Audit {
+    QString code;
+    bool glyphCheck = true;
+    int texts = 0, missing = 0, clipped = 0, dupMenus = 0, overflow = 0;
+    QSet<QString> seen;
+
+    void glyphs(const QString &where, const QString &text, const QFont &font) {
+        const QString p = plain(text).trimmed();
+        if (p.isEmpty() || seen.contains(where + p)) return;
+        seen.insert(where + p);
+        ++texts;
+        if (!glyphCheck) return;
+        QTextLayout layout(p, font);
+        layout.beginLayout();
+        layout.createLine().setLineWidth(1e6);
+        layout.endLayout();
+        for (const QGlyphRun &run : layout.glyphRuns()) {
+            if (!run.glyphIndexes().contains(0)) continue;
+            ++missing;
+            ++g_fail;
+            line(QStringLiteral("  FAIL [%1] missing glyph in %2: \"%3\" (font %4)")
+                     .arg(code, where, p, run.rawFont().familyName()));
+            return;
+        }
+    }
+
+    void clip(const QString &where, const QString &text, int need, int have) {
+        if (need <= have + 1) return;
+        ++clipped;
+        line(QStringLiteral("  CLIP [%1] %2: \"%3\" needs %4 px, has %5")
+                 .arg(code, where, plain(text).simplified()).arg(need).arg(have));
+    }
+
+    void menu(QMenu *m, const QString &path) {
+        QHash<QChar, QStringList> keys;
+        for (QAction *a : m->actions()) {
+            if (a->isSeparator() || !a->isVisible()) continue;
+            glyphs(QStringLiteral("menu %1").arg(path), a->text(), m->font());
+            const QChar k = mnemonic(a->text());
+            if (!k.isNull()) keys[k] << plain(a->text());
+            if (a->menu()) menu(a->menu(), path + QStringLiteral(" > ") + plain(a->text()));
+        }
+        for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+            if (it.value().size() < 2) continue;
+            ++dupMenus;
+            line(QStringLiteral("  DUP  [%1] menu %2: &%3 on %4")
+                     .arg(code, path, QString(it.key()), it.value().join(QStringLiteral(" / "))));
+        }
+    }
+
+    void widgets(QWidget *root, const QString &where) {
+        for (QLabel *l : root->findChildren<QLabel *>()) {
+            if (!l->isVisible() || l->text().isEmpty()) continue;
+            glyphs(where, l->text(), l->font());
+            if (l->wordWrap() || !l->pixmap(Qt::ReturnByValue).isNull()) continue;
+            int need = 0;
+            if (Qt::mightBeRichText(l->text()) && l->textFormat() != Qt::PlainText) {
+                QTextDocument doc;
+                doc.setDefaultFont(l->font());
+                doc.setHtml(l->text());
+                need = int(doc.idealWidth() - 2 * doc.documentMargin());
+            } else {
+                for (const QString &ln : plain(l->text()).split(QLatin1Char('\n')))
+                    need = qMax(need, l->fontMetrics().horizontalAdvance(ln));
+            }
+            clip(where + QStringLiteral(" label"), l->text(), need,
+                 l->contentsRect().width() - 2 * l->margin() - qMax(0, l->indent()));
+        }
+        for (QAbstractButton *b : root->findChildren<QAbstractButton *>()) {
+            if (!b->isVisible() || b->text().isEmpty()) continue;
+            glyphs(where, b->text(), b->font());
+            clip(where + QStringLiteral(" button"), b->text(), b->sizeHint().width(), b->width());
+        }
+        for (QGroupBox *g : root->findChildren<QGroupBox *>()) {
+            if (!g->isVisible() || g->title().isEmpty()) continue;
+            glyphs(where, g->title(), g->font());
+            clip(where + QStringLiteral(" group"), g->title(),
+                 g->fontMetrics().horizontalAdvance(plain(g->title())) + 16, g->width());
+        }
+        for (QTabBar *t : root->findChildren<QTabBar *>()) {
+            if (!t->isVisible()) continue;
+            for (int i = 0; i < t->count(); ++i) {
+                glyphs(where, t->tabText(i), t->font());
+                if (t->elideMode() != Qt::ElideNone) continue;  // elides by design
+                clip(where + QStringLiteral(" tab"), t->tabText(i),
+                     t->fontMetrics().horizontalAdvance(plain(t->tabText(i))), t->tabRect(i).width());
+            }
+        }
+    }
+};
+
+QStringList languages() {
+    const QString env = qEnvironmentVariable("NOTEPATRA_AUDIT_LANGUAGES");
+    if (!env.isEmpty()) return env.split(QLatin1Char(','), Qt::SkipEmptyParts);
+    QStringList out{QStringLiteral("en")};
+    for (const UiLanguage::Language &l : UiLanguage::availableLanguages()) out << l.code;
+    const QString dir = qEnvironmentVariable("NOTEPATRA_I18N_DIR");
+    if (!dir.isEmpty() && QFile::exists(QDir(dir).filePath(QStringLiteral("notepatra_en_XA.qm"))))
+        out << QStringLiteral("en_XA");
+    return out;
+}
+
+}  // namespace
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir cfg;
+    if (!cfg.isValid()) return 2;
+    const QByteArray h = QDir::toNativeSeparators(cfg.path()).toUtf8();
+    qputenv("XDG_CONFIG_HOME", h);
+    qputenv("XDG_DATA_HOME", h);
+    qputenv("HOME", h);
+    qputenv("APPDATA", h);
+    qputenv("LOCALAPPDATA", h);
+    qputenv("USERPROFILE", h);
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    QTimer::singleShot(280000, []() {
+        std::printf("WATCHDOG: test_i18n_ui_audit wedged\n");
+        std::fflush(stdout);
+        std::_Exit(3);
+    });
+    std::printf("=== test_i18n_ui_audit ===\n");
+
+    const QStringList codes = languages();
+    QStringList summary;
+    for (const QString &code : codes) {
+        Audit a;
+        a.code = code;
+        const QString got = UiLanguage::install(app, code);
+        if (got != code && code != QLatin1String("en")) {
+            line(QStringLiteral("  FAIL [%1] could not install (got %2)").arg(code, got));
+            ++g_fail;
+            continue;
+        }
+        const auto ws = scriptOf(code);
+        if (QFontDatabase().families(ws).isEmpty()) {
+            a.glyphCheck = false;
+            line(QStringLiteral("  SKIP [%1] glyph check: no %2 font installed")
+                     .arg(code, QFontDatabase::writingSystemName(ws)));
+        }
+        line(QStringLiteral("-- %1 --").arg(code));
+        {
+            MainWindow mw(true);
+            mw.resize(1280, 800);
+            mw.show();
+            QApplication::processEvents();
+
+            // Menu bar: mnemonics unique across top-level menus; titles in view.
+            QHash<QChar, QStringList> top;
+            QMenuBar *mb = mw.menuBar();
+            for (QAction *act : mb->actions()) {
+                if (!act->isVisible()) continue;
+                a.glyphs(QStringLiteral("menu bar"), act->text(), mb->font());
+                const QChar k = mnemonic(act->text());
+                if (!k.isNull()) top[k] << plain(act->text());
+                const QRect r = mb->actionGeometry(act);
+                if (r.isEmpty() || r.right() > mb->width()) {
+                    ++a.overflow;
+                    line(QStringLiteral("  OVER [%1] menu bar: \"%2\" not in view at %3 px wide")
+                             .arg(code, plain(act->text())).arg(mb->width()));
+                }
+                if (act->menu()) a.menu(act->menu(), plain(act->text()));
+            }
+            for (auto it = top.cbegin(); it != top.cend(); ++it) {
+                if (it.value().size() < 2) continue;
+                ++g_fail;
+                ++a.dupMenus;
+                line(QStringLiteral("  FAIL [%1] menu bar: &%2 on %3")
+                         .arg(code, QString(it.key()), it.value().join(QStringLiteral(" / "))));
+            }
+            a.widgets(&mw, QStringLiteral("main window"));
+
+            PreferencesDialog dlg(&mw);
+            dlg.show();
+            QApplication::processEvents();
+            auto *tabs = dlg.findChild<QTabWidget *>();
+            const int n = tabs ? tabs->count() : 0;
+            for (int i = 0; i < n; ++i) {
+                tabs->setCurrentIndex(i);
+                QApplication::processEvents();
+                a.widgets(&dlg, QStringLiteral("Preferences/%1").arg(plain(tabs->tabText(i))));
+            }
+            dlg.hide();
+        }
+        QApplication::processEvents();
+        summary << QStringLiteral("%1: %2 texts, %3 missing glyphs%4, %5 clipped, %6 duplicate mnemonics, %7 menu-bar overflow")
+                       .arg(code).arg(a.texts).arg(a.missing)
+                       .arg(a.glyphCheck ? QString() : QStringLiteral(" (glyph check skipped)"))
+                       .arg(a.clipped).arg(a.dupMenus).arg(a.overflow);
+    }
+    UiLanguage::install(app, QStringLiteral("en"));
+
+    line(QStringLiteral("== summary =="));
+    for (const QString &s : summary) line(QStringLiteral("  ") + s);
+    const QString reportPath = qEnvironmentVariable("NOTEPATRA_AUDIT_REPORT");
+    if (!reportPath.isEmpty()) {
+        QFile f(reportPath);
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+            f.write(g_report.join(QLatin1Char('\n')).toUtf8() + "\n");
+    }
+    std::printf("=== %s: %d failure(s) ===\n", g_fail ? "FAIL" : "PASS", g_fail);
+    return g_fail ? 1 : 0;
+}

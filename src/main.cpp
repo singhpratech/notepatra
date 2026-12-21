@@ -47,6 +47,7 @@
 #include "fontpack.h"
 #include "build_flavor.h"
 #include "file_open_filter.h"
+#include "ui_language.h"
 
 // NOTEPATRA_VERSION is injected at compile time from CMakeLists.txt's
 // project(Notepatra VERSION X.Y.Z ...) so a single bump in CMake propagates
@@ -285,6 +286,11 @@ int main(int argc, char *argv[]) {
     app.setApplicationDisplayName(NOTEPATRA_FLAVOR_NAME);  // flavor-aware name shown in window/taskbar
     app.setOrganizationName("Notepatra");
     app.setApplicationVersion(NOTEPATRA_VERSION);
+    // Interface language, before anything below builds a UI string (startup
+    // notices, the single-instance fallback, session restore, MainWindow).
+    // UI text only: QLocale::setDefault stays untouched so number and date
+    // parsing is the same in every language.
+    UiLanguage::install(app, UiLanguage::startupCode(Config::instance().uiLanguage));
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif
@@ -538,14 +544,14 @@ int main(int argc, char *argv[]) {
     // NppStatusBar — Notepatra never calls setStatusBar.
     const bool standaloneMode = newWindow || standaloneFallback;
     if (standaloneFallback)
-        window.queueStartupNotice(QObject::tr(
+        window.queueStartupNotice(QCoreApplication::translate("main",
             "Another Notepatra is running but not responding — opened a "
             "temporary window; your saved session is untouched."));
     // In standalone mode the crash flag belongs to the primary's next normal
     // launch — don't surface or clear it here.
     if (crashedLastRun && !standaloneMode) {
         window.queueStartupNotice(
-            QObject::tr("Notepatra closed unexpectedly last time."));
+            QCoreApplication::translate("main", "Notepatra closed unexpectedly last time."));
         // Queued for surfacing, THEN cleared — if we crash before the event
         // loop runs this, the flag survives to the next launch.
         QTimer::singleShot(0, &window, [crashFlagPath]() {
@@ -554,7 +560,8 @@ int main(int argc, char *argv[]) {
     }
     if (!cli.notFound.isEmpty())
         window.queueStartupNotice(
-            QObject::tr("Could not open: %1 (not found or not a file)")
+            //: %1 is a comma-separated list of the file paths given on the command line
+            QCoreApplication::translate("main", "Could not open: %1 (not found or not a file)")
                 .arg(cli.notFound.join(QStringLiteral(", "))));
 
     return app.exec();
