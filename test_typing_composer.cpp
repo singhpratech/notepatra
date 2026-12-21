@@ -13,6 +13,7 @@
 #include "preferences.h"
 #include "typing_composer.h"
 #include "typing_schemes.h"
+#include "lexerutils.h"
 
 #include <QAction>
 #include <QApplication>
@@ -35,6 +36,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <Qsci/qscilexer.h>
 #include <Qsci/qsciscintillabase.h>
 
 #include <cstdio>
@@ -560,23 +562,52 @@ static void testTextFields(MainWindow &mw) {
     QApplication::setActiveWindow(fd);
     fd->findInput()->setCurrentText(QString());
     field->setFocus();
-    type(field, "kaam");
+    // Keys go where the platform sends them: the combo is its line edit's focus proxy.
+    QWidget *fw = QApplication::focusWidget();
+    EXPECT("the focus widget is the Find combo", fw == fd->findInput());
+    type(fw, "kaam");
     EXPECT("typing in the Find field composes", tc->isComposing() && tc->target() == field);
     EXPECT("the field holds nothing yet", fd->findInput()->currentText().isEmpty());
-    key(field, Qt::Key_Return);
+    key(fw, Qt::Key_Return);
     EXPECT(shown("Enter puts the word in the field", fd->findInput()->currentText()),
            fd->findInput()->currentText() == u("काम"));
     EXPECT("and does not search yet", !ed->hasSelectedText());
-    key(field, Qt::Key_Return);
+    key(fw, Qt::Key_Return);
     EXPECT(shown("the next Enter finds it", ed->selectedText()), ed->selectedText() == u("काम"));
-    toggleKey(field);
+    toggleKey(fw);
     settle();
     EXPECT("the toggle key works inside the Find dialog", !mw.typingEnabled());
-    type(field, "x");
+    type(fw, "x");
     EXPECT("off: the field takes Latin keys", fd->findInput()->currentText() == u("कामx"));
-    toggleKey(field);
+    toggleKey(fw);
     settle();
     EXPECT("and turns it back on", mw.typingEnabled());
+    // Every combo field of the dialog, keys through its focus widget.
+    const struct { void (FindReplaceDialog::*show)(); int field; const char *name; } pages[] = {
+        {&FindReplaceDialog::showReplace, 1, "Replace: find"},
+        {&FindReplaceDialog::showReplace, 2, "Replace: with"},
+        {&FindReplaceDialog::showFindInFiles, 3, "Find in Files"},
+        {&FindReplaceDialog::showMark, 4, "Mark"},
+    };
+    for (const auto &pg : pages) {
+        (fd->*pg.show)();
+        QApplication::setActiveWindow(fd);
+        settle();
+        auto *le = qobject_cast<QLineEdit *>(fd->typingFields().value(pg.field));
+        if (!le) {
+            EXPECT(QByteArray(pg.name) + " field exists", false);
+            continue;
+        }
+        le->clear();
+        le->setFocus();
+        QWidget *to = QApplication::focusWidget();
+        type(to, "kaam ");
+        EXPECT(shown((QByteArray(pg.name) + ": keys to the focus widget compose").constData(), le->text()),
+               le->text() == u("काम "));
+    }
+    fd->showFind();
+    QApplication::setActiveWindow(fd);
+    settle();
 
     fd->showGoto();
     settle();
@@ -636,6 +667,138 @@ static void testTextFields(MainWindow &mw) {
     ed->setModified(false);
 }
 
+static Editor *openWith(MainWindow &mw, const QString &path, const QByteArray &bytes) {
+    QFile f(path);
+    f.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    f.write(bytes);
+    f.close();
+    mw.openFile(path);
+    QApplication::setActiveWindow(&mw);
+    settle();
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    return ed;
+}
+
+// Where a composition may start in code files (caret placed, then a letter typed).
+static void testCodeBoundaries(MainWindow &mw, const QString &dir) {
+    std::printf("-- code files: where a word may start\n");
+    TypingComposer *tc = mw.typingComposer();
+    const struct {
+        const char *file, *text;
+        int line, col;
+        bool composes;
+        const char *what;
+    } cases[] = {
+        {"a.py", "x = 1 #", 0, 7, true, "right after # at the end of the file"},
+        {"b.py", "y = \"abc", 0, 8, true, "an open string at the end of the file"},
+        {"c.py", "y = \"abc\"", 0, 9, false, "after a closing quote at the end of the file"},
+        {"c2.py", "y = \"abc\"\n", 0, 9, false, "after a closing quote at a line end"},
+        {"c3.py", "y = 'abc'", 0, 9, false, "after a closing single quote at the end of the file"},
+        {"f.html", "<a href=\"x\" title=\"\">t</a>\n", 0, 19, true, "an HTML attribute value"},
+        {"f2.html", "<a href=\"x\" >t</a>\n", 0, 12, false, "inside a tag, after an attribute"},
+        {"f3.html", "<p>hello </p>\n", 0, 9, true, "HTML text between tags"},
+        {"t.xml", "<a>text </a>\n", 0, 8, true, "XML text between tags"},
+        {"g.sh", "echo `ls `\n", 0, 9, false, "shell backticks"},
+        {"g2.sh", "echo $(ls )\n", 0, 9, false, "shell $( )"},
+        {"g3.sh", "echo \"hi \" # note \n", 0, 9, true, "a shell string"},
+        {"l.rb", "x = `ls `\n", 0, 7, false, "Ruby backticks"},
+        {"m.pl", "my $x = `ls `;\n", 0, 11, false, "Perl backticks"},
+        {"n.tex", "\\section{Intro} text\n", 0, 20, true, "TeX text"},
+        {"n2.tex", "\\sec\n", 0, 4, false, "a TeX command"},
+        {"h.cpp", "int x; // c\n", 0, 11, true, "a C++ line comment"},
+        {"h2.cpp", "int x = 'a';\n", 0, 11, false, "after a C++ char literal"},
+        {"i.sql", "SELECT 'x' FROM t -- c\n", 0, 22, true, "an SQL comment"},
+        {"i2.sql", "SELECT  FROM t\n", 0, 7, false, "an SQL keyword position"},
+        {"o.json", "{\"k\": \"v\"}\n", 0, 8, true, "a JSON string value"},
+        {"u.css", "/* c */ a { color: red; }\n", 0, 5, true, "a CSS comment"},
+        {"v.bat", "REM comment \n", 0, 12, true, "a Batch REM line"},
+        {"w.ps1", "# c\n", 0, 3, true, "a PowerShell comment"},
+        {"q.go", "s := `raw `\n", 0, 9, true, "a Go raw string"},
+        {"q2.go", "s := `raw`\nx := 1\n", 0, 10, false, "after a Go raw string"},
+    };
+    for (const auto &c : cases) {
+        Editor *ed = openWith(mw, dir + "/" + c.file, c.text);
+        ed->setCursorPosition(c.line, c.col);
+        settle();
+        const long pos = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+        const QString before = ed->lexer() && pos > 0 ? ed->lexer()->description(int(ed->SendScintilla(
+                                                            QsciScintillaBase::SCI_GETSTYLEAT, pos - 1)))
+                                                      : QString();
+        type(ed, "k");
+        const bool composing = tc->isComposing();
+        key(ed, Qt::Key_Escape);
+        EXPECT(QByteArray(c.file) + ": " + c.what + (c.composes ? " composes" : " does not compose") +
+                   " (style before: " + before.toUtf8() + ")",
+               composing == c.composes);
+        ed->setModified(false);
+    }
+}
+
+// Every style of every language: exactly these compose (reviewed by hand).
+static const char *const kComposingStyles[] = {
+#include "test_typing_composer_styles.inc"
+};
+
+static void testStyleTable(MainWindow &mw) {
+    std::printf("-- the styles that compose, for every language\n");
+    QStringList langs;
+    for (QAction *top : mw.menuBar()->actions()) {
+        if (!top->menu() || QString(top->text()).remove('&') != QLatin1String("Language")) continue;
+        for (QAction *a : top->menu()->actions()) {
+            if (a->isSeparator()) continue;
+            if (a->menu()) {
+                if (QString(a->text()) == QLatin1String("More Languages"))
+                    for (QAction *m : a->menu()->actions()) langs << m->text();
+                continue;
+            }
+            if (a->text() != QLatin1String("Normal Text")) langs << a->text();
+        }
+    }
+    EXPECT("the Language menu lists languages", langs.size() > 60);
+    QStringList want;
+    for (const char *line : kComposingStyles) want << QString::fromUtf8(line);
+    QStringList got;
+    for (const QString &l : langs) {
+        QsciLexer *lexer = createLexerForLanguage(l, nullptr);
+        if (!lexer) continue;
+        QStringList styles;
+        for (int st = 0; st < 256; ++st)
+            if (TypingComposer::composesInStyle(lexer, st)) styles << lexer->description(st);
+        got << l + QStringLiteral(": ") + styles.join(QStringLiteral(" | "));
+        delete lexer;
+    }
+    for (const QString &g : got)
+        if (!want.contains(g)) std::printf("    got:  \"%s\",\n", g.toUtf8().constData());
+    for (const QString &w : want)
+        if (!got.contains(w)) std::printf("    want: \"%s\",\n", w.toUtf8().constData());
+    got.sort();
+    want.sort();
+    EXPECT("composing styles match the reviewed table", got == want);
+}
+
+// German, French, Spanish quotes with the real engine.
+static void testQuotes(MainWindow &mw) {
+    std::printf("-- the real engine: quotes stay quotes, accents still work\n");
+    const struct { const char *scheme, *keys, *want; } cases[] = {
+        {"de", "Er sagte \"zu\" und \"Hallo\" ", "Er sagte \"zu\" und \"Hallo\" "},
+        {"de", "zu\" ", "zu\" "},
+        {"de", "fu\"r ", "für "},
+        {"fr", "il dit \"merci\" ", "il dit \"merci\" "},
+        {"fr", "e'te' ", "été "},
+        {"es", "'hola' ", "'hola' "},
+        {"es", "esta' ", "está "},
+        {"pt", "'ola' ", "'ola' "},
+    };
+    for (const auto &c : cases) {
+        useScheme(mw, c.scheme);
+        Editor *ed = freshTab(mw);
+        type(ed, QString::fromUtf8(c.keys));
+        EXPECT(shown((QByteArray(c.scheme) + ": " + c.keys).constData(), ed->text()), ed->text() == u(c.want));
+        ed->setModified(false);
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -675,6 +838,8 @@ int main(int argc, char *argv[]) {
         testMacro(mw);
         testOvertype(mw);
         testCodeFile(mw, wd.path());
+        testCodeBoundaries(mw, wd.path());
+        testStyleTable(mw);
         testShortcutsWhileComposing(mw, wd.path());
         testInputMethod(mw);
         testOtherSchemes(mw);
@@ -729,6 +894,7 @@ int main(int argc, char *argv[]) {
         EXPECT(shown("kaam + Space types काम", ed->text()), ed->text() == u("काम "));
         type(ed, "kya 2 ");
         EXPECT(shown("kya and a Hindi digit", ed->text()), ed->text() == u("काम क्या २ "));
+        testQuotes(mw4);
         const struct { const char *scheme, *keys, *want; } words[] = {
             {"hi", "raam| ", "राम। "},     {"hi", "raam|| ", "राम॥ "},
             {"hi", "kaam, jal ", "काम, जल "},

@@ -12,6 +12,7 @@
 #include <functional>
 
 class QKeyEvent;
+class QsciLexer;
 class QsciScintilla;
 class TypingPopup;
 class QWidget;
@@ -64,6 +65,8 @@ public:
     // inside comments and strings, prose (no lexer, plain text, Markdown, CSV)
     // everywhere.
     static bool composeAllowedAt(QsciScintilla *ed);
+    // Whether `style` of `lexer` is a comment, a string or prose text.
+    static bool composesInStyle(QsciLexer *lexer, int style);
 
 signals:
     void enabledChanged(bool on);
