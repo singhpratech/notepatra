@@ -1683,11 +1683,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &TabManager::tabContextSave, this, [this](int idx) {
         auto *ed = m_tabs->editorAt(idx);
         if (ed && !ed->filePath().isEmpty()) {
-            if (!ed->saveFile()) {
-                QMessageBox::warning(this, QStringLiteral("Save failed"),
-                    !ed->lastSaveError().isEmpty() ? ed->lastSaveError() :
-                    QStringLiteral("Could not write to:\n\n%1")
-                        .arg(QDir::toNativeSeparators(ed->filePath())));
+            if (!ed->saveFile() && !offerSaveAsUtf8(ed, QString())) {
+                if (ed->lastSaveError().isEmpty())
+                    QMessageBox::warning(this, QStringLiteral("Save failed"),
+                        QStringLiteral("Could not write to:\n\n%1")
+                            .arg(QDir::toNativeSeparators(ed->filePath())));
                 return;
             }
             updateTabTitle(idx);
@@ -3855,6 +3855,22 @@ void configureSaveDialogUx(QFileDialog &dialog) {
 }
 }  // namespace
 
+// A save refused because the encoding cannot hold some characters (Hindi
+// in ANSI, emoji in ISO-8859-1): show which ones and offer to save in UTF-8.
+// True when the file was saved in UTF-8. Other failures return false
+// without a box; the caller reports them.
+bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
+    if (!e || e->lastSaveError().isEmpty()) return false;
+    QMessageBox box(QMessageBox::Warning, QStringLiteral("Save failed"), e->lastSaveError(),
+                    QMessageBox::Cancel, this);
+    QPushButton *utf8 = box.addButton(QStringLiteral("Save as UTF-8"), QMessageBox::AcceptRole);
+    box.setDefaultButton(utf8);
+    box.exec();
+    if (box.clickedButton() != utf8) return false;
+    // A write failure here leaves lastSaveError() empty: the caller reports it.
+    return e->saveAsUtf8Instead(path);
+}
+
 void MainWindow::saveFile() {
     auto *e = currentEditor();
     if (!e) return;
@@ -3863,13 +3879,13 @@ void MainWindow::saveFile() {
         // so a read-only / AV-locked / perms-denied file silently dropped
         // the user's edits while updateGitGutter + watcher timestamps ran
         // on stale data ("looked saved, wasn't").
-        if (!e->saveFile()) {
-            QMessageBox::warning(this, QStringLiteral("Save failed"),
-                !e->lastSaveError().isEmpty() ? e->lastSaveError() :
-                QStringLiteral("Could not write to:\n\n%1\n\n"
-                               "The file may be read-only, locked by another "
-                               "application, or you may lack write permission.")
-                    .arg(QDir::toNativeSeparators(e->filePath())));
+        if (!e->saveFile() && !offerSaveAsUtf8(e, QString())) {
+            if (e->lastSaveError().isEmpty())
+                QMessageBox::warning(this, QStringLiteral("Save failed"),
+                    QStringLiteral("Could not write to:\n\n%1\n\n"
+                                   "The file may be read-only, locked by another "
+                                   "application, or you may lack write permission.")
+                        .arg(QDir::toNativeSeparators(e->filePath())));
             return;
         }
         updateTabTitle(m_tabs->currentIndex());
@@ -3948,13 +3964,13 @@ void MainWindow::saveFileAs() {
 
     // v0.1.94 — surface failures. saveFile returns false on write/permission
     // errors and the user was previously left believing the file had saved.
-    if (!e->saveFile(path)) {
-        QMessageBox::warning(this, QStringLiteral("Save failed"),
-            !e->lastSaveError().isEmpty() ? e->lastSaveError() :
-            QStringLiteral("Could not write to:\n\n%1\n\n"
-                           "The path may be invalid, the target drive read-only, "
-                           "or you may lack write permission.")
-                .arg(QDir::toNativeSeparators(path)));
+    if (!e->saveFile(path) && !offerSaveAsUtf8(e, path)) {
+        if (e->lastSaveError().isEmpty())
+            QMessageBox::warning(this, QStringLiteral("Save failed"),
+                QStringLiteral("Could not write to:\n\n%1\n\n"
+                               "The path may be invalid, the target drive read-only, "
+                               "or you may lack write permission.")
+                    .arg(QDir::toNativeSeparators(path)));
         return;
     }
     Config::instance().noteLastDir(path);

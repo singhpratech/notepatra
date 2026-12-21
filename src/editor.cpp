@@ -537,30 +537,45 @@ static QTextCodec *legacyCodecFor(const QString &enc) {
 QString Editor::unencodableReport(const QString &encoding, const QString &text) {
     QTextCodec *codec = legacyCodecFor(encoding);
     if (!codec || codec->canEncode(text)) return QString();
-    // Slow path only when something is lost: find the first offender and
-    // count them, walking code points (surrogate pairs stay together).
-    int count = 0, firstLine = 0;
-    QString first;
-    int line = 1;
-    for (int i = 0; i < text.size(); ++i) {
+    // Slow path only when something is lost: walk whole characters (a flag,
+    // an emoji with its skin tone or VS16, a letter with its marks), count
+    // the ones the codec cannot hold and list the first few distinct ones.
+    constexpr int kListed = 8;
+    int count = 0, firstLine = 0, line = 1;
+    QStringList listed;
+    bool more = false;
+    for (int i = 0; i < text.size();) {
         const QChar c = text.at(i);
-        if (c == QLatin1Char('\n')) { ++line; continue; }
-        if (c.unicode() < 0x80) continue;
-        const int len = (c.isHighSurrogate() && i + 1 < text.size()) ? 2 : 1;
-        const QString cp = text.mid(i, len);
-        if (!codec->canEncode(cp)) {
-            if (count++ == 0) { first = cp; firstLine = line; }
-        }
-        i += len - 1;
+        if (c == QLatin1Char('\n')) { ++line; ++i; continue; }
+        if (c.unicode() < 0x80) { ++i; continue; }
+        const int end = Grapheme::clusterEnd(text, i);
+        const QString cluster = text.mid(i, end - i);
+        i = end;
+        if (codec->canEncode(cluster)) continue;
+        if (count++ == 0) firstLine = line;
+        if (listed.contains(cluster)) continue;
+        if (listed.size() < kListed) listed << cluster;
+        else more = true;
     }
     if (count == 0) return QString();
-    const uint ucs = first.toUcs4().value(0);
-    return QStringLiteral("%1 cannot store %2 character(s) in this document, starting with "
-                          "\"%3\" (U+%4) on line %5. Saving in %1 would replace them with "
-                          "'?'. Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).")
-        .arg(encoding).arg(count).arg(first)
-        .arg(QString::number(ucs, 16).toUpper().rightJustified(4, QLatin1Char('0')))
-        .arg(firstLine);
+    QStringList shown;
+    for (const QString &cl : listed) {
+        QStringList codes;
+        for (const uint cp : cl.toUcs4())
+            codes << QStringLiteral("U+") +
+                         QString::number(cp, 16).toUpper().rightJustified(4, QLatin1Char('0'));
+        shown << QStringLiteral("\"%1\" (%2)").arg(cl, codes.join(QLatin1Char(' ')));
+    }
+    return QStringLiteral("%1 cannot store %2 character(s) in this document, starting on "
+                          "line %3: %4%5. Saving in %1 would replace them with '?'. "
+                          "Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).")
+        .arg(encoding).arg(count).arg(firstLine)
+        .arg(shown.join(QStringLiteral(", ")), more ? QStringLiteral(", ...") : QString());
+}
+
+bool Editor::saveAsUtf8Instead(const QString &path) {
+    if (!convertEncoding(QStringLiteral("UTF-8"))) return false;
+    return saveFile(path);
 }
 
 bool Editor::convertEncoding(const QString &name, QString *problem) {

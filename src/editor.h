@@ -67,6 +67,9 @@ public:
     // when nothing is selected, in Unicode NFC, as one undo step. Returns
     // false when the text was already NFC (nothing changes).
     bool normalizeToNfc();
+    // After a save refused for unencodable text: switch the document to
+    // UTF-8 and save it to `path` (empty = its own path).
+    bool saveAsUtf8Instead(const QString &path = QString());
     QString lastSaveError() const { return m_lastSaveError; }
 
     // v0.1.42 — EOL mode by name. Updates QsciScintilla's eol mode AND

@@ -312,7 +312,8 @@ static void testLegacyEncodingRefusesLoss(const QString &dir) {
     QString problem;
     EXPECT("Convert to ANSI refuses Hindi text",
            !ed.convertEncoding("ANSI (Windows-1252)", &problem));
-    EXPECT("refusal names the first character and line",
+    EXPECT(QString("refusal names the first character and line (%1)").arg(problem)
+               .toUtf8().constData(),
            problem.contains("U+0915") && problem.contains("line 2"));
     EXPECT("encoding unchanged after refusal", ed.encoding() == "UTF-8");
     problem.clear();
@@ -332,9 +333,26 @@ static void testLegacyEncodingRefusesLoss(const QString &dir) {
     EXPECT("refused Save left the file untouched", readAll(path) == "original\n");
     EXPECT("unencodable count includes the emoji",
            Editor::unencodableReport("ANSI (Windows-1252)", u("😀")).contains("U+1F600"));
+    // Every character that cannot be written is listed whole: a flag with
+    // both regional indicators, an emoji with its skin tone or VS16.
+    const QString many = Editor::unencodableReport(
+        "ANSI (Windows-1252)", u("ok 😀 🇮🇳 👍🏽 ❤️ न 😀\n"));
+    EXPECT(QString("report counts whole characters (%1)").arg(many).toUtf8().constData(),
+           many.contains("cannot store 6 character(s)"));
+    for (const char *want : {"\"😀\" (U+1F600)", "\"🇮🇳\" (U+1F1EE U+1F1F3)",
+                             "\"👍🏽\" (U+1F44D U+1F3FD)", "\"❤️\" (U+2764 U+FE0F)",
+                             "\"न\" (U+0928)"})
+        EXPECT(QString("report lists %1").arg(u(want)).toUtf8().constData(),
+               many.contains(u(want)));
+    EXPECT("a repeated character is listed once", many.count(u("😀")) == 1);
+    // Save as UTF-8 instead: what the refusal box offers.
+    EXPECT("Save as UTF-8 instead writes the file", ed.saveAsUtf8Instead(path));
+    EXPECT("encoding is now UTF-8", ed.encoding() == "UTF-8");
+    EXPECT("file holds the UTF-8 text", readAll(path) == u("café कर्म 😀\n").toUtf8());
 
     // Encodable text still saves, byte-exact.
     ed.setText(u("café €5\n"));
+    ed.convertEncoding("ANSI (Windows-1252)");
     EXPECT("Save in ANSI with Latin text works", ed.saveFile(path));
     EXPECT("ANSI bytes are cp1252", readAll(path) == QByteArray("caf\xE9 \x80" "5\n"));
     EXPECT("€ is not ISO-8859-1",

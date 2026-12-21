@@ -166,6 +166,7 @@ protected:
     void dropEvent(QDropEvent *event) override;
 
 private:
+    bool offerSaveAsUtf8(Editor *e, const QString &path);
     void buildMenus();
     void buildToolbar();
     void setupShortcuts();
