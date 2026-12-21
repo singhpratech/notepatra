@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message numerus="yes">
-        <location filename="../src/aipanel.cpp" line="+2388"/>
+        <location filename="../src/aipanel.cpp" line="+2489"/>
         <source>Ollama: %n model(s) detected · using %1</source>
         <extracomment>%n = number of models, %1 = selected model</extracomment>
         <translation>
@@ -13,7 +13,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+796"/>
+        <location line="+801"/>
         <source>%n tab(s)</source>
         <translation>
             <numerusform>%n tab</numerusform>
@@ -45,7 +45,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+544"/>
+        <location line="+820"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
         <translation>
             <numerusform>⚠ Redacted %n credential from outgoing prompt — rotate any real secrets</numerusform>
@@ -53,18 +53,26 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1141"/>
+        <location line="+1225"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conn(s)&lt;/b&gt;</source>
         <translation>
             <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conn&lt;/b&gt;</numerusform>
             <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conns&lt;/b&gt;</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location line="+2439"/>
+        <source>applied, %n row(s) changed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>DbConnectionsDialog</name>
     <message numerus="yes">
-        <location filename="../src/dbconnections.cpp" line="+2829"/>
+        <location filename="../src/dbconnections.cpp" line="+2940"/>
         <source>You are about to delete &lt;b&gt;all %n&lt;/b&gt; saved database connection(s). The saved-connections file will be wiped.</source>
         <translation>
             <numerusform>You are about to delete &lt;b&gt;all %n&lt;/b&gt; saved database connection. The saved-connections file will be wiped.</numerusform>
@@ -84,7 +92,7 @@
 <context>
     <name>DbTreeDialog</name>
     <message numerus="yes">
-        <location filename="../src/dbtree.cpp" line="+480"/>
+        <location filename="../src/dbtree.cpp" line="+489"/>
         <source>%n tables</source>
         <translation>
             <numerusform>%n table</numerusform>
@@ -339,7 +347,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6750"/>
+        <location filename="../src/mainwindow.cpp" line="+6753"/>
         <source>Macro played %n time(s).</source>
         <translation>
             <numerusform>Macro played %n time.</numerusform>
@@ -681,7 +689,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+561"/>
+        <location line="+590"/>
         <source>%n row(s) in %1 ms (truncated: showing the first %2 rows)</source>
         <translation>
             <numerusform>%n row in %1 ms (truncated: showing the first %2 rows)</numerusform>

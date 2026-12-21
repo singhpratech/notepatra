@@ -4,12 +4,12 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+312"/>
+        <location filename="../src/aipanel.cpp" line="+350"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ 复制代码&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+295"/>
+        <location line="+300"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>将 AI 面板扩展到整个窗口。再次点击可还原。(F11)</translation>
     </message>
@@ -49,7 +49,7 @@
         <translation>Azure OpenAI · 企业 Azure 资源 + 部署</translation>
     </message>
     <message>
-        <location line="+126"/>
+        <location line="+129"/>
         <source>⚠ No %1 API key saved. Click &lt;b&gt;⚙ Settings&lt;/b&gt; next to the model dropdown to add one — both OpenRouter and OpenAI keys can be saved side by side.</source>
         <extracomment>%1 = AI provider name (OpenRouter, OpenAI, ...)</extracomment>
         <translation>⚠ 未保存 %1 API 密钥。点击模型下拉列表旁的 &lt;b&gt;⚙ 设置&lt;/b&gt; 添加一个——OpenRouter 和 OpenAI 密钥可以同时保存。</translation>
@@ -71,17 +71,16 @@
         <translation>从所选后端刷新模型列表</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>⚙ Settings</source>
         <translation>⚙ 设置</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>AI Settings — manage OpenRouter / OpenAI keys</source>
-        <translation>AI 设置——管理 OpenRouter / OpenAI 密钥</translation>
+        <translation type="vanished">AI 设置——管理 OpenRouter / OpenAI 密钥</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+22"/>
         <source>Reset</source>
         <translation>重置</translation>
     </message>
@@ -168,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+6627"/>
+        <location line="+8082"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>编程模式 · 例如 重构此函数 / 添加类型 / 翻译为 TypeScript</translation>
     </message>
     <message>
-        <location line="-6626"/>
-        <location line="+6627"/>
+        <location line="-8081"/>
+        <location line="+8082"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>数据模式 · 例如 汇总此 CSV / 显示前 10 名客户 / 按月绘制收入图表</translation>
     </message>
     <message>
-        <location line="-6626"/>
-        <location line="+6627"/>
+        <location line="-8081"/>
+        <location line="+8082"/>
         <source>Type a message and press Enter to send…</source>
         <translation>输入消息并按 Enter 发送…</translation>
     </message>
@@ -189,7 +188,7 @@
         <translation type="vanished">编程模式开启时禁用——编程模式强制只输出代码，推理块会干扰 [应用] 按钮的粘贴。切换到聊天或数据模式以使用思考模式。</translation>
     </message>
     <message>
-        <location line="-6354"/>
+        <location line="-7802"/>
         <source>Manage Connections…</source>
         <translation>管理连接…</translation>
     </message>
@@ -312,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1433"/>
+        <location line="+1484"/>
         <source>none sent</source>
         <translation>未发送</translation>
     </message>
     <message>
-        <location line="-1408"/>
+        <location line="-1459"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>附加图像、PDF、DOCX、PPTX、代码或任意文本文件作为上下文</translation>
     </message>
@@ -380,13 +379,13 @@
         <translation>智能体——模型循环运行工具。读取操作自动运行；每次写入在写入磁盘前都会显示批准卡片。</translation>
     </message>
     <message>
-        <location line="+158"/>
-        <location line="+2349"/>
+        <location line="+204"/>
+        <location line="+2710"/>
         <source>AI request failed.</source>
         <translation>AI 请求失败。</translation>
     </message>
     <message>
-        <location line="-2315"/>
+        <location line="-2676"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 已加载：%1</translation>
@@ -528,7 +527,7 @@ GGUF URL：%5</translation>
         <translation>运行 `ollama serve`（或启动 Ollama 应用）；然后点击 ↻ 刷新</translation>
     </message>
     <message>
-        <location line="+137"/>
+        <location line="+142"/>
         <source>AI client not ready</source>
         <translation>AI 客户端未就绪</translation>
     </message>
@@ -766,12 +765,12 @@ GGUF URL：%5</translation>
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+270"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AI 面板未就绪——请稍后再试</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+39"/>
         <source>No Ollama model selected</source>
         <translation>未选择 Ollama 模型</translation>
     </message>
@@ -822,7 +821,7 @@ GGUF URL：%5</translation>
         <translation>请选择要执行此操作的代码，然后重试。除非切换到编程模式并开启“自动附加打开的文件”，否则 AI 看不到文件的其余部分。</translation>
     </message>
     <message>
-        <location line="+224"/>
+        <location line="+263"/>
         <source>Explain this code:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
         <translation>解释这段代码：</translation>
@@ -876,7 +875,7 @@ GGUF URL：%5</translation>
         <translation>修复 %1（最小改动）：</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+70"/>
         <source>✗ attachment error: %1</source>
         <translation>✗ 附件错误：%1</translation>
     </message>
@@ -888,12 +887,12 @@ GGUF URL：%5</translation>
         </translation>
     </message>
     <message>
-        <location line="+250"/>
+        <location line="+306"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AI 助手会话已重置（仅当前模式）</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>Stop recording and transcribe the captured speech locally</source>
         <translation>停止录音并在本地转录所采集的语音</translation>
     </message>
@@ -915,18 +914,18 @@ GGUF URL：%5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1202"/>
+        <location line="+1228"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 tok · %2 tok/s · %3 秒</translation>
     </message>
     <message>
-        <location line="-1197"/>
-        <location line="+1202"/>
+        <location line="-1223"/>
+        <location line="+1228"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 tok · %2 秒</translation>
     </message>
     <message>
-        <location line="-1198"/>
+        <location line="-1224"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 秒</translation>
     </message>
@@ -946,14 +945,73 @@ GGUF URL：%5</translation>
         <translation>✓ 响应已复制到剪贴板</translation>
     </message>
     <message>
-        <location line="+181"/>
-        <location line="+2228"/>
+        <location line="-1289"/>
+        <location line="+1492"/>
+        <location line="+3150"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2（%3 KB）——将作为上下文包含在内。点击标签可移除。</translation>
     </message>
     <message>
-        <location line="-2220"/>
+        <location line="-7263"/>
+        <source>AI Settings: the context limit and the OpenRouter and OpenAI keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>AI Settings: the context limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2435"/>
+        <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <location line="+78"/>
+        <location line="+139"/>
+        <source>Asking the server about this model…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-115"/>
+        <source>%1 was not attached again: %2 is attached now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Not sent: the mode changed while your question waited; it is back in the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Not sent: another model was picked while your question waited; it is back in the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Not sent: the backend changed while your question waited; it is back in the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+5611"/>
+        <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-5431"/>
+        <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+704"/>
+        <source>AI Assistant session reset (active mode only).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+595"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ 已附加（拖放）：%1（%2）</translation>
@@ -964,12 +1022,17 @@ GGUF URL：%5</translation>
         <translation>未附加数据库。点击 &lt;b&gt;管理连接…&lt;/b&gt; 添加一个——模型只能看到此处列出的数据源。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (%2 tables)</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;（%2 个表）</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>&lt;b&gt;%1&lt;/b&gt; (in use elsewhere in Notepatra just now)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(can&apos;t connect)&lt;/span&gt;</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;（无法连接）&lt;/span&gt;</translation>
     </message>
@@ -1186,7 +1249,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>⏱ 正在生成… %1 秒</translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+111"/>
         <source>Connection lost mid-response</source>
         <translation>响应过程中连接中断</translation>
     </message>
@@ -1211,7 +1274,67 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>响应被截断</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+22"/>
+        <source>Older tool results in this turn were replaced by a short note.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Earlier steps of this turn were reduced to one line each.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Large tool results were cut.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Some results of the last step did not fit and were left out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Long arguments of the last step&apos;s tool calls were left out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Earlier messages of this chat were left out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Context shortened to fit the model&apos;s context window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The turn grew too long to keep using tools, so the assistant was asked to answer with what it has.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The assistant may need to read something again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Context truncated: a request filled the model&apos;s context window, so Ollama dropped its start and the model did not see all of it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Start a new chat, or raise the Context limit in AI Settings if your machine has the memory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Start a new chat, or use a model with a larger context window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+55"/>
         <source>Response cut off — %1</source>
         <translation>响应被截断——%1</translation>
     </message>
@@ -1221,7 +1344,17 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>重试</translation>
     </message>
     <message>
-        <location line="+85"/>
+        <location line="+24"/>
+        <source>A question is waiting to be sent; Retry works once it is sent, or after Stop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Retry sends the same request to %1 on the server it went to; the backend or server has changed since. Send the question again instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+83"/>
         <source>Ask Notepatra</source>
         <translation>询问 Notepatra</translation>
     </message>
@@ -1256,7 +1389,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>点击将此提示词放入输入框</translation>
     </message>
     <message>
-        <location line="+103"/>
+        <location line="+104"/>
         <source>(tool budget used up)</source>
         <translation>（工具预算已用完）</translation>
     </message>
@@ -1297,13 +1430,13 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>✗ 已拒绝（只读模式）</translation>
     </message>
     <message>
-        <location line="+446"/>
+        <location line="+461"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
         <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;会修改数据&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+147"/>
+        <location line="+155"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Query failed.&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ 查询失败。&lt;/span&gt;</translation>
     </message>
@@ -1323,22 +1456,139 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ 已批准——已写入磁盘。&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+35"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Rejected — not run.&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ 已拒绝——未运行。&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+81"/>
         <source>Cancelled.</source>
         <translation>已取消。</translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+119"/>
+        <source>Waiting for %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <source>A query waited for %1, and did not run.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+181"/>
+        <source>Stopping… waiting for the database to report what happened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop requested, but this database cannot cancel a statement that is already running. The outcome will be shown here when it ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Waiting for %1; it starts when that ends. Stop cancels it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Still applying after you moved on. The outcome will be shown here when it ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Applying…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Waiting for the change approved before it; it still runs after you moved on, and the outcome will be shown here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Waiting for the change approved before it…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+194"/>
+        <source>not run: stopped before it started, nothing was changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>not run: its connection was changed after you approved it; nothing was changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>not run: no connection had this name when you approved it; nothing was changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>still running when Notepatra closed; its outcome is not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>interrupted; the database rolled it back (it reports: %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>failed; the database reports: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+21"/>
+        <source>applied, %n row(s) changed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>An approved statement was not run: Notepatra was closing before it started (%1). Nothing was changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>An approved statement was still running when Notepatra closed (%1); its outcome is not known.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>An approved statement from an earlier step was not run: Stop came before it started (%1). Nothing was changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>An approved statement from an earlier step finished after you moved on: %1 : %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>An approved change of a conversation in another mode has ended; its outcome is shown there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+199"/>
         <source>AI client unavailable — tool-call results dropped.</source>
         <translation>AI 客户端不可用——已丢弃工具调用结果。</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+8"/>
+        <source>The turn ended: the backend or model changed while it ran.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+46"/>
         <source>Attach file as context</source>
         <translation>附加文件作为上下文</translation>
     </message>
@@ -1576,12 +1826,32 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI 设置——云端提供商</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>&lt;b&gt;Configure cloud AI providers.&lt;/b&gt;&lt;br&gt;Both keys can be saved at once — Notepatra picks the right one based on which backend you select in the panel. Keys are stored locally only (in &lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;) and never synced or transmitted except as the &lt;code&gt;Authorization: Bearer&lt;/code&gt; header on requests to the provider you chose.</source>
         <translation>&lt;b&gt;配置云端 AI 提供商。&lt;/b&gt;&lt;br&gt;两个密钥可以同时保存——Notepatra 会根据你在面板中选择的后端使用对应的密钥。密钥仅保存在本地（&lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;），除了作为发往你所选提供商的请求中的 &lt;code&gt;Authorization: Bearer&lt;/code&gt; 标头外，绝不会同步或传输。</translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+39"/>
+        <source>AI Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+87"/>
+        <source>Context limit (tokens):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Default (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+81"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
         <translation>撰写 · 提议的编辑进入编辑计划供审阅</translation>
     </message>
@@ -1707,27 +1977,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-2001"/>
+        <location line="-2898"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>此查询会更改数据。请在运行前审阅 SQL。</translation>
     </message>
     <message>
-        <location line="-5257"/>
+        <location line="-5815"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>编程模式开启时禁用——编程模式强制只输出代码，推理块会干扰“在光标处插入”/“替换选区”。切换到聊天或数据模式以使用思考模式。</translation>
     </message>
     <message>
-        <location line="+2134"/>
+        <location line="+2192"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>不会前置任何内容——“自动附加打开的文件”已关闭，或此消息不会触发工作区上下文。</translation>
     </message>
     <message>
-        <location line="+2005"/>
+        <location line="+2365"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;提示：编辑器中按 &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 多文件编辑请用 &lt;b&gt;撰写&lt;/b&gt;（编程模式）&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1119"/>
+        <location line="+1259"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>智能体要写入此文件。请在写入磁盘前审阅。</translation>
     </message>
@@ -1752,7 +2022,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>拒绝</translation>
     </message>
     <message>
-        <location line="+1494"/>
+        <location line="+2391"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>应用“撰写”更改：已写入 %1 个，失败 %2 个：</translation>
     </message>
@@ -2641,7 +2911,7 @@ No differences found.</source>
 <context>
     <name>DbConnectionsDialog</name>
     <message>
-        <location filename="../src/dbconnections.cpp" line="+2592"/>
+        <location filename="../src/dbconnections.cpp" line="+2703"/>
         <source>Database Connections</source>
         <translation>数据库连接</translation>
     </message>
@@ -3000,7 +3270,7 @@ No differences found.</source>
 <context>
     <name>DbTreeDialog</name>
     <message>
-        <location filename="../src/dbtree.cpp" line="+273"/>
+        <location filename="../src/dbtree.cpp" line="+282"/>
         <source>Database Browser</source>
         <translation>数据库浏览器</translation>
     </message>
@@ -3654,6 +3924,80 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/diagram/diagram_view.cpp" line="+83"/>
         <source>Diagram preview — type .npd on the left</source>
         <translation>图示预览——在左侧输入 .npd</translation>
+    </message>
+</context>
+<context>
+    <name>DuckDb</name>
+    <message>
+        <location filename="../src/ai_tools.cpp" line="+2031"/>
+        <source>an approved change from the AI assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>a query from the AI assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dbconnections.cpp" line="-880"/>
+        <source>a table listing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/dbtree.cpp" line="-343"/>
+        <source>the database tree</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/duckdb_client.cpp" line="+97"/>
+        <source>DuckDB, which %1 is using to run statements with writes allowed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>DuckDB, which %1 is using</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>DuckDB, which %1 is waiting to use for statements with writes allowed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <location line="+144"/>
+        <location line="+149"/>
+        <source>another query</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-158"/>
+        <source>the database file, which %1 is using</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the database file, which %1 is waiting to write to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="+2450"/>
+        <location line="+290"/>
+        <location line="+51"/>
+        <location filename="../src/mcp_host_control.cpp" line="+881"/>
+        <location line="+127"/>
+        <source>a query from an MCP client</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/mcp_host_control.cpp" line="-1"/>
+        <source>a change approved for an MCP client</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/sql_notebook.cpp" line="+582"/>
+        <source>the SQL notebook</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5527,7 +5871,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+998"/>
+        <location filename="../src/mainwindow.cpp" line="-1793"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -5906,7 +6250,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="+2375"/>
+        <location line="+2378"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
@@ -5921,12 +6265,12 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-2100"/>
+        <location filename="../src/mainwindow.cpp" line="-2103"/>
         <source>Restoring session...</source>
         <translation>正在恢复会话...</translation>
     </message>
     <message>
-        <location line="+1804"/>
+        <location line="+1807"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>无法打开：%1（未找到或不是文件）</translation>
     </message>
@@ -6941,7 +7285,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
-        <location line="-4433"/>
+        <location line="-4436"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7159,7 +7503,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2828"/>
+        <location line="+2831"/>
         <source>Save as UTF-8</source>
         <translation>以 UTF-8 保存</translation>
     </message>
@@ -9883,7 +10227,7 @@ Staged files:
 <context>
     <name>OllamaClient</name>
     <message>
-        <location filename="../src/ollama.cpp" line="+33"/>
+        <location filename="../src/ollama.cpp" line="+50"/>
         <source>Cloud-free build refused %1 — only localhost / private-network LLM endpoints are allowed in this flavor (notepatra-local-ai).</source>
         <translation>无云版本已拒绝 %1——此版本（notepatra-local-ai）仅允许 localhost / 专用网络的 LLM 端点。</translation>
     </message>
@@ -9923,29 +10267,94 @@ Staged files:
         <translation>请求失败。</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+95"/>
         <source>Failed to re-send OpenAI-compat request</source>
         <translation>无法重新发送 OpenAI 兼容请求</translation>
     </message>
     <message>
-        <location line="+40"/>
-        <location line="+179"/>
-        <location line="+314"/>
+        <location line="+71"/>
+        <source>The window is your Context limit of %1 tokens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The window is the app&apos;s default of %1 tokens for local models.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The window is the model&apos;s own, %1 tokens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Raise the Context limit in AI Settings: the model is trained on %1 tokens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pick a model with a larger context window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Send less with your message: a shorter question, or a smaller selection or file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Press Refresh next to the model list to start again from the plain estimate: it was multiplied by %1 after the server counted an earlier request higher.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, the tool definitions, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>This turn was stopped before its next request: the server counts this model&apos;s prompts higher than estimated, and now the system prompt, your message and this turn&apos;s steps, shortened as far as they go, need about %1 tokens, more than the window leaves after room for the reply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This request was not sent: the system prompt, the tool definitions and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This request was not sent: the system prompt and your message need about %1 tokens, more than the window leaves after room for the reply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>To fix it, do one of these:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <location line="+214"/>
+        <location line="+345"/>
         <source>Network manager unavailable</source>
         <translation>网络管理器不可用</translation>
     </message>
     <message>
-        <location line="-481"/>
-        <location line="+279"/>
-        <location line="+46"/>
-        <location line="+104"/>
-        <location line="+142"/>
+        <location line="-547"/>
+        <location line="+321"/>
+        <location line="+67"/>
+        <location line="+107"/>
+        <location line="+156"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
         <translation>无效的后端 URL：%1</translation>
     </message>
     <message>
-        <location line="-601"/>
+        <location line="-681"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
         <translation>无云版本已拒绝 %1——请选择本地后端（Ollama / llama.cpp）。</translation>
     </message>
@@ -9955,7 +10364,7 @@ Staged files:
         <translation>无法启动网络请求</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Ollama not running. Start it: ollama serve</source>
         <translation>Ollama 未运行。请启动它：ollama serve</translation>
     </message>
@@ -9966,32 +10375,32 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1183"/>
+        <location line="+1465"/>
         <source>No local-AI server reachable at %1</source>
         <translation>在 %1 无法访问本地 AI 服务器</translation>
     </message>
     <message>
-        <location line="-1172"/>
+        <location line="-1454"/>
         <source>Backend returned malformed JSON: %1</source>
         <translation>后端返回了格式错误的 JSON：%1</translation>
     </message>
     <message>
-        <location line="+239"/>
+        <location line="+280"/>
         <source>Failed to start chat request</source>
         <translation>无法启动聊天请求</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+67"/>
         <source>Failed to start generate request</source>
         <translation>无法启动生成请求</translation>
     </message>
     <message>
-        <location line="+110"/>
+        <location line="+113"/>
         <source>Failed to start OpenAI-compat request</source>
         <translation>无法启动 OpenAI 兼容请求</translation>
     </message>
     <message>
-        <location line="+136"/>
+        <location line="+150"/>
         <source>Failed to start tool-result continuation</source>
         <translation>无法启动工具结果续传</translation>
     </message>
@@ -10001,7 +10410,33 @@ Staged files:
         <translation>无法启动 OpenAI 兼容续传</translation>
     </message>
     <message>
-        <location line="+595"/>
+        <location line="+85"/>
+        <source>The server sent a single line of more than %1 MB without ending it; the reply was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+449"/>
+        <source>The server reported an error: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>The connection to the AI server was lost before its reply ended (%1), after the model asked for a tool. The turn ended; ask again to go on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The AI server ended its reply without sending anything.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+113"/>
+        <source>The server&apos;s reply was not an Ollama stream (HTTP %1).</source>
+        <extracomment>%1 = HTTP status code</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+102"/>
         <source>Connection failed</source>
         <translation>连接失败</translation>
     </message>
@@ -12639,7 +13074,7 @@ Sending…</source>
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="+49"/>
+        <location filename="../src/sql_notebook.cpp" line="-533"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -12687,17 +13122,40 @@ Sending…</source>
         <translation>尚无 SQL 单元格。使用包含 -- %% 的行将文件拆分为单元格</translation>
     </message>
     <message>
-        <location line="+13"/>
         <source>Timed out after %1 s.</source>
-        <translation>%1 秒后超时。</translation>
+        <translation type="vanished">%1 秒后超时。</translation>
+    </message>
+    <message>
+        <source>Timed out after %1 ms.</source>
+        <translation type="vanished">%1 毫秒后超时。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 s</source>
+        <translation type="unfinished">%1 秒</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Timed out after %1 ms.</source>
-        <translation>%1 毫秒后超时。</translation>
+        <source>%1 ms</source>
+        <translation type="unfinished">%1 毫秒</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+7"/>
+        <source>Timed out after %1 before the statement started; the cell did not run.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Waited %1 for %2; the cell did not run. Run it again when that has finished.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Timed out after %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Scratch (SQLite, temporary)</source>
         <translation>草稿（SQLite，临时）</translation>
     </message>
@@ -12737,9 +13195,14 @@ Sending…</source>
         <translation>运行此单元格（在编辑器中按 %1；按 %2 运行并移到下一个单元格）</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+57"/>
         <source>Running...</source>
         <translation>正在运行...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Waiting for %1. The cell runs when that has finished.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+8"/>
@@ -12747,8 +13210,8 @@ Sending…</source>
         <translation>（已过时：此次运行后单元格已更改）%1</translation>
     </message>
     <message>
-        <location line="+67"/>
-        <location line="+86"/>
+        <location line="+70"/>
+        <location line="+87"/>
         <source>Error: %1</source>
         <translation>错误：%1</translation>
     </message>
@@ -13747,7 +14210,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+553"/>
+        <location filename="../src/main.cpp" line="+572"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>另一个 Notepatra 正在运行但没有响应——已打开一个临时窗口；你保存的会话未受影响。</translation>
     </message>
