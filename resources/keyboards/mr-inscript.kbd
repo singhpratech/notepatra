@@ -1,0 +1,55 @@
+# Marathi (InScript): Enhanced InScript (BIS) via m17n-db mr-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id mr-inscript
+name मराठी — InScript
+english Marathi (InScript)
+geometry ansi
+script Deva
+digits ascii
+quick क्ष त्र ज्ञ श्र ळ ॲ ॐ ₹ । ॥
+TLDE ॊ ऒ
+AE01 1 ॲ \u{200D} १
+AE02 2 ॅ \u{200C} २
+AE03 3 ्र ३
+AE04 4 र् ₹ ४
+AE05 5 ज्ञ ५
+AE06 6 त्र ६
+AE07 7 क्ष ७
+AE08 8 श्र ८
+AE09 9 ( ९
+AE10 0 ) ०
+AE11 - ः
+AE12 ृ ऋ ॄ ॠ
+AD01 ौ औ
+AD02 ै ऐ
+AD03 ा आ
+AD04 ी ई ॣ ॡ
+AD05 ू ऊ
+AD06 ब भ
+AD07 ह ङ
+AD08 ग घ
+AD09 द ध
+AD10 ज झ
+AD11 ड ढ
+AD12 ़ ञ
+BKSL ॉ ऑ
+AC01 ो ओ
+AC02 े ए
+AC03 ् अ
+AC04 ि इ ॢ ऌ
+AC05 ु उ
+AC06 प फ
+AC07 र ऱ
+AC08 क ख
+AC09 त थ
+AC10 च छ
+AC11 ट ठ
+AB02 ं ँ -- ॐ
+AB03 म ण
+AB04 न
+AB05 व
+AB06 ल ळ
+AB07 स श
+AB08 , ष ॰
+AB09 . । ॥ ऽ
+AB10 य

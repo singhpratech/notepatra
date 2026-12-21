@@ -41,6 +41,9 @@ class QMenu;
 class NotesPanel;
 class NotesReminderEngine;
 class PreviewPane;
+class VirtualKeyboard;
+class TypingComposer;
+class QActionGroup;
 struct McpEditorHost;
 
 class MainWindow : public QMainWindow {
@@ -52,6 +55,12 @@ public:
     explicit MainWindow(bool standaloneNoSession = false);
     ~MainWindow() override;
     Editor *currentEditor();
+
+    // Phonetic typing in this window (the language is global, in Config).
+    // The composer exists only once typing was first turned on.
+    TypingComposer *typingComposer() const { return m_typing; }
+    bool typingEnabled() const;
+    void setTypingEnabled(bool on);
 
     // ── Workspace roots ──────────────────────────────────────────────────
     //
@@ -154,6 +163,10 @@ public:
     // and a dry run that returns right after counting, before any network.
     int updateChecksStartedForTest() const { return m_updateChecksStarted; }
     void setUpdateCheckDryRunForTest(bool on) { m_updateCheckDryRunForTest = on; }
+
+    // Tools > On-Screen Keyboard (created on first use).
+    void setOnScreenKeyboardVisible(bool show);
+    VirtualKeyboard *onScreenKeyboard() const { return m_vkb; }
 
 signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
@@ -273,6 +286,14 @@ private:
     // Top-level menus, or under Format in the compact (macOS) menu bar.
     QMenu *m_encodingMenu = nullptr;
     QMenu *m_languageMenu = nullptr;
+    TypingComposer *m_typing = nullptr;
+    QMenu *m_typingMenu = nullptr;
+    QAction *m_typingAct = nullptr;
+    QActionGroup *m_typingLangGroup = nullptr;
+    void ensureTypingComposer();
+    void attachTypingTargets();
+    void applyTypingSettings();
+    void updateTypingIndicator();
     PluginManager m_pluginManager;
     QTimer *m_autoSaveTimer = nullptr;
     QTimer *m_wordCountTimer = nullptr;
@@ -404,6 +425,9 @@ private:
     QAction *m_macroLoadAct = nullptr;
     void macroUpdateActions();
     void macroEnsureObject();       // (re)create QsciMacro on current editor
+
+    VirtualKeyboard *m_vkb = nullptr;
+    QAction *m_vkbAct = nullptr;
 };
 
 #endif

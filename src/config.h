@@ -104,6 +104,10 @@ public:
     // "native" (default; Devanagari for Hindi) or "latin" (0-9). Read once at
     // startup, see numerals.h. Ignored for languages without native digits.
     QString uiNumerals = "native";
+    // v0.1.139 — phonetic typing: the language (an engine scheme id, shared
+    // by every window) and whether typing was on when the app last quit.
+    QString typingScheme = "hi";
+    bool typingOn = false;
 
     // AI backend selection. One of "Ollama" (default), "llama.cpp",
     // "OpenAI-compat" (LM Studio / Jan / vLLM / anything speaking the
@@ -278,6 +282,18 @@ public:
     // v0.1.133 — Noter in use: 1 yes, 0 no, -1 unknown (profile older than the flag).
     int noterInUse = 0;
 
+    // v0.1.139 — On-Screen Keyboard: layout id (empty: from the UI language),
+    // "click" or "physical", docked or floating, see-through and its opacity
+    // (40-100 %), the floating window's rect (vkbW 0: never placed) and the
+    // docked height.
+    QString vkbLayout;
+    QString vkbMode = "click";
+    bool vkbDocked = false;
+    bool vkbTransparent = false;
+    int vkbOpacity = 75;
+    int vkbX = 0, vkbY = 0, vkbW = 0, vkbH = 0;
+    int vkbDockHeight = 0;
+
     // Window
     int windowX = -1, windowY = -1, windowW = 1280, windowH = 800;
     bool maximized = false;
@@ -325,6 +341,8 @@ public:
         showWelcomeOnStartup = o.value("showWelcomeOnStartup").toBool(showWelcomeOnStartup);
         uiLanguage = o.value("uiLanguage").toString(uiLanguage);
         uiNumerals = o.value("uiNumerals").toString(uiNumerals);
+        typingScheme = o.value("typingScheme").toString(typingScheme);
+        typingOn = o.value("typingOn").toBool(typingOn);
         aiBackend = o.value("aiBackend").toString(aiBackend);
         aiNoterModel = o.value("aiNoterModel").toString(aiNoterModel);
         aiBaseUrl = o.value("aiBaseUrl").toString(aiBaseUrl);
@@ -383,6 +401,16 @@ public:
             previewPaneSizes = {paneSizes.at(0).toInt(), paneSizes.at(1).toInt()};
         // Missing key on an existing profile = upgrade: startup probes once.
         noterInUse = o.value("noterInUse").toInt(-1);
+        vkbLayout = o.value("vkbLayout").toString(vkbLayout);
+        vkbMode = o.value("vkbMode").toString(vkbMode);
+        vkbDocked = o.value("vkbDocked").toBool(vkbDocked);
+        vkbTransparent = o.value("vkbTransparent").toBool(vkbTransparent);
+        vkbOpacity = o.value("vkbOpacity").toInt(vkbOpacity);
+        vkbX = o.value("vkbX").toInt(vkbX);
+        vkbY = o.value("vkbY").toInt(vkbY);
+        vkbW = o.value("vkbW").toInt(vkbW);
+        vkbH = o.value("vkbH").toInt(vkbH);
+        vkbDockHeight = o.value("vkbDockHeight").toInt(vkbDockHeight);
     }
 
     void save() {
@@ -424,6 +452,8 @@ public:
         o["showWelcomeOnStartup"] = showWelcomeOnStartup;
         o["uiLanguage"] = uiLanguage;
         o["uiNumerals"] = uiNumerals;
+        o["typingScheme"] = typingScheme;
+        o["typingOn"] = typingOn;
         o["aiBackend"] = aiBackend;
         o["aiNoterModel"] = aiNoterModel;
         o["aiBaseUrl"] = aiBaseUrl;
@@ -462,6 +492,16 @@ public:
         for (int v : previewPaneSizes) paneSizes.append(v);
         o["previewPaneSizes"] = paneSizes;
         o["noterInUse"] = noterInUse;
+        o["vkbLayout"] = vkbLayout;
+        o["vkbMode"] = vkbMode;
+        o["vkbDocked"] = vkbDocked;
+        o["vkbTransparent"] = vkbTransparent;
+        o["vkbOpacity"] = vkbOpacity;
+        o["vkbX"] = vkbX;
+        o["vkbY"] = vkbY;
+        o["vkbW"] = vkbW;
+        o["vkbH"] = vkbH;
+        o["vkbDockHeight"] = vkbDockHeight;
 
         // A failed save leaves the old file as it was. There is no direct-write
         // fallback: it would truncate config.json first, and a failure after

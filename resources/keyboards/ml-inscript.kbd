@@ -1,0 +1,56 @@
+# Malayalam (InScript): Enhanced InScript (BIS) via m17n-db ml-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id ml-inscript
+name മലയാളം — InScript
+english Malayalam (InScript)
+geometry ansi
+script Mlym
+digits ascii
+quick ൻ ർ ൽ ൾ ൺ ൿ ക്ഷ ജ്ഞ ₹ । ൰ ൱ ൳
+TLDE ൊ ഒ
+AE01 1 -- \u{200D} ൧
+AE02 2 -- \u{200C} ൨
+AE03 3 ്ര ൩ ൲
+AE04 4 -- ₹ ൪
+AE05 5 -- ൫ ൴
+AE06 6 -- ൬ ൵
+AE07 7 ക്ഷ ൭
+AE08 8 ൾ ൮
+AE09 9 ( ൯
+AE10 0 ) ൦
+AE11 - ഃ
+AE12 ൃ ഋ ൄ ൠ
+AD01 ൗ ഔ ൌ
+AD02 ൈ ഐ
+AD03 ാ ആ
+AD04 ീ ഈ ൣ ൡ
+AD05 ൂ ഊ
+AD06 ബ ഭ
+AD07 ഹ ങ
+AD08 ഗ ഘ
+AD09 ദ ധ
+AD10 ജ ഝ
+AD11 ഡ ഢ
+AD12 -- ഞ
+BKSL ർ
+AC01 ോ ഓ
+AC02 േ ഏ
+AC03 ് അ
+AC04 ി ഇ ൢ ഌ
+AC05 ു ഉ
+AC06 പ ഫ
+AC07 ര റ
+AC08 ക ഖ
+AC09 ത ഥ
+AC10 ച ഛ
+AC11 ട ഠ
+AB01 െ എ
+AB02 ം ൺ
+AB03 മ ണ
+AB04 ന ൻ ഩ
+AB05 വ ഴ
+AB06 ല ള ൽ ൾ
+AB07 സ ശ
+AB08 , ഷ
+AB09 . ൽ ॥ ഽ
+AB10 യ

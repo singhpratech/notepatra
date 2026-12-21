@@ -242,6 +242,8 @@ list(APPEND SOURCES ${DIAGRAM_SOURCES})
 # <img src=':/icons/foo.svg' width='14' height='14'> embeds them inline
 # in QLabel rich text.
 list(APPEND SOURCES resources/icons.qrc)
+# On-screen keyboard layouts (one small text table per layout).
+list(APPEND SOURCES resources/keyboards.qrc)
 
 set(HEADERS
     src/mainwindow.h
@@ -3458,6 +3460,176 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
     set_tests_properties(test_unicode_text PROPERTIES
         LABELS "regression;findreplace;unicode" TIMEOUT 600)
     message(STATUS "Regression test enabled — target: test_unicode_text")
+endif()
+
+# ─── Typing baseline: a real MainWindow editor driven with key events ────
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_typing_baseline.cpp")
+    set(TYPING_BASELINE_SOURCES ${SOURCES})
+    list(FILTER TYPING_BASELINE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_editor_typing_baseline
+        test_editor_typing_baseline.cpp ${TYPING_BASELINE_SOURCES} ${HEADERS})
+    add_dependencies(test_editor_typing_baseline rust_core)
+    target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_editor_typing_baseline PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_editor_typing_baseline PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_editor_typing_baseline PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_editor_typing_baseline PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_editor_typing_baseline PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_editor_typing_baseline PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_editor_typing_baseline PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_editor_typing_baseline PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_editor_typing_baseline)
+    set_tests_properties(test_editor_typing_baseline PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_editor_typing_baseline")
+endif()
+
+# ─── Phonetic typing composer in a real MainWindow (test converter) ─────
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_composer.cpp")
+    set(TYPING_COMPOSER_SOURCES ${SOURCES})
+    list(FILTER TYPING_COMPOSER_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_typing_composer
+        test_typing_composer.cpp ${TYPING_COMPOSER_SOURCES} ${HEADERS})
+    add_dependencies(test_typing_composer rust_core)
+    target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_typing_composer PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_typing_composer PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_typing_composer PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_typing_composer PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_typing_composer PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_typing_composer PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_typing_composer PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_typing_composer PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_typing_composer PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_typing_composer)
+    set_tests_properties(test_typing_composer PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_typing_composer")
+endif()
+
+# ── On-Screen Keyboard: layouts, clicks and physical keys into a real MainWindow ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard.cpp")
+    set(VKEYBOARD_TEST_SOURCES ${SOURCES})
+    list(FILTER VKEYBOARD_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_vkeyboard test_vkeyboard.cpp ${VKEYBOARD_TEST_SOURCES} ${HEADERS})
+    add_dependencies(test_vkeyboard rust_core)
+    target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_vkeyboard PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_vkeyboard PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_vkeyboard PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_vkeyboard PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_vkeyboard PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_vkeyboard PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_vkeyboard PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_vkeyboard PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_vkeyboard PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_vkeyboard)
+    set_tests_properties(test_vkeyboard PROPERTIES
+        LABELS "regression;keyboard;typing" TIMEOUT 300)
+    # The same run at 150 % scale: legends must still fit their keys.
+    add_test(NAME test_vkeyboard_150 COMMAND test_vkeyboard)
+    set_tests_properties(test_vkeyboard_150 PROPERTIES
+        LABELS "regression;keyboard;typing" TIMEOUT 300
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=1.5")
+    message(STATUS "Regression test enabled — target: test_vkeyboard")
+endif()
+
+# ── Text commit helper: typed text through the keyboard path (text_commit.h) ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
+    add_executable(test_text_commit
+        test_text_commit.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
+        ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_csv.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_extras.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_go.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_kotlin.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_plaintext.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_powershell.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_rust.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_swift.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_typescript.cpp
+        ${CMAKE_SOURCE_DIR}/src/rustbridge.cpp
+        ${CMAKE_SOURCE_DIR}/src/gitgutter.cpp
+        ${CMAKE_SOURCE_DIR}/src/git_hunk_apply.cpp
+        ${CMAKE_SOURCE_DIR}/src/path_denylist.cpp
+        ${CMAKE_SOURCE_DIR}/src/gutter_hunk_popup.cpp
+        ${CMAKE_SOURCE_DIR}/src/diff_view.cpp)
+    add_dependencies(test_text_commit rust_core)
+    target_include_directories(test_text_commit PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_text_commit PRIVATE
+        Qt5::Widgets Qt5::Test ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(WIN32)
+        target_compile_definitions(test_text_commit PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_text_commit PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32)
+    elseif(APPLE)
+        target_link_libraries(test_text_commit PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_text_commit PRIVATE pthread dl m)
+    endif()
+    notepatra_add_qt_test(test_text_commit)
+    set_tests_properties(test_text_commit PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_text_commit")
 endif()
 
 # ─── v0.1.92 Find→Replace carry-forward regression ──────────────────────

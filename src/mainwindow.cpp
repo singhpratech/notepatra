@@ -21,6 +21,7 @@
 #include "numerals.h"
 #include "numerals_render.h"
 #include "passwordgen_core.h"
+#include "vkeyboard.h"
 #include "diagram/mermaid_import.h"
 #include <QSaveFile>
 #include <QCryptographicHash>
@@ -58,6 +59,7 @@
 #include <QJsonObject>
 #include <QDesktopServices>
 #include <QEventLoop>
+#include <QSet>
 #include <QSettings>
 #include <QTimer>
 #include <QUrl>
@@ -323,6 +325,9 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include <QUrl>
 #include <Qsci/qsciscintilla.h>
 #include "shortcut_hints.h"
+#include "typing_composer.h"
+#include "typing_flush.h"
+#include "typing_schemes.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
 // is File | Edit | Search | View | Tools | Format | Settings | Window | Help:
@@ -1231,6 +1236,18 @@ static QRect centeredWindowRect(int wWant, int hWant) {
     return clampWindowToScreens(QRect(x, y, w, h));
 }
 
+// Phonetic typing engine (rust-core translit), the composer's production converter.
+static QStringList typingConvert(const QString &scheme, const QString &input, bool nativeDigits) {
+    return RustCore::translitConvert(scheme, input, nativeDigits);
+}
+
+static QVector<TypingScheme> engineTypingSchemes() {
+    QVector<TypingScheme> out;
+    for (const RustCore::TranslitScheme &e : RustCore::translitSchemes())
+        out.push_back({e.id, e.name, e.native, e.script, e.kind, e.nativeDigits, e.wordChars});
+    return out;
+}
+
 MainWindow::MainWindow(bool standaloneNoSession)
     : m_standaloneNoSession(standaloneNoSession) {
     setWindowTitle("new 1 - " NOTEPATRA_FLAVOR_NAME);
@@ -1561,9 +1578,9 @@ MainWindow::MainWindow(bool standaloneNoSession)
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
             if (ed && ed->filePath() == canonical) {
-                // Unsaved edits: never reload over them — hand off to the
-                // watcher's "File Changed" prompt (keep / reload is the user's call).
-                if (ed->isModified()) {
+                // Unsaved edits (a pending phonetic word too): never reload over them — hand
+                // off to the watcher's "File Changed" prompt (keep / reload is the user's call).
+                if (NpTypingFlush::modifiedAfterFlush(ed)) {
                     if (m_fileWatcher) {
                         m_fileTimestamps.remove(canonical);
                         if (!m_fileWatcher->files().contains(canonical))
@@ -1670,6 +1687,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTab);
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int) {
         if (Editor *ed = m_tabs->currentEditor()) m_lastEditor = ed;
+        if (m_typing) m_typing->attach(m_tabs->currentEditor());
         if (m_macroRecording && m_macro) {
             m_macro->endRecording();
             m_savedMacro = m_macro->save();
@@ -1756,6 +1774,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
     setCentralWidget(central);
 
     // ── Menus, toolbar, shortcuts ──
+    if (npTypingSchemes().isEmpty()) npSetTypingSchemes(engineTypingSchemes());
     buildMenus();
     buildToolbar();
     setupShortcuts();
@@ -1777,6 +1796,9 @@ MainWindow::MainWindow(bool standaloneNoSession)
     });
     connect(m_statusBar, &NppStatusBar::encodingClicked, this, [this](const QPoint &g) {
         if (m_encodingMenu) m_encodingMenu->popup(g);
+    });
+    connect(m_statusBar, &NppStatusBar::typingClicked, this, [this](const QPoint &g) {
+        if (m_typingMenu) m_typingMenu->popup(g);
     });
     connect(m_statusBar, &NppStatusBar::eolClicked, this, [this](const QPoint &g) {
         // EOL Conversion is a submenu inside Edit; found by objectName, not
@@ -3156,7 +3178,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                 if (a.value(QLatin1String("mode")).toString() == QLatin1String("reinterpret")) {
                     // Encoding > Reinterpret bytes as (the bridge's card
                     // carried the discard consent the menu asks for).
-                    if (ed->isModified() && !a.value(QLatin1String("discard_unsaved")).toBool()) {
+                    if (NpTypingFlush::modifiedAfterFlush(ed) && !a.value(QLatin1String("discard_unsaved")).toBool()) {
                         *err = QStringLiteral("tab has unsaved changes");
                         return r;
                     }
@@ -3491,6 +3513,19 @@ MainWindow::MainWindow(bool standaloneNoSession)
             return r;
         };
         installMcpControlHost(host); // v0.1.133 Phase 3 verbs
+        // Before a verb reads positions or text, a pending phonetic word lands (reads excepted).
+        host.beforeVerb = [](const QString &verb) {
+            static const QSet<QString> reads = {
+                QStringLiteral("list_open_tabs"), QStringLiteral("read_tab"), QStringLiteral("get_selection"),
+                QStringLiteral("search_project"), QStringLiteral("get_status"), QStringLiteral("app_info"),
+                QStringLiteral("list_recent_files"), QStringLiteral("find_in_tab"), QStringLiteral("list_notes"),
+                QStringLiteral("read_note"), QStringLiteral("list_reminders"), QStringLiteral("git_status"),
+                QStringLiteral("git_diff"), QStringLiteral("git_log"), QStringLiteral("git_show"),
+                QStringLiteral("git_branch"), QStringLiteral("validate_npd"), QStringLiteral("list_languages"),
+                QStringLiteral("get_capabilities"), QStringLiteral("get_diagram_source"),
+                QStringLiteral("list_connections"), QStringLiteral("run_query"), QStringLiteral("list_tables")};
+            if (!reads.contains(verb)) NpTypingFlush::before(nullptr);
+        };
         new McpBridge(std::move(host), this);
     }
 }
@@ -4049,6 +4084,7 @@ void MainWindow::saveFileAs() {
 void MainWindow::closeTab(int index) {
     QWidget *widget = m_tabs->widget(index);
     if (!widget) return;
+    NpTypingFlush::before(widget);  // a pending word makes the tab modified, so it asks
 
     // If it's an editor, check for unsaved changes
     auto *editor = qobject_cast<Editor *>(widget);
@@ -4352,7 +4388,11 @@ void MainWindow::buildMenus() {
     };
     auto E = [this]() -> Editor* { return currentEditor(); };
     auto FD = [this]() -> FindReplaceDialog* {
-        if (!m_findDialog) m_findDialog = new FindReplaceDialog(this);
+        if (!m_findDialog) {
+            m_findDialog = new FindReplaceDialog(this);
+            if (m_typingAct) m_findDialog->addAction(m_typingAct);  // the key works there too
+            if (m_typing) attachTypingTargets();
+        }
         return m_findDialog;
     };
 
@@ -4386,11 +4426,15 @@ void MainWindow::buildMenus() {
         }
     });
     file->addAction(tr("Save All"), this, [this]() {
+        NpTypingFlush::before(nullptr);  // before the modified check below
         for (int i = 0; i < m_tabs->count(); i++) {
             auto *ed = m_tabs->editorAt(i);
             if (ed && ed->isModified() && !ed->filePath().isEmpty() &&
-                saveEditorOrReport(ed, QString(), tr("The other files are still saved.")))
+                saveEditorOrReport(ed, QString(), tr("The other files are still saved."))) {
                 updateTabTitle(i);
+                // Our own write: the watcher must not offer to reload it.
+                if (m_fileWatcher) m_fileTimestamps[ed->filePath()] = QFileInfo(ed->filePath()).lastModified();
+            }
         }
     }, QKeySequence("Ctrl+Alt+S"));
     file->addSeparator();
@@ -4624,6 +4668,38 @@ void MainWindow::buildMenus() {
     insertMenu->addAction(tr("ISO 8601 timestamp"), this, [E]() {
         if (auto *e = E()) e->insert(QDateTime::currentDateTime().toString(Qt::ISODate));
     });
+
+    // Phonetic typing: on/off for this window, then the (global) language.
+    // The status-bar indicator pops up the same menu.
+    edit->addSeparator();
+    m_typingMenu = edit->addMenu(tr("Phonetic T&yping"));
+    m_typingMenu->setObjectName(QStringLiteral("menuPhoneticTyping"));
+    m_typingAct = m_typingMenu->addAction(tr("&Phonetic Typing"));
+    m_typingAct->setObjectName(QStringLiteral("actionPhoneticTyping"));
+    m_typingAct->setCheckable(true);
+    m_typingAct->setShortcut(Shortcuts::phoneticTyping());
+    m_typingAct->setEnabled(!npTypingSchemes().isEmpty());
+    connect(m_typingAct, &QAction::triggered, this, [this](bool on) { setTypingEnabled(on); });
+    m_typingMenu->addSeparator();
+    m_typingLangGroup = new QActionGroup(this);
+    m_typingLangGroup->setExclusive(true);
+    for (const TypingScheme &sc : npTypingSchemes()) {
+        // Native name on the left, English name in the shortcut column.
+        const QString label = sc.native.isEmpty() || sc.native == sc.name
+                                  ? sc.name : sc.native + QLatin1Char('\t') + sc.name;
+        QAction *a = m_typingMenu->addAction(label);
+        a->setCheckable(true);
+        a->setData(sc.id);
+        m_typingLangGroup->addAction(a);
+        connect(a, &QAction::triggered, this, [this, id = sc.id]() {
+            Config::instance().typingScheme = id;
+            Config::instance().save();
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *mw = qobject_cast<MainWindow *>(top)) mw->applyTypingSettings();
+            setTypingEnabled(true);
+        });
+    }
+    applyTypingSettings();
 
     // ═══ SEARCH ═══
     auto *search = mb->addMenu(tr("&Search"));
@@ -5334,6 +5410,15 @@ void MainWindow::buildMenus() {
         }
     });
 
+    // --- On-Screen Keyboard ---
+    m_vkbAct = feat->addAction(tr("On-Screen Keyboard"));
+    m_vkbAct->setObjectName(QStringLiteral("actionOnScreenKeyboard"));
+    m_vkbAct->setCheckable(true);
+    m_vkbAct->setShortcut(Shortcuts::onScreenKeyboard());
+    m_vkbAct->setStatusTip(tr("A keyboard for every supported language that types into the editor: "
+                              "click its keys, or type on yours through its layout."));
+    connect(m_vkbAct, &QAction::triggered, this, [this](bool on) { setOnScreenKeyboardVisible(on); });
+
     feat->addSeparator();
 
     // --- How features work ---
@@ -5406,7 +5491,7 @@ void MainWindow::buildMenus() {
     for (const QString &encName : reinterpretEncs) {
         encReinterpretMenu->addAction(encName, this, [this, E, encName]() {
             auto *e = E(); if (!e) return;
-            if (e->isModified()) {
+            if (NpTypingFlush::modifiedAfterFlush(e)) {
                 auto reply = QMessageBox::question(this, tr("Discard unsaved changes?"),
                     tr("Reinterpreting bytes as %1 will reload the file from disk and "
                             "discard your unsaved edits.\n\nContinue?").arg(encName),
@@ -6855,7 +6940,11 @@ void MainWindow::buildMenus() {
             .arg(col(Shortcuts::replace()), col(Shortcuts::fullScreen()),
                  col(Shortcuts::terminal()),
                  Shortcuts::aiAssistantHint().leftJustified(15) + QLatin1Char(' '),
-                 col(Shortcuts::sendHttpRequest())));
+                 col(Shortcuts::sendHttpRequest()))
+            //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
+            + tr("\n\nTYPING\n  %1Phonetic Typing on/off").arg(col(Shortcuts::phoneticTyping()))
+            //: Appended to the TYPING section of the Keyboard Shortcuts list; %1 = the key, padded.
+            + tr("\n  %1On-Screen Keyboard").arg(col(Shortcuts::onScreenKeyboard())));
     });
 
     help->addSeparator();
@@ -7731,6 +7820,9 @@ void MainWindow::runStartupNow() {
     m_startupDone = true;
     scheduleRemoteOpenFlush();
 
+    // Phonetic typing comes back on only if it was on at the last quit.
+    if (!m_standaloneNoSession && Config::instance().typingOn) setTypingEnabled(true);
+
     // Clears BOTH marker stages (restoreSession's "<pid> <ms>" and the
     // "cliopen" overwrite above). Standalone windows and live-owner skips
     // never touch it — it belongs to the primary / the live owner.
@@ -8013,7 +8105,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
             QWidget *w = m_tabs->widget(i);
             auto *e = m_tabs->editorAt(i);
             auto *de = qobject_cast<DiagramEditor *>(w);
-            if (!(e && e->isModified()) && !(de && de->isModified())) continue;
+            if (!NpTypingFlush::modifiedAfterFlush(e) && !(de && de->isModified())) continue;
             m_tabs->setCurrentIndex(i);
             QPointer<QWidget> alive(w);
             closeTab(i);
@@ -8026,8 +8118,10 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 
     // Save session including unsaved buffers and untitled tabs.
     saveSession();   // no-ops in both session-less modes
+    if (m_vkb && m_vkb->isOpen()) m_vkb->saveState();
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();
+        Config::instance().typingOn = typingEnabled();
         Config::instance().save();
     }
 
@@ -8423,6 +8517,21 @@ void MainWindow::populateAiContext(AIPanel *panel) {
 // is persisted on every toggle so the layout survives quit/relaunch.
 void MainWindow::toggleAiDock() {
     setAiDockVisible(!isAiDockVisible());
+}
+
+void MainWindow::setOnScreenKeyboardVisible(bool show) {
+    if (show && !m_vkb) {
+        m_vkb = new VirtualKeyboard(this);
+        m_vkb->setTargetFallback([this]() -> QWidget * { return currentEditor(); });
+        connect(this, &MainWindow::themeChanged, m_vkb, &VirtualKeyboard::applyTheme);
+        connect(m_vkb, &VirtualKeyboard::openChanged, this, [this](bool open) {
+            if (m_vkbAct) m_vkbAct->setChecked(open);
+        });
+    }
+    if (!m_vkb) return;
+    if (show) m_vkb->open();
+    else m_vkb->dismiss();
+    if (m_vkbAct) m_vkbAct->setChecked(m_vkb->isOpen());
 }
 
 bool MainWindow::isAiDockVisible() const {
@@ -8876,6 +8985,66 @@ void MainWindow::applyConfigEverywhere() {
 
     // 4. View menu checkmarks reflect the new state.
     syncViewMenuToActiveEditor();
+
+    // 5. Typing language and its digits.
+    applyTypingSettings();
+}
+
+bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabled(); }
+
+void MainWindow::ensureTypingComposer() {
+    if (m_typing) return;
+    m_typing = new TypingComposer(&typingConvert, this);
+    attachTypingTargets();
+    connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) {
+        if (m_typingAct) m_typingAct->setChecked(typingEnabled());
+        updateTypingIndicator();
+    });
+    applyTypingSettings();
+}
+
+// Every editor tab, the Find dialog's text fields and the AI prompt box.
+void MainWindow::attachTypingTargets() {
+    if (!m_typing) return;
+    for (int i = 0; i < m_tabs->count(); ++i)
+        if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
+    if (m_findDialog)
+        for (QWidget *w : m_findDialog->typingFields()) m_typing->attach(w);
+    if (m_aiDockPanel) m_typing->attach(m_aiDockPanel->promptInput());
+}
+
+void MainWindow::setTypingEnabled(bool on) {
+    if (on && npTypingSchemes().isEmpty()) on = false;
+    if (on || m_typing) {
+        ensureTypingComposer();
+        m_typing->setEnabled(on);
+    }
+    if (m_typingAct) m_typingAct->setChecked(typingEnabled());
+    updateTypingIndicator();
+}
+
+void MainWindow::applyTypingSettings() {
+    const Config &cfg = Config::instance();
+    const TypingScheme sc = npTypingScheme(cfg.typingScheme);
+    if (m_typingLangGroup)
+        for (QAction *a : m_typingLangGroup->actions()) a->setChecked(a->data().toString() == sc.id);
+    if (m_typing) {
+        m_typing->setScheme(sc.id);
+        m_typing->setNativeDigits(sc.nativeDigits && cfg.uiNumerals != npNumeralsLatin());
+        m_typing->setWordChars(sc.wordChars);
+    }
+    updateTypingIndicator();
+}
+
+void MainWindow::updateTypingIndicator() {
+    if (!m_statusBar) return;
+    if (!typingEnabled()) {
+        m_statusBar->updateTyping(QString());
+        return;
+    }
+    const TypingScheme sc = npTypingScheme(Config::instance().typingScheme);
+    //: Status bar while phonetic typing is on; %1 = the language in its own script.
+    m_statusBar->updateTyping(tr("Typing: %1").arg(sc.native.isEmpty() ? sc.name : sc.native));
 }
 
 // Pull editor state back into the View menu's checkable QActions so the

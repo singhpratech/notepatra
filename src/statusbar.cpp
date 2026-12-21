@@ -99,6 +99,12 @@ NppStatusBar::NppStatusBar(QWidget *parent) : QWidget(parent) {
     lay->addWidget(m_changes);
     lay->addWidget(makeSep());
 
+    m_typing = makeLabel(QString(), 0, true);
+    m_typing->setCursor(Qt::PointingHandCursor);
+    m_typing->setToolTip(tr("Phonetic typing is on. Click to change the language or turn it off"));
+    m_typing->setVisible(false);
+    lay->addWidget(m_typing);
+
     m_eol = makeLabel(displayName(QStringLiteral("Unix (LF)")), 90);
     m_eol->setCursor(Qt::PointingHandCursor);
     m_eol->setToolTip(tr("Click to change line endings"));
@@ -121,6 +127,7 @@ NppStatusBar::NppStatusBar(QWidget *parent) : QWidget(parent) {
     m_eol->setObjectName("statusEol");
     m_enc->setObjectName("statusEnc");
     m_ins->setObjectName("statusIns");
+    m_typing->setObjectName("statusTyping");
 
     // Hidden on tool tabs; they keep their space so the bar does not shift.
     m_editorOnly = {m_size, m_pos, m_eol, m_enc, m_ins};
@@ -146,6 +153,7 @@ void NppStatusBar::showNonEditor(const QString &tabName) {
     }
     for (QWidget *w : m_editorOnly) w->setVisible(false);
     m_changes->setVisible(false);
+    m_typing->setVisible(false);
     m_lang->setText(" " + tabName);
     m_lang->setCursor(Qt::ArrowCursor);
     m_lang->setToolTip(QString());
@@ -156,6 +164,7 @@ void NppStatusBar::showEditor() {
     m_editorMode = true;
     for (QWidget *w : m_editorOnly) w->setVisible(true);
     m_changes->setVisible(!m_changes->text().isEmpty());
+    m_typing->setVisible(!m_typing->text().isEmpty());
     setRetainSize(m_changes, false);
     m_lang->setCursor(Qt::PointingHandCursor);
     m_lang->setToolTip(tr("Click to change language"));
@@ -226,6 +235,11 @@ void NppStatusBar::updateChangeHistory(int modified, int saved) {
 void NppStatusBar::updateLanguage(const QString &lang) { m_lang->setText(" " + displayName(lang)); }
 void NppStatusBar::updateEncoding(const QString &enc) { m_enc->setText(enc); }
 void NppStatusBar::updateEol(const QString &eol) { m_eol->setText(displayName(eol)); }
+void NppStatusBar::updateTyping(const QString &text) {
+    m_typing->setText(text);
+    m_typing->setVisible(m_editorMode && !text.isEmpty());
+}
+
 void NppStatusBar::updateInsertMode(bool ovr) { m_ins->setText(ovr ? tr("OVR", "status bar: overwrite mode")
                                                                   : tr("INS", "status bar: insert mode"));
 }
@@ -238,6 +252,7 @@ void NppStatusBar::mousePressEvent(QMouseEvent *event) {
     if (target == m_lang)      { emit languageClicked(g); event->accept(); return; }
     if (target == m_enc)       { emit encodingClicked(g); event->accept(); return; }
     if (target == m_eol)       { emit eolClicked(g);      event->accept(); return; }
+    if (target == m_typing)    { emit typingClicked(g);   event->accept(); return; }
     QWidget::mousePressEvent(event);
 }
 
@@ -246,5 +261,6 @@ void NppStatusBar::applyColors(const QString &bg, const QString &fg, const QStri
         "NppStatusBar { background-color: %1; border-top: 1px solid %3; }"
         "NppStatusBar QLabel { color: %2; background: transparent; padding: 0 4px; }"
         "NppStatusBar #statusSep { background-color: %3; padding: 0; margin: 4px 2px; }"
+        "NppStatusBar #statusTyping { background-color: #CC785C; color: #FFFFFF; padding: 0 8px; }"
     ).arg(bg, fg, sep));
 }

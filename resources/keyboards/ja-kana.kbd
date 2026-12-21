@@ -1,0 +1,57 @@
+# Japanese JIS kana (XKB jp(kana), as hiragana); ゛ ゜ voice the kana before
+# key base shift altgr altgr+shift; -- = nothing
+id ja-kana
+name 日本語 — かな (JIS)
+english Japanese (JIS kana)
+geometry jis
+script Hira
+digits ascii
+quick 「 」 、 。 ・ ー ゛ ゜ ～ ！ ？
+AE01 ぬ
+AE02 ふ
+AE03 あ ぁ
+AE04 う ぅ
+AE05 え ぇ
+AE06 お ぉ
+AE07 や ゃ
+AE08 ゆ ゅ
+AE09 よ ょ
+AE10 わ を
+AE11 ほ
+AE12 へ
+AE13 ー
+AD01 た
+AD02 て
+AD03 い ぃ
+AD04 す
+AD05 か
+AD06 ん
+AD07 な
+AD08 に
+AD09 ら
+AD10 せ
+AD11 voice:゛
+AD12 voice:゜ 「
+BKSL む 」
+AC01 ち
+AC02 と
+AC03 し
+AC04 は
+AC05 き
+AC06 く
+AC07 ま
+AC08 の
+AC09 り
+AC10 れ
+AC11 け
+AB01 つ っ
+AB02 さ
+AB03 そ
+AB04 ひ
+AB05 こ
+AB06 み
+AB07 も
+AB08 ね 、
+AB09 る 。
+AB10 め ・
+AB11 ろ

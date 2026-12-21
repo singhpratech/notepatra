@@ -1068,6 +1068,7 @@ void McpBridge::handleLine(QLocalSocket *client, const QByteArray &line) {
     const int id = req.value(QLatin1String("id")).toInt(-1);
     const QString verb = req.value(QLatin1String("verb")).toString();
     const QJsonObject args = req.value(QLatin1String("args")).toObject();
+    if (m_host.beforeVerb) m_host.beforeVerb(verb);
 
     if (verb == QLatin1String("open_file"))
         verbOpenFile(client, id, args);
