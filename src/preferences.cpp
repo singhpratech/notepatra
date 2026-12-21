@@ -330,9 +330,14 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     else if (be.startsWith("OpenAI", Qt::CaseInsensitive) ||
              be.compare("custom", Qt::CaseInsensitive) == 0)        rbOpen->setChecked(true);
     else                                                            rbOllama->setChecked(true);
-    backendLay->addWidget(rbOllama);
-    backendLay->addWidget(rbLlama);
-    backendLay->addWidget(rbOpen);
+    // A radio button cannot wrap and, by default, may be squeezed below its
+    // text, which cut off the long OpenAI-compatible line (translations run
+    // longer still). Minimum width = the whole text, so the dialog's minimum
+    // (raised at the end of this constructor) makes room for it.
+    for (QRadioButton *rb : {rbOllama, rbLlama, rbOpen}) {
+        rb->setSizePolicy(QSizePolicy::Minimum, rb->sizePolicy().verticalPolicy());
+        backendLay->addWidget(rb);
+    }
     aiLay->addWidget(backendGroup);
 
     auto *urlRow = new QHBoxLayout;
@@ -499,4 +504,11 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     });
     QObject::connect(btnRow, &QDialogButtonBox::rejected, this, &PreferencesDialog::reject);
     QObject::connect(btnRow->button(QDialogButtonBox::Apply), &QPushButton::clicked, this, [save]() { save(); });
+
+    // The explicit 640x540 floor above stops the layout from raising the
+    // dialog's minimum itself (QLayout::SetDefaultConstraint), so a page wider
+    // than 640 px (a long or translated radio button) was cut off. Raise the
+    // minimum to what the content needs.
+    ensurePolished();
+    setMinimumSize(minimumSize().expandedTo(layout->totalMinimumSize()));
 }
