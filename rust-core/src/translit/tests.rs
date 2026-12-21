@@ -75,6 +75,14 @@ macro_rules! corpus_test {
 }
 
 corpus_test!(corpus_hi, "hi", "hi.tsv", 200);
+corpus_test!(corpus_mr, "mr", "mr.tsv", 50);
+corpus_test!(corpus_bn, "bn", "bn.tsv", 50);
+corpus_test!(corpus_gu, "gu", "gu.tsv", 50);
+corpus_test!(corpus_pa, "pa", "pa.tsv", 50);
+corpus_test!(corpus_ta, "ta", "ta.tsv", 50);
+corpus_test!(corpus_te, "te", "te.tsv", 50);
+corpus_test!(corpus_kn, "kn", "kn.tsv", 50);
+corpus_test!(corpus_ml, "ml", "ml.tsv", 50);
 
 #[test]
 fn debug_dump() {
@@ -127,6 +135,11 @@ fn digits_only_for_hindi() {
         "२०२४"
     );
     assert_eq!(convert("hi", "2024", 0).candidates[0], "2024");
+    assert_eq!(
+        convert("mr", "2024", FLAG_NATIVE_DIGITS).candidates[0],
+        "2024"
+    );
+    assert_eq!(convert("bn", "12", FLAG_NATIVE_DIGITS).candidates[0], "12");
 }
 
 #[test]

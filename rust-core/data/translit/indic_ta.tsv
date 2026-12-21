@@ -1,0 +1,63 @@
+# Tamil: one letter per place of articulation (k/g -> க, t/d -> ட or த,
+# p/b -> ப, s -> ச), grantha letters for j S sh h, ழ zh, ற R, ன for medial n, ந for
+# initial n and before t/d. tr and ndr follow common Tamil spelling (ற்ற, ன்ற).
+k	क
+kh	क
+K	क
+g	क
+gh	क
+G	क
+ng	ङक	ङ:2
+~N	ङ
+c	च
+ch	च
+C	च
+Ch	च
+chh	च
+j	ज	च:2
+jh	ज
+nj	ञच	ञ:2
+ny	ञ
+~n	ञ
+t	ट	त:2
+T	ट
+Th	ट
+D	ट
+Dh	ट
+d	ट	त:2
+th	त
+dh	त
+tr	ऱऱ	टर:2
+ndr	ऩऱ	न्दर:3
+n	ऩ	न:2
+^n	न	ऩ:2
+n>S	ऩ	न:2
+n>T	न	ऩ:2
+n>K	ङ	ऩ:2
+n>J	ञ	ऩ:2
+n>R	ण	ऩ:2
+<Vn$	ऩ	न:2
+N	ण
+p	प
+ph	प
+b	प
+bh	प
+f	फ़
+m	म
+r	र
+R	ऱ
+rr	ऱऱ
+l	ल
+L	ळ
+zh	ऴ
+z	ऴ	ज:2
+Z	ऴ
+v	व
+w	व
+s	च	स:2
+S	श
+sh	ष	श:2
+Sh	ष
+h	ह
+x	क्ष
+q	क

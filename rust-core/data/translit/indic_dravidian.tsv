@@ -1,0 +1,34 @@
+# Dravidian defaults (Tamil, Telugu, Kannada, Malayalam): short e/o with the
+# long vowel as a candidate, final a stays short, no nukta letters, every
+# cluster written as typed, a final consonant takes the virama.
+a	अ	आ:4
+<Ca$	अ	आ:2
+<Ci$	इ	ई:3
+<Vi$	इ	ई:3
+ri$	रइ	रई:2
+<Cri$	रइ	ऋ:2	रई:3
+e	ऎ	ए:2
+E	ए
+ee	ई	ए:3
+ae	ए
+o	ऒ	ओ:2
+O	ओ
+oo	ऊ	ओ:3
+ai	ऐ
+<Cai$	ऐ	आई:3
+kh	ख
+K	ख
+gh	घ
+G	घ
+q	क
+f	फ
+z	ज
+Z	ज
+.D	ड
+.Dh	ढ
+D	ड
+Dh	ढ
+ph	फ
+d	द	ड:3
+dh	ध	ढ:3
+<Vn$	न

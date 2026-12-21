@@ -39,8 +39,6 @@ pub enum Ph {
 
 const INHERENT: u16 = 0x0905;
 
-// The other scripts are enabled in the next commit.
-#[allow(dead_code)]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Script {
     Deva,
@@ -53,7 +51,6 @@ enum Script {
     Mlym,
 }
 
-#[allow(dead_code)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Junction {
     /// Hindi-style: weak medial clusters keep the inherent vowel by default.
@@ -75,16 +72,91 @@ pub struct Scheme {
 }
 
 const BASE: &str = include_str!("../../data/translit/indic_base.tsv");
+const DRAV: &str = include_str!("../../data/translit/indic_dravidian.tsv");
 
-static INDIC: [Scheme; 1] = [sch(
-    "hi",
-    Script::Deva,
-    true,
-    Junction::Schwa,
-    false,
-    &[BASE],
-    include_str!("../../data/translit/words_hi.tsv"),
-)];
+static INDIC: [Scheme; 9] = [
+    sch(
+        "hi",
+        Script::Deva,
+        true,
+        Junction::Schwa,
+        false,
+        &[BASE],
+        include_str!("../../data/translit/words_hi.tsv"),
+    ),
+    sch(
+        "mr",
+        Script::Deva,
+        false,
+        Junction::Schwa,
+        false,
+        &[BASE, include_str!("../../data/translit/indic_mr.tsv")],
+        include_str!("../../data/translit/words_mr.tsv"),
+    ),
+    sch(
+        "bn",
+        Script::Beng,
+        false,
+        Junction::Schwa,
+        false,
+        &[BASE, include_str!("../../data/translit/indic_bn.tsv")],
+        include_str!("../../data/translit/words_bn.tsv"),
+    ),
+    sch(
+        "gu",
+        Script::Gujr,
+        false,
+        Junction::Schwa,
+        false,
+        &[BASE, include_str!("../../data/translit/indic_gu.tsv")],
+        include_str!("../../data/translit/words_gu.tsv"),
+    ),
+    sch(
+        "pa",
+        Script::Guru,
+        false,
+        Junction::Schwa,
+        false,
+        &[BASE, include_str!("../../data/translit/indic_pa.tsv")],
+        include_str!("../../data/translit/words_pa.tsv"),
+    ),
+    sch(
+        "ta",
+        Script::Taml,
+        false,
+        Junction::Always,
+        true,
+        &[BASE, DRAV, include_str!("../../data/translit/indic_ta.tsv")],
+        include_str!("../../data/translit/words_ta.tsv"),
+    ),
+    sch(
+        "te",
+        Script::Telu,
+        false,
+        Junction::Always,
+        true,
+        &[BASE, DRAV, include_str!("../../data/translit/indic_te.tsv")],
+        include_str!("../../data/translit/words_te.tsv"),
+    ),
+    sch(
+        "kn",
+        Script::Knda,
+        false,
+        Junction::Always,
+        true,
+        &[BASE, DRAV, include_str!("../../data/translit/indic_kn.tsv")],
+        include_str!("../../data/translit/words_kn.tsv"),
+    ),
+    sch(
+        "ml",
+        Script::Mlym,
+        false,
+        Junction::Always,
+        true,
+        &[BASE, DRAV, include_str!("../../data/translit/indic_ml.tsv")],
+        include_str!("../../data/translit/words_ml.tsv"),
+    ),
+];
 
 const fn sch(
     id: &'static str,

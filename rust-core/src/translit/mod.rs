@@ -42,7 +42,17 @@ pub struct SchemeInfo {
 }
 
 /// Priority order (UI order).
-pub const SCHEMES: &[SchemeInfo] = &[s("hi", "Hindi", "हिन्दी", "Deva", "phonetic", true)];
+pub const SCHEMES: &[SchemeInfo] = &[
+    s("hi", "Hindi", "हिन्दी", "Deva", "phonetic", true),
+    s("mr", "Marathi", "मराठी", "Deva", "phonetic", false),
+    s("bn", "Bengali", "বাংলা", "Beng", "phonetic", false),
+    s("gu", "Gujarati", "ગુજરાતી", "Gujr", "phonetic", false),
+    s("pa", "Punjabi", "ਪੰਜਾਬੀ", "Guru", "phonetic", false),
+    s("ta", "Tamil", "தமிழ்", "Taml", "phonetic", false),
+    s("te", "Telugu", "తెలుగు", "Telu", "phonetic", false),
+    s("kn", "Kannada", "ಕನ್ನಡ", "Knda", "phonetic", false),
+    s("ml", "Malayalam", "മലയാളം", "Mlym", "phonetic", false),
+];
 
 const fn s(
     id: &'static str,

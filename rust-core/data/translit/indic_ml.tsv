@@ -1,0 +1,23 @@
+# Malayalam (Mozhi-like): t is ട, th is ത, R/rr is റ, nt is ന്റ, final
+# n r l L N take the chillu (atomic code points), final m is ം.
+n>S	न	ं:2
+nt	नऱ	न्त:2
+nth	न्त
+nd	णट	नद:2
+ng	ङङ	ङ:2
+nj	ञञ	ञ:2
+^nj	ञ
+t	ट	त:2
+th	त	थ:2
+d	द	ड:2	ट:3
+tt	टट	ऱऱ:2	तत:3
+R	ऱ
+rr	ऱ
+zh	ऴ
+<Vn$	-
+n$	न{chillu}	न्:2
+N$	ण{chillu}	ण्:2
+r$	र{chillu}	र्:2
+l$	ल{chillu}	ल्:2
+L$	ळ{chillu}	ळ्:2
+m$	ं	म्:2
