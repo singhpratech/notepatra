@@ -461,7 +461,10 @@ void testSummary(MainWindow *mw, const QString &dir) {
     pump(100);
     QAction *summary = nullptr;
     for (QAction *a : mw->findChildren<QAction *>())
-        if (a->text() == QCoreApplication::translate("MainWindow", "Summary...")) summary = a;
+        // The window's menus keep the language they were built in.
+        if (a->text() == QLatin1String("Summary...") ||
+            a->text() == QCoreApplication::translate("MainWindow", "Summary..."))
+            summary = a;
     EXPECT("Summary action found (setup)", summary != nullptr);
     if (!summary) return;
     QString text;
@@ -519,7 +522,12 @@ void testBigDigits(MainWindow *mw) {
     // The font the label's own text gives its digit runs.
     static const QRegularExpression spanRe(
         QStringLiteral("<span style=\"font-family:'([^']*)'; font-size:([0-9.]+)pt;\">([^<]*)</span>"));
-    const QRegularExpressionMatch m = spanRe.match(html);
+    // Hindi labels get word spans too; take the first span holding digits.
+    QRegularExpressionMatch m;
+    for (auto it = spanRe.globalMatch(html); it.hasNext();) {
+        const QRegularExpressionMatch c = it.next();
+        if (hasDevanagariDigit(c.captured(3))) { m = c; break; }
+    }
     EXPECT("status label: digit runs carry their own font", m.hasMatch() && hasDevanagariDigit(m.captured(3)));
     if (m.hasMatch()) {
         QFont digit(size->font());
