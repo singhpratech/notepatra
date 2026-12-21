@@ -52,9 +52,16 @@ static void check(const char *what, bool ok, const QString &detail = {}) {
     }
 }
 
+// The panel's text in the active UI language: `source` is the exact tr()
+// source in PasswordGenPanel (or `context`), so lookups work in every language.
+static QString ui(const char *source, const char *context = "PasswordGenPanel") {
+    return QCoreApplication::translate(context, source);
+}
+
 // The panel's children are unnamed, so reach them by type + visible text.
 template <typename T>
-static T *byText(QWidget *root, const QString &text) {
+static T *byText(QWidget *root, const char *source) {
+    const QString text = ui(source);
     for (T *w : root->findChildren<T *>())
         if (w->text() == text) return w;
     return nullptr;
@@ -63,10 +70,11 @@ static T *byText(QWidget *root, const QString &text) {
 // Two pages carry a button reading "Insert into editor" — the password one
 // and the SSH one — so a label alone is ambiguous. Take the showing one.
 template <typename T>
-static T *byShownText(QWidget *root, const QString &text) {
+static T *byShownText(QWidget *root, const char *source) {
+    const QString text = ui(source);
     for (T *w : root->findChildren<T *>())
         if (w->text() == text && w->isVisibleTo(root)) return w;
-    return byText<T>(root, text);
+    return byText<T>(root, source);
 }
 
 int main(int argc, char **argv) {
@@ -131,16 +139,16 @@ int main(int argc, char **argv) {
               QString::number(rail.size()));
         if (rail.size() == 3) {
             check("they are labelled Password / Passphrase / SSH key",
-                  rail.at(0)->text() == QStringLiteral("Password") &&
-                  rail.at(1)->text() == QStringLiteral("Passphrase") &&
-                  rail.at(2)->text() == QStringLiteral("SSH key"),
+                  rail.at(0)->text() == ui("Password") &&
+                  rail.at(1)->text() == ui("Passphrase") &&
+                  rail.at(2)->text() == ui("SSH key"),
                   rail.at(0)->text() + "|" + rail.at(1)->text() + "|" + rail.at(2)->text());
             check("the rail is auto-exclusive and checkable",
                   rail.at(0)->isCheckable() && rail.at(0)->autoExclusive());
 
-            auto *lower = byText<QCheckBox>(&panel, QStringLiteral("a-z"));
-            auto *caps  = byText<QCheckBox>(&panel, QStringLiteral("Capitalise each word"));
-            auto *sshShow = byText<QCheckBox>(&panel, QStringLiteral("Show private key"));
+            auto *lower = byText<QCheckBox>(&panel, "a-z");
+            auto *caps  = byText<QCheckBox>(&panel, "Capitalise each word");
+            auto *sshShow = byText<QCheckBox>(&panel, "Show private key");
 
             rail.at(1)->click();
             check("clicking Passphrase shows the passphrase page",
@@ -151,13 +159,13 @@ int main(int argc, char **argv) {
                   !rail.at(0)->property("active").toBool());
 
             rail.at(2)->click();
-            auto *genKey = byText<QPushButton>(&panel, QStringLiteral("Generate key"));
+            auto *genKey = byText<QPushButton>(&panel, "Generate key");
             check("clicking SSH key shows the SSH page",
                   panel.currentPage() == PasswordGenPanel::PageSsh &&
                   genKey && genKey->isVisibleTo(&panel));
             check("the SSH results block stays hidden until a key exists",
                   sshShow && !sshShow->isVisibleTo(&panel));
-            auto *copyBtn = byText<QPushButton>(&panel, QStringLiteral("Copy"));
+            auto *copyBtn = byText<QPushButton>(&panel, "Copy");
             check("the SSH page hides the shared readout buttons",
                   copyBtn && !copyBtn->isVisibleTo(&panel));
 
@@ -198,8 +206,8 @@ int main(int argc, char **argv) {
         QPushButton *chars  = rail.size() == 3 ? rail.at(0) : nullptr;
         check("both mode rail items exist", phrase && chars);
         if (phrase && chars) {
-            auto *lower = byText<QCheckBox>(&panel, QStringLiteral("a-z"));
-            auto *caps  = byText<QCheckBox>(&panel, QStringLiteral("Capitalise each word"));
+            auto *lower = byText<QCheckBox>(&panel, "a-z");
+            auto *caps  = byText<QCheckBox>(&panel, "Capitalise each word");
             check("characters mode shows the character options",
                   lower && lower->isVisibleTo(&panel));
             check("characters mode hides the passphrase options",
@@ -232,12 +240,11 @@ int main(int argc, char **argv) {
 
     std::printf("\n— invalid configuration ──────────────────────────\n");
     {
-        auto *copy = byText<QPushButton>(&panel, QStringLiteral("Copy"));
+        auto *copy = byText<QPushButton>(&panel, "Copy");
         check("the Copy button exists", copy != nullptr);
 
         QList<QCheckBox *> classes;
-        for (const QString &t : { QStringLiteral("a-z"), QStringLiteral("A-Z"),
-                                  QStringLiteral("0-9"), QStringLiteral("Symbols") })
+        for (const char *t : { "a-z", "A-Z", "0-9", "Symbols" })
             if (auto *c = byText<QCheckBox>(&panel, t)) classes << c;
         check("all four character-set checkboxes exist", classes.size() == 4);
 
@@ -250,7 +257,7 @@ int main(int argc, char **argv) {
 
         bool explained = false;
         for (QLabel *l : panel.findChildren<QLabel *>())
-            if (l->text().contains(QStringLiteral("at least one character set")))
+            if (l->text().contains(ui("Pick at least one character set.", "PasswordGen")))
                 explained = true;
         check("the reason is shown inline (no modal)", explained);
 
@@ -330,7 +337,7 @@ int main(int argc, char **argv) {
     {
         QClipboard *cb = QApplication::clipboard();
         cb->clear();
-        auto *copy = byText<QPushButton>(&panel, QStringLiteral("Copy"));
+        auto *copy = byText<QPushButton>(&panel, "Copy");
         const QString value = panel.currentText();
         if (copy) copy->click();
         check("Copy puts the current value on the clipboard",
@@ -362,10 +369,9 @@ int main(int argc, char **argv) {
     {
         // Valid settings are not enough to enable Copy: a failed generate
         // leaves the readout empty and the buttons must follow.
-        auto *copy = byText<QPushButton>(&panel, QStringLiteral("Copy"));
+        auto *copy = byText<QPushButton>(&panel, "Copy");
         QList<QCheckBox *> classes;
-        for (const QString &t : { QStringLiteral("a-z"), QStringLiteral("A-Z"),
-                                  QStringLiteral("0-9"), QStringLiteral("Symbols") })
+        for (const char *t : { "a-z", "A-Z", "0-9", "Symbols" })
             if (auto *c = byText<QCheckBox>(&panel, t)) classes << c;
         for (QCheckBox *c : classes) c->setChecked(false);
         check("an invalid state empties the readout", panel.currentText().isEmpty());
@@ -417,8 +423,8 @@ int main(int argc, char **argv) {
     {
         QSignalSpy insertSpy(&panel, &PasswordGenPanel::insertRequested);
         QSignalSpy tabSpy(&panel, &PasswordGenPanel::newTabRequested);
-        auto *insert = byShownText<QPushButton>(&panel, QStringLiteral("Insert into editor"));
-        auto *newTab = byShownText<QPushButton>(&panel, QStringLiteral("Open in new tab"));
+        auto *insert = byShownText<QPushButton>(&panel, "Insert into editor");
+        auto *newTab = byShownText<QPushButton>(&panel, "Open in new tab");
         check("both hand-off buttons exist", insert && newTab);
         if (insert) insert->click();
         if (newTab) newTab->click();
@@ -439,8 +445,8 @@ int main(int argc, char **argv) {
         check("the rail reaches the SSH page",
               panel.currentPage() == PasswordGenPanel::PageSsh);
 
-        auto *gen = byText<QPushButton>(&panel, QStringLiteral("Generate key"));
-        auto *showPriv = byText<QCheckBox>(&panel, QStringLiteral("Show private key"));
+        auto *gen = byText<QPushButton>(&panel, "Generate key");
+        auto *showPriv = byText<QCheckBox>(&panel, "Show private key");
         check("the SSH page has a Generate key button and a Show private key box",
               gen && showPriv);
 
@@ -449,7 +455,7 @@ int main(int argc, char **argv) {
         QList<QLineEdit *> secrets;
         for (QLineEdit *e : panel.findChildren<QLineEdit *>()) {
             if (e->echoMode() == QLineEdit::Password) secrets << e;
-            else if (e->placeholderText().contains(QStringLiteral("work-laptop")))
+            else if (e->placeholderText() == ui("optional — e.g. work-laptop"))
                 comment = e;
         }
         check("the comment field exists and starts empty",
@@ -463,7 +469,7 @@ int main(int argc, char **argv) {
         // ── key type list ──
         QComboBox *type = nullptr;
         for (QComboBox *c : panel.findChildren<QComboBox *>())
-            if (c->count() == 6 && c->itemText(0).startsWith(QStringLiteral("Ed25519")))
+            if (c->count() == 6 && c->itemText(0) == ui("Ed25519 — recommended"))
                 type = c;
         check("the key-type list offers six modern types", type != nullptr);
         if (type) {
@@ -489,7 +495,9 @@ int main(int argc, char **argv) {
             check("a passphrase mismatch disables Generate", !gen->isEnabled());
             bool explained = false;
             for (QLabel *l : panel.findChildren<QLabel *>())
-                if (l->text().contains(QStringLiteral("do not match"))) explained = true;
+                if (l->text() == ui("The passphrase and its confirmation do not match — "
+                                    "Generate stays off until they do."))
+                    explained = true;
             check("and says so inline (no modal)", explained);
             secrets.at(0)->clear();
             secrets.at(1)->clear();
@@ -514,7 +522,7 @@ int main(int argc, char **argv) {
               pub.contains(QStringLiteral("np-test-comment")), pub);
         check("Generate is enabled again afterwards", gen && gen->isEnabled());
         check("the button text is back to Generate key",
-              gen && gen->text() == QStringLiteral("Generate key"),
+              gen && gen->text() == ui("Generate key"),
               gen ? gen->text() : QString());
 
         QString fingerprint;
@@ -543,14 +551,14 @@ int main(int argc, char **argv) {
         // ── clipboard: public is left alone, private is reclaimed ──
         QClipboard *cb = QApplication::clipboard();
         cb->clear();
-        if (auto *cpPub = byText<QPushButton>(&panel, QStringLiteral("Copy public key"))) {
+        if (auto *cpPub = byText<QPushButton>(&panel, "Copy public key")) {
             cpPub->click();
             check("Copy public key reaches the clipboard", cb->text() == pub);
             QMetaObject::invokeMethod(&panel, "clearClipboardIfUnchanged");
             check("the wipe does NOT arm on a public key", cb->text() == pub, cb->text());
         }
         cb->clear();
-        if (auto *cpPriv = byText<QPushButton>(&panel, QStringLiteral("Copy private key"))) {
+        if (auto *cpPriv = byText<QPushButton>(&panel, "Copy private key")) {
             cpPriv->click();
             check("Copy private key reaches the clipboard", cb->text() == pem);
             QMetaObject::invokeMethod(&panel, "clearClipboardIfUnchanged");

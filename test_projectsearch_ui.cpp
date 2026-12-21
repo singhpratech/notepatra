@@ -19,6 +19,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 #include <cstdio>
 
@@ -31,6 +32,17 @@ static void check(const char *what, bool ok, const QString &detail = {}) {
                     detail.toUtf8().constData());
         ++g_fail;
     }
+}
+
+// Regex for ProjectSearch's own status template in the active UI language:
+// %1..%9 become named groups a1..a9, so the checks hold in every language
+// (translations may reorder the placeholders).
+static QRegularExpression statusRegex(const char *source, bool wholeLine = true) {
+    QString pat = QRegularExpression::escape(
+        QCoreApplication::translate("ProjectSearch", source));
+    for (int i = 1; i <= 9; ++i)
+        pat.replace(QStringLiteral("\\%%1").arg(i), QStringLiteral("(?<a%1>.+?)").arg(i));
+    return QRegularExpression("^" + pat + (wholeLine ? "$" : ""));
 }
 
 // Build a fixture big enough that a scan takes >50 ms — so the 10 Hz
@@ -97,6 +109,14 @@ int main(int argc, char **argv) {
     // Kick off the search synchronously on the UI thread — it posts a
     // queued invoke to the worker, returns immediately, and the UI
     // updates via the worker's queued signals as usual.
+    const QRegularExpression doneRe = statusRegex(
+        "✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.");
+    const QRegularExpression noneRe = statusRegex(
+        "No matches — scanned %1 files, %2 lines in %3.");
+    auto isFinal = [&](const QString &s) {
+        return doneRe.match(s).hasMatch() || noneRe.match(s).hasMatch();
+    };
+
     QEventLoop loop;
     bool finished = false;
     QObject::connect(ps.findChild<QLineEdit*>(),
@@ -113,7 +133,7 @@ int main(int argc, char **argv) {
     watchdog.setInterval(100);
     QObject::connect(&watchdog, &QTimer::timeout, &ps, [&]() {
         const QString s = ps.currentStatusText();
-        if (s.startsWith("✓") || s.startsWith("No matches")) {
+        if (isFinal(s)) {
             finished = true;
             QTimer::singleShot(200, &loop, &QEventLoop::quit);  // one extra tick
         }
@@ -138,9 +158,13 @@ int main(int argc, char **argv) {
     // (test_projectsearch) has separately proven every signal fires
     // with correct values, we have complete coverage.
     bool sawWalk = false, sawScan = false;
+    const QRegularExpression walkRe = statusRegex(
+        "Walking folder tree — %1 files discovered · %2 elapsed");
+    const QRegularExpression scanRe = statusRegex(
+        "Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed", false);
     for (const QString &s : statusHistory) {
-        if (s.startsWith("Walking folder tree")) sawWalk = true;
-        if (s.startsWith("Searching —"))         sawScan = true;
+        if (walkRe.match(s).hasMatch()) sawWalk = true;
+        if (scanRe.match(s).hasMatch()) sawScan = true;
     }
     std::printf("    (intermediate phases observed — walk: %s, scan: %s. "
                 "Scans this small can finish between polls; the worker-level "
@@ -152,15 +176,25 @@ int main(int argc, char **argv) {
     bool sawFinal = false;
     QString finalSample;
     for (const QString &s : statusHistory)
-        if (s.startsWith("✓") || s.startsWith("No matches")) {
+        if (isFinal(s)) {
             sawFinal = true; finalSample = s; break;
         }
     if (sawFinal) {
+        // Pick the scanned-files / lines / elapsed fields out of whichever
+        // final template matched (the no-match one numbers them %1..%3).
+        QString files, lines, elapsed;
+        const QRegularExpressionMatch dm = doneRe.match(finalSample);
+        if (dm.hasMatch()) {
+            files = dm.captured("a3"); lines = dm.captured("a4"); elapsed = dm.captured("a5");
+        } else {
+            const QRegularExpressionMatch nm = noneRe.match(finalSample);
+            files = nm.captured("a1"); lines = nm.captured("a2"); elapsed = nm.captured("a3");
+        }
         check("final line has 'scanned N files'",
-              finalSample.contains(QRegExp("scanned\\s+\\d+\\s+files")),
-              finalSample);
-        check("final line has 'lines'",    finalSample.contains("lines"),    finalSample);
-        check("final line has elapsed",    finalSample.contains(" in "),     finalSample);
+              QRegularExpression("^\\d+$").match(files).hasMatch(), finalSample);
+        check("final line has 'lines'",
+              QRegularExpression("^\\d[\\d,]*$").match(lines).hasMatch(), finalSample);
+        check("final line has elapsed",    !elapsed.trimmed().isEmpty(),       finalSample);
     }
 
     // Progress bar must have hit 100 at the end.

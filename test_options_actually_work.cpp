@@ -45,14 +45,20 @@ static int failed = 0;
 } while (0)
 
 // Helpers to find specific widgets in the dialog — labels are the
-// authoritative identifier (matches what a user sees).
-static QCheckBox *findCheckBoxByText(PreferencesDialog *d, const QString &label) {
+// authoritative identifier (matches what a user sees). `source` is the exact
+// tr() source in PreferencesDialog, compared in the active UI language.
+static QString prefsText(const char *source) {
+    return QCoreApplication::translate("PreferencesDialog", source);
+}
+static QCheckBox *findCheckBoxByText(PreferencesDialog *d, const char *source) {
+    const QString label = prefsText(source);
     for (QCheckBox *c : d->findChildren<QCheckBox *>()) {
         if (c->text() == label) return c;
     }
     return nullptr;
 }
-static QRadioButton *findRadioByText(PreferencesDialog *d, const QString &label) {
+static QRadioButton *findRadioByText(PreferencesDialog *d, const char *source) {
+    const QString label = prefsText(source);
     for (QRadioButton *r : d->findChildren<QRadioButton *>()) {
         if (r->text() == label) return r;
     }

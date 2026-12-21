@@ -6,7 +6,10 @@
 
 #include "compare.h"
 
-static QCheckBox *findCheckBox(CompareWidget &widget, const QString &label) {
+// `source` is the exact tr() source in CompareWidget; the lookup compares
+// against its text in the active UI language.
+static QCheckBox *findCheckBox(CompareWidget &widget, const char *source) {
+    const QString label = QCoreApplication::translate("CompareWidget", source);
     for (QCheckBox *check : widget.findChildren<QCheckBox *>()) {
         if (check->text() == label) return check;
     }

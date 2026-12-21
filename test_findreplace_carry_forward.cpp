@@ -19,6 +19,12 @@
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
+
+// The dialog's text in the active UI language (same tr() source and context),
+// so the checks hold in every language.
+static QString trFr(const char *source, int n = -1) {
+    return QCoreApplication::translate("FindReplaceDialog", source, nullptr, n);
+}
 #define EXPECT(label, cond) \
     do { if (cond) { ++g_pass; std::printf("  [PASS] %s\n", label); } \
          else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } } while (0)
@@ -118,7 +124,7 @@ int main(int argc, char *argv[]) {
     QPushButton *findNextBtn = nullptr;
     for (QPushButton *b : findTab->findChildren<QPushButton*>()) {
         const QString plain = QString(b->text()).remove('&');
-        if (plain == "Find Next") { findNextBtn = b; break; }
+        if (plain == trFr("Find &Next").remove('&')) { findNextBtn = b; break; }
     }
     EXPECT("scenario 4: Find Next button exists", findNextBtn != nullptr);
     if (findNextBtn) {
@@ -132,7 +138,7 @@ int main(int argc, char *argv[]) {
         findNextBtn->click();
         QApplication::processEvents();
         EXPECT("scenario 4: status reflects Found",
-               statusLabel->text().contains("Found"));
+               statusLabel->text() == trFr("Found: \"%1\"").arg("bcd"));
     }
 
     // Drive Replace All from Replace tab — status should say "X occurrence(s) replaced".
@@ -143,7 +149,7 @@ int main(int argc, char *argv[]) {
     QPushButton *replAllBtn = nullptr;
     for (QPushButton *b : replTab->findChildren<QPushButton*>()) {
         const QString plain = QString(b->text()).remove('&');
-        if (plain == "Replace All") { replAllBtn = b; break; }
+        if (plain == trFr("Replace &All").remove('&')) { replAllBtn = b; break; }
     }
     EXPECT("scenario 4: Replace tab Replace input exists", replInput != nullptr);
     EXPECT("scenario 4: Replace All button exists", replAllBtn != nullptr);
@@ -153,13 +159,12 @@ int main(int argc, char *argv[]) {
         replAllBtn->click();
         QApplication::processEvents();
         EXPECT("scenario 4: status bar shows replacement count",
-               statusLabel->text().contains("Replace All") &&
-               statusLabel->text().contains("3"));
+               statusLabel->text() == trFr("Replace All: %n occurrence(s) replaced", 3));
     }
 
     // ─ scenario 5: Find Next cycle — STOP at end, wrap on 2nd press ─
     // (User-requested IDE behavior, v0.1.92.)
-    {
+    if (findNextBtn) {
         const QString cyclePath = wd.path() + "/cycle.txt";
         {
             QFile f(cyclePath);
@@ -188,14 +193,15 @@ int main(int argc, char *argv[]) {
                 cycEd->getCursorPosition(&line, &idx);
             }
             EXPECT("scenario 5: 3rd Find Next still 'Found'",
-                   statusLabel->text().contains("Found"));
+                   statusLabel->text() == trFr("Found: \"%1\"").arg("bcd"));
             int afterThird = line;
 
             // 4th click: should STOP — status says "Reached end".
             findNextBtn->click();
             QApplication::processEvents();
             EXPECT("scenario 5: 4th Find Next shows 'Reached end' (no wrap yet)",
-                   statusLabel->text().contains("Reached end"));
+                   statusLabel->text() ==
+                       trFr("Reached end of document — press Find Next again to wrap to top"));
             int line4, idx4; cycEd->getCursorPosition(&line4, &idx4);
             EXPECT("scenario 5: cursor stays put when cycle stops at end",
                    line4 == afterThird);
@@ -204,8 +210,8 @@ int main(int argc, char *argv[]) {
             findNextBtn->click();
             QApplication::processEvents();
             EXPECT("scenario 5: 5th Find Next wraps with 'Search wrapped'",
-                   statusLabel->text().contains("wrapped") ||
-                   statusLabel->text().contains("Search wrapped"));
+                   statusLabel->text() ==
+                       trFr("Search wrapped — resumed from top: \"%1\"").arg("bcd"));
             cycEd->getCursorPosition(&line, &idx);
             EXPECT("scenario 5: cursor jumped back to first match (line 0)",
                    line == 0);
