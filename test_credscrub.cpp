@@ -210,6 +210,31 @@ int main() {
         EXPECT(out.contains("[REDACTED-AWS-ACCESS-KEY-ID]"));
     }
 
+    // ── Hindi key words: पासवर्ड (password), टोकन (token) ──────────────
+    {
+        const QString secret = joinKey("hunter2", "hunter2hunter2xyz");
+        CHECK_REDACTED(QString::fromUtf8("पासवर्ड: ") + secret, "[REDACTED-SECRET]");
+        CHECK_REDACTED(QString::fromUtf8("मेरा पासवर्ड=") + secret + QString::fromUtf8(" है"),
+                       "[REDACTED-SECRET]");
+        CHECK_REDACTED(QString::fromUtf8("टोकन: \"") + secret + "\"", "[REDACTED-SECRET]");
+        CHECK_REDACTED(QString::fromUtf8("(टोकन = '") + secret + "')", "[REDACTED-SECRET]");
+        int n = -1;
+        const QString out = CredScrub::redact(QString::fromUtf8("पासवर्ड: ") + secret, &n);
+        EXPECT_EQ(n, 1);  // the count matches what was replaced
+        EXPECT(out.startsWith(QString::fromUtf8("पासवर्ड: ")));  // key word kept
+        // No new false positives: short values, prose, longer words.
+        for (const char *clean : {"पासवर्ड: hunter2",
+                                  "पासवर्ड बदलें और टोकन फिर से बनाएँ",
+                                  "टोकनाइज़र: abcdefghijklmnopqrstuvwxyz",
+                                  "पासवर्डों=abcdefghijklmnopqrstuvwxyz",
+                                  "नयापासवर्ड: abcdefghijklmnopqrstuvwxyz"}) {
+            int m = -1;
+            const QString o = CredScrub::redact(QString::fromUtf8(clean), &m);
+            EXPECT_EQ(m, 0);
+            EXPECT_EQ(o, QString::fromUtf8(clean));
+        }
+    }
+
     std::printf("test_credscrub: all assertions passed\n");
     return 0;
 }

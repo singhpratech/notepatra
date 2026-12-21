@@ -105,6 +105,14 @@ static const QVector<Rule> &rules() {
         // value has at least 12 high-entropy-ish chars.
         add(QStringLiteral("(?i)\\b(?:password|passwd|pwd|secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|bearer)\\s*[:=]\\s*[\"']?([A-Za-z0-9+/_=-]{16,})[\"']?"),
             QStringLiteral("[REDACTED-SECRET]"));
+        // The same key=value shape with Hindi key words: पासवर्ड (password),
+        // टोकन (token). PCRE's \b does not see Devanagari as a word, so the
+        // start is "not right after a letter, mark or digit" instead. A
+        // longer word that merely starts with one of these (टोकनाइज़र) is not
+        // followed by ':' / '=' and does not match.
+        add(QStringLiteral("(?<![\\p{L}\\p{M}\\p{N}_])(?:\u092A\u093E\u0938\u0935\u0930\u094D\u0921|"
+                           "\u091F\u094B\u0915\u0928)\\s*[:=]\\s*[\"']?([A-Za-z0-9+/_=-]{16,})[\"']?"),
+            QStringLiteral("[REDACTED-SECRET]"));
         return r;
     }();
     return kRules;
