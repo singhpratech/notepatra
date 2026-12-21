@@ -16,7 +16,7 @@
     <message>
         <location line="+22"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
-        <translation>AI डॉक बंद करें (सत्र बना रहता है — चैट साफ़ करने के लिए रीसेट करें दबाएँ)</translation>
+        <translation>AI डॉक बंद करें (सत्र बना रहता है — चैट साफ़ करने के लिए &quot;रीसेट करें&quot; दबाएँ)</translation>
     </message>
     <message>
         <location line="+70"/>
@@ -279,7 +279,7 @@
     <message>
         <location line="+6"/>
         <source>Strict minimal-change fix for the selection (or current file). Won&apos;t add fields, won&apos;t reformat, won&apos;t restructure.</source>
-        <translation>चयन (या वर्तमान फ़ाइल) के लिए सख़्त, न्यूनतम-बदलाव वाला सुधार। नए फ़ील्ड नहीं जोड़ेगा, दोबारा फ़ॉर्मेट नहीं करेगा, ढाँचा नहीं बदलेगा।</translation>
+        <translation>चयन (या वर्तमान फ़ाइल) के लिए सख्त, न्यूनतम-बदलाव वाला सुधार। नए फ़ील्ड नहीं जोड़ेगा, दोबारा फ़ॉर्मेट नहीं करेगा, ढाँचा नहीं बदलेगा।</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -378,7 +378,7 @@
     <message>
         <location line="+1"/>
         <source>Agent — the model runs tools in a loop. Reads run on their own; each write shows an Approve card before it touches disk.</source>
-        <translation>एजेंट — मॉडल लूप में टूल चलाता है। पढ़ने वाले टूल अपने-आप चलते हैं; हर लेखन डिस्क को छूने से पहले एक स्वीकृति कार्ड दिखाता है।</translation>
+        <translation>एजेंट — मॉडल लूप में टूल चलाता है। पढ़ने वाले टूल अपने-आप चलते हैं; लिखने वाला हर बदलाव डिस्क तक पहुँचने से पहले स्वीकृति कार्ड दिखाता है।</translation>
     </message>
     <message>
         <location line="+158"/>
@@ -1250,7 +1250,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+53"/>
         <source>✗ denied (read-only mode)</source>
-        <translation>✗ अस्वीकार (केवल-पठन मोड)</translation>
+        <translation>✗ अस्वीकृत (केवल-पठन मोड)</translation>
     </message>
     <message>
         <location line="+446"/>
@@ -1403,7 +1403,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+22"/>
         <source>Get a key at &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt;, paste it below, then click &lt;b&gt;Test&lt;/b&gt; or &lt;b&gt;Save&lt;/b&gt;.</source>
-        <translation>कुंजी &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt; पर पाएँ, उसे नीचे पेस्ट करें, फिर &lt;b&gt;जाँचें&lt;/b&gt; या &lt;b&gt;संचित करें&lt;/b&gt; पर क्लिक करें।</translation>
+        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt; से कुंजी लें, उसे नीचे पेस्ट करें, फिर &lt;b&gt;जाँचें&lt;/b&gt; या &lt;b&gt;संचित करें&lt;/b&gt; पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -1464,7 +1464,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+9"/>
         <source>Forget</source>
-        <translation>भूलें</translation>
+        <translation>भूल जाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1640,7 +1640,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+8"/>
         <source>On Linux: download the file named &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; (or &lt;code&gt;-linux-arm64-full&lt;/code&gt; for ARM), make it executable, and replace your existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;).</source>
-        <translation>Linux पर: &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; नाम की फ़ाइल डाउनलोड करें (ARM के लिए &lt;code&gt;-linux-arm64-full&lt;/code&gt;), उसे executable बनाएँ, और अपनी मौजूदा &lt;code&gt;notepatra&lt;/code&gt; बाइनरी (आमतौर पर &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; या &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;) को उससे बदल दें।</translation>
+        <translation>Linux पर: &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; नाम की फ़ाइल डाउनलोड करें (ARM के लिए &lt;code&gt;-linux-arm64-full&lt;/code&gt;), उसे चलाने योग्य (executable) बनाएँ, और अपनी मौजूदा &lt;code&gt;notepatra&lt;/code&gt; बाइनरी (आमतौर पर &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; या &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;) को उससे बदल दें।</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -1830,7 +1830,8 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+3"/>
         <source>%1 ms</source>
-        <translation>%1 मि.से.</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <location line="+26"/>
@@ -2400,7 +2401,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+1"/>
         <source>Ignore empty lines</source>
-        <translation>खाली पंक्तियाँ अनदेखा करें</translation>
+        <translation>खाली पंक्तियों को अनदेखा करें</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -2747,7 +2748,7 @@ No differences found.</source>
     <message>
         <location line="+11"/>
         <source>Saved changes (not yet written to disk — click OK to commit).</source>
-        <translation>बदलाव संचित किए गए (अभी डिस्क पर नहीं लिखे गए — पक्का करने के लिए ठीक है (OK) पर क्लिक करें)।</translation>
+        <translation>बदलाव संचित किए गए (अभी डिस्क पर नहीं लिखे गए — पक्का करने के लिए &quot;ठीक है&quot; पर क्लिक करें)।</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -3796,7 +3797,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+9"/>
         <source>Show hidden (%1)</source>
-        <translation>छिपी हुई दिखाएँ (%1)</translation>
+        <translation>छिपे हुए दिखाएँ (%1)</translation>
     </message>
 </context>
 <context>
@@ -4091,22 +4092,22 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+10"/>
         <source>Reached end of document — press Find Next again to wrap to top</source>
-        <translation>दस्तावेज़ का अंत आ गया — शुरू से खोजने के लिए फिर से अगला ढूँढें दबाएँ</translation>
+        <translation>दस्तावेज़ का अंत आ गया — शुरू से खोजने के लिए &quot;अगला ढूँढें&quot; फिर से दबाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — press Find Previous again to wrap to bottom</source>
-        <translation>दस्तावेज़ की शुरुआत आ गई — अंत से खोजने के लिए फिर से पिछला ढूँढें दबाएँ</translation>
+        <translation>दस्तावेज़ की शुरुआत आ गई — अंत से खोजने के लिए &quot;पिछला ढूँढें&quot; फिर से दबाएँ</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Search wrapped — resumed from top: &quot;%1&quot;</source>
-        <translation>खोज घूमकर शुरू से फिर चली: &quot;%1&quot;</translation>
+        <translation>खोज ऊपर से दोबारा शुरू हुई: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Search wrapped — resumed from bottom: &quot;%1&quot;</source>
-        <translation>खोज घूमकर अंत से फिर चली: &quot;%1&quot;</translation>
+        <translation>खोज नीचे से दोबारा शुरू हुई: &quot;%1&quot;</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -4189,7 +4190,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+2"/>
         <source>Next match selected — press Replace again to replace it</source>
-        <translation>अगला मिलान चुना गया — उसे बदलने के लिए फिर से बदलें दबाएँ</translation>
+        <translation>अगला मिलान चुना गया — उसे बदलने के लिए &quot;बदलें&quot; फिर से दबाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4310,7 +4311,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+1"/>
         <source>Select none</source>
-        <translation>कोई नहीं चुनें</translation>
+        <translation>कोई भी न चुनें</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -4858,20 +4859,20 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+67"/>
         <source>Discard changes</source>
-        <translation>बदलाव छोड़ें</translation>
+        <translation>बदलाव मिटाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard local changes for:
 %1</source>
-        <translation>इसके लोकल बदलाव छोड़ें:
+        <translation>इसके लोकल बदलाव मिटाएँ:
 %1</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+156"/>
         <source>Discard</source>
-        <translation>छोड़ें</translation>
+        <translation>मिटाएँ</translation>
     </message>
     <message>
         <location line="-124"/>
@@ -4956,7 +4957,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
     <message>
         <location line="+1"/>
         <source>git apply --reverse — discard this hunk in the working copy</source>
-        <translation>git apply --reverse — वर्किंग कॉपी में यह हंक छोड़ दें</translation>
+        <translation>git apply --reverse — वर्किंग कॉपी से यह हंक मिटा दें</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5327,7 +5328,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 &lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (या आइकन पंक्ति, या &lt;b&gt;फ़ीचर्स &amp;gt; Noter — मीटिंग थिंकपैड&lt;/b&gt;) Noter को टॉगल करता है: यह टैब खोलता है, और टैब पर फ़ोकस रहते इसे फिर दबाने से टैब बंद हो जाता है। Noter दो पैन वाला मीटिंग वर्कस्पेस है (बाईं ओर नोट्स की सूची, दाईं ओर एडिटर)। पूरी तरह लोकल — नोट्स &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt; में रहते हैं, न कोई खाता, न कोई बॉट।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (या &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) एक नोट बनाता है। ऊपर का एक छोटा टूलबार &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; सेक्शन हेडर और चेकबॉक्स बुलेट डालता है; किसी चेकबॉक्स पर क्लिक करने से वह पूरा चिह्नित हो जाता है और पंक्ति पर रेखा खिंच जाती है।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Extract&lt;/b&gt; (नीचे का बटन या &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) नोट पर आपका कॉन्फ़िगर किया AI बैकएंड चलाता है और एक छोटा &lt;b&gt;सारांश&lt;/b&gt; तथा &lt;b&gt;कार्य-बिंदु, निर्णय, प्रश्न और जोखिम&lt;/b&gt; लौटाता है। जिस कार्य में समय का ज़िक्र हो (&quot;कल सुबह 10 बजे बिल्ड रिलीज़ करना&quot;), वह उस तारीख/समय के साथ पहले से भरा हुआ लौटता है।&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;रिमाइंडर:&lt;/b&gt; रिमाइंडर सेट करने के लिए किसी नोट पर राइट-क्लिक करें, या Extract से सीधे कार्य-बिंदु शेड्यूल करें (हर एक के लिए कैलेंडर + समय चुनने का विकल्प)। हर रिमाइंडर साइडबार के बीच वाले &lt;b&gt;Reminders&lt;/b&gt; सेक्शन में दिखता है, &lt;i&gt;Overdue / Today / This week / Later&lt;/i&gt; में समूहित — नोट खोलने के लिए क्लिक करें, समय बदलने के लिए पेंसिल, हटाने के लिए ✕। जब भी Notepatra चल रहा हो, नियत समय पर डेस्कटॉप सूचनाएँ आती हैं — Noter टैब खुला होना ज़रूरी नहीं। Notepatra बंद रहते जिन रिमाइंडर का समय आ जाता है, वे अगली बार शुरू करने पर एक ही सूचना में आते हैं। Extract दोबारा चलाने पर पहले से शेड्यूल किए गए आइटम चिह्नित हो जाते हैं, ताकि दोहराव न हो।&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;रिमाइंडर:&lt;/b&gt; रिमाइंडर सेट करने के लिए किसी नोट पर राइट-क्लिक करें, या Extract से सीधे कार्य-बिंदु शेड्यूल करें (हर एक के लिए कैलेंडर + समय चुनने का विकल्प)। हर रिमाइंडर साइडबार के मुख्य &lt;b&gt;Reminders&lt;/b&gt; सेक्शन में दिखता है, &lt;i&gt;Overdue / Today / This week / Later&lt;/i&gt; में समूहित — नोट खोलने के लिए क्लिक करें, समय बदलने के लिए पेंसिल, हटाने के लिए ✕। जब भी Notepatra चल रहा हो, नियत समय पर डेस्कटॉप सूचनाएँ आती हैं — Noter टैब खुला होना ज़रूरी नहीं। Notepatra बंद रहते जिन रिमाइंडर का समय आ जाता है, वे अगली बार शुरू करने पर एक ही सूचना में आते हैं। Extract दोबारा चलाने पर पहले से शेड्यूल किए गए आइटम चिह्नित हो जाते हैं, ताकि दोहराव न हो।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Noter शॉर्टकट&lt;/b&gt; (जब Noter टैब पर फ़ोकस हो): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; नया नोट, &lt;code&gt;Ctrl+Alt+J&lt;/code&gt; नोट खोज बॉक्स पर जाएँ (नोट्स के बीच जल्दी बदलें), &lt;code&gt;Ctrl+Alt+E&lt;/code&gt; Extract, &lt;code&gt;Ctrl+Alt+T&lt;/code&gt; साइडबार के Reminders सेक्शन पर जाएँ, &lt;code&gt;Ctrl+Alt+B&lt;/code&gt; साइडबार दिखाएँ/छिपाएँ, &lt;code&gt;Ctrl+Alt+P&lt;/code&gt; वर्तमान नोट को अलग विंडो में खोलें, &lt;code&gt;F4&lt;/code&gt; वर्तमान पंक्ति का चेकबॉक्स टॉगल करें। &lt;code&gt;Ctrl+Alt+N&lt;/code&gt; कहीं से भी Noter टैब को टॉगल करता है।&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -5369,7 +5370,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 &lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; एक अलग, वैकल्पिक प्रोग्राम है, जो Claude Desktop, Claude Code और अन्य MCP क्लाइंट को आपके खुले टैब देखने, खोजने, Noter नोट्स पढ़ने और आपकी स्वीकृति से संपादित व संचित करने देता है।&lt;/li&gt;
 &lt;li&gt;इसे &lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; से या रिलीज़ पेज से इंस्टॉल करें, फिर &lt;code&gt;--socket&lt;/code&gt; फ़्लैग के साथ अपने क्लाइंट में पंजीकृत करें, ताकि यह चल रहे एडिटर से बात कर सके।&lt;/li&gt;
 &lt;li&gt;यह केवल लोकल है: क्लाइंट इसे stdio पर शुरू करता है और यह प्रति-उपयोगकर्ता लोकल सॉकेट (Windows पर named pipe) के ज़रिए Notepatra तक पहुँचता है।&lt;/li&gt;
-&lt;li&gt;हर लेखन Notepatra के अंदर एक &lt;b&gt;स्वीकृत करें / अस्वीकार करें&lt;/b&gt; कार्ड दिखाता है, और आप जवाब न दें तो अपने-आप अस्वीकार हो जाता है। क्रेडेंशियल फ़ाइलें (SSH कुंजियाँ, &lt;code&gt;.env&lt;/code&gt;, &lt;code&gt;*.pem&lt;/code&gt; और ऐसी अन्य) इसके ज़रिए कभी पढ़ी नहीं जा सकतीं।&lt;/li&gt;
+&lt;li&gt;लिखने वाला हर काम Notepatra के अंदर एक &lt;b&gt;स्वीकृत करें / अस्वीकार करें&lt;/b&gt; कार्ड दिखाता है, और आप जवाब न दें तो वह अपने-आप अस्वीकार हो जाता है। क्रेडेंशियल फ़ाइलें (SSH कुंजियाँ, &lt;code&gt;.env&lt;/code&gt;, &lt;code&gt;*.pem&lt;/code&gt; और ऐसी अन्य) इसके ज़रिए कभी पढ़ी नहीं जा सकतीं।&lt;/li&gt;
 &lt;li&gt;हर क्लाइंट के लिए सेटअप स्निपेट: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;।&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6312,7 +6313,8 @@ EOL: %6</translation>
     <message>
         <location line="+10"/>
         <source>AI</source>
-        <translation>AI टूल्स</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>AI</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6332,7 +6334,7 @@ EOL: %6</translation>
     <message>
         <location line="+5"/>
         <source>Toggle the AI Assistant dock (right side). Persistent chat that sees all your open files + workspace. Configure backends in Settings → Preferences → AI.</source>
-        <translation>AI सहायक डॉक (दाईं ओर) टॉगल करें। स्थायी चैट, जो आपकी सभी खुली फ़ाइलें + वर्कस्पेस देखती है। बैकएंड सेटिंग्स → प्रेफ़रेंसेज़ → AI सहायक में कॉन्फ़िगर करें।</translation>
+        <translation>AI सहायक डॉक (दाईं ओर) टॉगल करें। स्थायी चैट, जो आपकी सभी खुली फ़ाइलें + वर्कस्पेस देखती है। बैकएंड सेटिंग्स → प्रेफ़रेंसेज़ → AI में कॉन्फ़िगर करें।</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -6637,7 +6639,7 @@ environments from http-client.env.json next to the file.
     <message>
         <location line="+12"/>
         <source>Discard unsaved changes?</source>
-        <translation>असंचित बदलाव छोड़ें?</translation>
+        <translation>असंचित बदलाव मिटाएँ?</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6924,7 +6926,7 @@ Continue?</source>
         <location line="+251"/>
         <location line="+215"/>
         <source>After</source>
-        <translation>बाद में</translation>
+        <translation>बाद</translation>
     </message>
     <message>
         <location line="-441"/>
@@ -7008,7 +7010,7 @@ Raw response:
         <location line="+221"/>
         <location line="+215"/>
         <source>Failed: AI Fix returned an empty reply — try a different model or enable Show thinking</source>
-        <translation>विफल: AI से ठीक करें ने खाली जवाब लौटाया — कोई दूसरा मॉडल आज़माएँ या थिंकिंग दिखाएँ चालू करें</translation>
+        <translation>विफल: &quot;AI से ठीक करें&quot; ने खाली जवाब लौटाया — कोई दूसरा मॉडल आज़माएँ या &quot;थिंकिंग दिखाएँ&quot; चालू करें</translation>
     </message>
     <message>
         <location line="-430"/>
@@ -7778,8 +7780,8 @@ Do you want to reload it?
 
 क्या आप इसे फिर से लोड करना चाहते हैं?
 
-  हाँ (Yes) = डिस्क से फिर से लोड करें (आपके बदलाव मिट जाएँगे)
-  नहीं (No) = अपना संस्करण रखें</translation>
+  हाँ = डिस्क से फिर से लोड करें (आपके बदलाव मिट जाएँगे)
+  नहीं = अपना संस्करण रखें</translation>
     </message>
     <message>
         <location line="+165"/>
@@ -8121,7 +8123,7 @@ Replace with:
     <message>
         <location line="+194"/>
         <source>close_tab: close &apos;%1&apos; and DISCARD its unsaved changes (they will be lost)</source>
-        <translation>close_tab: &apos;%1&apos; बंद करें और उसके असंचित बदलाव छोड़ दें (वे खो जाएँगे)</translation>
+        <translation>close_tab: &apos;%1&apos; बंद करें और उसके असंचित बदलाव मिटा दें (वे खो जाएँगे)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -8316,7 +8318,7 @@ Matches per tab:
     <message>
         <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %2 file(s)</source>
-        <translation>%1 में git checkout --: %2 फ़ाइलों के अनकमिटेड बदलाव छोड़ें</translation>
+        <translation>%1 में git checkout --: %2 फ़ाइलों के अनकमिटेड बदलाव मिटाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -8787,17 +8789,20 @@ Staged files:
     <message>
         <location line="+10"/>
         <source>Windows (CR LF)</source>
-        <translation>Windows शैली (CR LF)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Windows (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation>Unix शैली (LF)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Unix (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR)</source>
-        <translation>Macintosh शैली (CR)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Macintosh (CR)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8836,7 +8841,8 @@ Staged files:
         <location line="+100"/>
         <source>INS</source>
         <comment>status bar: insert mode</comment>
-        <translation>इंस</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>INS</translation>
     </message>
     <message>
         <location line="-48"/>
@@ -8860,7 +8866,8 @@ Staged files:
         <location line="+6"/>
         <source>OVR</source>
         <comment>status bar: overwrite mode</comment>
-        <translation>ओवर</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>OVR</translation>
     </message>
 </context>
 <context>
@@ -8991,7 +8998,7 @@ Staged files:
     <message>
         <location line="+3"/>
         <source>Ollama not running. Start it with: ollama serve</source>
-        <translation>Ollama नहीं चल रहा। इसे इससे शुरू करें: ollama serve</translation>
+        <translation>Ollama नहीं चल रहा। इसे शुरू करें: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9103,7 +9110,7 @@ Staged files:
     <message>
         <location filename="../src/passwordgen.cpp" line="+188"/>
         <source>Press Generate.</source>
-        <translation>जनरेट करें दबाएँ।</translation>
+        <translation>&quot;जनरेट करें&quot; दबाएँ।</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -9238,7 +9245,7 @@ Nothing reaches the disk until you choose Save.
 
 Alt+3</source>
         <translation>authorized_keys में डालने के लिए OpenSSH कुंजी जोड़ी जनरेट करें।
-जब तक आप संचित करें नहीं चुनते, डिस्क पर कुछ नहीं पहुँचता।
+जब तक आप &quot;संचित करें&quot; नहीं चुनते, डिस्क पर कुछ नहीं पहुँचता।
 
 Alt+3</translation>
     </message>
@@ -9269,12 +9276,14 @@ Length buys entropy faster than adding character sets does: one extra character 
     <message>
         <location line="+24"/>
         <source>a-z</source>
-        <translation>a-z (छोटे)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>a-z</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A-Z</source>
-        <translation>A-Z (बड़े)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>A-Z</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9488,7 +9497,8 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
     <message>
         <location line="+5"/>
         <source>ECDSA P-256</source>
-        <translation>ECDSA P-256 — NIST वक्र</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>ECDSA P-256</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9504,7 +9514,8 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
     <message>
         <location line="+4"/>
         <source>ECDSA P-384</source>
-        <translation>ECDSA P-384 — NIST वक्र</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>ECDSA P-384</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9748,7 +9759,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <source>Generated in Rust from the OS random source (getrandom). Nothing is written to disk until you choose Save. An unencrypted private key is only as secret as the file it lives in.
 
 %1: %2.</source>
-        <translation>OS के रैंडम स्रोत (getrandom) से Rust में जनरेट किया गया। जब तक आप संचित करें नहीं चुनते, डिस्क पर कुछ नहीं लिखा जाता। बिना एन्क्रिप्शन वाली निजी कुंजी उतनी ही गोपनीय है जितनी वह फ़ाइल जिसमें वह रहती है।
+        <translation>OS के रैंडम स्रोत (getrandom) से Rust में जनरेट किया गया। जब तक आप &quot;संचित करें&quot; नहीं चुनते, डिस्क पर कुछ नहीं लिखा जाता। बिना एन्क्रिप्शन वाली निजी कुंजी उतनी ही गोपनीय है जितनी वह फ़ाइल जिसमें वह रहती है।
 
 %1: %2।</translation>
     </message>
@@ -9845,7 +9856,7 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+3"/>
         <source>Interface language:</source>
-        <translation>इंटरफ़ेस की भाषा:</translation>
+        <translation>इंटरफ़ेस भाषा:</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -9875,7 +9886,7 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+2"/>
         <source>Show close button on each tab</source>
-        <translation>हर टैब पर बंद करें बटन दिखाएँ</translation>
+        <translation>हर टैब पर बंद करने का बटन दिखाएँ</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -9966,7 +9977,8 @@ An existing file is never overwritten — pick another name instead.</source>
         <location line="+4"/>
         <source> GB</source>
         <extracomment>unit after the memory-limit number (gigabytes); keep the leading space</extracomment>
-        <translation> जीबी</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation> GB</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -10093,17 +10105,19 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+2"/>
         <source>Windows (CR LF)</source>
-        <translation>Windows शैली (CR LF)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Windows (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation>Unix शैली (LF)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Unix (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR — classic Mac OS)</source>
-        <translation>Macintosh शैली (CR — पुराना Mac OS)</translation>
+        <translation>Macintosh (CR — पुराना Mac OS)</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -10158,7 +10172,8 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+17"/>
         <source>AI</source>
-        <translation>AI सहायक</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>AI</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -10193,7 +10208,7 @@ https:// इस्तेमाल करें या बेस URL खाली
     <message>
         <location line="+26"/>
         <source>Non-vendor Base URL</source>
-        <translation>गैर-विक्रेता बेस URL</translation>
+        <translation>गैर-आधिकारिक बेस URL</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -10204,7 +10219,7 @@ https:// इस्तेमाल करें या बेस URL खाली
 Only continue if you explicitly trust this host. A malicious &quot;faster mirror&quot; URL is a known way to harvest API keys.
 
 Continue?</source>
-        <translation>आप अपनी API कुंजी और चैट प्रॉम्प्ट एक गैर-विक्रेता होस्ट को भेजने वाले हैं:
+        <translation>आप अपनी API कुंजी और चैट प्रॉम्प्ट एक गैर-आधिकारिक होस्ट को भेजने वाले हैं:
 
     %1
 
@@ -10328,7 +10343,7 @@ Continue?</source>
     <message>
         <location line="+11"/>
         <source>Search any text — words, phrases like &quot;import os&quot;, or regex patterns…</source>
-        <translation>कोई भी टेक्स्ट खोजें — शब्द, &quot;import os&quot; जैसे वाक्यांश, या regex पैटर्न…</translation>
+        <translation>कोई भी टेक्स्ट खोजें — शब्द, &quot;import os&quot; जैसे वाक्यांश, या रेगेक्स पैटर्न…</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -10548,7 +10563,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
     <message>
         <location line="+26"/>
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
-        <translation>⚠ %1+ मिलान मिले — खोज बहुत व्यापक है। कभी भी रद्द करें दबाएँ या अपनी क्वेरी सीमित करें।</translation>
+        <translation>⚠ %1+ मिलान मिले — खोज बहुत व्यापक है। कभी भी &quot;रद्द करें&quot; दबाएँ या अपनी क्वेरी सीमित करें।</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -10599,7 +10614,8 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
     <message>
         <location line="+86"/>
         <source>%1 ms</source>
-        <translation>%1 मि.से.</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -10659,7 +10675,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
     <message>
         <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation>%3 में, %2 फ़ाइलों में %1 मिलान मिले।</translation>
+        <translation>%2 फ़ाइलों में %1 मिलान मिले (%3 में)।</translation>
     </message>
     <message>
         <location line="+45"/>
@@ -10850,7 +10866,7 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
     <message>
         <location line="+19"/>
         <source>Set a method and URL, or press Send Request (%1) in a .http file. The response body shows here; JSON is pretty-printed.</source>
-        <translation>मेथड और URL सेट करें, या किसी .http फ़ाइल में अनुरोध भेजें (%1) दबाएँ। रिस्पॉन्स बॉडी यहाँ दिखती है; JSON सुंदर ढंग से फ़ॉर्मेट होकर दिखता है।</translation>
+        <translation>मेथड और URL सेट करें, या किसी .http फ़ाइल में &quot;अनुरोध भेजें&quot; (%1) दबाएँ। रिस्पॉन्स बॉडी यहाँ दिखती है; JSON सुंदर ढंग से फ़ॉर्मेट होकर दिखता है।</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -10865,7 +10881,7 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
     <message>
         <location line="+1"/>
         <source>Double-click to load a request, then press Send. Secret header values are saved as &lt;redacted&gt;; fill them in before re-sending.</source>
-        <translation>कोई अनुरोध लोड करने के लिए डबल-क्लिक करें, फिर भेजें दबाएँ। सीक्रेट हेडर मान &lt;redacted&gt; के रूप में संचित होते हैं; दोबारा भेजने से पहले उन्हें भरें।</translation>
+        <translation>कोई अनुरोध लोड करने के लिए डबल-क्लिक करें, फिर &quot;भेजें&quot; दबाएँ। सीक्रेट हेडर मान &lt;redacted&gt; के रूप में संचित होते हैं; दोबारा भेजने से पहले उन्हें भरें।</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -10885,7 +10901,8 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
     <message>
         <location line="+0"/>
         <source>URL</source>
-        <translation>URL पता</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>URL</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -10895,7 +10912,8 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
     <message>
         <location line="+0"/>
         <source>ms</source>
-        <translation>मि.से.</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>ms</translation>
     </message>
     <message>
         <location line="+262"/>
@@ -10947,7 +10965,7 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
     <message>
         <location line="+1"/>
         <source>History never stores secrets. Replace each &lt;redacted&gt; value in the URL, headers or body (or use a {{variable}}), or paste back a body history did not keep, and press Send again.</source>
-        <translation>इतिहास में सीक्रेट कभी संचित नहीं होते। URL, हेडर या बॉडी में हर &lt;redacted&gt; मान बदलें (या {{variable}} इस्तेमाल करें), या ऐसी बॉडी वापस पेस्ट करें जो इतिहास में नहीं रखी गई थी, और फिर से भेजें दबाएँ।</translation>
+        <translation>इतिहास में सीक्रेट कभी संचित नहीं होते। URL, हेडर या बॉडी में हर &lt;redacted&gt; मान बदलें (या {{variable}} इस्तेमाल करें), या ऐसी बॉडी वापस पेस्ट करें जो इतिहास में नहीं रखी गई थी, और फिर से &quot;भेजें&quot; दबाएँ।</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -11051,17 +11069,17 @@ Sending…</source>
     <message>
         <location line="+2"/>
         <source>Binary response, %1 bytes%2. Use Save… to keep it.</source>
-        <translation>बाइनरी रिस्पॉन्स, %1 बाइट%2। इसे रखने के लिए संचित करें… इस्तेमाल करें।</translation>
+        <translation>बाइनरी रिस्पॉन्स, %1 बाइट%2। इसे रखने के लिए &quot;संचित करें…&quot; इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Showing the first %1 of %2. Open in tab or Save… gets the whole response.</source>
-        <translation>%2 में से पहले %1 दिखाए जा रहे हैं। पूरा रिस्पॉन्स टैब में खोलें या संचित करें… से मिलेगा।</translation>
+        <translation>%2 में से पहले %1 दिखाए जा रहे हैं। पूरा रिस्पॉन्स &quot;टैब में खोलें&quot; या &quot;संचित करें…&quot; से मिलेगा।</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Binary response: not shown as text. Use Save… to keep it.</source>
-        <translation>बाइनरी रिस्पॉन्स: टेक्स्ट के रूप में नहीं दिखाया गया। इसे रखने के लिए संचित करें… इस्तेमाल करें।</translation>
+        <translation>बाइनरी रिस्पॉन्स: टेक्स्ट के रूप में नहीं दिखाया गया। इसे रखने के लिए &quot;संचित करें…&quot; इस्तेमाल करें।</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11101,7 +11119,7 @@ Sending…</source>
     <message>
         <location line="+6"/>
         <source>Imported from cURL. Press Send to run it.</source>
-        <translation>cURL से आयात किया गया। चलाने के लिए भेजें दबाएँ।</translation>
+        <translation>cURL से आयात किया गया। चलाने के लिए &quot;भेजें&quot; दबाएँ।</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -11126,7 +11144,7 @@ Sending…</source>
     <message>
         <location line="+54"/>
         <source>Loaded from history. Press Send to run it again.</source>
-        <translation>इतिहास से लोड किया गया। फिर से चलाने के लिए भेजें दबाएँ।</translation>
+        <translation>इतिहास से लोड किया गया। फिर से चलाने के लिए &quot;भेजें&quot; दबाएँ।</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -11154,7 +11172,7 @@ Sending…</source>
     <message>
         <location filename="../src/rustbridge.cpp" line="+240"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
-        <translation>पंक्ति और स्तंभ संख्याएँ सुधार से पहले के टेक्स्ट की हैं; डिफ़ दिखाएँ दोनों पक्ष दिखाता है।</translation>
+        <translation>पंक्ति और स्तंभ संख्याएँ सुधार से पहले के टेक्स्ट की हैं; &quot;डिफ़ दिखाएँ&quot; दोनों पक्ष दिखाता है।</translation>
     </message>
 </context>
 <context>
@@ -11529,7 +11547,7 @@ Sending…</source>
     <message>
         <location line="+1"/>
         <source>Timed out after %1 ms.</source>
-        <translation>%1 मि.से. बाद टाइमआउट।</translation>
+        <translation>%1 ms बाद टाइमआउट।</translation>
     </message>
     <message>
         <location line="+28"/>
@@ -11596,22 +11614,22 @@ Sending…</source>
         <location line="+28"/>
         <source>%n row(s) in %1 ms (truncated: showing the first %2 rows)</source>
         <translation>
-            <numerusform>%1 मि.से. में %n पंक्ति (छोटा किया गया: पहली %2 पंक्तियाँ दिखाई जा रही हैं)</numerusform>
-            <numerusform>%1 मि.से. में %n पंक्तियाँ (छोटा किया गया: पहली %2 पंक्तियाँ दिखाई जा रही हैं)</numerusform>
+            <numerusform>%1 ms में %n पंक्ति (छोटा किया गया: पहली %2 पंक्तियाँ दिखाई जा रही हैं)</numerusform>
+            <numerusform>%1 ms में %n पंक्तियाँ (छोटा किया गया: पहली %2 पंक्तियाँ दिखाई जा रही हैं)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n row(s) in %1 ms</source>
         <translation>
-            <numerusform>%1 मि.से. में %n पंक्ति</numerusform>
-            <numerusform>%1 मि.से. में %n पंक्तियाँ</numerusform>
+            <numerusform>%1 ms में %n पंक्ति</numerusform>
+            <numerusform>%1 ms में %n पंक्तियाँ</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Done in %1 ms</source>
-        <translation>%1 मि.से. में पूरा हुआ</translation>
+        <translation>%1 ms में पूरा हुआ</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -11841,7 +11859,7 @@ Sending…</source>
     <message>
         <location line="+29"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
-        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 चल रहा है — इनपुट भेजने के लिए नीचे टाइप करें, बंद करने के लिए रोकें दबाएँ&lt;/span&gt;</translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 चल रहा है — इनपुट भेजने के लिए नीचे टाइप करें, बंद करने के लिए &quot;रोकें&quot; दबाएँ&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -12070,7 +12088,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+22"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can move the new AppImage into place (e.g. replace your existing &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or wherever you keep it). Don&apos;t forget &lt;code&gt;chmod +x&lt;/code&gt; if your file manager strips the executable bit. Your current installation is untouched.</source>
-        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 आपके Downloads फ़ोल्डर में संचित किया गया है:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;हम फ़ोल्डर खोलेंगे, ताकि आप नया AppImage उसकी जगह पर रख सकें (जैसे अपनी मौजूदा &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; फ़ाइल बदलें, या जहाँ भी आप इसे रखते हैं)। अगर आपका फ़ाइल मैनेजर executable बिट हटा देता है, तो &lt;code&gt;chmod +x&lt;/code&gt; चलाना न भूलें। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
+        <translation>&lt;b&gt;डाउनलोड सत्यापित हुआ।&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 आपके Downloads फ़ोल्डर में संचित किया गया है:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;हम फ़ोल्डर खोलेंगे, ताकि आप नया AppImage उसकी जगह पर रख सकें (जैसे अपनी मौजूदा &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; फ़ाइल बदलें, या जहाँ भी आप इसे रखते हैं)। अगर आपका फ़ाइल मैनेजर एक्ज़ीक्यूटेबल बिट हटा देता है, तो &lt;code&gt;chmod +x&lt;/code&gt; चलाना न भूलें। आपका मौजूदा इंस्टॉलेशन अपरिवर्तित है।</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -12129,7 +12147,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+15"/>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
-        <translation>इनलाइन Vega-Lite चार्ट macOS पर उपलब्ध नहीं हैं (Apple-Silicon के लिए Qt5 WebEngine नहीं है)। JSON देखें इस्तेमाल करें, या नेटिव ```chart ब्लॉक — वे हर प्लैटफ़ॉर्म पर रेंडर होते हैं।</translation>
+        <translation>इनलाइन Vega-Lite चार्ट macOS पर उपलब्ध नहीं हैं (Apple-Silicon के लिए Qt5 WebEngine नहीं है)। &quot;JSON देखें&quot; इस्तेमाल करें, या नेटिव ```chart ब्लॉक — वे हर प्लैटफ़ॉर्म पर रेंडर होते हैं।</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -12167,7 +12185,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via Settings → AI; those requests leave your machine if you do.</source>
-        <translation>* आप सेटिंग्स → AI सहायक से क्लाउड LLM (OpenAI / OpenRouter / आदि) चुन सकते हैं; ऐसा करने पर वे अनुरोध आपकी मशीन से बाहर जाते हैं।</translation>
+        <translation>* आप सेटिंग्स → AI से क्लाउड LLM (OpenAI / OpenRouter / आदि) चुन सकते हैं; ऐसा करने पर वे अनुरोध आपकी मशीन से बाहर जाते हैं।</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -12192,7 +12210,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+107"/>
         <source>Everything built-in — no plugins to install</source>
-        <translation>सब कुछ बिल्ट-इन — कोई प्लगइन इंस्टॉल नहीं करना</translation>
+        <translation>सब कुछ बिल्ट-इन — कोई प्लगइन इंस्टॉल करने की ज़रूरत नहीं</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -12289,7 +12307,8 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+2"/>
         <source>Noter (%1)</source>
-        <translation>Noter मीटिंग नोट्स (%1)</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Noter (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -12325,7 +12344,7 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+1"/>
         <source>The Data mode of the AI dock: ask about your CSV files and saved database connections in plain words and get answers with charts inline. Add sources with Manage Connections…</source>
-        <translation>AI डॉक का डेटा मोड: अपनी CSV फ़ाइलों और संचित डेटाबेस कनेक्शनों के बारे में सीधी भाषा में पूछें और चार्ट के साथ जवाब पाएँ। स्रोत कनेक्शन प्रबंधित करें… से जोड़ें।</translation>
+        <translation>AI डॉक का डेटा मोड: अपनी CSV फ़ाइलों और संचित डेटाबेस कनेक्शनों के बारे में सीधी भाषा में पूछें और चार्ट के साथ जवाब पाएँ। स्रोत &quot;कनेक्शन प्रबंधित करें…&quot; से जोड़ें।</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -12335,12 +12354,12 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+1"/>
         <source>Write flow charts, ER diagrams and system designs as .npd text with a live canvas beside it. AI Generate, Mermaid import, PNG and PDF export. Tools › Diagram.</source>
-        <translation>फ़्लो चार्ट, ER डायग्राम और सिस्टम डिज़ाइन .npd टेक्स्ट के रूप में लिखें, बगल में लाइव कैनवस के साथ। AI से जनरेट करें, Mermaid आयात, PNG और PDF निर्यात। टूल्स › डायग्राम।</translation>
+        <translation>फ़्लो चार्ट, ER डायग्राम और सिस्टम डिज़ाइन .npd टेक्स्ट के रूप में लिखें, बगल में लाइव कैनवास के साथ। AI से जनरेट करें, Mermaid आयात, PNG और PDF निर्यात। टूल्स › डायग्राम।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The notepatra-mcp sidecar lets Claude Desktop and other MCP clients read and edit your open tabs, local only. Every write waits for your Approve in this window. Click for the setup guide.</source>
-        <translation>notepatra-mcp साइडकार Claude Desktop और दूसरे MCP क्लाइंट को आपके खुले टैब पढ़ने और संपादित करने देता है, केवल लोकल। हर लेखन इस विंडो में आपकी स्वीकृति (स्वीकृत करें) का इंतज़ार करता है। सेटअप गाइड के लिए क्लिक करें।</translation>
+        <translation>notepatra-mcp साइडकार Claude Desktop और दूसरे MCP क्लाइंट को आपके खुले टैब पढ़ने और संपादित करने देता है, केवल लोकल। लिखने वाला हर काम इस विंडो में आपके &quot;स्वीकृत करें&quot; का इंतज़ार करता है। सेटअप गाइड के लिए क्लिक करें।</translation>
     </message>
     <message>
         <location line="+47"/>
