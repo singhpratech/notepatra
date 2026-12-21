@@ -8,6 +8,7 @@
 #include <QString>
 #include <QSet>
 #include <QPoint>
+#include <QVariant>
 
 #include "editor_symbols.h"
 
@@ -206,6 +207,7 @@ public slots:
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     void inputMethodEvent(QInputMethodEvent *event) override;
+    QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;

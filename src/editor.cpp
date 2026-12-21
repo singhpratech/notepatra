@@ -1115,16 +1115,90 @@ void Editor::keyPressEvent(QKeyEvent *event) {
     QsciScintilla::keyPressEvent(event);
 }
 
+// What input methods (Hindi phonetic IMEs, emoji pickers, CJK) read back to
+// edit text in place. QScintilla 2.14.1 answers with the WHOLE document
+// plus a stray trailing U+0000, and with BYTE offsets where Qt expects
+// UTF-16 positions: after "😀😀ab" it reported 10 instead of 6, so an IME
+// that replaces the text before the caret took the wrong characters. Here
+// the surrounding text is the caret's line (a window of it on a giant line),
+// and every position is a UTF-16 index into that text.
+QVariant Editor::inputMethodQuery(Qt::InputMethodQuery query) const {
+    switch (query) {
+    case Qt::ImSurroundingText:
+    case Qt::ImCursorPosition:
+    case Qt::ImAnchorPosition:
+    case Qt::ImTextBeforeCursor:
+    case Qt::ImTextAfterCursor:
+    case Qt::ImCurrentSelection:
+        break;
+    default:
+        return QsciScintilla::inputMethodQuery(query);
+    }
+    auto *self = const_cast<Editor *>(this);
+    if (query == Qt::ImCurrentSelection) return selectedText();
+    const long caret = self->SendScintilla(SCI_GETCURRENTPOS);
+    const long anchor = self->SendScintilla(SCI_GETANCHOR);
+    const long line = self->SendScintilla(SCI_LINEFROMPOSITION, caret);
+    long start = self->SendScintilla(SCI_POSITIONFROMLINE, line);
+    long end = self->SendScintilla(SCI_GETLINEENDPOSITION, line);
+    constexpr long kWindow = 8192;  // bytes each side of the caret
+    auto isContinuation = [self](long p) {
+        return (uchar(self->SendScintilla(SCI_GETCHARAT, p)) & 0xC0) == 0x80;
+    };
+    if (caret - start > kWindow) {
+        start = caret - kWindow;
+        while (start < caret && isContinuation(start)) ++start;
+    }
+    if (end - caret > kWindow) {
+        end = caret + kWindow;
+        while (end > caret && isContinuation(end)) --end;
+    }
+    const QByteArray bytesAll = rangeBytes(this, int(start), int(end));
+    auto index16 = [&](long pos) {
+        pos = qBound(start, pos, end);
+        return QString::fromUtf8(bytesAll.constData(), int(pos - start)).size();
+    };
+    switch (query) {
+    case Qt::ImSurroundingText:
+        return QString::fromUtf8(bytesAll);
+    case Qt::ImCursorPosition:
+        return index16(caret);
+    case Qt::ImAnchorPosition:
+        return index16(anchor);
+    case Qt::ImTextBeforeCursor:
+        return QString::fromUtf8(bytesAll.constData(), int(caret - start));
+    default:  // Qt::ImTextAfterCursor
+        return QString::fromUtf8(bytesAll.mid(int(caret - start)));
+    }
+}
+
 void Editor::inputMethodEvent(QInputMethodEvent *event) {
     const QStringList cps = codePoints(event->commitString());
-    if (cps.size() > 1 && event->preeditString().isEmpty()) {
+    // An IME may ask to replace text around the caret first (phonetic Hindi
+    // input rewrites the previous syllable this way). Its offsets are UTF-16
+    // positions relative to the caret, as inputMethodQuery() reports them;
+    // QScintilla ignored them, so the old syllable stayed and the new one was
+    // added after it.
+    const bool replaces = event->replacementLength() > 0 || event->replacementStart() != 0;
+    if ((cps.size() > 1 || replaces) && event->preeditString().isEmpty() && !isReadOnly()) {
         beginUndoAction();
-        for (int i = 0; i < cps.size(); ++i) {
+        if (replaces) {
+            const long caret = SendScintilla(SCI_GETCURRENTPOS);
+            const long line = SendScintilla(SCI_LINEFROMPOSITION, caret);
+            const long ls = SendScintilla(SCI_POSITIONFROMLINE, line);
+            const long le = SendScintilla(SCI_GETLINEENDPOSITION, line);
+            const QByteArray lb = rangeBytes(this, int(ls), int(le));
+            const QString text = QString::fromUtf8(lb);
+            const int idx = QString::fromUtf8(lb.constData(), int(caret - ls)).size();
+            const int a = qBound(0, idx + event->replacementStart(), int(text.size()));
+            const int b = qBound(a, a + event->replacementLength(), int(text.size()));
+            SendScintilla(SCI_SETSEL, ls + text.left(a).toUtf8().size(),
+                          ls + text.left(b).toUtf8().size());
+            if (cps.isEmpty()) removeSelectedText();
+        }
+        for (const QString &cp : cps) {
             QInputMethodEvent one;
-            // Only the first piece replaces surrounding text, if asked to.
-            if (i == 0) one.setCommitString(cps[i], event->replacementStart(),
-                                            event->replacementLength());
-            else one.setCommitString(cps[i]);
+            one.setCommitString(cp);
             QsciScintilla::inputMethodEvent(&one);
         }
         endUndoAction();

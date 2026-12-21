@@ -1067,6 +1067,49 @@ static void testWidgetFontFallbacks(const QString &dir) {
     Q_UNUSED(dir);
 }
 
+// ── E7: input-method queries use UTF-16 positions into the line ─────────────
+static void testInputMethodQuery() {
+    std::printf("-- inputMethodQuery: UTF-16 positions, no stray NUL\n");
+    Editor ed;
+    ed.show();
+    ed.setText(u("first\n😀😀ab cd\nlast"));
+    const long lineStart = 6;
+    ed.SendScintilla(QsciScintilla::SCI_SETSEL, lineStart, lineStart + u("😀😀ab").toUtf8().size());
+    QWidget &w = ed;
+    const QString surround = w.inputMethodQuery(Qt::ImSurroundingText).toString();
+    EXPECT(QString("surrounding text is the caret's line (got %1 units)").arg(surround.size())
+               .toUtf8().constData(),
+           surround == u("😀😀ab cd"));
+    EXPECT("no stray U+0000", !surround.contains(QChar(0)));
+    EXPECT(QString("cursor position is UTF-16 (got %1)")
+               .arg(w.inputMethodQuery(Qt::ImCursorPosition).toInt()).toUtf8().constData(),
+           w.inputMethodQuery(Qt::ImCursorPosition).toInt() == 6);
+    EXPECT("anchor position is UTF-16", w.inputMethodQuery(Qt::ImAnchorPosition).toInt() == 0);
+    EXPECT("current selection has no NUL",
+           w.inputMethodQuery(Qt::ImCurrentSelection).toString() == u("😀😀ab"));
+    EXPECT("text before cursor", w.inputMethodQuery(Qt::ImTextBeforeCursor).toString() == u("😀😀ab"));
+    EXPECT("text after cursor", w.inputMethodQuery(Qt::ImTextAfterCursor).toString() == u(" cd"));
+    // An IME replacing the two characters before the caret (relative to the
+    // cursor position it read) now replaces "ab", not part of an emoji.
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, lineStart + u("😀😀ab").toUtf8().size());
+    QInputMethodEvent ime;
+    ime.setCommitString(u("xy"), -2, 2);
+    QApplication::sendEvent(&ed, &ime);
+    EXPECT(QString("IME replacement of 2 chars before the caret (got %1)").arg(ed.text(1))
+               .toUtf8().constData(),
+           ed.text(1) == u("😀😀xy cd\n"));
+    ed.undo();
+    EXPECT("one undo restores the IME replacement", ed.text(1) == u("😀😀ab cd\n"));
+    // Deleting the emoji before "ab" (2 UTF-16 units, 4 bytes).
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, lineStart + 8L);
+    QInputMethodEvent del;
+    del.setCommitString(QString(), -2, 2);
+    QApplication::sendEvent(&ed, &del);
+    EXPECT(QString("IME deletion of one emoji before the caret (got %1)").arg(ed.text(1))
+               .toUtf8().constData(),
+           ed.text(1) == u("😀ab cd\n"));
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1106,6 +1149,7 @@ int main(int argc, char *argv[]) {
     testCanonicalSearch(mw, ed, wd.path());
     testGraphemeCaret();
     testWidgetFontFallbacks(wd.path());
+    testInputMethodQuery();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
