@@ -230,12 +230,51 @@ fn restore_bracket_identifiers(output: &str, originals: &[String]) -> String {
     if originals.is_empty() {
         return output.to_string();
     }
-    let mut result = output.to_string();
-    for (i, original) in originals.iter().enumerate() {
-        let placeholder = format!("__NP_BR_{}__", i);
-        result = result.replace(&placeholder, original);
+    substitute_placeholders(output, &["BR"], |out, _, n, whole, _| {
+        out.push_str(originals.get(n).map_or(whole, String::as_str));
+        0
+    })
+}
+
+/// Rebuild `output`, handing each `__NP_<tag>_<n>__` (tag one of `tags`) to
+/// `sub(result, tag, n, placeholder, text after it)`, which pushes the
+/// replacement and returns how many bytes of that text it used up as well
+/// (at a char boundary). One pass, so the cost
+/// is linear in the output however many placeholders it holds (a replace per
+/// placeholder made 2 MB of commented SQL take 18 s), and text already
+/// substituted is never scanned again.
+fn substitute_placeholders(
+    output: &str,
+    tags: &[&str],
+    mut sub: impl FnMut(&mut String, &str, usize, &str, &str) -> usize,
+) -> String {
+    let mut out = String::with_capacity(output.len());
+    let mut rest = output;
+    while let Some(at) = rest.find("__NP_") {
+        out.push_str(&rest[..at]);
+        let cand = &rest[at..];
+        let parsed = tags.iter().find_map(|&tag| {
+            let r = cand[5..].strip_prefix(tag)?.strip_prefix('_')?;
+            let digits = r.bytes().take_while(u8::is_ascii_digit).count();
+            if digits == 0 || !r[digits..].starts_with("__") {
+                return None;
+            }
+            let n: usize = r[..digits].parse().ok()?;
+            Some((tag, n, 5 + tag.len() + 1 + digits + 2))
+        });
+        match parsed {
+            Some((tag, n, len)) => {
+                let used = sub(&mut out, tag, n, &cand[..len], &cand[len..]);
+                rest = &cand[len + used..];
+            }
+            None => {
+                out.push_str("__NP_");
+                rest = &cand[5..];
+            }
+        }
     }
-    result
+    out.push_str(rest);
+    out
 }
 
 /// v0.1.92 — Split a T-SQL input on `GO` batch separators. `GO` must be on
@@ -526,18 +565,24 @@ fn restore_print_statements(output: &str, originals: &[String]) -> String {
     if originals.is_empty() {
         return output.to_string();
     }
-    let mut result = output.to_string();
-    for (idx, original) in originals.iter().enumerate() {
-        // The placeholder was emitted as `SELECT '__NP_PR_N__'` and the
-        // pretty-printer may have appended `;` and surrounding whitespace.
-        // Replace both the bare placeholder body and the wrapping SELECT
-        // form so PRINT replaces the whole synthetic statement.
-        let wrapped = format!("SELECT '__NP_PR_{}__'", idx);
-        let wrapped_lower = format!("select '__NP_PR_{}__'", idx);
-        result = result.replace(&wrapped, original);
-        result = result.replace(&wrapped_lower, original);
-    }
-    result
+    // The placeholder was emitted as `SELECT '__NP_PR_N__'`; the whole
+    // synthetic statement (in either keyword case) becomes the PRINT again.
+    substitute_placeholders(output, &["PR"], |out, _, n, whole, tail| {
+        match originals.get(n) {
+            Some(original)
+                if (out.ends_with("SELECT '") || out.ends_with("select '"))
+                    && tail.starts_with('\'') =>
+            {
+                out.truncate(out.len() - "SELECT '".len());
+                out.push_str(original);
+                1
+            }
+            _ => {
+                out.push_str(whole);
+                0
+            }
+        }
+    })
 }
 
 fn format_sql_inner(
@@ -650,7 +695,11 @@ fn format_one_batch(
             })
             .unwrap_or(false);
     let mut used_sqlformat = false;
-    let printed = match Parser::parse_sql(&*dialect, parse_target) {
+    // Parsed once: a second parse just to choose the note below cost as
+    // much as the first (0.8 s on 5 MB).
+    let parsed = Parser::parse_sql(&*dialect, parse_target);
+    let parse_ok = parsed.is_ok();
+    let printed = match parsed {
         Ok(stmts) if !stmts.is_empty() && !has_comment => {
             let mut out = String::new();
             for (i, stmt) in stmts.iter().enumerate() {
@@ -710,7 +759,7 @@ fn format_one_batch(
             } else {
                 (masked, Vec::new())
             };
-            let legacy = legacy_format(&fmt_input, &QueryParams::None, &options);
+            let legacy = sqlformat_in_pieces(&fmt_input, &options, SQLFORMAT_PIECE);
             let body = if compact {
                 compress_whitespace(&legacy, rules)
             } else {
@@ -718,9 +767,7 @@ fn format_one_batch(
             };
             let body = restore_placeholders(&body, "TT", &temp_tables);
             let body = restore_masked(&body, &keys, &originals);
-            if (has_comment || ast_changed_tokens)
-                && Parser::parse_sql(&*dialect, parse_target).is_ok()
-            {
+            if (has_comment || ast_changed_tokens) && parse_ok {
                 // Parsed fine; sqlformat ran only to keep the comments, or
                 // the words the printer would have changed.
                 body
@@ -1182,21 +1229,26 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
     if !rules.bracket_quote && out.contains('[') {
         // An array subscript such as `ARRAY['a']`: kept whole, as sqlformat
         // would otherwise space it out. Only a one-line run with no comment
-        // in it; its inner placeholders are restored after it.
+        // in it; the placeholders inside it are expanded into its original.
+        // The scan for `]` stops at a line end or the next `[`, so runs of
+        // `[` cost no more than their length.
         let mut masked = String::with_capacity(out.len());
         let mut rest = out.as_str();
         while let Some(open) = rest.find('[') {
             masked.push_str(&rest[..open]);
             let after = &rest[open..];
-            match after.find(']') {
+            let stop = after[1..].find([']', '[', '\n', '\r']).map(|i| i + 1);
+            match stop {
                 Some(close)
-                    if !after[1..close].contains(['\n', '\r', '#', '['])
+                    if after.as_bytes()[close] == b']'
+                        && !after[1..close].contains('#')
                         && !after[1..close].contains("--") =>
                 {
+                    let original = restore_masked(&after[..=close], &keys, &originals);
                     let key = format!("__NP_Q_{}__", keys.len());
                     masked.push_str(&key);
                     keys.push(key);
-                    originals.push(after[..=close].to_string());
+                    originals.push(original);
                     rest = &after[close + 1..];
                 }
                 _ => {
@@ -1209,6 +1261,42 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
         out = masked;
     }
     (out, keys, originals)
+}
+
+/// sqlformat's time grows with the square of its input (2 MB: 4 s, 5 MB:
+/// 30 s), which froze the SQL panel on a large commented script. It starts
+/// afresh after every `;`, so the masked text (every quote and comment a
+/// placeholder, so each `;` left ends a statement) is fed to it in pieces of
+/// about this many bytes, cut after a `;`, and the pieces are joined as it
+/// joins statements.
+const SQLFORMAT_PIECE: usize = 16 * 1024;
+
+fn sqlformat_in_pieces(masked: &str, options: &FormatOptions, piece: usize) -> String {
+    let mut out = String::new();
+    let mut add = |text: &str| {
+        let formatted = legacy_format(text, &QueryParams::None, options);
+        if formatted.is_empty() {
+            return;
+        }
+        if !out.is_empty() {
+            for _ in 0..options.lines_between_queries {
+                out.push('\n');
+            }
+        }
+        out.push_str(&formatted);
+    };
+    let mut start = 0;
+    for (at, _) in masked.match_indices(';') {
+        if at + 1 - start >= piece {
+            add(&masked[start..=at]);
+            start = at + 1;
+        }
+    }
+    if start == 0 {
+        return legacy_format(masked, &QueryParams::None, options);
+    }
+    add(&masked[start..]);
+    out
 }
 
 /// `--` outside the masked comments becomes `- -` (the masked comments are
@@ -1230,22 +1318,34 @@ fn split_dashes_outside_comments(masked: &str) -> String {
     out
 }
 
+/// Each key back to its original, at its first place only (input may hold
+/// the same text literally). A key is its placeholder with any comment
+/// markers around it (`-- __NP_C_0__`, `/*__NP_C_1__*/`), which must still
+/// be there unchanged.
 fn restore_masked(output: &str, keys: &[String], originals: &[String]) -> String {
-    let mut result = output.to_string();
-    for (key, original) in keys.iter().zip(originals).rev() {
-        result = result.replacen(key.as_str(), original, 1);
-    }
-    result
+    let mut used = vec![false; keys.len()];
+    substitute_placeholders(output, &["Q", "C"], |out, _, n, whole, tail| {
+        if let (Some(key), Some(seen)) = (keys.get(n), used.get_mut(n)) {
+            if let Some(at) = key.find(whole) {
+                let (before, after) = (&key[..at], &key[at + whole.len()..]);
+                if !*seen && out.ends_with(before) && tail.starts_with(after) {
+                    *seen = true;
+                    out.truncate(out.len() - before.len());
+                    out.push_str(&originals[n]);
+                    return after.len();
+                }
+            }
+        }
+        out.push_str(whole);
+        0
+    })
 }
 
 fn restore_placeholders(output: &str, tag: &str, originals: &[String]) -> String {
-    let mut result = output.to_string();
-    // Highest index first: `__NP_TT_1__` is not a prefix of `__NP_TT_10__`,
-    // but replacing in reverse keeps that true even for odd originals.
-    for (i, original) in originals.iter().enumerate().rev() {
-        result = result.replace(&format!("__NP_{tag}_{i}__"), original);
-    }
-    result
+    substitute_placeholders(output, &[tag], |out, _, n, whole, _| {
+        out.push_str(originals.get(n).map_or(whole, String::as_str));
+        0
+    })
 }
 
 // Collapse the writer's expanded form into a tight one-line-where-possible
@@ -4009,6 +4109,163 @@ mod unicode_tests {
             "{} failures:\n{}",
             failures.len(),
             failures[..failures.len().min(10)].join("\n")
+        );
+    }
+
+    // 2 MB of commented SQL took 18 s (5 MB: 3 minutes) and froze the SQL
+    // panel: one replace over the whole output per placeholder, and sqlformat
+    // itself is quadratic in its input. Now it costs about what main took,
+    // which dropped the comments: compared here with the same SQL without
+    // them, which takes that same AST path.
+    #[test]
+    fn commented_sql_formats_in_linear_time() {
+        let (mut sql, mut bare) = (String::new(), String::new());
+        let mut comments = 0;
+        let mut i = 0;
+        while sql.len() < 2_000_000 {
+            let (s, b) = if i % 3 == 0 {
+                comments += 2;
+                (
+                    format!(
+                        "SELECT a{i}, c.name -- note {i}\nFROM t{i} c WHERE b <> 'x' /* c{i} */;\n"
+                    ),
+                    format!("SELECT a{i}, c.name\nFROM t{i} c WHERE b <> 'x';\n"),
+                )
+            } else {
+                let u = format!("UPDATE t SET a = a + {i}, b = 'x' WHERE id IN (SELECT id FROM u WHERE v = {i});\n");
+                (u.clone(), u)
+            };
+            sql.push_str(&s);
+            bare.push_str(&b);
+            i += 1;
+        }
+        let time = |text: &str, compact: bool| {
+            let t = std::time::Instant::now();
+            let out = if compact {
+                format_sql_compact(text, 4, true, "postgres")
+            } else {
+                format_sql_dialect(text, 4, true, "postgres")
+            };
+            (t.elapsed().as_secs_f64(), out)
+        };
+        for compact in [false, true] {
+            let (base, _) = time(&bare, compact);
+            let (ours, out) = time(&sql, compact);
+            eprintln!(
+                "{} bytes, {comments} comments, compact {compact}: {ours:.2} s; \
+                 without comments {base:.2} s",
+                sql.len()
+            );
+            assert!(
+                out.contains("-- note 9\n") && out.contains("/* c9 */"),
+                "comments kept"
+            );
+            assert!(!out.contains("__NP_") && !out.contains("parser fallback"));
+            // Twice the AST path, plus half a second for a loaded CI runner.
+            assert!(
+                ours < 2.0 * base + 0.5,
+                "{ours:.2} s vs {base:.2} s without comments"
+            );
+        }
+    }
+
+    // sqlformat starts afresh after each `;`: formatting the masked text in
+    // pieces (here cut at every `;`) gives what formatting it whole gives.
+    #[test]
+    fn sqlformat_pieces_match_the_whole() {
+        const PIECES: &[&str] = &[
+            "SELECT",
+            "FROM",
+            "WHERE",
+            "AND",
+            "JOIN",
+            "ON",
+            "GROUP BY",
+            "ORDER BY",
+            "CASE",
+            "WHEN",
+            "THEN",
+            "END",
+            "BEGIN",
+            "IN",
+            "INSERT INTO",
+            "VALUES",
+            "UPDATE",
+            "SET",
+            "LIMIT",
+            "UNION ALL",
+            "a",
+            "b",
+            "t",
+            "s.a",
+            "COUNT(*)",
+            "=",
+            "<>",
+            "+",
+            "-",
+            "*",
+            ",",
+            "(",
+            ")",
+            "(",
+            ")",
+            ";",
+            ";",
+            ";",
+            "'abc'",
+            "'a;b'",
+            "42",
+            "\"q;c\"",
+            "-- c;\n",
+            "/* c; */",
+            "/*c*/",
+            "#c\n",
+            "$1",
+            "$$ x; $$",
+            "[br]",
+            "@v",
+            "\n",
+            "\n\n",
+        ];
+        const GLUE: &[&str] = &["", " ", " ", "\n", "\r\n", "\t"];
+        let mut seed: u64 = 0xD1B5_4A32_D192_ED03;
+        let mut next = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let mut failures = Vec::new();
+        for _ in 0..1500 {
+            let mut sql = String::new();
+            for _ in 0..(1 + next(30)) {
+                sql.push_str(PIECES[next(PIECES.len())]);
+                sql.push_str(GLUE[next(GLUE.len())]);
+            }
+            for d in ["mysql", "postgres", "mssql", "sqlite", "ansi"] {
+                let (masked, _, _) = mask_for_sqlformat(&sql, lex_rules(d));
+                for lines in [1, 2] {
+                    let options = FormatOptions {
+                        indent: Indent::Spaces(4),
+                        uppercase: Some(true),
+                        lines_between_queries: lines,
+                        ..FormatOptions::default()
+                    };
+                    let whole = legacy_format(&masked, &QueryParams::None, &options);
+                    let pieces = sqlformat_in_pieces(&masked, &options, 1);
+                    if whole != pieces {
+                        failures.push(format!(
+                            "[{d}] {masked:?}\n whole {whole:?}\n piece {pieces:?}"
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures[..failures.len().min(6)].join("\n")
         );
     }
 }
