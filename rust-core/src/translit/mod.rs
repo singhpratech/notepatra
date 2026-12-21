@@ -56,6 +56,38 @@ pub const SCHEMES: &[SchemeInfo] = &[
     s("es", "Spanish", "Español", "Latn", "accents", false),
     s("de", "German", "Deutsch", "Latn", "accents", false),
     s("pt", "Portuguese", "Português", "Latn", "accents", false),
+    s(
+        "ko-2set",
+        "Korean (2-set keyboard)",
+        "한국어 (두벌식)",
+        "Hang",
+        "keyboard",
+        false,
+    ),
+    s(
+        "ko-rr",
+        "Korean (romanization)",
+        "한국어 (로마자)",
+        "Hang",
+        "phonetic",
+        false,
+    ),
+    s(
+        "ja-kana",
+        "Japanese (kana)",
+        "日本語 (かな)",
+        "Hira",
+        "phonetic",
+        false,
+    ),
+    s(
+        "zh-pinyin",
+        "Chinese (pinyin tones)",
+        "汉语拼音",
+        "Latn",
+        "tones",
+        false,
+    ),
 ];
 
 const fn s(
