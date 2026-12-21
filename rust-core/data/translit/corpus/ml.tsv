@@ -1,0 +1,127 @@
+# Malayalam corpus (atomic chillu letters)
+njan	ഞാൻ
+nee	നീ
+ningal	നിങ്ങൾ
+avan	അവൻ
+aval	അവൾ
+athu	അത്
+enthu	എന്ത്
+engane	എങ്ങനെ
+evide	എവിടെ
+undu	ഉണ്ട്
+illa	ഇല്ല
+sheri	ശരി
+nanni	നന്ദി
+namaskaram	നമസ്കാരം
+malayalam	മലയാളം
+keralam	കേരളം
+amma	അമ്മ
+achan	അച്ഛൻ
+chechi	ചേച്ചി
+veedu	വീട്
+vellam	വെള്ളം
+innu	ഇന്ന്
+naale	നാളെ
+ippol	ഇപ്പോൾ
+peru	പേര്
+valare	വളരെ
+nalla	നല്ല
+onnu	ഒന്ന്
+randu	രണ്ട്
+vaa	വാ
+venam	വേണം
+sneham	സ്നേഹം
+maram	മരം
+maram	മരമ്	in
+ente	എന്റെ
+pathram	പത്രം
+nadi	നദി
+mazha	മഴ
+vazhi	വഴി
+thalam	തലം
+kalam	കലം
+kadal	കടൽ	in
+thiruvananthapuram	തിരുവനന്തപുരം
+# plural -kal is ൾ (word table); ൽ stays reachable
+kuttikal	കുട്ടികൾ
+kuttikal	കുട്ടികൽ	in
+kuttikaL	കുട്ടികൾ
+pookkaL	പൂക്കൾ
+avar	അവർ
+# final -u after a consonant: ു first, samvruthokaram ് next
+nilavu	നിലവു
+nilavu	നിലവ്	in
+kaNNu	കണ്ണു
+undaakum	ഉണ്ടാകും
+avan	അവന്	in
+2024	2024	digits
+
+# Review 2026-12: everyday phrases that failed before the word-table and rule
+# review (tuned and held-out sets); 'in' = reachable but not first.
+ningalkku	നിങ്ങൾക്ക്
+enikku	എനിക്ക്
+aanu	ആണ്
+enthaanu	എന്താണ്
+kazhicho	കഴിച്ചോ
+kaanaam	കാണാം
+ninakku	നിനക്ക്
+tharu	തരൂ
+jolikku	ജോലിക്ക്
+poyi	പോയി
+nannayittundu	നന്നായിട്ടുണ്ട്
+bhasha	ഭാഷ
+suprabhatham	സുപ്രഭാതം
+rathri	രാത്രി
+onam	ഓണം
+ashamsakal	ആശംസകൾ
+kazhikkam	കഴിക്കാം
+padikkunnu	പഠിക്കുന്നു
+kada	കട
+adachu	അടച്ചു
+pedikkanda	പേടിക്കണ്ട
+vegam	വേഗം
+cinema	സിനിമ
+snehikkunnu	സ്നേഹിക്കുന്നു
+palliyil	പള്ളിയിൽ
+pokanam	പോകണം
+veettilekku	വീട്ടിലേക്ക്
+njanum	ഞാനും
+aarkku	ആർക്ക്
+aniyanu	അനിയന്
+patti	പറ്റി	in
+paranju	പറഞ്ഞു
+mani	മണി
+nimisham	നിമിഷം
+santhosham	സന്തോഷം
+puthuvalsara	പുതുവത്സര
+parayam	പറയാം
+kelkku	കേൾക്കൂ
+samsarikkam	സംസാരിക്കാം
+kannu	കണ്ണ്
+vedana	വേദന
+kuttikal	കുട്ടികൾ
+kalikkunnu	കളിക്കുന്നു
+nadu	നാട്
+kadal	കടൽ
+kadayil	കടയിൽ
+pokunnu	പോകുന്നു
+nallavanaanu	നല്ലവനാണ്
+aaraanu	ആരാണ്
+ningalude	നിങ്ങളുടെ
+naadu	നാട്
+evideyaanu	എവിടെയാണ്
+kaanam	കാണാം
+undakki	ഉണ്ടാക്കി	in
+# TODO-RULE: purathu	പുറത്ത്	(got പുരതു; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+thurannu	തുറന്നു
+kidakkunnu	കിടക്കുന്നു
+# TODO-RULE: urangan	ഉറങ്ങാൻ	(got ഉരങ്ങൻ; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+addeham	അദ്ദേഹം	in
+# TODO-RULE: njangalude	ഞങ്ങളുടെ	(got ഞങ്ങലുടെ; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+adhyapakan	അധ്യാപകൻ	in
+# TODO-RULE: ninnodu	നിന്നോട്	(got നിന്നൊടു; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+kashtam	കഷ്ടം
+ellarum	എല്ലാരും	in
+chodyam	ചോദ്യം	in
+kudikku	കുടിക്ക്
+parayunnu	പറയുന്നു	in

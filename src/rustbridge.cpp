@@ -5,6 +5,9 @@
 
 #include <QCoreApplication>
 #include <QStringList>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #include <vector>
 
@@ -388,6 +391,38 @@ QString fixBracketsReport(const QString &text) {
 QString checkBrackets(const QString &text) {
     QByteArray b = text.toUtf8();
     return textFromResult(npc_check_brackets(b.constData(), b.size()));
+}
+
+// ── Phonetic typing ──
+
+QVector<TranslitScheme> translitSchemes() {
+    QVector<TranslitScheme> out;
+    const QJsonArray arr = QJsonDocument::fromJson(fromRust(npc_translit_schemes()).toUtf8()).array();
+    for (const QJsonValue &v : arr) {
+        const QJsonObject o = v.toObject();
+        out.append({o.value(QStringLiteral("id")).toString(),
+                    o.value(QStringLiteral("name")).toString(),
+                    o.value(QStringLiteral("native")).toString(),
+                    o.value(QStringLiteral("script")).toString(),
+                    o.value(QStringLiteral("kind")).toString(),
+                    o.value(QStringLiteral("native_digits")).toBool(),
+                    o.value(QStringLiteral("word_chars")).toString()});
+    }
+    return out;
+}
+
+QStringList translitConvert(const QString &scheme, const QString &input, bool nativeDigits,
+                            QString *exact) {
+    const QByteArray id = scheme.toUtf8();
+    const QByteArray in = input.toUtf8();
+    const QJsonObject o = QJsonDocument::fromJson(
+        fromRust(npc_translit_convert(id.constData(), in.constData(), nativeDigits ? 1u : 0u))
+            .toUtf8()).object();
+    QStringList out;
+    for (const QJsonValue &v : o.value(QStringLiteral("candidates")).toArray())
+        out << v.toString();
+    if (exact) *exact = o.value(QStringLiteral("exact")).toString();
+    return out;
 }
 
 } // namespace RustCore

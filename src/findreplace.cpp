@@ -625,6 +625,7 @@ void FindReplaceDialog::buildGotoTab(QWidget *tab) {
     auto *row2 = new QHBoxLayout;
     m_gotoInput = new QLineEdit;
     m_gotoInput->setPlaceholderText(tr("Enter line number or byte offset..."));
+    m_gotoInput->setInputMethodHints(Qt::ImhDigitsOnly);
     row2->addWidget(m_gotoInput);
     layout->addLayout(row2);
 
@@ -642,9 +643,18 @@ void FindReplaceDialog::buildGotoTab(QWidget *tab) {
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::close);
     connect(goBtn, &QPushButton::clicked, this, [this]() {
         auto *e = getEditor(); if (!e) return;
-        bool ok;
-        int val = m_gotoInput->text().toInt(&ok);
-        if (!ok || val < 1) return;
+        // Any script's decimal digits (२३, ٢٣) read as the number; not ² or ①.
+        QString digits = m_gotoInput->text().trimmed();
+        bool ok = !digits.isEmpty();
+        for (QChar &c : digits) {
+            if (c.isDigit()) c = QChar('0' + c.digitValue());
+            else ok = false;
+        }
+        const int val = ok ? digits.toInt(&ok) : 0;
+        if (!ok || val < 1) {
+            setDialogStatus(tr("Enter a whole number of 1 or more"), true);
+            return;
+        }
         if (m_gotoLine->isChecked()) {
             e->gotoLine(val);
         } else {
@@ -1302,4 +1312,9 @@ void FindReplaceDialog::showGoto() {
     m_gotoInput->setFocus();
     m_gotoInput->selectAll();
     show(); raise();
+}
+
+QList<QWidget *> FindReplaceDialog::typingFields() const {
+    return {m_findInput->lineEdit(), m_replFindInput->lineEdit(), m_replInput->lineEdit(),
+            m_fifFindInput->lineEdit(), m_markFindInput->lineEdit(), m_gotoInput};
 }

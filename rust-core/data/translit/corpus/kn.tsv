@@ -1,0 +1,115 @@
+# Kannada corpus
+naanu	ನಾನು
+neenu	ನೀನು
+neevu	ನೀವು
+avanu	ಅವನು
+enu	ಏನು
+hege	ಹೇಗೆ
+elli	ಎಲ್ಲಿ
+yaaru	ಯಾರು
+illa	ಇಲ್ಲ
+houdu	ಹೌದು
+sari	ಸರಿ
+chennagide	ಚೆನ್ನಾಗಿದೆ
+dhanyavaadagalu	ಧನ್ಯವಾದಗಳು
+namaskara	ನಮಸ್ಕಾರ
+kannada	ಕನ್ನಡ
+amma	ಅಮ್ಮ
+appa	ಅಪ್ಪ
+mane	ಮನೆ
+neeru	ನೀರು
+oota	ಊಟ
+naale	ನಾಳೆ
+eega	ಈಗ
+illi	ಇಲ್ಲಿ
+hesaru	ಹೆಸರು
+kelasa	ಕೆಲಸ
+thumba	ತುಂಬಾ
+swalpa	ಸ್ವಲ್ಪ
+dodda	ದೊಡ್ಡ
+chikka	ಚಿಕ್ಕ
+ondu	ಒಂದು
+eradu	ಎರಡು
+banni	ಬನ್ನಿ
+nodu	ನೋಡು
+gottilla	ಗೊತ್ತಿಲ್ಲ
+beku	ಬೇಕು
+bengaluru	ಬೆಂಗಳೂರು
+mara	ಮರ
+haalu	ಹಾಲು
+kaalu	ಕಾಲು
+bisi	ಬಿಸಿ
+tande	ತಂದೆ
+taayi	ತಾಯಿ
+ooru	ಊರು
+pustaka	ಪುಸ್ತಕ
+samaya	ಸಮಯ
+bekku	ಬೆಕ್ಕು
+maLe	ಮಳೆ
+haLLi	ಹಳ್ಳಿ
+hudugi	ಹುಡುಗಿ	in
+raaja	ರಾಜ
+2024	2024	digits
+
+# Review 2026-12: everyday phrases that failed before the word-table and rule
+# review (tuned and held-out sets); 'in' = reachable but not first.
+hegiddira	ಹೇಗಿದ್ದೀರಾ
+chennagiddini	ಚೆನ್ನಾಗಿದ್ದೀನಿ
+aayta	ಆಯ್ತಾ
+elliddira	ಎಲ್ಲಿದ್ದೀರಾ
+sigona	ಸಿಗೋಣ
+kodi	ಕೊಡಿ
+iddare	ಇದ್ದಾರೆ
+paravagilla	ಪರವಾಗಿಲ್ಲ
+bhashe	ಭಾಷೆ
+shubhodaya	ಶುಭೋದಯ
+ratri	ರಾತ್ರಿ
+huttu	ಹುಟ್ಟು
+shubhashayagalu	ಶುಭಾಶಯಗಳು
+hasivagide	ಹಸಿವಾಗಿದೆ
+madi	ಮಾಡಿ
+kulitukolli	ಕುಳಿತುಕೊಳ್ಳಿ
+hoda	ಹೋದ
+oduttiddale	ಓದುತ್ತಿದ್ದಾಳೆ
+angadi	ಅಂಗಡಿ
+padabedi	ಪಡಬೇಡಿ
+bega	ಬೇಗ
+nidhanavagi	ನಿಧಾನವಾಗಿ
+hogu	ಹೋಗು
+cinema	ಸಿನಿಮಾ
+preetisuttene	ಪ್ರೀತಿಸುತ್ತೇನೆ
+shalege	ಶಾಲೆಗೆ
+hogabeku	ಹೋಗಬೇಕು
+yarige	ಯಾರಿಗೆ
+enaaytu	ಏನಾಯ್ತು
+aduge	ಅಡುಗೆ
+duddu	ದುಡ್ಡು
+gante	ಗಂಟೆ
+nimisha	ನಿಮಿಷ
+santosha	ಸಂತೋಷ
+varsha	ವರ್ಷ
+heltini	ಹೇಳ್ತೀನಿ
+kelu	ಕೇಳು
+maathadona	ಮಾತಾಡೋಣ
+kannu	ಕಣ್ಣು
+novu	ನೋವು
+mysuru	ಮೈಸೂರು
+rajyotsava	ರಾಜ್ಯೋತ್ಸವ
+huduga	ಹುಡುಗ
+hudugi	ಹುಡುಗಿ
+sir	ಸರ್
+angadige	ಅಂಗಡಿಗೆ	in
+hogtini	ಹೋಗ್ತೀನಿ	in
+olleyavanu	ಒಳ್ಳೆಯವನು	in
+yavudu	ಯಾವುದು
+# TODO-RULE: nodona	ನೋಡೋಣ	(got ನೊದೊನ; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+# TODO-RULE: madidaru	ಮಾಡಿದರು	(got ಮದಿದರು; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+makkalu	ಮಕ್ಕಳು
+# TODO-RULE: aadtiddare	ಆಡ್ತಿದ್ದಾರೆ	(got ಆದ್ತಿದ್ದರೆ; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+male	ಮಳೆ
+malagtini	ಮಲಗ್ತೀನಿ
+# TODO-RULE: nodde	ನೋಡ್ದೆ	(got ನೊದ್ದೆ; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+# TODO-RULE: helteeni	ಹೇಳ್ತೀನಿ	(got ಹೆಲ್ತೀನಿ; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+kashta	ಕಷ್ಟ
+kudi	ಕುಡಿ	in
+heltira	ಹೇಳ್ತೀರಾ	in

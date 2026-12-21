@@ -1,0 +1,53 @@
+# Bengali (InScript): Enhanced InScript (BIS) via m17n-db bn-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id bn-inscript
+name বাংলা — InScript
+english Bengali (InScript)
+geometry ansi
+script Beng
+digits ascii
+quick ক্ষ ত্র জ্ঞ শ্র ৎ ড় ঢ় য় ৳ ₹ । ৴ ৵ ৷
+AE01 1 অ্যা \u{200D} ১
+AE02 2 -- \u{200C} ২
+AE03 3 ্র ৩ ৶
+AE04 4 র্ ₹ ৪
+AE05 5 জ্ঞ ৫ ৸
+AE06 6 ত্র ৬ ৹
+AE07 7 ক্ষ ৭
+AE08 8 শ্র ৮
+AE09 9 ( ৯
+AE10 0 ) ০
+AE11 - ঃ
+AE12 ৃ ঋ ৄ ৠ
+AD01 ৌ ঔ
+AD02 ৈ ঐ
+AD03 া আ
+AD04 ী ঈ ৣ ৡ
+AD05 ূ ঊ
+AD06 ব ভ
+AD07 হ ঙ
+AD08 গ ঘ
+AD09 দ ধ
+AD10 জ ঝ
+AD11 ড ঢ ড় ঢ়
+AD12 ় ঞ
+AC01 ো ও
+AC02 ে এ
+AC03 ্ অ
+AC04 ি ই ৢ ঌ
+AC05 ু উ
+AC06 প ফ
+AC07 র
+AC08 ক খ
+AC09 ত থ ৎ
+AC10 চ ছ
+AC11 ট ঠ
+AB01 ৎ
+AB02 ং ঁ ৺
+AB03 ম ণ
+AB04 ন
+AB06 ল
+AB07 স শ
+AB08 , ষ ৳ ৲
+AB09 . । ॥ ঽ
+AB10 য় য ্য ৻

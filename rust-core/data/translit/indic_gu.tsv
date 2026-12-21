@@ -1,0 +1,29 @@
+# Gujarati: everyday spelling has no nukta letters; z is ઝ, ળ via L.
+z	झ	ज:2
+Z	झ
+f	फ
+q	क
+kh	ख
+K	ख
+gh	घ
+G	ग
+ph	फ
+D	ड
+Dh	ढ
+.D	ड
+.Dh	ढ
+d	द	ड:3
+dh	ध	ढ:3
+l	ल	ळ:3
+# Word-final u after a consonant is usually the neuter/first-person ending
+# -ું (thayu થયું, karu કરું, saru સારું, javu જવું); plain -ુ is the
+# candidate (guru, bapu and names are in the word table or one key away).
+<Cu$	उं	उ:1
+# English loans: a doubled final s is one letter (class ক্লাস, pass, miss).
+ss$	स	सस:2
+ss	सस
+# Infinitive -vu after a consonant stem keeps the vowel (lakhvu લખવું,
+# samajvu સમજવું, malvu મળવું), never a વ conjunct.
+vu	वउ	वऊ:3
+vu$	वउं	वउ:1
+<Cvu$	{schwa}वउं	{schwa}वउ:1	वउं:2

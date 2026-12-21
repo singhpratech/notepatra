@@ -1,0 +1,52 @@
+# Tamil (InScript): Enhanced InScript (BIS) via m17n-db ta-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id ta-inscript
+name தமிழ் — InScript
+english Tamil (InScript)
+geometry ansi
+script Taml
+digits ascii
+quick க்ஷ ஸ்ரீ ஜ ஷ ஸ ஹ ௐ ஃ ₹ ௹
+TLDE ொ ஒ
+AE01 1 -- \u{200D} ௧
+AE02 2 -- \u{200C} ௨
+AE03 3 -- ௩
+AE04 4 -- ₹ ௪
+AE05 5 -- ௫
+AE06 6 த்ர ௬
+AE07 7 க்ஷ ௭
+AE08 8 ஷ்ர ௮
+AE09 9 ( ௯
+AE10 0 ) ௰ ௦
+AE11 - ஃ ௱
+AE12 -- -- ௲
+AD01 ௌ ஔ
+AD02 ை ஐ
+AD03 ா ஆ
+AD04 ீ ஈ
+AD05 ூ ஊ
+AD06 -- -- ௷
+AD07 ஹ ங
+AD10 ஜ
+AD12 -- ஞ
+AC01 ோ ஓ
+AC02 ே ஏ
+AC03 ் அ
+AC04 ி இ
+AC05 ு உ
+AC06 ப -- ௶
+AC07 ர ற
+AC08 க
+AC09 த
+AC10 ச
+AC11 ட
+AB01 ெ எ
+AB02 ஂ -- -- ௐ
+AB03 ம ண ௴ ௸
+AB04 ந ன ௳ ௺
+AB05 வ ழ ௵
+AB06 ல ள
+AB07 ஸ ஶ
+AB08 , ஷ ௹
+AB09 . । ॥
+AB10 ய

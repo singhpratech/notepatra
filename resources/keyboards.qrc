@@ -1,0 +1,25 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/keyboards">
+    <file alias="bn-inscript.kbd">keyboards/bn-inscript.kbd</file>
+    <file alias="de-qwertz.kbd">keyboards/de-qwertz.kbd</file>
+    <file alias="en-us.kbd">keyboards/en-us.kbd</file>
+    <file alias="es-es.kbd">keyboards/es-es.kbd</file>
+    <file alias="fr-azerty.kbd">keyboards/fr-azerty.kbd</file>
+    <file alias="gu-inscript.kbd">keyboards/gu-inscript.kbd</file>
+    <file alias="hi-inscript.kbd">keyboards/hi-inscript.kbd</file>
+    <file alias="hi-phonetic.kbd">keyboards/hi-phonetic.kbd</file>
+    <file alias="index.txt">keyboards/index.txt</file>
+    <file alias="ja-kana.kbd">keyboards/ja-kana.kbd</file>
+    <file alias="ja-romaji.kbd">keyboards/ja-romaji.kbd</file>
+    <file alias="kn-inscript.kbd">keyboards/kn-inscript.kbd</file>
+    <file alias="ko-2set.kbd">keyboards/ko-2set.kbd</file>
+    <file alias="ml-inscript.kbd">keyboards/ml-inscript.kbd</file>
+    <file alias="mr-inscript.kbd">keyboards/mr-inscript.kbd</file>
+    <file alias="pa-inscript.kbd">keyboards/pa-inscript.kbd</file>
+    <file alias="pt-br.kbd">keyboards/pt-br.kbd</file>
+    <file alias="ru.kbd">keyboards/ru.kbd</file>
+    <file alias="ta-inscript.kbd">keyboards/ta-inscript.kbd</file>
+    <file alias="te-inscript.kbd">keyboards/te-inscript.kbd</file>
+    <file alias="zh-pinyin.kbd">keyboards/zh-pinyin.kbd</file>
+</qresource>
+</RCC>

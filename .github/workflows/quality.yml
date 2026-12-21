@@ -6,12 +6,14 @@ on:
     paths:
       - 'rust-core/**'
       - 'notepatra-mcp/**'
+      - 'scripts/translit/**'
       - '.github/workflows/quality.yml'
   pull_request:
     branches: [main]
     paths:
       - 'rust-core/**'
       - 'notepatra-mcp/**'
+      - 'scripts/translit/**'
       - '.github/workflows/quality.yml'
 
 jobs:
@@ -41,6 +43,9 @@ jobs:
       - name: Run tests
         timeout-minutes: 15
         run: cd rust-core && cargo test --release
+
+      - name: Hindi lexicon matches its generator
+        run: python3 scripts/translit/hi_lexicon/gen.py --check
 
       # v0.1.118 — same three gates for the MCP sidecar crate.
       - name: Check formatting (notepatra-mcp)

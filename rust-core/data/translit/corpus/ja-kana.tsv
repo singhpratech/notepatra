@@ -1,0 +1,106 @@
+# Japanese kana corpus (hiragana first, katakana in the list)
+konnichiha	こんにちは
+konnnichiha	こんにちは
+arigatou	ありがとう
+sayounara	さようなら
+ohayou	おはよう
+kyou	きょう
+toukyou	とうきょう
+kitte	きって
+matcha	まっちゃ
+zasshi	ざっし
+gakkou	がっこう
+shinbun	しんぶん
+kan'i	かんい
+kani	かに
+kanni	かんに
+tanin	たにん
+ten'in	てんいん
+hon	ほん
+honya	ほにゃ
+hon'ya	ほんや
+honnya	ほんや
+sushi	すし
+tenpura	てんぷら
+fuji	ふじ
+tsunami	つなみ
+chikatetsu	ちかてつ
+jidousha	じどうしゃ
+densha	でんしゃ
+kissaten	きっさてん
+nihon	にほん
+nippon	にっぽん
+nihongo	にほんご
+katakana	かたかな
+hiragana	ひらがな
+kanji	かんじ
+ra-men	らーめん
+ko-hi-	こーひー
+ko-hi-	コーヒー	in
+terebi	テレビ	in
+pasokon	パソコン	in
+amerika	アメリカ	in
+vaiorin	ゔぁいおりん
+vaiorin	ヴァイオリン	in
+pa-thi-	ぱーてぃー
+famiri-	ふぁみりー
+konpyu-ta-	こんぴゅーたー
+xa	ぁ
+la	ぁ
+xtsu	っ
+ltu	っ
+xyu	ゅ
+wo	を
+di	ぢ
+du	づ
+tu	つ
+si	し
+ti	ち
+hu	ふ
+zi	じ
+sya	しゃ
+tya	ちゃ
+jya	じゃ
+zya	じゃ
+cya	ちゃ
+nyan	にゃん
+n	ん
+nn	ん
+n'	ん
+kka	っか
+tcha	っちゃ
+-	ー
+kyouha.	きょうは。
+iie,	いいえ、
+[kagi]	「かぎ」
+Tokyo	ときょ
+k	k
+ky	ky
+sh	sh
+kak	かk
+chotto	ちょっと
+yappari	やっぱり
+kawaii	かわいい
+oishii	おいしい
+daijoubu	だいじょうぶ
+sumimasen	すみません
+onegaishimasu	おねがいします
+watashi	わたし
+tomodachi	ともだち
+sensei	せんせい
+tenki	てんき
+# review 2026-12: Hepburn long vowels (macron/circumflex), case kept for non-kana letters
+Tōkyō	とうきょう
+Tōkyō	トーキョー	in
+kōhī	コーヒー	in
+Ōsaka	おおさか	in
+onēsan	おねえさん
+okāsan	おかあさん
+kūki	くうき
+Tôkyô	とうきょう
+PC	PC
+kin'you	きんよう
+gen'in	げんいん
+minna	みんな
+ganbatte	がんばって
+gyuunyuu	ぎゅうにゅう

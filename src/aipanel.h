@@ -194,6 +194,8 @@ public:
     // emit fires before MainWindow has hooked its slot, so we need a
     // pull path for the initial sync).
     bool isCodingMode() const;
+    // The prompt box (phonetic typing composes into it).
+    QPlainTextEdit *promptInput() const { return m_customInput; }
 
     // v0.1.110 — the model the user currently has selected (empty if none /
     // not ready). Lets other surfaces (e.g. the Ctrl+I inline-edit dialog)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "editor.h"
+#include "typing_flush.h"
 #include <cstring>
 #include "unicode_text.h"
 #include "grapheme.h"
@@ -613,6 +614,7 @@ bool Editor::convertEncoding(const QString &name, QString *problem, QString *pro
 }
 
 bool Editor::reloadWithEncoding(const QString &name, bool force) {
+    NpTypingFlush::before(this);
     if (m_filePath.isEmpty()) {
         // No file on disk to re-read from. Treat like convertEncoding.
         convertEncoding(name);
@@ -1545,6 +1547,7 @@ int Editor::recomputeWordCount() {
 }
 
 bool Editor::loadFile(const QString &path, QString *errorOut) {
+    NpTypingFlush::before(this);
     // D5 — no modal may exec() before this editor's top-level window is
     // visible (pre-show session restore / CLI / remote opens would hang
     // invisibly behind it).
@@ -1670,7 +1673,18 @@ static QByteArray encodeNoHeader(QTextCodec *codec, const QString &text) {
     return enc->fromUnicode(text);
 }
 
+void Editor::setText(const QString &text) {
+    NpTypingFlush::before(this);
+    QsciScintilla::setText(text);
+}
+
+void Editor::setReadOnly(bool ro) {
+    if (ro) NpTypingFlush::before(this);
+    QsciScintilla::setReadOnly(ro);
+}
+
 bool Editor::saveFile(const QString &path) {
+    NpTypingFlush::before(this);
     QString savePath = path.isEmpty() ? m_filePath : path;
     if (savePath.isEmpty()) return false;
 
@@ -2092,7 +2106,7 @@ void Editor::onMarginClicked(int margin, int line, Qt::KeyboardModifiers) {
             // Only reload if the buffer is clean — we don't want to clobber
             // unsaved edits. (The popup only operates on the on-disk diff,
             // but the buffer may have post-save edits on top.)
-            if (!isModified()) loadFile(path);
+            if (!NpTypingFlush::modifiedAfterFlush(this)) loadFile(path);
             updateGitGutter();
         });
         popup->showAt(globalPos);

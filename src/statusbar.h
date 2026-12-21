@@ -20,6 +20,8 @@ public:
     void updateEncoding(const QString &enc);
     void updateEol(const QString &eol);
     void updateInsertMode(bool overwrite);
+    // Phonetic typing indicator ("Typing: हिन्दी"); empty hides it.
+    void updateTyping(const QString &text);
     // v0.1.92 — per-tab line-level change history counter shown after the
     // cursor position. modified = lines edited but not saved yet; saved =
     // lines that have been edited at some point during the session and
@@ -42,12 +44,13 @@ signals:
     void languageClicked(const QPoint &globalPos);
     void encodingClicked(const QPoint &globalPos);
     void eolClicked(const QPoint &globalPos);
+    void typingClicked(const QPoint &globalPos);
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
 
 private:
-    QLabel *m_lang, *m_size, *m_pos, *m_changes, *m_eol, *m_enc, *m_ins;
+    QLabel *m_lang, *m_size, *m_pos, *m_changes, *m_eol, *m_enc, *m_ins, *m_typing;
     QList<QWidget *> m_editorOnly;  // shown only for an editor tab (not m_changes)
     bool m_editorMode = true;
 };
