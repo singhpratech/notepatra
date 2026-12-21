@@ -156,6 +156,20 @@ QJsonObject connectionJson(const DbConnections::Record &r) {
             {QStringLiteral("has_options"), !r.options.isEmpty()}};
 }
 
+// Who and where a saved connection runs a statement as: every field of the
+// record, password and options included, as one digest. The execute_sql card
+// keeps it from when it was shown; Approve runs only on a record that still
+// has it. Never sent to a client.
+QString connectionBinding(const DbConnections::Record &r) {
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    for (const QString &f : {r.name, r.driver, r.host, QString::number(r.port), r.database,
+                             r.username, r.password, r.options}) {
+        const QByteArray b = f.toUtf8();
+        h.addData(QByteArray::number(b.size()) + ':' + b);
+    }
+    return QString::fromLatin1(h.result().toHex());
+}
+
 // A file database (SQLite, DuckDB) is opened by test_connection and
 // describe_table only when the file is already there: a test or a schema
 // read never creates one. "" when fine.
@@ -810,6 +824,14 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             }
             return connectionJson(rec);
         }
+        if (op == QLatin1String("connection_binding")) {
+            if (!found) {
+                *err = QStringLiteral("no connection named: %1").arg(name);
+                return out;
+            }
+            out[QStringLiteral("binding")] = connectionBinding(rec);
+            return out;
+        }
         if (op == QLatin1String("classify_sql")) {
             const DbConnections::SqlVerdict v = DbConnections::classifyApprovedWrite(
                 a.value(QLatin1String("sql")).toString(), rec.driver);
@@ -958,7 +980,26 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
     host.dataAsync = [this](const QString &op, const QJsonObject &a, McpEditorHost::Done done) {
         const QString name = a.value(QLatin1String("connection_name")).toString();
         DbConnections::Record rec;
-        if (!DbConnections::findByName(name, &rec)) {
+        const bool found = DbConnections::findByName(name, &rec);
+        if (op == QLatin1String("execute_sql")) {
+            // An approved statement runs on the connection its card showed:
+            // not on one edited, removed or added under that name since.
+            const QString bound = a.value(QLatin1String("binding")).toString();
+            if (!found) {
+                done(QJsonObject(), QStringLiteral("connection_unknown: no connection is named '%1' "
+                                                   "any more; the statement was not run and nothing "
+                                                   "was changed").arg(name));
+                return;
+            }
+            if (bound.isEmpty() || connectionBinding(rec) != bound) {
+                done(QJsonObject(), QStringLiteral("connection_changed: the connection '%1' was "
+                                                   "changed after the approval card was shown; the "
+                                                   "statement was not run and nothing was changed")
+                                        .arg(name));
+                return;
+            }
+        }
+        if (!found) {
             done(QJsonObject(), QStringLiteral("no connection named: %1").arg(name));
             return;
         }

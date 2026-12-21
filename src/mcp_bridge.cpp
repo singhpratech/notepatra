@@ -5762,8 +5762,18 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
                                    "it.");
         const QString desc = QStringLiteral("run SQL on connection '%1' (%2): 1 statement")
                                  .arg(sanitizeForCard(name), describe(info));
+        // The connection as the card shows it, bound now: Approve runs on
+        // it only if it is still the same (the host compares).
+        const QString binding = m_host.dataOp(QStringLiteral("connection_binding"),
+                                              {{QStringLiteral("connection_name"), name}}, &err)
+                                    .value(QLatin1String("binding")).toString();
+        if (!err.isEmpty()) {
+            sendError(client, id, err);
+            return;
+        }
         const QJsonObject a{{QStringLiteral("connection_name"), name},
-                            {QStringLiteral("sql"), sql}};
+                            {QStringLiteral("sql"), sql},
+                            {QStringLiteral("binding"), binding}};
         enqueueApprovalEx(client, id, desc, sanitizeMultiline(sql), o, nullptr,
                           [this, a](McpEditorHost::Done done) {
                               m_host.dataAsync(QStringLiteral("execute_sql"), a, done);

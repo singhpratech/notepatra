@@ -40,6 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - Databases (DuckDB): a SQL notebook cell with writes allowed that DuckDB reads as several statements is treated like any other cell that writes, even when the app's check reads it as a single read: it runs only when no other part of the app is using DuckDB.
 - AI assistant: closing the panel while speech-to-text records or transcribes stops the recorder or whisper first, and on Linux the programs whisper started (ffmpeg) with it, also when the chat is cleared; their end no longer runs on a half-closed panel (which could start whisper). Closing it while a query waits for a database file no longer touches the closed panel.
 - AI assistant: a server stream's `"error"` value counts as an error only when it says something: a text, or an object with a message or a code (such as `{"code": 500}`, which is now shown instead of ending the reply with nothing). Values that say nothing (`{}`, `""`, `false`, `true`, `0`, `[]`, an object with neither) no longer drop the rest of the reply. Once a reply has finished, anything the server sends after it is no longer shown as a second outcome, such as an error under an answer that already arrived.
+- MCP: `execute_sql` runs on the connection its approval card showed. If that connection is edited (any field, the password included), removed, or removed and added again under the same name while the card waits, the statement is not run and the client is told (`connection_changed` or `connection_unknown`).
 
 ---
 
