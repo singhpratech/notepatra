@@ -244,7 +244,8 @@ def main():
                 return 1
         print("emoji_table.txt is current")
         return 0
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    if os.path.dirname(a.out):
+        os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print("%d emoji (%d take a skin tone), %d characters, %d bytes"
