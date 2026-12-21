@@ -28,6 +28,8 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTreeWidget>
+#include <QKeyEvent>
+#include <QInputMethodEvent>
 #include <QFontDatabase>
 #include <QGlyphRun>
 #include <QRawFont>
@@ -519,6 +521,71 @@ static void testCodeFontDevanagariFallback() {
     }
 }
 
+// ── F1: multi-code-point text in ONE key event / IME commit ──────────────────
+// QScintilla 2.14.1 aborts with "UTF32FromUTF8: attempted write beyond end"
+// when one QKeyEvent carries more than one code point (Hindi InScript
+// ligature keys send "क्ष"; emoji keyboards send flags, ZWJ sequences,
+// skin tones, keycaps and VS16 sequences as one event).
+static const char *kMultiCp[] = {
+    "क्ष", "कर्म", "😀", "🇮🇳", "👨‍👩‍👧", "👍🏽", "1️⃣", "❤️", "é", "ab",
+    // A supplementary-plane first character was silently dropped (not
+    // isPrint()), and so were format characters.
+    "𝒜", "\u200C", "\u200B", "\uFEFF",
+    "✌🏽", "©️", "⛹️‍♀️", "क्\u200D", "e\u0301", "🏳️‍🌈",
+};
+
+static void testMultiCodePointInput() {
+    std::printf("-- one key event / IME commit with several code points\n");
+    {
+        Editor ed;
+        ed.show();
+        ed.setText("xyz\n");
+        ed.SendScintilla(QsciScintilla::SCI_SETSEL, 0, 3);
+        QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, u("🇮🇳"));
+        QApplication::sendEvent(&ed, &ev);
+        EXPECT("emoji key replaces the selection", ed.text() == u("🇮🇳\n"));
+        ed.setText("abcd\n");
+        ed.setCursorPosition(0, 1);
+        ed.setOverwriteMode(true);
+        QKeyEvent ov(QEvent::KeyPress, 0, Qt::NoModifier, u("क्ष"));
+        QApplication::sendEvent(&ed, &ov);
+        EXPECT("overtype replaces one char per code point", ed.text() == u("aक्ष\n"));
+        ed.setOverwriteMode(false);
+        ed.setText("abc\n");
+        QKeyEvent ctrlA(QEvent::KeyPress, Qt::Key_A, Qt::ControlModifier, "\x01");
+        QApplication::sendEvent(&ed, &ctrlA);
+        EXPECT("Ctrl+A still selects all", ed.selectedText() == "abc\n");
+    }
+    for (const char *raw : kMultiCp) {
+        const QString t = u(raw);
+        for (int viaIme = 0; viaIme < 2; ++viaIme) {
+            Editor ed;
+            ed.show();
+            ed.setText("ab\n");
+            ed.setCursorPosition(0, 1);
+            ed.setFocus();
+            if (viaIme) {
+                QInputMethodEvent ime;
+                ime.setCommitString(t);
+                QApplication::sendEvent(&ed, &ime);
+            } else {
+                QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, t);
+                QApplication::sendEvent(&ed, &ev);
+            }
+            const QString want = "a" + t + "b\n";
+            const QString how = viaIme ? "IME commit" : "key event";
+            EXPECT(QString("%1 %2: inserted exactly once").arg(how, t).toUtf8().constData(),
+                   ed.text() == want);
+            const long caret = ed.SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+            EXPECT(QString("%1 %2: caret after the text").arg(how, t).toUtf8().constData(),
+                   caret == 1 + t.toUtf8().size());
+            ed.undo();
+            EXPECT(QString("%1 %2: one undo removes it").arg(how, t).toUtf8().constData(),
+                   ed.text() == "ab\n");
+        }
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -553,6 +620,7 @@ int main(int argc, char *argv[]) {
     testQtRegexUnicode(mw, wd.path());
     testCompareWholeWords();
     testCodeFontDevanagariFallback();
+    testMultiCodePointInput();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

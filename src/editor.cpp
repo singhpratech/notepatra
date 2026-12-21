@@ -128,6 +128,8 @@
 #include <QScrollBar>
 #include <QTextCodec>
 #include <QScopedPointer>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
 #include <QToolTip>
 #include <QVector>
 #include "gitgutter.h"
@@ -794,6 +796,73 @@ void Editor::setupMargins() {
     }
     SendScintilla(SCI_INDICSETALPHA, 9, 160);
     SendScintilla(SCI_INDICSETOUTLINEALPHA, 9, 255);
+}
+
+// Split text into single code points (surrogate pairs stay together).
+static QStringList codePoints(const QString &text) {
+    QStringList out;
+    for (int i = 0; i < text.size(); ++i) {
+        const int len = (text.at(i).isHighSurrogate() && i + 1 < text.size()
+                         && text.at(i + 1).isLowSurrogate()) ? 2 : 1;
+        out << text.mid(i, len);
+        i += len - 1;
+    }
+    return out;
+}
+
+// Typed text QScintilla's key path cannot take. It inserts e->text() only
+// when text[0].isPrint(), and hands the whole string to Scintilla as ONE
+// character. So:
+//   * more than one code point in one event (Hindi InScript ligature keys
+//     "क्ष", emoji flags, ZWJ sequences, skin tones, keycaps, emoji + VS16)
+//     throws std::runtime_error "UTF32FromUTF8: attempted write beyond end"
+//     in QScintilla 2.14.1 and the app aborts;
+//   * a supplementary-plane character (😀, 𝒜) starts with a surrogate,
+//     which is not isPrint(), so it was silently dropped;
+//   * format characters (ZWNJ, ZWJ, ZWSP, U+FEFF) are not isPrint() either,
+//     and ZWNJ is a real key on Hindi and Persian layouts.
+// Such text goes through QScintilla's input-method commit path, which adds
+// one code point at a time through the same typing code (selection
+// replacement, overtype, multiple carets, autocomplete triggers), as one
+// undo step. Shortcuts (Ctrl/Alt/Meta) and control keys are untouched.
+static bool needsCommitPath(const QString &text) {
+    if (text.isEmpty()) return false;
+    for (QChar c : text)
+        if (c.unicode() < 0x20 || c.unicode() == 0x7F) return false;
+    return text.size() > 1 || !text.at(0).isPrint();
+}
+
+void Editor::keyPressEvent(QKeyEvent *event) {
+    const Qt::KeyboardModifiers cmd = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
+    if (!(event->modifiers() & cmd) && !isReadOnly() && needsCommitPath(event->text())) {
+        QInputMethodEvent commit;
+        commit.setCommitString(event->text());
+        beginUndoAction();
+        QsciScintilla::inputMethodEvent(&commit);
+        endUndoAction();
+        event->accept();
+        return;
+    }
+    QsciScintilla::keyPressEvent(event);
+}
+
+void Editor::inputMethodEvent(QInputMethodEvent *event) {
+    const QStringList cps = codePoints(event->commitString());
+    if (cps.size() > 1 && event->preeditString().isEmpty()) {
+        beginUndoAction();
+        for (int i = 0; i < cps.size(); ++i) {
+            QInputMethodEvent one;
+            // Only the first piece replaces surrounding text, if asked to.
+            if (i == 0) one.setCommitString(cps[i], event->replacementStart(),
+                                            event->replacementLength());
+            else one.setCommitString(cps[i]);
+            QsciScintilla::inputMethodEvent(&one);
+        }
+        endUndoAction();
+        event->accept();
+        return;
+    }
+    QsciScintilla::inputMethodEvent(event);
 }
 
 void Editor::mouseDoubleClickEvent(QMouseEvent *event) {
