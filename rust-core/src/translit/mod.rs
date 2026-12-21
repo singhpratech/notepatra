@@ -72,6 +72,14 @@ pub const SCHEMES: &[SchemeInfo] = &[
         "phonetic",
         false,
     ),
+    s(
+        "ja-kana",
+        "Japanese (kana)",
+        "日本語 (かな)",
+        "Hira",
+        "phonetic",
+        false,
+    ),
 ];
 
 const fn s(
