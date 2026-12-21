@@ -3356,6 +3356,46 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
     message(STATUS "Regression test enabled — target: test_unicode_text")
 endif()
 
+# ─── Typing baseline: a real MainWindow editor driven with key events ────
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_typing_baseline.cpp")
+    set(TYPING_BASELINE_SOURCES ${SOURCES})
+    list(FILTER TYPING_BASELINE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_editor_typing_baseline
+        test_editor_typing_baseline.cpp ${TYPING_BASELINE_SOURCES} ${HEADERS})
+    add_dependencies(test_editor_typing_baseline rust_core)
+    target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_editor_typing_baseline PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_editor_typing_baseline PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_editor_typing_baseline PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_editor_typing_baseline PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_editor_typing_baseline PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_editor_typing_baseline PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_editor_typing_baseline PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_editor_typing_baseline PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_editor_typing_baseline)
+    set_tests_properties(test_editor_typing_baseline PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_editor_typing_baseline")
+endif()
+
 # ─── v0.1.92 Find→Replace carry-forward regression ──────────────────────
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_findreplace_carry_forward.cpp")
     set(FR_CARRY_SOURCES ${SOURCES})

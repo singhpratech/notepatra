@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Typing in a real MainWindow editor, driven with QTest key events: ASCII,
+// Backspace/Delete, overtype, auto-indent, brackets, autocomplete, undo
+// grouping, macros, Ctrl shortcuts, multi-caret and rectangular typing,
+// multi-code-point key text and input-method commits. Pins today's
+// behaviour so a change to the typing path shows up here.
+
+#include "mainwindow.h"
+#include "editor.h"
+#include "findreplace.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
+#include <QMenu>
+#include <QMenuBar>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <Qsci/qsciscintillabase.h>
+
+#include <cstdio>
+#include <functional>
+
+static int g_pass = 0, g_fail = 0;
+#define EXPECT(label, cond)                                                                        \
+    do {                                                                                           \
+        if (cond) {                                                                                \
+            ++g_pass;                                                                              \
+            std::printf("  [PASS] %s\n", QByteArray(label).constData());                           \
+        } else {                                                                                   \
+            ++g_fail;                                                                              \
+            std::printf("  [FAIL] %s\n", QByteArray(label).constData());                           \
+        }                                                                                          \
+    } while (0)
+
+static QString u(const char *s) { return QString::fromUtf8(s); }
+
+// What the checks see of the run they are in.
+struct Run {
+    QString name;
+    // Ends a pending composition, if the run has one (no-op otherwise).
+    std::function<void()> flush = [] {};
+    // Checks whose result depends on letters reaching the document one by one.
+    bool lettersImmediate = true;
+};
+
+static QByteArray lbl(const Run &r, const QString &what) { return (r.name + ": " + what).toUtf8(); }
+
+static QString shown(const QString &s) {
+    QString out = s;
+    out.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    return QLatin1Char('"') + out + QLatin1Char('"');
+}
+
+static void settle() {
+    for (int i = 0; i < 3; ++i) QApplication::processEvents();
+}
+
+static QAction *actionNamed(MainWindow &mw, const QString &plain);
+
+static Editor *freshTab(MainWindow &mw) {
+    actionNamed(mw, "New")->trigger();
+    Editor *ed = mw.currentEditor();
+    ed->setFocus();
+    settle();
+    return ed;
+}
+
+static void type(Editor *ed, const QString &text) { QTest::keyClicks(ed, text); }
+
+static void key(Editor *ed, Qt::Key k, Qt::KeyboardModifiers m = Qt::NoModifier) {
+    QTest::keyClick(ed, k, m);
+}
+
+static void sendText(Editor *ed, const QString &text) {
+    QKeyEvent press(QEvent::KeyPress, 0, Qt::NoModifier, text);
+    QApplication::sendEvent(ed, &press);
+    QKeyEvent release(QEvent::KeyRelease, 0, Qt::NoModifier, text);
+    QApplication::sendEvent(ed, &release);
+}
+
+static QAction *actionNamed(QMenu *menu, const QString &plain) {
+    for (QAction *a : menu->actions()) {
+        if (QString(a->text()).remove(QLatin1Char('&')) == plain) return a;
+        if (a->menu())
+            if (QAction *found = actionNamed(a->menu(), plain)) return found;
+    }
+    return nullptr;
+}
+
+static QAction *actionNamed(MainWindow &mw, const QString &plain) {
+    for (QAction *top : mw.menuBar()->actions())
+        if (top->menu())
+            if (QAction *a = actionNamed(top->menu(), plain)) return a;
+    return nullptr;
+}
+
+static void testAsciiEditing(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: ASCII typing, Backspace, Delete\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    type(ed, "hello world");
+    r.flush();
+    EXPECT(lbl(r, "ASCII text arrives as typed " + shown(ed->text())), ed->text() == "hello world");
+    key(ed, Qt::Key_Backspace);
+    EXPECT(lbl(r, "Backspace removes one character " + shown(ed->text())),
+           ed->text() == "hello worl");
+    key(ed, Qt::Key_Home);
+    key(ed, Qt::Key_Delete);
+    EXPECT(lbl(r, "Delete removes the next character " + shown(ed->text())),
+           ed->text() == "ello worl");
+    type(ed, "J");
+    r.flush();
+    EXPECT(lbl(r, "typing at line start inserts " + shown(ed->text())), ed->text() == "Jello worl");
+}
+
+static void testOvertype(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: overtype (Insert key)\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    ed->setText("abcdef");
+    ed->setCursorPosition(0, 0);
+    key(ed, Qt::Key_Insert);
+    EXPECT(lbl(r, "Insert switches to overtype"), ed->overwriteMode());
+    type(ed, "XY");
+    r.flush();
+    EXPECT(lbl(r, "overtype replaces one character per key " + shown(ed->text())),
+           ed->text() == "XYcdef");
+    key(ed, Qt::Key_Insert);
+    EXPECT(lbl(r, "Insert switches back to insert mode"), !ed->overwriteMode());
+    type(ed, "Z");
+    r.flush();
+    EXPECT(lbl(r, "insert mode inserts again " + shown(ed->text())), ed->text() == "XYZcdef");
+}
+
+static void testAutoIndentAndBrackets(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: auto-indent and brackets\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    ed->setText("    abc");
+    ed->setCursorPosition(0, 7);
+    key(ed, Qt::Key_Return);
+    type(ed, "d");
+    r.flush();
+    EXPECT(lbl(r, "Enter keeps the indent of the line above " + shown(ed->text())),
+           ed->text() == "    abc\n    d");
+    // No auto-close: a bracket or quote is inserted alone.
+    Editor *ed2 = freshTab(mw);
+    type(ed2, "(");
+    type(ed2, "\"");
+    type(ed2, "[");
+    r.flush();
+    EXPECT(lbl(r, "brackets and quotes are not auto-closed " + shown(ed2->text())),
+           ed2->text() == "(\"[");
+}
+
+static void testAutocomplete(MainWindow &mw, const Run &r) {
+    if (!r.lettersImmediate) return;
+    std::printf("-- %s: autocomplete popup\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    ed->setText("alphabet\n");
+    ed->setCursorPosition(1, 0);
+    type(ed, "alp");
+    settle();
+    EXPECT(lbl(r, "the completion list opens after three letters"),
+           ed->SendScintilla(QsciScintillaBase::SCI_AUTOCACTIVE) != 0);
+    key(ed, Qt::Key_Return);
+    settle();
+    EXPECT(lbl(r, "Enter accepts the completion " + shown(ed->text())),
+           ed->text() == "alphabet\nalphabet");
+}
+
+static void testUndoGrouping(MainWindow &mw, const Run &r) {
+    if (!r.lettersImmediate) return;
+    std::printf("-- %s: undo / redo of typed words\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    type(ed, "one two");
+    ed->undo();
+    // Scintilla merges uninterrupted typing into one undo step.
+    EXPECT(lbl(r, "one undo removes the uninterrupted typing " + shown(ed->text())),
+           ed->text().isEmpty());
+    ed->redo();
+    EXPECT(lbl(r, "redo brings it back " + shown(ed->text())), ed->text() == "one two");
+    key(ed, Qt::Key_Home);
+    type(ed, "!");
+    EXPECT(lbl(r, "typing at another place " + shown(ed->text())), ed->text() == "!one two");
+    ed->undo();
+    EXPECT(lbl(r, "typing at another place is an undo step of its own " + shown(ed->text())),
+           ed->text() == "one two");
+}
+
+static void testMacro(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: macro record and playback\n", qPrintable(r.name));
+    QAction *start = actionNamed(mw, "Start Recording");
+    QAction *stop = actionNamed(mw, "Stop Recording");
+    QAction *play = actionNamed(mw, "Playback");
+    EXPECT(lbl(r, "the macro actions exist"), start && stop && play);
+    if (!start || !stop || !play) return;
+    Editor *ed = freshTab(mw);
+    start->trigger();
+    type(ed, "ab1 ");
+    r.flush();
+    stop->trigger();
+    EXPECT(lbl(r, "recording leaves the typed text " + shown(ed->text())), ed->text() == "ab1 ");
+    play->trigger();
+    settle();
+    EXPECT(lbl(r, "playback types it again " + shown(ed->text())), ed->text() == "ab1 ab1 ");
+}
+
+static void testShortcuts(MainWindow &mw, const Run &r, const QString &dir) {
+    std::printf("-- %s: Ctrl shortcuts still fire\n", qPrintable(r.name));
+    const QString path = dir + "/" + r.name.left(1) + "-save.txt";
+    {
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write("seed");
+    }
+    mw.openFile(path);
+    settle();
+    Editor *ed = mw.currentEditor();
+    EXPECT(lbl(r, "the temp file is open"), ed && ed->filePath() == QFileInfo(path).absoluteFilePath());
+    if (!ed) return;
+    ed->setFocus();
+    ed->setCursorPosition(0, 4);
+    type(ed, "abc");
+    key(ed, Qt::Key_S, Qt::ControlModifier);
+    settle();
+    QFile f(path);
+    f.open(QIODevice::ReadOnly);
+    const QByteArray disk = f.readAll();
+    EXPECT(lbl(r, "Ctrl+S writes the typed word to disk (" + QString::fromUtf8(disk) + ")"),
+           disk == "seedabc");
+    EXPECT(lbl(r, "the tab is no longer modified"), !ed->isModified());
+
+    auto *fd = mw.findChild<FindReplaceDialog *>();
+    if (fd) fd->hide();
+    key(ed, Qt::Key_F, Qt::ControlModifier);
+    settle();
+    fd = mw.findChild<FindReplaceDialog *>();
+    EXPECT(lbl(r, "Ctrl+F opens Find"), fd && fd->isVisible());
+    if (fd) fd->hide();
+    settle();
+}
+
+static void testMultiCaret(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: multi-caret and rectangular typing\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    ed->setText("aa\nbb\n");
+    ed->SendScintilla(QsciScintillaBase::SCI_SETSELECTION, 2L, 2L);
+    ed->SendScintilla(QsciScintillaBase::SCI_ADDSELECTION, 5L, 5L);
+    type(ed, "x");
+    r.flush();
+    EXPECT(lbl(r, "typing reaches every caret " + shown(ed->text())), ed->text() == "aax\nbbx\n");
+
+    Editor *ed2 = freshTab(mw);
+    ed2->setText("aa\nbb\n");
+    ed2->SendScintilla(QsciScintillaBase::SCI_SETRECTANGULARSELECTIONANCHOR, 0L);
+    ed2->SendScintilla(QsciScintillaBase::SCI_SETRECTANGULARSELECTIONCARET, 3L);
+    type(ed2, "z");
+    r.flush();
+    EXPECT(lbl(r, "typing into a rectangular selection fills each line " + shown(ed2->text())),
+           ed2->text() == "zaa\nzbb\n");
+}
+
+static void testMultiCodePointKeys(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: Hindi and emoji as one key event's text\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    sendText(ed, u("क्ष"));
+    EXPECT(lbl(r, "a conjunct key arrives whole " + shown(ed->text())), ed->text() == u("क्ष"));
+    sendText(ed, u("👍🏽"));
+    EXPECT(lbl(r, "an emoji with a skin tone arrives whole " + shown(ed->text())),
+           ed->text() == u("क्ष👍🏽"));
+    sendText(ed, u("🇮🇳"));
+    EXPECT(lbl(r, "a flag arrives whole"), ed->text() == u("क्ष👍🏽🇮🇳"));
+    ed->undo();
+    EXPECT(lbl(r, "undo removes the flag as one step " + shown(ed->text())),
+           ed->text() == u("क्ष👍🏽"));
+    sendText(ed, u("é"));
+    EXPECT(lbl(r, "a single accented key is typed"), ed->text() == u("क्ष👍🏽é"));
+}
+
+static void testInputMethod(MainWindow &mw, const Run &r) {
+    std::printf("-- %s: OS input method passthrough\n", qPrintable(r.name));
+    Editor *ed = freshTab(mw);
+    {
+        QInputMethodEvent pre(u("नम"), {});
+        QApplication::sendEvent(ed, &pre);
+    }
+    settle();
+    {
+        QInputMethodEvent commit;
+        commit.setCommitString(u("नमस्ते"));
+        QApplication::sendEvent(ed, &commit);
+    }
+    settle();
+    EXPECT(lbl(r, "an IME commit lands as sent " + shown(ed->text())), ed->text() == u("नमस्ते"));
+    type(ed, " ok");
+    r.flush();
+    EXPECT(lbl(r, "keys after the commit still type " + shown(ed->text())),
+           ed->text() == u("नमस्ते ok"));
+}
+
+static void runAll(MainWindow &mw, const Run &r, const QString &dir) {
+    testAsciiEditing(mw, r);
+    testOvertype(mw, r);
+    testAutoIndentAndBrackets(mw, r);
+    testAutocomplete(mw, r);
+    testUndoGrouping(mw, r);
+    testMacro(mw, r);
+    testShortcuts(mw, r, dir);
+    testMultiCaret(mw, r);
+    testMultiCodePointKeys(mw, r);
+    testInputMethod(mw, r);
+}
+
+int main(int argc, char *argv[]) {
+    QTemporaryDir cfg;
+    qputenv("HOME", cfg.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
+    qputenv("XDG_DATA_HOME", cfg.path().toUtf8());
+    qputenv("XDG_CACHE_HOME", cfg.path().toUtf8());
+#ifdef Q_OS_WIN
+    qputenv("APPDATA", cfg.path().toUtf8());
+    qputenv("USERPROFILE", cfg.path().toUtf8());
+#endif
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
+    qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    QApplication app(argc, argv);
+
+    QTemporaryDir wd;
+    MainWindow mw;
+    mw.show();
+    QApplication::setActiveWindow(&mw);
+    settle();
+
+    Run plain;
+    plain.name = QStringLiteral("plain");
+    runAll(mw, plain, wd.path());
+
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}
