@@ -6,461 +6,461 @@
     <message>
         <location filename="../src/aipanel.cpp" line="+314"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ コードをコピー&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
         <location line="+293"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
-        <translation type="unfinished"></translation>
+        <translation>AIパネルをウィンドウ全体に広げます。もう一度クリックすると元に戻ります。(F11)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
-        <translation type="unfinished"></translation>
+        <translation>AIドックを閉じる (セッションは残ります — チャットを消去するには [リセット] を押してください)</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Local Ollama daemon · 11434</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルの Ollama デーモン · 11434</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Hosted Ollama models · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</source>
-        <translation type="unfinished"></translation>
+        <translation>ホスト型 Ollama モデル · gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Self-hosted GGUF · llama-server on 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>セルフホストの GGUF · ポート 8080 の llama-server</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>367 models routed across providers · paste OpenRouter key in Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>367 個のモデルを複数のプロバイダー経由で利用 · OpenRouter キーを設定に貼り付け</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>OpenAI direct · GPT-4o / GPT-5 / o-series</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI に直接接続 · GPT-4o / GPT-5 / o シリーズ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Azure OpenAI · enterprise Azure resource + deployment</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI · エンタープライズ向け Azure リソース + デプロイ</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>⚠ No %1 API key saved. Click &lt;b&gt;⚙ Settings&lt;/b&gt; next to the model dropdown to add one — both OpenRouter and OpenAI keys can be saved side by side.</source>
         <extracomment>%1 = AI provider name (OpenRouter, OpenAI, ...)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>⚠ %1 の APIキーが保存されていません。モデルのドロップダウンの横にある &lt;b&gt;⚙ 設定&lt;/b&gt; をクリックして追加してください。OpenRouter と OpenAI のキーは両方とも保存できます。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>✓ %1 connected · key %2 · click &lt;b&gt;⚙&lt;/b&gt; to change or remove</source>
         <extracomment>%1 = AI provider name, %2 = masked API key</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 に接続済み · キー %2 · 変更または削除するには &lt;b&gt;⚙&lt;/b&gt; をクリック</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>type to search (e.g. claude · xai · gpt · gemini)</source>
-        <translation type="unfinished"></translation>
+        <translation>入力して検索 (例: claude · xai · gpt · gemini)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Refresh model list from the selected backend</source>
-        <translation type="unfinished"></translation>
+        <translation>選択したバックエンドからモデル一覧を再取得</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>⚙ Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>⚙ 設定</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Settings — manage OpenRouter / OpenAI keys</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 設定 — OpenRouter / OpenAI のキーを管理</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>リセット</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reset the AI Assistant session</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのセッションをリセット</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Chat</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>General chat assistant — explain code, brainstorm, ask anything. Default mode. No agentic file edits, no DB tools.</source>
-        <translation type="unfinished"></translation>
+        <translation>汎用チャットアシスタント — コードの説明、アイデア出し、何でも質問できます。既定のモードです。エージェントによるファイル編集やDBツールはありません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Coding</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>コーディング</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Coding Agent — full agentic mode: read/write files, search workspace, apply diffs, run shell commands. Returns code, applies changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングエージェント — 完全なエージェントモード: ファイルの読み書き、ワークスペースの検索、差分の適用、シェルコマンドの実行を行います。コードを返し、変更を適用します。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data</source>
         <comment>AI mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>データ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data Analyst — query CSVs and saved DB connections, generate charts inline. Best with capable models (banner appears if a smaller model is loaded).</source>
-        <translation type="unfinished"></translation>
+        <translation>データ分析 — CSV と保存済みのDB接続にクエリを実行し、グラフをインラインで生成します。高性能なモデルで最もよく機能します (小さいモデルを読み込んでいるとバナーが表示されます)。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Think</source>
         <comment>checkbox: show the model&apos;s reasoning</comment>
-        <translation type="unfinished"></translation>
+        <translation>思考</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+91"/>
         <source>Show the model&apos;s reasoning blocks (Qwen3, DeepSeek-R1). Off = faster, cleaner answers. On = see how the model thinks.</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルの推論ブロックを表示します (Qwen3、DeepSeek-R1)。オフ = より速く簡潔な回答。オン = モデルの考え方を確認できます。</translation>
     </message>
     <message>
         <location line="-82"/>
         <location line="+12"/>
         <source>Auto-attach open file</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているファイルを自動添付</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>Auto-attaching open file</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているファイルを自動添付中</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>ON — the AI can see your currently-open file (path, language, and content) and any other open editor tabs. Click to revoke.</source>
-        <translation type="unfinished"></translation>
+        <translation>オン — AI は現在開いているファイル (パス、言語、内容) と、ほかに開いているエディタータブを参照できます。クリックすると取り消します。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>OFF — your open file is not attached to your messages, and the AI is not told which file is open. With a workspace folder open and a model that supports tools, it can still read files in that folder with its read tools when it needs to. Click to attach the open file automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ — 開いているファイルはメッセージに添付されず、どのファイルを開いているかも AI に伝えられません。ワークスペースフォルダーを開いていて、モデルがツールに対応している場合は、必要に応じて読み取りツールでそのフォルダー内のファイルを読むことができます。クリックすると開いているファイルを自動的に添付します。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Open file is now attached to AI messages</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているファイルが AI へのメッセージに添付されるようになりました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open file is no longer attached to AI messages</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているファイルは AI へのメッセージに添付されなくなりました</translation>
     </message>
     <message>
         <location line="+41"/>
         <location line="+6615"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
         <location line="-6614"/>
         <location line="+6615"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
-        <translation type="unfinished"></translation>
+        <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
         <location line="-6614"/>
         <location line="+6615"/>
         <source>Type a message and press Enter to send…</source>
-        <translation type="unfinished"></translation>
+        <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
     <message>
         <location line="-6609"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with the [Apply] button paste. Switch to Chat or Data to use thinking mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
         <location line="+267"/>
         <source>Manage Connections…</source>
-        <translation type="unfinished"></translation>
+        <translation>接続の管理…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Add, edit, and test database connections for the query_sql tool. SQLite ships built-in; install Qt SQL plugins for Postgres/MySQL/SQL Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>query_sql ツール用のデータベース接続を追加、編集、テストします。SQLite は組み込み済みです。Postgres/MySQL/SQL Server を使うには Qt SQL プラグインをインストールしてください。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Browse Schemas…</source>
-        <translation type="unfinished"></translation>
+        <translation>スキーマを参照…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Lazy-load tables/columns from any saved DB connection. Right-click a table to pin its schema for the next AI question.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存済みの任意のDB接続からテーブルと列を遅延読み込みします。テーブルを右クリックすると、次の AI への質問用にそのスキーマを固定できます。</translation>
     </message>
     <message>
         <location line="+157"/>
         <location line="+128"/>
         <source>▸ Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>▸ クイックアクション</translation>
     </message>
     <message>
         <location line="-119"/>
         <source>Show/hide the 8 one-click prompt buttons (Explain · Find Bugs · Refactor · …) and the Insert / Replace / Copy apply row.</source>
-        <translation type="unfinished"></translation>
+        <translation>ワンクリックのプロンプトボタン 8 個 (説明 · バグを探す · リファクタリング · …) と、挿入 / 置換 / コピーの適用行の表示/非表示を切り替えます。</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Explain</source>
-        <translation type="unfinished"></translation>
+        <translation>説明</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find Bugs</source>
-        <translation type="unfinished"></translation>
+        <translation>バグを探す</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Refactor</source>
-        <translation type="unfinished"></translation>
+        <translation>リファクタリング</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write Tests</source>
-        <translation type="unfinished"></translation>
+        <translation>テストを作成</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Add Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>コメントを追加</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Generate Docs</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントを生成</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Translate</source>
         <comment>quick action: translate code to another language</comment>
-        <translation type="unfinished"></translation>
+        <translation>翻訳</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Fix JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON を修正</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fix HTML</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML を修正</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fix SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL を修正</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Strict minimal-change fix for the selection (or current file). Won&apos;t add fields, won&apos;t reformat, won&apos;t restructure.</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 (または現在のファイル) を最小限の変更で厳密に修正します。フィールドの追加、再整形、構造の変更は行いません。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Tip: For larger or repeated fixes, open Tools → JSON Tools (or HTML / SQL) — dedicated panel with side-by-side diff, regex-first repair, AI fallback.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒント: 大きな修正や繰り返しの修正には、ツール → JSONツール (または HTML / SQL) を開いてください。左右に並べた差分表示、正規表現優先の修復、AI によるフォールバックを備えた専用パネルです。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Insert at Cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>カーソル位置に挿入</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲を置換</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>▾ Quick actions</source>
-        <translation type="unfinished"></translation>
+        <translation>▾ クイックアクション</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Context:</source>
-        <translation type="unfinished"></translation>
+        <translation>コンテキスト:</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1450"/>
         <source>none sent</source>
-        <translation type="unfinished"></translation>
+        <translation>送信なし</translation>
     </message>
     <message>
         <location line="-1425"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
-        <translation type="unfinished"></translation>
+        <translation>画像、PDF、DOCX、PPTX、コード、または任意のテキストファイルをコンテキストとして添付</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Attach file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを添付</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Speech to text</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Ask anything about your code, or paste a snippet…</source>
-        <translation type="unfinished"></translation>
+        <translation>コードについて何でも質問するか、コード片を貼り付けてください…</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>送信</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
-        <translation type="unfinished"></translation>
+        <translation>質問</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ask — read-only. The AI can read workspace files on demand but never writes to disk. Picks how the CURRENT conversation behaves; the Chat / Coding / Data buttons above pick the AI INTENT.</source>
-        <translation type="unfinished"></translation>
+        <translation>質問 — 読み取り専用。AI は必要に応じてワークスペースのファイルを読めますが、ディスクには一切書き込みません。現在の会話の動作を選びます。上のチャット / コーディング / データのボタンは AI の目的を選びます。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Compose</source>
         <comment>AI segment: review edits</comment>
-        <translation type="unfinished"></translation>
+        <translation>コンポーズ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compose — tools enabled but write_file / apply_diff are forced to dry_run. Proposed edits land in the Edit Plan list (inline below the chat) for you to review + Apply.</source>
-        <translation type="unfinished"></translation>
+        <translation>コンポーズ — ツールは有効ですが、write_file / apply_diff は強制的に dry_run になります。提案された編集は編集プランの一覧 (チャットの下にインライン表示) に入り、確認して適用できます。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Agent</source>
         <comment>AI segment: autonomous</comment>
-        <translation type="unfinished"></translation>
+        <translation>エージェント</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Agent — the model runs tools in a loop. Reads run on their own; each write shows an Approve card before it touches disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>エージェント — モデルがツールをループで実行します。読み取りは自動で実行され、書き込みはディスクに触れる前に毎回承認カードが表示されます。</translation>
     </message>
     <message>
         <location line="+158"/>
         <location line="+2326"/>
         <source>AI request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI リクエストに失敗しました。</translation>
     </message>
     <message>
         <location line="-2292"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>● 読み込み済み: %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>— llama-server installed but not running · pick a GGUF below —</source>
-        <translation type="unfinished"></translation>
+        <translation>— llama-server はインストール済みですが実行されていません · 下から GGUF を選択 —</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>— llama.cpp not installed · pick one to download a GGUF —</source>
-        <translation type="unfinished"></translation>
+        <translation>— llama.cpp がインストールされていません · GGUF をダウンロードするには 1 つ選択 —</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Tiny code model — fast on CPU. ~1 GB. Great default.</source>
-        <translation type="unfinished"></translation>
+        <translation>小さなコードモデル — CPU でも高速。約 1 GB。既定に最適。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Best small-model coding choice. ~4.7 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>小型モデルでのコーディングに最適。約 4.7 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Excellent code model — needs 16 GB+ RAM. ~8.4 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>優れたコードモデル — 16 GB 以上の RAM が必要。約 8.4 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>General-purpose chat model from Alibaba.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alibaba の汎用チャットモデル。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Small, fast Meta model. ~2 GB. Good for short chats.</source>
-        <translation type="unfinished"></translation>
+        <translation>小型で高速な Meta のモデル。約 2 GB。短いチャット向け。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Capable mid-size Meta model. ~4.9 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>高性能な中型の Meta のモデル。約 4.9 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Microsoft&apos;s smart compact model. ~9 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Microsoft の賢いコンパクトモデル。約 9 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Google&apos;s smallest Gemma — great on weak hardware. ~1.6 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Google の最小の Gemma — 非力なハードウェアでも快適。約 1.6 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Google&apos;s mid-size Gemma. ~5.8 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Google の中型の Gemma。約 5.8 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Mistral&apos;s classic 7B chat model. ~4.4 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mistral の定番 7B チャットモデル。約 4.4 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>MoE coding model — only 2.4B active params. ~10 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>MoE コーディングモデル — アクティブなパラメーターはわずか 2.4B。約 10 GB。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Compact code completion model. ~2 GB.</source>
-        <translation type="unfinished"></translation>
+        <translation>コンパクトなコード補完モデル。約 2 GB。</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -469,310 +469,313 @@
 
 GGUF URL: %5</source>
         <extracomment>%1 = model, %2 = parameter count, %3 = RAM range, %4 = description, %5 = download URL</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2 · %3 GB / RAM
+%4
+
+GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>llama.cpp · loaded %1 · plus %2 catalog options below</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp · %1 を読み込み済み · 下にカタログの選択肢がほかに %2 件</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>llama-server is installed but not running. Pick a GGUF below and run `llama-server -m &lt;file&gt;`, then click ↻.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server はインストール済みですが実行されていません。下から GGUF を選んで `llama-server -m &lt;file&gt;` を実行し、↻ をクリックしてください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>llama.cpp not installed. Install it (brew install llama.cpp · or build from github.com/ggml-org/llama.cpp), pick a GGUF below, and run `llama-server -m &lt;file&gt;`.</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp がインストールされていません。インストールし (brew install llama.cpp · または github.com/ggml-org/llama.cpp からビルド)、下から GGUF を選んで `llama-server -m &lt;file&gt;` を実行してください。</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Ollama running but no models. Pull a small one: ollama pull qwen2.5-coder:3b</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama は実行中ですがモデルがありません。小さいモデルをダウンロードしてください: ollama pull qwen2.5-coder:3b</translation>
     </message>
     <message numerus="yes">
         <location line="+29"/>
         <source>Ollama: %n model(s) detected · using %1</source>
         <extracomment>%n = number of models, %1 = selected model</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ollama: %n 個のモデルを検出 · %1 を使用中</numerusform>
         </translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Showing cached %1 catalog (%2 models, %3 h old). Click ↻ to refresh from %4 API.</source>
         <extracomment>%1 = provider, %2 = model count, %3 = age in hours, %4 = API host</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>キャッシュされた %1 のカタログを表示しています (%2 モデル、%3 時間前)。%4 API から更新するには ↻ をクリックしてください。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>OpenRouter API unreachable — paste API key + click ↻, or type a custom model id (e.g. anthropic/claude-3.5-sonnet)</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter API に接続できません — APIキーを貼り付けて ↻ をクリックするか、カスタムモデル ID を入力してください (例: anthropic/claude-3.5-sonnet)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>OpenAI API unreachable — paste API key + click ↻, or type a custom model id (e.g. gpt-4o)</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI API に接続できません — APIキーを貼り付けて ↻ をクリックするか、カスタムモデル ID を入力してください (例: gpt-4o)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>llama.cpp not running — pick a model below and run `llama-server -m &lt;file&gt;`</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp が実行されていません — 下からモデルを選んで `llama-server -m &lt;file&gt;` を実行してください</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Run `ollama serve` (or start the Ollama app); then click ↻ to refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>`ollama serve` を実行し (または Ollama アプリを起動し)、↻ をクリックして更新してください</translation>
     </message>
     <message>
         <location line="+137"/>
         <source>AI client not ready</source>
-        <translation type="unfinished"></translation>
+        <translation>AI クライアントの準備ができていません</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Detecting Ollama models...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama モデルを検出しています...</translation>
     </message>
     <message>
         <location line="+122"/>
         <source>could not open file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開けませんでした</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>image format not recognised by Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt が認識できない画像形式です</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>file is %1 KB — truncated to 100 KB</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルは %1 KB です — 100 KB に切り詰めました</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>pdftotext not installed (apt install poppler-utils)</source>
-        <translation type="unfinished"></translation>
+        <translation>pdftotext がインストールされていません (apt install poppler-utils)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>PDF text extraction returned empty (scanned PDF?)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF のテキスト抽出結果が空でした (スキャンされた PDF?)</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>unzip not installed (apt install unzip)</source>
-        <translation type="unfinished"></translation>
+        <translation>unzip がインストールされていません (apt install unzip)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>could not extract %1 from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 から %1 を抽出できませんでした</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>unsupported file kind: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>サポートされていないファイルの種類: %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Attachment removed</source>
-        <translation type="unfinished"></translation>
+        <translation>添付ファイルを削除しました</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Speech-to-text is still transcribing the last recording</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力はまだ前回の録音を文字起こししています</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stopping microphone capture…</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクの録音を停止しています…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>STT unavailable: arecord not installed on this system</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力は使用できません: このシステムには arecord がインストールされていません</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+57"/>
         <source>STT unavailable: install local whisper CLI first</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力は使用できません: 先にローカルの whisper CLI をインストールしてください</translation>
     </message>
     <message>
         <location line="-51"/>
         <source>STT unavailable: no writable temp directory</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力は使用できません: 書き込み可能な一時ディレクトリがありません</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>STT unavailable: could not start microphone recorder</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力は使用できません: マイクの録音を開始できませんでした</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Recording… click Stop to transcribe with local whisper</source>
-        <translation type="unfinished"></translation>
+        <translation>録音中… [停止] をクリックするとローカルの whisper で文字起こしします</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>STT recording failed or was too short</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力の録音に失敗したか、短すぎました</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Transcribing speech locally…</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をローカルで文字起こししています…</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>STT unavailable: could not start whisper CLI</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力は使用できません: whisper CLI を起動できませんでした</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>STT transcription failed — whisper CLI did not return a transcript</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力の文字起こしに失敗しました — whisper CLI が文字起こし結果を返しませんでした</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>STT transcription returned empty text</source>
-        <translation type="unfinished"></translation>
+        <translation>音声入力の文字起こし結果が空でした</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>✓ Speech transcribed into the AI prompt box</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 音声を文字起こしして AI のプロンプト欄に入力しました</translation>
     </message>
     <message>
         <location line="+96"/>
         <source>AI reads files on demand  ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>AI は必要に応じてファイルを読み取ります  ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>In Coding mode the AI reads your workspace files as it needs them (read_file / search tools). Click to see what, if anything, is prepended to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングモードでは、AI は必要に応じてワークスペースのファイルを読み取ります (read_file / 検索ツール)。このメッセージの先頭に何が追加されるか (または何も追加されないか) を確認するにはクリックしてください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>workspace only  ▸</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペースのみ  ▸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only the workspace location is shared; no file contents are prepended to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペースの場所だけが共有されます。このメッセージの先頭にファイルの内容は追加されません。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No workspace is open, so no codebase context is attached to this message.</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペースが開かれていないため、このメッセージにコードベースのコンテキストは添付されません。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>this file</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイル</translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n tab(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のタブ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のファイル</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペース</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n redacted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 件を伏せ字化</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click to see exactly what&apos;s sent to the model (and exclude parts).</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルに送信される内容を正確に確認します (一部を除外することもできます)。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Context sent to the model</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルに送信されるコンテキスト</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Current file</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のファイル</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Other open tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>ほかに開いているタブ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Workspace file tree</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペースのファイルツリー</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Include:</source>
-        <translation type="unfinished"></translation>
+        <translation>含める:</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>No fixed context block is prepended to this message. In Coding mode the AI reads your workspace files on demand via the read_file / search tools (the Include toggles below apply when a block IS prepended, e.g. for Explain / Refactor actions).</source>
-        <translation type="unfinished"></translation>
+        <translation>このメッセージの先頭に固定のコンテキストブロックは追加されません。コーディングモードでは、AI は read_file / 検索ツールで必要に応じてワークスペースのファイルを読み取ります (下の [含める] の切り替えは、説明やリファクタリングのアクションなどでブロックが追加される場合に適用されます)。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Nothing is prepended — the privacy gate is off, or this message doesn&apos;t trigger workspace context.</source>
-        <translation type="unfinished"></translation>
+        <translation>何も追加されません — プライバシーゲートがオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>~%1 KB · ~%2 tokens%3 prepended to your message.</source>
-        <translation type="unfinished"></translation>
+        <translation>約 %1 KB · 約 %2 トークン%3 がメッセージの先頭に追加されます。</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source> · %n credential(s) redacted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform> · %n 件の認証情報を伏せ字化</numerusform>
         </translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(no context attached)</source>
-        <translation type="unfinished"></translation>
+        <translation>(コンテキストの添付なし)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>AI panel not ready — try again in a moment</source>
-        <translation type="unfinished"></translation>
+        <translation>AIパネルの準備ができていません — しばらくしてからもう一度お試しください</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>No Ollama model selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama モデルが選択されていません</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -790,142 +793,155 @@ GGUF URL: %5</source>
      ollama pull llama3.2:3b        (~2 GB, Meta)
 
 4. Click the refresh button above</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama モデルが選択されていません。
+
+1. Ollama をインストール: https://ollama.com
+2. 起動: ollama serve
+3. モデルをダウンロードします。CPU のみ / RAM 16 GB のノートPCでは、小さい
+   モデルならスワップせず高速に動作します。次から 1 つ選んでください:
+
+     ollama pull qwen2.5-coder:3b   (約 2 GB、コード向けに最適)
+     ollama pull qwen2.5:3b         (約 2 GB、汎用)
+     ollama pull gemma2:2b          (約 1.6 GB、最小)
+     ollama pull gemma3:4b          (約 3 GB、新しい)
+     ollama pull llama3.2:3b        (約 2 GB、Meta)
+
+4. 上の更新ボタンをクリック</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Coding Mode needs an open folder so I can read/edit your files. Open one via File → Open Folder as Workspace... (or drag a folder onto the window), then ask again. If you just want to chat about code in general (no file ops), switch to Chat mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングモードでファイルを読み書きするには、フォルダーを開いている必要があります。[ファイル] → [フォルダーをワークスペースとして開く...] で開く (またはフォルダーをウィンドウにドラッグする) と、もう一度質問できます。ファイル操作なしでコード全般についてチャットしたいだけなら、チャットモードに切り替えてください。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Data Mode needs something to analyse. Open or attach a CSV / TSV file (paperclip button next to the input), or click Manage Connections… in the Data row above to add a database connection, then ask again.</source>
-        <translation type="unfinished"></translation>
+        <translation>データモードには分析対象が必要です。CSV / TSV ファイルを開くか添付する (入力欄の横のクリップボタン) か、上のデータ行にある [接続の管理…] をクリックしてデータベース接続を追加してから、もう一度質問してください。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Select the code you want this action to work on, then try again. The AI can&apos;t see the rest of your file unless you switch to Coding mode and turn on Auto-attach open file.</source>
-        <translation type="unfinished"></translation>
+        <translation>このアクションの対象にするコードを選択してから、もう一度お試しください。コーディングモードに切り替えて [開いているファイルを自動添付] をオンにしない限り、AI はファイルの残りの部分を参照できません。</translation>
     </message>
     <message>
         <location line="+309"/>
         <source>✗ attachment error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 添付ファイルのエラー: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>⚠ Redacted %n credential(s) from outgoing prompt — rotate any real secrets</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>⚠ 送信するプロンプトから %n 件の認証情報を伏せ字化しました — 本物のシークレットはローテーションしてください</numerusform>
         </translation>
     </message>
     <message>
         <location line="+250"/>
         <source>AI Assistant session reset (active mode only)</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Stop recording and transcribe the captured speech locally</source>
-        <translation type="unfinished"></translation>
+        <translation>録音を停止し、取り込んだ音声をローカルで文字起こし</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Record speech and transcribe it locally with whisper CLI</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を録音し、whisper CLI でローカルに文字起こし</translation>
     </message>
     <message>
         <location line="+63"/>
         <location line="+83"/>
         <source>⧉ copy</source>
-        <translation type="unfinished"></translation>
+        <translation>⧉ コピー</translation>
     </message>
     <message>
         <location line="-80"/>
         <source>Copy this message to the clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>このメッセージをクリップボードにコピー</translation>
     </message>
     <message>
         <location line="+61"/>
         <location line="+1198"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ %1 トークン · %2 トークン/秒 · %3 秒</translation>
     </message>
     <message>
         <location line="-1193"/>
         <location line="+1198"/>
         <source>⏱ %1 tok · %2 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ %1 トークン · %2 秒</translation>
     </message>
     <message>
         <location line="-1194"/>
         <source>⏱ %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ %1 秒</translation>
     </message>
     <message>
         <location line="+137"/>
         <source>⚠ Chart spec error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ グラフ仕様のエラー: %1</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>ERROR</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>✓ Response copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 回答をクリップボードにコピーしました</translation>
     </message>
     <message>
         <location line="+181"/>
         <location line="+2224"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 (%3 KB) — コンテキストとして含まれます。チップをクリックすると削除します。</translation>
     </message>
     <message>
         <location line="-2216"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ 添付しました (ドロップ): %1 (%2)</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>No databases attached. Click &lt;b&gt;Manage Connections…&lt;/b&gt; to add one — the model only sees data sources listed here.</source>
-        <translation type="unfinished"></translation>
+        <translation>データベースが添付されていません。&lt;b&gt;接続の管理…&lt;/b&gt; をクリックして追加してください — モデルが参照できるのはここに表示されたデータソースだけです。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (%2 tables)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; (%2 テーブル)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(can&apos;t connect)&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; &lt;span style=&apos;color:#c0392b&apos;&gt;(接続できません)&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Attached: %1 — visible to the model via &lt;code&gt;query_sql&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 添付しました: %1 — &lt;code&gt;query_sql&lt;/code&gt; を通じてモデルから参照できます。</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>free</source>
         <comment>model price</comment>
-        <translation type="unfinished"></translation>
+        <translation>無料</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>$%1/$%2 per M</source>
         <extracomment>Price per million tokens: %1 = input, %2 = output</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>100万トークンあたり $%1/$%2</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>── %1  (%2 models) ──</source>
-        <translation type="unfinished"></translation>
+        <translation>── %1  (%2 モデル) ──</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -934,40 +950,44 @@ GGUF URL: %5</source>
 %2
 
 Context: %3 tokens · Pricing: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+%2
+
+コンテキスト: %3 トークン · 料金: %4</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>%1 — %2 models from live API · grouped by provider · type a custom id to override</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — ライブ API から取得した %2 モデル · プロバイダー別 · カスタム ID を入力して上書き</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Data Analyst Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>データ分析モード</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+149"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>非表示</translation>
     </message>
     <message>
         <location line="-146"/>
         <location line="+149"/>
         <source>Don&apos;t show this card again — you can re-enable it from Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>このカードを今後表示しない — 環境設定から再度有効にできます</translation>
     </message>
     <message>
         <location line="-122"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no connections&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;接続なし&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n conn(s)&lt;/b&gt;</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>&lt;img src=&apos;:/icons/database.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;b&gt;%n 件の接続&lt;/b&gt;</numerusform>
         </translation>
     </message>
     <message>
@@ -976,720 +996,720 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+130"/>
         <location line="+5"/>
         <source>(no model)</source>
-        <translation type="unfinished"></translation>
+        <translation>(モデルなし)</translation>
     </message>
     <message>
         <location line="-128"/>
         <source>Manage…</source>
-        <translation type="unfinished"></translation>
+        <translation>管理…</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>&lt;i&gt;Model too small for multi-table SQL. Try &lt;code&gt;ollama pull qwen2.5-coder:14b&lt;/code&gt; or a cloud model (Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3).&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;複数テーブルの SQL にはモデルが小さすぎます。&lt;code&gt;ollama pull qwen2.5-coder:14b&lt;/code&gt; かクラウドモデル (Claude Sonnet · GPT-5 · Gemini 2.5 Pro · DeepSeek-V3) をお試しください。&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;i&gt;Tips: drop a CSV in editor · ask about saved DBs · charts render inline&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;ヒント: エディターに CSV をドロップ · 保存済みのDBについて質問 · グラフはインラインで描画&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Coding Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングモード</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Model:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/check.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  モデル:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/check.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Model:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  モデル:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(git を読み取れませんでした)&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 modified</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 件の変更</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 コミット先行</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 behind</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 コミット遅れ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>clean</source>
         <comment>git status: no changes</comment>
-        <translation type="unfinished"></translation>
+        <translation>変更なし</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;no workspace&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;ワークスペースなし&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;not a repo&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;リポジトリではありません&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Initialize repo</source>
-        <translation type="unfinished"></translation>
+        <translation>リポジトリを初期化</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Initialize git repository?</source>
-        <translation type="unfinished"></translation>
+        <translation>Git リポジトリを初期化しますか?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run &lt;code&gt;git init&lt;/code&gt; in:&lt;br&gt;&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;&lt;br&gt;This creates a &lt;code&gt;.git/&lt;/code&gt; folder so the AI can use git tools (log, diff, blame, status) on this workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>次の場所で &lt;code&gt;git init&lt;/code&gt; を実行します:&lt;br&gt;&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;&lt;br&gt;これにより &lt;code&gt;.git/&lt;/code&gt; フォルダーが作成され、AI がこのワークスペースで git ツール (log、diff、blame、status) を使えるようになります。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>git not installed (apt install git)</source>
-        <translation type="unfinished"></translation>
+        <translation>git がインストールされていません (apt install git)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Initialized git repo in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 で Git リポジトリを初期化しました</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git init failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>git init に失敗しました: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>unknown error</source>
-        <translation type="unfinished"></translation>
+        <translation>不明なエラー</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>&lt;i&gt;For agentic git / file edits, use a tool-capable model: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;エージェントによる git / ファイル編集には、ツール対応のモデルを使ってください: Claude Sonnet · GPT-4o / GPT-5 · Gemini 2.5 Pro · qwen2.5-coder。&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Composer&lt;/b&gt; tab for multi-file edits&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;Composer&lt;/b&gt; タブ&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Assistant reply copied</source>
-        <translation type="unfinished"></translation>
+        <translation>アシスタントの回答をコピーしました</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Code block copied</source>
-        <translation type="unfinished"></translation>
+        <translation>コードブロックをコピーしました</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Could not copy that code block</source>
-        <translation type="unfinished"></translation>
+        <translation>そのコードブロックをコピーできませんでした</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>⏱ generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ 生成中…</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>⏱ generating… %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>⏱ 生成中… %1 秒</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>Connection lost mid-response</source>
-        <translation type="unfinished"></translation>
+        <translation>回答の途中で接続が切れました</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The model stopped unexpectedly</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルが予期せず停止しました</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hit the model&apos;s output/context limit</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルの出力/コンテキストの上限に達しました</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Blocked by the provider&apos;s content filter</source>
-        <translation type="unfinished"></translation>
+        <translation>プロバイダーのコンテンツフィルターによってブロックされました</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Response cut off</source>
-        <translation type="unfinished"></translation>
+        <translation>回答が途中で切れました</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Response cut off — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>回答が途中で切れました — %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
     <message>
         <location line="+85"/>
         <source>Ask Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra に質問</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>General assistant — it can&apos;t read your files or write to disk. Switch to Coding mode to work on the workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>汎用アシスタント — ファイルを読むことも、ディスクに書き込むこともできません。ワークスペースで作業するにはコーディングモードに切り替えてください。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Try:</source>
-        <translation type="unfinished"></translation>
+        <translation>試してみる:</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Explain this error message and how to fix it</source>
-        <translation type="unfinished"></translation>
+        <translation>このエラーメッセージの意味と修正方法を説明して</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write a regular expression that matches an email address</source>
-        <translation type="unfinished"></translation>
+        <translation>メールアドレスに一致する正規表現を書いて</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Summarize the text I&apos;m about to paste</source>
-        <translation type="unfinished"></translation>
+        <translation>これから貼り付けるテキストを要約して</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Click to put this prompt in the input</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックするとこのプロンプトを入力欄に入れます</translation>
     </message>
     <message>
         <location line="+103"/>
         <source>(tool budget used up)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ツールの利用枠を使い切りました)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>not run</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>(budget exhausted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(利用枠の上限に到達)</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>skipped</source>
-        <translation type="unfinished"></translation>
+        <translation>スキップ</translation>
     </message>
     <message>
         <location line="+21"/>
         <location line="+11"/>
         <source>(repeated call)</source>
-        <translation type="unfinished"></translation>
+        <translation>(繰り返しの呼び出し)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>✗ already returned this output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ この出力はすでに返されています</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>(malformed args)</source>
-        <translation type="unfinished"></translation>
+        <translation>(引数の形式が不正)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>✗ denied (read-only mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 拒否されました (読み取り専用モード)</translation>
     </message>
     <message>
         <location line="+446"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;データを変更します&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+147"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Query failed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ クエリに失敗しました。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Write failed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ 書き込みに失敗しました。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✓ Approved — query executed.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ 承認済み — クエリを実行しました。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✓ Approved — written to disk.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✓ 承認済み — ディスクに書き込みました。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>&lt;span style=&apos;color:%1;&apos;&gt;✗ Rejected — not run.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1;&apos;&gt;✗ 却下 — 実行していません。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>Cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセルしました。</translation>
     </message>
     <message>
         <location line="+139"/>
         <source>AI client unavailable — tool-call results dropped.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI クライアントを使用できません — ツール呼び出しの結果は破棄されました。</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Attach file as context</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルをコンテキストとして添付</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>All files (*);;Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;Documents (*.pdf *.docx *.pptx *.xlsx *.odt);;Text (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;Code (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)</source>
         <extracomment>File-dialog filters: translate the names only, keep every (*.ext) pattern and ;; unchanged</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>すべてのファイル (*);;画像 (*.png *.jpg *.jpeg *.webp *.gif *.bmp);;ドキュメント (*.pdf *.docx *.pptx *.xlsx *.odt);;テキスト (*.txt *.md *.json *.yaml *.toml *.csv *.xml *.html *.css);;コード (*.py *.js *.ts *.cpp *.h *.c *.rs *.go *.java *.sql *.sh)</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>✓ Attached: %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✓ 添付しました: %1 (%2)</translation>
     </message>
     <message>
         <location line="+61"/>
         <source>  AI  ·  CODING  ·  AGENT</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  コーディング  ·  エージェント</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Agent mode — the AI writes files directly to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>エージェントモード — AI がファイルをディスクに直接書き込みます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  CODING  ·  COMPOSE</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  コーディング  ·  コンポーズ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compose mode — edits are proposed for your review before any write.</source>
-        <translation type="unfinished"></translation>
+        <translation>コンポーズモード — 編集は書き込みの前に提案として表示され、確認できます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  CODING  ·  ASK</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  コーディング  ·  質問</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ask mode — read-only. Reads files on demand; no file edits.</source>
-        <translation type="unfinished"></translation>
+        <translation>質問モード — 読み取り専用。必要に応じてファイルを読み取ります。ファイルは編集しません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>  AI  ·  DATA</source>
-        <translation type="unfinished"></translation>
+        <translation>  AI  ·  データ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data analyst — queries your CSV files / database connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>データ分析 — CSV ファイルやデータベース接続にクエリを実行します。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chat — plain conversation; no file tools.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャット — 通常の会話。ファイルツールはありません。</translation>
     </message>
     <message>
         <location line="+360"/>
         <source>OpenRouter  ·  recommended for variety</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter  ·  多様なモデルにおすすめ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>367+ models — Claude, GPT, Gemini, DeepSeek, Llama, Qwen — one key</source>
-        <translation type="unfinished"></translation>
+        <translation>367 以上のモデル — Claude、GPT、Gemini、DeepSeek、Llama、Qwen — キーは 1 つだけ</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Direct OpenAI access — GPT-4o, GPT-5, o-series reasoning</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI に直接アクセス — GPT-4o、GPT-5、o シリーズの推論モデル</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama Cloud  ·  hosted big models</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama Cloud  ·  ホスト型の大規模モデル</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>your Ollama Cloud key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama Cloud のキー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — subscription based</source>
-        <translation type="unfinished"></translation>
+        <translation>gpt-oss:120b · qwen3-coder:480b · deepseek-v3.1:671b — サブスクリプション制</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Azure OpenAI  ·  enterprise</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI  ·  エンタープライズ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>your Azure OpenAI key</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure OpenAI のキー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Resource + deployment routing · uses api-key header (not Bearer)</source>
-        <translation type="unfinished"></translation>
+        <translation>リソース + デプロイによるルーティング · api-key ヘッダーを使用 (Bearer ではありません)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Get a key at &lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt;, paste it below, then click &lt;b&gt;Test&lt;/b&gt; or &lt;b&gt;Save&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#0B5BAF; text-decoration:none;&quot;&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/a&gt; でキーを取得して下に貼り付け、&lt;b&gt;テスト&lt;/b&gt; または &lt;b&gt;保存&lt;/b&gt; をクリックしてください。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i style=&quot;color:#777;&quot;&gt;Already ran &lt;code style=&quot;background:#EFEDE3; padding:1px 4px; border-radius:2px;&quot;&gt;ollama signin&lt;/code&gt;? Pick the &lt;b&gt;Ollama&lt;/b&gt; backend instead — your local daemon proxies &lt;code&gt;:cloud&lt;/code&gt; models automatically. This section is for using Ollama Cloud without the local CLI.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#777;&quot;&gt;すでに &lt;code style=&quot;background:#EFEDE3; padding:1px 4px; border-radius:2px;&quot;&gt;ollama signin&lt;/code&gt; を実行済みですか? その場合は &lt;b&gt;Ollama&lt;/b&gt; バックエンドを選んでください — ローカルのデーモンが &lt;code&gt;:cloud&lt;/code&gt; モデルを自動的に中継します。このセクションは、ローカルの CLI なしで Ollama Cloud を使うためのものです。&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Resource name:</source>
-        <translation type="unfinished"></translation>
+        <translation>リソース名:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>e.g. my-org-gpt</source>
-        <translation type="unfinished"></translation>
+        <translation>例: my-org-gpt</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Deployment:</source>
-        <translation type="unfinished"></translation>
+        <translation>デプロイ:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>e.g. gpt-4o-prod</source>
-        <translation type="unfinished"></translation>
+        <translation>例: gpt-4o-prod</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>API version:</source>
-        <translation type="unfinished"></translation>
+        <translation>API バージョン:</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Paste your %1 key here</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のキーをここに貼り付け</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Test</source>
         <comment>verb: test the API key</comment>
-        <translation type="unfinished"></translation>
+        <translation>テスト</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Send a /v1/models probe with this key without saving it</source>
-        <translation type="unfinished"></translation>
+        <translation>保存せずに、このキーで /v1/models への確認リクエストを送信</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Validate, then save locally</source>
-        <translation type="unfinished"></translation>
+        <translation>検証してからローカルに保存</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Forget</source>
-        <translation type="unfinished"></translation>
+        <translation>キーを削除</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove this key from your local config</source>
-        <translation type="unfinished"></translation>
+        <translation>このキーをローカルの設定から削除</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i style=&quot;color:#888;&quot;&gt;No key saved yet.&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#888;&quot;&gt;キーはまだ保存されていません。&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;i style=&quot;color:#666;&quot;&gt;Saved key: &lt;code&gt;%1&lt;/code&gt;&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i style=&quot;color:#666;&quot;&gt;保存済みのキー: &lt;code&gt;%1&lt;/code&gt;&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>&lt;i&gt;(no key saved)&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;(キーは保存されていません)&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&lt;i&gt;Validating against the provider…&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;プロバイダーで検証しています…&lt;/i&gt;</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>✗ Resource name required</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ リソース名は必須です</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>✓ Valid &amp;amp; saved · %1 models reachable</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 有効、保存しました · %1 モデルに接続可能</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Test passed · %1 models reachable · click Save to persist</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ テストに合格しました · %1 モデルに接続可能 · 保存するには [保存] をクリック</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Invalid key (HTTP 401)</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なキー (HTTP 401)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forbidden (HTTP 403)</source>
-        <translation type="unfinished"></translation>
+        <translation>アクセス拒否 (HTTP 403)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rate limited (HTTP 429)</source>
-        <translation type="unfinished"></translation>
+        <translation>レート制限 (HTTP 429)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ %1 — key not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1 — キーは保存されていません</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>AI Settings — Cloud Providers</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 設定 — クラウドプロバイダー</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>&lt;b&gt;Configure cloud AI providers.&lt;/b&gt;&lt;br&gt;Both keys can be saved at once — Notepatra picks the right one based on which backend you select in the panel. Keys are stored locally only (in &lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;) and never synced or transmitted except as the &lt;code&gt;Authorization: Bearer&lt;/code&gt; header on requests to the provider you chose.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;クラウド AI プロバイダーを設定します。&lt;/b&gt;&lt;br&gt;両方のキーを同時に保存できます — パネルで選んだバックエンドに応じて、Notepatra が適切なキーを使います。キーはローカル (&lt;code&gt;~/.config/notepatra/notepatra.conf&lt;/code&gt;) にのみ保存され、選んだプロバイダーへのリクエストの &lt;code&gt;Authorization: Bearer&lt;/code&gt; ヘッダーとして送られる以外に、同期も送信もされません。</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
-        <translation type="unfinished"></translation>
+        <translation>コンポーズ · 提案された編集は確認のため編集プランに入ります</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Agent · autonomous loop · edits hit disk on the fly</source>
-        <translation type="unfinished"></translation>
+        <translation>エージェント · 自律ループ · 編集はその場でディスクに反映</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>(empty path)</source>
-        <translation type="unfinished"></translation>
+        <translation>(空のパス)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 (refused: non-absolute path, %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (拒否: 絶対パスではありません、%2)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 (refused: protected path)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (拒否: 保護されたパス)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 (not written: the current file could not be read)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (未書き込み: 現在のファイルを読み取れませんでした)</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>%1 (not written: the new text has characters %2 cannot encode; the file was not changed)</source>
         <extracomment>%1 = file path, %2 = encoding name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (未書き込み: 新しいテキストに %2 でエンコードできない文字が含まれています。ファイルは変更されていません)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Composer Apply: %1 wrote, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Composer の適用: %1 件書き込み、%2 件失敗:</translation>
     </message>
     <message>
         <location line="+150"/>
         <source>%1 (delete failed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (削除に失敗しました)</translation>
     </message>
     <message>
         <location line="+59"/>
         <source>Undo apply: %1 reverted, %2 failed:</source>
-        <translation type="unfinished"></translation>
+        <translation>適用の取り消し: %1 件を元に戻し、%2 件失敗:</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine, or click ⚙ to add an API key for OpenRouter / OpenAI / Azure / Ollama Cloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャットを始めるにはモデルを選択してください。上のドロップダウンから選びます — Ollama はお使いのマシン上でローカルに動作します。OpenRouter / OpenAI / Azure / Ollama Cloud の APIキーを追加するには ⚙ をクリックしてください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Please select a model to start chatting. Pick one from the dropdown above — Ollama runs locally on your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>チャットを始めるにはモデルを選択してください。上のドロップダウンから選びます — Ollama はお使いのマシン上でローカルに動作します。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Ollama is offline. Open a terminal and run `ollama serve`, then click ↻ Refresh above. Alternatively, switch the backend dropdown to llama.cpp / OpenRouter / OpenAI / Azure to use a different runner.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama がオフラインです。ターミナルを開いて `ollama serve` を実行し、上の ↻ 更新 をクリックしてください。または、バックエンドのドロップダウンを llama.cpp / OpenRouter / OpenAI / Azure に切り替えて、別のランナーを使うこともできます。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ollama is running but has no models installed yet. Run `ollama pull qwen2.5-coder:7b` for code work (~5 GB), or `ollama pull llama3.2:3b` for a lightweight chat model (~2 GB). Then click ↻ Refresh above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama は実行中ですが、モデルがまだインストールされていません。コード作業には `ollama pull qwen2.5-coder:7b` (約 5 GB)、軽量なチャットモデルには `ollama pull llama3.2:3b` (約 2 GB) を実行してください。その後、上の ↻ 更新 をクリックしてください。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This backend needs an API key. Click ⚙ Settings (top of the AI dock) to paste your key for OpenRouter / OpenAI / Azure / Ollama Cloud, save, and pick a model from the dropdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>このバックエンドには APIキーが必要です。⚙ 設定 (AIドックの上部) をクリックして OpenRouter / OpenAI / Azure / Ollama Cloud のキーを貼り付けて保存し、ドロップダウンからモデルを選んでください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Detecting available models… If this hangs, click ↻ Refresh or switch the backend dropdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>利用可能なモデルを検出しています… 進まない場合は、↻ 更新 をクリックするか、バックエンドのドロップダウンを切り替えてください。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Pick a model first — see the dropdown above</source>
-        <translation type="unfinished"></translation>
+        <translation>先にモデルを選んでください — 上のドロップダウンを参照</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>⚠ Chart error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ グラフのエラー: %1</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>On Windows: download &lt;code&gt;notepatra-windows-x64-full.zip&lt;/code&gt; (or the &lt;code&gt;notepatra-full-*.msi&lt;/code&gt;) from the Releases page below and run it in place of your current install.</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows の場合: 下のリリースページから &lt;code&gt;notepatra-windows-x64-full.zip&lt;/code&gt; (または &lt;code&gt;notepatra-full-*.msi&lt;/code&gt;) をダウンロードし、現在のインストールの代わりに実行してください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Inline Vega-Lite charts aren&apos;t available on macOS.&lt;/b&gt; Homebrew&apos;s &lt;code&gt;qt@5&lt;/code&gt; no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so the macOS Full build is DuckDB-only. You can still copy this chart&apos;s spec with &lt;b&gt;View JSON instead&lt;/b&gt;, and the model&apos;s fenced &lt;code&gt;```chart&lt;/code&gt; blocks already render inline natively (QtCharts) on macOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;インラインの Vega-Lite グラフは macOS では使用できません。&lt;/b&gt; Homebrew の &lt;code&gt;qt@5&lt;/code&gt; には QtWebEngine が含まれなくなり、Apple Silicon 向けの Qt5 WebEngine もないため、macOS の Full ビルドは DuckDB のみに対応しています。&lt;b&gt;代わりに JSON を表示&lt;/b&gt; でこのグラフの仕様をコピーすることはでき、モデルが返す &lt;code&gt;```chart&lt;/code&gt; のフェンスブロックは macOS でもネイティブ (QtCharts) でインライン描画されます。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>On Linux: download the file named &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; (or &lt;code&gt;-linux-arm64-full&lt;/code&gt; for ARM), make it executable, and replace your existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;).</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux の場合: &lt;code&gt;notepatra-linux-x64-full&lt;/code&gt; (ARM の場合は &lt;code&gt;-linux-arm64-full&lt;/code&gt;) という名前のファイルをダウンロードして実行可能にし、既存の &lt;code&gt;notepatra&lt;/code&gt; バイナリ (通常は &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; または &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;) と置き換えてください。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Install Charts Pack</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフパックをインストール</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&lt;p&gt;&lt;b&gt;Inline Vega-Lite charts ship in the &quot;full&quot; build flavor (Linux and Windows).&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Notepatra ships two binaries per release:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Lite&lt;/b&gt; — what you&apos;re running now. The native &lt;code&gt;chart&lt;/code&gt; renderer (QtCharts) works everywhere; inline Vega-Lite (&lt;code&gt;generate_chart&lt;/code&gt;) charts do not.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Full&lt;/b&gt; — bundles the DuckDB engine on every platform, plus QtWebEngine for inline Vega-Lite charts on &lt;b&gt;Linux and Windows&lt;/b&gt; (macOS Full is DuckDB-only).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;Your settings, chat history, and connections are preserved when you swap binaries — they live in your config folder, not the binary itself.&lt;/p&gt;</source>
         <extracomment>%1 = platform-specific install instruction</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;&lt;b&gt;インラインの Vega-Lite グラフは &quot;full&quot; ビルド (Linux と Windows) に含まれています。&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Notepatra はリリースごとに 2 種類のバイナリを提供しています:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Lite&lt;/b&gt; — 現在実行中のものです。ネイティブの &lt;code&gt;chart&lt;/code&gt; レンダラー (QtCharts) はどこでも動作しますが、インラインの Vega-Lite (&lt;code&gt;generate_chart&lt;/code&gt;) グラフは動作しません。&lt;/li&gt;&lt;li&gt;&lt;b&gt;Full&lt;/b&gt; — すべてのプラットフォームで DuckDB エンジンを同梱し、さらに &lt;b&gt;Linux と Windows&lt;/b&gt; ではインライン Vega-Lite グラフ用の QtWebEngine も同梱しています (macOS の Full は DuckDB のみ)。&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;設定、チャット履歴、接続はバイナリを入れ替えても保持されます — これらはバイナリ自体ではなく設定フォルダーに保存されています。&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Open Releases Page</source>
-        <translation type="unfinished"></translation>
+        <translation>リリースページを開く</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location line="-1999"/>
         <source>This query changes data. Review the SQL before it runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>エージェントがこのファイルへの書き込みを求めています。ディスクに書き込まれる前に確認してください。</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>✓ Run query</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ クエリを実行</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>✓ Approve</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 承認</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Approve all writes this turn</source>
-        <translation type="unfinished"></translation>
+        <translation>このターンの書き込みをすべて承認</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reject</source>
-        <translation type="unfinished"></translation>
+        <translation>却下</translation>
     </message>
     <message>
         <location line="+1597"/>
         <source>Undo apply — files changed since apply</source>
-        <translation type="unfinished"></translation>
+        <translation>適用の取り消し — 適用後に変更されたファイル</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>These files changed since you applied them. Reverting will discard those changes:%1</source>
-        <translation type="unfinished"></translation>
+        <translation>次のファイルは適用後に変更されています。元に戻すとそれらの変更は破棄されます:%1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Revert them anyway, or skip them and revert only the unchanged files?</source>
-        <translation type="unfinished"></translation>
+        <translation>それでも元に戻しますか? それとも変更されたファイルをスキップして、変更のないファイルだけを元に戻しますか?</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Revert anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>それでも元に戻す</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Skip changed files</source>
-        <translation type="unfinished"></translation>
+        <translation>変更されたファイルをスキップ</translation>
     </message>
 </context>
 <context>
@@ -1697,238 +1717,242 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/ai_log_dialog.cpp" line="+52"/>
         <source>AI Interaction Log</source>
-        <translation type="unfinished"></translation>
+        <translation>AI対話ログ</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Backend:</source>
-        <translation type="unfinished"></translation>
+        <translation>バックエンド:</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+12"/>
         <source>(all)</source>
-        <translation type="unfinished"></translation>
+        <translation>(すべて)</translation>
     </message>
     <message>
         <location line="-2"/>
         <source>Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>モード:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>モデル:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>substring match — empty = all</source>
-        <translation type="unfinished"></translation>
+        <translation>部分一致 — 空欄 = すべて</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Export JSON…</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON をエクスポート…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Prune now</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐ整理</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Log AI interactions (7-day rotation)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI とのやり取りを記録 (7 日間でローテーション)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>When ON, every request/response sent to any cloud or local LLM is recorded into ~/.config/notepatra/ai-logs/interactions.db. Rows older than 7 days are auto-pruned. Total DB size capped at 50 MB. Credentials are scrubbed before write.</source>
-        <translation type="unfinished"></translation>
+        <translation>オンにすると、クラウドまたはローカルの LLM に送信されたすべてのリクエスト/レスポンスが ~/.config/notepatra/ai-logs/interactions.db に記録されます。7 日より古い行は自動的に削除されます。DB の合計サイズの上限は 50 MB です。認証情報は書き込み前に除去されます。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>When</source>
-        <translation type="unfinished"></translation>
+        <translation>日時</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Backend</source>
-        <translation type="unfinished"></translation>
+        <translation>バックエンド</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Model</source>
-        <translation type="unfinished"></translation>
+        <translation>モデル</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モード</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation>ロール</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビュー</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Tokens/Time</source>
-        <translation type="unfinished"></translation>
+        <translation>トークン/時間</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Select a row to view the full content.</source>
-        <translation type="unfinished"></translation>
+        <translation>行を選択すると内容全体が表示されます。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>%1 tok</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 トークン</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ミリ秒</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>When        : </source>
         <extracomment>Field labels in the detail pane, padded so the colons line up.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>日時          : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Session     : </source>
-        <translation type="unfinished"></translation>
+        <translation>セッション    : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Backend     : </source>
-        <translation type="unfinished"></translation>
+        <translation>バックエンド  : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Model       : </source>
-        <translation type="unfinished"></translation>
+        <translation>モデル        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mode        : </source>
-        <translation type="unfinished"></translation>
+        <translation>モード        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Role        : </source>
-        <translation type="unfinished"></translation>
+        <translation>ロール        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Prompt tok  : </source>
-        <translation type="unfinished"></translation>
+        <translation>入力トークン  : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Eval tok    : </source>
-        <translation type="unfinished"></translation>
+        <translation>出力トークン  : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Elapsed ms  : </source>
-        <translation type="unfinished"></translation>
+        <translation>経過 ms       : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool        : </source>
-        <translation type="unfinished"></translation>
+        <translation>ツール        : </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool args   :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>ツール引数    :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tool result :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>ツール結果    :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Content     :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>内容          :
+</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Error       :
 </source>
-        <translation type="unfinished"></translation>
+        <translation>エラー        :
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Export AI interaction log</source>
-        <translation type="unfinished"></translation>
+        <translation>AI対話ログをエクスポート</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>JSON files (*.json);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON ファイル (*.json);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>エクスポートに失敗しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not open %1 for writing</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を書き込み用に開けませんでした</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Export complete</source>
-        <translation type="unfinished"></translation>
+        <translation>エクスポートが完了しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Wrote %1 events to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 件のイベントを %2 に書き込みました</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pruned</source>
-        <translation type="unfinished"></translation>
+        <translation>整理しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rows older than 7 days dropped. DB size now %1 KB.</source>
-        <translation type="unfinished"></translation>
+        <translation>7 日より古い行を削除しました。現在の DB サイズは %1 KB です。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Logging disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>ログ記録を無効にしました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AI interaction recording is now OFF. Existing rows are preserved but no new events will be written until you re-enable from this toggle or Settings → Privacy.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI とのやり取りの記録はオフになりました。既存の行は保持されますが、この切り替えか [設定] → [プライバシー] で再度有効にするまで、新しいイベントは書き込まれません。</translation>
     </message>
 </context>
 <context>
@@ -1936,72 +1960,72 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/chart_modal.cpp" line="+32"/>
         <source>Chart Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフビューアー</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Could not render chart: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフを描画できませんでした: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>unknown error</source>
-        <translation type="unfinished"></translation>
+        <translation>不明なエラー</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Copy image</source>
-        <translation type="unfinished"></translation>
+        <translation>画像をコピー</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Export…</source>
-        <translation type="unfinished"></translation>
+        <translation>エクスポート…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>PNG · 1x (screen size)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 1x (画面サイズ)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>PNG · 2x (high-DPI)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 2x (高 DPI)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>PNG · 4x (poster)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG · 4x (ポスター)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>SVG · vector — interactive in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG · ベクター — ブラウザーで操作可能</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML · fully interactive (hover/zoom)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML · 完全にインタラクティブ (ホバー/ズーム)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Spec JSON — paste into vega-editor</source>
-        <translation type="unfinished"></translation>
+        <translation>仕様の JSON — vega-editor に貼り付け</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>SVG · Full build only (Linux/Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG · Full ビルドのみ (Linux/Windows)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML · Full build only (Linux/Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML · Full ビルドのみ (Linux/Windows)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+39"/>
@@ -2011,7 +2035,7 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+23"/>
         <location line="+14"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>保存に失敗しました</translation>
     </message>
     <message>
         <location line="-162"/>
@@ -2021,7 +2045,7 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+23"/>
         <location line="+14"/>
         <source>Could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に書き込めませんでした</translation>
     </message>
     <message>
         <location line="-160"/>
@@ -2029,118 +2053,118 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+90"/>
         <location line="+15"/>
         <source>Saved → %1</source>
-        <translation type="unfinished"></translation>
+        <translation>保存しました → %1</translation>
     </message>
     <message>
         <location line="-150"/>
         <source>Copy failed — chart not ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーに失敗しました — グラフの準備ができていません。</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+13"/>
         <source>Image copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>画像をクリップボードにコピーしました</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save chart as PNG</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフを PNG として保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PNG Image (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>PNG 画像 (*.png)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rendering %1× PNG…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1× PNG を描画しています…</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+38"/>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>エクスポートに失敗しました</translation>
     </message>
     <message>
         <location line="-37"/>
         <location line="+38"/>
         <source>Vega-Lite chart did not finish rendering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vega-Lite グラフの描画が完了しませんでした。</translation>
     </message>
     <message>
         <location line="-14"/>
         <location line="+26"/>
         <source>SVG export</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG エクスポート</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>SVG export requires the Charts Pack (Vega-Lite renderer).</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG エクスポートにはグラフパック (Vega-Lite レンダラー) が必要です。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save chart as SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフを SVG として保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SVG Image (*.svg)</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG 画像 (*.svg)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Rendering SVG…</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG を描画しています…</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Saved → %1 (open in a browser to interact)</source>
-        <translation type="unfinished"></translation>
+        <translation>保存しました → %1 (ブラウザーで開くと操作できます)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>SVG export requires the Charts Pack.</source>
-        <translation type="unfinished"></translation>
+        <translation>SVG エクスポートにはグラフパックが必要です。</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+20"/>
         <source>HTML export</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML エクスポート</translation>
     </message>
     <message>
         <location line="-19"/>
         <location line="+20"/>
         <source>Interactive HTML export requires the Charts Pack.</source>
-        <translation type="unfinished"></translation>
+        <translation>インタラクティブな HTML エクスポートにはグラフパックが必要です。</translation>
     </message>
     <message>
         <location line="-16"/>
         <source>Save chart as interactive HTML</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフをインタラクティブな HTML として保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML Document (*.html)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML ドキュメント (*.html)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Saved → %1 (full hover/zoom in a browser)</source>
-        <translation type="unfinished"></translation>
+        <translation>保存しました → %1 (ブラウザーでホバー/ズームが可能)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Save chart spec as JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフ仕様を JSON として保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>JSON spec (*.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON 仕様 (*.json)</translation>
     </message>
 </context>
 <context>
@@ -2148,7 +2172,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/chartrender.cpp" line="+131"/>
         <source>line/scatter spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>折れ線/散布図の仕様には &apos;x&apos; と &apos;y&apos; の列名が必要です。</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -2160,144 +2184,144 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+80"/>
         <location line="+79"/>
         <source>data array is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>data 配列が空です。</translation>
     </message>
     <message>
         <location line="-490"/>
         <source>bar spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>棒グラフの仕様には &apos;x&apos; と &apos;y&apos; の列名が必要です。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>no usable rows for bar chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>棒グラフに使える行がありません。</translation>
     </message>
     <message>
         <location line="+101"/>
         <source>pie spec needs &apos;label&apos; + &apos;value&apos; (or &apos;x&apos; + &apos;y&apos;) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>円グラフの仕様には &apos;label&apos; + &apos;value&apos; (または &apos;x&apos; + &apos;y&apos;) の列名が必要です。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>no usable rows for pie chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>円グラフに使える行がありません。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>area spec needs &apos;x&apos; and &apos;y&apos; column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>面グラフの仕様には &apos;x&apos; と &apos;y&apos; の列名が必要です。</translation>
     </message>
     <message>
         <location line="+75"/>
         <source>horizontal-bar spec needs &apos;x&apos; (category) and &apos;y&apos; (value) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>横棒グラフの仕様には &apos;x&apos; (カテゴリ) と &apos;y&apos; (値) の列名が必要です。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>no usable rows for horizontal-bar chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>横棒グラフに使える行がありません。</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>multi-bar spec needs &apos;x&apos; (category) column name.</source>
-        <translation type="unfinished"></translation>
+        <translation>複数系列棒グラフの仕様には &apos;x&apos; (カテゴリ) の列名が必要です。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>multi-bar spec needs &apos;y&apos; = array of value column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>複数系列棒グラフの仕様には &apos;y&apos; = 値の列名の配列が必要です。</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>value</source>
         <extracomment>Value-axis title when a chart plots several value columns.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>値</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>histogram spec needs &apos;x&apos; (numeric column) name.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒストグラムの仕様には &apos;x&apos; (数値列) の名前が必要です。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>no numeric values in column &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>列 &apos;%1&apos; に数値がありません。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>freq(%1)</source>
         <extracomment>Histogram bar-set name; %1 is the column name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>度数(%1)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Distribution of %1</source>
         <extracomment>Default histogram title; %1 is the column name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 の分布</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>度数</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>boxplot spec needs &apos;x&apos; (category) and &apos;y&apos; (numeric) column names.</source>
-        <translation type="unfinished"></translation>
+        <translation>箱ひげ図の仕様には &apos;x&apos; (カテゴリ) と &apos;y&apos; (数値) の列名が必要です。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>no usable rows for boxplot.</source>
-        <translation type="unfinished"></translation>
+        <translation>箱ひげ図に使える行がありません。</translation>
     </message>
     <message>
         <location line="+169"/>
         <source>&lt;br&gt;%1% of %2 total</source>
         <extracomment>Bar hover; %1 is a percentage, %2 the category total.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;合計 %2 のうち %1%</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;min %2 · Q1 %3&lt;br&gt;med %4&lt;br&gt;Q3 %5 · max %6</source>
         <extracomment>Box-plot hover: minimum, first quartile, median, third quartile, maximum.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;最小 %2 · Q1 %3&lt;br&gt;中央値 %4&lt;br&gt;Q3 %5 · 最大 %6</translation>
     </message>
     <message>
         <location line="+111"/>
         <source>View larger · export PNG/SVG/HTML/Spec</source>
-        <translation type="unfinished"></translation>
+        <translation>拡大表示 · PNG/SVG/HTML/仕様をエクスポート</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>%1 charts need the WebEngine-backed Vega renderer, which isn&apos;t available on macOS. Use a bar / line / scatter ```chart block instead.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 グラフには WebEngine ベースの Vega レンダラーが必要ですが、macOS では使用できません。代わりに棒 / 折れ線 / 散布図の ```chart ブロックを使ってください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 charts need the Full build (Linux/Windows) for the WebEngine-backed Vega renderer; the native ```chart types render in any build.</source>
         <extracomment>%1 is a chart type keyword such as heatmap (not translated).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 グラフには WebEngine ベースの Vega レンダラーを含む Full ビルド (Linux/Windows) が必要です。ネイティブの ```chart の種類はどのビルドでも描画できます。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unsupported chart type: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>サポートされていないグラフの種類: %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>View larger · save as PNG · copy</source>
-        <translation type="unfinished"></translation>
+        <translation>拡大表示 · PNG として保存 · コピー</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Chart spec JSON parse error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフ仕様の JSON 解析エラー: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Chart spec must be a JSON object.</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフ仕様は JSON オブジェクトである必要があります。</translation>
     </message>
 </context>
 <context>
@@ -2305,7 +2329,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/compare.cpp" line="+1512"/>
         <source>Compare — %1 ↔ %2</source>
-        <translation type="unfinished"></translation>
+        <translation>比較 — %1 ↔ %2</translation>
     </message>
 </context>
 <context>
@@ -2313,136 +2337,138 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="-845"/>
         <source>Lock Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>編集をロック</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Editing is unlocked. Lock to freeze the panes and recompare.</source>
-        <translation type="unfinished"></translation>
+        <translation>編集のロックが解除されています。ロックするとペインが固定され、再比較します。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+34"/>
         <source>Unlock Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>編集のロックを解除</translation>
     </message>
     <message>
         <location line="-33"/>
         <source>Locked by default. Unlock to edit the compare panes directly.</source>
-        <translation type="unfinished"></translation>
+        <translation>既定ではロックされています。ロックを解除すると比較ペインを直接編集できます。</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>&lt; Prev</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt; 前へ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Next &gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>次へ &gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recompare</source>
-        <translation type="unfinished"></translation>
+        <translation>再比較</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Close the compare view</source>
-        <translation type="unfinished"></translation>
+        <translation>比較ビューを閉じる</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ignore spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>空白を無視</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ignore case</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を無視</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Ignore empty lines</source>
-        <translation type="unfinished"></translation>
+        <translation>空行を無視</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Diff only</source>
-        <translation type="unfinished"></translation>
+        <translation>差分のみ</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>ON (default): show only Added / Deleted / Changed rows. Untick to see the full files with matching lines included. Original line numbers are preserved in the gutter either way.</source>
-        <translation type="unfinished"></translation>
+        <translation>オン (既定): 追加 / 削除 / 変更された行だけを表示します。オフにすると、一致する行も含めたファイル全体を表示します。どちらの場合も元の行番号はガターに表示されます。</translation>
     </message>
     <message>
         <location line="+78"/>
         <source>Left file</source>
-        <translation type="unfinished"></translation>
+        <translation>左のファイル</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Right file</source>
-        <translation type="unfinished"></translation>
+        <translation>右のファイル</translation>
     </message>
     <message>
         <location line="+430"/>
         <source>✓ Files are identical — %1 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ ファイルは同一です — %1 行</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>+%1 added   -%2 removed   %3 diffs   %4 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>+%1 追加   -%2 削除   %3 差分   %4 行</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Notepatra — Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — 比較</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The two files are identical.
 
 No differences found.</source>
-        <translation type="unfinished"></translation>
+        <translation>2 つのファイルは同一です。
+
+差分は見つかりませんでした。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Close comparison</source>
-        <translation type="unfinished"></translation>
+        <translation>比較を閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Keep open</source>
-        <translation type="unfinished"></translation>
+        <translation>開いたままにする</translation>
     </message>
     <message>
         <location line="+47"/>
         <location line="+13"/>
         <source>Diff %1/%2</source>
-        <translation type="unfinished"></translation>
+        <translation>差分 %1/%2</translation>
     </message>
     <message>
         <location line="+145"/>
         <source>Hunk %1/%2  ·  rows %3–%4</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンク %1/%2  ·  %3–%4 行</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Jump →</source>
-        <translation type="unfinished"></translation>
+        <translation>移動 →</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Scroll the diff to this hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>差分をこのハンクまでスクロール</translation>
     </message>
 </context>
 <context>
@@ -2450,92 +2476,92 @@ No differences found.</source>
     <message>
         <location filename="../src/curl_convert.cpp" line="+125"/>
         <source>Unterminated &apos; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos; の引用符が閉じられていません。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unterminated $&apos; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>$&apos; の引用符が閉じられていません。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Unterminated &quot; quote.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot; の引用符が閉じられていません。</translation>
     </message>
     <message>
         <location line="+113"/>
         <source>Not a curl command (it must start with curl).</source>
-        <translation type="unfinished"></translation>
+        <translation>curl コマンドではありません (curl で始まる必要があります)。</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Ignored -H &apos;%1&apos; (curl uses it to remove a header).</source>
-        <translation type="unfinished"></translation>
+        <translation>-H &apos;%1&apos; を無視しました (curl ではヘッダーの削除に使われます)。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Ignored malformed header: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>不正な形式のヘッダーを無視しました: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Body from file %1 was not read; paste the body into the Body tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル %1 のボディは読み込まれていません。ボディを [ボディ] タブに貼り付けてください。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>--data-urlencode %1 reads a file; it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>--data-urlencode %1 はファイルを読み込みますが、読み込みは行われませんでした。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>--json %1 reads a file; it was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>--json %1 はファイルを読み込みますが、読み込みは行われませんでした。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>-u without a password: the Authorization header uses an empty password.</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワードなしの -u: Authorization ヘッダーには空のパスワードが使われます。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Cookie file %1 was not read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cookie ファイル %1 は読み込まれていません。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>-k ignored: TLS certificate checks stay on.</source>
-        <translation type="unfinished"></translation>
+        <translation>-k を無視しました: TLS 証明書の検証は有効のままです。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>-L noted: the REST client shows redirects instead of following them.</source>
-        <translation type="unfinished"></translation>
+        <translation>-L を確認しました: RESTクライアントはリダイレクトに従わず、リダイレクトを表示します。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>-F (multipart form) is not supported; that part was skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>-F (マルチパートフォーム) はサポートされていません。その部分はスキップしました。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Ignored extra URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>余分な URL を無視しました: %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Option %1 needs a value.</source>
-        <translation type="unfinished"></translation>
+        <translation>オプション %1 には値が必要です。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Option -%1 needs a value.</source>
-        <translation type="unfinished"></translation>
+        <translation>オプション -%1 には値が必要です。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>No URL found in the curl command.</source>
-        <translation type="unfinished"></translation>
+        <translation>curl コマンドに URL が見つかりません。</translation>
     </message>
 </context>
 <context>
@@ -2543,354 +2569,354 @@ No differences found.</source>
     <message>
         <location filename="../src/dbconnections.cpp" line="+2592"/>
         <source>Database Connections</source>
-        <translation type="unfinished"></translation>
+        <translation>データベース接続</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>+ New</source>
-        <translation type="unfinished"></translation>
+        <translation>+ 新規</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>(custom — pick a driver below)</source>
-        <translation type="unfinished"></translation>
+        <translation>(カスタム — 下でドライバーを選択)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server (localhost, ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server (ローカルホスト、ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server (Notepatra local Docker, port 14330)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server (Notepatra のローカル Docker、ポート 14330)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL Server Express (named instance, ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL Server Express (名前付きインスタンス、ODBC)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Azure SQL Database (ODBC)</source>
-        <translation type="unfinished"></translation>
+        <translation>Azure SQL Database (ODBC 経由)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>PostgreSQL (localhost)</source>
-        <translation type="unfinished"></translation>
+        <translation>PostgreSQL (ローカルホスト)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>MySQL / MariaDB (localhost)</source>
-        <translation type="unfinished"></translation>
+        <translation>MySQL / MariaDB (ローカルホスト)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQLite (file on disk)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLite (ディスク上のファイル)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>DuckDB (file or :memory:)</source>
-        <translation type="unfinished"></translation>
+        <translation>DuckDB (ファイルまたは :memory:)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>default</source>
-        <translation type="unfinished"></translation>
+        <translation>既定</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Browse...</source>
-        <translation type="unfinished"></translation>
+        <translation>参照...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Preset:</source>
-        <translation type="unfinished"></translation>
+        <translation>プリセット:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>名前:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Driver:</source>
-        <translation type="unfinished"></translation>
+        <translation>ドライバー:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Host:</source>
-        <translation type="unfinished"></translation>
+        <translation>ホスト:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>ポート:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Database:</source>
-        <translation type="unfinished"></translation>
+        <translation>データベース:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>ユーザー名:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワード:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Options:</source>
-        <translation type="unfinished"></translation>
+        <translation>オプション:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Save Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>変更を保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Test</source>
-        <translation type="unfinished"></translation>
+        <translation>テスト</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Drivers not installed on this system: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>このシステムにインストールされていないドライバー: %1。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>All drivers available.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのドライバーが利用可能です。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>All sources (*.duckdb *.db *.csv *.parquet *.json);;DuckDB files (*.duckdb *.db);;CSV (*.csv);;Parquet (*.parquet);;JSON (*.json *.ndjson);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのソース (*.duckdb *.db *.csv *.parquet *.json);;DuckDB ファイル (*.duckdb *.db);;CSV (*.csv);;Parquet (*.parquet);;JSON (*.json *.ndjson);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>SQLite databases (*.db *.sqlite *.sqlite3);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLite データベース (*.db *.sqlite *.sqlite3);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Select database file</source>
-        <translation type="unfinished"></translation>
+        <translation>データベースファイルを選択</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(unnamed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(名前なし)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>New connection %1</source>
         <extracomment>Default name of a newly added database connection; %1 is its number.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>新しい接続 %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Delete connection?</source>
-        <translation type="unfinished"></translation>
+        <translation>接続を削除しますか?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete &apos;%1&apos;? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; を削除しますか? この操作は元に戻せません。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Saved changes (not yet written to disk — click OK to commit).</source>
-        <translation type="unfinished"></translation>
+        <translation>変更を保存しました (まだディスクには書き込まれていません — 確定するには OK をクリックしてください)。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✓ Connected successfully.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 接続に成功しました。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1</translation>
     </message>
     <message numerus="yes">
         <location line="+26"/>
         <source>You are about to delete &lt;b&gt;all %n&lt;/b&gt; saved database connection(s). The saved-connections file will be wiped.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>保存済みのデータベース接続 &lt;b&gt;%n 件すべて&lt;/b&gt; を削除しようとしています。保存済み接続のファイルは消去されます。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>You are about to remove &lt;b&gt;%n&lt;/b&gt; saved database connection(s) (was %1, now %2). The change writes immediately to disk.</source>
         <extracomment>%n = connections removed, %1 = count before, %2 = count after</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>保存済みのデータベース接続を &lt;b&gt;%n&lt;/b&gt; 件削除しようとしています (変更前 %1 件、変更後 %2 件)。この変更はすぐにディスクに書き込まれます。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Confirm deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>削除の確認</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;b&gt;This cannot be undone.&lt;/b&gt; Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;この操作は元に戻せません。&lt;/b&gt; 続行しますか?</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>保存に失敗しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に書き込めませんでした</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>/path/to/your.db</source>
-        <translation type="unfinished"></translation>
+        <translation>例: /path/to/your.db</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Optional: QSQLITE_OPEN_URI=1, QSQLITE_BUSY_TIMEOUT=5000, etc.</source>
-        <translation type="unfinished"></translation>
+        <translation>省略可能: QSQLITE_OPEN_URI=1、QSQLITE_BUSY_TIMEOUT=5000 など</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>:memory:    or    /path/to.duckdb    or    /path/to.csv    or    /path/to.parquet    or    s3://bucket/key</source>
-        <translation type="unfinished"></translation>
+        <translation>:memory:    または    /path/to.duckdb    または    /path/to.csv    または    /path/to.parquet    または    s3://bucket/key</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>S3 only: region;access_key_id;secret;session_token  (leave empty for non-S3)</source>
-        <translation type="unfinished"></translation>
+        <translation>S3 のみ: region;access_key_id;secret;session_token  (S3 以外は空欄のまま)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>e.g. master, NotepatraTest, tempdb</source>
-        <translation type="unfinished"></translation>
+        <translation>例: master、NotepatraTest、tempdb</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>127.0.0.1   (or SERVER\INSTANCE for named instances)</source>
-        <translation type="unfinished"></translation>
+        <translation>127.0.0.1   (名前付きインスタンスの場合は SERVER\INSTANCE)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>sa   (leave empty for Windows Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>sa   (Windows 認証の場合は空欄のまま)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>DRIVER={ODBC Driver 18 for SQL Server};Encrypt=no   (add Trusted_Connection=yes for Windows Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>DRIVER={ODBC Driver 18 for SQL Server};Encrypt=no   (Windows 認証の場合は Trusted_Connection=yes を追加)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>e.g. postgres, myapp_dev</source>
-        <translation type="unfinished"></translation>
+        <translation>例: postgres、myapp_dev</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>127.0.0.1</source>
-        <translation type="unfinished"></translation>
+        <translation>127.0.0.1</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>postgres</source>
-        <translation type="unfinished"></translation>
+        <translation>例: postgres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optional: sslmode=disable;connect_timeout=10  (use sslmode=require for production / managed PG)</source>
-        <translation type="unfinished"></translation>
+        <translation>省略可能: sslmode=disable;connect_timeout=10  (本番環境やマネージド PG では sslmode=require を使用)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>e.g. mysql, myapp_dev</source>
-        <translation type="unfinished"></translation>
+        <translation>例: mysql、myapp_dev</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>root</source>
-        <translation type="unfinished"></translation>
+        <translation>例: root</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Optional: SSL_CA=/path/to/ca.pem;MYSQL_OPT_CONNECT_TIMEOUT=10</source>
-        <translation type="unfinished"></translation>
+        <translation>省略可能: SSL_CA=/path/to/ca.pem;MYSQL_OPT_CONNECT_TIMEOUT=10</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>paste from MSSQL_SA_PASSWORD in docker/sql-server-local.yml</source>
-        <translation type="unfinished"></translation>
+        <translation>docker/sql-server-local.yml の MSSQL_SA_PASSWORD から貼り付け</translation>
     </message>
     <message>
         <location line="+77"/>
         <source>&lt;b&gt;SQL Server / ODBC driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux (Debian/Ubuntu):&lt;/b&gt; install Qt&apos;s ODBC plugin &lt;i&gt;and&lt;/i&gt; Microsoft&apos;s ODBC driver:&lt;br&gt;&lt;code&gt;sudo apt-get install libqt5sql5-odbc unixodbc-dev&lt;/code&gt;&lt;br&gt;&lt;code&gt;curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&lt;/code&gt;&lt;br&gt;&lt;code&gt;sudo ACCEPT_EULA=Y apt-get install msodbcsql18&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew tap microsoft/mssql-release &amp;amp;&amp;amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;SQL Server / ODBC ドライバーがありません。&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux (Debian/Ubuntu):&lt;/b&gt; Qt の ODBC プラグイン&lt;i&gt;と&lt;/i&gt; Microsoft の ODBC ドライバーをインストールしてください:&lt;br&gt;&lt;code&gt;sudo apt-get install libqt5sql5-odbc unixodbc-dev&lt;/code&gt;&lt;br&gt;&lt;code&gt;curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg&lt;/code&gt;&lt;br&gt;&lt;code&gt;sudo ACCEPT_EULA=Y apt-get install msodbcsql18&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew tap microsoft/mssql-release &amp;amp;&amp;amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; Qt に同梱済みです — Notepatra を再起動してください。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;PostgreSQL driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-psql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; already bundled with &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;PostgreSQL ドライバーがありません。&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-psql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew install qt@5&lt;/code&gt; に同梱済み&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; Qt に同梱済みです — Notepatra を再起動してください。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;MySQL driver is missing.&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-mysql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; already bundled with &lt;code&gt;brew install qt@5&lt;/code&gt;&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; already bundled with Qt — restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;MySQL ドライバーがありません。&lt;/b&gt;&lt;br&gt;&lt;b&gt;Linux:&lt;/b&gt; &lt;code&gt;sudo apt-get install libqt5sql5-mysql&lt;/code&gt;&lt;br&gt;&lt;b&gt;macOS:&lt;/b&gt; &lt;code&gt;brew install qt@5&lt;/code&gt; に同梱済み&lt;br&gt;&lt;b&gt;Windows:&lt;/b&gt; Qt に同梱済みです — Notepatra を再起動してください。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;DuckDB isn&apos;t in this Lite build.&lt;/b&gt; Download the &lt;b&gt;Full&lt;/b&gt; release — Linux, macOS and Windows Full all bundle the DuckDB v1.1.3 engine next to the binary. (Developers can also build the Full flavor from source with &lt;code&gt;-DNOTEPATRA_FULL=ON&lt;/code&gt;.)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;この Lite ビルドには DuckDB が含まれていません。&lt;/b&gt; &lt;b&gt;Full&lt;/b&gt; リリースをダウンロードしてください — Linux、macOS、Windows の Full にはいずれも DuckDB v1.1.3 エンジンがバイナリと一緒に同梱されています。(開発者は &lt;code&gt;-DNOTEPATRA_FULL=ON&lt;/code&gt; を指定してソースから Full をビルドすることもできます。)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;%1 plugin is not available on this system.&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;このシステムでは %1 プラグインを使用できません。&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for a local SQL Server, run &lt;code&gt;bash scripts/sql-server-local-setup.sh&lt;/code&gt; to spin up a Docker container + seed a sample DB. Named instances (&lt;code&gt;SERVER\SQLEXPRESS&lt;/code&gt;) use the SQL Browser service — leave Port at &lt;i&gt;default&lt;/i&gt;. Windows Auth: clear Username + add &lt;code&gt;Trusted_Connection=yes&lt;/code&gt; in Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ヒント:&lt;/b&gt; ローカルの SQL Server を使う場合は、&lt;code&gt;bash scripts/sql-server-local-setup.sh&lt;/code&gt; を実行すると Docker コンテナーが起動し、サンプル DB が投入されます。名前付きインスタンス (&lt;code&gt;SERVER\SQLEXPRESS&lt;/code&gt;) は SQL Browser サービスを使うため、ポートは &lt;i&gt;既定&lt;/i&gt; のままにしてください。Windows 認証: ユーザー名を空にし、オプションに &lt;code&gt;Trusted_Connection=yes&lt;/code&gt; を追加します。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for managed Postgres (RDS, Cloud SQL, Neon), add &lt;code&gt;sslmode=require&lt;/code&gt; in Options. For Unix-socket connections, leave Host empty and put the socket dir in Options as &lt;code&gt;host=/var/run/postgresql&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ヒント:&lt;/b&gt; マネージド Postgres (RDS、Cloud SQL、Neon) の場合は、オプションに &lt;code&gt;sslmode=require&lt;/code&gt; を追加してください。Unix ソケット接続の場合は、ホストを空にし、ソケットのディレクトリをオプションに &lt;code&gt;host=/var/run/postgresql&lt;/code&gt; として指定します。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; for TLS-required servers (RDS, PlanetScale), add &lt;code&gt;SSL_CA=/path/to/ca.pem&lt;/code&gt; in Options. For Unix sockets, set Host to an empty string and add &lt;code&gt;UNIX_SOCKET=/var/run/mysqld/mysqld.sock&lt;/code&gt; in Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ヒント:&lt;/b&gt; TLS が必須のサーバー (RDS、PlanetScale) の場合は、オプションに &lt;code&gt;SSL_CA=/path/to/ca.pem&lt;/code&gt; を追加してください。Unix ソケットの場合は、ホストを空文字列にし、オプションに &lt;code&gt;UNIX_SOCKET=/var/run/mysqld/mysqld.sock&lt;/code&gt; を追加します。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; SQLite is file-based — no host / port / credentials. Use &lt;b&gt;Browse…&lt;/b&gt; to pick the .db file. The file is created if it doesn&apos;t exist on first connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ヒント:&lt;/b&gt; SQLite はファイルベースです — ホスト / ポート / 認証情報は不要です。&lt;b&gt;参照…&lt;/b&gt; で .db ファイルを選んでください。ファイルが存在しない場合は、初回接続時に作成されます。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Tip:&lt;/b&gt; the Database field accepts &lt;code&gt;:memory:&lt;/code&gt;, a .duckdb file, or a path to CSV / Parquet / JSON / S3 — DuckDB reads them all directly. For S3 sources, fill Options with &lt;code&gt;region;access_key_id;secret;session_token&lt;/code&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ヒント:&lt;/b&gt; [データベース] 欄には &lt;code&gt;:memory:&lt;/code&gt;、.duckdb ファイル、または CSV / Parquet / JSON / S3 へのパスを指定できます — DuckDB はいずれも直接読み込みます。S3 ソースの場合は、オプションに &lt;code&gt;region;access_key_id;secret;session_token&lt;/code&gt; を指定してください。</translation>
     </message>
 </context>
 <context>
@@ -2898,158 +2924,158 @@ No differences found.</source>
     <message>
         <location filename="../src/dbtree.cpp" line="+273"/>
         <source>Database Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>データベースブラウザー</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Browse your saved database connections. Click a connection to load its tables (lazy — only fetched on click). Right-click a table for schema export, sampling, or quick queries.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存済みのデータベース接続を参照します。接続をクリックするとテーブルを読み込みます (遅延読み込み — クリックしたときだけ取得します)。テーブルを右クリックすると、スキーマのエクスポート、サンプリング、クイッククエリを利用できます。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Connection:</source>
-        <translation type="unfinished"></translation>
+        <translation>接続:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(no connections saved)</source>
-        <translation type="unfinished"></translation>
+        <translation>(保存済みの接続なし)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>↻ Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>↻ 更新</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Re-introspect the selected connection</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した接続を再取得</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>フィルター:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>type to filter tables / columns</source>
-        <translation type="unfinished"></translation>
+        <translation>入力してテーブル / 列を絞り込み</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Object</source>
-        <translation type="unfinished"></translation>
+        <translation>オブジェクト</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>種類</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Detail</source>
-        <translation type="unfinished"></translation>
+        <translation>詳細</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>No DB connections saved. Add one in Tools → Database Connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存済みのDB接続がありません。[ツール] → [データベース接続] で追加してください。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click a connection to load its schema.</source>
-        <translation type="unfinished"></translation>
+        <translation>接続をクリックするとスキーマを読み込みます。</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+36"/>
         <source>(click to load)</source>
-        <translation type="unfinished"></translation>
+        <translation>(クリックして読み込み)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>✗ Connection &apos;%1&apos; not found</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 接続 &apos;%1&apos; が見つかりません</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Loading schema for %1 …</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のスキーマを読み込んでいます …</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✗ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>(default)</source>
         <comment>database schema</comment>
-        <translation type="unfinished"></translation>
+        <translation>(既定)</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n tables</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のテーブル</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>%n cols</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 列</numerusform>
         </translation>
     </message>
     <message>
         <location line="-28"/>
         <source>✗ %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1: %2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(no tables)</source>
-        <translation type="unfinished"></translation>
+        <translation>(テーブルなし)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 connected — 0 tables</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に接続 — 0 テーブル</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>%1 connected — %2 tables across %3 schemas</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に接続 — %3 スキーマに %2 テーブル</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Send schema to AI</source>
-        <translation type="unfinished"></translation>
+        <translation>スキーマを AI に送信</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sample 10 rows (clipboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>10 行をサンプリング (クリップボード)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy SELECT * (clipboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>SELECT * をコピー (クリップボード)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Schema for %1 pinned for next AI prompt</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 のスキーマを次の AI プロンプト用に固定しました</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✓ SELECT … LIMIT 10 copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ SELECT … LIMIT 10 をクリップボードにコピーしました</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✓ SELECT * copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ SELECT * をクリップボードにコピーしました</translation>
     </message>
 </context>
 <context>
@@ -3057,73 +3083,73 @@ No differences found.</source>
     <message>
         <location filename="../src/diagram/diagram_ai_dialog.cpp" line="+65"/>
         <source>Generate diagram with AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI でダイアグラムを生成</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>モデル:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Describe the diagram you want:</source>
-        <translation type="unfinished"></translation>
+        <translation>作成したいダイアグラムを説明してください:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>e.g. A user-login flow: enter credentials, validate, go to the dashboard on success or show an error and retry. Users are stored in a database.</source>
-        <translation type="unfinished"></translation>
+        <translation>例: ユーザーのログインフロー: 認証情報を入力して検証し、成功したらダッシュボードへ移動、失敗したらエラーを表示して再試行する。ユーザーはデータベースに保存されている。</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+47"/>
         <source>Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>生成</translation>
     </message>
     <message>
         <location line="-40"/>
         <source>Review — edit freely before inserting:</source>
-        <translation type="unfinished"></translation>
+        <translation>確認 — 挿入する前に自由に編集できます:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generated .npd appears here for review.</source>
-        <translation type="unfinished"></translation>
+        <translation>生成された .npd は確認用にここに表示されます。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>挿入</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>生成中…</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Type a description first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に説明を入力してください。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Generating with the local model…</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルモデルで生成しています…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Generating with %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で生成しています…</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Review the .npd above, then Insert (or Generate again).</source>
-        <translation type="unfinished"></translation>
+        <translation>上の .npd を確認してから [挿入] を押してください (または再度 [生成])。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Generation failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>生成に失敗しました: %1</translation>
     </message>
 </context>
 <context>
@@ -3132,105 +3158,105 @@ No differences found.</source>
         <location filename="../src/diagram/diagram_editor.cpp" line="+47"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
-        <translation type="unfinished"></translation>
+        <translation>新規</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Start a new diagram from a template</source>
-        <translation type="unfinished"></translation>
+        <translation>テンプレートから新しいダイアグラムを作成</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Flow chart</source>
-        <translation type="unfinished"></translation>
+        <translation>フローチャート</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>ER diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ER図</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>System design</source>
-        <translation type="unfinished"></translation>
+        <translation>システム設計</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Open</source>
         <comment>verb: open a diagram file</comment>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open a .npd diagram file</source>
-        <translation type="unfinished"></translation>
+        <translation>.npd ダイアグラムファイルを開く</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Save the .npd source</source>
-        <translation type="unfinished"></translation>
+        <translation>.npd ソースを保存</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>AI Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 生成</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Describe a diagram in words; review the generated .npd before inserting</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムを言葉で説明し、生成された .npd を確認してから挿入します</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+218"/>
         <source>Import Mermaid</source>
-        <translation type="unfinished"></translation>
+        <translation>Mermaid をインポート</translation>
     </message>
     <message>
         <location line="-216"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
-        <translation type="unfinished"></translation>
+        <translation>Mermaid のフローチャートを貼り付けて .npd に変換</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>エクスポート</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Export the rendered diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>描画されたダイアグラムをエクスポート</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Fit</source>
         <comment>button: fit the diagram to the view</comment>
-        <translation type="unfinished"></translation>
+        <translation>全体表示</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fit the diagram to the view</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムをビューに合わせる</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How to create a diagram + .npd syntax (shapes, icons, arrows)</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムの作成方法と .npd の構文 (図形、アイコン、矢印)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>New diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいダイアグラム</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -3240,69 +3266,75 @@ node a (Start)
 node b [Process]
 a -&gt; b : go</source>
         <extracomment>The lines after the blank line are .npd source code: keep them unchanged.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ここに .npd を書くか、[新規 ▾] からテンプレートを選んでください。
+
+node a (Start)
+node b [Process]
+a -&gt; b : go</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 · %2 · 解析エラーなし</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n node(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n ノード</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n edge(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n エッジ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%1 · (%n node(s))</source>
         <extracomment>%1 is a .npd parse error (English; it is shared with the AI and MCP tools).</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · (%n ノード)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+17"/>
         <location line="+4"/>
         <source>Open diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムを開く</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>Notepatra diagram (*.npd);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra ダイアグラム (*.npd);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Could not read:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込めませんでした:
+%1</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+18"/>
         <source>Save diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムを保存</translation>
     </message>
     <message>
         <location line="-17"/>
         <source>Notepatra diagram (*.npd)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra ダイアグラム (*.npd)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Could not write:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>書き込めませんでした:
+%1</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -3310,43 +3342,46 @@ a -&gt; b : go</source>
 %1
 
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>書き込めませんでした:
+%1
+
+%2</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Export diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムをエクスポート</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 (*.%2);;All files (*)</source>
         <extracomment>File-dialog filter; %1 is a format name such as PNG, %2 its extension.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (*.%2);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Exported %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 をエクスポートしました</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Paste a Mermaid flowchart, then Import:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mermaid のフローチャートを貼り付けて [インポート] を押してください:</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>インポート</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing to import.</source>
-        <translation type="unfinished"></translation>
+        <translation>インポートするものがありません。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Diagrams — how to create one</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラム — 作成方法</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -3440,7 +3475,95 @@ check -&amp;gt; start : no
 dash -&amp;gt; db&lt;/pre&gt;
 </source>
         <extracomment>Rich-text help page: translate the prose; keep the HTML tags and the .npd source lines inside &lt;pre&gt; and &lt;code&gt; unchanged.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>
+&lt;h2&gt;ダイアグラムを作成する 3 つの方法&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;b&gt;AI 生成&lt;/b&gt; — クリックして、作りたいものを普通の言葉で説明し
+    (「検証付きのログインフロー、ユーザーはデータベースに保存」)、生成された
+    ダイアグラムを確認してから挿入します。&lt;i&gt;構文を覚える必要はありません。&lt;/i&gt;&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;新規&lt;/b&gt; — フロー、ER、システムのテンプレートから始めて調整します。&lt;/li&gt;
+&lt;li&gt;左のペインに &lt;b&gt;.npd を書く&lt;/b&gt; — 入力に合わせて右のキャンバスが更新されます。
+    (Mermaid のフローチャートがすでにある場合は &lt;b&gt;Mermaid をインポート&lt;/b&gt;。)&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;h3&gt;図形 — ノードの輪郭&lt;/h3&gt;
+&lt;pre&gt;node a (Start)          角丸   — 開始 / 終了
+node b [Process]        四角形 — 既定
+node c {Valid?}         ひし形 — 判断
+node d ([Users])        円柱 — データベース&lt;/pre&gt;
+
+&lt;h3&gt;アイコン — リッチなグリフ&lt;/h3&gt;
+&lt;pre&gt;icon db :database &quot;Users DB&quot;&lt;/pre&gt;
+&lt;p&gt;アイコン名: &lt;code&gt;database, server, user, patient, hospital, document,
+cloud, gear, table, process, decision, chart&lt;/code&gt;。&lt;/p&gt;
+
+&lt;h3&gt;矢印 &amp;amp; 接続&lt;/h3&gt;
+&lt;pre&gt;a -&amp;gt; b                  a から b への矢印
+a -&amp;gt; b : yes            ラベル付きの矢印 (コロンの前にスペース)
+a &amp;lt;-&amp;gt; b : sync          双方向 (ラベルは省略可能)
+a -.-&amp;gt; b                破線 — 非同期 / 任意 / ベストエフォート
+a &amp;lt;.-&amp;gt; b                双方向の破線
+a -&amp;gt; b -&amp;gt; c : ok        連結 — a から b、次に b から c。ラベルは最後の区間に付きます&lt;/pre&gt;
+&lt;p&gt;色は接続の行ではなく &lt;b&gt;node&lt;/b&gt; の行に指定します (下記参照)。&lt;/p&gt;
+
+&lt;h3&gt;図形をすっきり保つ — 詳細はホバーで&lt;/h3&gt;
+&lt;pre&gt;node dash [Dashboard] :: &quot;Loads the saved session and open tabs&quot;&lt;/pre&gt;
+&lt;p&gt;短いテキストは図形内に表示され、ノードにカーソルを合わせると全文が表示されます。&lt;/p&gt;
+
+&lt;h3&gt;記号ごとに色を付ける (省略可能)&lt;/h3&gt;
+&lt;pre&gt;node start (Start) green
+node proc  [Process] #1565c0
+node check {Valid?} orange
+node err   [Error] red&lt;/pre&gt;
+&lt;p&gt;&lt;b&gt;図形の後ろ&lt;/b&gt;に色を追加します — &lt;code&gt;#hex&lt;/code&gt; 値 (&lt;code&gt;#1565c0&lt;/code&gt;)
+または一般的な色名 (green、blue、orange、red、teal、purple…)。&lt;b&gt;明るい&lt;/b&gt;パレット
+(paper、slate) ではノードが&lt;b&gt;淡く色付け&lt;/b&gt;されます: 色の薄い塗り、濃い色の
+枠線、通常の暗い文字です。&lt;b&gt;暗い&lt;/b&gt;パレットではノードが単色で塗りつぶされ、
+文字のコントラストは自動調整されます。どちらでも読みやすさは保たれます。色のないノードは
+ダイアグラムの&lt;b&gt;パレット&lt;/b&gt;に従うため、すべて色なしにするとすっきりしたモノクロの外観になります。&lt;/p&gt;
+&lt;p&gt;色は&lt;b&gt;すべての種類のノードとすべてのダイアグラム&lt;/b&gt;で使えます — 四角形、角丸、判断、
+データベースの円柱 (&lt;code&gt;node t ([Table]) green&lt;/code&gt;)、アイコン
+(&lt;code&gt;icon db :database &quot;DB&quot; #1565c0&lt;/code&gt;) を、フロー、ER、&lt;em&gt;および&lt;/em&gt;システムのダイアグラムで同様に使えます。
+色は図形の後ろ、&lt;code&gt;::&lt;/code&gt; のホバーより前に置きます。&lt;/p&gt;
+
+&lt;h3&gt;グループ化、注釈、説明&lt;/h3&gt;
+&lt;pre&gt;group &quot;Edge tier&quot; : cdn api      それらのノードの背後にラベル付きの枠を描画
+note api &quot;Rate-limited to 100 rps&quot;   ノードの横に固定される小さなカード
+legend dashed &quot;async&quot;            凡例の行 — 破線の見本
+legend #cc785c &quot;hot path&quot;        凡例の行 — 色の見本&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;group&lt;/code&gt; 内のすべての ID は実在するノードである必要があり、ノードは
+&lt;b&gt;1 つ&lt;/b&gt;のグループにしか属せません。凡例のボックスは、少なくとも 1 行の
+&lt;code&gt;legend&lt;/code&gt; 行を書いた場合にのみ表示されます。&lt;/p&gt;
+
+&lt;h3&gt;タイトル、方向、パレット、キャプション&lt;/h3&gt;
+&lt;pre&gt;diagram flow            flow | er | system
+title &quot;User Login&quot;
+direction LR            TB (上から下、既定) | LR (左から右)
+palette auto            auto | paper | slate | clay | ocean | forest | mono | default
+textbox &quot;A caption shown under the diagram.&quot;&lt;/pre&gt;
+&lt;p&gt;&lt;b&gt;auto&lt;/b&gt; (palette 行を書かない場合の既定) はアプリのテーマに従います:
+ライトテーマでは明るい &lt;b&gt;paper&lt;/b&gt; パレット、ダークテーマでは暗い &lt;b&gt;default&lt;/b&gt;
+パレットになります。&lt;b&gt;paper&lt;/b&gt; と &lt;b&gt;slate&lt;/b&gt; は明るく、それ以外は暗いパレットです。&lt;/p&gt;
+
+&lt;h3&gt;キャンバス &amp;amp; エクスポート&lt;/h3&gt;
+&lt;p&gt;ドラッグでパン、スクロールでズーム、ダブルクリックで全体表示します。描画されたダイアグラムは
+&lt;b&gt;エクスポート&lt;/b&gt; ボタンで書き出せます — どのビルドでも &lt;b&gt;PNG、JPEG、PDF&lt;/b&gt;、さらに
+Qt に Svg モジュール / WebP 画像プラグインがある場合は &lt;b&gt;SVG、HTML、WebP&lt;/b&gt; にも対応します。
+メニューには、このビルドで実際に書き出せる形式だけが表示されます。&lt;/p&gt;
+
+&lt;h3&gt;完全な例&lt;/h3&gt;
+&lt;pre&gt;diagram flow
+title &quot;User Login&quot;
+palette auto
+node start (Start) green
+node check {Valid?} orange
+node dash [Dashboard] #1565c0 :: &quot;Loads saved session + tabs&quot;
+icon db :database &quot;Users&quot;
+start -&amp;gt; check
+check -&amp;gt; dash : yes
+check -&amp;gt; start : no
+dash -&amp;gt; db&lt;/pre&gt;
+</translation>
     </message>
 </context>
 <context>
@@ -3448,7 +3571,7 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/diagram/diagram_view.cpp" line="+83"/>
         <source>Diagram preview — type .npd on the left</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムのプレビュー — 左に .npd を入力してください</translation>
     </message>
 </context>
 <context>
@@ -3456,42 +3579,42 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location filename="../src/edit_plan.cpp" line="+375"/>
         <source>Apply All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて適用</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write every file in the plan to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>プラン内のすべてのファイルをディスクに書き込む</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Apply Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>選択項目を適用</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write only checked files</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックしたファイルだけを書き込む</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reject All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて却下</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard the plan without writing any files</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを書き込まずにプランを破棄</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>↶ Undo apply</source>
-        <translation type="unfinished"></translation>
+        <translation>↶ 適用を取り消す</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Restore the files from the last Apply to their previous content</source>
-        <translation type="unfinished"></translation>
+        <translation>最後に適用したファイルを以前の内容に戻す</translation>
     </message>
 </context>
 <context>
@@ -3499,27 +3622,27 @@ dash -&amp;gt; db&lt;/pre&gt;
     <message>
         <location line="-189"/>
         <source>Include in Apply Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>[選択項目を適用] に含める</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>✓ applied</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 適用済み</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>差分</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show before/after preview</source>
-        <translation type="unfinished"></translation>
+        <translation>変更前/変更後のプレビューを表示</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove this edit from the plan</source>
-        <translation type="unfinished"></translation>
+        <translation>この編集をプランから削除</translation>
     </message>
 </context>
 <context>
@@ -3528,17 +3651,17 @@ dash -&amp;gt; db&lt;/pre&gt;
         <location filename="../src/editor.cpp" line="+303"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 px、%2 px</translation>
     </message>
     <message>
         <location line="+540"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」を開きませんでした: %2 GB はメモリ上限の %3 GB を超えています。[環境設定] → [編集] → [大きなファイル] で上限を引き上げてから、もう一度ファイルを開いてください。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Large file</source>
-        <translation type="unfinished"></translation>
+        <translation>大きなファイル</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3547,102 +3670,106 @@ dash -&amp;gt; db&lt;/pre&gt;
 Notepatra can open it, but loading needs roughly that much free RAM and may be slow or fail on a low-memory system. You can raise the limit in Preferences → Editing → Large files.
 
 Open it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」は %2 GB で、メモリ上限の %3 GB を超えています。
+
+Notepatra で開くことはできますが、読み込みにはほぼ同じ量の空き RAM が必要で、メモリの少ないシステムでは遅くなったり失敗したりする可能性があります。上限は [環境設定] → [編集] → [大きなファイル] で引き上げられます。
+
+それでも開きますか?</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>&quot;%1&quot;: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」: %2</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー</translation>
     </message>
     <message>
         <location line="+135"/>
         <source>Unknown encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>不明なエンコード</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not find a codec for %1. Falling back to UTF-8.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のコーデックが見つかりませんでした。UTF-8 を使用します。</translation>
     </message>
     <message>
         <location line="+180"/>
         <source>Pixel rulers</source>
-        <translation type="unfinished"></translation>
+        <translation>ピクセルルーラー</translation>
     </message>
     <message>
         <location line="+609"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す(&amp;U)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直し(&amp;R)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>切り取り(&amp;T)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー(&amp;C)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>貼り付け(&amp;P)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて選択(&amp;A)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Toggle &amp;Line Comment  (no syntax for %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>行コメントの切り替え(&amp;L)  (%1 には該当する構文がありません)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Line Comment  (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>行コメントの切り替え(&amp;L)  (%1)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Toggle &amp;Block Comment  (no syntax for %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックコメントの切り替え(&amp;B)  (%1 には該当する構文がありません)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Block Comment  (%1 %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックコメントの切り替え(&amp;B)  (%1 %2)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Comment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>行をコメント化(&amp;K)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Uncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>行のコメントを解除(&amp;N)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Co&amp;mment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックをコメント化(&amp;M)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Un&amp;comment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックのコメントを解除(&amp;E)</translation>
     </message>
 </context>
 <context>
@@ -3650,12 +3777,12 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fileexplorer.cpp" line="+202"/>
         <source>Hide &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」を非表示</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Show hidden (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>非表示にした項目を表示 (%1)</translation>
     </message>
 </context>
 <context>
@@ -3663,32 +3790,32 @@ Open it anyway?</source>
     <message>
         <location filename="../src/findreplace.cpp" line="+53"/>
         <source>Find / Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>検索 / 置換</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>置換</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find in Files</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル内検索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mark</source>
-        <translation type="unfinished"></translation>
+        <translation>マーク</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to</source>
-        <translation type="unfinished"></translation>
+        <translation>移動</translation>
     </message>
     <message>
         <location line="+33"/>
@@ -3696,97 +3823,97 @@ Open it anyway?</source>
         <location line="+88"/>
         <location line="+68"/>
         <source>Find what:</source>
-        <translation type="unfinished"></translation>
+        <translation>検索する文字列:</translation>
     </message>
     <message>
         <location line="-250"/>
         <location line="+113"/>
         <source>Match &amp;case</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を区別する(&amp;C)</translation>
     </message>
     <message>
         <location line="-112"/>
         <location line="+113"/>
         <source>Match &amp;whole word only</source>
-        <translation type="unfinished"></translation>
+        <translation>単語単位で探す(&amp;W)</translation>
     </message>
     <message>
         <location line="-112"/>
         <location line="+113"/>
         <source>Wra&amp;p around</source>
-        <translation type="unfinished"></translation>
+        <translation>折り返して検索する(&amp;P)</translation>
     </message>
     <message>
         <location line="-105"/>
         <location line="+113"/>
         <source>Search Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>検索モード</translation>
     </message>
     <message>
         <location line="-111"/>
         <source>&amp;Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>標準(&amp;M)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>E&amp;xtended (\n, \r, \t, \0, \x...)</source>
-        <translation type="unfinished"></translation>
+        <translation>拡張(&amp;X) (\n, \r, \t, \0, \x...)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Regular &amp;expression</source>
-        <translation type="unfinished"></translation>
+        <translation>正規表現(&amp;E)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>. matches &amp;newline</source>
-        <translation type="unfinished"></translation>
+        <translation>. を改行にも一致させる(&amp;I)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation>方向</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Up</source>
-        <translation type="unfinished"></translation>
+        <translation>上へ(&amp;U)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Down</source>
-        <translation type="unfinished"></translation>
+        <translation>下へ(&amp;D)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>In se&amp;lection</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲内(&amp;L)</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+88"/>
         <source>Find &amp;Next</source>
-        <translation type="unfinished"></translation>
+        <translation>次を検索(&amp;N)</translation>
     </message>
     <message>
         <location line="-87"/>
         <source>Find Pre&amp;vious</source>
-        <translation type="unfinished"></translation>
+        <translation>前を検索(&amp;V)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Coun&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>カウント(&amp;T)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find All in Current</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のドキュメントですべて検索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find All in All &amp;Opened</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているすべてのドキュメントですべて検索(&amp;O)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3795,212 +3922,212 @@ Open it anyway?</source>
         <location line="+47"/>
         <location line="+45"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="-218"/>
         <source>Replace with:</source>
-        <translation type="unfinished"></translation>
+        <translation>置換後の文字列:</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>標準</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Extended</source>
-        <translation type="unfinished"></translation>
+        <translation>拡張</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+84"/>
         <location line="+48"/>
         <source>Regex</source>
-        <translation type="unfinished"></translation>
+        <translation>正規表現</translation>
     </message>
     <message>
         <location line="-126"/>
         <source>In selection</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲内</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>置換(&amp;R)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて置換(&amp;A)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace All in All &amp;Opened</source>
-        <translation type="unfinished"></translation>
+        <translation>開いているすべてのドキュメントですべて置換(&amp;O)</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>ディレクトリ:</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Filters:</source>
-        <translation type="unfinished"></translation>
+        <translation>フィルター:</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+48"/>
         <source>Match case</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を区別</translation>
     </message>
     <message>
         <location line="-47"/>
         <location line="+48"/>
         <source>Whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>単語単位</translation>
     </message>
     <message>
         <location line="-46"/>
         <source>In all sub-folders</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのサブフォルダー</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hidden folders</source>
-        <translation type="unfinished"></translation>
+        <translation>隠しフォルダー</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Find All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて検索</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Select Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>ディレクトリを選択</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Purge for each search</source>
-        <translation type="unfinished"></translation>
+        <translation>検索のたびに消去</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Mark All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてマーク</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clear All Marks</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのマークを消去</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>All marks cleared</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのマークを消去しました</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Line</source>
-        <translation type="unfinished"></translation>
+        <translation>行</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>オフセット</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Enter line number or byte offset...</source>
-        <translation type="unfinished"></translation>
+        <translation>行番号またはバイトオフセットを入力...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Go</source>
-        <translation type="unfinished"></translation>
+        <translation>移動</translation>
     </message>
     <message>
         <location line="+74"/>
         <location line="+212"/>
         <source>No editor tab active</source>
-        <translation type="unfinished"></translation>
+        <translation>アクティブなエディタータブがありません</translation>
     </message>
     <message>
         <location line="-207"/>
         <source>Type something to find</source>
-        <translation type="unfinished"></translation>
+        <translation>検索する文字列を入力してください</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Found: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>見つかりました: 「%1」</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Reached end of document — &quot;%1&quot; not found further</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントの末尾に達しました — これ以降に「%1」は見つかりません</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — &quot;%1&quot; not found further</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントの先頭に達しました — これより前に「%1」は見つかりません</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Reached end of document — press Find Next again to wrap to top</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントの末尾に達しました — もう一度 [次を検索] を押すと先頭に戻ります</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reached start of document — press Find Previous again to wrap to bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントの先頭に達しました — もう一度 [前を検索] を押すと末尾に戻ります</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Search wrapped — resumed from top: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>折り返して先頭から検索を再開しました: 「%1」</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Search wrapped — resumed from bottom: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>折り返して末尾から検索を再開しました: 「%1」</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Not found anywhere: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>どこにも見つかりません: 「%1」</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Count: %1 match(es) for &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>カウント: 「%2」の一致は %1 件</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>無題</translation>
     </message>
     <message numerus="yes">
         <location line="+31"/>
         <source>Find All in Current Document: %n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>現在のドキュメントですべて検索: %n 件ヒット</numerusform>
         </translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>開いているすべてのドキュメントですべて検索: %2で %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <location line="+245"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 件ヒット</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -4008,75 +4135,75 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+95"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のファイル</numerusform>
         </translation>
     </message>
     <message>
         <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>開いているドキュメントですべて置換: %2で %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n occurrence(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 件</numerusform>
         </translation>
     </message>
     <message>
         <location line="+95"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>ファイル内検索: %2で %1</translation>
     </message>
     <message>
         <location line="-189"/>
         <source>Replaced 1 occurrence — next match selected</source>
-        <translation type="unfinished"></translation>
+        <translation>1 件置換しました — 次の一致箇所を選択しました</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Replaced 1 occurrence — no further matches</source>
-        <translation type="unfinished"></translation>
+        <translation>1 件置換しました — これ以上一致する箇所はありません</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Next match selected — press Replace again to replace it</source>
-        <translation type="unfinished"></translation>
+        <translation>次の一致箇所を選択しました — もう一度 [置換] を押すと置換します</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Not found: &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>見つかりません: 「%1」</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Replace All: 0 occurrences replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて置換: 0 件置換しました</translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>Replace All: %n occurrence(s) replaced</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>すべて置換: %n 件置換しました</numerusform>
         </translation>
     </message>
     <message>
         <location line="+141"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル内検索: 「%1」は 0 件ヒット</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Marked first %1 of %2 occurrence(s) — capped for performance on large files</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 件中、最初の %1 件をマークしました — 大きなファイルでのパフォーマンスのため上限を設けています</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Marked %1 occurrence(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 件をマークしました</translation>
     </message>
 </context>
 <context>
@@ -4084,158 +4211,158 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fontpack_dialog.cpp" line="+23"/>
         <source>Code · Monospace</source>
-        <translation type="unfinished"></translation>
+        <translation>コード · 等幅</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>UI · Sans-serif</source>
-        <translation type="unfinished"></translation>
+        <translation>UI · サンセリフ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Serif · Prose</source>
-        <translation type="unfinished"></translation>
+        <translation>セリフ · 本文</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Display · Distinctive</source>
-        <translation type="unfinished"></translation>
+        <translation>ディスプレイ · 個性的</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Regular</source>
-        <translation type="unfinished"></translation>
+        <translation>標準</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>太字</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>斜体</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Manage Fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>フォントの管理</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;b&gt;Notepatra Font Pack&lt;/b&gt; — install premium open-source fonts on demand. Files are downloaded to &lt;code&gt;%1&lt;/code&gt; and registered with Qt immediately (no restart needed). All fonts are SIL OFL 1.1, Apache 2.0, or MIT — redistributable and royalty-free.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Notepatra フォントパック&lt;/b&gt; — 高品質なオープンソースフォントを必要に応じてインストールします。ファイルは &lt;code&gt;%1&lt;/code&gt; にダウンロードされ、すぐに Qt に登録されます (再起動は不要です)。すべてのフォントは SIL OFL 1.1、Apache 2.0、または MIT ライセンスで、再配布可能かつロイヤリティフリーです。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>フォント</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Variant</source>
-        <translation type="unfinished"></translation>
+        <translation>バリエーション</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>サイズ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>License</source>
-        <translation type="unfinished"></translation>
+        <translation>ライセンス</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Origin</source>
-        <translation type="unfinished"></translation>
+        <translation>提供元</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>状態</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて選択</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select none</source>
-        <translation type="unfinished"></translation>
+        <translation>選択を解除</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Remove selected</source>
-        <translation type="unfinished"></translation>
+        <translation>選択項目を削除</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Install selected</source>
-        <translation type="unfinished"></translation>
+        <translation>選択項目をインストール</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Installed</source>
-        <translation type="unfinished"></translation>
+        <translation>インストール済み</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>未インストール</translation>
     </message>
     <message>
         <location line="+44"/>
         <location line="+26"/>
         <source>No fonts selected</source>
-        <translation type="unfinished"></translation>
+        <translation>フォントが選択されていません</translation>
     </message>
     <message>
         <location line="-25"/>
         <source>Tick the fonts you want to install, then click Install.</source>
-        <translation type="unfinished"></translation>
+        <translation>インストールするフォントにチェックを付けてから、[インストール] をクリックしてください。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Selected fonts are already installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>選択したフォントはすでにインストールされています。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Downloading %1 font(s)…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のフォントをダウンロードしています…</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Tick the fonts you want to remove, then click Remove.</source>
-        <translation type="unfinished"></translation>
+        <translation>削除するフォントにチェックを付けてから、[削除] をクリックしてください。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Removed %1 font(s). Currently-rendered text keeps the previous family until you restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のフォントを削除しました。現在表示中のテキストは、Notepatra を再起動するまで以前のフォントのままです。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Downloading %1 %2 — %3 / %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 をダウンロードしています — %3 / %4</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Failed: %1 %2 — %3</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: %1 %2 — %3</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Done — installed %1 font(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>完了 — %1 個のフォントをインストールしました。</translation>
     </message>
 </context>
 <context>
@@ -4243,169 +4370,169 @@ Open it anyway?</source>
     <message>
         <location filename="../src/fmtpanel.cpp" line="+132"/>
         <source>Show Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>差分を表示</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Open a side-by-side compare of the last action&apos;s input vs output</source>
-        <translation type="unfinished"></translation>
+        <translation>最後のアクションの入力と出力を左右に並べて比較</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>No transformation recorded yet — click Format / Fix / AI Fix first</source>
-        <translation type="unfinished"></translation>
+        <translation>変換の記録がまだありません — 先に [整形] / [修正] / [AI修正] をクリックしてください</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Diff: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>差分: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>出力をコピー</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Nothing to copy — panel is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーするものがありません — パネルが空です</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Copied %1 chars to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 文字をクリップボードにコピーしました</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Paste content into the panel below, then click a button above</source>
-        <translation type="unfinished"></translation>
+        <translation>下のパネルに内容を貼り付けてから、上のボタンをクリックしてください</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Session log</source>
-        <translation type="unfinished"></translation>
+        <translation>セッションログ</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>Loaded %1 chars, %2 lines — click a button to transform</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 文字、%2 行を読み込みました — ボタンをクリックして変換してください</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Empty input — paste content into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>入力が空です — 先に下のパネルに内容を貼り付けてください</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Running %1 on %2 chars...</source>
         <extracomment>%1 is the action (button) name, %2 a character count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 文字に %1 を実行しています...</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Failed: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: %1 — %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Failed: %1 (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: %1 (不明なエラー)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Not changed: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>変更なし: %1 — %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>not changed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>変更なし: %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Failed: %1 returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: %1 が空の出力を返しました</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Done: %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>完了: %1 — %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Done: %1 — %2 chars, %3 lines (%4). Click Show Diff to see changes.</source>
         <extracomment>%1 action name, %2 chars, %3 lines, %4 a short list of changes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>完了: %1 — %2 文字、%3 行 (%4)。変更を確認するには [差分を表示] をクリックしてください。</translation>
     </message>
     <message numerus="yes">
         <location line="+32"/>
         <source>%n comma(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のカンマ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n brace(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個の波かっこ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n bracket(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個の角かっこ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n quote(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個の引用符</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>−%1 single→double</source>
         <extracomment>%1 is a count of single quotes turned into double quotes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>−%1 一重→二重引用符</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>+%n single quote(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>+%n 個の一重引用符</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>%n colon(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のコロン</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1%2 lines</source>
         <extracomment>%1 is + or −, %2 a count of lines.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1%2 行</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no structural changes</source>
-        <translation type="unfinished"></translation>
+        <translation>構造の変更なし</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>[%1] %2: %3 → %4 文字 (%5)</translation>
     </message>
 </context>
 <context>
@@ -4413,48 +4540,48 @@ Open it anyway?</source>
     <message>
         <location filename="../src/formatter_tools.cpp" line="+60"/>
         <source>no mis-nested or stray tags found; re-indented with 2 spaces (whitespace only)</source>
-        <translation type="unfinished"></translation>
+        <translation>入れ子の誤りや余分なタグは見つかりませんでした。スペース 2 個で再インデントしました (空白のみ)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Format (2 spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>整形 (スペース 2 個)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format (4 spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>整形 (スペース 4 個)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+16"/>
         <source>Minify</source>
-        <translation type="unfinished"></translation>
+        <translation>圧縮</translation>
     </message>
     <message>
         <location line="-15"/>
         <source>Check + Format</source>
-        <translation type="unfinished"></translation>
+        <translation>チェック + 整形</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>整形</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fix + Format</source>
-        <translation type="unfinished"></translation>
+        <translation>修正 + 整形</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Check</source>
-        <translation type="unfinished"></translation>
+        <translation>チェック</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Auto-Fix</source>
-        <translation type="unfinished"></translation>
+        <translation>自動修正</translation>
     </message>
 </context>
 <context>
@@ -4462,17 +4589,17 @@ Open it anyway?</source>
     <message>
         <location filename="../src/functionlist.cpp" line="+14"/>
         <source>  Function List</source>
-        <translation type="unfinished"></translation>
+        <translation>  関数リスト</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Classes</source>
-        <translation type="unfinished"></translation>
+        <translation>クラス</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Functions</source>
-        <translation type="unfinished"></translation>
+        <translation>関数</translation>
     </message>
 </context>
 <context>
@@ -4480,286 +4607,288 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gitpanel.cpp" line="+107"/>
         <source>SOURCE CONTROL</source>
-        <translation type="unfinished"></translation>
+        <translation>ソース管理</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>git not found — install git to enable SCM</source>
-        <translation type="unfinished"></translation>
+        <translation>git が見つかりません — SCM を有効にするには git をインストールしてください</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+646"/>
         <source>⎇  no repo</source>
-        <translation type="unfinished"></translation>
+        <translation>⎇  リポジトリなし</translation>
     </message>
     <message>
         <location line="-643"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>フェッチ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Branch ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>ブランチ ▾</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Message (Ctrl+Enter to commit)</source>
-        <translation type="unfinished"></translation>
+        <translation>メッセージ (Ctrl+Enter でコミット)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>✓  Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>✓  コミット</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>0 files staged</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ済みのファイルなし</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>diff</source>
-        <translation type="unfinished"></translation>
+        <translation>差分</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Close inline diff</source>
-        <translation type="unfinished"></translation>
+        <translation>インラインの差分を閉じる</translation>
     </message>
     <message>
         <location line="+46"/>
         <location line="+551"/>
         <source>↓ Pull</source>
-        <translation type="unfinished"></translation>
+        <translation>↓ プル</translation>
     </message>
     <message>
         <location line="-545"/>
         <location line="+546"/>
         <source>↑ Push</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ プッシュ</translation>
     </message>
     <message>
         <location line="-538"/>
         <source>Stash ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>スタッシュ ▾</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+704"/>
         <source>▸  HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>▸  履歴</translation>
     </message>
     <message>
         <location line="-685"/>
         <source>Load 20 more</source>
-        <translation type="unfinished"></translation>
+        <translation>さらに 20 件読み込む</translation>
     </message>
     <message>
         <location line="+144"/>
         <source>git command timed out</source>
-        <translation type="unfinished"></translation>
+        <translation>git コマンドがタイムアウトしました</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>Git status</source>
-        <translation type="unfinished"></translation>
+        <translation>Git の状態</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>(detached HEAD)</source>
-        <translation type="unfinished"></translation>
+        <translation>(切り離された HEAD)</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>Staged Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ済みの変更 (%1)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>変更 (%1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Working tree clean</source>
-        <translation type="unfinished"></translation>
+        <translation>作業ツリーに変更はありません</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Resolve</source>
-        <translation type="unfinished"></translation>
+        <translation>解決</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open file with merge-marker helper</source>
-        <translation type="unfinished"></translation>
+        <translation>マージマーカー ヘルパーでファイルを開く</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+278"/>
         <location line="+175"/>
         <source>Unstage</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ解除</translation>
     </message>
     <message>
         <location line="-453"/>
         <location line="+268"/>
         <location line="+187"/>
         <source>Stage</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ</translation>
     </message>
     <message>
         <location line="-410"/>
         <source>↓ Pull (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>↓ プル (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>↑ Push (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>↑ プッシュ (%1)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>%1 files staged</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 個のファイルをステージ済み</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Commit failed</source>
-        <translation type="unfinished"></translation>
+        <translation>コミットに失敗しました</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Fetch failed</source>
-        <translation type="unfinished"></translation>
+        <translation>フェッチに失敗しました</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Pull failed</source>
-        <translation type="unfinished"></translation>
+        <translation>プルに失敗しました</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Push failed</source>
-        <translation type="unfinished"></translation>
+        <translation>プッシュに失敗しました</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>New branch…</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいブランチ…</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+5"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいブランチ</translation>
     </message>
     <message>
         <location line="-4"/>
         <source>Branch name:</source>
-        <translation type="unfinished"></translation>
+        <translation>ブランチ名:</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checkout</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックアウト</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+3"/>
         <location line="+7"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>スタッシュ</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>Optional stash message:</source>
-        <translation type="unfinished"></translation>
+        <translation>スタッシュのメッセージ (省略可能):</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Pop</source>
-        <translation type="unfinished"></translation>
+        <translation>ポップ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stash pop</source>
-        <translation type="unfinished"></translation>
+        <translation>スタッシュをポップ</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>適用</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stash apply</source>
-        <translation type="unfinished"></translation>
+        <translation>スタッシュを適用</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>▾  HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>▾  履歴</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>変更の破棄</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard local changes for:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>次のファイルのローカルの変更を破棄します:
+%1</translation>
     </message>
     <message>
         <location line="+13"/>
         <location line="+156"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>破棄</translation>
     </message>
     <message>
         <location line="-124"/>
         <source>Diff · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>差分 · %1</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>(failed to load diff)
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(差分を読み込めませんでした)
+%1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>(file is empty or unreadable)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ファイルが空か、読み取れません)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>STAGED</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ済み</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>CHANGES</source>
-        <translation type="unfinished"></translation>
+        <translation>変更</translation>
     </message>
     <message>
         <location line="+66"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開く</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open diff</source>
-        <translation type="unfinished"></translation>
+        <translation>差分を開く</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Git command failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git コマンドに失敗しました。</translation>
     </message>
 </context>
 <context>
@@ -4767,67 +4896,67 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
         <source>Hunk · lines %1–%2</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンク · %1–%2 行</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deletion at line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目の削除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hunk · line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンク · %1 行目</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stage Hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンクをステージ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Revert Hunk</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンクを元に戻す</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy Diff</source>
-        <translation type="unfinished"></translation>
+        <translation>差分をコピー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>git apply --cached for this hunk only</source>
-        <translation type="unfinished"></translation>
+        <translation>このハンクだけに git apply --cached を実行</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>git apply --reverse — discard this hunk in the working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>git apply --reverse — 作業コピーでこのハンクを破棄</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy unified-diff text to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>unified diff 形式のテキストをクリップボードにコピー</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>Stage failed (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージに失敗しました (%1): %2</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Revert failed (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻せませんでした (%1): %2</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Cannot synthesize patch (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>パッチを生成できません (%1)。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copied!</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーしました!</translation>
     </message>
 </context>
 <context>
@@ -4835,27 +4964,27 @@ Open it anyway?</source>
     <message>
         <location filename="../src/hexeditor.cpp" line="+23"/>
         <source>Hex Editor — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>16進エディター — %1</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Error: Cannot open file</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー: ファイルを開けません</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>File: %1 | Size: %2 bytes | Showing: %3 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル: %1 | サイズ: %2 バイト | 表示: %3 バイト</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#DCDCAA;&apos;&gt;[Showing first %1 of %2 bytes]&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;span style=&apos;color:#DCDCAA;&apos;&gt;[%2 バイト中、最初の %1 バイトを表示]&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -4863,7 +4992,7 @@ Open it anyway?</source>
     <message>
         <location filename="../src/http_editor_support.cpp" line="+98"/>
         <source>Send Request</source>
-        <translation type="unfinished"></translation>
+        <translation>リクエストを送信</translation>
     </message>
 </context>
 <context>
@@ -4871,12 +5000,12 @@ Open it anyway?</source>
     <message>
         <location filename="../src/http_file.cpp" line="+367"/>
         <source>%1 at offset %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (オフセット %2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>top level is not an object</source>
-        <translation type="unfinished"></translation>
+        <translation>最上位がオブジェクトではありません</translation>
     </message>
 </context>
 <context>
@@ -4884,68 +5013,68 @@ Open it anyway?</source>
     <message>
         <location filename="../src/inlineedit.cpp" line="+50"/>
         <source>Inline Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>インライン編集</translation>
     </message>
     <message numerus="yes">
         <location line="+20"/>
         <source>%1 · %n line(s)</source>
         <extracomment>%1 = language name, %n = number of selected lines</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · %n 行</numerusform>
         </translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Tell me what you want… (e.g. &quot;convert to async/await&quot;, &quot;add error handling&quot;, &quot;rewrite as one expression&quot;)</source>
-        <translation type="unfinished"></translation>
+        <translation>何をしたいか入力してください… (例: 「async/await に変換」「エラー処理を追加」「1 つの式に書き換え」)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+36"/>
         <location line="+52"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location line="-87"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>送信</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+148"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>生成中…</translation>
     </message>
     <message>
         <location line="-89"/>
         <source>&lt;span style=&apos;color:%1&apos;&gt;red&lt;/span&gt; = removed · &lt;span style=&apos;color:%2&apos;&gt;green&lt;/span&gt; = added</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:%1&apos;&gt;赤&lt;/span&gt; = 削除 · &lt;span style=&apos;color:%2&apos;&gt;緑&lt;/span&gt; = 追加</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>適用</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>AI returned an empty response. Try a different instruction or model.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI から空の応答が返されました。別の指示かモデルをお試しください。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI request failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI リクエストに失敗しました: %1</translation>
     </message>
 </context>
 <context>
@@ -4953,23 +5082,23 @@ Open it anyway?</source>
     <message>
         <location filename="../src/install_kind.cpp" line="+99"/>
         <source>MSI installer</source>
-        <translation type="unfinished"></translation>
+        <translation>MSI インストーラー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>per-user setup</source>
-        <translation type="unfinished"></translation>
+        <translation>ユーザーごとのセットアップ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>portable zip</source>
-        <translation type="unfinished"></translation>
+        <translation>ポータブル zip</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>unknown</source>
         <comment>install kind</comment>
-        <translation type="unfinished"></translation>
+        <translation>不明</translation>
     </message>
 </context>
 <context>
@@ -4980,7 +5109,10 @@ Open it anyway?</source>
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h1&gt;Notepatra ヘルプガイド&lt;/h1&gt;
+&lt;p&gt;組み込みツールの働きや機能の場所を知りたいときは、いつでも上部の &lt;b&gt;?&lt;/b&gt; メニューからこのガイドを開いてください。アイコン列からは主なワークフローにすばやくアクセスでき、メニューからはエディターのその他の機能を利用できます。&lt;/p&gt;
+
+</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -4994,7 +5126,16 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;はじめに&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;ファイルの作成と表示:&lt;/b&gt; &lt;code&gt;Ctrl+N&lt;/code&gt;、&lt;code&gt;Ctrl+O&lt;/code&gt;、ドラッグ アンド ドロップ、または [ファイル] メニューを使います。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;作業の保存と復元:&lt;/b&gt; セッションの復元とクラッシュからの復旧が組み込まれています。変更されたファイルは復旧用ストレージに自動保存されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ワークスペースのナビゲーション:&lt;/b&gt; フォルダーをワークスペースとして開き、&lt;code&gt;Ctrl+Shift+E&lt;/code&gt; でサイドバーからファイルを参照します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ステータスバー:&lt;/b&gt; 下部のバーには、行、列、言語、エンコード、改行コード、行数、長さ、単語数が表示されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;機能の場所:&lt;/b&gt; 主な組み込みツールはアイコン列に、組み込みツールとフォーマッターパネルは &lt;b&gt;ツール&lt;/b&gt; メニューに、小さな補助機能は &lt;b&gt;ユーティリティ&lt;/b&gt; メニューに、インストールしたプラグインは &lt;b&gt;プラグイン&lt;/b&gt; メニューにあります。macOS では、ユーティリティとプラグインは [ツール] メニューの末尾にあります。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -5008,7 +5149,16 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;基本的な編集&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;構文の強調表示:&lt;/b&gt; [言語] メニューを使うか、ファイルの拡張子から自動検出されます。Notepatra は Python、JavaScript、C/C++、Java、SQL、JSON、HTML、CSS、Bash、YAML、Markdown、Lua など、幅広いレキサーに対応しています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;コード編集ツール:&lt;/b&gt; 元に戻す/やり直し、複数タブでの編集、かっこの対応付け、ブックマーク、行の複製、行の移動、コメントの切り替え、空白の整理、改行コードの変換、大文字/小文字の変換が組み込まれています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;検索:&lt;/b&gt; 検索、置換、正規表現検索、ファイル内検索、指定行へ移動、ブックマーク間の移動、結果パネルでの移動が統合されています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;表示の制御:&lt;/b&gt; 折り返し、折りたたみ/展開、空白文字と改行コードの表示、インデントガイド、ズーム、全画面表示は [表示] メニューから利用できます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;テーマとフォント:&lt;/b&gt; &lt;b&gt;設定 &amp;gt; テーマ&lt;/b&gt; でライト、ダーク、Monokai を切り替えられます。既定のエディターフォントは、アプリ全体で落ち着いた目に優しい表示になるよう調整されています。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -5105,7 +5255,99 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;組み込みツール列&lt;/h2&gt;
+&lt;h3&gt;AIアシスタント&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;タブで開き、ローカルの Ollama モデルで動作します。&lt;/li&gt;
+&lt;li&gt;コードの説明、バグ探し、リファクタリング、テストの生成、コメントの追加、翻訳、最適化、ドキュメントの下書きに使えます。&lt;/li&gt;
+&lt;li&gt;クリップボタンで、テキストファイル、画像、PDF、Office ドキュメントを追加のプロンプトコンテキストとして添付できます。&lt;/li&gt;
+&lt;li&gt;マイクボタンは、ローカルでの録音と &lt;code&gt;whisper&lt;/code&gt; CLI が利用できる場合に音声入力に対応します。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;リセット&lt;/code&gt; ボタンは、表示中のチャットとアシスタントのセッション状態を消去します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;AI対話ログ:&lt;/b&gt; ローカルかクラウドかを問わず、Noter の抽出も含めて、あらゆる AI バックエンドへのリクエストとレスポンスはすべて 7 日間記録され、&lt;b&gt;機能 &amp;gt; AI対話ログ…&lt;/b&gt; で閲覧できます。認証情報を除去した監査用の表です。既定でオンになっており、&lt;b&gt;設定 &amp;gt; AI&lt;/b&gt; でオフにできます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;ターミナル&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;組み込みのターミナルタブを開きます。通常は現在のファイルのディレクトリが起点になります。&lt;/li&gt;
+&lt;li&gt;ビルドコマンド、git、パッケージマネージャー、ちょっとしたシェル作業に便利です。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;比較&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;[比較] から、ファイルやタブを左右に並べて比較できます。&lt;/li&gt;
+&lt;li&gt;ナビゲーションボタンで差分の間を移動し、&lt;code&gt;再比較&lt;/code&gt; で変更後の差分を再計算します。&lt;/li&gt;
+&lt;li&gt;変更された行と文字単位の編集は別々に強調表示されるため、変更された行と変更された文字の両方を見つけられます。&lt;/li&gt;
+&lt;li&gt;ロックの切り替えでペインのロックを解除すると比較モードで直接修正でき、その後 &lt;code&gt;再比較&lt;/code&gt; を押します。&lt;/li&gt;
+&lt;li&gt;概要バーで、ファイルのペア全体のどこに差分があるかをひと目で把握できます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;JSON / HTML / SQL / かっこ&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;JSONツール:&lt;/b&gt; 整形、圧縮、不正な JSON の修正、変更前後の出力の比較、必要に応じてローカル AI による修正。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTMLツール:&lt;/b&gt; 専用のツールパネルで HTML 系のコンテンツを整形・整理します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQLフォーマッター:&lt;/b&gt; SQL を大文字/小文字で整形し、変更前後の比較にも対応します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;かっこツール:&lt;/b&gt; コード整理のための、かっこの対応付けと構造編集の補助機能です。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;REST と Git&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;RESTクライアント:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; ファイルで &lt;code&gt;%9&lt;/code&gt; (ツール &amp;gt; リクエストを送信) を押すと、カーソル位置のリクエストを送信します。&lt;code&gt;{{variables}}&lt;/code&gt;、&lt;code&gt;http-client.env.json&lt;/code&gt; の環境、cURL のインポート / cURL としてコピー、リクエスト履歴に対応しています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Git 連携:&lt;/b&gt; エディターを離れずに、リポジトリの状態や変更されたファイルを確認し、リポジトリのコンテキストで作業できます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Gitガター:&lt;/b&gt; 変更されたファイルでは、エディターの余白に変更行のマーカーが直接表示されます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;Noter&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; (またはアイコン列、または &lt;b&gt;機能 &amp;gt; Noter — Meeting Thinkpad&lt;/b&gt;) で Noter を切り替えます: タブを開き、タブにフォーカスがある状態でもう一度押すと閉じます。Noter は 2 ペインの会議用ワークスペースです (左にノート一覧、右にエディター)。完全にローカルで動作し、ノートは &lt;code&gt;~/Documents/Notepatra/Noter/&lt;/code&gt; に保存されます。アカウントもボットもありません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;+ Noter&lt;/b&gt; (または &lt;code&gt;Ctrl+Alt+M&lt;/code&gt;) でノートを作成します。上部の小さなツールバーで &lt;b&gt;Action Items&lt;/b&gt; / &lt;b&gt;What I plan&lt;/b&gt; / &lt;b&gt;To-dos&lt;/b&gt; のセクション見出しとチェックボックス付きの箇条書きを挿入できます。チェックボックスをクリックすると完了になり、その行に取り消し線が引かれます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;抽出&lt;/b&gt; (フッターのボタンまたは &lt;code&gt;Ctrl+Alt+E&lt;/code&gt;) は、設定した AI バックエンドでノートを処理し、短い&lt;b&gt;要約&lt;/b&gt;と&lt;b&gt;アクション項目、決定事項、質問、リスク&lt;/b&gt;を返します。時刻に言及したアクション (「明日 10 時にビルドを出荷」) は、その日時があらかじめ入力された状態で返されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;リマインダー:&lt;/b&gt; ノートを右クリックしてリマインダーを設定するか、抽出結果からアクション項目を直接スケジュールします (それぞれにカレンダーと時刻の選択があります)。すべてのリマインダーはサイドバー中央の &lt;b&gt;リマインダー&lt;/b&gt; セクションに、&lt;i&gt;期限切れ / 今日 / 今週 / 後で&lt;/i&gt; に分けて表示されます — クリックでノートを開き、鉛筆で時刻を変更し、✕ で削除します。Notepatra が起動していれば、期限の時刻にデスクトップ通知が表示されます — Noter タブを開いている必要はありません。Notepatra を閉じている間に期限が来たリマインダーは、次回の起動時に 1 つの通知にまとめて届きます。抽出を再実行すると、スケジュール済みの項目にはフラグが付くため、重複しません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Noter のショートカット&lt;/b&gt; (Noter タブにフォーカスがあるときに有効): &lt;code&gt;Ctrl+Alt+M&lt;/code&gt; 新しいノート、&lt;code&gt;Ctrl+Alt+J&lt;/code&gt; ノートの検索ボックスへ移動 (ノート間のクイック切り替え)、&lt;code&gt;Ctrl+Alt+E&lt;/code&gt; 抽出、&lt;code&gt;Ctrl+Alt+T&lt;/code&gt; サイドバーのリマインダーセクションへ移動、&lt;code&gt;Ctrl+Alt+B&lt;/code&gt; サイドバーの表示/非表示、&lt;code&gt;Ctrl+Alt+P&lt;/code&gt; 現在のノートを別ウィンドウに切り離す、&lt;code&gt;F4&lt;/code&gt; 現在の行のチェックボックスを切り替え。&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; はどこからでも Noter タブ自体を切り替えます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;パスワード生成ツール&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;アイコン列 (&lt;b&gt;AI&lt;/b&gt; の隣) または &lt;b&gt;ツール &amp;gt; パスワード生成ツール — パスワード / パスフレーズ / SSHキー&lt;/b&gt; で切り替えます: タブにフォーカスがある状態でもう一度押すと閉じます。完全にオフラインで動作し、単語リストのダウンロードも、ネットワーク通信も、バックエンドもありません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;3 つのページ&lt;/b&gt;があり、左のレールから &lt;code&gt;Alt+1&lt;/code&gt;、&lt;code&gt;Alt+2&lt;/code&gt;、&lt;code&gt;Alt+3&lt;/code&gt; で選びます。&lt;i&gt;パスワード&lt;/i&gt; は a-z、A-Z、0-9 と、シェルで安全な記号セット (コマンドライン、YAML ファイル、接続文字列に貼り付けても壊れないよう、引用符、バックスラッシュ、バッククォート、パイプは除外) から 1 文字ずつ選びます。独自の文字を追加したり、紛らわしい文字 &lt;code&gt;0 O 1 l I&lt;/code&gt; を除外したり、各セットから少なくとも 1 文字を必須にしたりできます。&lt;i&gt;パスフレーズ&lt;/i&gt; は 2,048 語の組み込みリストから単語をつなげるため、1 語あたりちょうど 11 ビットになります。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SSHキー。&lt;/b&gt; OpenSSH の鍵ペアを生成します — Ed25519 (推奨)、ECDSA P-256 / P-384、RSA 3072 / 4096、または RSA 2048 (レガシー)。省略可能なパスフレーズを指定すると、&lt;code&gt;ssh-keygen&lt;/code&gt; と同じ方法で秘密鍵を暗号化します。コメントは意図的に&lt;b&gt;空&lt;/b&gt;にしています: &lt;code&gt;ssh-keygen&lt;/code&gt; はそこに &lt;code&gt;user@host&lt;/code&gt; を入れるため、鍵を貼り付けたすべての &lt;code&gt;authorized_keys&lt;/code&gt; にユーザー名とマシン名がコピーされてしまいます。公開鍵の行とその SHA256 フィンガープリントはすぐに表示されます。秘密鍵は &lt;b&gt;秘密鍵を表示&lt;/b&gt; にチェックを付けるまで非表示のままです。&lt;b&gt;秘密鍵を保存…&lt;/b&gt; は書き込む前にファイルを &lt;code&gt;0600&lt;/code&gt; に設定し、上書きを拒否し、隣に &lt;code&gt;.pub&lt;/code&gt; を書き出します。生成は UI スレッドの外で行われるため、RSA-4096 に数秒かかってもウィンドウは固まりません。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ビット数は実際の値です。&lt;/b&gt; 結果がどれだけ複雑に見えるかの推測ではなく、現在の設定で生成できる異なる値の数の、2 を底とする対数です。&lt;b&gt;各セットから少なくとも 1 文字&lt;/b&gt; にチェックを付けると数値がわずかに下がりますが、それは正しい動作です。この保証によって、いずれかのセットを含まないパスワードがすべて除外されるからです。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;何も保存されません。&lt;/b&gt; このタブはエディターではないため、表示内容が &lt;code&gt;session.json&lt;/code&gt; に書き込まれたり、AI バックエンドに送信されたり、接続中の MCP クライアントから読み取られたりすることはありません。&lt;b&gt;秘密鍵を保存…&lt;/b&gt; を選ばない限り、何もディスクに書き込まれません。&lt;b&gt;コピー&lt;/b&gt; は値をシステムのクリップボードに入れ、30 秒後に消去します (その間に別のものをコピーした場合を除く) — この消去は秘密鍵に対して働き、公開鍵には働きません。ファイルに入れたい場合は &lt;b&gt;エディターに挿入&lt;/b&gt; または &lt;b&gt;新しいタブで開く&lt;/b&gt; を使ってください。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;乱数&lt;/b&gt; は、パスワード、パスフレーズ、鍵のいずれも、Rust コアを通じてオペレーティングシステムの乱数源から取得します。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;プレビューペイン&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;表示 &amp;gt; プレビューペイン&lt;/b&gt; (&lt;code&gt;%7&lt;/code&gt;、またはアイコン列の &lt;b&gt;プレビュー&lt;/b&gt;) で、現在のタブを描画するペインをエディターの横に開きます。タブを切り替えるとそれに追従します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Markdown&lt;/b&gt; と &lt;b&gt;HTML&lt;/b&gt; のタブは、入力に合わせてライブで描画されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;HTML の描画:&lt;/b&gt; Lite 版とすべての macOS ビルドは基本的な描画 (古い HTML と CSS の一部のみ、スクリプトなし) を使います。その場合、ヘッダーに &lt;b&gt;HTML プレビュー (基本)&lt;/b&gt; と表示されます。Linux と Windows の Full 版は、スクリプトを無効にし、ネットワークから何も読み込まないブラウザーエンジンを使い、約 1.5 MB を超えるファイルでは基本的な描画に切り替えます。ヘッダーの下の行に、どちらで表示しているかが示されます。&lt;/li&gt;
+&lt;li&gt;ペインのヘッダーにある &lt;b&gt;ブラウザーで開く&lt;/b&gt; (HTML タブのみ) は、保存済みのファイルを既定のブラウザーで開き、実際のページを表示します。表示されるのは最後に保存したバージョンなので、先に保存してください。無題のタブは、開く前に保存する必要があります。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Jupyter ノートブック&lt;/b&gt; (&lt;code&gt;.ipynb&lt;/code&gt;) は読み取り専用で表示されます: Markdown とコードのセル、およびその保存済みの出力。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;SQL ノートブック:&lt;/b&gt; &lt;code&gt;-- %%&lt;/code&gt; 行で区切られた SQL ファイルはセルの一覧になります。保存済みの接続を選び、セルの &lt;b&gt;実行&lt;/b&gt;、&lt;b&gt;すべて実行&lt;/b&gt;、またはエディターで &lt;code&gt;%8&lt;/code&gt; を押してカーソル位置のセルを実行します。セルは 1 つずつ実行されます。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;データ分析&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;AIドックのモードの 1 つです: ドックを開き (&lt;code&gt;%3&lt;/code&gt;)、&lt;b&gt;データ&lt;/b&gt; を選びます。データについて普通の言葉で質問すると、アシスタントが CSV ファイルと保存済みのデータベース接続にクエリを実行し、チャット内にグラフをインラインで描画します。&lt;/li&gt;
+&lt;li&gt;データモードには保存済みの接続が少なくとも 1 つ必要です。データ行の &lt;b&gt;接続の管理…&lt;/b&gt; で追加してください: SQLite、PostgreSQL、MySQL、SQL Server、および Full 版では DuckDB。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;ダイアグラム&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;ツール &amp;gt; ダイアグラム — フロー / ER / システム (.npd)&lt;/b&gt; (またはアイコン列の &lt;b&gt;ダイアグラム&lt;/b&gt;) でダイアグラムタブを切り替えます: 片側に &lt;code&gt;.npd&lt;/code&gt; テキスト、もう片側にライブキャンバスが表示されます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;新規&lt;/b&gt; はフローチャート、ER図、システム設計のテンプレートから始めます。&lt;b&gt;AI 生成&lt;/b&gt; は説明を &lt;code&gt;.npd&lt;/code&gt; に変換し、挿入前に確認できます。&lt;b&gt;Mermaid をインポート&lt;/b&gt; は貼り付けた Mermaid のフローチャートを変換します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;エクスポート&lt;/b&gt; は PNG、JPEG、PDF に加え、ビルドに Qt SVG が含まれる場合は SVG と HTML を書き出します。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;MCP サイドカー (notepatra-mcp)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;notepatra-mcp&lt;/code&gt; は独立した省略可能なプログラムで、Claude Desktop、Claude Code などの MCP クライアントが、開いているタブの参照、検索、Noter のノートの読み取り、そして承認を得たうえでの編集と保存を行えるようにします。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;cargo install notepatra-mcp&lt;/code&gt; またはリリースページからインストールし、実行中のエディターと通信できるよう &lt;code&gt;--socket&lt;/code&gt; フラグを付けてクライアントに登録してください。&lt;/li&gt;
+&lt;li&gt;ローカル専用です: クライアントが stdio 経由で起動し、ユーザーごとのローカルソケット (Windows では名前付きパイプ) を通じて Notepatra に接続します。&lt;/li&gt;
+&lt;li&gt;書き込みのたびに Notepatra 内に &lt;b&gt;承認 / 拒否&lt;/b&gt; カードが表示され、応答しなければ自動的に拒否されます。認証情報ファイル (SSHキー、&lt;code&gt;.env&lt;/code&gt;、&lt;code&gt;*.pem&lt;/code&gt; など) はこれを通じて読み取ることはできません。&lt;/li&gt;
+&lt;li&gt;クライアントごとの設定例: &lt;a href=&quot;https://notepatra.org/mcp.html&quot;&gt;notepatra.org/mcp.html&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+93"/>
@@ -5122,7 +5364,19 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;ツール、ユーティリティ、パネル&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Markdown ツール:&lt;/b&gt; 選択範囲をリスト、表、見出し、リンク、コードブロックに変換します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;16進ビューアー:&lt;/b&gt; 保存済みのファイルを16進表示で開きます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ハッシュツール:&lt;/b&gt; MD5、SHA-1、SHA-256、SHA-512 は &lt;b&gt;ツール&lt;/b&gt; メニューで利用できます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Base64 ツール:&lt;/b&gt; 選択したテキストを &lt;b&gt;ツール&lt;/b&gt; メニューから直接エンコード/デコードします。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;計測ツール:&lt;/b&gt; &lt;b&gt;ツール &amp;gt; 計測&lt;/b&gt; で、ドキュメントのルーラーと十字線によるピクセル計測を、必要なときにオン/オフできます。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;エンコードツール:&lt;/b&gt; UTF-8、BOM、UTF-16、従来のエンコード、改行コードの変換がメニューバーに組み込まれています。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;マクロ:&lt;/b&gt; &lt;b&gt;マクロ&lt;/b&gt; メニューからエディターの操作を記録・再生します。&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;プラグイン:&lt;/b&gt; 組み込みのフォーマッターパネルは [ツール] メニューにあり、[プラグイン] メニューにはインストールした互換プラグインが表示されます。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -5134,7 +5388,14 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;言語とレキサーの動作&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;言語は可能な限りファイルの拡張子から検出されますが、&lt;b&gt;言語&lt;/b&gt; メニューからいつでも変更できます。&lt;/li&gt;
+&lt;li&gt;一般的でない拡張子のファイルでも、一度手動で言語を設定すれば、すぐに正しいレキサー、折りたたみ、キーワードの強調表示で作業できます。&lt;/li&gt;
+&lt;li&gt;同じ言語とテーマのスタイルが、Linux、Windows、macOS、Linux ARM の各ビルドで一貫するよう設計されています。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -5148,69 +5409,80 @@ Open it anyway?</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;便利なショートカット&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+N&lt;/code&gt; 新規ファイル、&lt;code&gt;Ctrl+O&lt;/code&gt; 開く、&lt;code&gt;Ctrl+S&lt;/code&gt; 保存、&lt;code&gt;Ctrl+W&lt;/code&gt; タブを閉じる&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+F&lt;/code&gt; 検索、&lt;code&gt;%4&lt;/code&gt; 置換、&lt;code&gt;Ctrl+Shift+F&lt;/code&gt; ファイル内検索、&lt;code&gt;Ctrl+G&lt;/code&gt; 指定行へ移動&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;%3&lt;/code&gt; AIアシスタント、&lt;code&gt;%5&lt;/code&gt; ターミナル、&lt;code&gt;Ctrl+Shift+R&lt;/code&gt; RESTクライアント、&lt;code&gt;%9&lt;/code&gt; リクエストを送信 (.http)、&lt;code&gt;Ctrl+Shift+E&lt;/code&gt; ワークスペース&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Ctrl+Alt+N&lt;/code&gt; Noter の切り替え、&lt;code&gt;Ctrl+Alt+M&lt;/code&gt; Noter で新しいノート (Noter のショートカットの全一覧は上の Noter セクションを参照)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;%6&lt;/code&gt; 全画面表示、&lt;code&gt;Ctrl+=&lt;/code&gt; / &lt;code&gt;Ctrl+-&lt;/code&gt; ズーム、&lt;code&gt;Ctrl+0&lt;/code&gt; ズームをリセット&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;h2&gt;Practical Tip&lt;/h2&gt;
 &lt;p&gt;If you are unsure where a feature lives, first check the &lt;b&gt;Help&lt;/b&gt; menu for this guide and the shortcut list. Then use the icon row for the main workflows and the &lt;b&gt;Tools&lt;/b&gt; and &lt;b&gt;Utilities&lt;/b&gt; menus for the deeper editing and utility commands.&lt;/p&gt;
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2&gt;実用的なヒント&lt;/h2&gt;
+&lt;p&gt;機能の場所がわからない場合は、まず &lt;b&gt;ヘルプ&lt;/b&gt; メニューでこのガイドとショートカット一覧を確認してください。次に、主なワークフローにはアイコン列を、より高度な編集やユーティリティのコマンドには &lt;b&gt;ツール&lt;/b&gt; メニューと &lt;b&gt;ユーティリティ&lt;/b&gt; メニューを使ってください。&lt;/p&gt;
+</translation>
     </message>
     <message>
         <location line="+252"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルエクスプローラーの切り替え · オンの場合は AIドック内に表示 (Ctrl+Shift+E)</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>FILES</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Click to toggle file explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックしてファイルエクスプローラーを切り替え</translation>
     </message>
     <message>
         <location line="+95"/>
         <source>Coding Mode — open something to work on</source>
-        <translation type="unfinished"></translation>
+        <translation>コーディングモード — 作業対象を開いてください</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;b&gt;Coding Mode&lt;/b&gt; works best with a folder or file open so the AI can read, edit, and run git operations against real workspace files.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;コーディングモード&lt;/b&gt; は、フォルダーやファイルを開いた状態で最も効果を発揮します。AI が実際のワークスペースのファイルを読み取り、編集し、git 操作を実行できるからです。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pick one — you can always change later:</source>
-        <translation type="unfinished"></translation>
+        <translation>いずれかを選んでください — 後からいつでも変更できます:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを開く…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open File…</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開く…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Skip — continue without a workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>スキップ — ワークスペースなしで続行</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Open Folder as Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーをワークスペースとして開く</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open File(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開く</translation>
     </message>
     <message>
         <location line="+177"/>
@@ -5219,24 +5491,26 @@ Open it anyway?</source>
         <location line="+39"/>
         <location line="+27"/>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>保存に失敗しました</translation>
     </message>
     <message>
         <location line="-2317"/>
         <source>Could not write to:
 
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>次の場所に書き込めませんでした:
+
+%1</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Restoring session...</source>
-        <translation type="unfinished"></translation>
+        <translation>セッションを復元しています...</translation>
     </message>
     <message>
         <location line="+1771"/>
         <source>Could not open: %1 (not found or not a file)</source>
-        <translation type="unfinished"></translation>
+        <translation>開けませんでした: %1 (見つからないか、ファイルではありません)</translation>
     </message>
     <message>
         <location line="+273"/>
@@ -5245,12 +5519,16 @@ Open it anyway?</source>
 %1
 
 The file may be read-only, locked by another application, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>次の場所に書き込めませんでした:
+
+%1
+
+ファイルが読み取り専用か、別のアプリケーションにロックされているか、書き込み権限がない可能性があります。</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を付けて保存</translation>
     </message>
     <message>
         <location line="+42"/>
@@ -5259,19 +5537,23 @@ The file may be read-only, locked by another application, or you may lack write 
 %1
 
 The path may be invalid, the target drive read-only, or you may lack write permission.</source>
-        <translation type="unfinished"></translation>
+        <translation>次の場所に書き込めませんでした:
+
+%1
+
+パスが無効か、書き込み先のドライブが読み取り専用か、書き込み権限がない可能性があります。</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+64"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location line="-63"/>
         <location line="+64"/>
         <source>Save changes to %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 への変更を保存しますか?</translation>
     </message>
     <message>
         <location line="-57"/>
@@ -5280,12 +5562,16 @@ The path may be invalid, the target drive read-only, or you may lack write permi
 %1
 
 Close cancelled — your edits are still in the tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>次の場所に書き込めませんでした:
+
+%1
+
+閉じる操作をキャンセルしました — 編集内容はタブに残っています。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを保存</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -5294,660 +5580,668 @@ Close cancelled — your edits are still in the tab.</source>
 %1
 
 Close cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>次の場所に書き込めませんでした:
+
+%1
+
+閉じる操作をキャンセルしました。</translation>
     </message>
     <message>
         <location line="+156"/>
         <location line="+6"/>
         <location line="+5"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>名前の変更</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>New filename:</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいファイル名:</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; is not a valid file name. A name cannot contain a path separator.</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」は有効なファイル名ではありません。名前にパス区切り文字を含めることはできません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>A file named &quot;%1&quot; already exists in this folder.
 
 Nothing was renamed.</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」という名前のファイルがこのフォルダーにすでに存在します。
+
+名前は変更されていません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename failed</source>
-        <translation type="unfinished"></translation>
+        <translation>名前の変更に失敗しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not rename &quot;%1&quot; to &quot;%2&quot;.
 
 %3</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」の名前を「%2」に変更できませんでした。
+
+%3</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>&amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル(&amp;F)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;New</source>
-        <translation type="unfinished"></translation>
+        <translation>新規(&amp;N)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Open...</source>
-        <translation type="unfinished"></translation>
+        <translation>開く(&amp;O)...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All Files (*)</source>
         <comment>file dialog filter: translate the words only; keep (*) and add no other ASCII parentheses</comment>
-        <translation type="unfinished"></translation>
+        <translation>すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Folder as Workspace...</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーをワークスペースとして開く...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを開く</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Reload from Disk</source>
-        <translation type="unfinished"></translation>
+        <translation>ディスクから再読み込み</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存(&amp;S)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save &amp;As...</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を付けて保存(&amp;A)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a Copy As...</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーを保存...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Save a Copy As</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーを保存</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて保存</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>名前の変更...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる(&amp;C)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All BUT This</source>
-        <translation type="unfinished"></translation>
+        <translation>このタブ以外をすべて閉じる</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close All to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>左側のタブをすべて閉じる</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Close All to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>右側のタブをすべて閉じる</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Print...</source>
-        <translation type="unfinished"></translation>
+        <translation>印刷(&amp;P)...</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Recent &amp;Files</source>
-        <translation type="unfinished"></translation>
+        <translation>最近使ったファイル(&amp;F)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>E&amp;xit</source>
-        <translation type="unfinished"></translation>
+        <translation>終了(&amp;X)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>編集(&amp;E)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す(&amp;U)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直し(&amp;R)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>切り取り(&amp;T)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー(&amp;C)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>貼り付け(&amp;P)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>削除(&amp;D)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて選択(&amp;A)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy to Clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>クリップボードにコピー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy Full Path</source>
-        <translation type="unfinished"></translation>
+        <translation>フルパスをコピー</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名をコピー</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>ディレクトリのパスをコピー</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Convert Case to</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字/小文字の変換</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;UPPERCASE</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字(&amp;U)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;lowercase</source>
-        <translation type="unfinished"></translation>
+        <translation>小文字(&amp;L)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Proper Case</source>
-        <translation type="unfinished"></translation>
+        <translation>単語の先頭を大文字(&amp;P)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Sentence case</source>
-        <translation type="unfinished"></translation>
+        <translation>文の先頭を大文字(&amp;S)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;iNVERT cASE</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を反転(&amp;I)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Line Opera&amp;tions</source>
-        <translation type="unfinished"></translation>
+        <translation>行の操作(&amp;L)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Duplicate Current Line</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の行を複製(&amp;D)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>D&amp;elete Current Line</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の行を削除(&amp;E)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move Line &amp;Up</source>
-        <translation type="unfinished"></translation>
+        <translation>行を上へ移動(&amp;U)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move Line &amp;Down</source>
-        <translation type="unfinished"></translation>
+        <translation>行を下へ移動(&amp;N)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sort Lexicographically &amp;Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>辞書順で昇順に並べ替え(&amp;A)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort Lexicographically &amp;Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>辞書順で降順に並べ替え(&amp;S)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort as &amp;Integers Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>整数として昇順に並べ替え(&amp;I)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort as Integers Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>整数として降順に並べ替え</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort by &amp;Length Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>長さで昇順に並べ替え(&amp;L)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Sort by Length Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>長さで降順に並べ替え</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Remove Duplicate Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>重複行を削除(&amp;R)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Consecutive Duplicate Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>連続する重複行を削除</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Empty Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>空行を削除</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Blank Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>空行を削除 (空白文字だけの行も含む)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Join Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>行を結合(&amp;J)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Reverse Line Order</source>
-        <translation type="unfinished"></translation>
+        <translation>行の順序を反転(&amp;O)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Comment/Uncomment</source>
-        <translation type="unfinished"></translation>
+        <translation>コメント/コメント解除</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle &amp;Line Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>行コメントの切り替え(&amp;L)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Toggle &amp;Block Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックコメントの切り替え(&amp;B)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>&amp;Comment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>行をコメント化(&amp;C)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Uncomment Line</source>
-        <translation type="unfinished"></translation>
+        <translation>行のコメントを解除(&amp;U)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Co&amp;mment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックをコメント化(&amp;M)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Un&amp;comment Block</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロックのコメントを解除(&amp;E)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Blank Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>空白の操作</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Trim &amp;Trailing Space</source>
-        <translation type="unfinished"></translation>
+        <translation>行末の空白を削除(&amp;T)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trim &amp;Leading Space</source>
-        <translation type="unfinished"></translation>
+        <translation>行頭の空白を削除(&amp;L)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Trim &amp;Both</source>
-        <translation type="unfinished"></translation>
+        <translation>行頭と行末の空白を削除(&amp;B)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>TAB to &amp;Space</source>
-        <translation type="unfinished"></translation>
+        <translation>タブをスペースに変換(&amp;S)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Space to TA&amp;B</source>
-        <translation type="unfinished"></translation>
+        <translation>スペースをタブに変換(&amp;A)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>EOL Conversion</source>
-        <translation type="unfinished"></translation>
+        <translation>改行コードの変換</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>挿入</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Date &amp;Time (short)  — 2026-04-20 13:45</source>
-        <translation type="unfinished"></translation>
+        <translation>日時 (短い形式)(&amp;T)  — 2026-04-20 13:45</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;Date (yyyy-MM-dd)</source>
-        <translation type="unfinished"></translation>
+        <translation>日付 (yyyy-MM-dd)(&amp;D)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Date (long)  — April 20, 2026</source>
-        <translation type="unfinished"></translation>
+        <translation>日付 (長い形式)  — 2026年4月20日</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>T&amp;ime (HH:mm:ss)</source>
-        <translation type="unfinished"></translation>
+        <translation>時刻 (HH:mm:ss)(&amp;I)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>ISO 8601 timestamp</source>
-        <translation type="unfinished"></translation>
+        <translation>ISO 8601 タイムスタンプ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Search</source>
-        <translation type="unfinished"></translation>
+        <translation>検索(&amp;S)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Find...</source>
-        <translation type="unfinished"></translation>
+        <translation>検索(&amp;F)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find in Files...</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル内検索...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find &amp;Next</source>
-        <translation type="unfinished"></translation>
+        <translation>次を検索(&amp;N)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Find &amp;Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>前を検索(&amp;P)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Replace...</source>
-        <translation type="unfinished"></translation>
+        <translation>置換(&amp;R)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Mark...</source>
-        <translation type="unfinished"></translation>
+        <translation>マーク(&amp;M)...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Go to Line...</source>
-        <translation type="unfinished"></translation>
+        <translation>指定行へ移動(&amp;G)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to Matching &amp;Brace</source>
-        <translation type="unfinished"></translation>
+        <translation>対応するかっこへ移動(&amp;B)</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>ブックマーク</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>ブックマークの切り替え</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Next Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>次のブックマーク</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Previous Bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>前のブックマーク</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Clear All Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのブックマークを解除</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&amp;View</source>
-        <translation type="unfinished"></translation>
+        <translation>表示(&amp;V)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Always on Top</source>
-        <translation type="unfinished"></translation>
+        <translation>常に手前に表示</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Toggle Full-Screen Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面表示の切り替え</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Preview Pane</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビューペイン</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Run SQL Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL セルを実行</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run SQL Cell and Advance</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL セルを実行して次へ</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>Show Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>記号を表示</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Show Space and Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>スペースとタブを表示</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show End of Line</source>
-        <translation type="unfinished"></translation>
+        <translation>改行を表示</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show Non-Printing Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>印字されない文字を表示</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reveal invisible Unicode characters such as ZWSP, NBSP and bidirectional controls</source>
-        <translation type="unfinished"></translation>
+        <translation>ZWSP、NBSP、双方向制御文字などの不可視の Unicode 文字を表示します</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Control Characters &amp;&amp; Unicode EOL</source>
-        <translation type="unfinished"></translation>
+        <translation>制御文字 &amp;&amp; Unicode の改行を表示</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reveal C0/C1 control characters and NEL, LS and PS</source>
-        <translation type="unfinished"></translation>
+        <translation>C0/C1 制御文字と NEL、LS、PS を表示します</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Show Every Other Invisible Character</source>
-        <translation type="unfinished"></translation>
+        <translation>その他すべての不可視文字を表示</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Everything Notepad++&apos;s tables miss: variation selectors, tag characters, Hangul fillers and the rest of Unicode&apos;s format category</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepad++ の表に含まれないすべての文字: 異体字セレクター、タグ文字、ハングルのフィラー、その他の Unicode の書式文字カテゴリ</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Show All Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての文字を表示</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Non-Printing Character Display</source>
-        <translation type="unfinished"></translation>
+        <translation>印字されない文字の表示方法</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Abbreviation</source>
-        <translation type="unfinished"></translation>
+        <translation>略称</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Draw U+200B as &quot;ZWSP&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>U+200B を「ZWSP」として表示</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Codepoint</source>
-        <translation type="unfinished"></translation>
+        <translation>コードポイント</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Draw U+200B as &quot;U+200B&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>U+200B を「U+200B」として表示</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show Indent Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>インデントガイドを表示</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Show Wrap Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>折り返し記号を表示</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>ズーム</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>拡大</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>縮小</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restore Default Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>既定のズームに戻す</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Word Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>折り返し</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+1"/>
         <source>Fold All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて折りたたむ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unfold All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて展開</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Summary...</source>
-        <translation type="unfinished"></translation>
+        <translation>概要...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Summary</source>
-        <translation type="unfinished"></translation>
+        <translation>概要</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5957,228 +6251,233 @@ Length: %3
 Language: %4
 Encoding: %5
 EOL: %6</source>
-        <translation type="unfinished"></translation>
+        <translation>パス: %1
+行数: %2
+長さ: %3
+言語: %4
+エンコード: %5
+改行コード: %6</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>(unsaved)</source>
-        <translation type="unfinished"></translation>
+        <translation>(未保存)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Folder as Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーをワークスペースとして表示</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Folder as Workspace requires Coding mode in the AI dock.</source>
-        <translation type="unfinished"></translation>
+        <translation>[フォルダーをワークスペースとして表示] を使うには、AIドックでコーディングモードにする必要があります。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Function List</source>
-        <translation type="unfinished"></translation>
+        <translation>関数リスト</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>ツール(&amp;T)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントを右側にドッキング    Ctrl+Alt+A</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle the AI Assistant as a right-side panel — 3-column layout with file tree on left, editor in middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントを右側のパネルとして切り替えます — 左にファイルツリー、中央にエディターの 3 列レイアウトになります。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタント</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Toggle the AI Assistant dock (right side). Persistent chat that sees all your open files + workspace. Configure backends in Settings → Preferences → AI.</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのドック (右側) を切り替えます。開いているすべてのファイルとワークスペースを参照できる常設のチャットです。バックエンドは [設定] → [環境設定] → [AI] で設定します。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI Interaction Log…</source>
-        <translation type="unfinished"></translation>
+        <translation>AI対話ログ…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Audit every request/response sent to cloud or local LLMs in the last 7 days. SQLite-backed, credential-scrubbed, opt-out-able.</source>
-        <translation type="unfinished"></translation>
+        <translation>過去 7 日間にクラウドまたはローカルの LLM に送信されたすべてのリクエスト/レスポンスを監査します。SQLite に保存され、認証情報は除去され、オプトアウトできます。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Project Search      Ctrl+Shift+G</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト検索      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Recursively search file names AND file contents across a folder tree, streamed to a clickable tree.</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーツリー全体でファイル名とファイルの内容の両方を再帰的に検索し、結果をクリック可能なツリーに順次表示します。</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト検索</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Workflow</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークフロー</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+12"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>ターミナル</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>Opens a terminal in a new tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいタブでターミナルを開きます。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Markdown Converter</source>
-        <translation type="unfinished"></translation>
+        <translation>Markdown 変換</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Selection → Markdown Table</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → Markdown の表</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Markdown List</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → Markdown のリスト</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Markdown Code Block</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → Markdown のコードブロック</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → 太字</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → 斜体</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Link</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → リンク</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Selection → Heading</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲 → 見出し</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML → Markdown (strip tags)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML → Markdown (タグを除去)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>REST Client (.http)</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアント (.http)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Opens REST client in a new tab. Select HTTP request first.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいタブで RESTクライアントを開きます。先に HTTP リクエストを選択してください。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアント</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Send Request</source>
-        <translation type="unfinished"></translation>
+        <translation>リクエストを送信</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Send the request under the caret in a .http or .rest file to the REST Client.</source>
-        <translation type="unfinished"></translation>
+        <translation>.http または .rest ファイルでカーソル位置のリクエストを RESTクライアントに送信します。</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter — Meeting Thinkpad (切り替え)        Ctrl+Alt+N</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Toggle Noter — meeting notes with AI Extract (summary + action items) and reminders that fire while Notepatra is running. New note: Ctrl+Alt+M.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter を切り替えます — AI 抽出 (要約 + アクション項目) と、Notepatra の実行中に通知されるリマインダーを備えた会議メモです。新しいノート: Ctrl+Alt+M。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Diagram — Flow / ER / System (.npd)</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラム — フロー / ER / システム (.npd)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Author flow charts, ER diagrams and system designs in .npd text with a live canvas preview, AI generation, and PNG/SVG/PDF/HTML export.</source>
-        <translation type="unfinished"></translation>
+        <translation>.npd テキストでフローチャート、ER図、システム設計を作成します。ライブのキャンバスプレビュー、AI による生成、PNG/SVG/PDF/HTML へのエクスポートに対応しています。</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Password Generator — Passwords / Passphrases / SSH keys</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワード生成ツール — パスワード / パスフレーズ / SSHキー</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generate random passwords, word passphrases or SSH key pairs (Ed25519, ECDSA, RSA) from the OS random source, with a live entropy readout. Nothing is written to disk until you save a key, and the clipboard self-clears.</source>
-        <translation type="unfinished"></translation>
+        <translation>OS の乱数源から、ランダムなパスワード、単語のパスフレーズ、SSH 鍵ペア (Ed25519、ECDSA、RSA) を生成し、エントロピーをリアルタイムで表示します。鍵を保存するまで何もディスクに書き込まれず、クリップボードは自動的に消去されます。</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Hex Editor — View Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>16進エディター — バイナリを表示</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Hex Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>16進エディター</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Save the file first to view in hex mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>16進モードで表示するには、先にファイルを保存してください。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>How AI Assistant Works...</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのしくみ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>AI Assistant — How It Works</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタント — しくみ</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6208,17 +6507,42 @@ Models: qwen3.5:9b (default), llama3.2:3b, codellama:7b,
         deepseek-coder:6.7b, mistral:7b, phi3:mini
 
 All processing is LOCAL. Nothing leaves your machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタント (Ollama 連携)
+
+前提条件:
+  1. Ollama をインストール:  curl -fsSL https://ollama.com/install.sh | sh
+  2. モデルをダウンロード:  ollama pull qwen3.5:9b
+  3. サーバーを起動:      ollama serve
+
+使い方:
+  1. エディターでコードを選択
+  2. AIパネルを開く:  Ctrl+Shift+A
+  3. アクションをクリック:
+       説明         — コードの動作を説明
+       バグを探す   — 問題を見つけて修正を提案
+       リファクタリング — コードをすっきり書き直す
+       テストを作成 — 単体テストを生成
+       コメントを追加 — コードに注釈を付ける
+       ドキュメントを生成 — docstring/JSDoc を追加
+       最適化       — パフォーマンスを改善
+       翻訳         — 別の言語に変換
+  4. または任意のプロンプトを入力
+  5. [カーソル位置に挿入] または [選択範囲を置換] をクリック
+
+モデル: qwen3.5:9b (既定)、llama3.2:3b、codellama:7b、
+        deepseek-coder:6.7b、mistral:7b、phi3:mini
+
+処理はすべてローカルで行われます。データがマシンの外に出ることはありません。</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>How REST Client Works...</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアントのしくみ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>REST Client — How It Works</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアント — しくみ</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -6245,277 +6569,301 @@ Usage:
 Variables: @name = value lines, {{name}} anywhere, and
 environments from http-client.env.json next to the file.
 ### separates multiple requests in one file</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアント (.http ファイル)
+
+エディターで HTTP リクエストを書きます:
+
+  GET https://api.github.com/users/octocat
+  Authorization: Bearer YOUR_TOKEN
+
+  ###
+
+  POST https://api.example.com/data
+  Content-Type: application/json
+
+  {&quot;name&quot;: &quot;test&quot;, &quot;value&quot;: 42}
+
+使い方:
+  1. ファイルを .http または .rest として保存
+  2. リクエスト内にカーソルを置いて %1 を押す
+     (または緑のマーカーをクリック、または右クリック &gt; リクエストを送信)
+  3. RESTクライアントのタブにステータス、ボディ、ヘッダーが表示されます
+
+変数: @name = value の行、任意の場所の {{name}}、および
+ファイルの隣にある http-client.env.json の環境。
+### で 1 つのファイル内の複数のリクエストを区切ります</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>F&amp;ormat</source>
-        <translation type="unfinished"></translation>
+        <translation>形式(&amp;O)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>E&amp;ncoding</source>
-        <translation type="unfinished"></translation>
+        <translation>エンコード(&amp;N)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reinterpret bytes as</source>
-        <translation type="unfinished"></translation>
+        <translation>バイトを次として再解釈</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Discard unsaved changes?</source>
-        <translation type="unfinished"></translation>
+        <translation>未保存の変更を破棄しますか?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reinterpreting bytes as %1 will reload the file from disk and discard your unsaved edits.
 
 Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>バイトを %1 として再解釈すると、ファイルがディスクから再読み込みされ、未保存の編集内容は破棄されます。
+
+続行しますか?</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Encoding error</source>
-        <translation type="unfinished"></translation>
+        <translation>エンコードのエラー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not reload the file as %1. The codec may not be available.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを %1 として再読み込みできませんでした。コーデックが利用できない可能性があります。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Convert to</source>
-        <translation type="unfinished"></translation>
+        <translation>変換</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Convert to UTF-8 (legacy shortcut)</source>
-        <translation type="unfinished"></translation>
+        <translation>UTF-8 に変換 (従来のショートカット)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>言語(&amp;L)</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>SQL Dialects</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL の方言</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>More Languages</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の言語</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Settin&amp;gs</source>
-        <translation type="unfinished"></translation>
+        <translation>設定(&amp;G)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Preferences...</source>
-        <translation type="unfinished"></translation>
+        <translation>環境設定(&amp;P)...</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Manage &amp;Fonts...</source>
-        <translation type="unfinished"></translation>
+        <translation>フォントの管理(&amp;F)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Download premium open-source fonts (JetBrains Mono, Fira Code, Cascadia Code, IBM Plex, Inter, Source Serif, …) to use as the editor or UI font.</source>
-        <translation type="unfinished"></translation>
+        <translation>エディターや UI のフォントとして使える高品質なオープンソースフォント (JetBrains Mono、Fira Code、Cascadia Code、IBM Plex、Inter、Source Serif など) をダウンロードします。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&amp;Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマ(&amp;T)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>System (follow OS)</source>
-        <translation type="unfinished"></translation>
+        <translation>システム (OS に従う)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Light</source>
         <comment>theme</comment>
-        <translation type="unfinished"></translation>
+        <translation>ライト</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Dark</source>
         <comment>theme</comment>
-        <translation type="unfinished"></translation>
+        <translation>ダーク</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Tab Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>タブの設定</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>スペースを使用</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Use Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>タブを使用</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Tab Width: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>タブの幅: %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Util&amp;ities</source>
-        <translation type="unfinished"></translation>
+        <translation>ユーティリティ(&amp;I)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Measurement</source>
-        <translation type="unfinished"></translation>
+        <translation>計測</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Document Rulers</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントのルーラー</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Crosshair Pixel Measure</source>
-        <translation type="unfinished"></translation>
+        <translation>十字線によるピクセル計測</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+7"/>
         <source>Hash</source>
-        <translation type="unfinished"></translation>
+        <translation>ハッシュ</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Base64 Encode</source>
-        <translation type="unfinished"></translation>
+        <translation>Base64 エンコード</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Base64 Decode</source>
-        <translation type="unfinished"></translation>
+        <translation>Base64 デコード</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>URL Encode</source>
-        <translation type="unfinished"></translation>
+        <translation>URL エンコード</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>URL Decode</source>
-        <translation type="unfinished"></translation>
+        <translation>URL デコード</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Format SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL を整形</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Format SQL (lowercase)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL を整形 (小文字)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Compare with File...</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルと比較...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Select file to compare</source>
-        <translation type="unfinished"></translation>
+        <translation>比較するファイルを選択</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Current</source>
         <comment>compare pane: the current tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>現在のタブ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Compare Two Open Tabs...</source>
-        <translation type="unfinished"></translation>
+        <translation>開いている 2 つのタブを比較...</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2495"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>比較</translation>
     </message>
     <message>
         <location line="-2495"/>
         <source>Need at least 2 open tabs to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>比較するには、少なくとも 2 つのタブを開いている必要があります。</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Formatters</source>
-        <translation type="unfinished"></translation>
+        <translation>フォーマッター</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>SQL Formatter (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLフォーマッター (組み込み)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLフォーマッター</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Compare (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>比較 (組み込み)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル/タブを左右に並べて比較します。UX は Pavel Nedev 氏による Notepad++ 用 ComparePlus プラグイン (https://github.com/pnedev/comparePlus) を参考にしています。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Git Integration (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 連携 (組み込み)</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>作業コピー</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Resolve conflicts — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>競合の解決 — %1</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>JSON Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>JSONツール (組み込み)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+249"/>
         <source>JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>JSONツール</translation>
     </message>
     <message>
         <location line="-234"/>
         <location line="+258"/>
         <location line="+215"/>
         <source>Show thinking (slower, may break format)</source>
-        <translation type="unfinished"></translation>
+        <translation>思考を表示 (遅くなり、書式が崩れる場合があります)</translation>
     </message>
     <message>
         <location line="-468"/>
@@ -6536,33 +6884,33 @@ Continue?</source>
         <location line="+2"/>
         <location line="+4"/>
         <source>AI Fix (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI修正 (Ollama)</translation>
     </message>
     <message>
         <location line="-618"/>
         <location line="+251"/>
         <location line="+215"/>
         <source>Before</source>
-        <translation type="unfinished"></translation>
+        <translation>変更前</translation>
     </message>
     <message>
         <location line="-466"/>
         <location line="+251"/>
         <location line="+215"/>
         <source>After</source>
-        <translation type="unfinished"></translation>
+        <translation>変更後</translation>
     </message>
     <message>
         <location line="-441"/>
         <source>Empty input — paste JSON into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>入力が空です — 先に下のパネルに JSON を貼り付けてください</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+239"/>
         <location line="+215"/>
         <source>Ollama not running — start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama が実行されていません — 起動してください: ollama serve</translation>
     </message>
     <message>
         <location line="-453"/>
@@ -6575,24 +6923,30 @@ Setup:
   2. Pull:     ollama pull qwen2.5:7b
   3. Start:    ollama serve
   4. Click AI Fix again</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama が実行されていません。
+
+セットアップ:
+  1. インストール:  curl -fsSL https://ollama.com/install.sh | sh
+  2. ダウンロード:  ollama pull qwen2.5:7b
+  3. 起動:          ollama serve
+  4. もう一度 [AI修正] をクリック</translation>
     </message>
     <message>
         <location line="-438"/>
         <location line="+237"/>
         <location line="+215"/>
         <source>No models installed — run: ollama pull qwen2.5:7b</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルがインストールされていません — 次を実行してください: ollama pull qwen2.5:7b</translation>
     </message>
     <message>
         <location line="-445"/>
         <source>Asking %1 to fix the JSON (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に JSON の修正を依頼しています (推論あり)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix the JSON...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に JSON の修正を依頼しています...</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6600,14 +6954,15 @@ Setup:
         <location line="+215"/>
         <source>Asking %1...
 </source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に依頼しています...
+</translation>
     </message>
     <message>
         <location line="-390"/>
         <location line="+230"/>
         <location line="+217"/>
         <source>AI Fixing...</source>
-        <translation type="unfinished"></translation>
+        <translation>AI で修正しています...</translation>
     </message>
     <message>
         <location line="-407"/>
@@ -6617,38 +6972,41 @@ Setup:
 
 Raw response:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(除去処理の後、モデルの応答が空になりました)
+
+生の応答:
+%1</translation>
     </message>
     <message>
         <location line="-435"/>
         <location line="+221"/>
         <location line="+215"/>
         <source>Failed: AI Fix returned an empty reply — try a different model or enable Show thinking</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: AI修正が空の応答を返しました — 別のモデルを試すか、[思考を表示] を有効にしてください</translation>
     </message>
     <message>
         <location line="-430"/>
         <source>Failed: AI Fix — the model&apos;s reply is not valid JSON: %1 (the reply is shown below)</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: AI修正 — モデルの応答が有効な JSON ではありません: %1 (応答を下に表示しています)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reply is not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>応答が有効な JSON ではありません: %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <location line="+210"/>
         <location line="+211"/>
         <source>Done: AI Fix — %1 chars, %2 lines (%3). Click Show Diff to see changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>完了: AI修正 — %1 文字、%2 行 (%3)。変更を確認するには [差分を表示] をクリックしてください。</translation>
     </message>
     <message>
         <location line="-405"/>
         <location line="+213"/>
         <location line="+202"/>
         <source>Failed: AI Fix — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: AI修正 — %1</translation>
     </message>
     <message>
         <location line="-414"/>
@@ -6657,99 +7015,101 @@ Raw response:
         <source>Error: %1
 
 Is Ollama running? Try: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー: %1
+
+Ollama は実行されていますか? 次をお試しください: ollama serve</translation>
     </message>
     <message>
         <location line="-402"/>
         <source>HTML Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTMLツール (組み込み)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+205"/>
         <source>HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>HTMLツール</translation>
     </message>
     <message>
         <location line="-156"/>
         <source>Empty input — paste HTML into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>入力が空です — 先に下のパネルに HTML を貼り付けてください</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Asking %1 to fix the HTML (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に HTML の修正を依頼しています (推論あり)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix the HTML...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に HTML の修正を依頼しています...</translation>
     </message>
     <message>
         <location line="+106"/>
         <source>Not formatted: AI Fix — the formatter could not follow the model&apos;s HTML: %1 (the reply is shown below as is)</source>
-        <translation type="unfinished"></translation>
+        <translation>整形されていません: AI修正 — フォーマッターがモデルの HTML を処理できませんでした: %1 (応答をそのまま下に表示しています)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reply not formatted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>応答は整形されていません: %1</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Bracket Tools (inbuilt)</source>
-        <translation type="unfinished"></translation>
+        <translation>かっこツール (組み込み)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+189"/>
         <source>Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>かっこツール</translation>
     </message>
     <message>
         <location line="-143"/>
         <source>Empty input — paste code into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>入力が空です — 先に下のパネルにコードを貼り付けてください</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Asking %1 to fix brackets (with reasoning)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 にかっこの修正を依頼しています (推論あり)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Asking %1 to fix brackets...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 にかっこの修正を依頼しています...</translation>
     </message>
     <message>
         <location line="+124"/>
         <source>Pl&amp;ugins</source>
-        <translation type="unfinished"></translation>
+        <translation>プラグイン(&amp;U)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>(no user plugins installed)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ユーザープラグインはインストールされていません)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Run: %1 v%2</source>
-        <translation type="unfinished"></translation>
+        <translation>実行: %1 v%2</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Open Plugins Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>プラグインフォルダーを開く</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>How to Write a Plugin...</source>
-        <translation type="unfinished"></translation>
+        <translation>プラグインの作成方法...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Write a Plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>プラグインの作成</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6768,240 +7128,253 @@ Compile:  %1
 Drop in:  %2/
 Restart Notepatra.</source>
         <extracomment>%1 = compiler command line, %2 = the plugins folder path.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra プラグイン API
+
+myplugin.cpp を作成します:
+
+  extern &quot;C&quot; {
+    const char* notepatra_plugin_name() { return &quot;Name&quot;; }
+    char* notepatra_plugin_run(const char* text, int len) {
+      // transform text, return malloc&apos;d result
+    }
+  }
+
+コンパイル:  %1
+配置先:      %2/
+Notepatra を再起動してください。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>&amp;Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロ(&amp;M)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Start &amp;Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>記録を開始(&amp;R)</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Macro recording started...</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロの記録を開始しました...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>S&amp;top Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>記録を停止(&amp;T)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Macro recording stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロの記録を停止しました。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Playback</source>
-        <translation type="unfinished"></translation>
+        <translation>再生(&amp;P)</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+13"/>
         <source>No macro recorded.</source>
-        <translation type="unfinished"></translation>
+        <translation>記録されたマクロがありません。</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Macro played.</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロを再生しました。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Run &amp;Multiple Times...</source>
-        <translation type="unfinished"></translation>
+        <translation>複数回実行(&amp;M)...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Run Macro Multiple Times</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロを複数回実行</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Number of times to run:</source>
-        <translation type="unfinished"></translation>
+        <translation>実行する回数:</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Macro played %1 time(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロを %1 回再生しました。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Save Current Macro...</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のマクロを保存(&amp;S)...</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>No macro to save.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存するマクロがありません。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+9"/>
         <source>Save Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロの保存</translation>
     </message>
     <message>
         <location line="-9"/>
         <location line="+16"/>
         <source>Macro Files (*.macro);;All Files (*)</source>
         <comment>file dialog filters: translate the words only; keep the (*.macro) and (*) patterns, the ;; separator, and add no other ASCII parentheses</comment>
-        <translation type="unfinished"></translation>
+        <translation>マクロファイル (*.macro);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>Macro saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロを %1 に保存しました</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Could not write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に書き込めませんでした</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Load Macro...</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロを読み込む(&amp;L)...</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+4"/>
         <location line="+13"/>
         <source>Load Macro</source>
-        <translation type="unfinished"></translation>
+        <translation>マクロの読み込み</translation>
     </message>
     <message>
         <location line="-13"/>
         <source>Could not read %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を読み込めませんでした</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Macro loaded from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 からマクロを読み込みました</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Invalid macro file.</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なマクロファイルです。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&amp;Run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行(&amp;R)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run...</source>
-        <translation type="unfinished"></translation>
+        <translation>実行...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Command:</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンド:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Open Containing Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルのフォルダーを開く</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open in Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>ターミナルで開く</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>&amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウ(&amp;W)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Windows...</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウ一覧...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Windows</source>
         <comment>dialog title: list of open tabs</comment>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドウ一覧</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘルプ(&amp;H)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Feature and Tool Guide...</source>
-        <translation type="unfinished"></translation>
+        <translation>機能とツールのガイド...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notepatra Help Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra ヘルプガイド</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the built-in help guide to Notepatra&apos;s features and tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra の機能とツールについての組み込みヘルプガイドを開きます</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Documentation</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメント</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open the online documentation at notepatra.org/docs.html</source>
-        <translation type="unfinished"></translation>
+        <translation>notepatra.org/docs.html のオンラインドキュメントを開きます</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show Welcome Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>[ようこそ] タブを表示</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the Welcome tab (or switch to it if it is already open)</source>
-        <translation type="unfinished"></translation>
+        <translation>[ようこそ] タブを開きます (すでに開いている場合は切り替えます)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>How the AI Assistant works…</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのしくみ…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>How the AI Assistant works</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのしくみ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;h3&gt;Notepatra AI is local-first&lt;/h3&gt;&lt;p&gt;By default, your code &lt;b&gt;never leaves your machine&lt;/b&gt;. No mandatory API key, no telemetry. The default backend is local (Ollama / llama.cpp).&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px;&apos;&gt;You can &lt;em&gt;opt in&lt;/em&gt; to cloud LLMs (OpenAI, OpenRouter, Anthropic-via-proxy, Gemini-via-OpenRouter, etc.) via the OpenAI-compatible backend — those requests leave your machine if you choose them.&lt;/p&gt;&lt;p&gt;Pick a backend in &lt;b&gt;Settings → Preferences → AI&lt;/b&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ollama&lt;/b&gt; (easiest) — install from &lt;a href=&apos;https://ollama.com&apos;&gt;ollama.com&lt;/a&gt;, run &lt;code&gt;ollama serve&lt;/code&gt;, pull a small model: &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;llama.cpp&lt;/b&gt; (most control) — grab any &lt;code&gt;.gguf&lt;/code&gt; from &lt;a href=&apos;https://huggingface.co&apos;&gt;huggingface.co&lt;/a&gt; and run &lt;code&gt;llama-server -m model.gguf --port 8080&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;OpenAI-compat&lt;/b&gt; — works with LM Studio, Jan, vLLM, KoboldCpp, llamafile, text-generation-webui, OpenRouter, or OpenAI itself. Paste the base URL (and API key if needed).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Once a backend is reachable, the AI panel model dropdown auto-populates and you can click &lt;b&gt;Explain / Find Bugs / Refactor / Write Tests&lt;/b&gt; or type a custom prompt.&lt;/p&gt;&lt;p&gt;For CPU-only / 16 GB laptops, Notepatra auto-picks the smallest installed model: qwen2.5-coder:3b → qwen2.5:3b → gemma2:2b → gemma3:4b → llama3.2:3b.&lt;/p&gt;&lt;p&gt;Shortcut: &lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Full docs: &lt;a href=&apos;https://notepatra.org/docs.html#ai-overview&apos;&gt;notepatra.org/docs.html#ai-overview&lt;/a&gt;&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Notepatra の AI はローカル優先です&lt;/h3&gt;&lt;p&gt;既定では、コードが&lt;b&gt;マシンの外に出ることはありません&lt;/b&gt;。必須の APIキーもテレメトリもありません。既定のバックエンドはローカル (Ollama / llama.cpp) です。&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px;&apos;&gt;OpenAI 互換バックエンドを使って、クラウドの LLM (OpenAI、OpenRouter、プロキシ経由の Anthropic、OpenRouter 経由の Gemini など) を&lt;em&gt;オプトイン&lt;/em&gt;で利用することもできます — それらを選んだ場合、リクエストはマシンの外に送信されます。&lt;/p&gt;&lt;p&gt;&lt;b&gt;[設定] → [環境設定] → [AI]&lt;/b&gt; でバックエンドを選びます:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ollama&lt;/b&gt; (最も簡単) — &lt;a href=&apos;https://ollama.com&apos;&gt;ollama.com&lt;/a&gt; からインストールし、&lt;code&gt;ollama serve&lt;/code&gt; を実行して、小さいモデルをダウンロードします: &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt;。&lt;/li&gt;&lt;li&gt;&lt;b&gt;llama.cpp&lt;/b&gt; (最も細かく制御可能) — &lt;a href=&apos;https://huggingface.co&apos;&gt;huggingface.co&lt;/a&gt; から任意の &lt;code&gt;.gguf&lt;/code&gt; を入手し、&lt;code&gt;llama-server -m model.gguf --port 8080&lt;/code&gt; を実行します。&lt;/li&gt;&lt;li&gt;&lt;b&gt;OpenAI 互換&lt;/b&gt; — LM Studio、Jan、vLLM、KoboldCpp、llamafile、text-generation-webui、OpenRouter、または OpenAI 自体で動作します。ベースURL (必要に応じて APIキーも) を貼り付けてください。&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;バックエンドに接続できるようになると、AIパネルのモデルのドロップダウンに自動的に項目が入り、&lt;b&gt;説明 / バグを探す / リファクタリング / テストを作成&lt;/b&gt; をクリックするか、任意のプロンプトを入力できます。&lt;/p&gt;&lt;p&gt;CPU のみ / 16 GB のノートPCでは、Notepatra がインストール済みの最も小さいモデルを自動的に選びます: qwen2.5-coder:3b → qwen2.5:3b → gemma2:2b → gemma3:4b → llama3.2:3b。&lt;/p&gt;&lt;p&gt;ショートカット: &lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;完全なドキュメント: &lt;a href=&apos;https://notepatra.org/docs.html#ai-overview&apos;&gt;notepatra.org/docs.html#ai-overview&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Explains Notepatra&apos;s three AI backends: Ollama, llama.cpp, OpenAI-compat.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra の 3 つの AI バックエンド (Ollama、llama.cpp、OpenAI 互換) について説明します。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+4"/>
         <source>Keyboard Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードショートカット</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -7056,213 +7429,264 @@ TABS
   Ctrl+Shift+Tab  Previous Tab
   Middle-click    Close Tab
   Double-click    New Tab (on empty area)</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル
+  Ctrl+N          新規
+  Ctrl+O          開く
+  Ctrl+S          保存
+  Ctrl+Shift+S    名前を付けて保存
+  Ctrl+W          閉じる
+  Ctrl+P          印刷
+
+編集
+  Ctrl+Z          元に戻す
+  Ctrl+Y          やり直し
+  Ctrl+D          行を複製
+  Ctrl+Shift+K    行を削除
+  Ctrl+Shift+Up   行を上へ移動
+  Ctrl+Shift+Down 行を下へ移動
+  Ctrl+/          コメントの切り替え
+  Ctrl+Shift+U    大文字
+  Ctrl+U          小文字
+
+検索
+  Ctrl+F          検索
+  %1置換
+  Ctrl+Shift+F    ファイル内検索
+  F3              次を検索
+  Shift+F3        前を検索
+  Ctrl+G          指定行へ移動
+  Ctrl+B          対応するかっこへ移動
+  Ctrl+F2         ブックマークの切り替え
+  F2              次のブックマーク
+
+表示
+  %2全画面表示
+  Ctrl+=          拡大
+  Ctrl+-          縮小
+  Ctrl+0          ズームをリセット
+  Alt+0           すべて折りたたむ
+  Alt+Shift+0     すべて展開
+
+パネル
+  %3ターミナル
+  %4AIアシスタント
+  Ctrl+Shift+R    RESTクライアント
+  %5リクエストを送信 (.http)
+  Ctrl+Shift+E    ファイルエクスプローラー
+  Ctrl+Shift+M    マクロを記録 ([マクロ] メニュー)
+
+タブ
+  Ctrl+Tab        次のタブ
+  Ctrl+Shift+Tab  前のタブ
+  中クリック      タブを閉じる
+  ダブルクリック  新しいタブ (空いている領域で)</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>Check for Updates...</source>
-        <translation type="unfinished"></translation>
+        <translation>更新を確認...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Notepatra on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub の Notepatra</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Latest Release...</source>
-        <translation type="unfinished"></translation>
+        <translation>最新リリース...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Report an Issue...</source>
-        <translation type="unfinished"></translation>
+        <translation>問題を報告...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>About Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra について</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>About %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 について</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;238 file extensions · 82 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;🌐 Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 時代のために作られた初めてのエディター。&lt;/p&gt;&lt;p&gt;Linux、macOS、Windows 向けの非常に高速なネイティブコードエディター。&lt;br&gt;ネイティブ C++ + Rust。Electron は不使用。&lt;br&gt;238 種類のファイル拡張子 · 82 種類の言語レキサー。プラグインシステム。2 GB のファイルに対応。&lt;br&gt;6 つの AI バックエンド — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。テレメトリは一切なし。&lt;/p&gt;&lt;p&gt;🌐 Web サイト: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;💻 ソース: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;構想: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;。Claude を使って開発。&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+67"/>
         <source>Noter reminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter のリマインダー</translation>
     </message>
     <message numerus="yes">
         <location line="+9"/>
         <source>Noter — %n reminder(s) fired while you were away</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Noter — 不在中に %n 件のリマインダーが通知されました</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>
 …and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>
+…ほか %1 件</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラム</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>No editor tab to insert into — open a file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>挿入先のエディタータブがありません — 先にファイルを開いてください。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Inserted into &quot;%1&quot;. It is an editor buffer now — it will be written to the session file if you leave it open.</source>
-        <translation type="unfinished"></translation>
+        <translation>「%1」に挿入しました。これはエディターのバッファーになったため、開いたままにするとセッションファイルに書き込まれます。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Opened as an editor tab. This is no longer covered by the generator&apos;s guarantees — an unsaved buffer is written to the session file and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>エディタータブとして開きました。これは生成ツールの保証の対象外になります — 未保存のバッファーはセッションファイルに書き込まれ、その内容は AI のコンテキストにも含まれます。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Password Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワード生成ツール</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Built-in Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みツール</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Search</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Recursively search file names + contents (Ctrl+Shift+G)</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名と内容を再帰的に検索 (Ctrl+Shift+G)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle AI Assistant dock (%1) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタントのドックを切り替え (%1) — オン / オフ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Password</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>パスワード</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Password Generator — passwords, passphrases and SSH keys, offline — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワード生成ツールを切り替え — パスワード、パスフレーズ、SSHキーをオフラインで生成 — オン / オフ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Terminal</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>ターミナル</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open the built-in terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みのターミナルを開く</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>比較</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>比較を開く</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>JSONツールを開く</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>HTMLツールを開く</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLフォーマッターを開く</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Brackets</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>かっこ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>かっこツールを開く</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアントを開く</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Toggle Noter — meeting thinkpad (Ctrl+Alt+N) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter を切り替え — 会議メモ (Ctrl+Alt+N) — オン / オフ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Diagram</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラム</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Diagram — flow / ER / system (.npd) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラムを切り替え — フロー / ER / システム (.npd) — オン / オフ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Preview</source>
         <comment>toolbar button</comment>
-        <translation type="unfinished"></translation>
+        <translation>プレビュー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle Preview — Markdown / HTML / .ipynb / SQL cells (%1) — ON / OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビューを切り替え — Markdown / HTML / .ipynb / SQL セル (%1) — オン / オフ</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Open a file first</source>
-        <translation type="unfinished"></translation>
+        <translation>先にファイルを開いてください</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Select code first, then press Ctrl+I</source>
-        <translation type="unfinished"></translation>
+        <translation>先にコードを選択してから Ctrl+I を押してください</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>Another Notepatra window is restoring your saved session — this window opened separately and won&apos;t auto-save the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>別の Notepatra ウィンドウが保存済みのセッションを復元しています — このウィンドウは別に開かれたため、セッションを自動保存しません。</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -7270,45 +7694,50 @@ TABS
 Your tab list is preserved at:
 %1
 To retry, remove the problematic entry from that file, then rename it back to session.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>前回の Notepatra セッションの復元が完了しませんでした — タブ一覧のいずれかのファイルを開く途中で応答が止まった可能性があります。
+タブ一覧は次の場所に保存されています:
+%1
+再試行するには、そのファイルから問題のある項目を削除し、名前を session.json に戻してください。</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Session tab dropped — file could not be read: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>セッションのタブを除外しました — ファイルを読み取れませんでした: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+72"/>
         <source>Session tab dropped — file no longer exists: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>セッションのタブを除外しました — ファイルがもう存在しません: %1</translation>
     </message>
     <message>
         <location line="+120"/>
         <source>…and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>…ほか %1 件</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Notepatra — startup notices</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — 起動時のお知らせ</translation>
     </message>
     <message>
         <location line="+100"/>
         <source>File Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが削除されました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The file &quot;%1&quot; has been deleted by another program.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル「%1」は別のプログラムによって削除されました。
+
+このファイルをエディターに残しますか?</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>File Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルが変更されました</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7318,97 +7747,102 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル「%1」は別のプログラムによって変更されました。
+
+再読み込みしますか?
+
+  はい = ディスクから再読み込み (変更内容は失われます)
+  いいえ = 現在の内容を保持</translation>
     </message>
     <message>
         <location line="+165"/>
         <source>Clear Recent Files</source>
-        <translation type="unfinished"></translation>
+        <translation>最近使ったファイルの一覧をクリア</translation>
     </message>
     <message>
         <location line="+65"/>
         <location line="+404"/>
         <source>Open file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開く</translation>
     </message>
     <message>
         <location line="-400"/>
         <location line="+404"/>
         <source>Open folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーを開く</translation>
     </message>
     <message>
         <location line="-393"/>
         <location line="+404"/>
         <source>Workspace: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペース: %1</translation>
     </message>
     <message>
         <location line="-401"/>
         <location line="+404"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペースを %1 に設定しました — 参照するには AIドック (%2) でコーディングモードを有効にしてください。</translation>
     </message>
     <message>
         <location line="-333"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>タブ %1: %2</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tab %1: %2 ● untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ %1: %2 ● 無題</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tab %1: %2 ● unsaved</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ %1: %2 ● 未保存</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Open at least 1 file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に少なくとも 1 つのファイルを開いてください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Browse file from disk...</source>
-        <translation type="unfinished"></translation>
+        <translation>ディスクからファイルを参照...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 — Select LEFT file</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — 左側のファイルを選択</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Left side:</source>
-        <translation type="unfinished"></translation>
+        <translation>左側:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 — Select RIGHT file</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — 右側のファイルを選択</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Right side:</source>
-        <translation type="unfinished"></translation>
+        <translation>右側:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Select LEFT file</source>
-        <translation type="unfinished"></translation>
+        <translation>左側のファイルを選択</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Select RIGHT file</source>
-        <translation type="unfinished"></translation>
+        <translation>右側のファイルを選択</translation>
     </message>
     <message>
         <location line="+255"/>
         <source>Welcome</source>
-        <translation type="unfinished"></translation>
+        <translation>ようこそ</translation>
     </message>
     <message>
         <location line="+132"/>
@@ -7417,82 +7851,84 @@ Do you want to reload it?
         <location line="+15"/>
         <location line="+18"/>
         <source>Check for Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>更新を確認</translation>
     </message>
     <message>
         <location line="-107"/>
         <source>&lt;b&gt;Secure connection unavailable on this system.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra can&apos;t reach GitHub over HTTPS because the OpenSSL runtime isn&apos;t present. Open the release page in your browser to download the latest version manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;このシステムでは安全な接続を利用できません。&lt;/b&gt;&lt;br&gt;&lt;br&gt;OpenSSL ランタイムがないため、Notepatra は HTTPS で GitHub に接続できません。ブラウザーでリリースページを開き、最新バージョンを手動でダウンロードしてください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+54"/>
         <source>Open Releases Page</source>
-        <translation type="unfinished"></translation>
+        <translation>リリースページを開く</translation>
     </message>
     <message>
         <location line="-53"/>
         <location line="+54"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="-9"/>
         <source>&lt;b&gt;Could not reach GitHub.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Reason: &lt;code&gt;%1&lt;/code&gt;&lt;br&gt;&lt;br&gt;%2</source>
         <extracomment>%1 = the network error, %2 = a one-sentence hint.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;GitHub に接続できませんでした。&lt;/b&gt;&lt;br&gt;&lt;br&gt;理由: &lt;code&gt;%1&lt;/code&gt;&lt;br&gt;&lt;br&gt;%2</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This looks like a TLS/SSL problem — the OpenSSL runtime may be missing. Open the Releases page in your browser to download manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>TLS/SSL の問題のようです — OpenSSL ランタイムがない可能性があります。ブラウザーでリリースページを開き、手動でダウンロードしてください。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>インターネット接続を確認して、もう一度お試しください。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>GitHub returned an unexpected response. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub から予期しない応答が返されました。しばらくしてからもう一度お試しください。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>GitHub returned a response with no release tag.</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub から返された応答にリリースタグがありません。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>You&apos;re on the latest version.
 
 Notepatra v%1</source>
-        <translation type="unfinished"></translation>
+        <translation>最新バージョンを使用しています。
+
+Notepatra v%1</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;A new version of Notepatra is available.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Installed: &lt;code&gt;v%1&lt;/code&gt;&lt;br&gt;Latest:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;Click &lt;b&gt;Download&lt;/b&gt; to open the release page in your browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Notepatra の新しいバージョンが利用可能です。&lt;/b&gt;&lt;br&gt;&lt;br&gt;インストール済み: &lt;code&gt;v%1&lt;/code&gt;&lt;br&gt;最新:&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;ダウンロード&lt;/b&gt; をクリックすると、ブラウザーでリリースページが開きます。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Update Available</source>
-        <translation type="unfinished"></translation>
+        <translation>更新プログラムがあります</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロード</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Release Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>リリースノート</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>後で</translation>
     </message>
 </context>
 <context>
@@ -7500,66 +7936,70 @@ Notepatra v%1</source>
     <message>
         <location filename="../src/mcp_bridge.cpp" line="+575"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>テキストは %1 文字あります。プレビューでは中央の %2 文字を省略しています。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>
 [... %1 characters not shown ...]
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+[... %1 文字は表示されていません ...]
+</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The text is %1 lines (%2 characters) long; the preview leaves out %3 lines in the middle.</source>
-        <translation type="unfinished"></translation>
+        <translation>テキストは %1 行 (%2 文字) あります。プレビューでは中央の %3 行を省略しています。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>
 [... %1 lines not shown ...]
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+[... %1 行は表示されていません ...]
+</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>... and %1 more</source>
-        <translation type="unfinished"></translation>
+        <translation>... ほか %1 件</translation>
     </message>
     <message>
         <location line="+1676"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; の %3 行目 %4 列目に %1 文字を挿入</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>insert %1 chars into &apos;%2&apos; at the cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; のカーソル位置に %1 文字を挿入</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(empty text)</source>
-        <translation type="unfinished"></translation>
+        <translation>(空のテキスト)</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>replace the selection in &apos;%1&apos; with %2 chars</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; の選択範囲を %2 文字で置換</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(delete the selection)</source>
-        <translation type="unfinished"></translation>
+        <translation>(選択範囲を削除)</translation>
     </message>
     <message>
         <location line="+97"/>
         <source>replace every &apos;%1&apos; with &apos;%2&apos; in &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%3&apos; 内のすべての &apos;%1&apos; を &apos;%2&apos; に置換</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>replace the first &apos;%1&apos; with &apos;%2&apos; in &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%3&apos; 内の最初の &apos;%1&apos; を &apos;%2&apos; に置換</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -7567,7 +8007,8 @@ Notepatra v%1</source>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>検索:
+</translation>
     </message>
     <message>
         <location line="-1847"/>
@@ -7577,42 +8018,45 @@ Notepatra v%1</source>
 Replace with:
 </source>
         <extracomment>Card preview heading; the replacement text follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>
+
+置換後:
+</translation>
     </message>
     <message>
         <location line="-1848"/>
         <source>(nothing: the match is deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(なし: 一致箇所は削除されます)</translation>
     </message>
     <message>
         <location line="+106"/>
         <source>OVERWRITE — save &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>上書き — &apos;%1&apos; を %2 に保存</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>save &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; を %2 に保存</translation>
     </message>
     <message>
         <location line="+316"/>
         <source>create note &apos;%1&apos; (%2 chars)</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; を作成 (%2 文字)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(empty body)</source>
-        <translation type="unfinished"></translation>
+        <translation>(空の本文)</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>append %1 chars to &apos;%2&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; に %1 文字を追記</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>set reminder on &apos;%1&apos; for %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; に %2 のリマインダーを設定</translation>
     </message>
     <message>
         <location line="+82"/>
@@ -7620,185 +8064,185 @@ Replace with:
         <location line="+85"/>
         <location line="+1873"/>
         <source>OVERWRITE existing file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>既存のファイルを上書き: %1</translation>
     </message>
     <message>
         <location line="-2324"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; を %2 として %3 にエクスポート</translation>
     </message>
     <message>
         <location line="+131"/>
         <source>REPLACE the diagram source of &apos;%1&apos; with %2 chars (the canvas re-renders)</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; のダイアグラムのソースを %2 文字で置き換え (キャンバスは再描画されます)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(empty source)</source>
-        <translation type="unfinished"></translation>
+        <translation>(空のソース)</translation>
     </message>
     <message>
         <location line="+232"/>
         <source>export query results from &apos;%1&apos; to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; のクエリ結果を %2 にエクスポート</translation>
     </message>
     <message>
         <location line="+84"/>
         <source>export a chart as %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフを %1 として %2 にエクスポート</translation>
     </message>
     <message>
         <location line="+194"/>
         <source>close_tab: close &apos;%1&apos; and DISCARD its unsaved changes (they will be lost)</source>
-        <translation type="unfinished"></translation>
+        <translation>close_tab: &apos;%1&apos; を閉じ、未保存の変更を破棄 (変更は失われます)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>close_tab: close &apos;%1&apos;. This kind of tab cannot report whether it holds unsaved work; anything typed or running in it is lost</source>
-        <translation type="unfinished"></translation>
+        <translation>close_tab: &apos;%1&apos; を閉じる。この種類のタブは未保存の作業があるかどうかを報告できません。入力した内容や実行中の処理は失われます</translation>
     </message>
     <message>
         <location line="+62"/>
         <source>save_all: save %1 modified file(s) to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>save_all: 変更された %1 個のファイルをディスクに保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>save_all: save %1 modified file(s) to disk (%2 untitled tab(s) skipped)</source>
-        <translation type="unfinished"></translation>
+        <translation>save_all: 変更された %1 個のファイルをディスクに保存 (無題のタブ %2 個はスキップ)</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>%1 in &apos;%2&apos;: %1 the last %3 edit(s)</source>
         <extracomment>%1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; で %1: 直近 %3 件の編集を %1</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the selection</source>
         <extracomment>%2 is a line operation name (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で transform_lines: 選択範囲に %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>transform_lines in &apos;%1&apos;: %2 on the whole document</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で transform_lines: ドキュメント全体に %2</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>convert_case in &apos;%1&apos;: %2 case on the selection</source>
         <extracomment>%2 is a case mode name: upper, lower, proper, sentence or invert (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で convert_case: 選択範囲に %2 case</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>convert_case in &apos;%1&apos;: %2 case on the whole document</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で convert_case: ドキュメント全体に %2 case</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>comment_lines in &apos;%1&apos;: %2 %3 comments on lines %4-%5</source>
         <extracomment>%2 is toggle, comment or uncomment; %3 is line or block (both kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で comment_lines: %4-%5 行に %2 %3 コメント</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>line_edit in &apos;%1&apos;: %2 line %3</source>
         <extracomment>%2 is duplicate, delete, move_up or move_down (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で line_edit: %3 行目を %2</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>set_eol in &apos;%1&apos;: line endings to %2, converting every existing line ending</source>
         <extracomment>%2 is CRLF, LF or CR.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で set_eol: 改行コードを %2 にし、既存の改行コードをすべて変換</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set_eol in &apos;%1&apos;: line endings to %2, for new lines only</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で set_eol: 改行コードを %2 に (新しい行のみ)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>set_encoding in &apos;%1&apos;: save as %2 from now on (the text is unchanged; the tab becomes modified)</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で set_encoding: 今後は %2 で保存 (テキストは変更されず、タブは変更済みになります)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>set_encoding in &apos;%1&apos;: RELOAD from disk decoded as %2 (UNSAVED CHANGES WILL BE LOST)</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で set_encoding: %2 としてデコードしてディスクから再読み込み (未保存の変更は失われます)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set_encoding in &apos;%1&apos;: RELOAD from disk decoded as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で set_encoding: %2 としてデコードしてディスクから再読み込み</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>reload_tab: reload &apos;%1&apos; from disk (UNSAVED CHANGES WILL BE LOST)</source>
-        <translation type="unfinished"></translation>
+        <translation>reload_tab: &apos;%1&apos; をディスクから再読み込み (未保存の変更は失われます)</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>rename_file: rename %1 to &apos;%2&apos; in the same folder (its unsaved changes are saved first)</source>
-        <translation type="unfinished"></translation>
+        <translation>rename_file: 同じフォルダー内で %1 の名前を &apos;%2&apos; に変更 (未保存の変更は先に保存されます)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>rename_file: rename %1 to &apos;%2&apos; in the same folder</source>
-        <translation type="unfinished"></translation>
+        <translation>rename_file: 同じフォルダー内で %1 の名前を &apos;%2&apos; に変更</translation>
     </message>
     <message>
         <location line="+321"/>
         <source>regex</source>
         <extracomment>Search-mode flag on an approval card, listed with commas before &quot;match&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>正規表現</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>literal</source>
-        <translation type="unfinished"></translation>
+        <translation>リテラル</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>case-sensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を区別</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>case-insensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を区別しない</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>単語単位</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>replace every %1 match of &apos;%2&apos; with &apos;%3&apos;</source>
         <extracomment>%1 is a comma-separated list of search flags (regex, case-sensitive, ...).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; に一致する箇所 (%1) をすべて &apos;%3&apos; に置換</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>replace the first %1 match of &apos;%2&apos; with &apos;%3&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%2&apos; に一致する最初の箇所 (%1) を &apos;%3&apos; に置換</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>apply_edit in %1 open tab(s): %2 (%3 match(es) in total)</source>
-        <translation type="unfinished"></translation>
+        <translation>開いている %1 個のタブで apply_edit: %2 (合計 %3 件の一致)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>apply_edit in &apos;%1&apos;: %2 (%3 match(es))</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; で apply_edit: %2 (%3 件の一致)</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>(nothing: each match is deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(なし: 各一致箇所は削除されます)</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7806,58 +8250,61 @@ Replace with:
 
 Matches per tab:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+タブごとの一致数:
+</translation>
     </message>
     <message>
         <location line="+202"/>
         <source>AI tool (MCP) requests: %1</source>
         <extracomment>Approval card heading; %1 describes the requested change.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>AI ツール (MCP) からの要求: %1</translation>
     </message>
     <message>
         <location line="+50"/>
         <source>Approve</source>
-        <translation type="unfinished"></translation>
+        <translation>承認</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deny</source>
-        <translation type="unfinished"></translation>
+        <translation>拒否</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Auto-deny in %1:%2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1:%2 後に自動拒否</translation>
     </message>
     <message>
         <location line="+251"/>
         <source>git add in %1: stage %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で git add: %2 個のファイルをステージ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git reset in %1: unstage %2 file(s) (the working copy is kept)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で git reset: %2 個のファイルのステージを解除 (作業コピーは保持されます)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %2 file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で git checkout --: %2 個のファイルの未コミットの変更を破棄</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>データ損失: これらのファイルの作業ツリーの変更は破棄され、復元できません。各ファイルはステージ済み (または最後にコミットされた) 内容に戻ります。ステージ済みの変更は保持され、追跡されていないファイルには一切触れません。</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Staged files on the credential deny-list: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>認証情報の拒否リストに含まれるステージ済みのファイル: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のブランチ &apos;%1&apos; で git commit: ステージ済みのファイル %3 個。フックが実行されます</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7866,295 +8313,300 @@ Matches per tab:
 
 Staged files:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>メッセージ:
+%1
+
+ステージ済みのファイル:
+%2</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 で &apos;%2&apos; の現在のコミットにブランチ &apos;%1&apos; を作成し、切り替え</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 で &apos;%2&apos; の現在のコミットにブランチ &apos;%1&apos; を作成</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 でブランチを切り替え: &apos;%2&apos; -&gt; &apos;%3&apos; (ローカルの変更を上書きする場合、git は拒否します。開いているファイルはディスクから再読み込みされます)</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included (&apos;%3&apos;)</source>
         <extracomment>%3 is the stash message the client supplied.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む) (&apos;%3&apos;)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 で git stash %1: 最新のスタッシュ (stash@{0}) を再適用し、問題なく適用できた場合は削除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 で git stash %1: 最新のスタッシュ (stash@{0}) を再適用し、保持</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Message:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>メッセージ:
+</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>git fetch from remote &apos;%1&apos; in %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 でリモート &apos;%1&apos; から git fetch (ネットワーク)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git pull --ff-only: fast-forward &apos;%1&apos; to &apos;%2&apos; in %3 (network; refused if the branches diverged)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull --ff-only: %3 で &apos;%1&apos; を &apos;%2&apos; に早送り (ネットワーク。ブランチが分岐している場合は拒否)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>git push: send &apos;%1&apos; to &apos;%2&apos; in %3 (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push: %3 で &apos;%1&apos; を &apos;%2&apos; に送信 (ネットワーク。強制プッシュは行いません)</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>stage hunk %1 of %2 (%3) into the git index</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のハンク %1 (%3) を git インデックスにステージ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>revert hunk %1 of %2 (%3) in the working copy</source>
-        <translation type="unfinished"></translation>
+        <translation>作業コピーで %2 のハンク %1 (%3) を元に戻す</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss: the lines this hunk added or changed are removed from the file and cannot be recovered.</source>
-        <translation type="unfinished"></translation>
+        <translation>データ損失: このハンクで追加または変更された行はファイルから削除され、復元できません。</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>resolve conflict %1 in %2 (lines %3-%4) taking both sides (ours, then theirs), then save the file</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 の競合 %1 (%3-%4 行) を両側 (ours、次に theirs) を採用して解決し、ファイルを保存</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>resolve conflict %1 in %2 (lines %3-%4) taking %5, then save the file</source>
         <extracomment>%5 is ours or theirs (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 の競合 %1 (%3-%4 行) を %5 を採用して解決し、ファイルを保存</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>(the region becomes empty)</source>
-        <translation type="unfinished"></translation>
+        <translation>(この領域は空になります)</translation>
     </message>
     <message>
         <location line="+74"/>
         <source>unknown</source>
         <extracomment>Shown on an approval card when a reminder&apos;s due time is unknown.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>不明</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>delete the reminder on note &apos;%1&apos; (due %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; のリマインダーを削除 (期限 %2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>dismiss the reminder on note &apos;%1&apos; (due %2); it will not fire again</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; のリマインダーを解除 (期限 %2)。今後は通知されません</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>snooze the reminder on note &apos;%1&apos; for %2 minute(s), until %3</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; のリマインダーを %2 分間 (%3 まで) スヌーズ</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>rename note &apos;%1&apos; to &apos;%2&apos; (the file is renamed to match)</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; の名前を &apos;%2&apos; に変更 (ファイル名もそれに合わせて変更されます)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>move note &apos;%1&apos; to the Noter Trash (restore_note brings it back)</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; を Noter のゴミ箱に移動 (restore_note で元に戻せます)</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>restore note &apos;%1&apos; from the Noter Trash to the Inbox</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; を Noter のゴミ箱から受信箱に復元</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This cannot be undone: the note and its backup copies are deleted from disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>この操作は元に戻せません: ノートとそのバックアップコピーはディスクから削除されます。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>permanently delete note &apos;%1&apos; from the Noter Trash</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; を Noter のゴミ箱から完全に削除</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>export note &apos;%1&apos; as %2 to %3 (images go to a .assets folder next to it)</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; を %2 として %3 にエクスポート (画像は隣の .assets フォルダーに保存されます)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>export note &apos;%1&apos; as %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>ノート &apos;%1&apos; を %2 として %3 にエクスポート</translation>
     </message>
     <message>
         <location line="+243"/>
         <source>change preference %1: %2 -&gt; %3 (applied to every open editor and saved)</source>
         <extracomment>%1 is a preference key (kept in English); %2 and %3 the old and new values.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>設定 %1 を変更: %2 -&gt; %3 (開いているすべてのエディターに適用され、保存されます)</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>set the workspace folder to %1 (was: %2). Read tools such as search_project and the git tools then see the files under it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ワークスペースフォルダーを %1 に設定 (変更前: %2)。search_project などの読み取りツールや git ツールは、その配下のファイルを参照するようになります。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>none</source>
         <comment>no previous workspace folder</comment>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>driver %1, database %2</source>
         <extracomment>Approval card: a saved database connection. %1 is a Qt SQL driver name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ドライバー %1、データベース %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>driver %1, database %2, host %3</source>
         <extracomment>Approval card: a saved database connection. %3 is host or host:port.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ドライバー %1、データベース %2、ホスト %3</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>This changes data in the database. Notepatra cannot undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>これはデータベースのデータを変更します。Notepatra では元に戻せません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>run SQL on connection &apos;%1&apos; (%2): 1 statement</source>
-        <translation type="unfinished"></translation>
+        <translation>接続 &apos;%1&apos; (%2) で SQL を実行: 1 ステートメント</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>delete the saved database connection &apos;%1&apos; (%2). The database itself is not touched.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存済みのデータベース接続 &apos;%1&apos; (%2) を削除。データベース自体には触れません。</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>The saved password and connection options are cleared because the server or account changes; the user re-enters them in Manage Connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>サーバーまたはアカウントが変わるため、保存済みのパスワードと接続オプションは消去されます。ユーザーは [接続の管理] で再入力します。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>add the database connection &apos;%1&apos; (no password is stored; the user enters it in Manage Connections)</source>
-        <translation type="unfinished"></translation>
+        <translation>データベース接続 &apos;%1&apos; を追加 (パスワードは保存されません。ユーザーが [接続の管理] で入力します)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>update the database connection &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>データベース接続 &apos;%1&apos; を更新</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+4"/>
         <source>loopback: this machine</source>
-        <translation type="unfinished"></translation>
+        <translation>ループバック: このマシン</translation>
     </message>
     <message>
         <location line="-1"/>
         <source>resolved by DNS when sent</source>
-        <translation type="unfinished"></translation>
+        <translation>送信時に DNS で解決</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>link-local network address</source>
-        <translation type="unfinished"></translation>
+        <translation>リンクローカル ネットワーク アドレス</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>private network address</source>
-        <translation type="unfinished"></translation>
+        <translation>プライベート ネットワーク アドレス</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>public address</source>
-        <translation type="unfinished"></translation>
+        <translation>パブリック アドレス</translation>
     </message>
     <message>
         <location line="+150"/>
         <source>send HTTP %1 to %2://%3%4%5</source>
         <extracomment>%1 is the HTTP method; %2://%3%4%5 together form the URL (scheme, host, :port, path).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>HTTP %1 を %2://%3%4%5 に送信</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Host: %1 (%2)</source>
         <extracomment>%2 says what kind of address the host is (loopback, private network, ...).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>ホスト: %1 (%2)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Query string: %1 characters (not shown)</source>
-        <translation type="unfinished"></translation>
+        <translation>クエリ文字列: %1 文字 (非表示)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Headers: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘッダー: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>none</source>
         <comment>no HTTP headers</comment>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Body: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ: %1 バイト</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Variables from: the .http file only (no environment)</source>
-        <translation type="unfinished"></translation>
+        <translation>変数の取得元: .http ファイルのみ (環境なし)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Variables from: environment &apos;%1&apos; and the .http file</source>
-        <translation type="unfinished"></translation>
+        <translation>変数の取得元: 環境 &apos;%1&apos; と .http ファイル</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Exactly this request is sent: variables were resolved for this card and are not resolved again. Redirects are not followed; 30 s timeout. The REST Client tab shows the response; its own request fields are left as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリクエストがそのまま送信されます: 変数はこのカード用に解決済みで、再度解決されることはありません。リダイレクトには従わず、タイムアウトは 30 秒です。レスポンスは RESTクライアントのタブに表示されます。タブ自体のリクエスト欄はそのままです。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>History keeps the request as written ({{variables}} unexpanded) with secrets as &lt;redacted&gt;: secret headers (Authorization, Cookie, any *key* header), URL user-info and token-like query values, and secret-named fields of a JSON or form body; any other body is kept only if it is under 4 KB of text.</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴には、記述どおりのリクエスト ({{variables}} は未展開) が、シークレットを &lt;redacted&gt; にした状態で保存されます: シークレットのヘッダー (Authorization、Cookie、*key* を含むヘッダー)、URL のユーザー情報とトークンのようなクエリ値、JSON またはフォームのボディ内のシークレット名のフィールド。それ以外のボディは、4 KB 未満のテキストの場合のみ保存されます。</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>clear the recent files list (%1 entries; the files themselves are not touched)</source>
-        <translation type="unfinished"></translation>
+        <translation>最近使ったファイルの一覧をクリア (%1 件。ファイル自体には触れません)</translation>
     </message>
 </context>
 <context>
@@ -8163,68 +8615,68 @@ Staged files:
         <location filename="../src/merge_helper_widget.cpp" line="+122"/>
         <source>ours</source>
         <comment>git merge: our side of a conflict</comment>
-        <translation type="unfinished"></translation>
+        <translation>ours (自分側)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>theirs</source>
         <comment>git merge: their side of a conflict</comment>
-        <translation type="unfinished"></translation>
+        <translation>theirs (相手側)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Conflict %1/%2 — %3 ↔ %4 (line %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>競合 %1/%2 — %3 ↔ %4 (%5 行目)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Take ours</source>
-        <translation type="unfinished"></translation>
+        <translation>自分側を採用</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Take theirs</source>
-        <translation type="unfinished"></translation>
+        <translation>相手側を採用</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Take both</source>
-        <translation type="unfinished"></translation>
+        <translation>両方を採用</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Jump →</source>
-        <translation type="unfinished"></translation>
+        <translation>移動 →</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>▼ Conflict %1/%2  —  ours: %3   theirs: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>▼ 競合 %1/%2  —  自分側: %3   相手側: %4</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>incoming</source>
-        <translation type="unfinished"></translation>
+        <translation>取り込み側</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Merge helper — no editor attached.</source>
-        <translation type="unfinished"></translation>
+        <translation>マージヘルパー — エディターが関連付けられていません。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(unsaved buffer)</source>
-        <translation type="unfinished"></translation>
+        <translation>(未保存のバッファー)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ %1 — no remaining conflicts</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 — 残っている競合はありません</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Resolve conflicts in %1 — %2 remaining</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 の競合を解決 — 残り %2 件</translation>
     </message>
 </context>
 <context>
@@ -8232,22 +8684,22 @@ Staged files:
     <message>
         <location filename="../src/notebook_render.cpp" line="+180"/>
         <source>invalid notebook JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なノートブック JSON: %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>invalid notebook JSON: top level is not an object</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なノートブック JSON: 最上位がオブジェクトではありません</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>unsupported nbformat %1 (only nbformat 4 is supported)</source>
-        <translation type="unfinished"></translation>
+        <translation>サポートされていない nbformat %1 (nbformat 4 のみサポート)</translation>
     </message>
     <message>
         <location line="+83"/>
         <source>(empty notebook)</source>
-        <translation type="unfinished"></translation>
+        <translation>(空のノートブック)</translation>
     </message>
 </context>
 <context>
@@ -8255,32 +8707,32 @@ Staged files:
     <message>
         <location filename="../src/fontpack.cpp" line="+229"/>
         <source>blocked by cloud-free policy — copy the font file into %1 manually</source>
-        <translation type="unfinished"></translation>
+        <translation>クラウド不使用ポリシーによりブロックされました — フォントファイルを手動で %1 にコピーしてください</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセルされました</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>payload too small (%1 bytes) — upstream may have returned an error page</source>
-        <translation type="unfinished"></translation>
+        <translation>ペイロードが小さすぎます (%1 バイト) — 配布元がエラーページを返した可能性があります</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>SHA-256 mismatch — expected %1, got %2</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA-256 が一致しません — 期待値 %1、実際の値 %2</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に書き込めませんでした: %2</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Qt rejected the font file (corrupt or unsupported format)</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt がフォントファイルを拒否しました (破損しているか、サポートされていない形式です)</translation>
     </message>
 </context>
 <context>
@@ -8288,7 +8740,7 @@ Staged files:
     <message>
         <location filename="../src/plugin_loader.cpp" line="+45"/>
         <source>Renders Vega-Lite charts (bar / line / scatter / area / composite) inline in the chat transcript. Powered by QtWebEngine + vega-embed — Linux &amp; Windows Full builds only (macOS Full is DuckDB-only, no inline Vega rendering).</source>
-        <translation type="unfinished"></translation>
+        <translation>Vega-Lite グラフ (棒 / 折れ線 / 散布図 / 面 / 複合) をチャットの履歴内にインラインで描画します。QtWebEngine + vega-embed を使用 — Linux と Windows の Full ビルドのみ (macOS の Full は DuckDB のみで、インラインの Vega 描画はありません)。</translation>
     </message>
 </context>
 <context>
@@ -8297,91 +8749,91 @@ Staged files:
         <location filename="../src/statusbar.cpp" line="+39"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>長さ : %1   行数 : %2   単語数 : %3</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>length : %1   lines : %2</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>長さ : %1   行数 : %2</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Windows (CR LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows 形式 (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Unix 形式 (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR)</source>
-        <translation type="unfinished"></translation>
+        <translation>Macintosh 形式 (CR)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plain Text</source>
-        <translation type="unfinished"></translation>
+        <translation>プレーンテキスト</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Normal text</source>
         <comment>status bar: language of a new tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>標準テキスト</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+83"/>
         <source>Click to change language</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックして言語を変更</translation>
     </message>
     <message>
         <location line="-64"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
-        <translation type="unfinished"></translation>
+        <translation>変更済み (未保存) の行 · このセッションで保存済みの行</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Click to change line endings</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックして改行コードを変更</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Click to change encoding</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックしてエンコードを変更</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+100"/>
         <source>INS</source>
         <comment>status bar: insert mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>挿入</translation>
     </message>
     <message>
         <location line="-48"/>
         <source>Ln : %1   Col : %2   Pos : %3</source>
         <extracomment>Status bar: cursor line, column and character position.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>行 : %1   列 : %2   位置 : %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>%1   |   Sel : %2 | %3</source>
         <extracomment>Status bar: %1 = cursor position text, %2 = selected characters, %3 = selected lines.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1   |   選択 : %2 | %3</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>%1 modified  ·  %2 saved</source>
         <extracomment>Status bar: lines modified and not saved, lines saved this session.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 行変更  ·  %2 行保存済み</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>OVR</source>
         <comment>status bar: overwrite mode</comment>
-        <translation type="unfinished"></translation>
+        <translation>上書き</translation>
     </message>
 </context>
 <context>
@@ -8389,54 +8841,54 @@ Staged files:
     <message>
         <location filename="../src/ollama.cpp" line="+33"/>
         <source>Cloud-free build refused %1 — only localhost / private-network LLM endpoints are allowed in this flavor (notepatra-local-ai).</source>
-        <translation type="unfinished"></translation>
+        <translation>クラウド不使用ビルドのため %1 を拒否しました — このビルド (notepatra-local-ai) では、localhost / プライベートネットワークの LLM エンドポイントのみ使用できます。</translation>
     </message>
     <message>
         <location line="+163"/>
         <source>Authentication failed (HTTP %1) — your API key is invalid, expired, or lacks access to this model. Open the AI panel ⚙ and paste a valid key.</source>
-        <translation type="unfinished"></translation>
+        <translation>認証に失敗しました (HTTP %1) — APIキーが無効か、期限切れか、このモデルへのアクセス権がありません。AIパネルの ⚙ を開いて有効なキーを貼り付けてください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Payment required (HTTP 402) — your account is out of credits. Top up at your provider, or pick a free model.</source>
-        <translation type="unfinished"></translation>
+        <translation>支払いが必要です (HTTP 402) — アカウントのクレジットが不足しています。プロバイダーでチャージするか、無料のモデルを選んでください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Not found (HTTP 404) — check the model name and backend URL in the AI panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>見つかりません (HTTP 404) — AIパネルでモデル名とバックエンドの URL を確認してください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Rate limited (HTTP 429) — too many requests; wait a moment and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>レート制限 (HTTP 429) — リクエストが多すぎます。しばらく待ってからもう一度お試しください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Provider server error (HTTP %1) — the AI service failed; try again shortly.</source>
-        <translation type="unfinished"></translation>
+        <translation>プロバイダーのサーバーエラー (HTTP %1) — AI サービスで障害が発生しました。しばらくしてからもう一度お試しください。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Request failed (HTTP %1).</source>
-        <translation type="unfinished"></translation>
+        <translation>リクエストに失敗しました (HTTP %1)。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>リクエストに失敗しました。</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Failed to re-send OpenAI-compat request</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI 互換リクエストを再送信できませんでした</translation>
     </message>
     <message>
         <location line="+40"/>
         <location line="+179"/>
         <location line="+312"/>
         <source>Network manager unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>ネットワークマネージャーを使用できません</translation>
     </message>
     <message>
         <location line="-479"/>
@@ -8446,78 +8898,78 @@ Staged files:
         <location line="+140"/>
         <location line="+34"/>
         <source>Invalid backend URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なバックエンド URL: %1</translation>
     </message>
     <message>
         <location line="-597"/>
         <source>Cloud-free build refused %1 — pick a local backend (Ollama / llama.cpp).</source>
-        <translation type="unfinished"></translation>
+        <translation>クラウド不使用ビルドのため %1 を拒否しました — ローカルのバックエンド (Ollama / llama.cpp) を選んでください。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Failed to start network request</source>
-        <translation type="unfinished"></translation>
+        <translation>ネットワークリクエストを開始できませんでした</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Ollama not running. Start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama が実行されていません。起動してください: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>llama-server not running on %1. Start it: llama-server -m &lt;model.gguf&gt; --port 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で llama-server が実行されていません。起動してください: llama-server -m &lt;model.gguf&gt; --port 8080</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1111"/>
         <source>No local-AI server reachable at %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 で到達可能なローカル AI サーバーがありません</translation>
     </message>
     <message>
         <location line="-1100"/>
         <source>Backend returned malformed JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>バックエンドが不正な形式の JSON を返しました: %1</translation>
     </message>
     <message>
         <location line="+237"/>
         <source>Failed to start chat request</source>
-        <translation type="unfinished"></translation>
+        <translation>チャットリクエストを開始できませんでした</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Failed to start generate request</source>
-        <translation type="unfinished"></translation>
+        <translation>生成リクエストを開始できませんでした</translation>
     </message>
     <message>
         <location line="+110"/>
         <source>Failed to start OpenAI-compat request</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI 互換リクエストを開始できませんでした</translation>
     </message>
     <message>
         <location line="+134"/>
         <source>Failed to start tool-result continuation</source>
-        <translation type="unfinished"></translation>
+        <translation>ツール結果の続行を開始できませんでした</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Failed to start OpenAI-compat continuation</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenAI 互換の続行を開始できませんでした</translation>
     </message>
     <message>
         <location line="+527"/>
         <source>Connection failed</source>
-        <translation type="unfinished"></translation>
+        <translation>接続に失敗しました</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama not running. Start it with: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama が実行されていません。次のコマンドで起動してください: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>llama-server not running. Start it: llama-server -m &lt;model.gguf&gt; --port 8080</source>
-        <translation type="unfinished"></translation>
+        <translation>llama-server が実行されていません。起動してください: llama-server -m &lt;model.gguf&gt; --port 8080</translation>
     </message>
 </context>
 <context>
@@ -8525,24 +8977,24 @@ Staged files:
     <message>
         <location filename="../src/ollamastatus.h" line="+32"/>
         <source>Checking Ollama...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama を確認しています...</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>モデル:</translation>
     </message>
     <message numerus="yes">
         <location line="+30"/>
         <source>Ollama running (%n model(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ollama 実行中 (%n 個のモデル)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Ollama not running</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama が実行されていません</translation>
     </message>
 </context>
 <context>
@@ -8550,72 +9002,72 @@ Staged files:
     <message>
         <location filename="../src/passwordgen_core.cpp" line="+198"/>
         <source>Very weak</source>
-        <translation type="unfinished"></translation>
+        <translation>非常に弱い</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Weak</source>
-        <translation type="unfinished"></translation>
+        <translation>弱い</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Fair</source>
-        <translation type="unfinished"></translation>
+        <translation>普通</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Strong</source>
-        <translation type="unfinished"></translation>
+        <translation>強い</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Excellent</source>
-        <translation type="unfinished"></translation>
+        <translation>非常に強い</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Use at least %1 words.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 語以上を使用してください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use at most %1 words.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 語以下にしてください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The built-in wordlist is unavailable.</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みの単語リストを使用できません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Length must be at least %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>長さは %1 以上にしてください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Length must be at most %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>長さは %1 以下にしてください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pick at least one character set.</source>
-        <translation type="unfinished"></translation>
+        <translation>文字セットを少なくとも 1 つ選んでください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The selected character set has only one character.</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した文字セットには 1 文字しかありません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Length must be at least %1 — one character for each of the %1 sets in use (your custom characters count as one).</source>
-        <translation type="unfinished"></translation>
+        <translation>長さは %1 以上にしてください — 使用中の %1 個のセットそれぞれから 1 文字ずつ必要です (カスタム文字は 1 つのセットとして数えます)。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Length %1 is too short to reliably include one character from each of the %2 selected sets — raise the length or untick &quot;At least one from each set&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>長さ %1 では、選択した %2 個のセットそれぞれから確実に 1 文字ずつ含めるには短すぎます — 長さを増やすか、[各セットから少なくとも 1 文字] のチェックを外してください。</translation>
     </message>
 </context>
 <context>
@@ -8623,24 +9075,26 @@ Staged files:
     <message>
         <location filename="../src/passwordgen.cpp" line="+188"/>
         <source>Press Generate.</source>
-        <translation type="unfinished"></translation>
+        <translation>[生成] を押してください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The generated value or values, one per line.
 
 Read-only. Values never wrap: a wrapped password is ambiguous about whether the break is a character, so a long one scrolls sideways instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>生成された値 (1 行に 1 つ)。
+
+読み取り専用です。値は折り返されません: パスワードが折り返されると、改行が文字なのかどうか判別できなくなるため、長い値は横にスクロールします。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy to the clipboard. It is cleared again after 30 seconds unless you copy something else first.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリップボードにコピーします。先に別のものをコピーしない限り、30 秒後に再び消去されます。</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -8649,60 +9103,70 @@ Read-only. Values never wrap: a wrapped password is ambiguous about whether the 
 This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
 
 Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112+ excellent.</source>
-        <translation type="unfinished"></translation>
+        <translation>この設定で得られるエントロピーのビット数 — 生成できる異なる値の数の、2 を底とする対数です。
+
+これは数であり、評価点ではありません。画面上のパスワードを見て複雑さを推測するのではなく、値を選び出した空間の大きさを測ります。
+
+目安: 40 未満 非常に弱い · 40-59 弱い · 60-79 普通 · 80-111 強い · 112 以上 非常に強い。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Generate this many independent passwords at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>独立したパスワードをこの数だけ一度に生成します。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>How many:</source>
-        <translation type="unfinished"></translation>
+        <translation>生成数:</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>Generate</source>
-        <translation type="unfinished"></translation>
+        <translation>生成</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Generate a fresh value with the current settings.
 
 Changing any setting also regenerates automatically, so what is on screen always matches the bits figure above.</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の設定で新しい値を生成します。
+
+設定を変更したときも自動的に再生成されるため、画面上の値は常に上のビット数と一致します。</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+785"/>
         <source>Insert into editor</source>
-        <translation type="unfinished"></translation>
+        <translation>エディターに挿入</translation>
     </message>
     <message>
         <location line="-784"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>最後に使っていたエディタータブのカーソル位置に挿入します。
+
+エディターのバッファーに入ると、このパネルの保証の対象外になります — 未保存のバッファーはセッションファイルに書き込まれ、その内容は AI のコンテキストにも含まれます。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+784"/>
         <source>Open in new tab</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいタブで開く</translation>
     </message>
     <message>
         <location line="-783"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation type="unfinished"></translation>
+        <translation>生成した一式を新しい無題のエディタータブとして開きます。
+
+エディターのバッファーに入ると、このパネルの保証の対象外になります — 未保存のバッファーはセッションファイルに書き込まれ、その内容は AI のコンテキストにも含まれます。</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワード</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8710,14 +9174,17 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 Highest entropy per character; hardest to type by hand.
 
 Alt+1</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックしたセットから 1 文字ずつ選びます。
+1 文字あたりのエントロピーが最も高い反面、手入力は最も困難です。
+
+Alt+1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+179"/>
         <location line="+460"/>
         <source>Passphrase</source>
-        <translation type="unfinished"></translation>
+        <translation>パスフレーズ</translation>
     </message>
     <message>
         <location line="-638"/>
@@ -8725,13 +9192,16 @@ Alt+1</source>
 Lower entropy per character but far easier to type, read aloud and remember.
 
 Alt+2</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みの単語リストから単語をつなげます。
+1 文字あたりのエントロピーは低いものの、入力、読み上げ、記憶がはるかに簡単です。
+
+Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+597"/>
         <source>SSH key</source>
-        <translation type="unfinished"></translation>
+        <translation>SSHキー</translation>
     </message>
     <message>
         <location line="-596"/>
@@ -8739,568 +9209,597 @@ Alt+2</source>
 Nothing reaches the disk until you choose Save.
 
 Alt+3</source>
-        <translation type="unfinished"></translation>
+        <translation>authorized_keys に登録する OpenSSH の鍵ペアを生成します。
+[保存] を選ぶまで、何もディスクに書き込まれません。
+
+Alt+3</translation>
     </message>
     <message>
         <location line="+80"/>
         <source>Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>文字</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Settings for the random-characters mode: how long the password is, and which characters it may be built from.</source>
-        <translation type="unfinished"></translation>
+        <translation>ランダムな文字モードの設定: パスワードの長さと、使用できる文字。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>長さ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How many characters to generate, from %1 to %2.
 
 Length buys entropy faster than adding character sets does: one extra character is worth about 6.5 bits at the default alphabet.</source>
-        <translation type="unfinished"></translation>
+        <translation>生成する文字数 (%1 ～ %2)。
+
+文字セットを増やすより、長さを増やすほうが速くエントロピーが増えます: 既定の文字セットでは 1 文字増えるごとに約 6.5 ビット増えます。</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>a-z</source>
-        <translation type="unfinished"></translation>
+        <translation>a-z</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A-Z</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Z</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>0-9</source>
-        <translation type="unfinished"></translation>
+        <translation>0-9</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>記号</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 26 lowercase letters a-z.</source>
-        <translation type="unfinished"></translation>
+        <translation>小文字 a-z の 26 文字を含めます。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 26 uppercase letters A-Z.</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字 A-Z の 26 文字を含めます。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Include the 10 digits 0-9.</source>
-        <translation type="unfinished"></translation>
+        <translation>数字 0-9 の 10 文字を含めます。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1
 
 Quotes, backslash, backtick and pipe are left out so a password survives being pasted into a shell command, a YAML file or a connection string.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+シェルコマンド、YAML ファイル、接続文字列に貼り付けてもパスワードが壊れないよう、引用符、バックスラッシュ、バッククォート、パイプは除外しています。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Also:</source>
-        <translation type="unfinished"></translation>
+        <translation>追加:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Extra characters to draw from, beyond the sets above.</source>
-        <translation type="unfinished"></translation>
+        <translation>上のセット以外に使用する追加の文字。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>extra characters</source>
-        <translation type="unfinished"></translation>
+        <translation>追加の文字</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Any additional characters to draw from. Whitespace, control and invisible formatting characters are ignored, as is anything outside the Basic Multilingual Plane.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用する追加の文字。空白、制御文字、不可視の書式文字は無視されます。基本多言語面 (BMP) 外の文字も同様です。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Exclude look-alikes (0 O 1 l I)</source>
-        <translation type="unfinished"></translation>
+        <translation>紛らわしい文字を除外 (0 O 1 l I)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Leave out the five glyphs that get misread off a screen or a printout: zero, capital O, one, lowercase L and capital i.
 
 Costs a little entropy — the alphabet shrinks — but worth it for anything you will read aloud or type from paper.</source>
-        <translation type="unfinished"></translation>
+        <translation>画面や印刷物で読み間違えやすい 5 つの文字 (ゼロ、大文字の O、1、小文字の L、大文字の i) を除外します。
+
+文字セットが小さくなるのでエントロピーは少し下がりますが、読み上げたり紙から入力したりする値には有効です。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>At least one from each set</source>
-        <translation type="unfinished"></translation>
+        <translation>各セットから少なくとも 1 文字</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Guarantees every selected set appears. This narrows the set of possible passwords, so the entropy shown above drops slightly when it is on — that is correct, not a display bug.</source>
-        <translation type="unfinished"></translation>
+        <translation>選択したすべてのセットの文字が必ず含まれるようにします。生成し得るパスワードの範囲が狭まるため、オンにすると上に表示されるエントロピーがわずかに下がります — これは正しい動作で、表示の不具合ではありません。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Settings for the passphrase mode: how many words to join, and how to join them.</source>
-        <translation type="unfinished"></translation>
+        <translation>パスフレーズモードの設定: つなげる単語の数と、つなぎ方。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Words</source>
-        <translation type="unfinished"></translation>
+        <translation>単語数</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>How many words to join, from %1 to %2.
 
 Each word is worth exactly %3 bits, so the total is simply words × %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>つなげる単語の数 (%1 ～ %2)。
+
+1 語あたりちょうど %3 ビットなので、合計は単純に 単語数 × %3 です。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Separator</source>
-        <translation type="unfinished"></translation>
+        <translation>区切り文字</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>What to put between the words.
 
 The separator adds no entropy — it is fixed, not chosen at random — but it makes the phrase far easier to read and to type correctly.</source>
-        <translation type="unfinished"></translation>
+        <translation>単語の間に入れる文字。
+
+区切り文字は固定でランダムに選ばれないため、エントロピーは増えません — ただし、フレーズがずっと読みやすく、正確に入力しやすくなります。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>hyphen  -</source>
-        <translation type="unfinished"></translation>
+        <translation>ハイフン  -</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>period  .</source>
-        <translation type="unfinished"></translation>
+        <translation>ピリオド  .</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>underscore  _</source>
-        <translation type="unfinished"></translation>
+        <translation>アンダースコア  _</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>space</source>
-        <translation type="unfinished"></translation>
+        <translation>スペース</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>none</source>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Capitalise each word</source>
-        <translation type="unfinished"></translation>
+        <translation>各単語の先頭を大文字にする</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upper-case the first letter of every word.
 
 Adds no entropy — the change is applied to every word, so it is not a random choice — but some sites demand a capital letter.</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての単語の最初の文字を大文字にします。
+
+すべての単語に適用されるためランダムな選択ではなく、エントロピーは増えません — ただし、大文字を必須とするサイトもあります。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Append two digits</source>
-        <translation type="unfinished"></translation>
+        <translation>2 桁の数字を追加</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Add a random two-digit group on the end.
 
 Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</source>
-        <translation type="unfinished"></translation>
+        <translation>末尾にランダムな 2 桁の数字を追加します。
+
+log2(100) ≈ 6.6 ビットに相当し、数字を必須とするサイトの要件も満たせます。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>%1 words in the built-in list — %2 bits per word. The list ships with Notepatra; no dictionary file is read at runtime.</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みリストの単語数は %1 語 — 1 語あたり %2 ビット。リストは Notepatra に同梱されており、実行時に辞書ファイルを読み込むことはありません。</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>%1 bits · %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ビット · %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Drawing from %1 characters. This panel writes nothing to disk; a copied password is taken back off the clipboard after %2 seconds, though a clipboard-history tool may still keep its own copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 文字から選んでいます。このパネルはディスクに何も書き込みません。コピーしたパスワードは %2 秒後にクリップボードから消去されますが、クリップボード履歴ツールが独自にコピーを保持する場合があります。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>This panel writes nothing to disk; a copied passphrase is taken back off the clipboard after %1 seconds, though a clipboard-history tool may still keep its own copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>このパネルはディスクに何も書き込みません。コピーしたパスフレーズは %1 秒後にクリップボードから消去されますが、クリップボード履歴ツールが独自にコピーを保持する場合があります。</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Could not generate with these settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>この設定では生成できませんでした。</translation>
     </message>
     <message>
         <location line="+174"/>
         <source>Copied — clipboard clears in %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーしました — クリップボードは %1 秒後に消去されます。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Ed25519 — recommended</source>
-        <translation type="unfinished"></translation>
+        <translation>Ed25519 — 推奨</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>256-bit key, ~128-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>256 ビットの鍵、約 128 ビットの安全性</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The default for new keys. Small (one short line in authorized_keys), fast to sign with, and constant-time by construction. Supported by OpenSSH 6.5 and newer, which is everything shipped since 2014.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい鍵の既定です。小さく (authorized_keys では短い 1 行)、署名が高速で、構造上定数時間で動作します。OpenSSH 6.5 以降、つまり 2014 年以降に出荷されたすべてのバージョンでサポートされています。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>ECDSA P-256</source>
-        <translation type="unfinished"></translation>
+        <translation>ECDSA P-256 曲線</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+11"/>
         <source>~128-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>約 128 ビットの安全性</translation>
     </message>
     <message>
         <location line="-10"/>
         <source>Pick this only when a policy names a NIST curve — a FIPS-constrained environment, or a smartcard that offers nothing else. Ed25519 is the better key everywhere else.</source>
-        <translation type="unfinished"></translation>
+        <translation>ポリシーで NIST 曲線が指定されている場合 (FIPS の制約がある環境や、ほかに選択肢のないスマートカード) にのみ選んでください。それ以外では Ed25519 のほうが優れた鍵です。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ECDSA P-384</source>
-        <translation type="unfinished"></translation>
+        <translation>ECDSA P-384 曲線</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~192-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>約 192 ビットの安全性</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The larger NIST curve, for the same FIPS-constrained case as P-256 when a policy asks for more than 128-bit strength.</source>
-        <translation type="unfinished"></translation>
+        <translation>より大きな NIST 曲線です。P-256 と同じく FIPS の制約がある場合で、ポリシーが 128 ビットを超える強度を求めるときに使います。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>RSA 3072</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 3072 ビット</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use RSA only for an old server or a hardware token that cannot do Ed25519. 3072 bits is the size that matches Ed25519&apos;s strength. Generating it takes a moment.</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA は、Ed25519 を扱えない古いサーバーやハードウェアトークンの場合にのみ使ってください。3072 ビットは Ed25519 の強度に相当するサイズです。生成には少し時間がかかります。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>RSA 4096</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 4096 ビット</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~140-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>約 140 ビットの安全性</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Larger RSA, for the same old-server case. The extra bits buy little over 3072 and cost noticeably more time to generate and to verify on every connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>同じく古いサーバー向けの、より大きな RSA です。3072 と比べて追加のビットによる利点は小さく、生成にも接続ごとの検証にも目に見えて時間がかかります。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>RSA 2048 — legacy</source>
-        <translation type="unfinished"></translation>
+        <translation>RSA 2048 ビット — レガシー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>~112-bit security</source>
-        <translation type="unfinished"></translation>
+        <translation>約 112 ビットの安全性</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
-        <translation type="unfinished"></translation>
+        <translation>今でも発行する価値のある最小の RSA サイズで、それより大きい鍵を受け付けないハードウェアの場合にのみ使います。強度は 112 ビット未満です。長く使う鍵には選ばないでください。</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい OpenSSH 鍵ペアの設定: アルゴリズム、付けるコメント、秘密鍵をパスフレーズで暗号化するかどうか。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Which signature algorithm the key uses. Hover an entry in the list for when to pick it.
 
 Ed25519 unless something forces your hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵が使用する署名アルゴリズム。一覧の項目にカーソルを合わせると、どのような場合に選ぶべきかが表示されます。
+
+特に理由がない限り Ed25519 を選んでください。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Key type</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵の種類</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>optional — e.g. work-laptop</source>
-        <translation type="unfinished"></translation>
+        <translation>省略可能 — 例: work-laptop</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A label stored in the public key, and in every authorized_keys file you paste it into.
 
 ssh-keygen defaults this to user@host. This panel deliberately does not, so your username and machine name are not copied onto every server you use.</source>
-        <translation type="unfinished"></translation>
+        <translation>公開鍵と、それを貼り付けたすべての authorized_keys ファイルに保存されるラベルです。
+
+ssh-keygen では既定で user@host になりますが、このパネルでは意図的にそうしていません。ユーザー名とマシン名が、使用するすべてのサーバーにコピーされないようにするためです。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>コメント</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Encrypts the private key on disk (aes256-ctr with bcrypt-pbkdf, the same as ssh-keygen).
 
 Without one, anyone who can read the file can log in as you.</source>
-        <translation type="unfinished"></translation>
+        <translation>ディスク上の秘密鍵を暗号化します (ssh-keygen と同じ aes256-ctr と bcrypt-pbkdf)。
+
+パスフレーズがないと、ファイルを読める人は誰でもあなたとしてログインできます。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Type the passphrase again. A key you cannot unlock is a key you have lost, so Generate stays off until these two match.</source>
-        <translation type="unfinished"></translation>
+        <translation>パスフレーズをもう一度入力してください。ロックを解除できない鍵は失った鍵と同じなので、2 つが一致するまで [生成] は無効のままです。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Confirm</source>
-        <translation type="unfinished"></translation>
+        <translation>確認</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>表示</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reveal both passphrase fields so you can check what you typed.</source>
-        <translation type="unfinished"></translation>
+        <translation>入力内容を確認できるよう、両方のパスフレーズ欄を表示します。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Leave empty for an unencrypted key — fine for automation, not for a laptop.</source>
-        <translation type="unfinished"></translation>
+        <translation>暗号化しない鍵にするには空欄のままにします — 自動化には問題ありませんが、ノートPCには向きません。</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+209"/>
         <source>Generate key</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵を生成</translation>
     </message>
     <message>
         <location line="-206"/>
         <source>Generate a fresh key pair with the settings above.
 
 Unlike the password pages this never runs on its own: changing a setting clears the result instead, so a key you are still using cannot be replaced under you.</source>
-        <translation type="unfinished"></translation>
+        <translation>上の設定で新しい鍵ペアを生成します。
+
+パスワードのページとは異なり、これが自動で実行されることはありません: 設定を変更すると結果が消去されるため、使用中の鍵が知らないうちに置き換わることはありません。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Public key</source>
-        <translation type="unfinished"></translation>
+        <translation>公開鍵</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The authorized_keys line. This half is meant to be handed out — paste it into a server, a Git host or a colleague&apos;s message.</source>
-        <translation type="unfinished"></translation>
+        <translation>authorized_keys の行です。こちらは配布するためのもので、サーバー、Git ホスト、同僚へのメッセージに貼り付けます。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Copy public key</source>
-        <translation type="unfinished"></translation>
+        <translation>公開鍵をコピー</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy the authorized_keys line. This one is not taken back off the clipboard — a public key is meant to be pasted.</source>
-        <translation type="unfinished"></translation>
+        <translation>authorized_keys の行をコピーします。公開鍵は貼り付けるためのものなので、クリップボードから消去されることはありません。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Insert the PUBLIC key at the caret of the editor tab you were last in. The private key is never handed to an editor buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>最後に使っていたエディタータブのカーソル位置に公開鍵を挿入します。秘密鍵がエディターのバッファーに渡されることはありません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Open the PUBLIC key as a new untitled editor tab. The private key is never handed to an editor buffer.</source>
-        <translation type="unfinished"></translation>
+        <translation>公開鍵を新しい無題のエディタータブとして開きます。秘密鍵がエディターのバッファーに渡されることはありません。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Fingerprint</source>
-        <translation type="unfinished"></translation>
+        <translation>フィンガープリント</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The SHA256 fingerprint, in the same form ssh-keygen -l prints. Compare it against what the server shows to be sure you installed the key you meant to.</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA256 フィンガープリントです (ssh-keygen -l が出力するのと同じ形式)。サーバーに表示される値と比較して、意図した鍵がインストールされたことを確認してください。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save private key…</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵を保存…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Write the private key and its .pub companion to disk. Nothing has reached the disk before this.
 
 An existing file is never overwritten — pick another name instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵とその .pub ファイルをディスクに書き込みます。これより前にディスクに書き込まれたものはありません。
+
+既存のファイルが上書きされることはありません — 別の名前を選んでください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show private key</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵を表示</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reveal the private key text. It stays hidden by default so it cannot end up in a screenshot or a screen share by accident.</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵のテキストを表示します。スクリーンショットや画面共有に誤って写り込まないよう、既定では非表示になっています。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Anyone who can read this can log in as you.</source>
-        <translation type="unfinished"></translation>
+        <translation>これを読める人は誰でもあなたとしてログインできます。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>The private key, in OpenSSH format. Treat it the way you would treat a password.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenSSH 形式の秘密鍵です。パスワードと同じように扱ってください。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy private key</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵をコピー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy the private key. It is taken back off the clipboard after %1 seconds unless you copy something else first.</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵をコピーします。先に別のものをコピーしない限り、%1 秒後にクリップボードから消去されます。</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Public key copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>公開鍵をコピーしました。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Private key copied — clipboard clears in %1 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵をコピーしました — クリップボードは %1 秒後に消去されます。</translation>
     </message>
     <message>
         <location line="+31"/>
         <location line="+36"/>
         <source>Generating…</source>
-        <translation type="unfinished"></translation>
+        <translation>生成中…</translation>
     </message>
     <message>
         <location line="-24"/>
         <source>Generated in Rust from the OS random source (getrandom). Nothing is written to disk until you choose Save. An unencrypted private key is only as secret as the file it lives in.
 
 %1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>OS の乱数源 (getrandom) を使って Rust で生成しました。[保存] を選ぶまで、何もディスクに書き込まれません。暗号化されていない秘密鍵の安全性は、それを保存するファイルの安全性と同じです。
+
+%1: %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>The passphrase and its confirmation do not match — Generate stays off until they do.</source>
-        <translation type="unfinished"></translation>
+        <translation>パスフレーズと確認用の入力が一致しません — 一致するまで [生成] は無効のままです。</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Key generation failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵の生成に失敗しました。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Key ready. Nothing has been written to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵の準備ができました。まだ何もディスクに書き込まれていません。</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+81"/>
         <source>Generate a key first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に鍵を生成してください。</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>%1 already exists. Pick another name — a key file is never overwritten.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 はすでに存在します。別の名前を選んでください — 鍵ファイルが上書きされることはありません。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Could not create %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 を作成できませんでした: %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Could not restrict the permissions on %1, so nothing was written.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 のアクセス許可を制限できなかったため、何も書き込みませんでした。</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+8"/>
         <source>Could not write %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 に書き込めませんでした: %2</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Wrote %1 but could not create %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は書き込みましたが、%2 を作成できませんでした: %3</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Wrote %1 but could not write %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は書き込みましたが、%2 に書き込めませんでした: %3</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Saved %1 and %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 と %2 を保存しました。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Check the file&apos;s permissions — OpenSSH refuses a private key other users can read.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルのアクセス許可を確認してください — OpenSSH は、ほかのユーザーが読み取れる秘密鍵を拒否します。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Save private key</source>
-        <translation type="unfinished"></translation>
+        <translation>秘密鍵の保存</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Clipboard cleared.</source>
-        <translation type="unfinished"></translation>
+        <translation>クリップボードを消去しました。</translation>
     </message>
 </context>
 <context>
@@ -9328,315 +9827,315 @@ An existing file is never overwritten — pick another name instead.</source>
     <message>
         <location line="+3"/>
         <source>Toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>ツールバー</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hide toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>ツールバーを非表示</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tab Bar</source>
-        <translation type="unfinished"></translation>
+        <translation>タブバー</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Double-click to close tab</source>
-        <translation type="unfinished"></translation>
+        <translation>ダブルクリックでタブを閉じる</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show close button on each tab</source>
-        <translation type="unfinished"></translation>
+        <translation>各タブに閉じるボタンを表示</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Startup</source>
-        <translation type="unfinished"></translation>
+        <translation>起動</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Welcome tab on startup (when no session files to restore)</source>
-        <translation type="unfinished"></translation>
+        <translation>起動時に [ようこそ] タブを表示 (復元するセッションファイルがない場合)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>全般</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>フォント</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Family:</source>
-        <translation type="unfinished"></translation>
+        <translation>ファミリー:</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Show all fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのフォントを表示</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>サイズ:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Anti-aliased (smooth) font rendering</source>
-        <translation type="unfinished"></translation>
+        <translation>アンチエイリアス (スムーズ) フォント描画</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Caret</source>
-        <translation type="unfinished"></translation>
+        <translation>カーソル</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>幅:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Highlight current line</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の行を強調表示</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Word wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>折り返し</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Auto-indent</source>
-        <translation type="unfinished"></translation>
+        <translation>自動インデント</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Right-margin guide</source>
-        <translation type="unfinished"></translation>
+        <translation>右端のガイド</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show vertical line at column</source>
-        <translation type="unfinished"></translation>
+        <translation>縦線を表示する列</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Large files</source>
-        <translation type="unfinished"></translation>
+        <translation>大きなファイル</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Memory limit for opening a file:</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開くときのメモリ上限:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source> GB</source>
         <extracomment>unit after the memory-limit number (gigabytes); keep the leading space</extracomment>
-        <translation type="unfinished"></translation>
+        <translation> GB</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Default is 2 GB. Notepatra can still open files larger than this — it just asks you to confirm first, because the load needs that much free RAM. Raise the limit if your machine has the memory to spare.</source>
-        <translation type="unfinished"></translation>
+        <translation>既定は 2 GB です。Notepatra はこれより大きいファイルも開けますが、読み込みにそれだけの空き RAM が必要なため、先に確認を求めます。マシンのメモリに余裕がある場合は上限を引き上げてください。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Editing</source>
-        <translation type="unfinished"></translation>
+        <translation>編集</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Fold margin style</source>
-        <translation type="unfinished"></translation>
+        <translation>折りたたみ余白のスタイル</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Boxed tree (default)</source>
         <extracomment>one of the fold-margin marker styles listed in this combo box</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>四角のツリー (既定)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circle tree</source>
-        <translation type="unfinished"></translation>
+        <translation>丸のツリー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plain</source>
-        <translation type="unfinished"></translation>
+        <translation>シンプル</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Boxed</source>
-        <translation type="unfinished"></translation>
+        <translation>四角</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Circle</source>
-        <translation type="unfinished"></translation>
+        <translation>丸</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>None (no folding)</source>
-        <translation type="unfinished"></translation>
+        <translation>なし (折りたたみなし)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Display line numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>行番号を表示</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display bookmark margin</source>
-        <translation type="unfinished"></translation>
+        <translation>ブックマーク余白を表示</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display indent guides</source>
-        <translation type="unfinished"></translation>
+        <translation>インデントガイドを表示</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Display document rulers (horizontal + vertical)</source>
-        <translation type="unfinished"></translation>
+        <translation>ドキュメントのルーラーを表示 (水平 + 垂直)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Show crosshair overlay (caret guide)</source>
-        <translation type="unfinished"></translation>
+        <translation>十字線のオーバーレイを表示 (カーソルガイド)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Margins</source>
-        <translation type="unfinished"></translation>
+        <translation>余白</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Tab settings</source>
-        <translation type="unfinished"></translation>
+        <translation>タブの設定</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tab size (columns):</source>
-        <translation type="unfinished"></translation>
+        <translation>タブのサイズ (列数):</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Replace tabs with spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>タブをスペースに置き換える</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use tab character</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ文字を使用</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Tab Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>タブの設定</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Enable auto-completion</source>
-        <translation type="unfinished"></translation>
+        <translation>自動補完を有効にする</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Trigger after N characters:</source>
         <extracomment>N stands for the number chosen in the spin box next to this label</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>N 文字入力後に表示:</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Auto-Completion</source>
-        <translation type="unfinished"></translation>
+        <translation>自動補完</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Default line ending for new documents</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいドキュメントの既定の改行コード</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Windows (CR LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows 形式 (CR LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Unix (LF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Unix 形式 (LF)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Macintosh (CR — classic Mac OS)</source>
-        <translation type="unfinished"></translation>
+        <translation>Macintosh 形式 (CR — 旧 Mac OS)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>New Document</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいドキュメント</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>AI Backend</source>
-        <translation type="unfinished"></translation>
+        <translation>AI バックエンド</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ollama — ollama serve (default, auto-detect)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama — ollama serve (既定、自動検出)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>llama.cpp — llama-server --port 8080 (loads GGUF directly)</source>
-        <translation type="unfinished"></translation>
+        <translation>llama.cpp — llama-server --port 8080 (GGUF を直接読み込み)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Custom OpenAI-compatible endpoint — set Base URL + key below</source>
-        <translation type="unfinished"></translation>
+        <translation>カスタムの OpenAI 互換エンドポイント — 下でベースURL とキーを設定</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Base URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>ベースURL:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Leave empty to use the default for the chosen backend</source>
-        <translation type="unfinished"></translation>
+        <translation>空欄にすると、選択したバックエンドの既定値を使用します</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>API Key:</source>
-        <translation type="unfinished"></translation>
+        <translation>APIキー:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Optional — only needed for OpenAI / OpenRouter / authed endpoints</source>
-        <translation type="unfinished"></translation>
+        <translation>省略可能 — OpenAI / OpenRouter / 認証が必要なエンドポイントでのみ必要</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Looking for OpenRouter, OpenAI, Azure, or Ollama Cloud? Add those in the AI panel — open it and use its Settings (gear) button to enter the API key. Cloud backends are configured there so your keys stay in one place.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenRouter、OpenAI、Azure、Ollama Cloud をお探しですか? それらは AIパネルで追加します — パネルを開き、設定 (歯車) ボタンから APIキーを入力してください。キーを 1 か所で管理できるよう、クラウドのバックエンドはそこで設定します。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>AI</source>
-        <translation type="unfinished"></translation>
+        <translation>AI</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Invalid Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なベースURL</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9644,24 +10143,29 @@ An existing file is never overwritten — pick another name instead.</source>
 
 Example: https://api.openai.com/v1
 Or leave empty to use the default for the chosen backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>ベースURL が有効な http(s) URL ではないようです。
+
+例: https://api.openai.com/v1
+または空欄にすると、選択したバックエンドの既定値を使用します。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Insecure Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>安全でないベースURL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The Base URL uses http:// to a public host. Your API key would be sent in plaintext and visible to anyone on the network path.
 
 Use https:// or leave the Base URL empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>ベースURL は公開ホストへの http:// を使用しています。APIキーが平文で送信され、ネットワーク経路上の誰にでも見えてしまいます。
+
+https:// を使用するか、ベースURL を空欄にしてください。</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Non-vendor Base URL</source>
-        <translation type="unfinished"></translation>
+        <translation>ベンダー以外のベースURL</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9672,7 +10176,13 @@ Use https:// or leave the Base URL empty.</source>
 Only continue if you explicitly trust this host. A malicious &quot;faster mirror&quot; URL is a known way to harvest API keys.
 
 Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>APIキーとチャットのプロンプトを、ベンダー以外のホストに送信しようとしています:
+
+    %1
+
+このホストを明確に信頼できる場合にのみ続行してください。悪意のある「高速ミラー」の URL は、APIキーを盗む手口として知られています。
+
+続行しますか?</translation>
     </message>
 </context>
 <context>
@@ -9680,88 +10190,88 @@ Continue?</source>
     <message>
         <location filename="../src/preview_pane.cpp" line="+80"/>
         <source>Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks (cells separated by -- %%).</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビューでは、Markdown、HTML、Jupyter ノートブック (.ipynb)、SQL ノートブック (-- %% で区切られたセル) を表示できます。</translation>
     </message>
     <message>
         <location line="+57"/>
         <location line="+239"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビュー</translation>
     </message>
     <message>
         <location line="-232"/>
         <source>Open in browser</source>
-        <translation type="unfinished"></translation>
+        <translation>ブラウザーで開く</translation>
     </message>
     <message>
         <location line="+92"/>
         <source>Save the file to open it in a browser</source>
-        <translation type="unfinished"></translation>
+        <translation>ブラウザーで開くにはファイルを保存してください</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open the saved file in your default browser. It shows the last saved version; unsaved edits are not included.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存済みのファイルを既定のブラウザーで開きます。最後に保存したバージョンが表示され、未保存の編集内容は含まれません。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open the saved file in your default browser</source>
-        <translation type="unfinished"></translation>
+        <translation>保存済みのファイルを既定のブラウザーで開く</translation>
     </message>
     <message>
         <location line="+127"/>
         <source>untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>無題</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Markdown preview — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Markdown プレビュー — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTML preview — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML プレビュー — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Notebook — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ノートブック — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>SQL notebook — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL ノートブック — %1</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>This file is too large to preview.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルは大きすぎてプレビューできません。</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Scripts are off and nothing is loaded from the network. Use Open in browser to run the page.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクリプトは無効で、ネットワークからは何も読み込まれません。ページを実行するには [ブラウザーで開く] を使ってください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>This file is too large for the full preview, so basic rendering is shown. Use Open in browser for the real page.</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルは完全なプレビューには大きすぎるため、基本的な描画で表示しています。実際のページを見るには [ブラウザーで開く] を使ってください。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Basic rendering: modern CSS and scripts are not shown. Use Open in browser for the real page.</source>
-        <translation type="unfinished"></translation>
+        <translation>基本的な描画: 最新の CSS とスクリプトは表示されません。実際のページを見るには [ブラウザーで開く] を使ってください。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Cannot render this notebook: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>このノートブックを描画できません: %1</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>HTML preview (basic) — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>HTML プレビュー (基本) — %1</translation>
     </message>
 </context>
 <context>
@@ -9769,69 +10279,70 @@ Continue?</source>
     <message>
         <location filename="../src/projectsearch.cpp" line="+788"/>
         <source>🔍 Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>🔍 プロジェクト検索</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Close Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト検索を閉じる</translation>
     </message>
     <message>
         <location line="+16"/>
         <location line="+16"/>
         <source>Stream search across file names + contents. Double-click a match to jump to that line.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名と内容を順次検索します。一致箇所をダブルクリックすると、その行へ移動します。</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Stream search across file names + contents. Double-click a match to jump to that line.  ·  Each row shows match=N% — 100% means your full phrase is on that line; lower % means some of your words are missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名と内容を順次検索します。一致箇所をダブルクリックすると、その行へ移動します。  ·  各行には 一致=N% が表示されます — 100% は語句全体がその行にあることを示し、% が低いほど一部の単語が含まれていません。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Search any text — words, phrases like &quot;import os&quot;, or regex patterns…</source>
-        <translation type="unfinished"></translation>
+        <translation>任意のテキストを検索 — 単語、&quot;import os&quot; のような語句、または正規表現パターン…</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー:</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Browse…</source>
-        <translation type="unfinished"></translation>
+        <translation>参照…</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Search in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>検索するフォルダー</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Files:</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>*.py, *.js, *.cpp  (empty = all files)</source>
-        <translation type="unfinished"></translation>
+        <translation>*.py, *.js, *.cpp  (空欄 = すべてのファイル)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Match case</source>
-        <translation type="unfinished"></translation>
+        <translation>大文字と小文字を区別</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Tick to make the search case-sensitive (Apple ≠ apple).
 Default OFF — most casual searches don&apos;t care about case.</source>
-        <translation type="unfinished"></translation>
+        <translation>オンにすると大文字と小文字を区別して検索します (Apple ≠ apple)。
+既定はオフです — 普段の検索では大文字と小文字を気にしないことがほとんどです。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Whole word</source>
-        <translation type="unfinished"></translation>
+        <translation>単語単位</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9839,12 +10350,15 @@ Default OFF — most casual searches don&apos;t care about case.</source>
 by non-word characters (or start/end of line).
 
 Example: &apos;log&apos; will match &apos;log(x)&apos; but NOT &apos;logger&apos; or &apos;catalog&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>検索語が単語全体として現れる場合にのみ一致させます — 前後が
+単語以外の文字 (または行頭/行末) である場合です。
+
+例: &apos;log&apos; は &apos;log(x)&apos; に一致しますが、&apos;logger&apos; や &apos;catalog&apos; には一致しません。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Regex</source>
-        <translation type="unfinished"></translation>
+        <translation>正規表現</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9857,12 +10371,20 @@ Examples:
 
 When Regex is on, Whole word and Match all words are ignored —
 the regex pattern is used verbatim.</source>
-        <translation type="unfinished"></translation>
+        <translation>検索語を正規表現 (PCRE 形式) として解釈します。
+
+例:
+   \bclass\s+\w+   — class キーワードの後に識別子
+   TODO|FIXME|XXX    — 3 つのマーカーのいずれか
+   ^\s*import\s     — 行頭の import 文
+
+正規表現がオンの場合、[単語単位] と [すべての単語に一致] は無視されます —
+正規表現パターンがそのまま使われます。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Match all words</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての単語に一致</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9879,12 +10401,24 @@ of the results; files with the words scattered separately appear
 lower.
 
 Ignored when Regex is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>既定はオフです — 検索語は完全な語句として検索されます。
+
+オンにすると検索語を空白で分割し、すべての単語を
+順序や行を問わず含むファイルに一致させます。
+
+例: オンにすると、&apos;Create abcd&apos; は &apos;CREATE OR ALTER
+PROCEDURE sp_abcd&apos; に一致します。
+
+入力した語句をそのまま含むファイルは結果の上位に
+表示され、単語がばらばらに含まれるファイルは
+下位に表示されます。
+
+正規表現がオンの場合は無視されます。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Also match file names</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名にも一致させる</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9894,12 +10428,17 @@ by filename or by file body.
 
 Example: &apos;utils&apos; will find utils.py (name match) AND any file that
 mentions the word &apos;utils&apos; inside (content match).</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名またはファイルの内容のどちらかが検索語に一致すれば、
+そのファイルが結果に表示されます。ファイル名で探すべきか
+内容で探すべきかわからない場合にオンにしてください。
+
+例: &apos;utils&apos; は utils.py (名前の一致) と、内容に &apos;utils&apos; という
+単語を含むすべてのファイル (内容の一致) の両方を見つけます。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Include binary files</source>
-        <translation type="unfinished"></translation>
+        <translation>バイナリファイルを含める</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9907,236 +10446,240 @@ mentions the word &apos;utils&apos; inside (content match).</source>
 PDFs) are skipped for speed — they contain bytes that aren&apos;t
 human-readable text. Tick to force-search them too (slow on
 large media folders).</source>
-        <translation type="unfinished"></translation>
+        <translation>既定では、速度を優先してバイナリファイル (画像、アーカイブ、コンパイル済みオブジェクト、
+PDF) はスキップされます — 人が読めるテキストではないバイトを
+含むためです。オンにすると、それらも強制的に検索します (大きな
+メディアフォルダーでは時間がかかります)。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+498"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location line="-486"/>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴をクリア</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove every stacked search session</source>
-        <translation type="unfinished"></translation>
+        <translation>積み重なったすべての検索セッションを削除</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Enter a query to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>検索語を入力して開始してください。</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Copy location (path:line:col)</source>
-        <translation type="unfinished"></translation>
+        <translation>場所をコピー (path:line:col)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy full path</source>
-        <translation type="unfinished"></translation>
+        <translation>フルパスをコピー</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Copy match line text</source>
-        <translation type="unfinished"></translation>
+        <translation>一致した行のテキストをコピー</translation>
     </message>
     <message>
         <location line="+159"/>
         <source>⚠ Enter something to search for.</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ 検索する文字列を入力してください。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>⚠ Folder does not exist: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ フォルダーが存在しません: %1</translation>
     </message>
     <message>
         <location line="+51"/>
         <source>🔎  &quot;%1&quot;  %2 — searching… · %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーツリーを走査中 — 0 個のファイルを検出 (0%)…</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Cancelling… (stopping worker threads)</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセルしています… (ワーカースレッドを停止中)</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>⚠ Found %1+ matches — scan is wide. Hit Cancel anytime or narrow your query.</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠ %1 件以上の一致が見つかりました — 検索範囲が広すぎます。いつでも [キャンセル] を押すか、検索語を絞り込んでください。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Project Search — large result set</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト検索 — 大量の結果</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&lt;b&gt;Found %1 matches across %2 file(s).&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%2 個のファイルで %1 件の一致が見つかりました。&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Scanned %1 of %2 files (%3%). %4 file(s) still to go.&lt;br&gt;&lt;br&gt;Continuing may use 500&amp;nbsp;MB+ of RAM and take longer. What do you want to do?</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 個中 %1 個のファイルを検索しました (%3%)。残り %4 個のファイルがあります。&lt;br&gt;&lt;br&gt;続行すると 500&amp;nbsp;MB 以上の RAM を使用し、時間がかかる場合があります。どうしますか?</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Continue (find more)</source>
-        <translation type="unfinished"></translation>
+        <translation>続行 (さらに検索)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show me these</source>
-        <translation type="unfinished"></translation>
+        <translation>ここまでの結果を表示</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>▶ Continuing past %1 matches — full scan in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>▶ %1 件の一致を超えて続行しています — 全体を検索中です。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>⏸ Stopping at your request — wrapping up worker threads… (%1 matches kept)</source>
-        <translation type="unfinished"></translation>
+        <translation>⏸ 要求に応じて停止しています — ワーカースレッドを終了中… (%1 件の一致を保持)</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>filename matches query</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名が検索語に一致</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>match=%1%</source>
         <extracomment>Relevance badge on a search result row; %1 = percentage, right-aligned</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>一致=%1%</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>%1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ミリ秒</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 min %2 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 分 %2 秒</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 h %2 min %3 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 時間 %2 分 %3 秒</translation>
     </message>
     <message>
         <location line="+73"/>
         <source>No matches — scanned %1 files, %2 lines in %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>一致なし — %1 個のファイル、%2 行を %3 で検索しました。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>⏸ Stopped at user request — showing %1 matches across %2 file(s) · %3 lines scanned · %4. Search again to see more results.</source>
-        <translation type="unfinished"></translation>
+        <translation>⏸ ユーザーの要求により停止しました — %2 個のファイルで %1 件の一致を表示中 · %3 行を検索 · %4。さらに結果を見るには再度検索してください。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %2 個のファイルで %1 件の一致 · %3 個のファイル、%4 行を %5 で検索しました。</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Notepatra — Project Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — プロジェクト検索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No matches · scanned %1 files in %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>一致なし · %1 個のファイルを %2 で検索しました。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Notepatra — Project Search (partial)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — プロジェクト検索 (一部)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped at your request · kept %1 matches across %2 files · %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>要求に応じて停止しました · %2 個のファイルで %1 件の一致を保持 · %3。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra — Project Search done</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra — プロジェクト検索が完了しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Found %1 matches across %2 files in %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 個のファイルで %1 件の一致が %3 で見つかりました。</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>no hits</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒットなし</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 in %2</source>
         <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>%2で %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 件ヒット</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のファイル</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  &quot;%1&quot;  %2 — %3 · %4 · %5</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Walking folder tree — %1 files discovered · %2 elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーツリーを走査中 — %1 個のファイルを検出 · 経過 %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>検索中 — %1 / %2 個のファイル (%3%) · %4 行 · %5 件の一致 · 経過 %6</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>
 · current: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>
+· 現在: %1</translation>
     </message>
 </context>
 <context>
@@ -10144,7 +10687,7 @@ large media folders).</source>
     <message>
         <location line="-1757"/>
         <source>Invalid regex: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>無効な正規表現: %1</translation>
     </message>
 </context>
 <context>
@@ -10152,50 +10695,50 @@ large media folders).</source>
     <message>
         <location filename="../src/restclient.cpp" line="+103"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアント</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Environment:</source>
-        <translation type="unfinished"></translation>
+        <translation>環境:</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+407"/>
         <source>No environment</source>
-        <translation type="unfinished"></translation>
+        <translation>環境なし</translation>
     </message>
     <message>
         <location line="-406"/>
         <location line="+412"/>
         <source>Environments come from http-client.env.json, and http-client.private.env.json for secrets, next to the .http file.</source>
-        <translation type="unfinished"></translation>
+        <translation>環境は、.http ファイルの隣にある http-client.env.json と、シークレット用の http-client.private.env.json から読み込まれます。</translation>
     </message>
     <message>
         <location line="-392"/>
         <source>https://api.example.com/users  or  {{baseUrl}}/users</source>
-        <translation type="unfinished"></translation>
+        <translation>https://api.example.com/users  または  {{baseUrl}}/users</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>送信</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Stop the request that is running</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中のリクエストを停止</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+41"/>
         <source>Headers</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘッダー</translation>
     </message>
     <message>
         <location line="-37"/>
@@ -10205,368 +10748,374 @@ large media folders).</source>
 }
 
 For POST/PUT/PATCH requests. {{variables}} work here too.</source>
-        <translation type="unfinished"></translation>
+        <translation>{
+  &quot;name&quot;: &quot;Asha&quot;,
+  &quot;role&quot;: &quot;admin&quot;
+}
+
+POST/PUT/PATCH リクエスト用です。ここでも {{variables}} を使えます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+34"/>
         <source>Body</source>
-        <translation type="unfinished"></translation>
+        <translation>ボディ</translation>
     </message>
     <message>
         <location line="-28"/>
         <location line="+999"/>
         <source>Import cURL</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL をインポート</translation>
     </message>
     <message>
         <location line="-998"/>
         <source>Fill the request from a pasted curl command</source>
-        <translation type="unfinished"></translation>
+        <translation>貼り付けた curl コマンドからリクエストを入力</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy as cURL</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL としてコピー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy this request as a curl command. {{variables}} stay unexpanded so tokens are not put on the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリクエストを curl コマンドとしてコピーします。トークンがクリップボードに入らないよう、{{variables}} は展開されません。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Response will appear here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここにレスポンスが表示されます。</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Open in tab</source>
-        <translation type="unfinished"></translation>
+        <translation>タブで開く</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open the whole response body in a new editor tab</source>
-        <translation type="unfinished"></translation>
+        <translation>レスポンスのボディ全体を新しいエディタータブで開く</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save…</source>
-        <translation type="unfinished"></translation>
+        <translation>保存…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save the raw response bytes to a file</source>
-        <translation type="unfinished"></translation>
+        <translation>レスポンスの生のバイトをファイルに保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy the text shown below</source>
-        <translation type="unfinished"></translation>
+        <translation>下に表示されているテキストをコピー</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Set a method and URL, or press Send Request (%1) in a .http file. The response body shows here; JSON is pretty-printed.</source>
-        <translation type="unfinished"></translation>
+        <translation>メソッドと URL を設定するか、.http ファイルで [リクエストを送信] (%1) を押してください。レスポンスのボディはここに表示され、JSON は整形されます。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Status line and response headers.</source>
-        <translation type="unfinished"></translation>
+        <translation>ステータス行とレスポンスヘッダー。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>History</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Double-click to load a request, then press Send. Secret header values are saved as &lt;redacted&gt;; fill them in before re-sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダブルクリックでリクエストを読み込み、[送信] を押します。シークレットのヘッダー値は &lt;redacted&gt; として保存されるため、再送信する前に入力してください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴をクリア</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>時刻</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Method</source>
-        <translation type="unfinished"></translation>
+        <translation>メソッド</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>ステータス</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>ms</source>
-        <translation type="unfinished"></translation>
+        <translation>ms</translation>
     </message>
     <message>
         <location line="+262"/>
         <source>Environment file problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>環境ファイルの問題: %1</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+21"/>
         <location line="+677"/>
         <source>A request is still running. Cancel it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>リクエストがまだ実行中です。先にキャンセルしてください。</translation>
     </message>
     <message>
         <location line="-693"/>
         <location line="+22"/>
         <source>Not sent</source>
-        <translation type="unfinished"></translation>
+        <translation>未送信</translation>
     </message>
     <message>
         <location line="-22"/>
         <source>The selection has no request line (METHOD URL).</source>
-        <translation type="unfinished"></translation>
+        <translation>選択範囲にリクエスト行 (METHOD URL) がありません。</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>There is no request at line %1. Put the caret inside a request block (between ### lines).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目にリクエストがありません。リクエストブロック内 (### 行の間) にカーソルを置いてください。</translation>
     </message>
     <message numerus="yes">
         <location line="+207"/>
         <source>Not sent: undefined variable(s) %1</source>
         <extracomment>%1 = the variable name(s), comma-separated; the count picks the plural form</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>未送信: 未定義の変数 %1</numerusform>
         </translation>
     </message>
     <message>
         <location line="-40"/>
         <source>Enter a URL first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に URL を入力してください。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not sent: fill in the &lt;redacted&gt; values</source>
-        <translation type="unfinished"></translation>
+        <translation>未送信: &lt;redacted&gt; の値を入力してください</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>History never stores secrets. Replace each &lt;redacted&gt; value in the URL, headers or body (or use a {{variable}}), or paste back a body history did not keep, and press Send again.</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴にシークレットが保存されることはありません。URL、ヘッダー、ボディ内の各 &lt;redacted&gt; の値を置き換える (または {{variable}} を使う) か、履歴に保存されなかったボディを貼り付け直してから、もう一度 [送信] を押してください。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not sent: body from a file</source>
-        <translation type="unfinished"></translation>
+        <translation>未送信: ファイルからのボディ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A body read from a file (%1) is not supported. Paste the body into the Body tab instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル (%1) から読み込むボディはサポートされていません。代わりにボディを [ボディ] タブに貼り付けてください。</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Define variables with @name = value in the .http file, or in http-client.env.json / http-client.private.env.json next to it and pick that environment above.</source>
-        <translation type="unfinished"></translation>
+        <translation>変数は .http ファイル内で @name = value として定義するか、隣にある http-client.env.json / http-client.private.env.json で定義し、上でその環境を選んでください。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1 refers back to itself. Define variables with @name = value in the .http file, or in http-client.env.json / http-client.private.env.json next to it and pick that environment above.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 は自分自身を参照しています。変数は .http ファイル内で @name = value として定義するか、隣にある http-client.env.json / http-client.private.env.json で定義し、上でその環境を選んでください。</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Not sent: unsupported URL</source>
-        <translation type="unfinished"></translation>
+        <translation>未送信: サポートされていない URL</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Only http:// and https:// URLs can be sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>送信できるのは http:// と https:// の URL だけです。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Not sent: invalid URL</source>
-        <translation type="unfinished"></translation>
+        <translation>未送信: 無効な URL</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Sending…</source>
-        <translation type="unfinished"></translation>
+        <translation>送信中…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 %2
 Sending…</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2
+送信中…</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>Timed out after %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒後にタイムアウトしました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stopped: response larger than %1</source>
-        <translation type="unfinished"></translation>
+        <translation>停止: レスポンスが %1 を超えています</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセルしました</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Redirect not followed. Location: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>リダイレクトには従いませんでした。Location: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+47"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー</translation>
     </message>
     <message>
         <location line="-42"/>
         <source>DNS lookup failed: check the URL or your network.</source>
-        <translation type="unfinished"></translation>
+        <translation>DNS の名前解決に失敗しました: URL またはネットワークを確認してください。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connection refused: nothing is listening on that port.</source>
-        <translation type="unfinished"></translation>
+        <translation>接続が拒否されました: そのポートで待ち受けているものがありません。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>TLS handshake failed: invalid, expired or self-signed certificate. Certificate errors are never ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>TLS ハンドシェイクに失敗しました: 証明書が無効、期限切れ、または自己署名です。証明書のエラーが無視されることはありません。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>TLS: %1</source>
         <extracomment>%1 lists the TLS errors Qt reported, separated by semicolons.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>TLS エラー: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>No response.</source>
-        <translation type="unfinished"></translation>
+        <translation>レスポンスがありません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary response, %1 bytes%2. Use Save… to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>バイナリのレスポンス、%1 バイト%2。保持するには [保存…] を使ってください。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Showing the first %1 of %2. Open in tab or Save… gets the whole response.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 のうち最初の %1 を表示しています。レスポンス全体を取得するには [タブで開く] または [保存…] を使ってください。</translation>
     </message>
     <message>
         <location line="+70"/>
         <source>Binary response: not shown as text. Use Save… to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>バイナリのレスポンス: テキストとしては表示されません。保持するには [保存…] を使ってください。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The response has no body.</source>
-        <translation type="unfinished"></translation>
+        <translation>レスポンスにボディがありません。</translation>
     </message>
     <message>
         <location line="+68"/>
         <source>All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 files (*.%2);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ファイル (*.%2);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save Response</source>
-        <translation type="unfinished"></translation>
+        <translation>レスポンスを保存</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Saved %1 bytes to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 バイトを %2 に保存しました</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Could not save: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>保存できませんでした: %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Import failed</source>
-        <translation type="unfinished"></translation>
+        <translation>インポートに失敗しました</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Imported from cURL. Press Send to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL からインポートしました。実行するには [送信] を押してください。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Copied as cURL. {{variables}} are left unexpanded so tokens are not put on the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL としてコピーしました。トークンがクリップボードに入らないよう、{{variables}} は展開されていません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copied as cURL.</source>
-        <translation type="unfinished"></translation>
+        <translation>cURL としてコピーしました。</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Paste a curl command (bash or Windows cmd). Files (-d @file) are never read, and -k does not turn certificate checks off.</source>
-        <translation type="unfinished"></translation>
+        <translation>curl コマンド (bash または Windows の cmd) を貼り付けてください。ファイル (-d @file) が読み込まれることはなく、-k を指定しても証明書の検証は無効になりません。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>インポート</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Loaded from history. Press Send to run it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴から読み込みました。再度実行するには [送信] を押してください。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Values marked &lt;redacted&gt; were not saved; fill them in before sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;redacted&gt; と表示された値は保存されていません。送信する前に入力してください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>History did not keep this body (too large, or not text); paste it in before sending.</source>
-        <translation type="unfinished"></translation>
+        <translation>このボディは履歴に保存されていません (大きすぎるか、テキストではありません)。送信する前に貼り付けてください。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Ready</source>
-        <translation type="unfinished"></translation>
+        <translation>準備完了</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Could not clear history: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴をクリアできませんでした: %1</translation>
     </message>
 </context>
 <context>
@@ -10574,7 +11123,7 @@ Sending…</source>
     <message>
         <location filename="../src/rustbridge.cpp" line="+240"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
-        <translation type="unfinished"></translation>
+        <translation>行番号と列番号は修正前のテキストを基準にしています。[差分を表示] で両方を確認できます。</translation>
     </message>
 </context>
 <context>
@@ -10582,108 +11131,108 @@ Sending…</source>
     <message>
         <location filename="../src/searchresults.cpp" line="+62"/>
         <source>  Search Results</source>
-        <translation type="unfinished"></translation>
+        <translation>  検索結果</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Close Search Results</source>
-        <translation type="unfinished"></translation>
+        <translation>検索結果を閉じる</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>クリア</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Clear all stacked search sessions (and on-disk history)</source>
-        <translation type="unfinished"></translation>
+        <translation>積み重なったすべての検索セッション (とディスク上の履歴) をクリア</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>&amp;Open</source>
-        <translation type="unfinished"></translation>
+        <translation>開く(&amp;O)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>コピー(&amp;C)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy &amp;Path</source>
-        <translation type="unfinished"></translation>
+        <translation>パスをコピー(&amp;P)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&amp;Expand all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて展開(&amp;E)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Co&amp;llapse all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて折りたたむ(&amp;L)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて選択(&amp;A)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Clear &amp;all sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのセッションをクリア(&amp;S)</translation>
     </message>
     <message>
         <location line="+167"/>
         <source>🔎  Search &quot;%1&quot; — searching… · %2</source>
         <extracomment>Search results session row: %1 = search term, %2 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  「%1」を検索 — 検索中… · %2</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>no hits</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒットなし</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 in %2</source>
         <comment>search hit summary: %1 = N hit(s), %2 = M file(s)</comment>
-        <translation type="unfinished"></translation>
+        <translation>%2で %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n hit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 件ヒット</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 個のファイル</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>🔎  Search &quot;%1&quot; — %2 · %3</source>
         <extracomment>Search results session row: %1 = search term, %2 = hit summary, %3 = time of day.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>🔎  「%1」を検索 — %2 · %3</translation>
     </message>
     <message numerus="yes">
         <location line="+20"/>
         <source>  %1 (%n hit(s))</source>
         <extracomment>Search results file row: %1 = file name, %n = number of hits.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>  %1 (%n 件ヒット)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+16"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>  %1 行目:	%2</translation>
     </message>
 </context>
 <context>
@@ -10691,143 +11240,143 @@ Sending…</source>
     <message>
         <location filename="../src/sqlfmtpanel.cpp" line="+29"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLフォーマッター</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Dialect:</source>
-        <translation type="unfinished"></translation>
+        <translation>方言:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>UPPERCASE keywords</source>
-        <translation type="unfinished"></translation>
+        <translation>キーワードを大文字にする</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Indent:</source>
-        <translation type="unfinished"></translation>
+        <translation>インデント:</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>整形</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Claude-style expanded formatting — one column per line, JOINs aligned, WHERE predicates stacked, CASE/WHEN expanded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Claude 風の展開形式 — 1 行に 1 列、JOIN を揃え、WHERE の条件を縦に並べ、CASE/WHEN を展開します。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Compact</source>
-        <translation type="unfinished"></translation>
+        <translation>コンパクト</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Compact / one-line-where-possible. Short queries stay on a single line; long ones break only at major clauses (SELECT / FROM / WHERE / GROUP BY).</source>
-        <translation type="unfinished"></translation>
+        <translation>コンパクト / 可能な限り 1 行。短いクエリは 1 行のまま、長いクエリは主要な句 (SELECT / FROM / WHERE / GROUP BY) でのみ改行します。</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+433"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI修正 (Ollama)</translation>
     </message>
     <message>
         <location line="-467"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルの LLM に SQL の構文エラーの修正を依頼します (意図は保持されます)。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>出力をコピー</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>💡 Paste SQL into the panel below, choose dialect, click Format</source>
-        <translation type="unfinished"></translation>
+        <translation>💡 下のパネルに SQL を貼り付け、方言を選んで [整形] をクリックしてください</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Dialect: %1 — keyword set updated</source>
-        <translation type="unfinished"></translation>
+        <translation>方言: %1 — キーワードセットを更新しました</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Nothing to copy — panel is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>コピーするものがありません — パネルが空です</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>✓ Copied %1 chars to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ %1 文字をクリップボードにコピーしました</translation>
     </message>
     <message>
         <location line="+123"/>
         <location line="+37"/>
         <location line="+137"/>
         <source>Empty input — paste SQL into the panel below first</source>
-        <translation type="unfinished"></translation>
+        <translation>入力が空です — 先に下のパネルに SQL を貼り付けてください</translation>
     </message>
     <message>
         <location line="-169"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 文字を整形しています (%2)...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ Format failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 整形に失敗しました: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ Format failed (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 整形に失敗しました (不明なエラー)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ Formatter returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ フォーマッターが空の出力を返しました</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 整形しました — %1 文字、%2 行</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Compacting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 文字をコンパクトにしています (%2)...</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ Compact failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ コンパクト化に失敗しました: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>✗ Compact failed (unknown error)</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ コンパクト化に失敗しました (不明なエラー)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ Compact formatter returned empty output</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ コンパクト化のフォーマッターが空の出力を返しました</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ コンパクト化しました — %1 文字、%2 行</translation>
     </message>
     <message>
         <location line="+121"/>
         <source>Ollama not running — start it: ollama serve</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama が実行されていません — 起動してください: ollama serve</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -10839,45 +11388,51 @@ Sending…</source>
 --   4. Click AI Fix again
 </source>
         <extracomment>Shown as SQL comments in the output pane; keep the leading &quot;--&quot; on every line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>-- Ollama が実行されていません。
+-- セットアップ:
+--   1. インストール:  curl -fsSL https://ollama.com/install.sh | sh
+--   2. ダウンロード:  ollama pull qwen2.5-coder:7b
+--   3. 起動:          ollama serve
+--   4. もう一度 [AI修正] をクリック
+</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>No models installed — run: ollama pull qwen2.5-coder:7b</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルがインストールされていません — 次を実行してください: ollama pull qwen2.5-coder:7b</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Calling Ollama (%1)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ollama (%1) を呼び出しています…</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>AI Fixing…</source>
-        <translation type="unfinished"></translation>
+        <translation>AI で修正しています…</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>AI Fixing… (%1 chars)</source>
-        <translation type="unfinished"></translation>
+        <translation>AI で修正しています… (%1 文字)</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI fix returned empty output — try a different model</source>
-        <translation type="unfinished"></translation>
+        <translation>AI修正が空の出力を返しました — 別のモデルをお試しください</translation>
     </message>
     <message numerus="yes">
         <location line="+25"/>
         <source>Fixed in %1 s with %2 char(s) changed</source>
         <extracomment>%1 is seconds, %2 a signed character delta such as +12 or -3.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 秒で修正しました (変更 %2 文字)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+9"/>
         <source>AI fix failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI修正に失敗しました: %1</translation>
     </message>
 </context>
 <context>
@@ -10886,155 +11441,155 @@ Sending…</source>
         <location filename="../src/sql_notebook.cpp" line="+49"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... (ほか %n 行)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+109"/>
         <source>Connection the cells run against</source>
-        <translation type="unfinished"></translation>
+        <translation>セルの実行先の接続</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Allow writes</source>
-        <translation type="unfinished"></translation>
+        <translation>書き込みを許可</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Let cells run statements that change data. Always on for the temporary scratch databases.</source>
-        <translation type="unfinished"></translation>
+        <translation>データを変更するステートメントをセルで実行できるようにします。一時的なスクラッチデータベースでは常にオンです。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Run All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて実行</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Tip: add -- %% lines to split this file into cells</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒント: -- %% 行を追加すると、このファイルをセルに分割できます</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
-        <translation type="unfinished"></translation>
+        <translation>-- %% 行がない場合、%1 はカーソル位置のステートメントを実行します。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
-        <translation type="unfinished"></translation>
+        <translation>SQL セルはまだありません。-- %% を含む行でファイルをセルに分割してください</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Timed out after %1 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒後にタイムアウトしました。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Timed out after %1 ms.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ミリ秒後にタイムアウトしました。</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Scratch (SQLite, temporary)</source>
-        <translation type="unfinished"></translation>
+        <translation>スクラッチ (SQLite、一時)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Scratch (DuckDB, temporary)</source>
-        <translation type="unfinished"></translation>
+        <translation>スクラッチ (DuckDB、一時)</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>The selected connection no longer exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した接続はもう存在しません。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Could not create a temporary folder for the scratch database.</source>
-        <translation type="unfinished"></translation>
+        <translation>スクラッチデータベース用の一時フォルダーを作成できませんでした。</translation>
     </message>
     <message>
         <location line="+119"/>
         <source>[%1] Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>[%1] メモ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>[%1] SQL</source>
-        <translation type="unfinished"></translation>
+        <translation>[%1] SQL セル</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Run this cell (%1 in the editor; %2 runs and moves to the next cell)</source>
-        <translation type="unfinished"></translation>
+        <translation>このセルを実行 (エディターでは %1。%2 で実行して次のセルへ移動)</translation>
     </message>
     <message>
         <location line="+55"/>
         <source>Running...</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中...</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>(stale: the cell changed since this run) %1</source>
-        <translation type="unfinished"></translation>
+        <translation>(古い結果: この実行後にセルが変更されています) %1</translation>
     </message>
     <message>
         <location line="+67"/>
         <location line="+86"/>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー: %1</translation>
     </message>
     <message>
         <location line="-43"/>
         <source>The database may still finish the query in the background; its result is discarded.</source>
-        <translation type="unfinished"></translation>
+        <translation>データベースはバックグラウンドでクエリを完了する可能性がありますが、その結果は破棄されます。</translation>
     </message>
     <message numerus="yes">
         <location line="+28"/>
         <source>%n row(s) in %1 ms (truncated: showing the first %2 rows)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 行 (%1 ミリ秒) (切り詰め: 最初の %2 行を表示)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n row(s) in %1 ms</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 行 (%1 ミリ秒)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Done in %1 ms</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ミリ秒で完了</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+101"/>
         <source>Stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>停止しました。</translation>
     </message>
     <message>
         <location line="-99"/>
         <source>Error: read-only connection. This statement changes data or is not a single statement; tick &quot;Allow writes&quot; to run it.</source>
-        <translation type="unfinished"></translation>
+        <translation>エラー: 読み取り専用の接続です。このステートメントはデータを変更するか、単一のステートメントではありません。実行するには [書き込みを許可] にチェックを付けてください。</translation>
     </message>
     <message>
         <location line="+72"/>
         <source>Statement at line %1: </source>
-        <translation type="unfinished"></translation>
+        <translation>%1 行目のステートメント: </translation>
     </message>
 </context>
 <context>
@@ -11042,132 +11597,132 @@ Sending…</source>
     <message>
         <location filename="../src/tabmanager.cpp" line="+117"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Close Multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>複数のタブを閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All BUT This</source>
-        <translation type="unfinished"></translation>
+        <translation>このタブ以外をすべて閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>左側のタブをすべて閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>右側のタブをすべて閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて閉じる</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save As...</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を付けて保存...</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>名前の変更...</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Copy Full Path</source>
-        <translation type="unfinished"></translation>
+        <translation>フルパスをコピー</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名をコピー</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Copy Directory Path</source>
-        <translation type="unfinished"></translation>
+        <translation>ディレクトリのパスをコピー</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Open Containing Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>このファイルのフォルダーを開く</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open Terminal Here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここでターミナルを開く</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Read-Only</source>
-        <translation type="unfinished"></translation>
+        <translation>読み取り専用</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Apply Color to Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>タブに色を付ける</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Red</source>
-        <translation type="unfinished"></translation>
+        <translation>赤</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Orange</source>
-        <translation type="unfinished"></translation>
+        <translation>オレンジ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>黄</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>緑</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>青</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Purple</source>
-        <translation type="unfinished"></translation>
+        <translation>紫</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>ピンク</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Custom Color...</source>
-        <translation type="unfinished"></translation>
+        <translation>カスタムの色...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pick Tab Color</source>
-        <translation type="unfinished"></translation>
+        <translation>タブの色を選択</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remove Color</source>
-        <translation type="unfinished"></translation>
+        <translation>色を削除</translation>
     </message>
 </context>
 <context>
@@ -11175,89 +11730,90 @@ Sending…</source>
     <message>
         <location filename="../src/terminal.cpp" line="+310"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>ターミナル</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>Type a command and press Enter…</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンドを入力して Enter キーを押してください…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Terminate the running command</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中のコマンドを終了</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copy Output</source>
-        <translation type="unfinished"></translation>
+        <translation>出力をコピー</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[exit %1]&lt;/span&gt;&lt;br&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[終了コード %1]&lt;/span&gt;&lt;br&gt;</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Terminal — %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ターミナル — %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;Notepatra Terminal&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;Notepatra ターミナル&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;span style=&apos;color:#808080;&apos;&gt;Shell: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; · &amp;nbsp; %2&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#808080;&apos;&gt;シェル: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; · &amp;nbsp; %2&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>&lt;span style=&apos;color:#808080;&apos;&gt;Type commands below. cd, clear, and any %1 syntax work.&lt;/span&gt;
 </source>
         <extracomment>%1 = shell name (bash, zsh, pwsh...); &quot;cd&quot; and &quot;clear&quot; are commands, keep them</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#808080;&apos;&gt;下にコマンドを入力してください。cd、clear、および %1 の任意の構文が使えます。&lt;/span&gt;
+</translation>
     </message>
     <message>
         <location line="+117"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: No such directory&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;cd: %1: そのようなディレクトリはありません&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; is interactive — opening in a system console window.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; は対話型です — システムのコンソールウィンドウで開きます。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;Could not start cmd.exe.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;cmd.exe を起動できませんでした。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` not found — install util-linux to run interactive CLIs inline.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` が見つかりません — 対話型の CLI をインラインで実行するには util-linux をインストールしてください。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 を実行中 — 下に入力すると入力として送信されます。終了するには [停止] を押してください&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; is a fullscreen TTY app — opening in your system terminal.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F2C14E;&apos;&gt;⚠ &lt;b&gt;%1&lt;/b&gt; は全画面の TTY アプリです — システムのターミナルで開きます。&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&lt;span style=&apos;color:#F44747;&apos;&gt;No terminal emulator found on PATH.&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;PATH にターミナルエミュレーターが見つかりません。&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -11265,17 +11821,17 @@ Sending…</source>
     <message>
         <location filename="../src/updater.cpp" line="+339"/>
         <source>Downloading — %1 / %2 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロード中 — %1 / %2 MB</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Downloading — %1 MB</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロード中 — %1 MB</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>Launch Installer</source>
-        <translation type="unfinished"></translation>
+        <translation>インストーラーを起動</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11283,123 +11839,140 @@ Sending…</source>
 %1
 
 The file has been downloaded and verified. You can run it manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>インストーラーを起動できませんでした:
+%1
+
+ファイルはダウンロードされ、検証済みです。手動で実行できます。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Open DMG</source>
-        <translation type="unfinished"></translation>
+        <translation>DMG を開く</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not open the disk image.
 It has been downloaded to:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ディスクイメージを開けませんでした。
+ダウンロード先:
+%1</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Notepatra could not tell how this copy was installed, so it will not guess which installer to use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra はこのコピーのインストール方法を判別できなかったため、どのインストーラーを使うかを推測しません。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>This release has no %1 download, the kind of install this copy came from. Notepatra will not switch it to a different kind of install.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリリースには、このコピーのインストール方法である %1 のダウンロードがありません。Notepatra は別のインストール方法に切り替えることはしません。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>No installer matching your platform was found in this release.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリリースには、お使いのプラットフォームに対応するインストーラーが見つかりませんでした。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+21"/>
         <location line="+13"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location line="-33"/>
         <source>%1 Opening the release page so you can pick a download manually.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 手動でダウンロードを選べるよう、リリースページを開きます。
+
+現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>This release does not publish a SHA256SUMS file, so we cannot verify the download. Opening the release page so you can download + verify manually.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>このリリースには SHA256SUMS ファイルが公開されていないため、ダウンロードを検証できません。手動でダウンロードして検証できるよう、リリースページを開きます。
+
+現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Could not locate a writable Downloads folder. Aborting.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>書き込み可能なダウンロードフォルダーが見つかりませんでした。中止します。
+
+現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Downloading Notepatra %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra %1 をダウンロードしています</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Starting download…</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードを開始しています…</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Download Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードに失敗しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The download did not complete. Your current installation is untouched.
 
 You can try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードが完了しませんでした。現在のインストールは変更されていません。
+
+しばらくしてからもう一度お試しください。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Verifying checksum…</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックサムを検証しています…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Checksum Unreachable</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックサムを取得できません</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not download the SHA256SUMS file. Refusing to install an unverified download.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA256SUMS ファイルをダウンロードできませんでした。検証されていないダウンロードはインストールしません。
+
+現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Checksum Missing</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックサムがありません</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The SHA256SUMS file does not list %1. Refusing to install an unverified download.
 
 Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>SHA256SUMS ファイルに %1 が記載されていません。検証されていないダウンロードはインストールしません。
+
+現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Checksum Mismatch</source>
-        <translation type="unfinished"></translation>
+        <translation>チェックサムが一致しません</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11409,83 +11982,88 @@ Expected: %1
 Actual:&amp;nbsp;&amp;nbsp; %2
 
 The download has been deleted. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードしたファイルが期待される SHA-256 と一致しません。転送中に破損した可能性があります。
+
+期待値: %1
+実際の値:&amp;nbsp;&amp;nbsp; %2
+
+ダウンロードしたファイルは削除されました。現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Verifying signature…</source>
-        <translation type="unfinished"></translation>
+        <translation>署名を検証しています…</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Signature Verification Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>署名の検証に失敗しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&lt;b&gt;Cosign signature verification failed.&lt;/b&gt;&lt;br&gt;&lt;br&gt;The downloaded file (&lt;code&gt;%1&lt;/code&gt;) does not appear to be a legitimate signed build of Notepatra %2. Refusing to install.&lt;br&gt;&lt;br&gt;The download has been deleted. Your current installation is untouched.&lt;br&gt;&lt;br&gt;&lt;small&gt;cosign stderr: %3&lt;/small&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Cosign 署名の検証に失敗しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;ダウンロードしたファイル (&lt;code&gt;%1&lt;/code&gt;) は、Notepatra %2 の正規の署名付きビルドではないようです。インストールを中止します。&lt;br&gt;&lt;br&gt;ダウンロードしたファイルは削除されました。現在のインストールは変更されていません。&lt;br&gt;&lt;br&gt;&lt;small&gt;cosign の stderr: %3&lt;/small&gt;</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Rename Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>名前の変更に失敗しました</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not finalize the download file. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードしたファイルを確定できませんでした。現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder. Close Notepatra, then unpack the zip over the folder this copy runs from:&lt;br&gt;&lt;code&gt;%3&lt;/code&gt;&lt;br&gt;&lt;br&gt;Your current installation is untouched until you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ダウンロードを検証しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 をダウンロードフォルダーに保存しました:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;フォルダーを開きます。Notepatra を閉じてから、このコピーを実行しているフォルダーに zip を展開して上書きしてください:&lt;br&gt;&lt;code&gt;%3&lt;/code&gt;&lt;br&gt;&lt;br&gt;そうするまで、現在のインストールは変更されません。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 is ready to install.&lt;br&gt;&lt;br&gt;&lt;b&gt;This running copy of Notepatra will close now&lt;/b&gt; so the installer can replace it — otherwise Windows will refuse with &amp;ldquo;app already running.&amp;rdquo; Make sure you&apos;ve saved any open files before continuing.&lt;br&gt;&lt;br&gt;The installer launches immediately after; Windows will ask for permission — accept it to complete the install.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ダウンロードを検証しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 をインストールする準備ができました。&lt;br&gt;&lt;br&gt;&lt;b&gt;インストーラーがこのコピーを置き換えられるよう、実行中のこの Notepatra は今すぐ終了します&lt;/b&gt; — そうしないと、Windows が「アプリは既に実行中です」として拒否します。続行する前に、開いているファイルを保存してください。&lt;br&gt;&lt;br&gt;その直後にインストーラーが起動します。Windows がアクセス許可を求めるので、許可してインストールを完了してください。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;The Notepatra %1 disk image will open in Finder. Drag Notepatra.app into your Applications folder to replace the current version.&lt;br&gt;&lt;br&gt;Your current installation is untouched until you drop the new one in.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ダウンロードを検証しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 のディスクイメージが Finder で開きます。Notepatra.app をアプリケーションフォルダーにドラッグして、現在のバージョンと置き換えてください。&lt;br&gt;&lt;br&gt;新しいものをドロップするまで、現在のインストールは変更されません。</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can move the new AppImage into place (e.g. replace your existing &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; or wherever you keep it). Don&apos;t forget &lt;code&gt;chmod +x&lt;/code&gt; if your file manager strips the executable bit. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ダウンロードを検証しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 をダウンロードフォルダーに保存しました:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;新しい AppImage を所定の場所に移動できるよう、フォルダーを開きます (例: 既存の &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; など、保存している場所のファイルと置き換えます)。ファイルマネージャーが実行権限を外した場合は、&lt;code&gt;chmod +x&lt;/code&gt; を忘れないでください。現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can extract the tarball and replace the existing &lt;code&gt;notepatra&lt;/code&gt; binary (typically &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt; if you used the install script, or &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt; for a system-wide install). Example: &lt;code&gt;tar xzf %3 &amp;amp;&amp;amp; mv notepatra ~/.local/bin/&lt;/code&gt;. Your current installation is untouched.</source>
         <extracomment>%1 = version tag, %2 = downloaded file path, %3 = downloaded file name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ダウンロードを検証しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 をダウンロードフォルダーに保存しました:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;tarball を展開して既存の &lt;code&gt;notepatra&lt;/code&gt; バイナリ (インストールスクリプトを使った場合は通常 &lt;code&gt;~/.local/bin/notepatra&lt;/code&gt;、システム全体にインストールした場合は &lt;code&gt;/usr/local/bin/notepatra&lt;/code&gt;) と置き換えられるよう、フォルダーを開きます。例: &lt;code&gt;tar xzf %3 &amp;amp;&amp;amp; mv notepatra ~/.local/bin/&lt;/code&gt;。現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>&lt;b&gt;Download verified.&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 has been saved to your Downloads folder:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;We&apos;ll open the folder so you can open the downloaded file and replace your current Notepatra installation with its contents. Your current installation is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ダウンロードを検証しました。&lt;/b&gt;&lt;br&gt;&lt;br&gt;Notepatra %1 をダウンロードフォルダーに保存しました:&lt;br&gt;&lt;code&gt;%2&lt;/code&gt;&lt;br&gt;&lt;br&gt;ダウンロードしたファイルを開き、その内容で現在の Notepatra のインストールを置き換えられるよう、フォルダーを開きます。現在のインストールは変更されていません。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Ready to Install</source>
-        <translation type="unfinished"></translation>
+        <translation>インストールの準備完了</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Close Notepatra &amp;&amp; Install</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra を終了 &amp;&amp; インストール</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>続行</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep file, do it later</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを保持して後で行う</translation>
     </message>
 </context>
 <context>
@@ -11493,47 +12071,47 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/charts/vega_chart_renderer.cpp" line="+235"/>
         <source>WebEngine page failed to load</source>
-        <translation type="unfinished"></translation>
+        <translation>WebEngine のページを読み込めませんでした</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Web view not initialised</source>
-        <translation type="unfinished"></translation>
+        <translation>Web ビューが初期化されていません</translation>
     </message>
     <message>
         <location line="+217"/>
         <source>Inline Vega-Lite charts aren&apos;t available in the macOS build</source>
-        <translation type="unfinished"></translation>
+        <translation>インラインの Vega-Lite グラフは macOS ビルドでは使用できません</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Inline Vega-Lite charts need the Full build (Linux / Windows)</source>
-        <translation type="unfinished"></translation>
+        <translation>インラインの Vega-Lite グラフには Full ビルド (Linux / Windows) が必要です</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Inline Vega-Lite charts aren&apos;t available on macOS (no Apple-Silicon Qt5 WebEngine). Use View JSON, or a native ```chart block — those render on every platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>インラインの Vega-Lite グラフは macOS では使用できません (Apple Silicon 向けの Qt5 WebEngine がないため)。[JSON を表示] を使うか、ネイティブの ```chart ブロックを使ってください — これらはすべてのプラットフォームで描画されます。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Available in the Full build (Linux &amp; Windows) — swap your Lite binary for the Full download to render charts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Full ビルド (Linux と Windows) で利用できます — グラフを描画するには、Lite バイナリを Full のダウンロードと置き換えてください。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Install charts pack</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフパックをインストール</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>View JSON instead</source>
-        <translation type="unfinished"></translation>
+        <translation>代わりに JSON を表示</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>JSON shown below</source>
-        <translation type="unfinished"></translation>
+        <translation>下に JSON を表示しています</translation>
     </message>
 </context>
 <context>
@@ -11541,275 +12119,275 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/welcome.cpp" line="+223"/>
         <source>Welcome to Notepatra</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra へようこそ</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A native C++/Rust code editor with local-first AI (cloud-optional). Built for the AI era — free forever, no telemetry, no mandatory API key*.</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカル優先の AI (クラウドは任意) を備えたネイティブ C++/Rust コードエディター。AI 時代のために作られ、永久に無料、テレメトリなし、必須の APIキーもありません*。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via Settings → AI; those requests leave your machine if you do.</source>
-        <translation type="unfinished"></translation>
+        <translation>* [設定] → [AI] でクラウドの LLM (OpenAI / OpenRouter など) をオプトインで利用することもできます。その場合、リクエストはマシンの外に送信されます。</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>  New file</source>
-        <translation type="unfinished"></translation>
+        <translation>  新規ファイル</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>  Open file…</source>
-        <translation type="unfinished"></translation>
+        <translation>  ファイルを開く…</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>  Open folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>  フォルダーを開く…</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Recent files</source>
-        <translation type="unfinished"></translation>
+        <translation>最近使ったファイル</translation>
     </message>
     <message>
         <location line="+107"/>
         <source>Everything built-in — no plugins to install</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて組み込み済み — インストールするプラグインは不要</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Project Search (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト検索 (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Lightning-fast recursive search across file names AND contents. Any size, any language. Exact line:col coordinates — double-click a match to jump the caret to the exact character.</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名と内容の両方を、非常に高速に再帰検索します。サイズも言語も問いません。正確な 行:列 の位置 — 一致箇所をダブルクリックすると、その文字位置にカーソルが移動します。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+117"/>
         <source>AI Assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>AIアシスタント</translation>
     </message>
     <message>
         <location line="-116"/>
         <source>Local-first AI — Ollama · llama.cpp (GGUF) · LM Studio · any OpenAI-compatible server. Cloud backends optional: OpenRouter, OpenAI, Azure, Ollama Cloud. Explain · Find Bugs · Refactor · Tests. Zero telemetry.</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカル優先の AI — Ollama · llama.cpp (GGUF) · LM Studio · 任意の OpenAI 互換サーバー。クラウドのバックエンドは任意: OpenRouter、OpenAI、Azure、Ollama Cloud。説明 · バグを探す · リファクタリング · テスト。テレメトリは一切なし。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+115"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>ターミナル</translation>
     </message>
     <message>
         <location line="-114"/>
         <source>Built-in shell tab. Run git, npm, make, cargo — without leaving the editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みのシェルタブ。エディターを離れずに git、npm、make、cargo を実行できます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>比較</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Word-level diff with red/green intra-line highlighting. Pick any two tabs or any file on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>単語単位の差分と、行内の赤/緑の強調表示。任意の 2 つのタブ、またはディスク上の任意のファイルを選べます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>JSON Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>JSONツール</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format · Minify · Fix + Format · AI Fix. Fixes trailing commas, unquoted keys, single quotes; says where anything else is wrong.</source>
-        <translation type="unfinished"></translation>
+        <translation>整形 · 圧縮 · 修正 + 整形 · AI修正。末尾のカンマ、引用符のないキー、一重引用符を修正し、それ以外の問題は場所を示します。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>HTML Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>HTMLツール</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Format with configurable indent, minify, check structure, AI Fix suggestions.</source>
-        <translation type="unfinished"></translation>
+        <translation>インデントを設定できる整形、圧縮、構造のチェック、AI修正の提案。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>SQL Formatter</source>
-        <translation type="unfinished"></translation>
+        <translation>SQLフォーマッター</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite. UPPERCASE/lowercase keywords, custom indent.</source>
-        <translation type="unfinished"></translation>
+        <translation>T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite。キーワードの大文字/小文字、カスタムインデント。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Bracket Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>かっこツール</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Checks for mismatched brackets / braces / parens. Auto-fix + AI Fix for anything the parser can&apos;t repair.</source>
-        <translation type="unfinished"></translation>
+        <translation>角かっこ / 波かっこ / 丸かっこの不一致をチェックします。自動修正に加え、パーサーで修復できないものには AI修正を使えます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>REST Client</source>
-        <translation type="unfinished"></translation>
+        <translation>RESTクライアント</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Built-in HTTP request tester. Pretty-prints JSON responses. Import curl commands.</source>
-        <translation type="unfinished"></translation>
+        <translation>組み込みの HTTP リクエストテスター。JSON のレスポンスを整形して表示します。curl コマンドをインポートできます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Noter (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter 会議メモ (%1)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Meeting notes. AI Extract pulls a summary + action items; reminders fire while Notepatra runs (Noter tab not required), all in a central Reminders list. Local-first, no bots.</source>
-        <translation type="unfinished"></translation>
+        <translation>会議メモ。AI 抽出で要約とアクション項目を取り出し、リマインダーは Notepatra の実行中に通知され (Noter タブを開く必要はありません)、すべて中央のリマインダー一覧で管理できます。ローカル優先で、ボットはありません。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Password Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>パスワード生成ツール</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Random passwords, word passphrases and SSH key pairs (Ed25519 / ECDSA / RSA) from the OS random source, with a real entropy readout. Fully offline · nothing written to disk unless you save a key · the clipboard clears itself after 30 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>OS の乱数源から、ランダムなパスワード、単語のパスフレーズ、SSH 鍵ペア (Ed25519 / ECDSA / RSA) を生成し、実際のエントロピーを表示します。完全にオフライン · 鍵を保存しない限りディスクには何も書き込まれません · クリップボードは 30 秒後に自動的に消去されます。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Preview Pane (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>プレビューペイン (%1)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Live Markdown and HTML preview beside the editor, a read-only Jupyter .ipynb viewer, and SQL notebook cells (split on &quot;-- %%&quot; lines) you run one at a time with %1.</source>
         <extracomment>%1 = a keyboard shortcut; &quot;-- %%&quot; is literal SQL notebook cell syntax, keep it.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>エディターの横での Markdown と HTML のライブプレビュー、読み取り専用の Jupyter .ipynb ビューアー、そして %1 で 1 つずつ実行する SQL ノートブックのセル (&quot;-- %%&quot; 行で分割)。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Data Analyst</source>
-        <translation type="unfinished"></translation>
+        <translation>データ分析</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The Data mode of the AI dock: ask about your CSV files and saved database connections in plain words and get answers with charts inline. Add sources with Manage Connections…</source>
-        <translation type="unfinished"></translation>
+        <translation>AIドックのデータモード: CSV ファイルや保存済みのデータベース接続について普通の言葉で質問すると、グラフ付きの回答がインラインで得られます。ソースは [接続の管理…] で追加します。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>ダイアグラム</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Write flow charts, ER diagrams and system designs as .npd text with a live canvas beside it. AI Generate, Mermaid import, PNG and PDF export. Tools › Diagram.</source>
-        <translation type="unfinished"></translation>
+        <translation>フローチャート、ER図、システム設計を .npd テキストで書き、横にライブキャンバスを表示します。AI 生成、Mermaid のインポート、PNG と PDF のエクスポート。ツール › ダイアグラム。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The notepatra-mcp sidecar lets Claude Desktop and other MCP clients read and edit your open tabs, local only. Every write waits for your Approve in this window. Click for the setup guide.</source>
-        <translation type="unfinished"></translation>
+        <translation>notepatra-mcp サイドカーを使うと、Claude Desktop などの MCP クライアントが、開いているタブをローカルでのみ読み取り、編集できます。書き込みはすべて、このウィンドウでの承認を待ちます。クリックするとセットアップガイドを表示します。</translation>
     </message>
     <message>
         <location line="+47"/>
         <source>Essential keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>主なキーボードショートカット</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New file</source>
-        <translation type="unfinished"></translation>
+        <translation>新規ファイル</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを開く</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save As…</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を付けて保存…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Close tab</source>
-        <translation type="unfinished"></translation>
+        <translation>タブを閉じる</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Replace</source>
-        <translation type="unfinished"></translation>
+        <translation>置換</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to line</source>
-        <translation type="unfinished"></translation>
+        <translation>指定行へ移動</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Duplicate line</source>
-        <translation type="unfinished"></translation>
+        <translation>行を複製</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Toggle comment</source>
-        <translation type="unfinished"></translation>
+        <translation>コメントの切り替え</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Jump to matching brace</source>
-        <translation type="unfinished"></translation>
+        <translation>対応するかっこへ移動</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Find next / previous</source>
-        <translation type="unfinished"></translation>
+        <translation>次を検索 / 前を検索</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Fold all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて折りたたむ</translation>
     </message>
     <message>
         <location line="+33"/>
         <source>Tip: run &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; for a local AI Assistant. With Ollama, your code stays on your machine. Cloud backends (OpenAI, OpenRouter, Azure, Ollama Cloud) are available too — opt-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒント: ローカルの AIアシスタントを使うには &lt;code&gt;ollama pull qwen2.5-coder:3b&lt;/code&gt; を実行してください。Ollama なら、コードはマシンの外に出ません。クラウドのバックエンド (OpenAI、OpenRouter、Azure、Ollama Cloud) もオプトインで利用できます。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Don&apos;t show this tab on startup</source>
-        <translation type="unfinished"></translation>
+        <translation>起動時にこのタブを表示しない</translation>
     </message>
 </context>
 <context>
@@ -11817,18 +12395,18 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location filename="../src/main.cpp" line="+547"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>別の Notepatra が実行中ですが応答していません — 一時的なウィンドウを開きました。保存済みのセッションは変更されていません。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Notepatra closed unexpectedly last time.</source>
-        <translation type="unfinished"></translation>
+        <translation>前回、Notepatra は予期せず終了しました。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <extracomment>%1 is a comma-separated list of the file paths given on the command line</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>開けませんでした: %1 (見つからないか、ファイルではありません)</translation>
     </message>
 </context>
 </TS>
