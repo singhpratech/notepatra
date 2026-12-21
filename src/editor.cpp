@@ -1958,7 +1958,7 @@ void Editor::onMarginClicked(int margin, int line, Qt::KeyboardModifiers) {
             // Only reload if the buffer is clean — we don't want to clobber
             // unsaved edits. (The popup only operates on the on-disk diff,
             // but the buffer may have post-save edits on top.)
-            if (!isModified()) loadFile(path);
+            if (!NpTypingFlush::modifiedAfterFlush(this)) loadFile(path);
             updateGitGutter();
         });
         popup->showAt(globalPos);

@@ -15,6 +15,8 @@
 #include <QPainter>
 #include <QPlainTextEdit>
 #include <QScreen>
+#include <QTextBlock>
+#include <QTextCursor>
 #include <QTextEdit>
 #include <QTimer>
 
@@ -71,6 +73,51 @@ bool isProseLexer(const QString &lang) {
 
 bool has(const QString &d, const char *word) { return d.contains(QLatin1String(word)); }
 
+QString editorLineBeforeCaret(QsciScintilla *ed) {
+    const long len = ed->SendScintilla(QsciScintillaBase::SCI_GETCURLINE, 0UL, static_cast<char *>(nullptr));
+    QByteArray line(int(len) + 1, '\0');
+    const long caret =
+        ed->SendScintilla(QsciScintillaBase::SCI_GETCURLINE, static_cast<unsigned long>(len + 1), line.data());
+    return QString::fromUtf8(line.constData(), int(qBound(0L, caret, len)));
+}
+
+// A TeX comment: an unescaped % earlier on the line.
+bool inTexComment(const QString &line) {
+    for (int i = 0; i < line.size(); ++i)
+        if (line.at(i) == QLatin1Char('%') && (i == 0 || line.at(i - 1) != QLatin1Char('\\'))) return true;
+    return false;
+}
+
+bool isQuote(QChar c) { return c == QLatin1Char('"') || c == QLatin1Char('\''); }
+
+// Whether `text` leaves a `q` quote open: one after a space or a bracket opens, one after a
+// letter and before a space or the end closes (an apostrophe inside a word does neither).
+bool quoteOpenIn(const QString &text, QChar q) {
+    int open = 0;
+    for (int i = 0; i < text.size(); ++i) {
+        if (text.at(i) != q) continue;
+        const QChar before = i > 0 ? text.at(i - 1) : QLatin1Char(' ');
+        const QChar after = i + 1 < text.size() ? text.at(i + 1) : QLatin1Char(' ');
+        if (before.isSpace() || QStringLiteral("([{<").contains(before))
+            ++open;
+        else if (open > 0 && !after.isLetterOrNumber())
+            --open;
+    }
+    return open > 0;
+}
+
+// Inside a {% %} or {{ }} tag of a Jinja, Twig or Liquid template, just before `caret`.
+bool inTemplateTag(QsciScintilla *ed, long caret) {
+    const long from = qMax(0L, caret - 4000);
+    const auto *p = reinterpret_cast<const char *>(
+        ed->SendScintilla(QsciScintillaBase::SCI_GETRANGEPOINTER, from, caret - from));
+    if (!p) return false;
+    const QByteArray text = QByteArray::fromRawData(p, int(caret - from));
+    const int open = qMax(text.lastIndexOf("{%"), text.lastIndexOf("{{"));
+    const int close = qMax(text.lastIndexOf("%}"), text.lastIndexOf("}}"));
+    return open >= 0 && open > close;
+}
+
 // String-like styles: a run of one ends at its closing quote.
 bool isStringStyle(const QString &d) {
     return has(d, "string") || has(d, "char") || has(d, "literal") || has(d, "heredoc") ||
@@ -103,6 +150,8 @@ bool TypingComposer::composesInStyle(QsciLexer *lexer, int style) {
     for (const char *w : notProse)
         if (has(d, w)) return false;
     if (d == QLatin1String("message string") || d == QLatin1String("message context")) return false;
+    // "col" is an identifier in T-SQL, PostgreSQL and ANSI SQL.
+    if (QLatin1String(lexer->language()) == QLatin1String("SQL") && has(d, "double-quoted")) return false;
     if (QLatin1String(lexer->language()) == QLatin1String("PostScript") && d == QLatin1String("literal"))
         return false;
     // Text between HTML/XML tags, here-document bodies.
@@ -324,10 +373,22 @@ bool TypingComposer::composeAllowedAt(QsciScintilla *ed) {
     if (!lexer || isProseLexer(QString::fromLatin1(lexer->language()))) return true;
     const long caret = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
     const long length = ed->SendScintilla(QsciScintillaBase::SCI_GETLENGTH);
+    // Restyle the caret's line from its start: a pass that ended at the file end leaves stale styles.
+    const long line = ed->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, caret);
+    const long lineStart = ed->SendScintilla(QsciScintillaBase::SCI_POSITIONFROMLINE, line);
+    const long lineEnd = ed->SendScintilla(QsciScintillaBase::SCI_GETLINEENDPOSITION, line);
     const long endStyled = ed->SendScintilla(QsciScintillaBase::SCI_GETENDSTYLED);
-    if (endStyled <= caret) ed->SendScintilla(QsciScintillaBase::SCI_COLOURISE, endStyled, qMin(length, caret + 1));
+    if (lineEnd - lineStart <= 8192)
+        ed->SendScintilla(QsciScintillaBase::SCI_COLOURISE, lineStart, lineEnd);
+    else if (endStyled <= caret)
+        ed->SendScintilla(QsciScintillaBase::SCI_COLOURISE, endStyled, qMin(length, caret + 1));
     auto styleAt = [ed](long pos) { return int(ed->SendScintilla(QsciScintillaBase::SCI_GETSTYLEAT, pos)); };
     if (caret == 0) return length > 0 && composesInStyle(lexer, styleAt(0));
+    const QLatin1String lang(lexer->language());
+    if ((lang == QLatin1String("Jinja") || lang == QLatin1String("Twig") || lang == QLatin1String("Liquid")) &&
+        inTemplateTag(ed, caret))
+        return false;
+    if (lang == QLatin1String("TeX") && inTexComment(editorLineBeforeCaret(ed))) return true;
     // Letters after a backslash are a command or an escape (\section, \n), never a word.
     long run = caret;
     auto charAt = [ed](long p) { return char(ed->SendScintilla(QsciScintillaBase::SCI_GETCHARAT, p)); };
@@ -498,12 +559,36 @@ void TypingComposer::startOrAppend(QWidget *w, const QString &text) {
     refresh();
 }
 
+QString TypingComposer::lineBeforeCaret() const {
+    QWidget *w = m_target;
+    if (auto *ed = qobject_cast<QsciScintilla *>(w)) return editorLineBeforeCaret(ed);
+    if (auto *le = qobject_cast<QLineEdit *>(w)) return le->text().left(le->cursorPosition());
+    if (auto *pe = qobject_cast<QPlainTextEdit *>(w))
+        return pe->textCursor().block().text().left(pe->textCursor().positionInBlock());
+    if (auto *te = qobject_cast<QTextEdit *>(w))
+        return te->textCursor().block().text().left(te->textCursor().positionInBlock());
+    return QString();
+}
+
 void TypingComposer::refresh() {
-    QStringList c = m_convert ? m_convert(m_scheme, m_buffer, m_nativeDigits) : QStringList();
+    // Quotes around the word stay quotes: an opening one at its start, and a final one that
+    // closes it or a quote opened earlier on the line ("sehr scho"n" -> "sehr schön").
+    QString lead, core = m_buffer, trail;
+    if (core.size() > 1 && isQuote(core.at(0)) && m_wordChars.contains(core.at(0))) {
+        lead = core.left(1);
+        core.remove(0, 1);
+    }
+    if (core.size() > 1 && isQuote(core.back()) &&
+        (lead == QString(core.back()) || (lead.isEmpty() && quoteOpenIn(lineBeforeCaret(), core.back())))) {
+        trail = core.right(1);
+        core.chop(1);
+    }
+    QStringList c = m_convert ? m_convert(m_scheme, core, m_nativeDigits) : QStringList();
     c.removeAll(QString());
     c.removeDuplicates();
-    // A final " with no opening one stays a quote first, like a final comma.
-    if (m_buffer.size() > 1 && m_buffer.endsWith(QLatin1Char('"')) && !m_buffer.startsWith(QLatin1Char('"'))) {
+    for (QString &one : c) one = lead + one + trail;
+    // A final " that closes nothing stays a quote first, like a final comma.
+    if (trail.isEmpty() && core.size() > 1 && core.endsWith(QLatin1Char('"'))) {
         c.removeAll(m_buffer);
         c.prepend(m_buffer);
     }

@@ -25,6 +25,8 @@ class QWidget;
 // Host interface the bridge queries. Plain std::function fields so tests can
 // supply a fake host without linking any widget code.
 struct McpEditorHost {
+    // Runs at the start of every request, before the verb reads anything (may be empty).
+    std::function<void(const QString &verb)> beforeVerb;
     std::function<int()> tabCount;
     std::function<QString(int)> tabTitle;
     std::function<QString(int)> tabPath;          // "" for non-file tabs

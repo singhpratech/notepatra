@@ -17,6 +17,12 @@ inline std::function<void(QObject *)> &hook() {
 inline void before(QObject *widget) {
     if (hook()) hook()(widget);
 }
+// isModified() once a pending word in `e` has landed: use it in front of any reload.
+template <typename E> bool modifiedAfterFlush(E *e) {
+    if (!e) return false;
+    before(e);
+    return e->isModified();
+}
 } // namespace NpTypingFlush
 
 #endif

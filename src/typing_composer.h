@@ -80,6 +80,7 @@ private:
     bool startsComposition(QWidget *w, const QString &text) const;
     bool joinsBuffer(const QString &text) const;
     QString best(const QString &input) const;
+    QString lineBeforeCaret() const;
     void startOrAppend(QWidget *w, const QString &text);
     void refresh();
     void commit(QString word, QKeyEvent *trailing);
