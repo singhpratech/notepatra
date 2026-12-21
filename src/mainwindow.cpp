@@ -3856,9 +3856,9 @@ void configureSaveDialogUx(QFileDialog &dialog) {
 
 // A save refused because the encoding cannot hold some characters (Hindi
 // in ANSI, emoji in ISO-8859-1): show which ones and offer to save in UTF-8.
-// True when the file was saved in UTF-8. Other failures return false
-// without a box; the caller reports them.
-bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
+// True when the user chose UTF-8; `*written` says whether that save worked.
+bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path, bool *written) {
+    if (written) *written = false;
     if (!e || e->lastSaveError().isEmpty()) return false;
     QMessageBox box(QMessageBox::Warning, QStringLiteral("Save failed"), e->lastSaveError(),
                     QMessageBox::Cancel, this);
@@ -3866,21 +3866,35 @@ bool MainWindow::offerSaveAsUtf8(Editor *e, const QString &path) {
     box.setDefaultButton(utf8);
     box.exec();
     if (box.clickedButton() != utf8) return false;
-    // A write failure here leaves lastSaveError() empty: the caller reports it.
-    return e->saveAsUtf8Instead(path);
+    const bool ok = e->saveAsUtf8Instead(path);
+    if (written) *written = ok;
+    return true;
 }
 
 // Saves `e` (to `path`, or its own path when empty) and reports a failure:
-// an encoding refusal offers a UTF-8 save, any other failure names the file
-// and `consequence`. True when the file was saved.
+// an encoding refusal offers a UTF-8 save, any write failure (including
+// that UTF-8 save) names the file and `consequence`. True when the file was
+// saved; the watcher then learns the new time stamp, so our own write is
+// not reported as an outside change.
 bool MainWindow::saveEditorOrReport(Editor *e, const QString &path, const QString &consequence) {
     if (!e) return false;
-    if (path.isEmpty() ? e->saveFile() : e->saveFile(path)) return true;
-    if (SaveReport::isEncodingRefusal(e->lastSaveError())) return offerSaveAsUtf8(e, path);
-    QMessageBox::warning(this, QStringLiteral("Save failed"),
-                         SaveReport::writeFailedText(path.isEmpty() ? e->filePath() : path,
-                                                     consequence));
-    return false;
+    const bool saved = path.isEmpty() ? e->saveFile() : e->saveFile(path);
+    SaveReport::Next next = SaveReport::afterSave(saved, e->lastSaveError());
+    if (next == SaveReport::Next::OfferUtf8) {
+        bool written = false;
+        const bool accepted = offerSaveAsUtf8(e, path, &written);
+        next = SaveReport::afterUtf8Offer(accepted, written);
+        if (next == SaveReport::Next::Done && !written) return false;  // declined
+    }
+    if (next == SaveReport::Next::ReportWriteError) {
+        QMessageBox::warning(this, QStringLiteral("Save failed"),
+                             SaveReport::writeFailedText(path.isEmpty() ? e->filePath() : path,
+                                                         consequence));
+        return false;
+    }
+    if (m_fileWatcher && !e->filePath().isEmpty())
+        m_fileTimestamps[e->filePath()] = QFileInfo(e->filePath()).lastModified();
+    return true;
 }
 
 void MainWindow::saveFile() {

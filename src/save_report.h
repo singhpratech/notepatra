@@ -18,6 +18,25 @@ namespace SaveReport {
 // True when the save was refused for the encoding, not a write error.
 inline bool isEncodingRefusal(const QString &saveError) { return !saveError.isEmpty(); }
 
+// What follows a save, decided without any dialog (so tests can check it).
+enum class Next {
+    Done,             // saved
+    OfferUtf8,        // refused for the encoding: offer to save in UTF-8
+    ReportWriteError  // could not write: say so
+};
+inline Next afterSave(bool saved, const QString &saveError) {
+    if (saved) return Next::Done;
+    return isEncodingRefusal(saveError) ? Next::OfferUtf8 : Next::ReportWriteError;
+}
+
+// After the UTF-8 offer: declined is the user's own choice (nothing more to
+// say); accepted but not written is a write error the user must be told
+// about, or the save fails with no message at all.
+inline Next afterUtf8Offer(bool accepted, bool written) {
+    if (accepted && written) return Next::Done;
+    return accepted ? Next::ReportWriteError : Next::Done;
+}
+
 // The message box text for a write error at `path`; `consequence` says what
 // happened to the user's action ("Close cancelled.").
 inline QString writeFailedText(const QString &path, const QString &consequence) {

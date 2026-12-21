@@ -166,7 +166,7 @@ protected:
     void dropEvent(QDropEvent *event) override;
 
 private:
-    bool offerSaveAsUtf8(Editor *e, const QString &path);
+    bool offerSaveAsUtf8(Editor *e, const QString &path, bool *written);
     bool saveEditorOrReport(Editor *e, const QString &path, const QString &consequence);
     void buildMenus();
     void buildToolbar();

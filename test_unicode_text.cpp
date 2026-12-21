@@ -1652,6 +1652,18 @@ static void testSaveRefusalReporting(const QString &dir) {
     EXPECT(QString("MCP error names the file and the encoding (%1)").arg(wire).toUtf8().constData(),
            wire == QString("could not save %1: %2").arg(QDir::toNativeSeparators(path), why));
     EXPECT("a write failure is not an encoding refusal", !SaveReport::isEncodingRefusal(QString()));
+    // Re-review F3: what follows a save, decided without a dialog.
+    using SaveReport::Next;
+    EXPECT("saved: done", SaveReport::afterSave(true, QString()) == Next::Done);
+    EXPECT("refused for the encoding: offer UTF-8",
+           SaveReport::afterSave(false, why) == Next::OfferUtf8);
+    EXPECT("write failure: report it", SaveReport::afterSave(false, QString()) ==
+                                           Next::ReportWriteError);
+    EXPECT("UTF-8 accepted and written: done", SaveReport::afterUtf8Offer(true, true) == Next::Done);
+    EXPECT("UTF-8 declined: nothing more to say",
+           SaveReport::afterUtf8Offer(false, false) == Next::Done);
+    EXPECT("UTF-8 accepted but the write failed: report it",
+           SaveReport::afterUtf8Offer(true, false) == Next::ReportWriteError);
     EXPECT("write failure text names the path and the consequence",
            SaveReport::writeFailedText(path, "Close cancelled.") ==
                QString("Could not write to:\n\n%1\n\nClose cancelled.")
