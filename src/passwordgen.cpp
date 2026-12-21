@@ -913,39 +913,47 @@ void PasswordGenPanel::copyToClipboard() {
 namespace {
 
 // alg, bits and the security one-liner, in the order the combo lists them.
+// File scope, so the text is marked with PasswordGenPanel's context and
+// translated where it is shown (tr() in PasswordGenPanel members).
 struct SshType { int alg; int bits; const char *label; const char *security; const char *tip; };
 
 const SshType kSshTypes[] = {
-    { 0, 0, QT_TR_NOOP("Ed25519 — recommended"),
-      QT_TR_NOOP("256-bit key, ~128-bit security"),
-      QT_TR_NOOP("The default for new keys. Small (one short line in "
-                 "authorized_keys), fast to sign with, and constant-time by "
-                 "construction. Supported by OpenSSH 6.5 and newer, which is "
-                 "everything shipped since 2014.") },
-    { 1, 0, QT_TR_NOOP("ECDSA P-256"),
-      QT_TR_NOOP("~128-bit security"),
-      QT_TR_NOOP("Pick this only when a policy names a NIST curve — a "
-                 "FIPS-constrained environment, or a smartcard that offers "
-                 "nothing else. Ed25519 is the better key everywhere else.") },
-    { 2, 0, QT_TR_NOOP("ECDSA P-384"),
-      QT_TR_NOOP("~192-bit security"),
-      QT_TR_NOOP("The larger NIST curve, for the same FIPS-constrained case "
-                 "as P-256 when a policy asks for more than 128-bit strength.") },
-    { 3, 3072, QT_TR_NOOP("RSA 3072"),
-      QT_TR_NOOP("~128-bit security"),
-      QT_TR_NOOP("Use RSA only for an old server or a hardware token that "
-                 "cannot do Ed25519. 3072 bits is the size that matches "
-                 "Ed25519's strength. Generating it takes a moment.") },
-    { 3, 4096, QT_TR_NOOP("RSA 4096"),
-      QT_TR_NOOP("~140-bit security"),
-      QT_TR_NOOP("Larger RSA, for the same old-server case. The extra bits "
-                 "buy little over 3072 and cost noticeably more time to "
-                 "generate and to verify on every connection.") },
-    { 3, 2048, QT_TR_NOOP("RSA 2048 — legacy"),
-      QT_TR_NOOP("~112-bit security"),
-      QT_TR_NOOP("The smallest RSA size still worth issuing, and only for "
-                 "hardware that refuses anything bigger. Below 112-bit "
-                 "strength; do not pick it for a key you will keep.") },
+    { 0, 0, QT_TRANSLATE_NOOP("PasswordGenPanel", "Ed25519 — recommended"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel", "256-bit key, ~128-bit security"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel",
+                        "The default for new keys. Small (one short line in "
+                        "authorized_keys), fast to sign with, and constant-time by "
+                        "construction. Supported by OpenSSH 6.5 and newer, which is "
+                        "everything shipped since 2014.") },
+    { 1, 0, QT_TRANSLATE_NOOP("PasswordGenPanel", "ECDSA P-256"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel", "~128-bit security"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel",
+                        "Pick this only when a policy names a NIST curve — a "
+                        "FIPS-constrained environment, or a smartcard that offers "
+                        "nothing else. Ed25519 is the better key everywhere else.") },
+    { 2, 0, QT_TRANSLATE_NOOP("PasswordGenPanel", "ECDSA P-384"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel", "~192-bit security"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel",
+                        "The larger NIST curve, for the same FIPS-constrained case "
+                        "as P-256 when a policy asks for more than 128-bit strength.") },
+    { 3, 3072, QT_TRANSLATE_NOOP("PasswordGenPanel", "RSA 3072"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel", "~128-bit security"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel",
+                        "Use RSA only for an old server or a hardware token that "
+                        "cannot do Ed25519. 3072 bits is the size that matches "
+                        "Ed25519's strength. Generating it takes a moment.") },
+    { 3, 4096, QT_TRANSLATE_NOOP("PasswordGenPanel", "RSA 4096"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel", "~140-bit security"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel",
+                        "Larger RSA, for the same old-server case. The extra bits "
+                        "buy little over 3072 and cost noticeably more time to "
+                        "generate and to verify on every connection.") },
+    { 3, 2048, QT_TRANSLATE_NOOP("PasswordGenPanel", "RSA 2048 — legacy"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel", "~112-bit security"),
+      QT_TRANSLATE_NOOP("PasswordGenPanel",
+                        "The smallest RSA size still worth issuing, and only for "
+                        "hardware that refuses anything bigger. Below 112-bit "
+                        "strength; do not pick it for a key you will keep.") },
 };
 constexpr int kSshTypeCount = int(sizeof(kSshTypes) / sizeof(kSshTypes[0]));
 
