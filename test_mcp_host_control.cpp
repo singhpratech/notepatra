@@ -47,6 +47,8 @@
 #include "rest_history.h"
 
 #include <QTextEdit>
+#include <QTextCodec>
+#include <Qsci/qsciscintilla.h>
 
 #include <cstdio>
 #include <functional>
@@ -915,6 +917,27 @@ int main(int argc, char *argv[]) {
     EXPECT("hex_dump outside the workspace refused", !ok(r));
     r = callCard("clear_recent_files", {}, true);
     EXPECT("clear_recent_files empties the list", ok(r) && Config::instance().recentFiles.isEmpty());
+
+    {   // compare_with_file reads the file as UTF-8, not the system code page
+        // (ANSI on Windows turned Hindi into '?'): forced to windows-1252 here.
+        QTextCodec *const oldLocale = QTextCodec::codecForLocale();
+        QTextCodec::setCodecForLocale(QTextCodec::codecForName("windows-1252"));
+        const QString body = QString::fromUtf8("तुलना: नमस्ते दुनिया\nक्षत्रिय\n");
+        // ASCII file name: on Linux a forced locale codec also re-encodes
+        // file names, which is not what is under test.
+        writeFile(g_repo + "/compare-hi.txt", body.toUtf8());
+        r = call("compare_with_file", {{"path", g_repo + "/compare-hi.txt"}});
+        pump(100);
+        bool shown = false;
+        for (QWidget *w : QApplication::topLevelWidgets()) {
+            if (!w->isVisible() || w == g_mw) continue;
+            for (QsciScintilla *sc : w->findChildren<QsciScintilla *>())
+                if (sc->text().contains(QString::fromUtf8("तुलना: नमस्ते दुनिया"))) shown = true;
+            if (shown) { w->close(); break; }
+        }
+        EXPECT("compare_with_file shows a Hindi file intact", ok(r) && shown);
+        QTextCodec::setCodecForLocale(oldLocale);
+    }
 
     delete g_mw;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

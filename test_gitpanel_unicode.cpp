@@ -6,6 +6,10 @@
 // 1. Inline diff: git's default core.quotePath printed the header as
 //    "diff --git "a/\340\244\260..."". The panel now runs git with
 //    core.quotePath=false, so the header names the file.
+// 2. Files read for the diff (working copy of a changed file, body of an
+//    untracked file) went through a bare QTextStream, i.e. the system code
+//    page: on Windows Hindi became "?". Checked with the locale codec forced
+//    to windows-1252.
 
 #include "src/gitpanel.h"
 
@@ -17,6 +21,7 @@
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QTextCodec>
 #include <QTemporaryDir>
 #include <QTreeWidget>
 #include <cstdio>
@@ -111,6 +116,44 @@ static void testInlineDiffHeader(GitPanel *panel) {
     check("Hindi content line shown", text.contains(QString::fromUtf8("+नमस्ते दुनिया")), text);
 }
 
+// ASCII file names in this section: on Linux a forced locale codec also
+// re-encodes file names and process arguments (Windows passes both as
+// UTF-16), which is not what is under test here.
+static void testWorkingCopyDecodedAsUtf8(GitPanel *panel) {
+    std::printf("=== working copy read as UTF-8 under an ANSI locale ===\n");
+    const QString changed = "hindi-body.txt";
+    const QString fresh = "hindi-new.txt";
+    const QString body = QString::fromUtf8("पहली पंक्ति\nदूसरी पंक्ति\n");
+    put(fresh, body.toUtf8());
+    put(changed, body.toUtf8());
+
+    QTextCodec *const oldLocale = QTextCodec::codecForLocale();
+    QTextCodec::setCodecForLocale(QTextCodec::codecForName("windows-1252"));
+    panel->refresh(g_repo);
+
+    QString right;
+    QObject::connect(panel, &GitPanel::openDiffInTabWithGit,
+                     [&](const QString &, const QString &, const QString &r, const QString &,
+                         const QString &) { right = r; });
+    QTreeWidget *tree = nullptr;
+    QTreeWidgetItem *row = nullptr;
+    waitFor([&] { return (row = findFileRow(panel, changed, &tree)) != nullptr; });
+    if (row) emit tree->itemDoubleClicked(row, 0);
+    check("double-click: diff tab gets the Hindi working copy", right == body, right);
+
+    // An untracked file: the inline diff shows its body as added lines.
+    QTreeWidgetItem *newRow = findFileRow(panel, fresh, &tree);
+    QPlainTextEdit *view = diffViewOf(panel);
+    if (newRow && view) {
+        tree->setCurrentItem(newRow);
+        waitFor([&] { return view->toPlainText().contains("+++ b/" + fresh); });
+    }
+    const QString text = view ? view->toPlainText() : QString();
+    check("untracked file: Hindi body shown as UTF-8",
+          text.contains(QString::fromUtf8("+पहली पंक्ति")), text);
+    QTextCodec::setCodecForLocale(oldLocale);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir home;
     qputenv("HOME", home.path().toUtf8());
@@ -135,6 +178,7 @@ int main(int argc, char *argv[]) {
     git({"config", "commit.gpgsign", "false"});
     git({"config", "core.autocrlf", "false"});
     put(kReport, "v1\n");
+    put("hindi-body.txt", "v1\n");
     git({"add", "-A"});
     if (!git({"commit", "-q", "-m", "c1"})) return 1;
     put(kReport, kBodyV2);
@@ -145,6 +189,7 @@ int main(int argc, char *argv[]) {
     panel->refresh(g_repo);
 
     testInlineDiffHeader(panel);
+    testWorkingCopyDecodedAsUtf8(panel);
 
     delete panel;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

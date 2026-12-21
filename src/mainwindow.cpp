@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mainwindow.h"
+#include "unicode_text.h"
 #include "editor.h"
 #include "lexerutils.h"
 #include "build_flavor.h"
@@ -2907,7 +2908,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
                                .arg(QDir::toNativeSeparators(path));
                     return r;
                 }
-                QString rightText = QTextStream(&file).readAll();
+                QString rightText = NpText::decodeText(file.readAll());
                 QString leftName = ed->filePath().isEmpty()
                                        ? QStringLiteral("Current")
                                        : QFileInfo(ed->filePath()).fileName();
@@ -5504,7 +5505,7 @@ void MainWindow::buildMenus() {
         if (path.isEmpty()) return;
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        QString rightText = QTextStream(&file).readAll();
+        QString rightText = NpText::decodeText(file.readAll());
         QString leftName = e->filePath().isEmpty() ? "Current" : QFileInfo(e->filePath()).fileName();
         auto *dlg = new CompareDialog(e->text(), leftName, rightText, QFileInfo(path).fileName(), this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
@@ -6452,6 +6453,7 @@ void MainWindow::buildMenus() {
         QFile f(path);
         if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
             QTextStream out(&f);
+            out.setCodec("UTF-8");  // not the system code page (ANSI on Windows)
             out << data;
             f.close();
             statusBar()->showMessage("Macro saved to " + path, 3000);
@@ -6470,8 +6472,7 @@ void MainWindow::buildMenus() {
             QMessageBox::warning(this, "Load Macro", "Could not read " + path);
             return;
         }
-        QTextStream in(&f);
-        QString data = in.readAll();
+        const QString data = NpText::decodeText(f.readAll());
         f.close();
         delete m_macro;
         m_macro = new QsciMacro(ed);
@@ -8034,7 +8035,7 @@ void MainWindow::openComparePicker(const QString &tabLabel) {
         if (path.isEmpty()) return;
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        leftText = QTextStream(&f).readAll();
+        leftText = NpText::decodeText(f.readAll());
         leftName = QFileInfo(path).fileName();
     }
 
@@ -8050,7 +8051,7 @@ void MainWindow::openComparePicker(const QString &tabLabel) {
         if (path.isEmpty()) return;
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-        rightText = QTextStream(&f).readAll();
+        rightText = NpText::decodeText(f.readAll());
         rightName = QFileInfo(path).fileName();
     }
 

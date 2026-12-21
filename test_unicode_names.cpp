@@ -7,11 +7,15 @@
 // marks; for ASCII it must be exactly isLetterOrNumber(). The AI panel's
 // @-mention token is checked here too: "की@x" (a word ending in a vowel sign)
 // is not a mention, the same as "ki@x".
+// NpText::decodeText: files read for display decode as UTF-8 (or by their
+// BOM), not with the system code page, checked with the locale codec forced
+// to windows-1252 the way a Windows machine has it.
 
 #include "ai_mention.h"
 #include "unicode_text.h"
 
 #include <QCoreApplication>
+#include <QTextCodec>
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
@@ -51,6 +55,27 @@ int main(int argc, char **argv) {
     check("mention: whitespace ends the search", tok("@a b").isNull());
     check("mention: '@' right at the caret is an empty, non-null token",
           !tok("x @").isNull() && tok("x @").isEmpty());
+
+    // decodeText with a Windows-style ANSI locale.
+    QTextCodec *const oldLocale = QTextCodec::codecForLocale();
+    QTextCodec::setCodecForLocale(QTextCodec::codecForName("windows-1252"));
+    const QString hindi = QString::fromUtf8("नमस्ते दुनिया\nक्षत्रिय\n");
+    check("decodeText: UTF-8 Hindi under a 1252 locale", NpText::decodeText(hindi.toUtf8()) == hindi);
+    check("decodeText: UTF-8 BOM stripped",
+          NpText::decodeText(QByteArray("\xEF\xBB\xBF") + hindi.toUtf8()) == hindi);
+    QByteArray le("\xFF\xFE");
+    for (const QChar c : hindi) { le.append(char(c.unicode() & 0xFF)); le.append(char(c.unicode() >> 8)); }
+    check("decodeText: UTF-16LE with BOM", NpText::decodeText(le) == hindi);
+    QByteArray be("\xFE\xFF");
+    for (const QChar c : hindi) { be.append(char(c.unicode() >> 8)); be.append(char(c.unicode() & 0xFF)); }
+    check("decodeText: UTF-16BE with BOM", NpText::decodeText(be) == hindi);
+    check("decodeText: an ANSI (1252) file still reads through the code page",
+          NpText::decodeText(QByteArray("caf\xE9 \x80")) == QString::fromUtf8("café €"));
+    check("decodeText: a UTF-8 file cut mid-character falls back, never drops bytes",
+          NpText::decodeText(hindi.toUtf8().left(4)).size() == 4);
+    check("decodeText: empty", NpText::decodeText(QByteArray()).isEmpty());
+    check("decodeText: ASCII", NpText::decodeText("plain\r\n") == "plain\r\n");
+    QTextCodec::setCodecForLocale(oldLocale);
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

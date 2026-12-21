@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gitpanel.h"
+#include "unicode_text.h"
 #include "theme_detect.h"
 
 #include <QAction>
@@ -1092,7 +1093,7 @@ void GitPanel::openDiffForPath(const QString &path) {
     QString rightText;
     QFile f(abs);
     if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        rightText = QTextStream(&f).readAll();
+        rightText = NpText::decodeText(f.readAll());
     }
 
     const QString title = QString("Diff · %1").arg(QFileInfo(path).fileName());
@@ -1130,7 +1131,7 @@ void GitPanel::showInlineDiffForPath(const QString &path, bool staged) {
             const QString abs = QDir(m_repoRoot).filePath(path);
             QFile f(abs);
             if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-                const QString body = QTextStream(&f).readAll();
+                const QString body = NpText::decodeText(f.readAll());
                 QString synth;
                 synth += QString("--- /dev/null\n+++ b/%1\n").arg(path);
                 for (const QString &ln : body.split('\n', Qt::KeepEmptyParts)) {
