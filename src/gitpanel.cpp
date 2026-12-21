@@ -1053,14 +1053,11 @@ void GitPanel::discardPath(const QString &path) {
     // Untracked files need `clean -f`, which deletes them; everything else
     // uses `checkout --`. -uall lists each file inside an untracked folder.
     QString statusOut;
-    runGitSync({"status", "--porcelain", "-uall", "-z", "--", path}, &statusOut, nullptr, 5000);
+    // No -z: runGitSync decodes with QString::fromUtf8, which stops at a NUL.
+    runGitSync({"status", "--porcelain", "-uall", "--", path}, &statusOut, nullptr, 5000);
     QStringList untrackedFiles;
-    const QStringList entries = statusOut.split(QLatin1Char('\0'), Qt::SkipEmptyParts);
-    for (int i = 0; i < entries.size(); ++i) {
-        const QString &e = entries.at(i);
+    for (const QString &e : statusOut.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
         if (e.startsWith(QLatin1String("?? "))) untrackedFiles << e.mid(3);
-        else if (e.size() > 1 && (e.at(0) == QLatin1Char('R') || e.at(0) == QLatin1Char('C'))) ++i;
-    }
     const bool untracked = statusOut.startsWith(QLatin1String("??"));
     QString question = tr("Discard local changes for:\n%1").arg(path);
     if (untracked) {

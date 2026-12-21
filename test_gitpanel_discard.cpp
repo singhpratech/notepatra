@@ -169,7 +169,7 @@ int main(int argc, char *argv[]) {
     check("a confirmation showed", !text.isEmpty());
     check("it says the file is permanently deleted",
           text.contains("permanently deletes 1 file(s) from disk") && text.contains("git clean -f"), text);
-    check("it lists the file", text.contains("\njunk.txt"), text);
+    check("it lists the file under the warning", text.contains("recovered:\njunk.txt"), text);
     check("No keeps the file", QFileInfo::exists(g_repo + "/junk.txt"));
     text = discardVia(panel, "junk.txt", true);
     check("Yes deletes it", waitFor([] { return !QFileInfo::exists(g_repo + "/junk.txt"); }), text);
@@ -189,6 +189,14 @@ int main(int argc, char *argv[]) {
     discardVia(panel, "tracked.txt", true);
     check("Yes restores the committed text", waitFor([] { return get("tracked.txt") == "v1\n"; }));
 
+    // Let the panel's git runs finish: deleting it mid-run calls their
+    // finished handlers on a half-destroyed panel.
+    waitFor([panel] {
+        for (QProcess *p : panel->findChildren<QProcess *>())
+            if (p->state() != QProcess::NotRunning) return false;
+        return true;
+    });
+    QApplication::processEvents();
     delete panel;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
