@@ -14,6 +14,7 @@
 #include "searchresults.h"
 #include "functionlist.h"
 #include "compare.h"
+#include "fonts.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -27,6 +28,10 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTreeWidget>
+#include <QFontDatabase>
+#include <QGlyphRun>
+#include <QRawFont>
+#include <QTextLayout>
 
 #include <cstdio>
 
@@ -465,6 +470,55 @@ static void testCompareWholeWords() {
     EXPECT("ASCII highlight is just 'beta'", indicatorRun(left, 10) == qMakePair(6L, 10L));
 }
 
+// ── Fix 13: code font falls back to a Devanagari font that shapes ────────────
+// With FreeFont installed, Qt fell back from the monospace code font to
+// FreeMono for Devanagari, which draws no conjuncts. QScintilla passes only a
+// family name, so the fallback is registered as a family substitution.
+static QStringList glyphFamilies(const QFont &f, const QString &text) {
+    QTextLayout layout(text, f);
+    layout.beginLayout();
+    layout.createLine();
+    layout.endLayout();
+    QStringList fams;
+    for (const QGlyphRun &run : layout.glyphRuns())
+        if (!run.glyphIndexes().isEmpty()) fams << run.rawFont().familyName();
+    return fams;
+}
+
+static void testCodeFontDevanagariFallback() {
+    std::printf("-- code font: Devanagari fallback registered\n");
+    const QFont code = notepatraCodeFont();
+    const QStringList subs = QFont::substitutes(code.family());
+    EXPECT("code family has Noto Sans Devanagari substitution",
+           subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive));
+    EXPECT("code family has Nirmala UI substitution (Windows)", subs.contains("Nirmala UI", Qt::CaseInsensitive));
+    EXPECT("code family has Kohinoor Devanagari substitution (macOS)",
+           subs.contains("Kohinoor Devanagari", Qt::CaseInsensitive));
+    EXPECT("code family has Mangal substitution (older Windows)", subs.contains("Mangal", Qt::CaseInsensitive));
+    if (QFontDatabase().families().contains("Noto Sans Devanagari")) {
+        const QStringList fams = glyphFamilies(code, u("हिन्दी कर्म"));
+        const QString shown = fams.join(",");
+        EXPECT(QString("Devanagari drawn with Noto Sans Devanagari (runs: %1)")
+                   .arg(shown).toUtf8().constData(),
+               fams.contains("Noto Sans Devanagari") && !fams.contains("FreeMono"));
+        EXPECT("ASCII still drawn with the code family",
+               glyphFamilies(code, "abc").value(0) == QFontInfo(code).family());
+    } else {
+        std::printf("  [SKIP] Noto Sans Devanagari not installed; render check skipped\n");
+    }
+    // Optional visual proof: NOTEPATRA_TEST_SHOT_DIR=<dir> saves the editor.
+    const QString shotDir = qEnvironmentVariable("NOTEPATRA_TEST_SHOT_DIR");
+    if (!shotDir.isEmpty()) {
+        Editor ed;
+        ed.resize(700, 160);
+        ed.setText(u("हिन्दी कर्म क्षत्रिय सृष्टि  | code: int x = 42;\nपंक्ति: ४ 4   स्तंभ: २२ 22\n"));
+        ed.show();
+        QApplication::processEvents();
+        ed.grab().save(shotDir + "/editor_devanagari.png");
+        std::printf("  saved %s/editor_devanagari.png\n", shotDir.toUtf8().constData());
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -498,6 +552,7 @@ int main(int argc, char *argv[]) {
     testUtf16BomOnce(wd.path());
     testQtRegexUnicode(mw, wd.path());
     testCompareWholeWords();
+    testCodeFontDevanagariFallback();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

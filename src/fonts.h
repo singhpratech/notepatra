@@ -108,9 +108,33 @@ inline QFont notepatraUiFontWithEmoji(int pointSize = -1,
     return font;
 }
 
+// Fonts that shape Devanagari (conjuncts, vowel-sign reordering), per
+// platform: Linux/Android, Windows 8+, older Windows, macOS.
+inline QStringList notepatraDevanagariFamilies() {
+    return {"Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari",
+            "Devanagari Sangam MN", "Lohit Devanagari"};
+}
+
+// Register script fallbacks for a monospace family. Monospace fonts carry no
+// Devanagari, and Qt's own fallback on Linux picked FreeMono, which draws
+// every letter separately: no conjuncts, vowel signs in the wrong place.
+// QScintilla hands Qt only a family NAME, so QFont::setFamilies() cannot
+// reach it; substitutions are per family name and are what Qt consults when
+// the family lacks a glyph. Idempotent and cheap after the first call.
+inline void notepatraEnsureScriptFallbacks(const QString &family) {
+    if (family.isEmpty()) return;
+    const QStringList have = QFont::substitutes(family);
+    QStringList add;
+    for (const QString &f : notepatraDevanagariFamilies())
+        if (!have.contains(f, Qt::CaseInsensitive)) add << f;
+    if (!add.isEmpty()) QFont::insertSubstitutions(family, add);
+}
+
 inline QFont notepatraCodeFont(int pointSize = -1, int weight = QFont::Normal) {
     const int resolvedPointSize = pointSize > 0 ? pointSize : qMax(10, Config::instance().fontSize);
-    QFont font(notepatraResolvedCodeFamily(), resolvedPointSize, weight);
+    const QString family = notepatraResolvedCodeFamily();
+    notepatraEnsureScriptFallbacks(family);
+    QFont font(family, resolvedPointSize, weight);
     font.setFixedPitch(true);
     font.setStyleHint(QFont::Monospace, QFont::PreferAntialias);
     font.setStyleStrategy(QFont::PreferAntialias);
