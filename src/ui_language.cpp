@@ -131,7 +131,12 @@ QString displayName(const Language &language) {
     return QStringLiteral("%1 (%2)").arg(language.nativeName, language.englishName);
 }
 
-QString install(QCoreApplication &app, const QString &code) {
+static QString &inEffectCode() {
+    static QString code;
+    return code;
+}
+
+static QString installCode(QCoreApplication &app, const QString &code) {
     removeInstalled(app);
     // English plurals: notepatra_en.qm holds only the %n messages ("%n
     // file(s)" -> "1 file" / "5 files"). It is always installed first, so it
@@ -152,5 +157,12 @@ QString install(QCoreApplication &app, const QString &code) {
     if (!qt.isEmpty()) loadAndInstall(app, qt);
     return wanted;
 }
+
+QString install(QCoreApplication &app, const QString &code) {
+    inEffectCode() = installCode(app, code);
+    return inEffectCode();
+}
+
+QString inEffect() { return inEffectCode(); }
 
 }  // namespace UiLanguage

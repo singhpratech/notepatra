@@ -60,10 +60,15 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     langCombo->addItem(QLocale::languageToString(QLocale::English), UiLanguage::englishCode());
     for (const UiLanguage::Language &l : UiLanguage::availableLanguages())
         langCombo->addItem(UiLanguage::displayName(l), l.code);
+    // NOTEPATRA_UI_LANGUAGE overrides the stored choice for this run: show
+    // the language in effect, and save only a choice the user makes here.
+    const bool envLanguage = UiLanguage::startupCode(cfg.uiLanguage) != cfg.uiLanguage &&
+                             !UiLanguage::inEffect().isEmpty();
     {
-        const int idx = langCombo->findData(cfg.uiLanguage);
+        const int idx = langCombo->findData(envLanguage ? UiLanguage::inEffect() : cfg.uiLanguage);
         langCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
+    const int langComboStart = langCombo->currentIndex();
     langLabel->setBuddy(langCombo);
     langRow->addWidget(langLabel);
     langRow->addWidget(langCombo, 1);
@@ -509,7 +514,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         auto &cfg2 = Config::instance();
 
         // General
-        cfg2.uiLanguage            = langCombo->currentData().toString();
+        if (!envLanguage || langCombo->currentIndex() != langComboStart)
+            cfg2.uiLanguage        = langCombo->currentData().toString();
         cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
                                                                   : npNumeralsNative();
         if (typingCombo->count() > 0)
