@@ -33,9 +33,12 @@ static void check(const char *what, bool ok, const QString &detail = {}) {
     std::fflush(stdout);
 }
 
-static QPushButton *buttonWithText(QDialog *dlg, const QString &text) {
-    for (QPushButton *b : dlg->findChildren<QPushButton *>())
-        if (b->text().remove(QLatin1Char('&')) == text) return b;
+// The dialog's Import button: the one with the accept role.
+static QPushButton *acceptButton(QDialog *dlg) {
+    auto *bb = dlg->findChild<QDialogButtonBox *>();
+    if (!bb) return nullptr;
+    for (QAbstractButton *b : bb->buttons())
+        if (bb->buttonRole(b) == QDialogButtonBox::AcceptRole) return qobject_cast<QPushButton *>(b);
     return nullptr;
 }
 
@@ -52,7 +55,7 @@ static Outcome runImport(DiagramEditor &de, const QString &mermaid) {
     Outcome o;
     QToolButton *btn = nullptr;
     for (QToolButton *b : de.findChildren<QToolButton *>())
-        if (b->text() == QLatin1String("Import Mermaid")) btn = b;
+        if (b->text() == QCoreApplication::translate("DiagramEditor", "Import Mermaid")) btn = b;
     if (!btn) return o;
 
     bool done = false;
@@ -64,7 +67,7 @@ static Outcome runImport(DiagramEditor &de, const QString &mermaid) {
         done = true;
         o.sawDialog = true;
         if (auto *edit = dlg->findChild<QPlainTextEdit *>()) edit->setPlainText(mermaid);
-        if (QPushButton *imp = buttonWithText(dlg, QStringLiteral("Import"))) imp->click();
+        if (QPushButton *imp = acceptButton(dlg)) imp->click();
         QApplication::processEvents();
         o.stillOpenAfterImport = dlg->isVisible();
         if (auto *err = dlg->findChild<QLabel *>(QStringLiteral("mermaidImportError"))) {

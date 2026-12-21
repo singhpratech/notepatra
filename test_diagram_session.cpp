@@ -169,9 +169,12 @@ MainWindow *openWindow(bool standalone = false) {
     return w;
 }
 
+// A MainWindow tr() source in the running UI language.
+QString T(const char *src) { return QCoreApplication::translate("MainWindow", src); }
+
 QAction *diagramAction(MainWindow *w) {
     for (QAction *act : w->findChildren<QAction *>())
-        if (act->text().startsWith(QStringLiteral("Diagram — Flow"))) return act;
+        if (act->text() == T("Diagram — Flow / ER / System (.npd)")) return act;
     return nullptr;
 }
 
@@ -235,7 +238,7 @@ void clickOr(QMessageBox *mb, QMessageBox::StandardButton which) {
 
 QAction *closeTabAction(MainWindow *w) {
     for (QAction *a : w->findChildren<QAction *>())
-        if (a->text() == QLatin1String("&Close")) return a;
+        if (a->text() == T("&Close")) return a;
     return nullptr;
 }
 
@@ -455,11 +458,12 @@ int main(int argc, char *argv[]) {
             return out;
         };
         const QMap<QString, qint64> before = ids();
-        const qint64 welcomeId = before.value(QStringLiteral("Welcome"), -1);
+        const QString welcomeTitle = T("Welcome");
+        const qint64 welcomeId = before.value(welcomeTitle, -1);
         EXPECT("E: the Welcome tab is listed with an id", welcomeId > 0);
         QPointer<QWidget> welcomeWidget;
         for (int i = 0; i < tm->count(); ++i)
-            if (tm->tabText(i) == QStringLiteral("Welcome")) welcomeWidget = tm->widget(i);
+            if (tm->tabText(i) == welcomeTitle) welcomeWidget = tm->widget(i);
 
         const QJsonObject d = c.call("set_theme", {{"theme", "Dark"}});
         const QJsonObject l = c.call("set_theme", {{"theme", "Light"}});
@@ -472,7 +476,7 @@ int main(int argc, char *argv[]) {
 
         const QMap<QString, qint64> after = ids();
         EXPECT("E: the Welcome tab keeps its tab_id across set_theme",
-               after.value(QStringLiteral("Welcome"), -2) == welcomeId);
+               after.value(welcomeTitle, -2) == welcomeId);
         EXPECT("E: every other tab keeps its tab_id too", [&]() {
             for (auto it = before.cbegin(); it != before.cend(); ++it)
                 if (after.value(it.key(), -2) != it.value()) return false;
@@ -563,6 +567,12 @@ int main(int argc, char *argv[]) {
                     prompted = true;
                     QCoreApplication::quit();
                 });
+                // No Close action or no prompt: quit after 20 s instead of
+                // waiting for the ctest TIMEOUT (the checks below then fail).
+                QTimer stuck;
+                stuck.setSingleShot(true);
+                QObject::connect(&stuck, &QTimer::timeout, &app, []() { QCoreApplication::quit(); });
+                stuck.start(20000);
                 QTimer::singleShot(0, w, [closeAct]() { if (closeAct) closeAct->trigger(); });
                 app.exec();
             }
@@ -704,15 +714,14 @@ int main(int argc, char *argv[]) {
             writeFile(sessionPath, QJsonDocument(s).toJson());
             MainWindow *w = openWindow();
             const QString notices = w->pendingStartupNotices().join(QStringLiteral("\n"));
+            const QString unreadableMsg = T("Session tab dropped — file could not be read: %1");
+            const QString missingMsg = T("Session tab dropped — file no longer exists: %1");
             EXPECT("J: the unreadable file is reported as unreadable",
-                   notices.contains(QStringLiteral("file could not be read: ") +
-                                    QDir::toNativeSeparators(locked)));
+                   notices.contains(unreadableMsg.arg(QDir::toNativeSeparators(locked))));
             EXPECT("J: ...not as a file that no longer exists",
-                   !notices.contains(QStringLiteral("no longer exists: ") +
-                                     QDir::toNativeSeparators(locked)));
+                   !notices.contains(missingMsg.arg(QDir::toNativeSeparators(locked))));
             EXPECT("J: a missing file is still reported as missing",
-                   notices.contains(QStringLiteral("file no longer exists: ") +
-                                    QDir::toNativeSeparators(gone)));
+                   notices.contains(missingMsg.arg(QDir::toNativeSeparators(gone))));
             w->close();
             delete w;
             pump(20);

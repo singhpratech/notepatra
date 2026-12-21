@@ -36,10 +36,13 @@ static void pumpMs(int ms) {
 }
 
 static QLabel *sizeLabel(NppStatusBar *bar) {
-    const auto labels = bar->findChildren<QLabel *>();
-    for (QLabel *l : labels)
-        if (l->text().contains("length :")) return l;
-    return nullptr;
+    return bar->findChild<QLabel *>(QStringLiteral("statusSize"));
+}
+
+// The size label text the status bar must show for `e`, in the UI language.
+static QString sizeText(Editor *e, const QString &words) {
+    return QCoreApplication::translate("NppStatusBar", "length : %1   lines : %2   words : %3")
+        .arg(e->length()).arg(e->lines()).arg(words);
 }
 
 static int tabIndexForName(TabManager *tabs, const QString &name) {
@@ -138,10 +141,11 @@ int main(int argc, char *argv[]) {
         EXPECT("small.txt is current",
                e && QFileInfo(e->filePath()).fileName() == "small.txt");
         if (l && e) {
-            EXPECT("words : 5 after debounce", l->text().contains("words : 5"));
-            EXPECT("lines field present", l->text().contains("lines :"));
+            EXPECT("words : 5 after debounce", l->text() == sizeText(e, "5"));
+            EXPECT("lines field present",
+                   l->property("npLines").toInt() == e->lines() && l->text() == sizeText(e, "5"));
             EXPECT("length is the byte count",
-                   l->text().contains("length : " + QString::number(e->length())));
+                   l->property("npLength").toInt() == e->length() && l->text() == sizeText(e, "5"));
         }
     }
 
@@ -154,7 +158,7 @@ int main(int argc, char *argv[]) {
             e->insert("zulu ");
             pumpMs(600);
             QLabel *l = sizeLabel(bar);
-            EXPECT("words : 6 after insert", l && l->text().contains("words : 6"));
+            EXPECT("words : 6 after insert", l && l->text() == sizeText(e, "6"));
         }
     }
 
@@ -171,8 +175,10 @@ int main(int argc, char *argv[]) {
     pumpMs(600);
     {
         QLabel *l = sizeLabel(bar);
+        Editor *e = tm->currentEditor();
         EXPECT("words : \xE2\x80\x94 (em dash) for 3 MB doc",
-               l && l->text().contains(QString("words : ") + QChar(0x2014)));
+               l && e && QFileInfo(e->filePath()).fileName() == "big3mb.txt"
+                   && l->text() == sizeText(e, QString(QChar(0x2014))));
     }
 
     // ── Section 6 — PERF CEILING A: keystrokes on an 8 MB doc ──

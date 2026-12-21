@@ -31,10 +31,13 @@ static int g_pass = 0, g_fail = 0;
          else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } } while (0)
 
 static QLabel *findChangeLabel(NppStatusBar *sb) {
-    for (QLabel *l : sb->findChildren<QLabel*>()) {
-        if (l->toolTip().contains("Modified", Qt::CaseInsensitive)) return l;
-    }
-    return nullptr;
+    return sb->findChild<QLabel *>(QStringLiteral("statusChanges"));
+}
+
+// The counter text the status bar must show, in the UI language.
+static QString changeText(int modified, int saved) {
+    return QCoreApplication::translate("NppStatusBar", "%1 modified  \xC2\xB7  %2 saved")
+        .arg(modified).arg(saved);
 }
 
 static QAction *findSaveAction(QWidget *root) {
@@ -94,44 +97,30 @@ int main(int argc, char *argv[]) {
     e->insert("X");
     QApplication::processEvents();
     EXPECT("scenario 2: label visible after first edit", changeLabel->isVisible());
-    EXPECT("scenario 2: text contains '1 modified'",
-           changeLabel->text().contains("1 modified"));
-    EXPECT("scenario 2: text contains '0 saved'",
-           changeLabel->text().contains("0 saved"));
+    EXPECT("scenario 2: text is '1 modified · 0 saved'", changeLabel->text() == changeText(1, 0));
 
     // Scenario 3 — save
     save->trigger();
     for (int i = 0; i < 5; ++i) QApplication::processEvents();
-    EXPECT("scenario 3: text contains '0 modified'",
-           changeLabel->text().contains("0 modified"));
-    EXPECT("scenario 3: text contains '1 saved'",
-           changeLabel->text().contains("1 saved"));
+    EXPECT("scenario 3: text is '0 modified · 1 saved'", changeLabel->text() == changeText(0, 1));
 
     // Scenario 4 — edit line 2
     e->setCursorPosition(2, 0);
     e->insert("Y");
     QApplication::processEvents();
-    EXPECT("scenario 4: text contains '1 modified'",
-           changeLabel->text().contains("1 modified"));
-    EXPECT("scenario 4: text still contains '1 saved'",
-           changeLabel->text().contains("1 saved"));
+    EXPECT("scenario 4: text is '1 modified · 1 saved'", changeLabel->text() == changeText(1, 1));
 
     // Scenario 5 — re-edit line 0 (which had green); expect green count to drop.
     e->setCursorPosition(0, 0);
     e->insert("Z");
     QApplication::processEvents();
-    EXPECT("scenario 5: text contains '2 modified'",
-           changeLabel->text().contains("2 modified"));
-    EXPECT("scenario 5: text contains '0 saved' (line 0 lost green)",
-           changeLabel->text().contains("0 saved"));
+    EXPECT("scenario 5: text is '2 modified · 0 saved' (line 0 lost green)",
+           changeLabel->text() == changeText(2, 0));
 
     // Scenario 6 — save
     save->trigger();
     for (int i = 0; i < 5; ++i) QApplication::processEvents();
-    EXPECT("scenario 6: text contains '0 modified'",
-           changeLabel->text().contains("0 modified"));
-    EXPECT("scenario 6: text contains '2 saved'",
-           changeLabel->text().contains("2 saved"));
+    EXPECT("scenario 6: text is '0 modified · 2 saved'", changeLabel->text() == changeText(0, 2));
 
     // Scenario 7 — a tool tab (REST Client) is current: no editor fields,
     // the tab's name in the language slot, no click-to-change, no shift.
@@ -159,6 +148,7 @@ int main(int argc, char *argv[]) {
     clickLanguage();
     EXPECT("scenario 7: on an editor tab the language slot is clickable", langClicks == 1);
 
+    const QString restName = QCoreApplication::translate("MainWindow", "REST Client");
     QAction *restAct = nullptr;
     for (QAction *a : mw.findChildren<QAction *>())
         if (a->shortcut() == QKeySequence("Ctrl+Shift+R")) restAct = a;
@@ -167,12 +157,12 @@ int main(int argc, char *argv[]) {
     restAct->trigger();
     QApplication::processEvents();
     EXPECT("scenario 7: a tool tab is current", tabs->currentEditor() == nullptr &&
-                                                    tabs->tabText(tabs->currentIndex()) == "REST Client");
+                                                    tabs->tabText(tabs->currentIndex()) == restName);
     bool anyShown = false;
     for (QLabel *l : editorFields) anyShown = anyShown || l->isVisible();
     EXPECT("scenario 7: no editor field is shown", !anyShown);
     std::printf("     language slot: '%s'\n", qPrintable(lang->text()));
-    EXPECT("scenario 7: language slot shows the tab name", lang->text().trimmed() == "REST Client");
+    EXPECT("scenario 7: language slot shows the tab name", lang->text().trimmed() == restName);
     EXPECT("scenario 7: the bar does not shift (language slot width kept)", lang->width() == langWidth);
     clickLanguage();
     EXPECT("scenario 7: the tab name is not clickable", langClicks == 1);

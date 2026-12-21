@@ -23,6 +23,7 @@
 #include <QShortcut>
 #include <QTemporaryDir>
 #include <QTextBrowser>
+#include <QTextDocumentFragment>
 
 #include <cstdio>
 
@@ -32,6 +33,13 @@ static int g_pass = 0, g_fail = 0;
          else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } } while (0)
 
 static QString plain(const QString &t) { return QString(t).remove(QLatin1Char('&')).trimmed(); }
+
+// A MainWindow / WelcomeWidget tr() source in the running UI language.
+static QString T(const char *src) { return plain(QCoreApplication::translate("MainWindow", src)); }
+static QString W(const char *src) { return QCoreApplication::translate("WelcomeWidget", src); }
+static QString nativeKey(const char *k) {
+    return QKeySequence(QString::fromLatin1(k)).toString(QKeySequence::NativeText);
+}
 
 static void collect(QMenu *menu, QList<QAction *> &out, QSet<QAction *> &seen) {
     for (QAction *a : menu->actions()) {
@@ -67,6 +75,63 @@ static bool hasEmoji(const QString &s) {
     for (uint cp : s.toUcs4())
         if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) return true;
     return false;
+}
+
+// The Feature Guide is built from MainWindow messages, one per section, in
+// featureGuideHtml(). Read those sources from mainwindow.cpp so a section
+// heading can be looked up in the UI language.
+static QStringList guideSourceBlocks() {
+    QFile f(QStringLiteral(NOTEPATRA_SOURCE_DIR) + "/src/mainwindow.cpp");
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    const QString src = QString::fromUtf8(f.readAll());
+    const int begin = src.indexOf(QLatin1String("static QString featureGuideHtml()"));
+    const int end = begin < 0 ? -1 : src.indexOf(QRegularExpression(QStringLiteral("\n\\}\r?\n")), begin);
+    if (end < 0) return {};
+    const QString call = QStringLiteral("QCoreApplication::translate(\"MainWindow\",");
+    QStringList blocks;
+    for (int i = src.indexOf(call, begin); i >= 0 && i < end; i = src.indexOf(call, i)) {
+        i += call.size();
+        QString block;
+        for (;;) {  // adjacent string literals, joined
+            while (i < end && src.at(i).isSpace()) ++i;
+            if (i >= end || src.at(i) != QLatin1Char('"')) break;
+            for (++i; i < end && src.at(i) != QLatin1Char('"'); ++i) {
+                QChar c = src.at(i);
+                if (c == QLatin1Char('\\') && i + 1 < end) {
+                    c = src.at(++i);
+                    if (c == QLatin1Char('n')) c = QLatin1Char('\n');
+                    else if (c == QLatin1Char('t')) c = QLatin1Char('\t');
+                }
+                block += c;
+            }
+            ++i;
+        }
+        blocks << block;
+    }
+    return blocks;
+}
+
+static QStringList h3Texts(const QString &html) {
+    static const QRegularExpression re(QStringLiteral("<h3>(.*?)</h3>"),
+                                       QRegularExpression::DotMatchesEverythingOption);
+    QStringList out;
+    for (auto it = re.globalMatch(html); it.hasNext();)
+        out << QTextDocumentFragment::fromHtml(it.next().captured(1)).toPlainText().trimmed();
+    return out;
+}
+
+// The guide's <h3> heading `english`, as the running UI language shows it:
+// the heading at the same position in the translation of its section.
+static QString guideHeading(const QStringList &blocks, const QString &english) {
+    for (const QString &b : blocks) {
+        const QStringList en = h3Texts(b);
+        const int k = en.indexOf(english);
+        if (k < 0) continue;
+        const QStringList shown =
+            h3Texts(QCoreApplication::translate("MainWindow", b.toUtf8().constData()));
+        return shown.size() == en.size() ? shown.at(k) : QString();
+    }
+    return QString();
 }
 
 static int welcomeCount(TabManager *tabs, int *idx = nullptr) {
@@ -133,17 +198,17 @@ int main(int argc, char *argv[]) {
 
     std::printf("Phase B — platform bindings\n");
     QAction *ai = mw.findChild<QAction *>(QStringLiteral("actAiAssistant"));
-    QAction *exitAct = findByText(all, QStringLiteral("Exit"));
-    QAction *replaceAct = findByText(all, QStringLiteral("Replace..."));
-    QAction *termAct = findByText(all, QStringLiteral("Terminal"));
-    QAction *fsAct = findByText(all, QStringLiteral("Toggle Full-Screen Mode"));
+    QAction *exitAct = findByText(all, T("E&xit"));
+    QAction *replaceAct = findByText(all, T("&Replace..."));
+    QAction *termAct = findByText(all, T("Terminal"));
+    QAction *fsAct = findByText(all, T("Toggle Full-Screen Mode"));
     EXPECT("AI / Exit / Replace / Terminal / Full-Screen actions found",
            ai && exitAct && replaceAct && termAct && fsAct);
     if (!(ai && exitAct && replaceAct && termAct && fsAct)) return 1;
     const QKeySequence ctrlQ(QStringLiteral("Ctrl+Q"));
     EXPECT("AI keeps Ctrl+Shift+A",
            ai->shortcuts().contains(QKeySequence(QStringLiteral("Ctrl+Shift+A"))));
-    EXPECT("AI label carries no hard-coded key hint", plain(ai->text()) == "AI Assistant");
+    EXPECT("AI label carries no hard-coded key hint", plain(ai->text()) == T("AI Assistant"));
 #ifdef Q_OS_MACOS
     EXPECT("macOS: AI does not own Cmd+Q", !ai->shortcuts().contains(ctrlQ));
     EXPECT("macOS: Exit is Cmd+Q", exitAct->shortcut() == QKeySequence(QKeySequence::Quit));
@@ -165,8 +230,8 @@ int main(int argc, char *argv[]) {
 #endif
 
     std::printf("Phase C — macOS app-menu roles\n");
-    QAction *prefs = findByText(all, QStringLiteral("Preferences..."));
-    QAction *about = findByText(all, QStringLiteral("About Notepatra"));
+    QAction *prefs = findByText(all, T("&Preferences..."));
+    QAction *about = findByText(all, T("About Notepatra"));
     EXPECT("Exit has QuitRole", exitAct->menuRole() == QAction::QuitRole);
     EXPECT("Preferences has PreferencesRole", prefs && prefs->menuRole() == QAction::PreferencesRole);
     EXPECT("About has AboutRole", about && about->menuRole() == QAction::AboutRole);
@@ -184,11 +249,11 @@ int main(int argc, char *argv[]) {
     std::printf("Phase D — Help menu + Welcome\n");
     QMenu *help = nullptr;
     for (QMenu *m : topMenus)
-        if (plain(m->title()) == "Help") help = m;
+        if (plain(m->title()) == T("&Help")) help = m;
     EXPECT("Help menu found", help != nullptr);
     if (!help) return 1;
-    QAction *docs = findByText(help->actions(), QStringLiteral("Documentation"));
-    QAction *showWelcome = findByText(help->actions(), QStringLiteral("Show Welcome Tab"));
+    QAction *docs = findByText(help->actions(), T("Documentation"));
+    QAction *showWelcome = findByText(help->actions(), T("Show Welcome Tab"));
     EXPECT("Help has Documentation", docs != nullptr);
     EXPECT("Help has Show Welcome Tab", showWelcome != nullptr);
     if (!showWelcome) return 1;
@@ -220,31 +285,37 @@ int main(int argc, char *argv[]) {
             if (l == t || l.startsWith(t + QLatin1String(" ("))) return true;
         return false;
     };
-    EXPECT("Welcome card: Preview Pane", hasTitle(QStringLiteral("Preview Pane")));
-    EXPECT("Welcome card: Data Analyst", hasTitle(QStringLiteral("Data Analyst")));
-    EXPECT("Welcome card: Diagram", hasTitle(QStringLiteral("Diagram")));
+    EXPECT("Welcome card: Preview Pane", hasTitle(W("Preview Pane (%1)").arg(nativeKey("Ctrl+Shift+V"))));
+    EXPECT("Welcome card: Data Analyst", hasTitle(W("Data Analyst")));
+    EXPECT("Welcome card: Diagram", hasTitle(W("Diagram")));
     EXPECT("Welcome card: MCP", hasTitle(QStringLiteral("MCP")));
     bool emojiLabel = false;
     for (const QString &l : labels) emojiLabel = emojiLabel || hasEmoji(l);
     EXPECT("no Welcome label renders an emoji", !emojiLabel);
 #ifndef Q_OS_MACOS
     bool aiRow = false;
-    for (const QString &l : labels) aiRow = aiRow || l == "Ctrl+Q or Ctrl+Shift+A";
+    for (const QString &l : labels) aiRow = aiRow || l == nativeKey("Ctrl+Q") + " or " + nativeKey("Ctrl+Shift+A");
     EXPECT("Welcome lists both AI shortcuts", aiRow);
 #endif
 
     std::printf("Phase E — Feature Guide\n");
-    QAction *guide = findByText(help->actions(), QStringLiteral("Feature and Tool Guide..."));
+    QAction *guide = findByText(help->actions(), T("Feature and Tool Guide..."));
     EXPECT("Feature Guide action found", guide != nullptr);
     if (guide) {
         guide->trigger();
         QApplication::processEvents();
         QString text;
         for (QTextBrowser *b : mw.findChildren<QTextBrowser *>()) text += b->toPlainText();
-        EXPECT("guide covers Preview Pane", text.contains("Preview Pane"));
-        EXPECT("guide covers Data Analyst", text.contains("Data Analyst"));
-        EXPECT("guide covers Diagram", text.contains("Diagram"));
-        EXPECT("guide covers the MCP sidecar", text.contains("notepatra-mcp"));
+        const QStringList blocks = guideSourceBlocks();
+        EXPECT("guide sections read from mainwindow.cpp", blocks.size() >= 5);
+        auto covers = [&](const char *english) {
+            const QString h = guideHeading(blocks, QString::fromUtf8(english));
+            return !h.isEmpty() && text.contains(h);
+        };
+        EXPECT("guide covers Preview Pane", covers("Preview Pane"));
+        EXPECT("guide covers Data Analyst", covers("Data Analyst"));
+        EXPECT("guide covers Diagram", covers("Diagram"));
+        EXPECT("guide covers the MCP sidecar", covers("MCP sidecar (notepatra-mcp)"));
         EXPECT("guide has no unfilled %N placeholder",
                !text.contains(QRegularExpression(QStringLiteral("%[0-9]"))));
     }

@@ -287,7 +287,8 @@ int main(int argc, char *argv[]) {
         for (QWidget *w : QApplication::topLevelWidgets()) {
             auto *mb = qobject_cast<QMessageBox *>(w);
             if (!mb || !mb->isVisible()) continue;
-            if (mb->windowTitle() == QLatin1String("File Changed"))
+            // The watcher's title, in the running UI language.
+            if (mb->windowTitle() == QCoreApplication::translate("MainWindow", "File Changed"))
                 ++promptCount;
             else
                 std::printf("  [CLICKER] unexpected box: \"%s\"\n",
