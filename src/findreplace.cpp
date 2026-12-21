@@ -88,14 +88,16 @@ static TextSearch::WordChars editorWordChars(Editor *e) {
 
 // Every match of `spec` in the editor's document, as byte spans (Scintilla
 // positions), and in a QString (a file on disk).
-static QVector<RustCore::Match> dialogSpans(Editor *e, SearchSpec spec) {
+// `dropped`: how many engine matches whole word or an emoji split left out.
+static QVector<RustCore::Match> dialogSpans(Editor *e, SearchSpec spec, int *dropped = nullptr) {
     spec.wordChars = editorWordChars(e);
     const DocBytes doc = docBytes(e);
-    return TextSearch::findAll(doc.data, doc.len, spec);
+    return TextSearch::findAll(doc.data, doc.len, spec, dropped);
 }
-static QVector<RustCore::Match> dialogSpans(const QString &text, const SearchSpec &spec) {
+static QVector<RustCore::Match> dialogSpans(const QString &text, const SearchSpec &spec,
+                                            int *dropped = nullptr) {
     const QByteArray t = text.toUtf8();
-    return TextSearch::findAll(t.constData(), t.size(), spec);
+    return TextSearch::findAll(t.constData(), t.size(), spec, dropped);
 }
 
 // Find Next / Replace on literal text can use QScintilla's own fast search
@@ -146,27 +148,19 @@ static QString regexReplacementTemplate(const QString &repl) {
 }
 
 // `text` with every span replaced. Literal: the replacement as typed.
-// Regex: back-references expanded per match by the engine Replace All uses.
+// Regex: back-references expanded per match by the engine Replace All uses;
+// `dropped` (from dialogSpans) 0 means the spans are every engine match, so
+// the engine replaces in one pass.
 static QString replaceSpans(const QString &text, const QVector<RustCore::Match> &spans,
-                            const SearchSpec &spec, const QString &repl) {
+                            const SearchSpec &spec, const QString &repl, int dropped) {
     if (!spec.regex) return TextSearch::spliceAll(text, spans, repl);
     const QString tmpl = regexReplacementTemplate(repl);
     const bool cs = spec.caseSensitive;
-    const auto raw = RustCore::findAll(text, spec.pattern, true, cs, false);
-    if (raw.size() == spans.size()) return RustCore::replaceAll(text, spec.pattern, tmpl, true, cs);
-    // Some matches would have split an emoji cluster and were dropped:
-    // expand the kept ones one by one.
-    const QByteArray src = text.toUtf8();
-    QByteArray out;
-    qint64 at = 0;
-    for (const auto &m : spans) {
-        out.append(src.constData() + at, int(qint64(m.start) - at));
-        const QString hit = QString::fromUtf8(src.mid(int(m.start), int(m.length)));
-        out.append(RustCore::replaceAll(hit, spec.pattern, tmpl, true, cs).toUtf8());
-        at = qint64(m.start + m.length);
-    }
-    out.append(src.constData() + at, int(src.size() - at));
-    return QString::fromUtf8(out);
+    if (dropped == 0) return RustCore::replaceAll(text, spec.pattern, tmpl, true, cs);
+    // Some matches were dropped (whole word, or they would split an emoji
+    // cluster): expand the kept ones, each at its own place in the text,
+    // with one compiled regex.
+    return RustCore::replaceSpans(text, spec.pattern, cs, tmpl, spans);
 }
 
 // Replace the whole document with `bytes` as one undo step, caret at the end
@@ -1059,7 +1053,8 @@ void FindReplaceDialog::doReplaceAll() {
 
     const SearchSpec spec = searchSpec(findText, m_rModeRegex->isChecked(),
                                        m_rWholeWord->isChecked(), m_rMatchCase->isChecked());
-    const auto spans = dialogSpans(e, spec);
+    int dropped = 0;
+    const auto spans = dialogSpans(e, spec, &dropped);
     const int count = spans.size();
     // Zero matches: leave the document untouched (no dirty flag).
     if (count == 0) {
@@ -1068,9 +1063,7 @@ void FindReplaceDialog::doReplaceAll() {
     }
 
     if (spec.regex) {
-        const QString result = replaceSpans(e->text(), spans, spec, replText);
-        e->selectAll();
-        e->replaceSelectedText(result);
+        replaceDocument(e, replaceSpans(e->text(), spans, spec, replText, dropped).toUtf8());
     } else {
         const DocBytes doc = docBytes(e);
         replaceDocument(e, TextSearch::spliceAll(doc.data, doc.len, spans, replText.toUtf8()));
@@ -1103,11 +1096,12 @@ void FindReplaceDialog::doReplaceAllOpened() {
         if (!ed || ed->isReadOnly()) continue;
 
         const QString doc = ed->text();
-        const auto spans = dialogSpans(doc, spec);
+        int dropped = 0;
+        const auto spans = dialogSpans(doc, spec, &dropped);
         const int count = spans.size();
         if (count == 0) continue;
 
-        QString result = replaceSpans(doc, spans, spec, replText);
+        QString result = replaceSpans(doc, spans, spec, replText, dropped);
         ed->selectAll();
         ed->replaceSelectedText(result);
         totalReplaced += count;

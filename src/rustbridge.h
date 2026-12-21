@@ -53,6 +53,10 @@ QVector<Match> findAll(const QString &text, const QString &pattern,
                        bool isRegex, bool caseSensitive, bool wholeWord);
 // Matches starting in [from, to) of UTF-8 bytes searched in place (no copy;
 // the whole buffer is the context for ^ and \b), at most `limit` of them.
+// `text` with the regex matches `spans` (byte ranges into its UTF-8, in
+// order) replaced by `replacement` expanded per match, one compiled regex.
+QString replaceSpans(const QString &text, const QString &pattern, bool caseSensitive,
+                     const QString &replacement, const QVector<Match> &spans);
 QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
                         bool isRegex, bool caseSensitive, qint64 from, qint64 to,
                         qint64 limit);

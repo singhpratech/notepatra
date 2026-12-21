@@ -16,6 +16,8 @@
 #include "compare.h"
 #include "fonts.h"
 #include "save_report.h"
+#include "theme_detect.h"
+#include "config.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -560,8 +562,15 @@ static void testCodeFontDevanagariFallback() {
         EXPECT(QString("Devanagari drawn with Noto Sans Devanagari (runs: %1)")
                    .arg(shown).toUtf8().constData(),
                fams.contains("Noto Sans Devanagari") && !fams.contains("FreeMono"));
-        EXPECT("ASCII still drawn with the code family",
-               glyphFamilies(code, "abc").value(0) == QFontInfo(code).family());
+        // Compare first families: a family string may carry the
+        // substitution list ("DejaVu Sans Mono,noto sans devanagari,...").
+        auto first = [](const QString &f) { return f.section(QLatin1Char(','), 0, 0).trimmed(); };
+        const QString asciiRun = glyphFamilies(code, "abc").value(0);
+        const QString codeFamily = QFontInfo(code).family();
+        EXPECT(QString("ASCII still drawn with the code family (%1, code font %2)")
+                   .arg(asciiRun, codeFamily).toUtf8().constData(),
+               !asciiRun.isEmpty() &&
+                   first(asciiRun).compare(first(codeFamily), Qt::CaseInsensitive) == 0);
     } else {
         std::printf("  [SKIP] Noto Sans Devanagari not installed; render check skipped\n");
     }
@@ -711,60 +720,147 @@ static void testCompletionFollowsEditsAndIsCheap() {
     }
 }
 
-// Typing on a 10 MB single line opened as a file (the app's own settings for
-// a big file): ASCII, spaces and Hindi, with completion on (the document
-// source) and off. Best of two batches. Runs last: it leaves the tab open.
-static void testCompletionTypingCost(MainWindow &mw, const QString &dir) {
-    std::printf("-- completion: typing cost on a 10 MB line\n");
-    QByteArray line;
-    line.reserve(10 * 1024 * 1024 + 64);
-    // Mostly ASCII, as a minified JSON or log line: a long line of shaped
-    // Hindi costs seconds per key in layout alone, with or without completion.
-    for (int i = 0; line.size() < 10 * 1024 * 1024; ++i)
-        line += (i % 2000 == 0) ? u("\"नमस्ते\": \"प्रकाश\", ").toUtf8()
-                                : QByteArray("\"lorem\": \"ipsum dolor\", ");
-    const QString path = dir + "/big-line.json";
-    writeFile(path, line);
-    mw.openFile(path);
-    QApplication::processEvents();
-    Editor *ed = mw.currentEditor();
-    EXPECT("the 10 MB file is open", ed && ed->filePath() == path);
-    if (!ed || ed->filePath() != path) return;
-    ed->setFocus();
-    ed->setAutoCompletionThreshold(3);
-    ed->SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
-    // One batch of keys, then a space (and any list closed) to end the word.
-    auto batch = [&](QsciScintilla::AutoCompletionSource src, const QString &keys) {
-        ed->setAutoCompletionSource(src);
-        QElapsedTimer t;
-        t.start();
-        typeText(*ed, keys);
-        const qint64 ns = t.nsecsElapsed();
-        if (ed->SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
-            ed->SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
-        typeText(*ed, " ");
-        return ns;
-    };
-    struct Keys { const char *name; QString keys; };
-    // ASCII words stay under the threshold of 3: from the third letter on,
-    // QScintilla's own completion searches the document, which is its cost
-    // and not this code's. Hindi words go past it, so the list is built.
-    const Keys runs[] = {{"ASCII", "ab ab ab"}, {"spaces", "    "}, {"Hindi", u("कखगघ")}};
-    for (const Keys &k : runs) {
-        // Alternate the two settings so drift hits both; keep each one's best.
-        qint64 off = std::numeric_limits<qint64>::max(), on = off;
-        for (int round = 0; round < 4; ++round) {
-            off = std::min(off, batch(QsciScintilla::AcsNone, k.keys));
-            on = std::min(on, batch(QsciScintilla::AcsDocument, k.keys));
-        }
-        const double offMs = double(off) / 1e6 / k.keys.size();
-        const double onMs = double(on) / 1e6 / k.keys.size();
-        EXPECT(QString("typing %1 on a 10 MB line: %2 ms/key with completion, %3 off (ratio %4)")
-                   .arg(k.name).arg(onMs, 0, 'f', 1).arg(offMs, 0, 'f', 1)
-                   .arg(onMs / offMs, 0, 'f', 2).toUtf8().constData(),
-               onMs <= offMs * 1.1);
+// Re-review: in a big Hindi document the word list was collected again on
+// every key (70-97 ms a key on 8 MB). Words are now counted once and kept
+// up to date edit by edit. Checked with counters, which do not depend on the
+// machine's speed: no full count while typing, a bounded number of bytes
+// read per key; and the counts after many kinds of edit equal a fresh count.
+static QString hindiDocument(int bytes) {
+    const QStringList words = {u("नमस्ते"), u("प्रकाश"), u("किताब"), u("विद्यालय"),
+                               u("समाचार"), u("café"), u("文件"), "lorem", "ipsum"};
+    QString text;
+    quint32 seed = 7;
+    int n = 0;
+    while (text.size() * 2 < bytes) {
+        seed = seed * 1103515245u + 12345u;
+        text += words.at(int((seed >> 16) % words.size()));
+        // Some words occur once, so the list has many entries.
+        if ((seed >> 8) % 5 == 0) text += QString::number(n++);
+        text += ((seed >> 4) % 9 == 0) ? "\n" : " ";
     }
-    ed->setModified(false);
+    return text;
+}
+
+static void key(Editor &ed, int k, Qt::KeyboardModifiers m);
+
+static QMap<QString, int> freshCounts(const QString &text) {
+    Editor fresh;
+    fresh.setAutoCompletionSource(QsciScintilla::AcsDocument);
+    fresh.setText(text + u(" नम"));
+    fresh.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    fresh.showUnicodeWordCompletion(false);
+    QMap<QString, int> counts = fresh.completionWords();
+    if (--counts[u("नम")] <= 0) counts.remove(u("नम"));
+    return counts;
+}
+
+static void testCompletionCountsFollowEdits() {
+    std::printf("-- completion: word counts follow every kind of edit\n");
+    Editor ed;
+    ed.show();
+    ed.setFocus();
+    ed.setAutoCompletionSource(QsciScintilla::AcsDocument);
+    ed.setAutoCompletionThreshold(1);
+    ed.setText(hindiDocument(4000));
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u(" नम"));  // the first list counts the words
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    EXPECT("the first list counts the document once", ed.completionStats().rebuilds == 1);
+    auto agrees = [&](const char *what) {
+        const QMap<QString, int> want = freshCounts(ed.text());
+        const QMap<QString, int> got = ed.completionWords();
+        EXPECT(QString("after %1 the counts equal a fresh count (%2 words)")
+                   .arg(what).arg(got.size()).toUtf8().constData(),
+               got == want);
+    };
+    agrees("typing");
+    // In the middle of a word, joining two words, splitting one.
+    // Positions in characters (Scintilla's are bytes).
+    auto at = [&](long chars) {
+        return ed.SendScintilla(QsciScintilla::SCI_POSITIONRELATIVE, 0L, chars);
+    };
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, at(10));
+    typeText(ed, u("क्ष x "));
+    agrees("typing inside a word");
+    for (int i = 0; i < 7; ++i) key(ed, Qt::Key_Backspace, Qt::NoModifier);
+    agrees("backspace across words");
+    for (int i = 0; i < 4; ++i) key(ed, Qt::Key_Delete, Qt::NoModifier);
+    agrees("delete forward");
+    ed.SendScintilla(QsciScintilla::SCI_SETSEL, at(30), at(200));
+    ed.replaceSelectedText(u("नया शब्द"));
+    agrees("replacing a selection");
+    ed.undo();
+    agrees("undo");
+    ed.redo();
+    agrees("redo");
+    ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
+    ed.insert(u("आरंभ "));
+    agrees("inserting at the start");
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u(" अंत"));
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    agrees("typing at the end");
+    EXPECT("small edits never count the document again", ed.completionStats().rebuilds == 1);
+    // A large edit drops the counts; the next list counts again.
+    ed.setText(hindiDocument(200000));
+    EXPECT("a large edit drops the counts", ed.completionWords().isEmpty());
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u(" नम"));
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    EXPECT("the next list counts again", ed.completionStats().rebuilds == 2);
+    agrees("a large edit");
+}
+
+static void testCompletionCostPerKey() {
+    std::printf("-- completion: cost per key in an 8 MB Hindi document\n");
+    Editor ed;
+    ed.show();
+    ed.setFocus();
+    ed.setAutoCompletionSource(QsciScintilla::AcsDocument);
+    ed.setAutoCompletionThreshold(1);
+    ed.setText(hindiDocument(8 * 1024 * 1024));
+    ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+    typeText(ed, u("\nनम"));
+    ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    typeText(ed, " ");
+    EXPECT("the first list counts the document once", ed.completionStats().rebuilds == 1);
+
+    struct Run { const char *name; QString keys; };
+    for (const Run &r : {Run{"ASCII", "lorem ipsum dolor "}, Run{"Hindi", u("नमस्ते प्रकाश ")}}) {
+        const Editor::CompletionStats before = ed.completionStats();
+        qint64 worst = 0;
+        for (const QChar c : r.keys) {
+            const qint64 b0 = ed.completionStats().bytesRead;
+            typeText(ed, QString(c));
+            worst = std::max(worst, ed.completionStats().bytesRead - b0);
+            if (ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
+                ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+        }
+        EXPECT(QString("typing %1: the words are never counted again").arg(r.name)
+                   .toUtf8().constData(),
+               ed.completionStats().rebuilds == before.rebuilds);
+        EXPECT(QString("typing %1: at most 256 bytes read per key (most: %2)")
+                   .arg(r.name).arg(worst).toUtf8().constData(),
+               worst > 0 && worst <= 256);
+    }
+
+    // The check that runs on every key, at a caret after an ASCII word.
+    typeText(ed, "lorem");
+    if (ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE))
+        ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+    const qint64 read0 = ed.completionStats().bytesRead;
+    QElapsedTimer t;
+    t.start();
+    for (int i = 0; i < 1000; ++i) ed.showUnicodeWordCompletion(true);
+    const double perCall = double(t.nsecsElapsed()) / 1e6 / 1000;
+    const qint64 perCallBytes = (ed.completionStats().bytesRead - read0) / 1000;
+    EXPECT(QString("each call reads the word before the caret (%1 bytes)").arg(perCallBytes)
+               .toUtf8().constData(),
+           perCallBytes > 0 && perCallBytes <= 64);
+    EXPECT(QString("after an ASCII word the check costs %1 ms a call (under 0.5)")
+               .arg(perCall, 0, 'f', 4).toUtf8().constData(),
+           perCall < 0.5);
+    ed.setModified(false);
 }
 
 // ── B: canonically equivalent text finds itself ──────────────────────────────
@@ -1533,6 +1629,70 @@ static void testWholeWordMatchesScintilla(MainWindow &mw, Editor *ed) {
            mismatches == 0 && compared > 200);
 }
 
+// With the "System" theme, every Find/Replace status line asks npPalette(),
+// which used to probe the OS each time: a gsettings process (~40 ms) per
+// Find Next on Linux, `defaults` (up to 800 ms) on macOS. The preference is
+// now probed once and again only on events that can follow an OS switch.
+static int g_themeProbes = 0;
+static QString g_fakeSystemTheme = "Light";
+static QString fakeThemeProbe() {
+    ++g_themeProbes;
+    return g_fakeSystemTheme;
+}
+
+static void testSystemThemeNotProbedPerClick(MainWindow &mw, Editor *ed) {
+    std::printf("-- System theme: no OS probe per Find Next\n");
+    SystemThemeCache &cache = systemThemeCache();
+    QString (*const realProbe)() = cache.probe;
+    cache.probe = fakeThemeProbe;
+    const QString savedTheme = Config::instance().theme;
+    Config::instance().theme = "System";
+    refreshSystemTheme();
+    EXPECT("choosing System probes the OS once", g_themeProbes == 1);
+
+    ed->setText("needle a needle b needle c\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showFind();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.findTab, "Normal")->setChecked(true);
+    ui.findInput->setCurrentText("needle");
+    QPushButton *next = buttonNamed(ui.findTab, "Find Next");
+    const int before = g_themeProbes;
+    QElapsedTimer t;
+    t.start();
+    for (int i = 0; i < 100; ++i) next->click();
+    const double ms = double(t.nsecsElapsed()) / 1e6 / 100;
+    EXPECT(QString("100 Find Next clicks probe the OS %1 times (want 0; %2 ms a click)")
+               .arg(g_themeProbes - before).arg(ms, 0, 'f', 2).toUtf8().constData(),
+           g_themeProbes == before && dialogStatus(&dlg).startsWith("Found"));
+
+    // An OS switch Qt reports is still followed: probed again, re-applied.
+    g_fakeSystemTheme = "Dark";
+    QEvent themeChange(QEvent::ThemeChange);
+    QApplication::sendEvent(&mw, &themeChange);
+    QApplication::processEvents();
+    // The editor's default style background (a BGR COLORREF), dark or not.
+    auto paperIsDark = [&] {
+        const long bgr = ed->SendScintilla(QsciScintilla::SCI_STYLEGETBACK, 32UL);
+        const int r = bgr & 0xFF, g = (bgr >> 8) & 0xFF, b = (bgr >> 16) & 0xFF;
+        return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    };
+    EXPECT(QString("a theme change event probes again (%1) and follows the switch to Dark "
+                   "(dark %2, editor dark %3)")
+               .arg(g_themeProbes - before).arg(npIsDarkTheme()).arg(paperIsDark())
+               .toUtf8().constData(),
+           g_themeProbes == before + 1 && npIsDarkTheme() && paperIsDark());
+    g_fakeSystemTheme = "Light";
+    QApplication::sendEvent(&mw, &themeChange);
+    QApplication::processEvents();
+    EXPECT("and back to Light", !npIsDarkTheme() && !paperIsDark());
+
+    Config::instance().theme = savedTheme;
+    cache.probe = realProbe;
+    ed->setText(QString());
+}
+
 // ── Review B10b: regex replacement takes \1 as well as $1 ───────────────────
 static void testRegexReplacementSyntax(MainWindow &mw, Editor *ed) {
     std::printf("-- regex replacement: \\1 and $1\n");
@@ -1652,6 +1812,18 @@ static void testSaveRefusalReporting(const QString &dir) {
     EXPECT(QString("MCP error names the file and the encoding (%1)").arg(wire).toUtf8().constData(),
            wire == QString("could not save %1: %2").arg(QDir::toNativeSeparators(path), why));
     EXPECT("a write failure is not an encoding refusal", !SaveReport::isEncodingRefusal(QString()));
+    // Re-review F3: what follows a save, decided without a dialog.
+    using SaveReport::Next;
+    EXPECT("saved: done", SaveReport::afterSave(true, QString()) == Next::Done);
+    EXPECT("refused for the encoding: offer UTF-8",
+           SaveReport::afterSave(false, why) == Next::OfferUtf8);
+    EXPECT("write failure: report it", SaveReport::afterSave(false, QString()) ==
+                                           Next::ReportWriteError);
+    EXPECT("UTF-8 accepted and written: done", SaveReport::afterUtf8Offer(true, true) == Next::Done);
+    EXPECT("UTF-8 declined: nothing more to say",
+           SaveReport::afterUtf8Offer(false, false) == Next::Done);
+    EXPECT("UTF-8 accepted but the write failed: report it",
+           SaveReport::afterUtf8Offer(true, false) == Next::ReportWriteError);
     EXPECT("write failure text names the path and the consequence",
            SaveReport::writeFailedText(path, "Close cancelled.") ==
                QString("Could not write to:\n\n%1\n\nClose cancelled.")
@@ -1683,6 +1855,113 @@ static void testDoubleBomRoundTrip(const QString &dir) {
                after == body);
         Q_UNUSED(t);
     }
+}
+
+// ── Re-review F1: a regex that can match empty counts once per match ────────
+// An empty match right after a match is not one of its own (Rust find_iter,
+// and so main's Count and Replace All). The span search reported it, so `.*`
+// counted twice per line, Replace All doubled the replacement, and the
+// mismatch sent Replace All down a per-match path that compiled the regex
+// once per match: 3.7 s instead of 0.13 s on 11 MB.
+static void testEmptyRegexMatches(MainWindow &mw, Editor *ed) {
+    std::printf("-- regexes that can match empty\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showReplace();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.replTab, "Regex")->setChecked(true);
+    checkNamed(ui.replTab, "Match whole word only")->setChecked(false);
+    QPushButton *replaceAll = buttonNamed(ui.replTab, "Replace All");
+    struct Case { const char *find, *repl, *doc, *want; };
+    const Case cases[] = {
+        {".*", "X", "ab\ncd\n", "X\nX\nX"},
+        {"[ \t]*$", "", "a  \nb\t\nc\n", "a\nb\nc\n"},
+        {"o*", "0", "foo bar\n", "0f0 0b0a0r0\n0"},
+        {"x?", "-", "axb", "-a-b-"},
+    };
+    for (const Case &c : cases) {
+        ed->setText(QString::fromUtf8(c.doc));
+        ui.replFind->setCurrentText(c.find);
+        ui.replWith->setCurrentText(c.repl);
+        const QString want = RustCore::replaceAll(QString::fromUtf8(c.doc),
+                                                  QString("(?mR)") + c.find, c.repl, true, false);
+        replaceAll->click();
+        EXPECT(QString("Replace All %1 -> \"%2\" gives %3 (got %4, engine %5)")
+                   .arg(c.find, c.repl, QString(c.want).replace('\n', "\\n"),
+                        ed->text().replace('\n', "\\n"), QString(want).replace('\n', "\\n"))
+                   .toUtf8().constData(),
+               ed->text() == QString::fromUtf8(c.want) && ed->text() == want);
+    }
+    // Count agrees with the engine.
+    dlg.showFind();
+    QApplication::processEvents();
+    radioNamed(ui.findTab, "Regular")->setChecked(true);
+    checkNamed(ui.findTab, "Match whole word only")->setChecked(false);
+    ed->setText("ab\ncd\n");
+    ui.findInput->setCurrentText(".*");
+    buttonNamed(ui.findTab, "Count")->click();
+    EXPECT(QString(".* counts 3 on ab\\ncd\\n (%1)").arg(dialogStatus(&dlg)).toUtf8().constData(),
+           dialogStatus(&dlg).startsWith("Count: 3 "));
+
+    // Cost on a large file, against what Replace All did before (count the
+    // matches, replace in the text, set it) plus the dialog's own cost and
+    // the spans Count finds (findAll, which drops matches that split an
+    // emoji: work the old Replace All did not do). Trailing-whitespace
+    // cleanup takes the one-pass path; `.` over a text with flags drops the
+    // matches that split a flag, so it takes the span-by-span path (once
+    // 80 s for `o*` on 11 MB: a regex compiled per span).
+    dlg.showReplace();
+    QApplication::processEvents();
+    QByteArray big;
+    for (int i = 0; i < 60000; ++i)
+        big += "line " + QByteArray::number(i) + " with trailing space   \n";
+    QByteArray flags;
+    for (int i = 0; i < 20000; ++i) flags += u("ab 🇮🇳 cd\n").toUtf8();
+    struct Big { const char *name; QByteArray doc; QString find, repl; };
+    const Big bigs[] = {{"trailing whitespace", big, "[ \\t]*$", ""},
+                        {"dot over flags", flags, ".", "x"}};
+    for (const Big &b : bigs) {
+        const QString text = QString::fromUtf8(b.doc);
+        ui.replFind->setCurrentText(b.find);
+        ui.replWith->setCurrentText(b.repl);
+        qint64 base = std::numeric_limits<qint64>::max(), ours = base, dialog = base;
+        qint64 spans = base;
+        TextSearch::Query q;
+        q.pattern = b.find;
+        q.regex = true;
+        QElapsedTimer t;
+        for (int i = 0; i < 3; ++i) {
+            t.start();
+            TextSearch::findAll(b.doc.constData(), b.doc.size(), q);
+            spans = std::min(spans, t.nsecsElapsed());
+            ed->setText("x\n");
+            t.start();
+            replaceAll->click();
+            dialog = std::min(dialog, t.nsecsElapsed());
+            ed->setText(text);
+            t.start();
+            const QString pat = "(?mR)" + b.find;
+            if (RustCore::countMatches(ed->text(), pat, true, false) > 0) {
+                const QString r = RustCore::replaceAll(ed->text(), pat, b.repl, true, false);
+                ed->selectAll();
+                ed->replaceSelectedText(r);
+            }
+            base = std::min(base, t.nsecsElapsed());
+            ed->setText(text);
+            t.start();
+            replaceAll->click();
+            ours = std::min(ours, t.nsecsElapsed());
+        }
+        base += dialog;
+        EXPECT(QString("Replace All, %1: %2 ms vs %3 ms as before + %4 ms for the spans "
+                       "(ratio %5)")
+                   .arg(b.name).arg(ours / 1e6, 0, 'f', 1).arg(base / 1e6, 0, 'f', 1)
+                   .arg(spans / 1e6, 0, 'f', 1)
+                   .arg(double(ours) / double(base + spans), 0, 'f', 2).toUtf8().constData(),
+               ours <= (base + spans) * 2);
+    }
+    ed->setText(QString());
+    radioNamed(ui.replTab, "Normal")->setChecked(true);
 }
 
 int main(int argc, char *argv[]) {
@@ -1736,11 +2015,14 @@ int main(int argc, char *argv[]) {
     testStrayNulRoundTrip(wd.path());
     testSearchPerf(mw, ed);
     testWholeWordMatchesScintilla(mw, ed);
+    testSystemThemeNotProbedPerClick(mw, ed);
     testRegexReplacementSyntax(mw, ed);
+    testEmptyRegexMatches(mw, ed);
     testEditMenuMnemonics(mw);
     testSaveRefusalReporting(wd.path());
     testDoubleBomRoundTrip(wd.path());
-    testCompletionTypingCost(mw, wd.path());  // last: leaves a big tab open
+    testCompletionCountsFollowEdits();
+    testCompletionCostPerKey();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

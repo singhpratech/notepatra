@@ -92,7 +92,10 @@ fn bytes_to_string(bytes: Vec<u8>) -> String {
 ///
 /// Returns (masked_input, originals). Caller restores by replacing the
 /// placeholders in the formatted output.
-fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
+/// With `only_plain` (dialects where `[` is not a quote: PostgreSQL arrays,
+/// MySQL), a run is masked only when it holds no comment opener, quote or
+/// line break, so `[a -- b]` in MySQL keeps its real comment.
+fn protect_bracket_identifiers(input: &str, only_plain: bool) -> (String, Vec<String>) {
     let bytes = input.as_bytes();
     // Bytes, not chars: the scan walks UTF-8 bytes, and pushing each byte
     // `as char` turned every non-ASCII character into mojibake (N'राम' came
@@ -193,7 +196,13 @@ fn protect_bracket_identifiers(input: &str) -> (String, Vec<String>) {
                 }
                 j += 1;
             }
-            if found_end {
+            let plain = |inner: &[u8]| {
+                !inner
+                    .iter()
+                    .any(|&b| matches!(b, b'\n' | b'\r' | b'\'' | b'"' | b'`' | b'#'))
+                    && !inner.windows(2).any(|w| w == b"--" || w == b"/*")
+            };
+            if found_end && (!only_plain || plain(&bytes[start + 1..j])) {
                 let original = std::str::from_utf8(&bytes[start..=j])
                     .unwrap_or("")
                     .to_string();
@@ -608,15 +617,12 @@ fn format_one_batch(
     };
 
     // v0.1.92 — mask T-SQL bracket-quoted identifiers so neither parser
-    // mangles them. Restored verbatim before returning. Only where `[…]`
-    // quotes (T-SQL, SQLite): elsewhere it is an array subscript, and in
-    // MySQL `[a -- b]` holds a real comment.
+    // mangles them. Restored verbatim before returning. Where `[…]` is not a
+    // quote (PostgreSQL arrays, MySQL) only plain runs are masked: in MySQL
+    // `[a -- b]` holds a real comment.
     let rules = lex_rules(dialect_name);
-    let (masked_input, bracket_originals) = if rules.bracket_quote {
-        protect_bracket_identifiers(&input_after_print)
-    } else {
-        (input_after_print.clone(), Vec::new())
-    };
+    let (masked_input, bracket_originals) =
+        protect_bracket_identifiers(&input_after_print, !rules.bracket_quote);
     let parse_target = if bracket_originals.is_empty() {
         input_after_print.as_str()
     } else {
@@ -708,7 +714,14 @@ fn format_one_batch(
     };
 
     let with_brackets = restore_bracket_identifiers(&raw, &bracket_originals);
-    restore_print_statements(&with_brackets, &print_originals)
+    let out = restore_print_statements(&with_brackets, &print_originals);
+    // A placeholder the formatter split or respaced cannot be restored, and
+    // left in place it would drop a comment or a literal: give the input
+    // back untouched rather than SQL that means something else.
+    if out.contains("__NP_") && !input.contains("__NP_") {
+        return input.to_string();
+    }
+    out
 }
 
 /// How one dialect splits text into code, quoted text and comments. Used to
@@ -729,6 +742,9 @@ struct LexRules {
     e_strings: bool,
     /// PostgreSQL: `$$…$$` and `$tag$…$tag$` quote a body verbatim.
     dollar_quote: bool,
+    /// MySQL: `--` starts a comment only before whitespace or a control
+    /// character (`a--1` is a minus a minus one).
+    dash_needs_space: bool,
 }
 
 fn lex_rules(dialect_name: &str) -> LexRules {
@@ -739,6 +755,7 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             bracket_quote: false,
             e_strings: false,
             dollar_quote: false,
+            dash_needs_space: true,
         },
         "mssql" | "tsql" | "sqlserver" | "t-sql" | "sqlite" => LexRules {
             hash_comment: false,
@@ -746,13 +763,15 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             bracket_quote: true,
             e_strings: false,
             dollar_quote: false,
+            dash_needs_space: false,
         },
-        "postgres" | "postgresql" | "generic" => LexRules {
+        "postgres" | "postgresql" => LexRules {
             hash_comment: false,
             backslash_escape: false,
             bracket_quote: false,
             e_strings: true,
             dollar_quote: true,
+            dash_needs_space: false,
         },
         _ => LexRules {
             hash_comment: false,
@@ -760,6 +779,7 @@ fn lex_rules(dialect_name: &str) -> LexRules {
             bracket_quote: false,
             e_strings: false,
             dollar_quote: false,
+            dash_needs_space: false,
         },
     }
 }
@@ -849,7 +869,9 @@ fn sql_segments(sql: &str, rules: LexRules) -> Vec<(Seg, std::ops::Range<usize>)
                 };
                 push(Seg::Quoted, start..i);
             }
-            b'-' if b.get(i + 1) == Some(&b'-') => {
+            b'-' if b.get(i + 1) == Some(&b'-')
+                && (!rules.dash_needs_space || b.get(i + 2).is_none_or(|&c| c <= b' ')) =>
+            {
                 while i < b.len() && b[i] != b'\n' && b[i] != b'\r' {
                     i += 1;
                 }
@@ -947,7 +969,7 @@ fn protect_tsql_temp_tables(sql: &str, rules: LexRules) -> (String, Vec<String>)
 }
 
 /// Replace every quoted segment with `__NP_Q_n__` and every comment with
-/// `--__NP_C_n__` / `/*__NP_C_n__*/` (still a comment to every lexer, and
+/// `-- __NP_C_n__` / `/*__NP_C_n__*/` (still a comment to every lexer, and
 /// still ending its line). Returns (masked, placeholder keys, originals).
 fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<String>) {
     let mut out = String::with_capacity(sql.len());
@@ -997,12 +1019,25 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
                 continue;
             }
             Seg::Quoted => format!("__NP_Q_{n}__"),
-            Seg::LineComment => format!("--__NP_C_{n}__"),
+            // A space after `--`: MySQL needs one for a comment.
+            Seg::LineComment => format!("-- __NP_C_{n}__"),
             Seg::BlockComment => format!("/*__NP_C_{n}__*/"),
         };
+        // sqlformat glues an operator to a comment opener (`<>--`, `*/*`,
+        // `=/*`) and then reads neither as a comment: keep them apart.
+        if !matches!(kind, Seg::Quoted) && !out.is_empty() && !out.ends_with(char::is_whitespace) {
+            out.push(' ');
+        }
         out.push_str(&key);
         keys.push(key);
         originals.push(text.to_string());
+        if kind == Seg::BlockComment {
+            out.push(' ');
+        }
+    }
+    if rules.dash_needs_space && out.contains("--") {
+        // MySQL `a--1` is not a comment, but sqlformat would read it as one.
+        out = split_dashes_outside_comments(&out);
     }
     if !rules.bracket_quote && out.contains('[') {
         // An array subscript such as `ARRAY['a']`: kept whole, as sqlformat
@@ -1034,6 +1069,25 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
         out = masked;
     }
     (out, keys, originals)
+}
+
+/// `--` outside the masked comments becomes `- -` (the masked comments are
+/// `-- __NP_C_n__`).
+fn split_dashes_outside_comments(masked: &str) -> String {
+    let b = masked.as_bytes();
+    let mut out = String::with_capacity(masked.len() + 8);
+    let mut i = 0;
+    let mut start = 0;
+    while i + 1 < b.len() {
+        if b[i] == b'-' && b[i + 1] == b'-' && !masked[i + 2..].starts_with(" __NP_C_") {
+            out.push_str(&masked[start..=i]);
+            out.push(' ');
+            start = i + 1;
+        }
+        i += 1;
+    }
+    out.push_str(&masked[start..]);
+    out
 }
 
 fn restore_masked(output: &str, keys: &[String], originals: &[String]) -> String {
@@ -3228,6 +3282,194 @@ mod unicode_tests {
             "{} failures:\n{}",
             failures.len(),
             failures.join("\n")
+        );
+    }
+
+    // sqlformat glued an operator to a comment opener and then read neither
+    // as a comment, so the placeholder came back respaced and was never
+    // restored: the comment was lost and, in compact mode, the next line's
+    // SQL joined the line comment.
+    #[test]
+    fn comments_glued_to_operators_keep_their_place() {
+        let cases = [
+            (
+                "SELECT a FROM t WHERE b<>--legacy\n1 AND c = 2",
+                "ansi",
+                "--legacy",
+            ),
+            (
+                "SELECT */* all columns */ FROM t",
+                "mssql",
+                "/* all columns */",
+            ),
+            ("SELECT a FROM t WHERE id=/*id*/1", "ansi", "/*id*/"),
+            ("SELECT a FROM t WHERE id=/*id*/1", "postgres", "/*id*/"),
+            (
+                "SELECT a FROM t WHERE b<>#legacy\n1 AND c = 2",
+                "mysql",
+                "#legacy",
+            ),
+        ];
+        for (sql, d, comment) in cases {
+            for out in both(sql, d) {
+                assert!(!out.contains("__NP_"), "[{d}] placeholder left: {out:?}");
+                assert!(out.contains(comment), "[{d}] comment lost: {out:?}");
+                assert_eq!(
+                    meaning_tokens(&out, d),
+                    meaning_tokens(sql, d),
+                    "[{d}] {sql:?} -> {out:?}"
+                );
+            }
+        }
+    }
+
+    // MySQL needs whitespace after `--` for a comment: `a--1` is arithmetic.
+    #[test]
+    fn mysql_double_dash_without_space_is_not_a_comment() {
+        let rules = lex_rules("mysql");
+        assert!(!contains_sql_comment("SELECT a--1 FROM t", rules));
+        assert!(contains_sql_comment("SELECT a-- 1\nFROM t", rules));
+        assert!(contains_sql_comment("SELECT a --", rules));
+        assert!(contains_sql_comment("SELECT a --1", lex_rules("ansi")));
+        for out in both("SELECT a--1 AS x FROM t WHERE b = 2", "mysql") {
+            assert!(out.contains("FROM"), "{out:?}");
+            assert_eq!(
+                meaning_tokens(&out, "mysql"),
+                meaning_tokens("SELECT a--1 AS x FROM t WHERE b = 2", "mysql"),
+                "{out:?}"
+            );
+        }
+    }
+
+    // Where `[` is not a quote, a plain `[name]` is still kept whole (as
+    // before), so the statement formats instead of falling back.
+    #[test]
+    fn plain_brackets_do_not_force_a_fallback() {
+        for d in ["postgres", "mysql", "oracle"] {
+            for out in both("SELECT [a] FROM t WHERE x = 1", d) {
+                assert!(out.contains("[a]"), "[{d}] {out:?}");
+                assert!(!out.contains("parser fallback"), "[{d}] {out:?}");
+            }
+        }
+    }
+
+    // Random SQL-ish text, comments glued to anything: no placeholder ever
+    // reaches the output, and what lies outside comments is unchanged.
+    #[test]
+    fn random_sql_never_leaks_a_placeholder() {
+        const PIECES: &[&str] = &[
+            "SELECT",
+            "FROM",
+            "WHERE",
+            "AND",
+            "OR",
+            "JOIN",
+            "ON",
+            "GROUP BY",
+            "ORDER BY",
+            "AS",
+            "CASE",
+            "WHEN",
+            "THEN",
+            "END",
+            "IN",
+            "NOT",
+            "NULL",
+            "a",
+            "b",
+            "t",
+            "id",
+            "s.a",
+            "dbo.t",
+            "=",
+            "<>",
+            "!=",
+            "<",
+            ">=",
+            "+",
+            "-",
+            "*",
+            "/",
+            "||",
+            "::",
+            "->",
+            ",",
+            "(",
+            ")",
+            ";",
+            "'abc'",
+            "'it''s'",
+            "''",
+            "0",
+            "42",
+            "3.14",
+            "-- c\n",
+            "--c\n",
+            "/* c */",
+            "/*c*/",
+            "/* a\nb */",
+            "# c\n",
+            "#tmp",
+            "$1",
+            "$$ body $$",
+            "$t$ x $t$",
+            "\"q\"",
+            "`bt`",
+            "[br]",
+            "[a b]",
+            "@v",
+            "E'x\\ny'",
+        ];
+        const WS: &[&str] = &[" ", " ", "", "\n", "\t", "\r\n"];
+        let mut seed: u64 = 0x2545_F491_4F6C_DD1D;
+        let mut next = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let mut failures = Vec::new();
+        for _ in 0..3000 {
+            let mut sql = String::new();
+            for _ in 0..(1 + next(24)) {
+                sql.push_str(PIECES[next(PIECES.len())]);
+                sql.push_str(WS[next(WS.len())]);
+            }
+            for d in ["mysql", "postgres", "tsql", "sqlite", "ansi", "oracle"] {
+                let want = meaning_tokens(&sql, d);
+                for out in both(&sql, d) {
+                    if out.contains("__NP_") {
+                        failures.push(format!("[{d}] leak: {sql:?} -> {out:?}"));
+                        continue;
+                    }
+                    let body = out
+                        .strip_prefix("-- (parser fallback: syntax unsupported by our parser)\n")
+                        .unwrap_or(&out);
+                    let mut got = meaning_tokens(body, d);
+                    let mut want = want.clone();
+                    for t in [&mut got, &mut want] {
+                        if let Some(last) = t.last_mut() {
+                            *last = last.trim_end().to_string();
+                        }
+                    }
+                    // Joined: random text has words a formatter may space
+                    // apart (`42#c`, `AS#tmp`, where the optional AS is
+                    // dropped only as a word of its own); what must hold
+                    // is the characters.
+                    let joined = |t: &[String]| t.concat().replace("AS", "");
+                    if joined(&got) != joined(&want) {
+                        failures.push(format!(
+                            "[{d}] tokens: {sql:?}\n  out: {out:?}\n want: {want:?}\n  got: {got:?}"
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures[..failures.len().min(10)].join("\n")
         );
     }
 

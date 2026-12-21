@@ -218,14 +218,14 @@ pub unsafe extern "C" fn npc_convert_whitespace(
 // ═══════════════════════════════════════════════════════════
 
 /// Matches starting in `from..to` (byte offsets, half-open), at most `limit`, searched
-/// with the whole text as context. `text` need not be valid UTF-8: when it is
-/// not, nothing is searched and `*invalid` is set to 1 (else 0).
+/// with the whole text as context. `text` need not be valid UTF-8 (it is not
+/// validated, to keep Find Next on a large buffer cheap): invalid sequences
+/// simply match nothing.
 ///
 /// # Safety
-/// `text` must point to `len` readable bytes, `pattern` to a NUL-terminated
-/// string, and `invalid` to a writable int (or be null).
+/// `text` must point to `len` readable bytes and `pattern` to a NUL-terminated
+/// string.
 #[no_mangle]
-#[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn npc_find_from(
     text: *const c_char,
     len: size_t,
@@ -235,7 +235,6 @@ pub unsafe extern "C" fn npc_find_from(
     from: size_t,
     to: size_t,
     limit: size_t,
-    invalid: *mut c_int,
 ) -> SearchResult {
     let bytes = if text.is_null() || len == 0 {
         &[][..]
@@ -243,8 +242,7 @@ pub unsafe extern "C" fn npc_find_from(
         unsafe { slice::from_raw_parts(text as *const u8, len) }
     };
     let needle = unsafe { CStr::from_ptr(pattern) }.to_str().unwrap_or("");
-    let mut bad = false;
-    let r = search::find_from_bytes(
+    search::find_from_result(
         bytes,
         needle,
         is_regex != 0,
@@ -252,12 +250,44 @@ pub unsafe extern "C" fn npc_find_from(
         from,
         to,
         limit,
-        &mut bad,
-    );
-    if !invalid.is_null() {
-        unsafe { *invalid = c_int::from(bad) };
-    }
-    r
+    )
+}
+
+/// Replace the given regex matches of `text` (byte ranges: `starts[i]`,
+/// `lengths[i]`, in order) with `replacement` expanded per match. The text
+/// unchanged when the pattern does not compile.
+///
+/// # Safety
+/// `text` must point to `text_len` bytes, `pattern` and `replacement` to
+/// NUL-terminated strings, and `starts` / `lengths` to `count` values each.
+#[no_mangle]
+pub unsafe extern "C" fn npc_replace_spans(
+    text: *const c_char,
+    text_len: size_t,
+    pattern: *const c_char,
+    case_sensitive: c_int,
+    replacement: *const c_char,
+    starts: *const size_t,
+    lengths: *const size_t,
+    count: size_t,
+) -> TextResult {
+    let haystack = unsafe { str_from_raw(text, text_len) };
+    let (Ok(needle), Ok(repl)) = (
+        unsafe { CStr::from_ptr(pattern) }.to_str(),
+        unsafe { CStr::from_ptr(replacement) }.to_str(),
+    ) else {
+        return text_to_result(haystack.to_string());
+    };
+    let spans: Vec<(usize, usize)> = if count == 0 || starts.is_null() || lengths.is_null() {
+        Vec::new()
+    } else {
+        let s = unsafe { slice::from_raw_parts(starts, count) };
+        let l = unsafe { slice::from_raw_parts(lengths, count) };
+        s.iter().zip(l).map(|(&a, &n)| (a, a + n)).collect()
+    };
+    let out = search::replace_spans(haystack, needle, case_sensitive != 0, repl, &spans)
+        .unwrap_or_else(|| haystack.to_string());
+    text_to_result(out)
 }
 
 /// Find all matches. Returns byte offset positions.
