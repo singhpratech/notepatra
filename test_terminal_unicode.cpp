@@ -60,6 +60,13 @@ static void testDecoderHoldsOnlyWhatItMust() {
     CHECK(d.feed("mB") == "\x1b[1mB", "held escape is released with its final letter");
     // A complete escape at the end is not held.
     CHECK(d.feed("x\x1b[0m") == "x\x1b[0m", "a complete escape is not held");
+    // A CSI ends with any byte 0x40-0x7E, not only a letter: ESC[2~ (a
+    // key / bracketed-paste code) is complete, so what follows is not held.
+    CHECK(d.feed("\x1b[2~123\n") == "\x1b[2~123\n", "ESC[2~ is complete; following text is emitted at once");
+    CHECK(d.feed("\x1b[200~x") == "\x1b[200~x", "ESC[200~ is complete");
+    CHECK(d.feed("y\x1b[1;2") == "y", "parameters without a final byte are still held");
+    CHECK(d.feed("@z") == "\x1b[1;2@z", "'@' is a final byte");
+    CHECK(d.feed("\x1b[1\n") == "\x1b[1\n", "a newline inside parameters is not a CSI being cut");
     // ESC followed by something other than '[' is not held.
     CHECK(d.feed("\x1b]0;t") == "\x1b]0;t", "non-CSI escape is not held");
     // A runaway ESC [ with no final letter is let through after 64 chars.

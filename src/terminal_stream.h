@@ -47,7 +47,7 @@ public:
 
 private:
     // Start of an escape sequence that the text ends inside of, or -1. Only
-    // ESC alone and ESC '[' params without the final letter are held (that
+    // ESC alone and ESC '[' params without the final byte are held (that
     // is what the ANSI parser reads); anything longer than kMaxHeld is let
     // through so a stray ESC cannot hide output forever.
     static int incompleteEscapeStart(const QString &text) {
@@ -58,8 +58,14 @@ private:
         if (k < from) return -1;
         if (k == n - 1) return k;
         if (text.at(k + 1) != QLatin1Char('[')) return -1;
-        for (int j = k + 2; j < n; ++j)
-            if (text.at(j).isLetter()) return -1;
+        // ECMA-48 CSI: parameter bytes 0x30-0x3F, intermediate bytes
+        // 0x20-0x2F, then ONE final byte 0x40-0x7E ('~' ends ESC[2~, not
+        // only letters). Anything else means this is not a CSI being cut.
+        for (int j = k + 2; j < n; ++j) {
+            const ushort c = text.at(j).unicode();
+            if (c >= 0x40 && c <= 0x7E) return -1;  // complete
+            if (c < 0x20 || c > 0x3F) return -1;    // not a CSI
+        }
         return k;
     }
 
