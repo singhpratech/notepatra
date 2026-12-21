@@ -227,6 +227,11 @@ list(APPEND SOURCES ${CHART_SOURCES})
 # diagram_render.cpp + diagram_view.cpp render natively with QPainter (no
 # WebEngine) so the diagram works in BOTH flavors on every platform.
 file(GLOB DIAGRAM_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/diagram/*.cpp")
+
+# About box counts, derived from src/lexerutils.cpp the way stale-text-check.sh does.
+include("${CMAKE_SOURCE_DIR}/scripts/about-counts.cmake")
+add_compile_definitions(NOTEPATRA_LEXER_COUNT=${NOTEPATRA_LEXER_COUNT}
+                        NOTEPATRA_FILE_EXT_COUNT=${NOTEPATRA_FILE_EXT_COUNT})
 list(APPEND SOURCES ${DIAGRAM_SOURCES})
 
 # v0.1.70 — bundle 14 monochrome SVG icons used by AIPanel welcome cards,
@@ -2309,11 +2314,6 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menubar_layout.cpp
     message(STATUS "Regression test enabled — target: test_menubar_layout")
 endif()
 
-# D3 (win-open-ghost) — status-bar word count: cached + debounced + capped.
-# Sections 6/7 are QElapsedTimer ceilings that fail on the old regex path.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_statusbar_wordcount_perf.cpp")
-    set(WORDCOUNT_PERF_SOURCES ${SOURCES})
-    list(FILTER WORDCOUNT_PERF_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
 # No two items of one menu or one Find-dialog page share an Alt letter.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menu_mnemonics.cpp")
     set(MENU_MNEMONICS_SOURCES ${SOURCES})
@@ -2363,6 +2363,11 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menu_mnemonics.cpp
     message(STATUS "Regression test enabled — target: test_menu_mnemonics")
 endif()
 
+# D3 (win-open-ghost) — status-bar word count: cached + debounced + capped.
+# Sections 6/7 are QElapsedTimer ceilings that fail on the old regex path.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_statusbar_wordcount_perf.cpp")
+    set(WORDCOUNT_PERF_SOURCES ${SOURCES})
+    list(FILTER WORDCOUNT_PERF_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
     add_executable(test_statusbar_wordcount_perf
         test_statusbar_wordcount_perf.cpp
         ${WORDCOUNT_PERF_SOURCES}
@@ -3843,11 +3848,6 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_unicode.c
     set_tests_properties(test_gitpanel_unicode PROPERTIES LABELS "unit;git;panel;unicode" TIMEOUT 120)
 endif()
 
-# ── MCP bridge protocol test (v0.1.118) ──
-# Offscreen-safe: fake editor host + real QLocalServer round-trip. Links
-# Widgets because the write tier's human-approval card is a real QFrame the
-# test clicks programmatically. singleinstance.cpp is only for the
-# server-name derivation; the handshake is covered by test_single_instance.
 # Discard on an untracked path says the files are deleted, and lists them.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.cpp")
     add_executable(test_gitpanel_discard test_gitpanel_discard.cpp src/gitpanel.cpp)
@@ -3857,6 +3857,11 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.c
     set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
 endif()
 
+# ── MCP bridge protocol test (v0.1.118) ──
+# Offscreen-safe: fake editor host + real QLocalServer round-trip. Links
+# Widgets because the write tier's human-approval card is a real QFrame the
+# test clicks programmatically. singleinstance.cpp is only for the
+# server-name derivation; the handshake is covered by test_single_instance.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge.cpp")
     add_executable(test_mcp_bridge
         test_mcp_bridge.cpp

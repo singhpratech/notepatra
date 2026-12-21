@@ -6805,22 +6805,23 @@ void MainWindow::buildMenus() {
         box.setIconPixmap(windowIcon().pixmap(64, 64));
         box.setTextFormat(Qt::RichText);
         box.setTextInteractionFlags(Qt::TextBrowserInteraction);
-        //: %1 = product name, %2 = version number.
+        //: %1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.
         box.setText(tr(
             "<h2 style='margin:0 0 6px 0;'>%1 v%2</h2>"
             "<p style='color:#888; margin:0 0 14px 0;'>The first editor built for the AI era.</p>"
             "<p>A blazing-fast native code editor for Linux, macOS, and Windows.<br>"
             "Native C++ + Rust. No Electron.<br>"
-            "238 file extensions · 82 language lexers. Plugin system. 2 GB files.<br>"
+            "%3 file extensions · %4 language lexers. Plugin system. 2 GB files.<br>"
             "6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.</p>"
             "<p>"
-            "🌐 Website: <a href='https://notepatra.org'>notepatra.org</a><br>"
-            "💻 Source: <a href='https://github.com/singhpratech/notepatra'>github.com/singhpratech/notepatra</a>"
+            "Website: <a href='https://notepatra.org'>notepatra.org</a><br>"
+            "Source: <a href='https://github.com/singhpratech/notepatra'>github.com/singhpratech/notepatra</a>"
             "</p>"
             "<p style='color:#888; font-size:11px; margin-top:14px;'>"
             "Envisioned by <a href='https://theaivibe.org/about'>Prateek Singh</a>. Built with Claude."
             "</p>")
-            .arg(QStringLiteral(NOTEPATRA_FLAVOR_NAME), version));
+            .arg(QStringLiteral(NOTEPATRA_FLAVOR_NAME), version,
+                 QString::number(NOTEPATRA_FILE_EXT_COUNT), QString::number(NOTEPATRA_LEXER_COUNT)));
         box.exec();
     });
     aboutAct->setMenuRole(QAction::AboutRole);
