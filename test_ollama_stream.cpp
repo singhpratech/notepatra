@@ -221,6 +221,83 @@ static void testTruncatedStreamStillReported() {
     CHECK(r.finishedCount == 1 && r.truncatedCount == 1, "truncated: reported as truncated");
 }
 
+// ── Requests in a row ────────────────────────────────────────────────
+// Serves connection N with bodies[N] in one Content-Length response.
+class SequenceServer : public QObject {
+public:
+    explicit SequenceServer(const QList<QByteArray> &bodies) : m_bodies(bodies) {
+        m_server.listen(QHostAddress::LocalHost, 0);
+        connect(&m_server, &QTcpServer::newConnection, this, [this]() {
+            while (QTcpSocket *s = m_server.nextPendingConnection()) {
+                const int idx = m_conns++;
+                auto *buf = new QByteArray;
+                auto *started = new bool(false);
+                connect(s, &QTcpSocket::destroyed, [buf, started] { delete buf; delete started; });
+                connect(s, &QTcpSocket::readyRead, this, [this, s, buf, started, idx]() {
+                    *buf += s->readAll();
+                    const int he = buf->indexOf("\r\n\r\n");
+                    if (he < 0 || *started) return;
+                    int cl = 0;
+                    for (const QByteArray &h : buf->left(he).split('\n'))
+                        if (h.toLower().startsWith("content-length:")) cl = h.mid(15).trimmed().toInt();
+                    if (buf->size() < he + 4 + cl) return;
+                    *started = true;
+                    ++requests;
+                    const QByteArray body = m_bodies.value(qMin(idx, m_bodies.size() - 1));
+                    s->write("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: " +
+                             QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                    s->flush();
+                    s->disconnectFromHost();
+                    connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
+                });
+            }
+        });
+    }
+    quint16 port() const { return m_server.serverPort(); }
+    int requests = 0;
+
+private:
+    QTcpServer m_server;
+    QList<QByteArray> m_bodies;
+    int m_conns = 0;
+};
+
+// AIPanel starts the next agent round from inside finished() (tool results
+// -> continueWithToolResults). That follow-up must run: it used to be
+// destroyed by the finishing reply's own cleanup when the done frame had no
+// trailing newline, and to replay the previous reply's frames when it did.
+static void testFollowUpStartedFromFinished(bool trailingNewline) {
+    std::printf("-- follow-up request started inside finished() (done frame %s newline)\n",
+                trailingNewline ? "with" : "without");
+    QByteArray first = frame("first", true, true);
+    if (!trailingNewline) first.chop(1);
+    SequenceServer server({first, frame("second", true, true)});
+    OllamaClient client;
+    client.setBackend(OllamaClient::Ollama);
+    client.setBaseUrl(QString("http://127.0.0.1:%1").arg(server.port()));
+    client.setModel("fake");
+    QStringList texts, errs;
+    QObject::connect(&client, &OllamaClient::finished, [&](const QString &t) {
+        texts << t;
+        if (texts.size() == 1) client.generate("follow-up");
+    });
+    QObject::connect(&client, &OllamaClient::error, [&](const QString &e) { errs << e; });
+    client.generate("hello");
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < 8000 && texts.size() < 2 && errs.isEmpty())
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    QElapsedTimer tail;
+    tail.start();
+    while (tail.elapsed() < 300) QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    CHECK(texts.join('|') == "first|second", "both requests finish, each with its own text");
+    CHECK(server.requests == 2, "the follow-up reached the server");
+    CHECK(errs.isEmpty(), "no error");
+    if (texts.join('|') != "first|second")
+        std::fprintf(stderr, "   texts=[%s] errors=[%s] requests=%d\n", qPrintable(texts.join('|')),
+                     qPrintable(errs.join('|')), server.requests);
+}
+
 int main(int argc, char **argv) {
     // The interaction log writes under the config dir: keep it in a temp HOME.
     QTemporaryDir home;
@@ -243,6 +320,8 @@ int main(int argc, char **argv) {
     testFinalLineWithoutNewline();
     testSplitErrorFrame();
     testTruncatedStreamStillReported();
+    testFollowUpStartedFromFinished(true);
+    testFollowUpStartedFromFinished(false);
 
     std::printf("test_ollama_stream: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

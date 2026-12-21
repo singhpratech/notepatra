@@ -524,6 +524,7 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
     cancel();
     m_fullResponse.clear();
     m_sseBuffer.clear();
+    m_ndjsonBuffer.clear();
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -841,6 +842,7 @@ void OllamaClient::continueWithToolResults(const QJsonArray &toolResults,
     cancel();
     m_fullResponse.clear();
     m_sseBuffer.clear();
+    m_ndjsonBuffer.clear();
     m_done = false;
     m_promptTokens = -1;
     m_evalTokens = -1;
@@ -981,6 +983,7 @@ void OllamaClient::cancel() {
         m_reply = nullptr;
     }
     m_sseBuffer.clear();
+    m_ndjsonBuffer.clear();
 }
 
 // ─── onReadyRead dispatcher — kept for source-compat ───────────────────
@@ -1381,10 +1384,15 @@ void OllamaClient::onFinishedOllama() {
     // Same frame handling as onReadyReadOllama (tokens, chat content, tool
     // calls, the done frame), so a reply whose last frames only arrive here
     // is not reported as truncated.
-    const QNetworkReply *reply = m_reply;
+    //
+    // A handler (finished(), toolCallReceived()) may start the NEXT request
+    // synchronously: generate() cancels this reply and posts a new one. From
+    // then on m_reply is the new request's and must not be touched here.
+    QNetworkReply *const reply = m_reply;
     for (const QByteArray &line : remaining.split('\n')) {
         if (!handleOllamaLine(line) || m_reply != reply) break;
     }
+    if (m_reply != reply) return;  // replaced or cancelled: not ours any more
     if (!m_done && !m_fullResponse.isEmpty()) {
         m_done = true;
         // v0.1.115 — mid-stream truncation. The transport finished but no
@@ -1408,7 +1416,9 @@ void OllamaClient::onFinishedOllama() {
             m_mode, m_fullResponse, m_promptTokens, m_evalTokens, int(elapsed));
         emit finishedTruncated(m_fullResponse, reason);
     }
-    if (m_reply) {  // hardening: re-check pointer (cancel may have nulled it)
+    // Only the reply this call is about: a finished() slot above may have
+    // cancelled it (m_reply null) or started the next request (m_reply new).
+    if (m_reply == reply) {
         m_reply->deleteLater();
         m_reply = nullptr;
     }
