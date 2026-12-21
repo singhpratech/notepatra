@@ -4,6 +4,8 @@
 // Gitleaks, etc.) don't flag this test as containing live credentials.
 #include "src/credscrub.h"
 
+#include <QElapsedTimer>
+#include <QStringList>
 #include <QString>
 #include <QtGlobal>
 #include <cstdio>
@@ -254,6 +256,84 @@ int main() {
             const QString o = CredScrub::redact(QString::fromUtf8(clean), &m);
             EXPECT_EQ(m, 0);
             EXPECT_EQ(o, QString::fromUtf8(clean));
+        }
+    }
+
+    // ── Dict/JSON headers, Digest, AWS SigV4 ───────────────────────────
+    {
+        const QString tok = joinKey("tok", "0123456789abcdefXYZ.ab_cd-ef");
+        auto gone = [&](const QString &in, const QString &secret, const char *marker) {
+            int n = -1;
+            const QString out = CredScrub::redact(in, &n);
+            if (out.contains(secret) || n < 1 || !out.contains(QString::fromLatin1(marker))) {
+                std::fprintf(stderr, "FAIL: %s line %d: secret survived (count %d):\n  in:  %s\n  out: %s\n",
+                             __FILE__, __LINE__, n, in.toUtf8().constData(), out.toUtf8().constData());
+                std::exit(1);
+            }
+        };
+        gone(QString("headers = {\"Authorization\": \"Bearer ") + tok + "\"}", tok, "[REDACTED-AUTH-HEADER]");
+        gone(QString("{'X-API-Key': '") + tok + "'}", tok, "[REDACTED-AUTH-HEADER]");
+        gone(QString("{\"x-auth-token\":\"") + tok + "\"}", tok, "[REDACTED-AUTH-HEADER]");
+        gone(QString("{\"api_key\": \"") + tok + "\"}", tok, "[REDACTED-SECRET]");
+        gone(QString("cfg = {'password': '") + tok + "'}", tok, "[REDACTED-SECRET]");
+        const QString md5 = QStringLiteral("6629fae49393a05397450978507c4ef1");
+        gone(QString("Authorization: Digest username=\"Mufasa\", realm=\"testrealm@host.com\", "
+                     "nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c093\", uri=\"/dir/index.html\", qop=auth, "
+                     "nc=00000001, cnonce=\"0a4f113b\", response=\"") + md5 + "\", opaque=\"5ccc069c\"",
+             md5, "[REDACTED-DIGEST-RESPONSE]");
+        const QString sig = hex64;
+        const QString keyId = joinKey("EXAMPLE", "KEYID0123456789");  // not an AKIA shape
+        gone(QString("Authorization: AWS4-HMAC-SHA256 Credential=") + keyId +
+                 "/20130524/us-east-1/s3/aws4_request, SignedHeaders=host;range;x-amz-date, Signature=" + sig,
+             sig, "[REDACTED-AWS-SIGNATURE]");
+        gone(QString("Authorization: AWS4-HMAC-SHA256 Credential=") + keyId + "/20130524/us-east-1/s3/aws4_request",
+             keyId, "[REDACTED-AWS-ACCESS-KEY-ID]");
+        gone(QString("https://b.s3.amazonaws.com/k?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=") + keyId +
+                 "%2F20130524%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=" + sig,
+             sig, "[REDACTED-AWS-SIGNATURE]");
+        gone(QString("https://b.s3.amazonaws.com/k?X-Amz-Credential=") + keyId + "%2F20130524",
+             keyId, "[REDACTED-AWS-ACCESS-KEY-ID]");
+        gone(QString("x-amz-security-token: ") + tok + "/+abc=", tok, "[REDACTED-AWS-SESSION-TOKEN]");
+        // No false positives on ordinary prose.
+        for (const char *clean :
+             {"The Authorization header carries a token; see the docs for details.",
+              "Use Digest authentication: the server sends a nonce and the client a response.",
+              "Our weekly digest response rate was 12 percent.",
+              "The signature of a function lists its parameters.",
+              "Signature = name plus parameter types",
+              "Credential = something you know, have, or are",
+              "{\"Authorization\": \"required\"}",
+              "{\"password\": \"correct horse battery staple\"}",
+              "The response=ok field means success.",
+              "A git commit hash like 0123456789abcdef0123456789abcdef01234567 is not a secret."}) {
+            int m = -1;
+            const QString o = CredScrub::redact(QString::fromLatin1(clean), &m);
+            if (m != 0 || o != QString::fromLatin1(clean)) {
+                std::fprintf(stderr, "FAIL: %s line %d: false positive (count %d):\n  %s\n  -> %s\n",
+                             __FILE__, __LINE__, m, clean, o.toUtf8().constData());
+                std::exit(1);
+            }
+        }
+        // ReDoS: 300k-character adversarial inputs finish quickly.
+        const QStringList bombs = {
+            QString("Digest ").repeated(43000), QString("Digest a").repeated(37500) + "response=",
+            QString("Digest ") + QString("a").repeated(300000),
+            QString("Authorization\":").repeated(20000), QString("Authorization: ").repeated(20000),
+            QString("Signature=").repeated(30000), QString("Signature=") + QString("a").repeated(300000),
+            QString("X-Amz-Credential=") + QString("A").repeated(300000),
+            QString("Credential=").repeated(27000), QString("\"password\"").repeated(30000),
+            QString("x-amz-security-token:").repeated(14000), QString("a").repeated(300000)};
+        for (const QString &b : bombs) {
+            QElapsedTimer t;
+            t.start();
+            CredScrub::redact(b);
+            const qint64 ms = t.elapsed();
+            if (ms > 2000) {
+                std::fprintf(stderr, "FAIL: %s line %d: %lld ms on a %d-char input starting '%s'\n",
+                             __FILE__, __LINE__, static_cast<long long>(ms), int(b.size()),
+                             b.left(20).toUtf8().constData());
+                std::exit(1);
+            }
         }
     }
 

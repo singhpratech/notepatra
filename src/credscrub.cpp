@@ -93,8 +93,26 @@ static const QVector<Rule> &rules() {
         // The header name is a non-capturing group: redact() replaces only
         // capture group 1 when there is one, and with the name captured that
         // was the name, so the token itself went out next to the marker.
-        add(QStringLiteral("(?i)(?:X-(?:API-?Key|Auth(?:-?Token)?)|Authorization)\\s*:\\s*(?:(?:Bearer|Basic|Token)\\s+)?[\"']?([A-Za-z0-9+/_=.\\-]{16,})[\"']?"),
+        // The name may be quoted, as a JSON or Python dict key
+        // ({"Authorization": "Bearer ..."}, 'X-API-Key': '...').
+        add(QStringLiteral("(?i)(?:X-(?:API-?Key|Auth(?:-?Token)?)|Authorization)[\"']?\\s*:\\s*[\"']?(?:(?:Bearer|Basic|Token)\\s+)?[\"']?([A-Za-z0-9+/_=.\\-]{16,})[\"']?"),
             QStringLiteral("[REDACTED-AUTH-HEADER]"));
+        // HTTP Digest: response="<hash>" is a password equivalent. Only inside
+        // a "Digest " parameter list (bounded look-ahead, so a text full of
+        // the word "Digest" stays linear).
+        add(QStringLiteral("(?i)\\bDigest\\s+[^\\r\\n]{0,1024}?\\bresponse\\s*=\\s*\"?([0-9a-f]{32,128})\"?"),
+            QStringLiteral("[REDACTED-DIGEST-RESPONSE]"));
+        // AWS Signature V4, header and presigned-URL forms:
+        //   Credential=<key id>/20250101/..., Signature=<64 hex>,
+        //   X-Amz-Credential=<key id>%2F..., X-Amz-Signature=<64 hex>,
+        //   X-Amz-Security-Token=<session token>.
+        // An AKIA/ASIA key id is already gone by now (rule above).
+        add(QStringLiteral("(?i)\\b(?:X-Amz-)?Signature\\s*=\\s*([0-9a-f]{64})\\b"),
+            QStringLiteral("[REDACTED-AWS-SIGNATURE]"));
+        add(QStringLiteral("(?i)\\b(?:X-Amz-)?Credential\\s*=\\s*([A-Za-z0-9]{16,128})(?=/|%2F)"),
+            QStringLiteral("[REDACTED-AWS-ACCESS-KEY-ID]"));
+        add(QStringLiteral("(?i)\\bX-Amz-Security-Token[\"']?\\s*[:=]\\s*[\"']?([A-Za-z0-9+/%=_-]{16,})"),
+            QStringLiteral("[REDACTED-AWS-SESSION-TOKEN]"));
         // JWT — three base64url segments separated by dots
         add(QStringLiteral("\\beyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b"),
             QStringLiteral("[REDACTED-JWT]"));
@@ -106,7 +124,7 @@ static const QVector<Rule> &rules() {
         // vendor-specific rules above). Matches assignments like
         // password = "hunter2", api_key: "abc...", token=xxxxxx where the
         // value has at least 12 high-entropy-ish chars.
-        add(QStringLiteral("(?i)\\b(?:password|passwd|pwd|secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|bearer)\\s*[:=]\\s*[\"']?([A-Za-z0-9+/_=-]{16,})[\"']?"),
+        add(QStringLiteral("(?i)\\b(?:password|passwd|pwd|secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|bearer)[\"']?\\s*[:=]\\s*[\"']?([A-Za-z0-9+/_=-]{16,})[\"']?"),
             QStringLiteral("[REDACTED-SECRET]"));
         // The same key=value shape with Hindi key words: पासवर्ड (password),
         // टोकन (token). PCRE's \b does not see Devanagari as a word, so the
