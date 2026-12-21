@@ -44,8 +44,10 @@ constexpr int kMaxCodeLines = 14;
 QString codePreview(const QString &text) {
     const QStringList lines = text.split(QLatin1Char('\n'));
     if (lines.size() <= kMaxCodeLines) return text;
-    return lines.mid(0, kMaxCodeLines).join(QLatin1Char('\n')) +
-           QStringLiteral("\n... (%1 more lines)").arg(lines.size() - kMaxCodeLines);
+    //: Shown under a cut-off SQL cell preview; %n is the number of hidden lines.
+    return lines.mid(0, kMaxCodeLines).join(QLatin1Char('\n')) + QLatin1Char('\n') +
+           QCoreApplication::translate("SqlNotebookWidget", "... (%n more lines)", nullptr,
+                                       lines.size() - kMaxCodeLines);
 }
 
 // Standard style icon recoloured to `color` so it stays visible on dark themes.
@@ -604,9 +606,10 @@ void SqlNotebookWidget::onQueryFinished(const DbConnections::QueryResult &qr) {
         res.rows = qr.rows;
         res.nulls = qr.nulls;
         if (res.hasTable) {
-            res.status = tr("%n row(s) in %1 ms", nullptr, qr.rowsReturned).arg(ms);
-            if (qr.truncated)
-                res.status += tr(" (truncated: showing the first %1 rows)").arg(kMaxRows);
+            res.status = qr.truncated
+                ? tr("%n row(s) in %1 ms (truncated: showing the first %2 rows)", nullptr,
+                     qr.rowsReturned).arg(ms).arg(kMaxRows)
+                : tr("%n row(s) in %1 ms", nullptr, qr.rowsReturned).arg(ms);
         } else {
             res.status = tr("Done in %1 ms").arg(ms);
         }

@@ -2767,7 +2767,8 @@ void DbConnectionsDialog::onSelectionChanged() {
 
 void DbConnectionsDialog::onNew() {
     DbConnections::Record r;
-    r.name = QStringLiteral("New connection %1").arg(m_records.size() + 1);
+    //: Default name of a newly added database connection; %1 is its number.
+    r.name = tr("New connection %1").arg(m_records.size() + 1);
     r.driver = QStringLiteral("QSQLITE");
     m_records.append(r);
     refreshList(m_records.size() - 1);
@@ -2822,16 +2823,23 @@ void DbConnectionsDialog::onAccept() {
     // abort entirely).
     if (m_records.size() < m_originalCount) {
         const int deleted = m_originalCount - m_records.size();
+        // One whole sentence per count form (no "s" suffix fragment), so the
+        // English text stays exactly as before and translators get sentences.
         const QString detail = m_records.isEmpty()
-            ? tr("You are about to delete <b>all %1</b> saved database "
-                 "connection%2. The saved-connections file will be wiped.")
+            ? (m_originalCount == 1
+                   ? tr("You are about to delete <b>all %1</b> saved database "
+                        "connection. The saved-connections file will be wiped.")
+                   : tr("You are about to delete <b>all %1</b> saved database "
+                        "connections. The saved-connections file will be wiped."))
                   .arg(m_originalCount)
-                  .arg(m_originalCount == 1 ? "" : "s")
-            : tr("You are about to remove <b>%1</b> saved database "
-                 "connection%2 (was %3, now %4). The change writes "
-                 "immediately to disk.")
+            : (deleted == 1
+                   ? tr("You are about to remove <b>%1</b> saved database "
+                        "connection (was %2, now %3). The change writes "
+                        "immediately to disk.")
+                   : tr("You are about to remove <b>%1</b> saved database "
+                        "connections (was %2, now %3). The change writes "
+                        "immediately to disk."))
                   .arg(deleted)
-                  .arg(deleted == 1 ? "" : "s")
                   .arg(m_originalCount)
                   .arg(m_records.size());
         const auto reply = QMessageBox::warning(this,
@@ -3046,7 +3054,7 @@ void DbConnectionsDialog::refreshDriverHint() {
         // Driver plugin missing — show actionable install commands.
         QString cmd;
         if (drv == QLatin1String("QODBC")) {
-            cmd =
+            cmd = tr(
                 "<b>SQL Server / ODBC driver is missing.</b><br>"
                 "<b>Linux (Debian/Ubuntu):</b> install Qt's ODBC plugin <i>and</i> "
                 "Microsoft's ODBC driver:<br>"
@@ -3054,24 +3062,24 @@ void DbConnectionsDialog::refreshDriverHint() {
                 "<code>curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg</code><br>"
                 "<code>sudo ACCEPT_EULA=Y apt-get install msodbcsql18</code><br>"
                 "<b>macOS:</b> <code>brew tap microsoft/mssql-release &amp;&amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc</code><br>"
-                "<b>Windows:</b> already bundled with Qt — restart Notepatra.";
+                "<b>Windows:</b> already bundled with Qt — restart Notepatra.");
         } else if (drv == QLatin1String("QPSQL")) {
-            cmd =
+            cmd = tr(
                 "<b>PostgreSQL driver is missing.</b><br>"
                 "<b>Linux:</b> <code>sudo apt-get install libqt5sql5-psql</code><br>"
                 "<b>macOS:</b> already bundled with <code>brew install qt@5</code><br>"
-                "<b>Windows:</b> already bundled with Qt — restart Notepatra.";
+                "<b>Windows:</b> already bundled with Qt — restart Notepatra.");
         } else if (drv == QLatin1String("QMYSQL")) {
-            cmd =
+            cmd = tr(
                 "<b>MySQL driver is missing.</b><br>"
                 "<b>Linux:</b> <code>sudo apt-get install libqt5sql5-mysql</code><br>"
                 "<b>macOS:</b> already bundled with <code>brew install qt@5</code><br>"
-                "<b>Windows:</b> already bundled with Qt — restart Notepatra.";
+                "<b>Windows:</b> already bundled with Qt — restart Notepatra.");
         } else if (drv == QLatin1String("DUCKDB")) {
-            cmd = "<b>DuckDB isn't in this Lite build.</b> Download the <b>Full</b> "
+            cmd = tr("<b>DuckDB isn't in this Lite build.</b> Download the <b>Full</b> "
                   "release — Linux, macOS and Windows Full all bundle the DuckDB "
                   "v1.1.3 engine next to the binary. (Developers can also build the "
-                  "Full flavor from source with <code>-DNOTEPATRA_FULL=ON</code>.)";
+                  "Full flavor from source with <code>-DNOTEPATRA_FULL=ON</code>.)");
         } else {
             cmd = tr("<b>%1 plugin is not available on this system.</b>").arg(drv);
         }
