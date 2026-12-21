@@ -75,7 +75,10 @@ inline QString notepatraResolvedCodeFamily() {
     return notepatraDefaultCodeFamily();
 }
 
+inline void notepatraInstallFontFallbacks();  // below
+
 inline QFont notepatraUiFont(int pointSize = -1, int weight = QFont::Normal) {
+    notepatraInstallFontFallbacks();
     QFont font(notepatraDefaultUiFamily(), pointSize > 0 ? pointSize : 10, weight);
     font.setStyleStrategy(QFont::PreferAntialias);
     return font;
@@ -115,24 +118,73 @@ inline QStringList notepatraDevanagariFamilies() {
             "Devanagari Sangam MN", "Lohit Devanagari"};
 }
 
-// Register script fallbacks for a monospace family. Monospace fonts carry no
-// Devanagari, and Qt's own fallback on Linux picked FreeMono, which draws
-// every letter separately: no conjuncts, vowel signs in the wrong place.
-// QScintilla hands Qt only a family NAME, so QFont::setFamilies() cannot
-// reach it; substitutions are per family name and are what Qt consults when
-// the family lacks a glyph. Idempotent and cheap after the first call.
+// Colour emoji fonts, per platform. Only the first installed one is used as
+// a fallback: a monochrome emoji font found first by Qt's own fallback drew
+// flags as two letters and ZWJ families as separate people.
+inline QStringList notepatraColorEmojiFamilies() {
+    return {"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Twemoji Mozilla"};
+}
+
+inline QString notepatraInstalledColorEmojiFamily() {
+    static const QString family = notepatraFirstAvailableFamily(notepatraColorEmojiFamilies());
+    return family;
+}
+
+// Register script fallbacks for a family: Devanagari families, then the
+// installed colour emoji font. Monospace fonts carry no Devanagari, and Qt's
+// own fallback on Linux picked FreeMono, which draws every letter
+// separately: no conjuncts, vowel signs in the wrong place. QScintilla hands
+// Qt only a family NAME, so QFont::setFamilies() cannot reach it;
+// substitutions are per family name and are what Qt consults when the
+// family lacks a glyph. Idempotent and cheap after the first call.
 inline void notepatraEnsureScriptFallbacks(const QString &family) {
     if (family.isEmpty()) return;
     const QStringList have = QFont::substitutes(family);
     QStringList add;
     for (const QString &f : notepatraDevanagariFamilies())
         if (!have.contains(f, Qt::CaseInsensitive)) add << f;
+    const QString emoji = notepatraInstalledColorEmojiFamily();
+    if (!emoji.isEmpty() && !have.contains(emoji, Qt::CaseInsensitive)) add << emoji;
     if (!add.isEmpty()) QFont::insertSubstitutions(family, add);
+}
+
+// The same fallbacks for the generic and default family names other widgets
+// ask for ("monospace" in style sheets and HTML, the system fixed and UI
+// fonts), so Hindi and emoji render wherever text is drawn. Once per run.
+inline void notepatraInstallFontFallbacks() {
+    static bool done = false;
+    if (done) return;
+    done = true;
+    for (const QString &f : {QStringLiteral("monospace"), QStringLiteral("Monospace"),
+                             QStringLiteral("Sans Serif"), QStringLiteral("sans-serif"),
+                             QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
+                             QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(),
+                             notepatraDefaultUiFamily(), notepatraDefaultCodeFamily()})
+        notepatraEnsureScriptFallbacks(f);
+}
+
+// A concrete monospace family for widgets outside the editor (diff views,
+// logs, Markdown code, terminals), with the fallbacks above. Unlike
+// notepatraCodeFont() it does not read the config, so light test targets
+// that compile a single widget can use it.
+inline QString notepatraMonoFamily() {
+    notepatraInstallFontFallbacks();
+    const QString family = notepatraDefaultCodeFamily();
+    notepatraEnsureScriptFallbacks(family);
+    return family;
+}
+
+inline QFont notepatraMonoFont(int pointSize = 10) {
+    QFont font(notepatraMonoFamily(), pointSize);
+    font.setFixedPitch(true);
+    font.setStyleHint(QFont::Monospace, QFont::PreferAntialias);
+    return font;
 }
 
 inline QFont notepatraCodeFont(int pointSize = -1, int weight = QFont::Normal) {
     const int resolvedPointSize = pointSize > 0 ? pointSize : qMax(10, Config::instance().fontSize);
     const QString family = notepatraResolvedCodeFamily();
+    notepatraInstallFontFallbacks();
     notepatraEnsureScriptFallbacks(family);
     QFont font(family, resolvedPointSize, weight);
     font.setFixedPitch(true);
@@ -155,9 +207,14 @@ inline QFont notepatraCodeFont(int pointSize = -1, int weight = QFont::Normal) {
     "\"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", " \
     "\"Twemoji Mozilla\", \"Twitter Color Emoji\", \"Symbola\""
 
+#define NOTEPATRA_DEVANAGARI_FALLBACK \
+    "\"Noto Sans Devanagari\", \"Nirmala UI\", \"Mangal\", \"Kohinoor Devanagari\", " \
+    "\"Devanagari Sangam MN\", \"Lohit Devanagari\""
+
 inline QString notepatraUiCssFamily() {
     return "\"Inter\", \"Segoe UI\", \"SF Pro Text\", \"Noto Sans\", \"Cantarell\", "
-           "\"Ubuntu\", \"DejaVu Sans\", " NOTEPATRA_EMOJI_FALLBACK ", sans-serif";
+           "\"Ubuntu\", \"DejaVu Sans\", " NOTEPATRA_DEVANAGARI_FALLBACK ", "
+           NOTEPATRA_EMOJI_FALLBACK ", sans-serif";
 }
 
 inline QString notepatraCodeCssFamily() {
@@ -165,7 +222,8 @@ inline QString notepatraCodeCssFamily() {
            "\"JetBrains Mono\", \"Cascadia Code\", \"IBM Plex Mono\", "
            "\"Monaspace Neon\", \"Fira Code\", \"SF Mono\", \"Menlo\", "
            "\"Consolas\", \"DejaVu Sans Mono\", \"Liberation Mono\", "
-           "\"Noto Sans Mono\", \"Cousine\", " NOTEPATRA_EMOJI_FALLBACK ", monospace";
+           "\"Noto Sans Mono\", \"Cousine\", " NOTEPATRA_DEVANAGARI_FALLBACK ", "
+           NOTEPATRA_EMOJI_FALLBACK ", monospace";
 }
 
 #endif

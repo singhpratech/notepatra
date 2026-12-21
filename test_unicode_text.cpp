@@ -28,8 +28,15 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTreeWidget>
-#include "src/text_search.h"
+#include "text_search.h"
 #include <QElapsedTimer>
+#include "preview_pane.h"
+#include "gitpanel.h"
+#include "terminal.h"
+#include <QTextBrowser>
+#include <QPlainTextEdit>
+#include <QTextEdit>
+#include <QTextBlock>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QThread>
@@ -907,6 +914,138 @@ static void testGraphemeCaret() {
     }
 }
 
+// ── F4 / E2: monospace widgets and colour emoji ──────────────────────────────
+// Widgets outside the editor asked Qt for "monospace" (or the system fixed
+// font), whose Devanagari fallback on Linux was FreeMono: no conjuncts. And
+// no family had a colour-emoji fallback, so flags drew as two letters.
+static void waitMs(int ms) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) QApplication::processEvents(QEventLoop::AllEvents, 20);
+}
+
+static void testWidgetFontFallbacks(const QString &dir) {
+    std::printf("-- monospace widgets and colour emoji fallbacks\n");
+    const QString hindi = u("हिन्दी कर्म क्षत्रिय");
+    const QString emoji = u("🇮🇳👨‍👩‍👧👍🏽");
+    const QString colorEmoji = notepatraInstalledColorEmojiFamily();
+    const bool haveDeva = QFontDatabase().families().contains("Noto Sans Devanagari");
+    const QString mono = notepatraMonoFamily();
+    for (const QString &fam : {mono, QStringLiteral("monospace"),
+                               QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
+                               notepatraDefaultUiFamily(), notepatraResolvedCodeFamily()}) {
+        const QStringList subs = QFont::substitutes(fam);
+        EXPECT(QString("%1 has Devanagari fallbacks").arg(fam).toUtf8().constData(),
+               subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive) &&
+                   subs.contains("Nirmala UI", Qt::CaseInsensitive));
+        if (!colorEmoji.isEmpty())
+            EXPECT(QString("%1 has the colour emoji fallback").arg(fam).toUtf8().constData(),
+                   subs.contains(colorEmoji, Qt::CaseInsensitive));
+    }
+    auto drawsWith = [&](const char *what, const QFont &f) {
+        if (haveDeva) {
+            const QStringList fams = glyphFamilies(f, hindi);
+            EXPECT(QString("%1: Hindi drawn with Noto Sans Devanagari (%2)")
+                       .arg(what, fams.join(",")).toUtf8().constData(),
+                   fams.contains("Noto Sans Devanagari", Qt::CaseInsensitive) &&
+                       !fams.contains("FreeMono", Qt::CaseInsensitive));
+        }
+        if (!colorEmoji.isEmpty()) {
+            const QStringList fams = glyphFamilies(f, emoji);
+            bool allColor = !fams.isEmpty();
+            for (const QString &fam : fams)
+                allColor = allColor && fam.compare(colorEmoji, Qt::CaseInsensitive) == 0;
+            EXPECT(QString("%1: emoji drawn with %2 (%3)").arg(what, colorEmoji, fams.join(","))
+                       .toUtf8().constData(),
+                   allColor);
+        }
+    };
+    drawsWith("code font", notepatraCodeFont());
+    drawsWith("UI font", notepatraUiFont());
+    drawsWith("widget mono font", notepatraMonoFont(10));
+    drawsWith("generic monospace", QFont("monospace", 10));
+
+    const QString shotDir = qEnvironmentVariable("NOTEPATRA_TEST_SHOT_DIR");
+    const QString sample = hindi + "  " + emoji + u("  ❤️ 1️⃣ 🏳️‍🌈  code = 42;");
+
+    // Markdown preview: the code block's font.
+    Editor md;
+    md.setLanguage("Markdown");
+    md.setText(u("# शीर्षक 🇮🇳\n\nपाठ और `कोड 👍🏽`\n\n```\n") + sample + "\n```\n");
+    PreviewPane pp;
+    pp.resize(700, 300);
+    pp.setSource(&md);
+    pp.show();
+    waitMs(800);
+    QTextBrowser *browser = pp.findChild<QTextBrowser *>();
+    QString codeFamily;
+    if (browser) {
+        for (QTextBlock b = browser->document()->begin(); b.isValid(); b = b.next())
+            if (b.text().contains(u("कर्म")))
+                for (auto it = b.begin(); !it.atEnd(); ++it)
+                    if (it.fragment().text().contains(u("कर्म"))) {
+                        const QTextCharFormat cf = it.fragment().charFormat();
+                        codeFamily = cf.fontFamilies().toStringList().value(0, cf.fontFamily());
+                        drawsWith("Markdown preview code", cf.font());
+                    }
+    }
+    EXPECT(QString("Markdown preview code uses %1 (got %2)").arg(mono, codeFamily)
+               .toUtf8().constData(),
+           codeFamily == mono);
+
+    // Git panel diff view.
+    GitPanel gp;
+    QPlainTextEdit *diff = nullptr;
+    for (QPlainTextEdit *pe : gp.findChildren<QPlainTextEdit *>())
+        if (pe->lineWrapMode() == QPlainTextEdit::NoWrap && pe->isReadOnly()) diff = pe;
+    EXPECT("git diff view found", diff != nullptr);
+    if (diff) {
+        EXPECT(QString("git diff view uses %1 (got %2)").arg(mono, diff->font().family())
+                   .toUtf8().constData(),
+               diff->font().family() == mono);
+        drawsWith("git diff view", diff->font());
+    }
+
+    // Terminal output.
+    TerminalWidget term;
+    QTextEdit *out = term.findChild<QTextEdit *>();
+    EXPECT("terminal output found", out != nullptr);
+    if (out) drawsWith("terminal", out->font());
+
+    if (!shotDir.isEmpty()) {
+        pp.grab().save(shotDir + "/preview_markdown.png");
+        if (diff) {
+            diff->setPlainText(u("diff --git a/नोट.txt b/नोट.txt\n-पुराना पाठ 🇮🇳\n+") + sample + "\n");
+            // Detached from the (repo-less, hidden) panel so it can be drawn.
+            diff->setParent(nullptr);
+            diff->resize(700, 120);
+            diff->show();
+            waitMs(200);
+            diff->grab().save(shotDir + "/git_diff.png");
+            diff->setParent(&gp);
+        }
+        if (out) {
+            out->setPlainText(u("$ echo ") + sample + "\n" + sample + "\n");
+            term.resize(700, 160);
+            term.show();
+            waitMs(200);
+            term.grab().save(shotDir + "/terminal.png");
+        }
+        for (const char *theme : {"Light", "Dark", "Monokai"}) {
+            Editor ed;
+            ed.resize(700, 110);
+            ed.applyTheme(theme);
+            ed.setText(sample + u("\nपंक्ति: ४ 4   स्तंभ: २२ 22  👨‍👩‍👧 👍🏽 ✌🏽 ©️ ⛹️‍♀️\n"));
+            ed.show();
+            waitMs(200);
+            ed.grab().save(QString("%1/editor_emoji_%2.png").arg(shotDir, theme));
+        }
+        std::printf("  saved preview, git diff, terminal and editor shots in %s\n",
+                    shotDir.toUtf8().constData());
+    }
+    Q_UNUSED(dir);
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -917,7 +1056,7 @@ int main(int argc, char *argv[]) {
     qputenv("APPDATA", cfg.path().toUtf8());
     qputenv("USERPROFILE", cfg.path().toUtf8());
 #endif
-    qputenv("QT_QPA_PLATFORM", "offscreen");
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
     setvbuf(stdout, nullptr, _IONBF, 0);
 
     QApplication app(argc, argv);
@@ -945,6 +1084,7 @@ int main(int argc, char *argv[]) {
     testUnicodeCompletion();
     testCanonicalSearch(mw, ed, wd.path());
     testGraphemeCaret();
+    testWidgetFontFallbacks(wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

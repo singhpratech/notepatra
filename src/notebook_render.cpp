@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "notebook_render.h"
+#include "fonts.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -57,7 +58,7 @@ QString markdownToHtml(const QString &md, const Colors *colors) {
     }
     QTextCursor cur(&doc);
     QTextCharFormat mono;
-    mono.setFontFamily(QStringLiteral("monospace"));
+    mono.setFontFamily(notepatraMonoFamily());  // with Devanagari + emoji fallbacks
     mono.setFontFixedPitch(true);
     for (const QTextBlock &b : qAsConst(codeBlocks)) {
         QTextBlockFormat bf;

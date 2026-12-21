@@ -14,6 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────
 
 #include "inlineedit.h"
+#include "fonts.h"
 
 #include "inlineedit_diff.h"
 #include "ollama.h"
@@ -127,7 +128,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         m_streamEdit = new QPlainTextEdit(page);
         m_streamEdit->setReadOnly(true);
         QFont mono = m_streamEdit->font();
-        mono.setFamily("monospace");
+        mono.setFamily(notepatraMonoFamily());
         m_streamEdit->setFont(mono);
         v->addWidget(m_streamEdit, 1);
 
@@ -158,7 +159,7 @@ InlineEditDialog::InlineEditDialog(const QString &selectedText,
         m_oldView->setReadOnly(true);
         m_oldView->setLineWrapMode(QTextEdit::NoWrap);
         QFont mono = m_oldView->font();
-        mono.setFamily("monospace");
+        mono.setFamily(notepatraMonoFamily());
         m_oldView->setFont(mono);
 
         m_newView = new QTextEdit(page);

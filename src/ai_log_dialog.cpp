@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "ai_log_dialog.h"
+#include "fonts.h"
 #include "ai_interaction_log.h"
 #include "config.h"
 
@@ -134,7 +135,7 @@ AiLogDialog::AiLogDialog(QWidget *parent) : QDialog(parent) {
     m_detail = new QPlainTextEdit;
     m_detail->setReadOnly(true);
     m_detail->setPlaceholderText(tr("Select a row to view the full content."));
-    QFont mono("Monospace"); mono.setStyleHint(QFont::TypeWriter);
+    QFont mono(notepatraMonoFamily()); mono.setStyleHint(QFont::TypeWriter);
     m_detail->setFont(mono);
     split->addWidget(m_detail);
     split->setStretchFactor(0, 3);

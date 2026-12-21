@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "diagram_editor.h"
+#include "../fonts.h"
 
 #include "diagram_ai_dialog.h"
 #include "diagram_view.h"
@@ -120,7 +121,8 @@ DiagramEditor::DiagramEditor(QWidget *parent) : QWidget(parent) {
     m_edit->setObjectName("diagramSource");
     m_edit->setLineWrapMode(QPlainTextEdit::NoWrap);
     m_edit->setTabStopDistance(28);
-    const QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    mono.setFamily(notepatraMonoFamily());
     m_edit->setFont(mono);
     m_edit->setPlaceholderText("Write .npd here — or pick New ▾ for a template.\n\n"
                                "node a (Start)\nnode b [Process]\na -> b : go");
@@ -292,7 +294,7 @@ void DiagramEditor::importMermaid() {
     auto *lay = new QVBoxLayout(&dlg);
     lay->addWidget(new QLabel("Paste a Mermaid flowchart, then Import:", &dlg));
     auto *edit = new QPlainTextEdit(&dlg);
-    edit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    edit->setFont(notepatraMonoFont(QFontDatabase::systemFont(QFontDatabase::FixedFont).pointSize()));
     edit->setPlaceholderText("flowchart TD\n"
                              "  A[Start] --> B{OK?}\n"
                              "  B -->|yes| C[Done]\n"
