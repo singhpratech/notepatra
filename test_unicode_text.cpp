@@ -274,6 +274,55 @@ static void testRegexFindNextAgreesWithCount(MainWindow &mw, Editor *ed) {
     dlg.close();
 }
 
+// ── Fix 5: no silent '?' when a legacy encoding cannot hold the text ─────────
+// Encoding > Convert to ANSI / ISO-8859-1 then Save wrote every Hindi letter
+// as '?' without a word. Convert and Save now refuse and say why; the check is
+// a plain function so it is testable without a message box.
+static QByteArray readAll(const QString &path) {
+    QFile f(path);
+    f.open(QIODevice::ReadOnly);
+    return f.readAll();
+}
+
+static void testLegacyEncodingRefusesLoss(const QString &dir) {
+    std::printf("-- legacy encodings refuse unencodable text\n");
+    Editor ed;
+    ed.setText(u("café\nकर्म\n"));
+    QString problem;
+    EXPECT("Convert to ANSI refuses Hindi text",
+           !ed.convertEncoding("ANSI (Windows-1252)", &problem));
+    EXPECT("refusal names the first character and line",
+           problem.contains("U+0915") && problem.contains("line 2"));
+    EXPECT("encoding unchanged after refusal", ed.encoding() == "UTF-8");
+    problem.clear();
+    EXPECT("Convert to ISO-8859-1 refuses Hindi text", !ed.convertEncoding("ISO-8859-1", &problem));
+    EXPECT("ISO-8859-1 refusal has a message", !problem.isEmpty());
+
+    ed.setText(u("café naïve\n"));
+    EXPECT("Convert to ANSI accepts Latin text", ed.convertEncoding("ANSI (Windows-1252)"));
+    EXPECT("encoding switched", ed.encoding() == "ANSI (Windows-1252)");
+
+    // Save in a legacy encoding with text it cannot hold: refused, file kept.
+    const QString path = dir + "/legacy.txt";
+    writeFile(path, "original\n");
+    ed.setText(u("café कर्म 😀\n"));
+    EXPECT("Save in ANSI with Hindi text is refused", !ed.saveFile(path));
+    EXPECT("refused Save explains why", ed.lastSaveError().contains("U+0915"));
+    EXPECT("refused Save left the file untouched", readAll(path) == "original\n");
+    EXPECT("unencodable count includes the emoji",
+           Editor::unencodableReport("ANSI (Windows-1252)", u("😀")).contains("U+1F600"));
+
+    // Encodable text still saves, byte-exact.
+    ed.setText(u("café €5\n"));
+    EXPECT("Save in ANSI with Latin text works", ed.saveFile(path));
+    EXPECT("ANSI bytes are cp1252", readAll(path) == QByteArray("caf\xE9 \x80" "5\n"));
+    EXPECT("€ is not ISO-8859-1",
+           !Editor::unencodableReport("ISO-8859-1", u("€")).isEmpty());
+    EXPECT("UTF-8 never refuses", Editor::unencodableReport("UTF-8", u("कर्म 😀")).isEmpty());
+    EXPECT("UTF-16 never refuses",
+           Editor::unencodableReport("UTF-16 LE BOM", u("कर्म 😀")).isEmpty());
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -303,6 +352,7 @@ int main(int argc, char *argv[]) {
 
     testWholeWordNonAscii(mw, ed, wd.path());
     testRegexFindNextAgreesWithCount(mw, ed);
+    testLegacyEncodingRefusesLoss(wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -1685,6 +1685,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
         if (ed && !ed->filePath().isEmpty()) {
             if (!ed->saveFile()) {
                 QMessageBox::warning(this, QStringLiteral("Save failed"),
+                    !ed->lastSaveError().isEmpty() ? ed->lastSaveError() :
                     QStringLiteral("Could not write to:\n\n%1")
                         .arg(QDir::toNativeSeparators(ed->filePath())));
                 return;
@@ -3115,7 +3116,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
                         return r;
                     }
                 } else {
-                    ed->convertEncoding(enc); // Encoding > Convert to
+                    QString problem; // Encoding > Convert to
+                    if (!ed->convertEncoding(enc, &problem)) {
+                        *err = problem;
+                        return r;
+                    }
                 }
                 if (m_tabs->currentIndex() == i) m_statusBar->updateEncoding(enc);
                 r[QStringLiteral("encoding")] = ed->encoding();
@@ -3860,6 +3865,7 @@ void MainWindow::saveFile() {
         // on stale data ("looked saved, wasn't").
         if (!e->saveFile()) {
             QMessageBox::warning(this, QStringLiteral("Save failed"),
+                !e->lastSaveError().isEmpty() ? e->lastSaveError() :
                 QStringLiteral("Could not write to:\n\n%1\n\n"
                                "The file may be read-only, locked by another "
                                "application, or you may lack write permission.")
@@ -3944,6 +3950,7 @@ void MainWindow::saveFileAs() {
     // errors and the user was previously left believing the file had saved.
     if (!e->saveFile(path)) {
         QMessageBox::warning(this, QStringLiteral("Save failed"),
+            !e->lastSaveError().isEmpty() ? e->lastSaveError() :
             QStringLiteral("Could not write to:\n\n%1\n\n"
                            "The path may be invalid, the target drive read-only, "
                            "or you may lack write permission.")
@@ -5271,7 +5278,11 @@ void MainWindow::buildMenus() {
     for (const QString &encName : convertEncs) {
         encConvertMenu->addAction(encName, this, [this, E, encName]() {
             auto *e = E(); if (!e) return;
-            e->convertEncoding(encName);
+            QString problem;
+            if (!e->convertEncoding(encName, &problem)) {
+                QMessageBox::warning(this, QStringLiteral("Cannot convert"), problem);
+                return;
+            }
             m_statusBar->updateEncoding(encName);
         });
     }

@@ -47,7 +47,21 @@ public:
     // adds/removes BOM as appropriate).
     void setEncoding(const QString &name);
     bool reloadWithEncoding(const QString &name, bool force = false);
-    void convertEncoding(const QString &name);
+    // Returns false (and leaves the encoding alone) when the document holds
+    // characters the target encoding cannot store, e.g. Hindi in
+    // Windows-1252: saving would have written them as '?'. *problem gets a
+    // message for the user.
+    bool convertEncoding(const QString &name, QString *problem = nullptr);
+
+    // Empty when every character of `text` can be written in `encoding`;
+    // otherwise a user-facing message naming the first character that
+    // cannot. Unicode encodings (UTF-8/16/32) always return empty.
+    static QString unencodableReport(const QString &encoding, const QString &text);
+
+    // Why the last saveFile() returned false, when it refused on purpose
+    // (unencodable characters). Empty after a successful save or a plain
+    // write error.
+    QString lastSaveError() const { return m_lastSaveError; }
 
     // v0.1.42 — EOL mode by name. Updates QsciScintilla's eol mode AND
     // m_eolName so the status bar reflects the change. Optionally
@@ -213,6 +227,7 @@ private:
     QString m_filePath;
     QString m_language = "Plain Text";
     QString m_encoding = "UTF-8";
+    QString m_lastSaveError;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the

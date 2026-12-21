@@ -508,14 +508,64 @@ void Editor::setEncoding(const QString &name) {
     emit encodingChanged(m_encoding);
 }
 
-void Editor::convertEncoding(const QString &name) {
+// The legacy single-byte codec for an encoding label, or nullptr for the
+// Unicode encodings (UTF-8/16/32 store every character).
+static QTextCodec *legacyCodecFor(const QString &enc) {
+    const QString lower = enc.toLower();
+    if (enc.isEmpty() || lower.startsWith(QLatin1String("utf"))) return nullptr;
+    QTextCodec *codec = QTextCodec::codecForName(enc.toUtf8());
+    if (!codec) {
+        if (lower.contains("ansi") || lower.contains("windows-1252"))
+            codec = QTextCodec::codecForName("Windows-1252");
+        else if (lower.contains("iso-8859-1") || lower.contains("latin-1"))
+            codec = QTextCodec::codecForName("ISO 8859-1");
+    }
+    return codec;
+}
+
+QString Editor::unencodableReport(const QString &encoding, const QString &text) {
+    QTextCodec *codec = legacyCodecFor(encoding);
+    if (!codec || codec->canEncode(text)) return QString();
+    // Slow path only when something is lost: find the first offender and
+    // count them, walking code points (surrogate pairs stay together).
+    int count = 0, firstLine = 0;
+    QString first;
+    int line = 1;
+    for (int i = 0; i < text.size(); ++i) {
+        const QChar c = text.at(i);
+        if (c == QLatin1Char('\n')) { ++line; continue; }
+        if (c.unicode() < 0x80) continue;
+        const int len = (c.isHighSurrogate() && i + 1 < text.size()) ? 2 : 1;
+        const QString cp = text.mid(i, len);
+        if (!codec->canEncode(cp)) {
+            if (count++ == 0) { first = cp; firstLine = line; }
+        }
+        i += len - 1;
+    }
+    if (count == 0) return QString();
+    const uint ucs = first.toUcs4().value(0);
+    return QStringLiteral("%1 cannot store %2 character(s) in this document, starting with "
+                          "\"%3\" (U+%4) on line %5. Saving in %1 would replace them with "
+                          "'?'. Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).")
+        .arg(encoding).arg(count).arg(first)
+        .arg(QString::number(ucs, 16).toUpper().rightJustified(4, QLatin1Char('0')))
+        .arg(firstLine);
+}
+
+bool Editor::convertEncoding(const QString &name, QString *problem) {
     // Keep the current QString text in memory (Qt strings are unicode);
     // only the LABEL changes. Next saveFile() writes bytes in the new
     // encoding. Marks the buffer dirty so the user is prompted to save.
-    if (m_encoding == name) return;
+    if (m_encoding == name) return true;
+    const QString report = unencodableReport(name, text());
+    if (!report.isEmpty()) {
+        if (problem) *problem = report;
+        return false;
+    }
     m_encoding = name;
     setModified(true);
     emit encodingChanged(m_encoding);
+    return true;
 }
 
 bool Editor::reloadWithEncoding(const QString &name, bool force) {
@@ -950,6 +1000,12 @@ bool Editor::saveFile(const QString &path) {
     const QString textOut = text();
     QByteArray bytes;
     const QString enc = m_encoding;
+
+    // Refuse to write a legacy encoding that cannot hold the text: the codec
+    // would turn every such character into '?' and the user would find out
+    // only after reopening the file.
+    m_lastSaveError = unencodableReport(enc, textOut);
+    if (!m_lastSaveError.isEmpty()) return false;
 
     // v0.1.78 — full BOM round-trip. Pre-v0.1.78, opening a UTF-16 LE BOM
     // file (e.g. SQL Server Generate-Scripts output) and saving it would
