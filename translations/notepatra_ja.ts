@@ -1281,7 +1281,7 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location line="+1"/>
         <source>Earlier steps of this turn were reduced to one line each.</source>
-        <translation>このターンの以前のステップはそれぞれ 1 行に短縮されました。</translation>
+        <translation>このターンの以前のステップはそれぞれ一行に短縮されました。</translation>
     </message>
     <message>
         <location line="+1"/>
