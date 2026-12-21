@@ -52,6 +52,10 @@ pub const SCHEMES: &[SchemeInfo] = &[
     s("te", "Telugu", "తెలుగు", "Telu", "phonetic", false),
     s("kn", "Kannada", "ಕನ್ನಡ", "Knda", "phonetic", false),
     s("ml", "Malayalam", "മലയാളം", "Mlym", "phonetic", false),
+    s("fr", "French", "Français", "Latn", "accents", false),
+    s("es", "Spanish", "Español", "Latn", "accents", false),
+    s("de", "German", "Deutsch", "Latn", "accents", false),
+    s("pt", "Portuguese", "Português", "Latn", "accents", false),
 ];
 
 const fn s(

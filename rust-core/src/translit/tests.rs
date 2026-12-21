@@ -83,6 +83,10 @@ corpus_test!(corpus_ta, "ta", "ta.tsv", 50);
 corpus_test!(corpus_te, "te", "te.tsv", 50);
 corpus_test!(corpus_kn, "kn", "kn.tsv", 50);
 corpus_test!(corpus_ml, "ml", "ml.tsv", 50);
+corpus_test!(corpus_fr, "fr", "fr.tsv", 60);
+corpus_test!(corpus_es, "es", "es.tsv", 60);
+corpus_test!(corpus_de, "de", "de.tsv", 60);
+corpus_test!(corpus_pt, "pt", "pt.tsv", 60);
 
 #[test]
 fn debug_dump() {
