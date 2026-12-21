@@ -4647,6 +4647,27 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_i18n_ui_audit")
 endif()
 
+# v0.1.139 — every Qt test binary can run under a UI language: one that does
+# not already compile src/ui_language.cpp (the ${SOURCES} integration tests
+# do) gets it here, so its NOTEPATRA_UI_LANGUAGE startup hook installs the
+# catalogues from NOTEPATRA_I18N_DIR for scripts/i18n-suite.sh (the leak run
+# covers the wire, MCP and AI tool tests this way). Unset, it does nothing.
+if(NOTEPATRA_BUILD_TESTS)
+    get_property(_np_i18n_targets DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_t IN LISTS _np_i18n_targets)
+        if(NOT _t MATCHES "^test_")
+            continue()
+        endif()
+        get_target_property(_type ${_t} TYPE)
+        get_target_property(_srcs ${_t} SOURCES)
+        get_target_property(_libs ${_t} LINK_LIBRARIES)
+        if(_type STREQUAL "EXECUTABLE" AND _libs MATCHES "Qt5::"
+           AND NOT _srcs MATCHES "ui_language\\.cpp")
+            target_sources(${_t} PRIVATE "${CMAKE_SOURCE_DIR}/src/ui_language.cpp")
+        endif()
+    endforeach()
+endif()
+
 # v0.1.57 hit a CI regression because test_edit_plan was registered with
 # CTest but missing from build.yml's hardcoded --target list — this
 # discovery loop prevents that class of failure forever.
