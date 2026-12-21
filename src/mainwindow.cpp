@@ -4681,6 +4681,7 @@ void MainWindow::buildMenus() {
         m_emojiPicker->popupFor(target);
     }, Shortcuts::emojiPicker());
     emojiAct->setObjectName(QStringLiteral("actionEmojiPicker"));
+    //: Shortcut Alt+X: no top-level menu (File, Edit, ...) may use X as its Alt letter.
     auto *unicodeAct = insertMenu->addAction(tr("Toggle &Unicode Code / Character"), this, [this, E, textTarget]() {
         Editor *e = E();
         QWidget *target = textTarget();

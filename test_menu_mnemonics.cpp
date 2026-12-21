@@ -9,7 +9,10 @@
 //     submenus included, plus every other QMenu the window owns;
 //   - the editor's right-click menu;
 //   - the Search Results right-click menu (on a match row);
-//   - each page of the Find / Replace dialog, with the dialog's own buttons.
+//   - each page of the Find / Replace dialog, with the dialog's own buttons;
+//   - the menu bar against the window's Alt+<key> shortcuts (Alt+X, Alt+0...):
+//     a top-level menu on the same key swallows the shortcut. Runs in the UI
+//     language under scripts/i18n-suite.sh, so a translation cannot take it.
 
 #include "editor.h"
 #include "findreplace.h"
@@ -28,6 +31,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QSet>
+#include <QShortcut>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -119,6 +123,43 @@ static int checkWindowMenus(MainWindow &mw, const QString &layout) {
     return menus;
 }
 
+// Single-key Alt shortcuts (Alt+X, not Alt+Shift+X or Ctrl+Alt+X) of every
+// action and QShortcut the window owns: "Alt+X" -> who registered it.
+static QHash<QKeySequence, QStringList> altShortcuts(MainWindow &mw) {
+    QHash<QKeySequence, QStringList> out;
+    auto add = [&](const QKeySequence &k, const QString &who) {
+        if (k.count() != 1) return;
+        const int code = k[0];
+        if ((code & int(Qt::KeyboardModifierMask)) != int(Qt::AltModifier)) return;
+        out[k] << who;
+    };
+    for (QAction *a : mw.findChildren<QAction *>())
+        for (const QKeySequence &k : a->shortcuts())
+            add(k, plain(a->text()).isEmpty() ? a->objectName() : plain(a->text()));
+    for (QShortcut *sc : mw.findChildren<QShortcut *>())
+        add(sc->key(), sc->objectName().isEmpty() ? QStringLiteral("QShortcut") : sc->objectName());
+    return out;
+}
+
+static void checkMenuBarVsAltShortcuts(MainWindow &mw) {
+    const QHash<QKeySequence, QStringList> alt = altShortcuts(mw);
+    check(QStringLiteral("the window has Alt+<key> shortcuts to check (%1)").arg(alt.size()),
+          alt.contains(QKeySequence(QStringLiteral("Alt+X"))));
+    int menus = 0;
+    const int failBefore = g_fail;
+    for (QAction *a : mw.menuBar()->actions()) {
+        if (!a->menu() || !a->isVisible()) continue;
+        ++menus;
+        const QKeySequence key = QKeySequence::mnemonic(a->text());
+        if (key.isEmpty() || !alt.contains(key)) continue;
+        check(QStringLiteral("menu bar: %1 does not take %2").arg(plain(a->text()), key.toString()),
+              false, QStringLiteral("%1 is the shortcut of: %2")
+                         .arg(key.toString(), alt.value(key).join(QStringLiteral(" | "))));
+    }
+    check(QStringLiteral("menu bar: %1 top-level menus, none on an Alt+<key> shortcut").arg(menus),
+          menus >= 5 && g_fail == failBefore);
+}
+
 // Opens a popup with `open`, returns the texts of the menu that showed.
 static QStringList popupTexts(const std::function<void()> &open, bool *shown) {
     QStringList texts;
@@ -186,6 +227,9 @@ int main(int argc, char *argv[]) {
     mw.show();
     QApplication::processEvents();
     checkWindowMenus(mw, QStringLiteral("full"));
+
+    std::printf("-- menu bar vs Alt+<key> shortcuts --\n");
+    checkMenuBarVsAltShortcuts(mw);
 
     std::printf("-- editor right-click menu --\n");
     {
