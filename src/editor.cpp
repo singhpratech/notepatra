@@ -114,6 +114,7 @@
 
 #include <QAction>
 #include <QContextMenuEvent>
+#include <QCoreApplication>
 #include <QFile>
 #include <QFont>
 #include <QColor>
@@ -298,7 +299,8 @@ protected:
         painter.drawLine(m_viewportPos.x(), 0, m_viewportPos.x(), height());
         painter.drawLine(0, m_viewportPos.y(), width(), m_viewportPos.y());
 
-        const QString label = QString("%1 px, %2 px").arg(m_documentPx.x()).arg(m_documentPx.y());
+        //: Crosshair readout: %1 = x, %2 = y position in pixels
+        const QString label = QCoreApplication::translate("Editor", "%1 px, %2 px").arg(m_documentPx.x()).arg(m_documentPx.y());
         painter.setFont(notepatraUiFont(9, QFont::DemiBold));
         QFontMetrics metrics(painter.font());
         QRect bubble(0, 0, metrics.horizontalAdvance(label) + 14, metrics.height() + 8);
@@ -869,7 +871,7 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
         if (errorOut)
             *errorOut = tr("\"%1\": %2").arg(QFileInfo(path).fileName(), result.errorMsg);
         else if (windowVisible)
-            QMessageBox::warning(this, "Error", result.errorMsg);
+            QMessageBox::warning(this, tr("Error"), result.errorMsg);
         return false;
     }
 
@@ -1004,8 +1006,8 @@ bool Editor::saveFile(const QString &path) {
                 codec = QTextCodec::codecForName("ISO 8859-1");
         }
         if (!codec) {
-            QMessageBox::warning(this, "Unknown encoding",
-                QString("Could not find a codec for %1. Falling back to UTF-8.").arg(enc));
+            QMessageBox::warning(this, tr("Unknown encoding"),
+                tr("Could not find a codec for %1. Falling back to UTF-8.").arg(enc));
             bytes = textOut.toUtf8();
         } else {
             bytes = codec->fromUnicode(textOut);
@@ -1185,7 +1187,7 @@ void Editor::updateMeasurementTheme() {
         m_rulerCorner->setStyleSheet(QString(
             "background: %1; border-right: 1px solid %2; border-bottom: 1px solid %2;")
             .arg(theme.bg.name(), theme.border.name()));
-        m_rulerCorner->setToolTip("Pixel rulers");
+        m_rulerCorner->setToolTip(tr("Pixel rulers"));
     }
 }
 

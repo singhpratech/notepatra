@@ -119,11 +119,11 @@ void MergeHelperWidget::buildRowsUi() {
         rowLayout->setContentsMargins(6, 4, 6, 4);
         rowLayout->setSpacing(6);
 
-        const QString oursLbl = r.oursLabel.isEmpty() ? QStringLiteral("ours")
+        const QString oursLbl = r.oursLabel.isEmpty() ? tr("ours", "git merge: our side of a conflict")
                                                       : r.oursLabel;
-        const QString theirsLbl = r.theirsLabel.isEmpty() ? QStringLiteral("theirs")
+        const QString theirsLbl = r.theirsLabel.isEmpty() ? tr("theirs", "git merge: their side of a conflict")
                                                           : r.theirsLabel;
-        auto *label = new QLabel(QString("Conflict %1/%2 — %3 ↔ %4 (line %5)")
+        auto *label = new QLabel(tr("Conflict %1/%2 — %3 ↔ %4 (line %5)")
                                      .arg(i + 1)
                                      .arg(m_regions.size())
                                      .arg(oursLbl, theirsLbl)
@@ -131,7 +131,7 @@ void MergeHelperWidget::buildRowsUi() {
         label->setStyleSheet("font-weight: 600;");
         rowLayout->addWidget(label, 1);
 
-        auto *takeOurs = new QPushButton("Take ours");
+        auto *takeOurs = new QPushButton(tr("Take ours"));
         takeOurs->setCursor(Qt::PointingHandCursor);
         takeOurs->setStyleSheet(actionBtnStyle("#2E7D32"));
         connect(takeOurs, &QPushButton::clicked, this,
@@ -141,7 +141,7 @@ void MergeHelperWidget::buildRowsUi() {
                 });
         rowLayout->addWidget(takeOurs);
 
-        auto *takeTheirs = new QPushButton("Take theirs");
+        auto *takeTheirs = new QPushButton(tr("Take theirs"));
         takeTheirs->setCursor(Qt::PointingHandCursor);
         takeTheirs->setStyleSheet(actionBtnStyle("#1565C0"));
         connect(takeTheirs, &QPushButton::clicked, this,
@@ -151,7 +151,7 @@ void MergeHelperWidget::buildRowsUi() {
                 });
         rowLayout->addWidget(takeTheirs);
 
-        auto *takeBoth = new QPushButton("Take both");
+        auto *takeBoth = new QPushButton(tr("Take both"));
         takeBoth->setCursor(Qt::PointingHandCursor);
         takeBoth->setStyleSheet(actionBtnStyle("#6A1B9A"));
         connect(takeBoth, &QPushButton::clicked, this,
@@ -167,7 +167,7 @@ void MergeHelperWidget::buildRowsUi() {
                 });
         rowLayout->addWidget(takeBoth);
 
-        auto *jumpBtn = new QPushButton("Jump →");
+        auto *jumpBtn = new QPushButton(tr("Jump →"));
         jumpBtn->setCursor(Qt::PointingHandCursor);
         jumpBtn->setStyleSheet(actionBtnStyle("#546E7A"));
         connect(jumpBtn, &QPushButton::clicked, this,
@@ -204,11 +204,11 @@ void MergeHelperWidget::applyAnnotations() {
     for (int i = 0; i < m_regions.size(); ++i) {
         const auto &r = m_regions[i];
         const QString label =
-            QString("▼ Conflict %1/%2  —  ours: %3   theirs: %4")
+            tr("▼ Conflict %1/%2  —  ours: %3   theirs: %4")
                 .arg(i + 1)
                 .arg(m_regions.size())
                 .arg(r.oursLabel.isEmpty() ? QStringLiteral("HEAD") : r.oursLabel,
-                     r.theirsLabel.isEmpty() ? QStringLiteral("incoming") : r.theirsLabel);
+                     r.theirsLabel.isEmpty() ? tr("incoming") : r.theirsLabel);
 
         const QByteArray bytes = label.toUtf8();
         m_editor->SendScintilla(QsciScintillaBase::SCI_ANNOTATIONSETTEXT,
@@ -227,7 +227,7 @@ void MergeHelperWidget::rescan() {
     if (!m_editor) {
         m_regions.clear();
         clearRowsUi();
-        if (m_header) m_header->setText("Merge helper — no editor attached.");
+        if (m_header) m_header->setText(tr("Merge helper — no editor attached."));
         return;
     }
 
@@ -235,12 +235,12 @@ void MergeHelperWidget::rescan() {
     m_regions = MergeHelper::scanConflicts(buf);
 
     const QString file =
-        m_filePath.isEmpty() ? QStringLiteral("(unsaved buffer)")
+        m_filePath.isEmpty() ? tr("(unsaved buffer)")
                              : QFileInfo(m_filePath).fileName();
 
     if (m_regions.isEmpty()) {
         if (m_header)
-            m_header->setText(QString("✓ %1 — no remaining conflicts").arg(file));
+            m_header->setText(tr("✓ %1 — no remaining conflicts").arg(file));
         clearRowsUi();
         clearAnnotations();
         emit allConflictsResolved();
@@ -248,7 +248,7 @@ void MergeHelperWidget::rescan() {
     }
 
     if (m_header)
-        m_header->setText(QString("Resolve conflicts in %1 — %2 remaining")
+        m_header->setText(tr("Resolve conflicts in %1 — %2 remaining")
                               .arg(file)
                               .arg(m_regions.size()));
 

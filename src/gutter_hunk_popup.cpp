@@ -75,13 +75,13 @@ GutterHunkPopup::GutterHunkPopup(const QString &absFilePath,
     const int firstLine = (hunk.newLen > 0) ? hunk.newStart : hunk.newStart;
     QString titleTxt;
     if (hunk.newLen > 0 && hunk.newLen != 1) {
-        titleTxt = QString("Hunk · lines %1–%2")
+        titleTxt = tr("Hunk · lines %1–%2")
                        .arg(firstLine)
                        .arg(firstLine + hunk.newLen - 1);
     } else if (hunk.newLen == 0) {
-        titleTxt = QString("Deletion at line %1").arg(firstLine);
+        titleTxt = tr("Deletion at line %1").arg(firstLine);
     } else {
-        titleTxt = QString("Hunk · line %1").arg(firstLine);
+        titleTxt = tr("Hunk · line %1").arg(firstLine);
     }
     m_titleLabel = new QLabel(titleTxt, this);
     m_titleLabel->setObjectName("hunkTitle");
