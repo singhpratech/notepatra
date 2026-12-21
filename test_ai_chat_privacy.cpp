@@ -42,6 +42,9 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QLabel>
+#include <QLineEdit>
+#include <QSpinBox>
 #include <QAbstractButton>
 #include <QFrame>
 #include <QLabel>
@@ -87,7 +90,9 @@ public:
 using TA = AIPanelTestAccess;
 
 // ── Minimal fake Ollama HTTP server ────────────────────────────────────
-// Records every request body. /api/tags lists one model; chat/generate
+// Records every request body. /api/tags lists one model, /api/show gives it
+// a 128k trained window (used only when a section sets a Context limit: the
+// default window stays 8192); chat/generate
 // requests either answer immediately or "hold" (stream one token, keep the
 // connection open) to simulate a reply in progress.
 class FakeOllama : public QObject {
@@ -142,6 +147,8 @@ private:
         b.clear();
         if (path.startsWith("/api/tags")) {
             respond(s, R"({"models":[{"name":"test-model","model":"test-model"}]})");
+        } else if (path.startsWith("/api/show")) {
+            respond(s, R"({"model_info":{"general.architecture":"llama","llama.context_length":131072}})");
         } else if (path.startsWith("/api/generate") || path.startsWith("/api/chat")) {
             chatBodies << body;
             if (holdNext) {
@@ -286,13 +293,41 @@ static void testCloudSettingsGate(AIPanel *p) {
         }
     };
 #ifdef NOTEPATRA_NO_CLOUD
-    EXPECT("cloud-free: no cloud Settings button", settingsButtons == 0);
+    // Cloud-free: the Settings button stays for the local Context limit; its
+    // dialog carries no cloud field at all (no key inputs, no providers).
+    EXPECT("cloud-free: Settings button present (context limit)", settingsButtons == 1);
+    bool hasCapSpin = false, hasCloudField = false;
+    auto inspectModal = [&]() {
+        if (QWidget *w = QApplication::activeModalWidget()) {
+            dialogSeen = true;
+            hasCapSpin = w->findChild<QSpinBox *>(QStringLiteral("aiContextCapSpin")) != nullptr;
+            // A text field outside a spin box (a spin box has its own editor).
+            for (QLineEdit *e : w->findChildren<QLineEdit *>())
+                if (!qobject_cast<QAbstractSpinBox *>(e->parentWidget())) {
+                    hasCloudField = true;
+                    std::printf("  [info] text field %s in %s\n",
+                                qPrintable(e->objectName()),
+                                e->parentWidget() ? e->parentWidget()->metaObject()->className() : "-");
+                }
+            for (QLabel *l : w->findChildren<QLabel *>())
+                if (l->text().contains(QLatin1String("OpenRouter"))
+                    || l->text().contains(QLatin1String("OpenAI"))
+                    || l->text().contains(QLatin1String("API key"), Qt::CaseInsensitive))
+                    hasCloudField = true;
+            if (auto *d = qobject_cast<QDialog *>(w)) d->reject();
+            else w->close();
+        }
+    };
+#ifndef Q_OS_WIN
     QTimer guard;
-    QObject::connect(&guard, &QTimer::timeout, closeModal);
+    QObject::connect(&guard, &QTimer::timeout, inspectModal);
     guard.start(50);
     TA::openSettings(p);
     guard.stop();
-    EXPECT("cloud-free: cloud settings dialog does not open", !dialogSeen);
+    EXPECT("cloud-free: settings dialog opens", dialogSeen);
+    EXPECT("cloud-free: it holds the context limit", hasCapSpin);
+    EXPECT("cloud-free: it holds no cloud field", !hasCloudField);
+#endif
 #else
     EXPECT("cloud build: Settings button present (probe works)", settingsButtons == 1);
 #ifndef Q_OS_WIN
@@ -465,12 +500,16 @@ static void testAttachmentEncodingAndCap(AIPanel *p, FakeOllama &srv, const QStr
         f.write(body);
     }
     before = srv.chatBodies.size();
+    // 100 KB of Hindi needs more than the default 8192-token window for local
+    // models (the request would be refused, not sent): raise the Context limit.
+    Config::instance().aiContextCap = 65536;
     TA::attach(p, big);
     TA::input(p)->setPlainText(QStringLiteral("BIG_ATTACH_Q"));
     TA::send(p, QStringLiteral("custom"));
     pumpUntil([&] { return srv.chatBodies.size() > before; }, 5000);
     settle(p);
     const QString gotBig = srv.chatBodies.size() > before ? attachedText(srv.chatBodies.last()) : QString();
+    Config::instance().aiContextCap = 0;
     const QString whole = QString::fromUtf8(body);
     EXPECT("big attachment: request sent with the file", !gotBig.isEmpty());
     EXPECT("big attachment: capped at 100 KB", gotBig.toUtf8().size() <= 100 * 1024 && gotBig.size() > 1000);

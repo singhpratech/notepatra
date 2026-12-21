@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "ai_tools.h"
+#include "ai_context_budget.h"
 
 #include "path_denylist.h"
 
@@ -40,6 +41,10 @@ namespace Limits {
     constexpr int kReadMaxLineChars = 2000;
     constexpr int kListMaxEntries   = 500;
     constexpr int kBinarySniffBytes = 8192;
+    // read_file output byte cap: a 1500-line read of a wide file used to hand
+    // the model 100+ KB in one result. Past this the result stops at a line
+    // boundary and says which offset to continue from.
+    constexpr int kReadMaxBytes     = 32 * 1024;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -430,7 +435,7 @@ QJsonArray availableTools() {
         };
         props["limit"] = QJsonObject{
             {"type", "integer"},
-            {"description", "Maximum lines to return. Default 1500. Files larger than this come back truncated:true."}
+            {"description", "Maximum lines to return. Default 1500. Output also stops at 32 KB, or less on a small context window. A cut result has truncated:true and next_offset: pass it as offset to continue."}
         };
         props["with_line_numbers"] = QJsonObject{
             {"type", "boolean"},
@@ -998,6 +1003,17 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         : true;
     if (offset < 1) offset = 1;
     if (limit  < 1) limit  = Limits::kReadDefaultLines;
+    // Byte cap on the content: 32 KB. On top of it the host may pass the
+    // model's window-derived cap on the whole result as sent, in tokens
+    // (host-only arg; AIPanel overwrites whatever the model sent). The result
+    // is measured as serialized, so a result at this cap is not cut again
+    // when it is inserted into the conversation.
+    const int maxBytes = Limits::kReadMaxBytes;
+    int maxTokens = 0;
+    if (call.args.contains(QStringLiteral("_notepatra_max_tokens")))
+        maxTokens = qBound(AiContextBudget::kMinToolResultTokens / 2,
+                           call.args.value(QStringLiteral("_notepatra_max_tokens")).toInt(),
+                           AiContextBudget::kMaxToolResultTokens);
 
     QString canonical;
     QString errorKind;
@@ -1042,8 +1058,20 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
     int lineNo = 0;       // 1-based
     int emitted = 0;
     int totalLines = 0;
+    int outBytes = 0;
+    bool byteCapped = false;
     QString out;
     out.reserve(qMin(int(fi.size()), 200000));
+    // Drain remainder just to count totalLines, but cap so a
+    // 100-million-line log file doesn't lock us up.
+    auto drainRest = [&]() {
+        int drained = 0;
+        while (!in.atEnd() && drained < 100000) {
+            in.readLine();
+            ++totalLines;
+            ++drained;
+        }
+    };
 
     while (!in.atEnd()) {
         QString line = in.readLine();
@@ -1051,14 +1079,7 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
         ++totalLines;
         if (lineNo < offset) continue;
         if (emitted >= limit) {
-            // Drain remainder just to count totalLines, but cap so a
-            // 100-million-line log file doesn't lock us up.
-            int drained = 0;
-            while (!in.atEnd() && drained < 100000) {
-                in.readLine();
-                ++totalLines;
-                ++drained;
-            }
+            drainRest();
             break;
         }
         // cat -n style line-number prefix. The 70% token overhead is
@@ -1070,10 +1091,16 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
             line.truncate(Limits::kReadMaxLineChars);
             line += "  ⟪truncated⟫";
         }
-        if (withLineNums)
-            out += QString("%1\t%2\n").arg(lineNo, 6).arg(line);
-        else
-            out += line + "\n";
+        const QString piece = withLineNums ? QString("%1\t%2\n").arg(lineNo, 6).arg(line)
+                                           : line + "\n";
+        const int pieceBytes = piece.toUtf8().size();
+        if (emitted > 0 && outBytes + pieceBytes > maxBytes) {
+            byteCapped = true;   // this line is not emitted; it is next_offset
+            drainRest();
+            break;
+        }
+        out += piece;
+        outBytes += pieceBytes;
         ++emitted;
     }
     f.close();
@@ -1083,9 +1110,24 @@ ToolResult executeReadFile(const ToolCall &call, const QString &workspaceRoot) {
     result["content"] = out;
     result["lines_emitted"] = emitted;
     result["total_lines"] = totalLines;
-    result["truncated"] = (totalLines > offset - 1 + emitted);
+    const bool truncated = (totalLines > offset - 1 + emitted);
+    result["truncated"] = truncated;
     result["offset"] = offset;
-    return makeSuccess(call, result);
+    if (truncated) {
+        const int next = offset + emitted;
+        result["next_offset"] = next;
+        result["hint"] = byteCapped
+            ? QString("Output truncated at %1 bytes; continue with offset=%2.")
+                  .arg(maxBytes).arg(next)
+            : QString("Output truncated at %1 lines; continue with offset=%2.")
+                  .arg(emitted).arg(next);
+    }
+    ToolResult r = makeSuccess(call, result);
+    // Window cap: cut at a line boundary; at least the first line is kept
+    // (cut and marked when it alone is too long) and next_offset always moves
+    // past what was shown.
+    if (maxTokens > 0) r.content = AiContextBudget::shrinkToolResult(r.content, maxTokens);
+    return r;
 }
 
 ToolResult executeListDir(const ToolCall &call, const QString &workspaceRoot) {
@@ -1937,7 +1979,8 @@ static const char *kAddFileAsConnectionHint =
     "Database = the file path) and query its table 'data'.";
 
 ToolResult executeQuerySql(const ToolCall &call,
-                           DbConnections::QueryInterruptToken *token) {
+                           DbConnections::QueryInterruptToken *token,
+                           const DbConnections::Record *bound) {
     const QString connectionName = call.args.value("connection_name").toString();
     const QString sql = call.args.value("sql").toString();
     int maxRows = call.args.value("max_rows").toInt(100);
@@ -1960,7 +2003,11 @@ ToolResult executeQuerySql(const ToolCall &call,
     }
 
     DbConnections::Record rec;
-    if (!aiSqlRecord(connectionName, allowMutation, &rec)) {
+    if (bound) {
+        // The caller's record (approved for it), not a second lookup by name.
+        rec = *bound;
+        rec.sandboxFilesystem = true;  // as aiSqlRecord: approval never lifts it
+    } else if (!aiSqlRecord(connectionName, allowMutation, &rec)) {
         return makeError(call, "no_connection",
                          QString("No connection named '%1'. Use the Manage "
                                  "Connections... dialog in the AI panel to add one.")
@@ -1978,7 +2025,11 @@ ToolResult executeQuerySql(const ToolCall &call,
             return makeError(call, "refused",
                              QString("Refused by the SQL write gate (%1). Approval does "
                                      "not allow this statement.").arg(why));
+        rec.writeVetted = true;  // the gate above vetted it: no exclusive DuckDB lock
     }
+    rec.usedBy = QString::fromLatin1(allowMutation
+                                         ? QT_TRANSLATE_NOOP("DuckDb", "an approved change from the AI assistant")
+                                         : QT_TRANSLATE_NOOP("DuckDb", "a query from the AI assistant"));
     DbConnections::QueryResult qr =
         DbConnections::runQuery(rec, sql, maxRows, allowMutation, token);
     if (!qr.ok) {
@@ -2257,21 +2308,90 @@ QJsonObject buildQuerySqlResultBody(const QString &connectionName,
     // couldn't be forced read-only) so the model knows the classifier was the
     // only layer. Emitted only when present, so the common case is byte-identical.
     if (!qr.warning.isEmpty()) result["warning"] = qr.warning;
+    // A statement that changed data: how many rows, when the driver says.
+    if (qr.rowsAffected >= 0) result["rows_affected"] = qr.rowsAffected;
     return result;
 }
 
+// A call that lacks an argument its tool's schema requires, or sends it with
+// the wrong JSON type, is refused before the tool runs. Reading a missing or
+// mistyped value gives an empty string, so such a call used to run on empty
+// input: write_file wrote an empty file, read_file read the workspace root,
+// query_sql ran an empty statement. Only `content` may be an empty string
+// (an empty file is a real write); other required strings must hold text.
+// list_dir's path may be left out: it then lists the workspace root.
+static QString missingRequiredArgument(const ToolCall &call) {
+    static const QHash<QString, QJsonObject> schemas = []() {
+        QHash<QString, QJsonObject> h;
+        for (const QJsonValue &t : availableTools()) {
+            const QJsonObject fn = t.toObject().value(QStringLiteral("function")).toObject();
+            h.insert(fn.value(QStringLiteral("name")).toString(),
+                     fn.value(QStringLiteral("parameters")).toObject());
+        }
+        return h;
+    }();
+    const auto it = schemas.constFind(call.name);
+    if (it == schemas.constEnd()) return QString();
+    const QJsonObject props = it->value(QStringLiteral("properties")).toObject();
+    for (const QJsonValue &r : it->value(QStringLiteral("required")).toArray()) {
+        const QString key = r.toString();
+        const QJsonValue v = call.args.value(key);
+        // list_dir with no path lists the workspace root (as "."), on purpose.
+        if (call.name == QLatin1String("list_dir") && key == QLatin1String("path")
+                && (v.isUndefined() || v.isNull() || (v.isString() && v.toString().trimmed().isEmpty())))
+            continue;
+        if (v.isUndefined() || v.isNull())
+            return QStringLiteral("Missing required argument '%1'.").arg(key);
+        const QString type = props.value(key).toObject().value(QStringLiteral("type")).toString();
+        bool ok = true;
+        if (type == QLatin1String("string")) ok = v.isString();
+        else if (type == QLatin1String("integer") || type == QLatin1String("number")) ok = v.isDouble();
+        else if (type == QLatin1String("boolean")) ok = v.isBool();
+        else if (type == QLatin1String("array")) ok = v.isArray();
+        else if (type == QLatin1String("object")) ok = v.isObject();
+        if (!ok)
+            return QStringLiteral("Argument '%1' must be a JSON %2.").arg(key, type);
+        if (v.isString() && key != QLatin1String("content") && v.toString().trimmed().isEmpty())
+            return QStringLiteral("Argument '%1' is empty.").arg(key);
+    }
+    return QString();
+}
+
 ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
-                   DbConnections::QueryInterruptToken *dbInterrupt) {
+                   DbConnections::QueryInterruptToken *dbInterrupt,
+                   const DbConnections::Record *boundConnection) {
     // hardening: empty tool name produced an "Unknown tool: ''" before — guard early.
     if (call.name.isEmpty()) {
         return makeError(call, "io_error", "Empty tool name.");
     }
+    // A call carrying "_omitted" copies a shortened earlier call from the
+    // trimmed history (its large arguments were removed to save context).
+    // Running it would, e.g., write a file without its content.
+    if (call.args.contains(QStringLiteral("_omitted"))) {
+        return makeError(call, "invalid_args",
+                         "This call repeats a shortened copy of an earlier call: its large "
+                         "arguments (" + call.args.value(QStringLiteral("_omitted")).toString() +
+                         ") were left out of the history to save context. Send the call again "
+                         "with every argument in full.");
+    }
+    const QString bad = missingRequiredArgument(call);
+    if (!bad.isEmpty()) {
+        return makeError(call, "invalid_args",
+                         bad + " " + call.name + " was not run. Send the call again with every "
+                         "required argument.");
+    }
+    // query_sql starts its statement through the token itself (runQuery's
+    // tryStart). Any other tool handed one starts now, so a caller that
+    // stops or times it out learns "did not start" only of work that truly
+    // never began (csv_query runs its statement uninterruptibly).
+    if (dbInterrupt && call.name != QLatin1String("query_sql") && !dbInterrupt->tryStart())
+        return makeError(call, "not_started", "Stopped before it started; nothing was run.");
     if (call.name == "read_file")       return executeReadFile(call, workspaceRoot);
     if (call.name == "list_dir")        return executeListDir(call, workspaceRoot);
     if (call.name == "write_file")      return executeWriteFile(call, workspaceRoot);
     if (call.name == "search")          return executeSearch(call, workspaceRoot);
     if (call.name == "apply_diff")      return executeApplyDiff(call, workspaceRoot);
-    if (call.name == "query_sql")       return executeQuerySql(call, dbInterrupt);
+    if (call.name == "query_sql")       return executeQuerySql(call, dbInterrupt, boundConnection);
     if (call.name == "csv_query")       return executeCsvQuery(call, workspaceRoot);
     if (call.name == "generate_chart")  return executeGenerateChart(call);
     // Read-only git inspection tools — branch / status / diff / log /

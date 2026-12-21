@@ -11,6 +11,9 @@
 #include "ai_systemprompt.h"
 #include "path_denylist.h"
 #include "ai_tools.h"
+#include "ai_context_budget.h"
+#include <QSpinBox>
+#include <QSignalBlocker>
 #include "chartrender.h"
 #include "charts/vega_chart_renderer.h"
 #include "credscrub.h"
@@ -85,7 +88,42 @@
 
 #include <memory>
 
+#ifdef Q_OS_LINUX
+#include <QDir>
+#include <signal.h>
+#include <sys/types.h>
+#endif
+
 namespace {
+
+// Stops a speech-to-text child process and, on Linux, everything it started
+// (whisper runs ffmpeg): those would otherwise outlive it, re-parented to init.
+// The descendants are found before the parent goes, from /proc.
+void stopProcessTree(QProcess *proc, bool gently) {
+#ifdef Q_OS_LINUX
+    QVector<qint64> tree{proc->processId()};
+    if (tree.first() > 0) {
+        QHash<qint64, qint64> parentOf;
+        for (const QString &d : QDir(QStringLiteral("/proc")).entryList(QDir::Dirs)) {
+            bool num = false;
+            const qint64 pid = d.toLongLong(&num);
+            if (!num) continue;
+            QFile f(QStringLiteral("/proc/%1/stat").arg(pid));
+            if (!f.open(QIODevice::ReadOnly)) continue;
+            const QByteArray st = f.readAll();
+            const int rp = st.lastIndexOf(')');  // the name may hold spaces
+            const QList<QByteArray> rest = st.mid(rp + 2).split(' ');
+            if (rp > 0 && rest.size() > 1) parentOf.insert(pid, rest.at(1).toLongLong());
+        }
+        for (int i = 0; i < tree.size(); ++i)
+            for (auto it = parentOf.cbegin(); it != parentOf.cend(); ++it)
+                if (it.value() == tree.at(i)) tree.append(it.key());
+    }
+    for (int i = 1; i < tree.size(); ++i) ::kill(pid_t(tree.at(i)), gently ? SIGTERM : SIGKILL);
+#endif
+    if (gently) proc->terminate();
+    else proc->kill();
+}
 
 // ═══════════════════════════════════════════════════════════════════════
 // Theme-aware palette for the AI Assistant panel — reads Config::theme
@@ -533,6 +571,11 @@ static void aiAddErrorCard(QVBoxLayout *target, const QString &text,
 namespace { bool isMutatingTool(const QString &name); }
 
 AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
+    // Quitting: approved changes that have not started do not run, and the
+    // conversation records what happened to each.
+    if (QCoreApplication::instance())
+        connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this,
+                [this]() { closeApprovedChanges(/*record=*/true); });
     // Make the panel comfortably wide so chat bubbles render properly.
     // Like a real chat app — narrow chat looks cramped.
     setMinimumWidth(420);
@@ -758,6 +801,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     backendCombo->blockSignals(false);
     connect(backendCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this, backendCombo](int) {
+        // A turn running on the old backend ends here, as on a mode switch:
+        // none of it continues on the new one.
+        if (turnActive()) endTurnNow(QStringLiteral("backend-switched"));
         const QString key = backendCombo->currentData().toString();
         auto &cfg = Config::instance();
         // v0.1.55 — preserve the per-provider distinction in cfg.aiBackend.
@@ -926,11 +972,14 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // dialog, and forget either key independently. Pre-v0.1.55 this
     // button was a small popup menu against a single shared aiApiKey;
     // now it owns the whole cloud-config story.
-#ifndef NOTEPATRA_NO_CLOUD
-    // The dialog is cloud-provider only (keys + live Test request).
+    // Every build: the context limit. Cloud builds add the provider keys.
     auto *gearBtn = new QPushButton(tr("⚙ Settings"));
     gearBtn->setFixedHeight(26);
-    gearBtn->setToolTip(tr("AI Settings — manage OpenRouter / OpenAI keys"));
+#ifndef NOTEPATRA_NO_CLOUD
+    gearBtn->setToolTip(tr("AI Settings: the context limit and the OpenRouter and OpenAI keys"));
+#else
+    gearBtn->setToolTip(tr("AI Settings: the context limit"));
+#endif
     gearBtn->setStyleSheet(QString(
         "QPushButton { background: %1; color: %2; border: 1px solid %3; "
         "border-radius: 4px; font-size: 11px; padding: 0 8px; }"
@@ -942,7 +991,6 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
             refreshCloudConfigBanner();
         });
     modelRow->addWidget(gearBtn);
-#endif
 
     // Reset session — moved here in v0.1.48 from the bottom of the row so
     // the top-bar shape is just [backend | model ↻ ⚙ Reset]. Mode toggles
@@ -1259,17 +1307,14 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // the outgoing mode hit disk — the next mode toggle could otherwise
     // race the 2-second debounce.
     auto applyModeWithCancel = [this, applyMode]() {
-        if (m_inAssistantBubble && m_ollama) {
-            m_ollama->cancel();   // hardening: kill in-flight stream on mode swap
-            m_inAssistantBubble = false;
-            if (m_stopBtn) m_stopBtn->setEnabled(false);
-        }
-        // v0.1.114 (B1, item 6) — a mode switch DISCARDS the outgoing mode's
-        // pending approval (it belongs to a conversation we're leaving). Do it
-        // BEFORE applyMode()'s renderTranscript so the card isn't re-created in
-        // the new mode; the held tool call is resolved with a structured cancel.
-        if (!m_openApprovals.isEmpty())
-            cancelPendingWriteApprovals(QStringLiteral("mode-switched"));
+        // hardening: kill the in-flight stream on mode swap. v0.1.114 (B1,
+        // item 6) — a mode switch DISCARDS the outgoing mode's pending
+        // approval (it belongs to a conversation we're leaving), BEFORE
+        // applyMode()'s renderTranscript so the card isn't re-created in the
+        // new mode. The turn ends with it, also when its stream had already
+        // ended and only the card was left: bubble closed, Stop off.
+        if (turnActive())
+            endTurnNow(QStringLiteral("mode-switched"));
         // v0.1.115 — a truncation notice belongs to the conversation we're
         // leaving; drop it so it doesn't bleed into the incoming mode's empty
         // transcript. The retry snapshot is left intact but m_retryValid alone
@@ -1351,7 +1396,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
                 : QString();
             const QString name = id.isEmpty() ? m_modelCombo->currentText().trimmed() : id;
             if (name.isEmpty() || name.startsWith('(')) return;
-            if (m_ollamaModelCaps.contains(name)) return;  // cached
+            if (m_ollamaModelCaps.contains(m_ollama->capsKey(name))) return;  // cached
             m_ollama->showModel(name);
         });
         // The two connect(m_ollama, …) calls that pair with the probe above
@@ -1384,6 +1429,16 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     if (m_modelCombo) {
         connect(m_modelCombo, &QComboBox::currentTextChanged,
                 this, [this](const QString &) { updateInputAvailability(); });
+        // A model picked while a turn runs ends that turn, as a mode switch
+        // does: none of it continues on the new model. Only a pick by the
+        // user counts (activated), not a refresh of the list.
+        connect(m_modelCombo, QOverload<int>::of(&QComboBox::activated), this, [this](int idx) {
+            if (!turnActive() || !m_ollama) return;
+            const QString id = idx >= 0 ? m_modelCombo->itemData(idx, Qt::UserRole).toString() : QString();
+            const QString picked = id.isEmpty() ? m_modelCombo->currentText().trimmed() : id;
+            if (!picked.isEmpty() && picked != m_ollama->model())
+                endTurnNow(QStringLiteral("model-switched"));
+        });
     }
 
     // Initial mode is set at the END of the constructor, once all
@@ -2062,15 +2117,34 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // earlier in this constructor). Now that m_ollama exists, the two
     // signal connections are safe.
     connect(m_ollama, &OllamaClient::modelCapabilitiesLoaded, this,
-        [this](const QString &model, const QStringList &caps) {
-            m_ollamaModelCaps.insert(model, caps);
+        [this](const QString &, const QStringList &caps, const QString &key) {
+            m_ollamaModelCaps.insert(key, caps);
+            m_ollamaCapsFailed.remove(key);
+            releaseHeldSend(key);
+        });
+    // A model replaced on the server under the same name: ask /api/show
+    // again at the next send.
+    connect(m_ollama, &OllamaClient::modelChangedOnServer, this,
+        [this](const QString &, const QString &key) {
+            m_ollamaModelCaps.remove(key);
+            m_ollamaCapsFailed.remove(key);
         });
     connect(m_ollama, &OllamaClient::modelCapabilitiesError, this,
-        [this](const QString &model, const QString &) {
+        [this](const QString &, const QString &, const QString &key) {
             // Cache an empty list so we don't hammer /api/show on every
             // keystroke when the model genuinely lacks capabilities
-            // metadata. The substring allowlist still applies.
-            m_ollamaModelCaps.insert(model, QStringList());
+            // metadata. The substring allowlist still applies. A failed
+            // re-probe keeps what an earlier answer said.
+            if (!m_ollamaModelCaps.contains(key)) m_ollamaModelCaps.insert(key, QStringList());
+            // ...but ask again at the next send: the probe also carries the
+            // model's context window, and a failure is often transient.
+            m_ollamaCapsFailed.insert(key);
+            // A failure that took most of the wait is not waited for again; a
+            // quick one (the usual HTTP error) costs the send nothing.
+            if (key == m_heldSendKey && m_heldSendTimer
+                    && m_heldSendTimer->remainingTime() < kProbeWaitMs / 2)
+                m_probeWaitSpent.insert(key);
+            releaseHeldSend(key);
         });
 
     connect(m_ollama, &OllamaClient::tokenReceived, this, [this](const QString &token) {
@@ -2078,39 +2152,15 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         streamIntoAssistantBubble(token);
     });
     connect(m_ollama, &OllamaClient::finished, this, [this](const QString &response) {
-        m_lastResponse = response;
-        // v0.1.111 — if Agent write-approval cards are still awaiting the
-        // user, DON'T flush or finalise: the turn is paused on the user, not
-        // the model. The card's button (maybeResumeAfterApprovals) flushes
-        // once the last approval resolves. Leave the bubble in its streaming
-        // state ("agent paused, awaiting you").
-        if (m_pendingWriteApprovals > 0) {
-            m_streamFinishedAwaitingApproval = true;
-            if (m_stopBtn) m_stopBtn->setEnabled(false);
+        // The round's stream ended. Its tool calls may still be queued or
+        // running: then the end is held and handled after them.
+        if (roundToolsBusy()) {
+            m_streamEndPending = true;
+            m_streamEndSerial = m_turnSerial;
+            m_streamEndText = response;
             return;
         }
-        // v0.1.35 — agent loop: if any tool calls landed during this
-        // stream, flush them back to the model BEFORE finalising the
-        // bubble. flushPendingToolResults handles the round-trip and
-        // re-opens the assistant bubble for the next response chunk.
-        if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()
-            && !m_finalAnswerRound) {
-            flushPendingToolResults();
-            return;
-        }
-        // The final tool-less round ends the turn whatever the model sent.
-        m_pendingToolResults = QJsonArray();
-        // v0.1.112 — never end a tool-active turn with an empty reply:
-        // surface the last tool error / action log instead.
-        forceFinalizeEmptyToolTurn();
-        m_toolsActiveThisTurn = false;
-        m_toolCallsThisTurn = 0;
-        m_toolCallsTotal = 0;
-        m_toolRoundsThisTurn = 0;
-        m_finalAnswerRound = false;
-        m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
-        if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn (slot may fire after teardown)
-        endAssistantBubble();
+        onRoundStreamEnded(response);
     });
     // v0.1.115 — mid-stream truncation. Per the wave-1 ORDER GUARANTEE,
     // finished(partial) has ALREADY run (endAssistantBubble finalized the
@@ -2120,20 +2170,58 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // We MUST mirror the finished() handler's own guards: if the turn is paused
     // on a write-approval card, or a tool-result flush is mid-flight, the turn
     // isn't really "done" for the user — defer (no-op) rather than nagging.
+    // The request was trimmed to fit the context window: tell the user, and
+    // let the model call an elided tool again without the repeat guard
+    // refusing it.
+    connect(m_ollama, &OllamaClient::contextTrimmed, this,
+            [this](int elided, int dropped, int shrunk, int collapsed, int notShown,
+                   int argsOmitted, const QJsonArray &calls) {
+        for (const QJsonValue &v : calls) {
+            const QJsonObject c = v.toObject();
+            m_repeatGuard.forgetResult(AgentRepeatGuard::signature(
+                c.value(QStringLiteral("name")).toString(), c.value(QStringLiteral("args")).toObject()));
+        }
+        int flags = 0;
+        if (elided > 0) flags |= CtxElided;
+        if (dropped > 0) flags |= CtxDropped;
+        if (shrunk > 0) flags |= CtxShrunk;
+        if (collapsed > 0) flags |= CtxCollapsed;
+        if (notShown > 0) flags |= CtxNotShown;
+        if (argsOmitted > 0) flags |= CtxArgsOmitted;
+        noteContextEvent(flags);
+    });
+    // The turn no longer fits with tools: the request being sent is the
+    // final, tool-less one, exactly like the one the call budget forces.
+    connect(m_ollama, &OllamaClient::forcedFinalRound, this, [this]() {
+        m_finalAnswerRound = true;
+        noteContextEvent(CtxForcedFinal);
+    });
+    connect(m_ollama, &OllamaClient::promptTruncated, this, [this](int, int) {
+        m_turnRaiseLimitHelps = m_ollama && m_ollama->windowLimitedBySettings();
+        noteContextEvent(CtxPromptCut);
+        // What we know of the model's window may be stale: ask again.
+        if (m_ollama && m_ollama->backend() == OllamaClient::Ollama)
+            m_ollamaCapsFailed.insert(m_ollama->capsKey(m_ollama->model()));
+    });
     connect(m_ollama, &OllamaClient::finishedTruncated, this,
             [this](const QString &partial, const QString &reason) {
         Q_UNUSED(partial);
+        // A reply cut by the window: what we know of it may be stale.
+        if (reason.startsWith(QLatin1String("context-limit")) && m_ollama
+                && m_ollama->backend() == OllamaClient::Ollama)
+            m_ollamaCapsFailed.insert(m_ollama->capsKey(m_ollama->model()));
         if (m_pendingWriteApprovals > 0) return;                       // paused on user
+        if (mutationsOfThisTurn() > 0) return;                         // an approved change runs
+        if (roundToolsBusy() || m_streamEndPending) return;            // its tools still run
         if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty())  // flush mid-flight
             return;
         m_truncatedActive = true;
         m_truncatedReason = reason;
         if (m_chatLayout) renderTranscript();  // hardening: only render if surface exists
     });
-    // v0.1.35 — Tool-call from the model. Execute against the workspace,
-    // queue the result for the agent loop, and render an inline 🔧 card.
-    connect(m_ollama, &OllamaClient::toolCallReceived, this,
-            &AIPanel::handleToolCall);
+    // v0.1.35 — Tool-call from the model. Only recorded here: it runs from
+    // the event loop (runQueuedToolCalls), never on the reply's call stack.
+    connect(m_ollama, &OllamaClient::toolCallReceived, this, &AIPanel::queueToolCall);
     // Per-response stats: tokens + elapsed time. Wired to attach onto the
     // last Assistant message (the one we just finalised in endAssistantBubble)
     // and trigger a re-render so the bubble shows "1234 tokens · 2.3s".
@@ -2157,18 +2245,31 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         // while paused on the user; the stats are already stored on the message
         // and will show when the turn finalises (after Approve/Reject →
         // endAssistantBubble → renderTranscript). hardening: skip if surface gone.
-        if (m_chatLayout && m_pendingWriteApprovals == 0) renderTranscript();
+        // The same while an approved change of this turn still runs (the
+        // reply streamed so far would vanish until the turn ends).
+        if (m_chatLayout && m_pendingWriteApprovals == 0 && mutationsOfThisTurn() == 0)
+            renderTranscript();
     });
     connect(m_ollama, &OllamaClient::error, this, [this](const QString &msg) {
+        // The turn ends here: its queued or running tools are dropped.
+        abandonTurnWork();
         // v0.1.111 — a mid-stream error (e.g. dropped connection) after a write
         // tool-call must neutralise any open approval card too — otherwise it
         // stays clickable and a later Approve writes into a dead turn.
         cancelPendingWriteApprovals(QStringLiteral("stream-error"));
+        // Nothing of this turn goes on: no results to send, no tool round.
+        m_pendingToolResults = QJsonArray();
+        m_toolsActiveThisTurn = false;
+        m_toolCallsThisTurn = 0;
+        m_toolCallsTotal = 0;
+        m_toolRoundsThisTurn = 0;
+        m_finalAnswerRound = false;
+        m_turnWriteApprovalFile = false;
         endAssistantBubble();
         // hardening: surface even an empty error string with a generic notice
         // so a silent backend failure never becomes an invisible failure.
         appendErrorBubble(msg.isEmpty() ? tr("AI request failed.") : msg);
-        if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn
+        settleStopButton();
     });
     connect(m_clearBtn, &QPushButton::clicked, this, &AIPanel::clearChat);
 
@@ -2498,7 +2599,13 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         setStatus(tr("Run `ollama serve` (or start the Ollama app); then "
                      "click ↻ to refresh"), true);
     });
-    connect(m_refreshBtn, &QPushButton::clicked, this, &AIPanel::refreshModels);
+    connect(m_refreshBtn, &QPushButton::clicked, this, [this]() {
+        // The user asks the server again: what its reports taught the size
+        // estimate starts over (a model list may carry no digest to say a
+        // model was replaced).
+        if (m_ollama) m_ollama->forgetEstimateFactors();
+        refreshModels();
+    });
 
     // Kick off initial detection
     QTimer::singleShot(100, this, &AIPanel::refreshModels);
@@ -2522,11 +2629,10 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // Enter-to-send wiring lives in eventFilter() — the event filter
     // intercepts Return (no modifier) on the QPlainTextEdit and fires
     // this click. Shift+Return falls through and inserts a newline.
-    connect(m_stopBtn, &QPushButton::clicked, m_ollama, &OllamaClient::cancel);
     // OllamaClient::cancel() disconnects + aborts the reply silently — no
     // finished/error signal fires after that. So the streaming card would
-    // stay active with the live-stats timer still ticking. Hook the stop
-    // button to also end the bubble cleanly + stop the timer.
+    // stay active with the live-stats timer still ticking. stopActiveRun
+    // cancels the reply and ends the bubble cleanly + stops the timer.
     connect(m_stopBtn, &QPushButton::clicked, this, &AIPanel::stopActiveRun);
     connect(insertBtn, &QPushButton::clicked, this, [this]() {
         if (!m_lastResponse.isEmpty()) emit insertText(m_lastResponse);
@@ -3301,10 +3407,233 @@ void AIPanel::showContextPopover() {
 }
 
 void AIPanel::stopActiveRun() {
-    // hardening: safe to invoke even if the reply already finished
-    // (m_inAssistantBubble is false by then). Also guard m_stopBtn
-    // pointer in case the slot fires during teardown.
-    if (m_stopBtn) m_stopBtn->setEnabled(false);
+    // A send waiting for the server's answer about the model: Stop ends only
+    // that wait (the question comes back). Approved changes of earlier turns
+    // go on; Stop stays enabled while one can still be stopped, so pressing
+    // it again reaches them.
+    if (!m_heldSendKey.isEmpty()) {
+        cancelHeldSend();
+        setHoldOutcome(tr("Not sent: you stopped it while it waited for the server; your question "
+                          "is back in the input.") + takeNotReattached(), false);
+        if (!turnActive()) settleStopButton();
+        return;
+    }
+    if (m_ollama) m_ollama->cancel();
+    endTurnNow(QStringLiteral("run-stopped"));
+}
+
+bool AIPanel::turnActive() const {
+    return m_inAssistantBubble || m_toolsActiveThisTurn || !m_openApprovals.isEmpty()
+           || m_streamFinishedAwaitingApproval || !m_queuedToolCalls.isEmpty()
+           || mutationsOfThisTurn() > 0 || !m_heldSendKey.isEmpty();
+}
+
+void AIPanel::holdSendForProbe(const QString &action, const QString &key) {
+    if (!m_heldSendTimer) {
+        m_heldSendTimer = new QTimer(this);
+        m_heldSendTimer->setSingleShot(true);
+        connect(m_heldSendTimer, &QTimer::timeout, this, [this]() {
+            m_probeWaitSpent.insert(m_heldSendKey);  // hung: not waited for again
+            ++m_probeWaitsRunOut;
+            releaseHeldSend(m_heldSendKey);
+        });
+    }
+    // What an earlier wait's end said is not what the status comes back to.
+    if (m_heldSendKey.isEmpty() && m_statusLabel
+            && (m_holdOutcomeStatus.isEmpty() || m_statusLabel->text() != m_holdOutcomeStatus))
+        m_statusBeforeHold = m_statusLabel->text();
+    m_holdOutcomeStatus.clear();
+    m_heldSendAction = action;
+    m_heldSendKey = key;
+    // The question is taken: it leaves the input now, not after the wait,
+    // and its attachment with it.
+    if (action == QLatin1String("custom") && m_customInput) {
+        m_heldSendText = m_customInput->toPlainText();
+        m_customInput->clear();
+    }
+    m_heldFilePath = m_pendingFilePath;
+    m_heldFileKind = m_pendingFileKind;
+    if (!m_heldFilePath.isEmpty()) restorePendingAttachment(QString(), QString());
+    m_heldSendTimer->start(kProbeWaitMs);
+    setStatus(tr("Asking the server about this model…"), false);
+    // Stop ends the wait and gives the question back.
+    if (m_stopBtn) m_stopBtn->setEnabled(true);
+}
+
+void AIPanel::releaseHeldSend(const QString &key) {
+    if (m_heldSendKey.isEmpty() || key != m_heldSendKey) return;
+    const QString heldKey = key;  // `key` may be m_heldSendKey itself, cleared below
+    const QString action = m_heldSendAction;
+    const QString text = m_heldSendText;
+    m_heldSendText.clear();  // sent now, or given back below
+    const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
+    m_heldFilePath.clear();
+    m_heldFileKind.clear();
+    cancelHeldSend();
+    // The question goes with the attachment it was sent with; one attached
+    // during the wait stays for the next question.
+    const QString laterFile = m_pendingFilePath, laterKind = m_pendingFileKind;
+    m_pendingFilePath = heldFile;
+    m_pendingFileKind = heldKind;
+    // The held question is sent as it was taken; what was typed in the
+    // input meanwhile stays there, untouched.
+    const bool custom = action == QLatin1String("custom");
+    m_sendOverride = text;
+    m_useSendOverride = custom;
+    m_sendOverrideTaken = false;
+    m_releasedKey = heldKey;
+    m_probeReleased = true;
+    sendPrompt(action);
+    m_probeReleased = false;  // also when the send stopped before the probe check
+    const bool taken = m_sendOverrideTaken;
+    m_useSendOverride = m_sendOverrideTaken = false;
+    m_sendOverride.clear();
+    m_releasedKey.clear();
+    // The send stopped before it took the question: it goes back, and so
+    // does its attachment.
+    if (custom && !taken) giveBackQuestion(text);
+    const QString notTaken = m_pendingFilePath, notTakenKind = m_pendingFileKind;
+    m_pendingFilePath.clear();
+    m_pendingFileKind.clear();
+    restorePendingAttachment(laterFile, laterKind);
+    giveBackAttachment(notTaken, notTakenKind);
+    if (!m_notReattached.isEmpty() && m_statusLabel)
+        setStatus(m_statusLabel->text() + takeNotReattached(), false);
+    if (!turnActive()) settleStopButton();
+}
+
+QString AIPanel::inputTextForSend() const {
+    if (m_useSendOverride) return m_sendOverride;
+    return m_customInput ? m_customInput->toPlainText() : QString();
+}
+
+// A question that was taken from the input and not sent goes back to it,
+// before anything typed there since: inserted at the start, as an edit (it
+// can be undone, the undo history is kept), and the user's cursor stays in
+// the text it was in (it moves on by what was inserted before it).
+void AIPanel::giveBackQuestion(const QString &text) {
+    if (text.isEmpty() || !m_customInput) return;
+    QString insert = text;
+    const QString typed = m_customInput->toPlainText();
+    if (!typed.trimmed().isEmpty()) {
+        // One blank line between the two, counting the newlines the question
+        // ends with and those the typed text starts with.
+        int have = 0;
+        for (int i = text.size() - 1; i >= 0 && text.at(i) == QLatin1Char('\n') && have < 2; --i) ++have;
+        for (int i = 0; i < typed.size() && typed.at(i) == QLatin1Char('\n') && have < 2; ++i) ++have;
+        insert += QString(2 - have, QLatin1Char('\n'));
+    }
+    QTextCursor at(m_customInput->document());
+    at.movePosition(QTextCursor::Start);
+    at.insertText(insert);
+}
+
+void AIPanel::cancelHeldSend() {
+    if (m_heldSendTimer) m_heldSendTimer->stop();
+    // The wait's status (or what was said during it) goes; what was shown
+    // before comes back.
+    if (!m_heldSendKey.isEmpty() && m_statusLabel
+            && (m_statusLabel->text() == tr("Asking the server about this model…")
+                || (!m_holdOutcomeStatus.isEmpty() && m_statusLabel->text() == m_holdOutcomeStatus))) {
+        setStatus(m_statusBeforeHold, false);
+        m_holdOutcomeStatus.clear();
+    }
+    m_heldSendKey.clear();
+    m_heldSendAction.clear();
+    // A question that was waiting and is not sent goes back to the input,
+    // with its attachment (unless another was attached meanwhile).
+    const QString held = m_heldSendText;
+    m_heldSendText.clear();
+    giveBackQuestion(held);
+    const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
+    m_heldFilePath.clear();
+    m_heldFileKind.clear();
+    giveBackAttachment(heldFile, heldKind);
+}
+
+void AIPanel::giveBackAttachment(const QString &path, const QString &kind) {
+    if (path.isEmpty() || path == m_pendingFilePath) return;
+    if (m_pendingFilePath.isEmpty()) {
+        restorePendingAttachment(path, kind);
+        return;
+    }
+    m_notReattached = tr("%1 was not attached again: %2 is attached now.")
+                          .arg(QFileInfo(path).fileName(), QFileInfo(m_pendingFilePath).fileName());
+}
+
+// " <note>" when a given-back question's file was not attached again; once.
+QString AIPanel::takeNotReattached() {
+    const QString note = m_notReattached;
+    m_notReattached.clear();
+    return note.isEmpty() ? note : QLatin1Char(' ') + note;
+}
+
+void AIPanel::setHoldOutcome(const QString &text, bool isError) {
+    setStatus(text, isError);
+    m_holdOutcomeStatus = text;
+}
+
+void AIPanel::clearHoldOutcome() {
+    if (!m_holdOutcomeStatus.isEmpty() && m_statusLabel && m_statusLabel->text() == m_holdOutcomeStatus)
+        setStatus(m_statusBeforeHold, false);
+    m_holdOutcomeStatus.clear();
+}
+
+// The attachment slot shows `path` (empty: none), as attaching it does.
+void AIPanel::restorePendingAttachment(const QString &path, const QString &kind) {
+    m_pendingFilePath = path;
+    m_pendingFileKind = kind;
+    if (!m_attachmentChip) return;
+    if (path.isEmpty()) {
+        m_attachmentChip->setText(QString());
+        m_attachmentChip->setVisible(false);
+        m_attachmentChip->setFixedHeight(0);
+        return;
+    }
+    const QFileInfo fi(path);
+    QString icon = QStringLiteral("[file]");
+    if      (kind == QLatin1String("image")) icon = QStringLiteral("[img]");
+    else if (kind == QLatin1String("pdf"))   icon = QStringLiteral("[pdf]");
+    else if (kind == QLatin1String("docx"))  icon = QStringLiteral("[doc]");
+    else if (kind == QLatin1String("pptx"))  icon = QStringLiteral("[ppt]");
+    else if (kind == QLatin1String("xlsx"))  icon = QStringLiteral("[xls]");
+    m_attachmentChip->setText(tr("%1 %2 (%3 KB) — will be included as context. Click chip to remove.")
+                                  .arg(icon, fi.fileName()).arg(fi.size() / 1024));
+    m_attachmentChip->setVisible(true);
+    m_attachmentChip->setFixedHeight(24);
+    m_attachmentChip->installEventFilter(this);
+}
+
+void AIPanel::endTurnNow(const QString &reason) {
+    const bool wasHeld = !m_heldSendKey.isEmpty();
+    cancelHeldSend();  // a send waiting on /api/show goes nowhere
+    // A question that waited is not sent: the status says why.
+    if (wasHeld) {
+        const QString why =
+            reason == QLatin1String("mode-switched")
+                ? tr("Not sent: the mode changed while your question waited; it is back in the input.")
+            : reason == QLatin1String("model-switched")
+                ? tr("Not sent: another model was picked while your question waited; it is back in the "
+                     "input.")
+            : reason == QLatin1String("backend-switched")
+                ? tr("Not sent: the backend changed while your question waited; it is back in the input.")
+            : reason == QLatin1String("segment-switched")
+                ? tr("Not sent: the segment changed while your question waited; it is back in the input.")
+                : QString();
+        const QString note = takeNotReattached();
+        if (!why.isEmpty())
+            setHoldOutcome(why + note, false);
+        else if (!note.isEmpty())
+            setHoldOutcome(note.trimmed(), false);
+    }
+    // The live request (if any) ends first: nothing of it may arrive later.
+    if (m_ollama && (m_inAssistantBubble || m_toolsActiveThisTurn)) m_ollama->cancel();
+    // An approved change still running goes on (its outcome is reported when
+    // it ends); Stop interrupts it where the engine can be interrupted.
+    markMutationsMovedOn(reason == QLatin1String("run-stopped"));
+    // Stop stays enabled only for an approved change it can still stop.
+    settleStopButton();
+    abandonTurnWork();
     // hardening: also flush any half-built agent state so the next
     // turn doesn't carry stale tool-result fragments from the aborted run.
     m_pendingToolResults = QJsonArray();
@@ -3321,10 +3650,15 @@ void AIPanel::stopActiveRun() {
     // v0.1.111 — Stop means "cancel this run": neutralise any open write-
     // approval card so clicking Approve on it AFTER Stop can't still write
     // to disk, and reset the gate counters so the next turn isn't stranded.
-    cancelPendingWriteApprovals(QStringLiteral("run-stopped"));
+    cancelPendingWriteApprovals(reason);
+    // The cancelled cards' results belong to the turn that ended: none is
+    // sent anywhere.
+    m_pendingToolResults = QJsonArray();
+    m_turnClientKey.clear();
     if (m_inAssistantBubble) {
         endAssistantBubble();
     }
+    updateInputAvailability();
 }
 
 void AIPanel::sendPrompt(const QString &action) {
@@ -3333,6 +3667,12 @@ void AIPanel::sendPrompt(const QString &action) {
     // ctor fully wires every member, or after a teardown signal storm.
     if (!m_ollama || !m_customInput || !m_modelCombo) {
         setStatus(tr("AI panel not ready — try again in a moment"), true);
+        return;
+    }
+    // A send already waits for /api/show: it goes first, unchanged; this one
+    // neither restarts the wait nor replaces it.
+    if (!m_heldSendKey.isEmpty() && !m_probeReleased) {
+        setStatus(tr("Asking the server about this model…"), false);
         return;
     }
     // Pull the freshest workspace state right before we send. The provider
@@ -3441,12 +3781,44 @@ void AIPanel::sendPrompt(const QString &action) {
         return;
     }
 
-    // Sending mid-reply ends the current reply like Stop, keeping its partial text.
+    // Sending mid-reply ends the current reply, keeping its partial text. It
+    // is not Stop: an approved change still running or waiting goes on.
     if (m_inAssistantBubble) {
         m_ollama->cancel();
-        stopActiveRun();
+        endTurnNow(QStringLiteral("new-question"));
     }
     m_ollama->setModel(model);
+    // /api/show failed for this model earlier, was never asked of this
+    // server (the base URL changed), or its answer went stale (the model
+    // changed on the server, or a reply was cut by the window): ask now (it
+    // also carries the model's context window), and send when it answers or
+    // fails, or after kProbeWaitMs, so this request uses the answer.
+    // The backend, server or model changed while the send waited, without a
+    // pick in the list (a refresh of the list, a backend switch): the
+    // question was for the model it waited for, so it is not sent.
+    if (m_probeReleased && m_ollama->capsKey(model) != m_releasedKey) {
+        m_probeReleased = false;
+        setHoldOutcome(tr("The model changed while your question waited; nothing was sent. "
+                          "Your question is back in the input."), true);
+        return;
+    }
+    if (m_ollama->backend() == OllamaClient::Ollama) {
+        const QString key = m_ollama->capsKey(model);
+        if (m_probeReleased) {
+            m_probeReleased = false;  // asked just now: send with what came
+        } else if (m_ollamaCapsFailed.remove(key) || !m_ollamaModelCaps.contains(key)) {
+            if (m_probeWaitSpent.contains(key)) {
+                // Its wait ran out (or failed slowly) before: ask, but send
+                // now; the answer serves the next send.
+                m_ollama->showModel(model);
+            } else {
+                holdSendForProbe(action, key);
+                m_ollama->showModel(model);
+                return;
+            }
+        }
+    }
+    m_probeReleased = false;
 
     // Build the system prompt via the layered builder in ai_systemprompt.cpp.
     // The builder composes: identity + anti-tool-call + mode-specific +
@@ -3504,10 +3876,17 @@ void AIPanel::sendPrompt(const QString &action) {
                 "about other data sources or the editor workspace — your job "
                 "in Data Mode is to answer with SQL against these.\n\n";
             for (const auto &r : records) {
-                QStringList tables = DbConnections::listTables(r);
+                bool listed = false;
+                QString listError;
+                QStringList tables = DbConnections::listTables(r, &listed, &listError);
                 attached += QStringLiteral("- **%1** (%2, db=`%3`)")
                     .arg(r.name, r.driver, r.database.isEmpty()
                             ? QStringLiteral("(default)") : r.database);
+                // Busy, not broken: its queries wait until it is free.
+                if (!listed && listError == QLatin1String("file_in_use"))
+                    attached += QStringLiteral(" — it is in use elsewhere in the app just now "
+                                               "(its file, or DuckDB itself), so its tables are not "
+                                               "listed; a query on it waits until that ends");
                 if (!tables.isEmpty()) {
                     const int cap = qMin(30, tables.size());
                     attached += QStringLiteral(" — tables: %1")
@@ -3548,7 +3927,7 @@ void AIPanel::sendPrompt(const QString &action) {
     // actions); doesn't run when Coding-Mode tools are active because
     // the agent loop handles file edits itself.
     if (action == "custom" && !willUseTools) {
-        const QString chatText = m_customInput->toPlainText();
+        const QString chatText = inputTextForSend();
         AiIntent::FixKind fixKind = AiIntent::detectFixIntent(chatText);
         if (fixKind != AiIntent::FixKind::None) {
             systemPrompt = AiIntent::strictFixSystemPrompt(fixKind);
@@ -3703,7 +4082,7 @@ void AIPanel::sendPrompt(const QString &action) {
     } else if (action == "custom") {
         // Scrub the user-typed text too, in case they pasted a key directly
         // into the chat input.
-        const QString userText = scrubAndCount(m_customInput->toPlainText());
+        const QString userText = scrubAndCount(inputTextForSend());
         customUserText = userText;
         // v0.1.38 — only inline m_context if it's a REAL user selection.
         // Pre-v0.1.38 every casual chat appended the entire open file
@@ -3727,7 +4106,10 @@ void AIPanel::sendPrompt(const QString &action) {
         // outgoing prompt. The visible bubble keeps the bare `@<path>`
         // tokens — only the request body gets the inlined contents.
         resolveFileMentions(prompt);
-        m_customInput->clear();
+        // A released held question came from m_sendOverride: the input keeps
+        // what was typed meanwhile.
+        if (m_useSendOverride) m_sendOverrideTaken = true;
+        else m_customInput->clear();
     }
 
     // ─── Resolve attached file (if any) → image base64 OR appended text ──
@@ -3839,6 +4221,7 @@ void AIPanel::sendPrompt(const QString &action) {
         cancelPendingWriteApprovals(QStringLiteral("new-turn-started"));
 
     appendUserBubble(userBubbleText, userBubbleDisplay);
+    beginTurnContextNotice();
 
     // v0.1.70 — state-injection for the no-file-open case. When the user
     // is in Coding mode with Auto-attach ON but no editor file is open,
@@ -3876,6 +4259,7 @@ void AIPanel::sendPrompt(const QString &action) {
         }
     }
 
+    clearHoldOutcome();  // the send goes out: a wait's "Not sent" is over
     beginAssistantBubble();
     if (m_stopBtn) m_stopBtn->setEnabled(true);  // hardening: guard m_stopBtn
 
@@ -3891,6 +4275,7 @@ void AIPanel::sendPrompt(const QString &action) {
     //   3. The user actually has a workspace root open (no point
     //      offering file tools without a workspace).
     QJsonArray toolsForRequest;
+    abandonTurnWork();  // nothing of an earlier turn may land in this one
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
@@ -3981,6 +4366,8 @@ void AIPanel::sendPrompt(const QString &action) {
     // re-deriving it from input + context state that may have since mutated.
     m_retryValid       = true;
     m_retryPrompt      = prompt;
+    m_retryModel       = m_ollama->model();
+    m_retryKey         = m_ollama->capsKey(m_retryModel);
     m_retrySystemPrompt = systemPrompt;
     m_retryThinking    = m_thinkingCheck->isChecked();
     m_retryImages      = imagesBase64;
@@ -3989,24 +4376,66 @@ void AIPanel::sendPrompt(const QString &action) {
 
     m_ollama->generate(prompt, systemPrompt, m_thinkingCheck->isChecked(),
                        imagesBase64, toolsForRequest, priorJson);
+    m_turnClientKey = m_ollama->capsKey(m_ollama->model());
 }
 
 // ───── Chat-bubble rendering ──────────────────────────────────────────
 
 void AIPanel::clearChat() {
+    // During a held send the input holds what was typed while it waited:
+    // Clear keeps it (and its Undo), as Stop does.
+    const bool wasHeld = !m_heldSendKey.isEmpty();
     if (m_ollama) m_ollama->cancel();  // hardening: guard m_ollama (clearChat can be invoked during teardown)
-    if (m_stopBtn) m_stopBtn->setEnabled(false);  // hardening: guard m_stopBtn
+    abandonTurnWork();
+    // A question waiting to be sent is not part of the chat: it comes back
+    // to the input, after the input is cleared below.
+    const QString heldQuestion = m_heldSendText;
+    m_heldSendText.clear();
+    const QString heldFile = m_heldFilePath, heldKind = m_heldFileKind;
+    m_heldFilePath.clear();
+    m_heldFileKind.clear();
+    cancelHeldSend();
+    for (int i = m_lateNotices.size() - 1; i >= 0; --i)
+        if (m_lateNotices[i].first == &activeMessages()) m_lateNotices.remove(i);
+    // An approved change still running reports in a notice: its conversation
+    // is gone.
+    for (const auto &run : qAsConst(m_runningMutations))
+        if (run && run->history == &activeMessages()) run->history = nullptr;
+    // An outcome held for the reply being written again goes with that
+    // reply: it becomes a notice of the cleared conversation.
+    QStringList heldNotices;
+    for (int i = 0; i < m_heldLateNotes.size();) {
+        const auto &h = m_heldLateNotes.at(i);
+        if (h.first && h.first->conversation == &activeMessages()) {
+            h.first->history = nullptr;
+            heldNotices << h.second.shown;
+            m_heldLateNotes.remove(i);
+        } else {
+            ++i;
+        }
+    }
+    settleStopButton();
     // v0.1.111 — clearing the chat deletes any open approval card; trip its
     // decided flag + reset the gate counters so nothing strands.
     cancelPendingWriteApprovals(QStringLiteral("chat-cleared"));
+    // The cleared turn is over, as after Stop: no tool round goes on and no
+    // result is sent (a change still running reports in a notice). Its reply
+    // had often ended already, so no stream handler resets this.
+    m_pendingToolResults = QJsonArray();
+    m_toolsActiveThisTurn = false;
+    m_toolCallsThisTurn = 0;
+    m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
+    m_turnClientKey.clear();
 
     if (m_recordProcess) {
         QProcess *recordProcess = m_recordProcess;
         m_recordProcess = nullptr;
         disconnect(recordProcess, nullptr, this, nullptr);
-        recordProcess->terminate();
+        stopProcessTree(recordProcess, /*gently=*/true);
         if (!recordProcess->waitForFinished(300))
-            recordProcess->kill();
+            stopProcessTree(recordProcess, /*gently=*/false);
         recordProcess->deleteLater();
     }
 
@@ -4014,9 +4443,9 @@ void AIPanel::clearChat() {
         QProcess *transcribeProcess = m_transcribeProcess;
         m_transcribeProcess = nullptr;
         disconnect(transcribeProcess, nullptr, this, nullptr);
-        transcribeProcess->terminate();
+        stopProcessTree(transcribeProcess, /*gently=*/true);
         if (!transcribeProcess->waitForFinished(300))
-            transcribeProcess->kill();
+            stopProcessTree(transcribeProcess, /*gently=*/false);
         transcribeProcess->deleteLater();
     }
 
@@ -4039,15 +4468,19 @@ void AIPanel::clearChat() {
     // v0.1.115 — a reset drops any pending truncation notice + retry snapshot.
     m_truncatedActive = false;
     m_truncatedReason.clear();
+    m_turnMessages = nullptr;
+    m_turnUserIndex = -1;
+    m_turnNoticeFlags = 0;
     m_retryValid = false;
-    if (m_customInput) m_customInput->clear();  // hardening: guard m_customInput
-    m_pendingFilePath.clear();
-    m_pendingFileKind.clear();
-    if (m_attachmentChip) {  // hardening: guard m_attachmentChip
-        m_attachmentChip->setText("");
-        m_attachmentChip->setVisible(false);
-        m_attachmentChip->setFixedHeight(0);
+    if (!wasHeld) {
+        // Clear empties the input and drops its attachment.
+        if (m_customInput) m_customInput->clear();  // hardening: guard m_customInput
+        restorePendingAttachment(QString(), QString());
     }
+    giveBackQuestion(heldQuestion);
+    // The held question's attachment comes back with it, unless the user
+    // attached another file during the wait (that one stays).
+    giveBackAttachment(heldFile, heldKind);
 
     if (!m_recordedAudioPath.isEmpty()) {
         QFileInfo audioInfo(m_recordedAudioPath);
@@ -4063,7 +4496,14 @@ void AIPanel::clearChat() {
     // the cleared bubbles back.
     activeMessages().clear();
     saveChatHistoryNow();
-    setStatus(tr("AI Assistant session reset (active mode only)"), false);
+    for (const QString &n : qAsConst(heldNotices)) {
+        m_lateNotices.append(qMakePair(static_cast<const void *>(&activeMessages()), n));
+        if (m_chatLayout) renderContextNotice(n);
+    }
+    const QString notReattached = takeNotReattached();
+    setStatus(notReattached.isEmpty() ? tr("AI Assistant session reset (active mode only)")
+                                      : tr("AI Assistant session reset (active mode only).") + notReattached,
+              false);
 }
 
 void AIPanel::updateVoiceButtonVisual(bool recording) {
@@ -4449,10 +4889,24 @@ void AIPanel::renderTranscript() {
             setStatus(tr("✓ Response copied to clipboard"), false);
         }
     };
+    // A turn's context notice comes after the turn (before the next user
+    // message, or at the end).
+    QString pendingNote;
+    int pendingNoteIndex = -1;
+    auto flushNote = [&]() {
+        if (pendingNote.isEmpty()) return;
+        QLabel *l = renderContextNotice(pendingNote);
+        if (m_turnMessages == &msgs && pendingNoteIndex == m_turnUserIndex)
+            m_turnNoticeLabel = l;
+        pendingNote.clear();
+    };
     for (int i = 0; i < msgs.size(); ++i) {
         const ChatMessage &m = msgs.at(i);
         if (m.role == ChatMessage::User) {
+            flushNote();
             aiAddUserBubble(m_chatLayout, m.displayText.isEmpty() ? m.text : m.displayText, pal);
+            pendingNote = m.contextNote;
+            pendingNoteIndex = i;
         } else if (m.role == ChatMessage::Error) {
             aiAddErrorCard(m_chatLayout, m.text, pal);
         } else {
@@ -4464,6 +4918,7 @@ void AIPanel::renderTranscript() {
             }
         }
     }
+    flushNote();
     // v0.1.53 — re-render the Data Analyst welcome card if we're in Data
     // mode with an empty chat and the user hasn't dismissed it. Covers the
     // "Reset" path (active vector cleared → renderTranscript) and the initial
@@ -4502,6 +4957,13 @@ void AIPanel::renderTranscript() {
     // only re-creates cards that are legitimately still awaiting the user.
     for (const auto &pa : qAsConst(m_openApprovals))
         if (pa && pa->decided && !*pa->decided) renderApprovalCard(pa);
+    // An approved change still running keeps its card ("Applying…") in the
+    // conversation it belongs to.
+    for (const auto &run : qAsConst(m_runningMutations))
+        if (run && run->history == &activeMessages())
+            renderApprovalCard(run->pa);
+    for (const auto &n : qAsConst(m_lateNotices))
+        if (n.first == &activeMessages()) renderContextNotice(n.second);
 
     // Scroll to bottom after layout settles
     QTimer::singleShot(0, m_chatArea, [this]() {
@@ -4541,9 +5003,9 @@ void AIPanel::appendErrorBubble(const QString &text) {
 // model entries with a "<provider>/<model>  ·  $in/$out" price suffix.
 // ─────────────────────────────────────────────────────────────────────────────
 QString AIPanel::currentModelName() const {
-    // m_ollama->model() is kept in sync with the model combo as the user
-    // selects, so it IS the user's current choice. Returns empty for a
-    // placeholder like "(detecting…)" so callers can fall back gracefully.
+    // m_ollama->model() is the model of the last request sent (set in
+    // sendPrompt). Returns empty for a placeholder like "(detecting…)" so
+    // callers can fall back gracefully.
     if (!m_ollama) return QString();
     const QString m = m_ollama->model().trimmed();
     if (m.isEmpty() || m.startsWith('(')) return QString();
@@ -4563,7 +5025,7 @@ bool AIPanel::currentModelSupportsTools() const {
     // function-calling question. Falls back to the substring allowlist
     // when the cache hasn't been populated yet (first turn after model
     // selection, or /api/show failed).
-    auto it = m_ollamaModelCaps.constFind(model);
+    auto it = m_ollamaModelCaps.constFind(m_ollama->capsKey(model));
     if (it != m_ollamaModelCaps.constEnd() && !it.value().isEmpty()) {
         return it.value().contains(QStringLiteral("tools"), Qt::CaseInsensitive);
     }
@@ -4666,11 +5128,15 @@ void AIPanel::refreshAttachedDbsChip() {
     QStringList parts;
     for (const auto &r : records) {
         bool ok = false;
-        const QStringList tables = DbConnections::listTables(r, &ok);
+        QString errorKind;
+        const QStringList tables = DbConnections::listTables(r, &ok, &errorKind);
         const QString safeName = r.name.toHtmlEscaped();
         if (ok) {
             parts << tr("<b>%1</b> (%2 tables)")
                 .arg(safeName).arg(tables.size());
+        } else if (errorKind == QLatin1String("file_in_use")) {
+            // Busy, not broken: another part of the app has the file open.
+            parts << tr("<b>%1</b> (in use elsewhere in Notepatra just now)").arg(safeName);
         } else {
             parts << tr("<b>%1</b> <span style='color:#c0392b'>"
                 "(can't connect)</span>").arg(safeName);
@@ -5441,13 +5907,24 @@ void AIPanel::streamIntoAssistantBubble(const QString &token) {
     // count by the time the stream ends. The final canonical count comes
     // from responseStats() and overwrites this estimate.
     ++m_streamingTokenCount;
-    m_currentAssistantText += token;
+    // The first text after a tool round is a new paragraph: the text the
+    // model sent with its calls and its answer must not run together.
+    QString piece = token;
+    if (m_roundBreakPending && !token.isEmpty()) {
+        m_roundBreakPending = false;
+        if (!m_currentAssistantText.isEmpty() && !m_currentAssistantText.endsWith(QLatin1String("\n\n"))
+                && !token.startsWith(QLatin1String("\n\n")))
+            piece = (m_currentAssistantText.endsWith(QLatin1Char('\n')) ? QStringLiteral("\n")
+                                                                         : QStringLiteral("\n\n"))
+                    + token;
+    }
+    m_currentAssistantText += piece;
     if (m_streamingBody) {
         // Append plain text — fast, preserves whitespace, no HTML escape
         // headaches mid-stream. Markdown rendering happens on end.
         QTextCursor c = m_streamingBody->textCursor();
         c.movePosition(QTextCursor::End);
-        c.insertText(token);
+        c.insertText(piece);
         m_streamingBody->setTextCursor(c);
         // Nudge height + scroll so new tokens stay visible.
         m_streamingBody->document()->setTextWidth(m_streamingBody->viewport()->width());
@@ -5493,11 +5970,14 @@ void AIPanel::endAssistantBubble() {
         // ends. responseStats will replace these with canonical counts.
         if (finalTokens > 0)       message.evalTokens = finalTokens;
         if (finalElapsedMs >= 0)   message.elapsedMs  = finalElapsedMs;
-        activeMessages().push_back(message);
+        // The reply belongs to the conversation its turn began in, also when
+        // the turn ends because the user switched to another mode.
+        (m_turnMessages ? *m_turnMessages : activeMessages()).push_back(message);
         // v0.1.67 — stream end is a key transition; persist immediately so a
         // crash on the next user prompt doesn't lose the assistant's reply.
         saveChatHistoryNow();
     }
+    flushLateOutcomes();
     // Full re-render with markdown now that we have the complete text.
     renderTranscript();
 }
@@ -5525,6 +6005,84 @@ static QString humanTruncationReason(const QString &reason) {
         return QCoreApplication::translate("AIPanel", "Blocked by the provider's content filter");
     // Unknown/future token — show it verbatim rather than an empty notice.
     return reason.isEmpty() ? QCoreApplication::translate("AIPanel", "Response cut off") : reason;
+}
+
+// Start of a turn: the notice belongs to the user message just appended.
+void AIPanel::beginTurnContextNotice() {
+    QVector<ChatMessage> &msgs = activeMessages();
+    m_turnMessages = &msgs;
+    m_turnUserIndex = -1;
+    for (int i = msgs.size() - 1; i >= 0; --i) {
+        if (msgs[i].role == ChatMessage::User) {
+            m_turnUserIndex = i;
+            break;
+        }
+    }
+    m_turnNoticeFlags = 0;
+    m_turnRaiseLimitHelps = false;
+    m_turnNoticeLabel = nullptr;
+}
+
+QString AIPanel::contextNoticeText(int flags, bool raiseLimitHelps) {
+    // Whole sentences only (translators reorder words within them).
+    QStringList cuts;
+    if (flags & CtxElided) cuts << tr("Older tool results in this turn were replaced by a short note.");
+    if (flags & CtxCollapsed) cuts << tr("Earlier steps of this turn were reduced to one line each.");
+    if (flags & CtxShrunk) cuts << tr("Large tool results were cut.");
+    if (flags & CtxNotShown) cuts << tr("Some results of the last step did not fit and were left out.");
+    if (flags & CtxArgsOmitted) cuts << tr("Long arguments of the last step's tool calls were left out.");
+    if (flags & CtxDropped) cuts << tr("Earlier messages of this chat were left out.");
+    QStringList sentences;
+    if (!cuts.isEmpty()) sentences << tr("Context shortened to fit the model's context window.") << cuts;
+    if (flags & CtxForcedFinal)
+        sentences << tr("The turn grew too long to keep using tools, so the assistant was "
+                        "asked to answer with what it has.");
+    else if (!cuts.isEmpty())
+        sentences << tr("The assistant may need to read something again.");
+    if (flags & CtxPromptCut) {
+        sentences << tr("Context truncated: a request filled the model's context window, so "
+                        "Ollama dropped its start and the model did not see all of it.");
+        sentences << (raiseLimitHelps
+                          ? tr("Start a new chat, or raise the Context limit in AI Settings if "
+                               "your machine has the memory.")
+                          : tr("Start a new chat, or use a model with a larger context window."));
+    }
+    return sentences.join(QLatin1Char(' '));
+}
+
+// Something was cut for the context window: update this turn's one notice
+// in place (or show it), and keep it on the turn's user message.
+void AIPanel::noteContextEvent(int flags) {
+    if (flags == 0) return;
+    m_turnNoticeFlags |= flags;
+    const QString text = contextNoticeText(m_turnNoticeFlags, m_turnRaiseLimitHelps);
+    if (m_turnMessages && m_turnUserIndex >= 0 && m_turnUserIndex < m_turnMessages->size()
+        && (*m_turnMessages)[m_turnUserIndex].role == ChatMessage::User)
+        (*m_turnMessages)[m_turnUserIndex].contextNote = text;
+    if (m_turnNoticeLabel)
+        m_turnNoticeLabel->setText(text);
+    else
+        m_turnNoticeLabel = renderContextNotice(text);
+}
+
+QLabel *AIPanel::renderContextNotice(const QString &text) {
+    if (!m_chatLayout) return nullptr;
+    const AiPalette pal = aiPalette();
+    auto *card = new QFrame(m_chatContent);
+    card->setObjectName(QStringLiteral("contextNotice"));
+    card->setStyleSheet(QString(
+        "#contextNotice { background:%1; border:1px solid %2; "
+        "border-left:3px solid %3; border-radius:8px; }")
+        .arg(pal.assistBg, pal.assistBorder, pal.accent));
+    auto *lay = new QHBoxLayout(card);
+    lay->setContentsMargins(10, 6, 10, 6);
+    auto *lbl = new QLabel(text, card);
+    lbl->setWordWrap(true);
+    lbl->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;")
+                           .arg(pal.muted));
+    lay->addWidget(lbl, 1);
+    m_chatLayout->insertWidget(m_chatLayout->count() - 1, card);
+    return lbl;
 }
 
 void AIPanel::renderTruncationNotice(const QString &reason) {
@@ -5570,8 +6128,23 @@ void AIPanel::renderTruncationNotice(const QString &reason) {
 
 void AIPanel::retryLastTurn() {
     if (!m_retryValid || !m_ollama) return;
+    // A question waits to be sent: its release would end the retried reply.
+    if (!m_heldSendKey.isEmpty()) {
+        setHoldOutcome(tr("A question is waiting to be sent; Retry works once it is sent, or "
+                          "after Stop."), false);
+        return;
+    }
     if (m_inAssistantBubble) return;          // a stream is already running
     if (m_pendingWriteApprovals > 0) return;  // paused on the user
+    if (mutationsOfThisTurn() > 0) return;    // waits on an approved change
+    // The request was built for one model on one server: it is retried
+    // there, or not at all.
+    if (m_ollama->capsKey(m_retryModel) != m_retryKey) {
+        setStatus(tr("Retry sends the same request to %1 on the server it went to; the backend "
+                     "or server has changed since. Send the question again instead.")
+                      .arg(m_retryModel), true);
+        return;
+    }
 
     // Drop the truncated partial so the retry replaces it rather than
     // appending a second assistant bubble.
@@ -5580,9 +6153,21 @@ void AIPanel::retryLastTurn() {
         msgs.removeLast();
     m_truncatedActive = false;
     m_truncatedReason.clear();
+    // The retried turn gets a fresh notice.
+    for (int i = msgs.size() - 1; i >= 0; --i) {
+        if (msgs[i].role != ChatMessage::User) continue;
+        msgs[i].contextNote.clear();
+        m_turnMessages = &msgs;
+        m_turnUserIndex = i;
+        break;
+    }
+    m_turnNoticeFlags = 0;
+    m_turnRaiseLimitHelps = false;
+    m_turnNoticeLabel = nullptr;
 
     // Re-establish the per-turn tool loop state (mirrors sendPrompt) so the
     // replayed generate() drives the agent loop exactly as the first attempt.
+    abandonTurnWork();
     m_pendingToolResults = QJsonArray();
     m_toolCallsThisTurn = 0;
     m_toolCallsTotal = 0;
@@ -5604,6 +6189,10 @@ void AIPanel::retryLastTurn() {
 
     // Repaint without the partial/notice, THEN open a fresh streaming bubble.
     renderTranscript();
+    clearHoldOutcome();
+    // The same request goes to the model it went to, also when another was
+    // selected since (a send that waited and was stopped leaves it selected).
+    if (!m_retryModel.isEmpty()) m_ollama->setModel(m_retryModel);
     beginAssistantBubble();
     if (m_stopBtn) m_stopBtn->setEnabled(true);
     {
@@ -5613,6 +6202,7 @@ void AIPanel::retryLastTurn() {
     }
     m_ollama->generate(m_retryPrompt, m_retrySystemPrompt, m_retryThinking,
                        m_retryImages, m_retryTools, m_retryPriorJson);
+    m_turnClientKey = m_ollama->capsKey(m_ollama->model());
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -5765,6 +6355,7 @@ QFrame *aiAddToolCallCard(QVBoxLayout *target,
 void AIPanel::handleToolCall(const QString &id, const QString &name,
                              const QJsonObject &args) {
     if (!m_chatLayout) return;  // hardening: drop tool calls if chat surface is gone
+    const quint64 serial = m_turnSerial;  // a wait below may see the turn end
     // The final, tool-less request of a turn offers no tools. A call that
     // arrives anyway is not run and gets no result: the turn ends with this
     // reply.
@@ -6025,11 +6616,22 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
             return;  // withheld until the user approves the mutation
         } else {
             // Read-only — run guarded through the read gate, never as approved.
+            const QPointer<AIPanel> self(this);
             result = runDbToolGuarded(call, /*approvedMutation=*/false);
-            // Re-resolve turn state: the nested event loop may have processed a
-            // Stop / mode-switch that tore the turn down while we waited.
-            if (!m_chatLayout || !m_toolsActiveThisTurn) return;
+            if (!self) return;  // the panel was deleted during the wait
+            // While it waited the turn may have been stopped, failed or
+            // replaced by a new question: then its result belongs nowhere.
+            if (!m_chatLayout || serial != m_turnSerial) return;
         }
+    } else if (name == QLatin1String("read_file")) {
+        // Cut read_file at a line boundary to what the model's context window
+        // can take, so the result keeps its next_offset / hint instead of
+        // being cut again later. Host-only arg: the model's value is replaced.
+        AiTools::ToolCall capped = call;
+        capped.args.remove(QStringLiteral("_notepatra_max_tokens"));
+        const int cap = m_ollama ? m_ollama->readFileTokenCap() : 0;
+        if (cap > 0) capped.args[QStringLiteral("_notepatra_max_tokens")] = cap;
+        result = AiTools::execute(capped, m_workspaceRoot);
     } else {
         result = AiTools::execute(call, m_workspaceRoot);
     }
@@ -6295,6 +6897,7 @@ void AIPanel::enqueueWriteApproval(const QString &id, const QString &name,
     }
 
     auto pa = QSharedPointer<PendingApproval>::create();
+    pa->serial = m_turnSerial;
     pa->kind        = PendingApproval::Kind::FileWrite;
     pa->id          = id;
     pa->name        = name;
@@ -6326,6 +6929,7 @@ void AIPanel::enqueueSqlApproval(const QString &id, const QString &name,
                                  const QString &sql, const QString &sqlContext) {
     if (!m_chatLayout) return;
     auto pa = QSharedPointer<PendingApproval>::create();
+    pa->serial = m_turnSerial;
     pa->kind        = PendingApproval::Kind::SqlMutation;
     pa->id          = id;
     pa->name        = name;
@@ -6350,7 +6954,9 @@ void AIPanel::enqueueSqlApproval(const QString &id, const QString &name,
 // AND by renderTranscript, so the card survives a normal re-render: the record
 // (with its stable `decided` flag) persists; only the widget is rebuilt.
 void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
-    if (!m_chatLayout || !pa || (pa->decided && *pa->decided)) return;
+    if (!m_chatLayout || !pa) return;
+    // A decided card is shown again only while its approved change runs.
+    if (pa->decided && *pa->decided && pa->liveStatus.isEmpty()) return;
     const AiPalette pal = aiPalette();
     const bool sqlKind = (pa->kind == PendingApproval::Kind::SqlMutation);
 
@@ -6455,6 +7061,7 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     pa->approveBtn = approveBtn;
     pa->allBtn     = allBtn;
     pa->rejectBtn  = rejectBtn;
+    if (pa->decided && *pa->decided) setApprovalLiveStatus(pa, pa->liveStatus);
 
     connect(approveBtn, &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, true); });
     connect(rejectBtn,  &QPushButton::clicked, this, [this, pa]() { resolveApproval(pa, false); });
@@ -6480,10 +7087,20 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
 // its tool result, drop it from the open set, and resume the loop if idle.
 void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool approve) {
     if (!pa || !pa->decided || *pa->decided) return;
+    if (pa->serial != m_turnSerial) return;  // its turn is over (the card was cancelled)
     *pa->decided = true;
     if (pa->approveBtn) pa->approveBtn->setEnabled(false);
     if (pa->allBtn)     pa->allBtn->setEnabled(false);
     if (pa->rejectBtn)  pa->rejectBtn->setEnabled(false);
+
+    // An approved SQL change runs off the GUI thread; its turn waits for it
+    // (finishApprovedMutation reports the outcome and resumes the turn).
+    if (approve && pa->kind == PendingApproval::Kind::SqlMutation) {
+        m_openApprovals.removeOne(pa);
+        startApprovedMutation(pa);
+        m_pendingWriteApprovals = m_openApprovals.size();
+        return;
+    }
 
     const QString sig = AgentRepeatGuard::signature(pa->name, pa->args);
     const AiPalette p = aiPalette();
@@ -6491,16 +7108,13 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
     QString resultContent;
 
     if (approve) {
-        // Execute for real. SQL mutations run through the async guarded path
-        // (timeout + cancel) with the host-only approval flag; file writes run
-        // the tool directly (no dry_run).
+        // Execute for real: a file write runs the tool directly (no
+        // dry_run). An approved SQL change never gets here (see above).
         AiTools::ToolCall realCall;
         realCall.id = pa->id; realCall.name = pa->name; realCall.args = pa->args;
         AiTools::ToolResult real;
         QString realAbsPath; bool created = false;
-        if (pa->kind == PendingApproval::Kind::SqlMutation) {
-            real = runDbToolGuarded(realCall, /*approvedMutation=*/true);
-        } else {
+        {
             real = AiTools::execute(realCall, m_workspaceRoot);
             QJsonParseError perr{};
             const QJsonDocument jd = QJsonDocument::fromJson(real.content.toUtf8(), &perr);
@@ -6525,6 +7139,9 @@ void AIPanel::resolveApproval(const QSharedPointer<PendingApproval> &pa, bool ap
         if (pa->kind == PendingApproval::Kind::FileWrite
                 && !real.isError && !realAbsPath.isEmpty())
             emit fileWrittenByAgent(realAbsPath, created);
+        // The query wait may have seen the turn stopped or replaced: the
+        // card says what happened, the result goes to no turn.
+        if (pa->serial != m_turnSerial) return;
         // Mirror the direct-execute path's post-tool bookkeeping.
         if (real.isError) {
             QString emsg;
@@ -6593,6 +7210,7 @@ void AIPanel::approveAllOpenFileWrites() {
 // loop if the stream already finished while we were waiting.
 void AIPanel::maybeResumeAfterApprovals() {
     if (m_pendingWriteApprovals > 0) return;            // other cards still open
+    if (mutationsOfThisTurn() > 0) return;              // an approved change still runs
     if (!m_streamFinishedAwaitingApproval) return;      // stream still live; its
                                                         // finished handler will flush
     m_streamFinishedAwaitingApproval = false;
@@ -6609,7 +7227,7 @@ void AIPanel::maybeResumeAfterApprovals() {
     m_toolRoundsThisTurn = 0;
     m_finalAnswerRound = false;
     m_turnWriteApprovalFile = false;
-    if (m_stopBtn) m_stopBtn->setEnabled(false);
+    settleStopButton();
     endAssistantBubble();
 }
 
@@ -6653,9 +7271,9 @@ void AIPanel::cancelPendingWriteApprovals(const QString &reason) {
 // editor. The old code called AiTools::execute (→ DbConnections::runQuery /
 // QSqlQuery::exec) directly on the GUI thread with no timeout and no cancel.
 // Here AiTools::execute is dispatched to a QtConcurrent worker and awaited in a
-// LOCAL event loop that EXCLUDES socket notifiers — so the streaming HTTP socket
-// cannot re-enter handleToolCall mid-wait — bounded by a 30 s timeout and
-// cancellable via the Stop button.
+// local event loop (tool calls are queued, so the streaming socket cannot
+// re-enter handleToolCall mid-wait), bounded by a 30 s timeout, cancellable via
+// the Stop button and ended by abandonTurnWork() (Stop, error, new question).
 //
 // F1 — on timeout/Stop we now GENUINELY interrupt the query via a shared
 // QueryInterruptToken: the worker binds the live DuckDb::Client to it, and
@@ -6687,45 +7305,713 @@ AiTools::ToolResult AIPanel::runDbToolGuarded(const AiTools::ToolCall &call,
         return AiTools::execute(c, ws, token.get());
 
     m_inDbQueryLoop = true;
-    const auto gate = qScopeGuard([this]() { m_inDbQueryLoop = false; });
+    // The wait processes events: the panel may be deleted in it.
+    const QPointer<AIPanel> self(this);
+    const quint64 serialAtStart = m_turnSerial;
+    // The wait was ended from outside (the application is quitting): a
+    // change approved during it is not started; the quit records it as not
+    // run (closeApprovedChanges).
+    bool endedFromOutside = false;
+    const auto gate = qScopeGuard([this, self, &endedFromOutside]() {
+        if (!self) return;
+        m_inDbQueryLoop = false;
+        if (endedFromOutside) return;
+        // A change approved during this wait is queued now; approved
+        // changes run in the order approved.
+        launchWaitingMutations();
+    });
 
-    QFuture<AiTools::ToolResult> fut =
-        QtConcurrent::run([c, ws, token]() { return AiTools::execute(c, ws, token.get()); });
+    const std::function<void()> hook = s_queryWorkerTestHook;
+    QFuture<AiTools::ToolResult> fut = QtConcurrent::run([c, ws, token, hook]() {
+        if (hook) hook();
+        return AiTools::execute(c, ws, token.get());
+    });
     QFutureWatcher<AiTools::ToolResult> watcher;
     QEventLoop loop;
     QTimer timer;
     timer.setSingleShot(true);
     connect(&watcher, &QFutureWatcher<AiTools::ToolResult>::finished,
             &loop, &QEventLoop::quit);
-    connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+    bool timedOut = false, stopClicked = false;
+    connect(&timer, &QTimer::timeout, &loop, [&loop, &timedOut]() {
+        timedOut = true;
+        loop.quit();
+    });
     // Visible Cancel affordance: the Stop button interrupts the query.
     QMetaObject::Connection stopConn;
     if (m_stopBtn)
-        stopConn = connect(m_stopBtn, &QPushButton::clicked, &loop, &QEventLoop::quit);
+        stopConn = connect(m_stopBtn, &QPushButton::clicked, &loop, [&loop, &stopClicked]() {
+            stopClicked = true;
+            loop.quit();
+        });
     watcher.setFuture(fut);
     timer.start(30000);
-    loop.exec(QEventLoop::ExcludeSocketNotifiers);
+    // A query waiting for its database file or for DuckDB says who holds it;
+    // once it runs (or the wait ends) the status line shows again what it
+    // showed before.
+    QTimer waitPoll;
+    QString shownHolder, shownText, statusBefore;
+    auto clearWaitStatus = [this, &shownHolder, &shownText, &statusBefore]() {
+        if (!shownHolder.isEmpty() && m_statusLabel && m_statusLabel->text() == shownText)
+            setStatus(statusBefore, false);
+        shownHolder.clear();
+        shownText.clear();
+    };
+    waitPoll.setInterval(150);
+    connect(&waitPoll, &QTimer::timeout, &loop, [this, self, token, &shownHolder, &shownText,
+                                                 &statusBefore, &clearWaitStatus]() {
+        if (!self) return;  // the panel was deleted during the wait
+        const QString w = token->started() ? QString() : token->waitingForShown();
+        if (w == shownHolder) return;
+        if (w.isEmpty()) {
+            clearWaitStatus();
+            return;
+        }
+        if (shownHolder.isEmpty() && m_statusLabel) statusBefore = m_statusLabel->text();
+        shownHolder = w;
+        shownText = tr("Waiting for %1…").arg(w);
+        setStatus(shownText, false);
+    });
+    waitPoll.start();
+    // Tool calls never run on a reply's call stack (they are queued), so the
+    // wait can process network events: the stream goes on, and a new
+    // question sent meanwhile is answered at once (abandonTurnWork() ends
+    // this wait and the result is dropped).
+    m_dbWaitLoop = &loop;
+    loop.exec();
+    if (!self) {
+        // The panel was deleted during the wait: touch nothing of it. The
+        // worker keeps its own copies and the token; its result is dropped.
+        token->requestInterrupt();
+        AiTools::ToolResult gone;
+        gone.id = call.id;
+        gone.name = call.name;
+        gone.isError = true;
+        gone.errorKind = QStringLiteral("cancelled");
+        return gone;
+    }
+    m_dbWaitLoop = nullptr;
     if (stopConn) disconnect(stopConn);
+    waitPoll.stop();
+    clearWaitStatus();
 
     if (watcher.isFinished())
         return fut.result();
+    // The loop was ended from outside (the application is quitting: every
+    // event loop is told to exit): the turn sends nothing more, and no
+    // change approved meanwhile is started.
+    if (!timedOut && !stopClicked && m_turnSerial == serialAtStart) {
+        endedFromOutside = true;
+        abandonTurnWork();
+    }
 
     // Timed out or user-cancelled — GENUINELY abort the running query so the
     // engine unwinds and frees its worker thread (F1), then return a readable,
     // model-actionable error. requestInterrupt() is a no-op if the query already
-    // finished, and best-effort for non-DuckDB blocking drivers.
+    // finished, and best-effort for non-DuckDB blocking drivers. A query that
+    // never started (it waited for its database file) is not "too slow":
+    // it did not run, and nothing about it needs to change.
+    const bool neverStarted = token->cancelIfNotStarted();
+    const QString holder = token->waitingFor();
+    const QString holderShown = token->waitingForShown();
     token->requestInterrupt();
 
     AiTools::ToolResult r;
     r.id = call.id;
     r.name = call.name;
     r.isError = true;
+    if (neverStarted) {
+        r.errorKind = holder.isEmpty() ? QStringLiteral("not_started") : QStringLiteral("file_in_use");
+        const QString why = holder.isEmpty()
+            ? QStringLiteral("The query did not start (it was stopped, or its database did not "
+                             "open within 30 seconds) and did not run.")
+            : QStringLiteral("The query waited for %1, and did not run (it was stopped, or "
+                             "waited 30 seconds). Try it again when that has finished; the query "
+                             "itself needs no change.")
+                  .arg(holder);
+        r.content = QString::fromUtf8(
+            QJsonDocument(QJsonObject{{"ok", false}, {"error_kind", r.errorKind}, {"message", why}})
+                .toJson(QJsonDocument::Compact));
+        if (!holder.isEmpty()) setStatus(tr("A query waited for %1, and did not run.").arg(holderShown), true);
+        return r;
+    }
     r.errorKind = QStringLiteral("timeout");
     r.content = QStringLiteral(
         "{\"ok\":false,\"error_kind\":\"timeout\",\"message\":\"The query did not "
         "finish within the 30-second limit and was abandoned (or you cancelled "
         "it). Narrow it (add filters / a LIMIT) and try again.\"}");
     return r;
+}
+
+// ─── Approved SQL changes ─────────────────────────────────────────────────
+// Approving a statement that changes data queues it for the one worker
+// thread kept for approved changes: they run ONE AT A TIME, in the order the
+// user approved them, whatever their connection, and never wait behind other
+// work of the thread pool. The card says it waits for the change approved
+// before it, then "Applying…", then the real outcome (rows changed, or the
+// engine's error). Its turn waits for it like for an open card. Leaving the
+// turn (Send, Clear, a mode, backend or model switch) does not abandon it:
+// the card says it still applies, and the outcome, when it comes, is written
+// into that conversation as a short note the next request carries (an
+// assistant message, never a tool result of another turn), or, after Clear,
+// shown as a notice. Only Stop stops it: a change that has not started does
+// not run; a running DuckDB statement is interrupted and the card says what
+// the engine reports; a running statement of an engine that cannot be
+// interrupted finishes and the card says so. A change approved while a query
+// of the same turn is still awaited is queued when that wait ends, in
+// approval order.
+
+// The approved changes' own worker: one thread, first in first out.
+static QThreadPool *approvedChangePool() {
+    static QThreadPool *pool = []() {
+        // A child of the application: quitting waits for a running change
+        // to finish (a write is never cut off), within the bound kept by
+        // AIPanel::closeApprovedChanges, which detaches it past that bound.
+        auto *p = new QThreadPool(QCoreApplication::instance());
+        p->setMaxThreadCount(1);
+        return p;
+    }();
+    return pool;
+}
+
+// How long quitting (or closing the panel) waits for a running approved
+// change before interrupting it, and then before leaving it behind.
+int AIPanel::s_changeCloseWaitMs = 15000;
+std::function<void()> AIPanel::s_changeWorkerTestHook;
+std::function<void()> AIPanel::s_queryWorkerTestHook;
+
+AIPanel::~AIPanel() {
+    // A recording or transcription still running would call its finished
+    // handler (which can start whisper) on a half-destroyed panel: cut each
+    // child process loose and stop it first.
+    for (QProcess *proc : findChildren<QProcess *>(QString(), Qt::FindDirectChildrenOnly)) {
+        QObject::disconnect(proc, nullptr, this, nullptr);
+        if (proc->state() != QProcess::NotRunning) {
+            stopProcessTree(proc, /*gently=*/false);
+            proc->waitForFinished(2000);
+        }
+    }
+    m_recordProcess = nullptr;
+    m_transcribeProcess = nullptr;
+    // A query's wait ends now; it touches nothing of the panel after this.
+    if (m_dbWaitLoop) m_dbWaitLoop->quit();
+    closeApprovedChanges(/*record=*/false);
+}
+
+bool AIPanel::stoppableMutations() const {
+    for (const auto &run : m_runningMutations)
+        if (run && !run->stopRequested) return true;
+    return false;
+}
+
+void AIPanel::settleStopButton() {
+    if (m_stopBtn) m_stopBtn->setEnabled(stoppableMutations());
+}
+
+// The worker pool left behind at quit, while its change still ran.
+static QThreadPool *s_leftBehindPool = nullptr;
+
+bool AIPanel::approvedChangeLeftRunning() {
+    return s_leftBehindPool && s_leftBehindPool->activeThreadCount() > 0;
+}
+
+void AIPanel::closeApprovedChanges(bool record) {
+    if (m_runningMutations.isEmpty()) return;
+    m_closingChanges = true;
+    const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
+    // Nothing that has not started runs: not queued, not waiting in the
+    // worker's queue, not waiting for its database file. One the worker has
+    // taken but whose statement has not started (it opens its database) is
+    // cancelled atomically (cancelIfNotStarted): it never runs either,
+    // however long the worker takes to give up.
+    QVector<QSharedPointer<ApprovedMutation>> notStarted, started;
+    bool workerBusy = false;
+    for (const auto &run : snapshot) {
+        if (!run) continue;
+        run->movedOn = true;  // its turn sends nothing more
+        int waiting = 0;
+        if (!run->launched || run->phase->compare_exchange_strong(waiting, 2)) {
+            notStarted.append(run);
+        } else if (run->token->cancelIfNotStarted()) {
+            run->stopRequested = true;
+            workerBusy = true;
+            notStarted.append(run);
+        } else {
+            workerBusy = true;
+            started.append(run);
+        }
+    }
+    // One may be running: it gets a bounded time to finish, then is
+    // interrupted where the engine can be, then is left behind (the pool is
+    // detached so the application's exit does not wait for it; the worker
+    // holds only its own copies and the token, nothing of this panel). With
+    // a worker left behind the process ends without static destruction
+    // (main.cpp, approvedChangeLeftRunning).
+    if (workerBusy) {
+        QThreadPool *pool = approvedChangePool();
+        bool done = pool->waitForDone(s_changeCloseWaitMs);
+        if (!done) {
+            for (const auto &run : started) {
+                run->stopRequested = true;
+                run->token->requestInterrupt();
+            }
+            done = pool->waitForDone(qMax(1000, s_changeCloseWaitMs / 3));
+        }
+        if (!done) {
+            pool->setParent(nullptr);
+            s_leftBehindPool = pool;
+        }
+    }
+    if (!record) return;  // the panel is going: no widget is touched
+    for (const auto &run : notStarted) {
+        AiTools::ToolResult r;
+        r.id = run->pa->id;
+        r.name = run->pa->name;
+        r.isError = true;
+        r.errorKind = QStringLiteral("not_started");
+        finishApprovedMutation(run, r);
+    }
+    for (const auto &run : started) {
+        if (run->future.isFinished()) {
+            finishApprovedMutation(run, run->future.result());
+            continue;
+        }
+        AiTools::ToolResult r;
+        r.id = run->pa->id;
+        r.name = run->pa->name;
+        r.isError = true;
+        r.errorKind = QStringLiteral("unknown_at_quit");
+        finishApprovedMutation(run, r);
+    }
+    saveChatHistoryNow();
+}
+
+int AIPanel::mutationsOfThisTurn() const {
+    int n = 0;
+    for (const auto &run : m_runningMutations)
+        if (run && !run->movedOn && run->serial == m_turnSerial) ++n;
+    return n;
+}
+
+void AIPanel::setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa,
+                                    const QString &text) {
+    if (!pa || !pa->statusLbl) return;
+    pa->statusLbl->setVisible(!text.isEmpty());
+    pa->statusLbl->setText(text);
+    if (pa->approveBtn) pa->approveBtn->setEnabled(false);
+    if (pa->allBtn)     pa->allBtn->setEnabled(false);
+    if (pa->rejectBtn)  pa->rejectBtn->setEnabled(false);
+}
+
+// What each change's card says while it waits or runs. The first change of
+// the queue runs (or waits for the query being read); the others wait for
+// the one before them.
+void AIPanel::refreshMutationCards() {
+    bool first = true;
+    for (const auto &run : qAsConst(m_runningMutations)) {
+        if (!run) continue;
+        QString text;
+        if (run->stopRequested) {
+            text = run->engineInterruptible
+                ? tr("Stopping… waiting for the database to report what happened.")
+                : tr("Stop requested, but this database cannot cancel a statement that is "
+                     "already running. The outcome will be shown here when it ends.");
+        } else if (first && !run->waitingFor.isEmpty()) {
+            text = tr("Waiting for %1; it starts when that ends. Stop cancels it.").arg(run->waitingFor);
+        } else if (first) {
+            text = run->movedOn ? tr("Still applying after you moved on. The outcome will be "
+                                     "shown here when it ends.")
+                                : tr("Applying…");
+        } else {
+            text = run->movedOn ? tr("Waiting for the change approved before it; it still runs "
+                                     "after you moved on, and the outcome will be shown here.")
+                                : tr("Waiting for the change approved before it…");
+        }
+        first = false;
+        run->pa->liveStatus = text;
+        setApprovalLiveStatus(run->pa, text);
+    }
+}
+
+void AIPanel::startApprovedMutation(const QSharedPointer<PendingApproval> &pa) {
+    auto run = QSharedPointer<ApprovedMutation>::create();
+    run->pa = pa;
+    run->serial = pa->serial;
+    run->history = m_turnMessages ? m_turnMessages : &activeMessages();
+    run->conversation = run->history;
+    run->userIndex = m_turnMessages ? m_turnUserIndex : -1;
+    if (run->userIndex >= 0 && run->userIndex < run->history->size())
+        run->userText = run->history->at(run->userIndex).text;
+    run->token = std::make_shared<DbConnections::QueryInterruptToken>();
+    run->phase = std::make_shared<std::atomic<int>>(0);
+    run->sig = AgentRepeatGuard::signature(pa->name, pa->args);
+    if (pa->name == QLatin1String("query_sql")) {
+        DbConnections::Record rec;
+        if (DbConnections::findByName(pa->args.value(QStringLiteral("connection_name")).toString(), &rec))
+            run->bound = std::make_shared<const DbConnections::Record>(rec);
+        run->engineInterruptible =
+            run->bound && rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0;
+    }
+    m_runningMutations.append(run);
+    refreshMutationCards();
+    // Stop ends the turn while it waits on the change.
+    if (m_stopBtn) m_stopBtn->setEnabled(true);
+    // Queued when the query being awaited is done; else it starts now, after
+    // any change approved before it that still waits.
+    launchWaitingMutations();
+}
+
+void AIPanel::launchWaitingMutations() {
+    if (m_inDbQueryLoop) return;
+    const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
+    for (const auto &run : snapshot)  // approval order
+        if (run && !run->launched && m_runningMutations.contains(run))
+            launchApprovedMutation(run);
+}
+
+void AIPanel::launchApprovedMutation(const QSharedPointer<ApprovedMutation> &run) {
+    run->launched = true;
+    AiTools::ToolCall c;
+    c.id = run->pa->id;
+    c.name = run->pa->name;
+    c.args = run->pa->args;
+    c.args[QStringLiteral("_notepatra_host_approved")] = true;  // host-only grant
+    const QString ws = m_workspaceRoot;
+    const std::shared_ptr<DbConnections::QueryInterruptToken> token = run->token;
+    const std::shared_ptr<std::atomic<int>> phase = run->phase;
+    const std::shared_ptr<const DbConnections::Record> bound = run->bound;
+    // The watcher is the panel's child: if the panel goes, the handler goes
+    // with it and the worker's result is dropped (the card's widgets are
+    // QPointers either way).
+    auto *watcher = new QFutureWatcher<AiTools::ToolResult>(this);
+    connect(watcher, &QFutureWatcher<AiTools::ToolResult>::finished, this, [this, watcher, run]() {
+        const AiTools::ToolResult real = watcher->result();
+        watcher->deleteLater();
+        finishApprovedMutation(run, real);
+    });
+    run->future = QtConcurrent::run(approvedChangePool(), [c, ws, token, phase, bound]() {
+        int waiting = 0;
+        if (!phase->compare_exchange_strong(waiting, 1)) {  // cancelled before it started
+            AiTools::ToolResult r;
+            r.id = c.id;
+            r.name = c.name;
+            r.isError = true;
+            r.errorKind = QStringLiteral("not_started");
+            return r;
+        }
+        // Tests only: the worker is held here, as one opening a database
+        // that is slow to answer is, before its statement starts.
+        if (s_changeWorkerTestHook) s_changeWorkerTestHook();
+        // The connection the user approved it for, not one edited since
+        // under the same name, nor one added under a name that named none
+        // when it was approved.
+        if (!bound && c.name == QLatin1String("query_sql")) {
+            AiTools::ToolResult r;
+            r.id = c.id;
+            r.name = c.name;
+            r.isError = true;
+            r.errorKind = QStringLiteral("connection_unknown");
+            r.content = QString::fromUtf8(QJsonDocument(QJsonObject{
+                {"ok", false}, {"error_kind", r.errorKind},
+                {"message", QStringLiteral("Not run: no connection had the name %1 when the user approved "
+                                           "this statement; nothing was changed. Ask the user before "
+                                           "proposing it again.")
+                                .arg(c.args.value(QStringLiteral("connection_name")).toString())}})
+                                              .toJson(QJsonDocument::Compact));
+            return r;
+        }
+        if (bound) {
+            DbConnections::Record now;
+            const bool same = DbConnections::findByName(bound->name, &now) && now.driver == bound->driver
+                              && now.host == bound->host && now.port == bound->port
+                              && now.database == bound->database && now.username == bound->username
+                              && now.password == bound->password && now.options == bound->options;
+            if (!same) {
+                AiTools::ToolResult r;
+                r.id = c.id;
+                r.name = c.name;
+                r.isError = true;
+                r.errorKind = QStringLiteral("connection_changed");
+                r.content = QString::fromUtf8(QJsonDocument(QJsonObject{
+                    {"ok", false}, {"error_kind", r.errorKind},
+                    {"message", QStringLiteral("Not run: the connection %1 was changed after the user approved "
+                                               "this statement; nothing was changed. Ask the user before "
+                                               "proposing it again.").arg(bound->name)}})
+                                                  .toJson(QJsonDocument::Compact));
+                return r;
+            }
+        }
+        // Runs on the approved record itself: no lookup by name after the
+        // check above.
+        return AiTools::execute(c, ws, token.get(), bound.get());
+    });
+    watcher->setFuture(run->future);
+    // While it waits for its database file or for DuckDB, its card says who
+    // holds it.
+    if (!m_mutationWaitPoll) {
+        m_mutationWaitPoll = new QTimer(this);
+        m_mutationWaitPoll->setInterval(150);
+        connect(m_mutationWaitPoll, &QTimer::timeout, this, [this]() {
+            bool changed = false, any = false;
+            for (const auto &r : qAsConst(m_runningMutations)) {
+                if (!r || !r->launched) continue;
+                any = true;
+                const QString w = r->token->started() ? QString() : r->token->waitingForShown();
+                if (w != r->waitingFor) {
+                    r->waitingFor = w;
+                    changed = true;
+                }
+            }
+            if (changed) refreshMutationCards();
+            if (!any) m_mutationWaitPoll->stop();
+        });
+    }
+    m_mutationWaitPoll->start();
+}
+
+void AIPanel::markMutationsMovedOn(bool stop) {
+    const QVector<QSharedPointer<ApprovedMutation>> snapshot = m_runningMutations;
+    for (const auto &run : snapshot) {
+        if (!run) continue;
+        if (!run->movedOn && run->serial == m_turnSerial) run->movedOn = true;
+        else if (!stop) continue;  // another turn's change: only Stop reaches it
+        if (!stop || run->stopRequested) continue;
+        int waiting = 0;
+        if (!run->launched || run->phase->compare_exchange_strong(waiting, 2)) {
+            // Stopped before it started: it never runs.
+            AiTools::ToolResult r;
+            r.id = run->pa->id;
+            r.name = run->pa->name;
+            r.isError = true;
+            r.errorKind = QStringLiteral("not_started");
+            r.content = QStringLiteral(
+                "{\"ok\":false,\"error_kind\":\"not_started\",\"message\":\"Stopped before "
+                "it started; nothing was changed.\"}");
+            finishApprovedMutation(run, r);
+            continue;
+        }
+        // Running (or opening its database): a statement not yet executing
+        // does not start; a running one is interrupted where the engine can.
+        run->stopRequested = true;
+        run->engineInterruptible = run->engineInterruptible || run->token->interruptible();
+        run->token->requestInterrupt();
+    }
+    refreshMutationCards();
+}
+
+// The statement, shortened for a note.
+static QString shortSqlForNote(const QString &sql) {
+    QString s = sql.simplified();
+    if (s.size() > 120) s = s.left(117) + QStringLiteral("...");
+    return s;
+}
+
+// What happened, in the engine's own terms: `forModel` in English (the
+// tool result's words, history, MCP), else as shown in the UI.
+static QString mutationOutcome(const AiTools::ToolResult &real, const QString &sql,
+                               bool interruptRequested, bool *ok, bool forModel) {
+    QJsonParseError perr{};
+    const QJsonDocument jd = QJsonDocument::fromJson(real.content.toUtf8(), &perr);
+    const QJsonObject rootObj = jd.isObject() ? jd.object() : QJsonObject();
+    *ok = !real.isError;
+    if (real.isError) {
+        const QString msg = rootObj.value(QStringLiteral("message")).toString().trimmed();
+        const QString said = msg.isEmpty() ? real.errorKind : msg;
+        if (real.errorKind == QLatin1String("not_started"))
+            return forModel ? QStringLiteral("not run: stopped before it started, nothing was changed")
+                            : AIPanel::tr("not run: stopped before it started, nothing was changed");
+        if (real.errorKind == QLatin1String("connection_changed"))
+            return forModel ? QStringLiteral("not run: its connection was changed after it was approved; "
+                                             "nothing was changed")
+                            : AIPanel::tr("not run: its connection was changed after you approved it; "
+                                          "nothing was changed");
+        if (real.errorKind == QLatin1String("connection_unknown"))
+            return forModel ? QStringLiteral("not run: no connection had this name when it was approved; "
+                                             "nothing was changed")
+                            : AIPanel::tr("not run: no connection had this name when you approved it; "
+                                          "nothing was changed");
+        if (real.errorKind == QLatin1String("unknown_at_quit"))
+            return forModel ? QStringLiteral("still running when Notepatra closed; its outcome is not known")
+                            : AIPanel::tr("still running when Notepatra closed; its outcome is not known");
+        if (real.errorKind == QLatin1String("cancelled") || interruptRequested)
+            return (forModel ? QStringLiteral("interrupted; the database rolled it back (it reports: %1)")
+                             : AIPanel::tr("interrupted; the database rolled it back (it reports: %1)"))
+                .arg(said);
+        return (forModel ? QStringLiteral("failed; the database reports: %1")
+                         : AIPanel::tr("failed; the database reports: %1"))
+            .arg(said);
+    }
+    const QJsonObject body = rootObj.value(QStringLiteral("result")).toObject();
+    int rows = body.contains(QStringLiteral("rows_affected"))
+                   ? body.value(QStringLiteral("rows_affected")).toInt(-1) : -1;
+    // DuckDB reports the rows a change touched as a one-cell "Count" result.
+    if (rows < 0) {
+        const QJsonArray cols = body.value(QStringLiteral("columns")).toArray();
+        const QJsonArray rs = body.value(QStringLiteral("rows")).toArray();
+        if (cols.size() == 1 && cols.at(0).toString() == QLatin1String("Count") && rs.size() == 1) {
+            bool okNum = false;
+            const QJsonValue cell = rs.at(0).toArray().at(0);
+            const int n = cell.isString() ? cell.toString().toInt(&okNum) : cell.toInt(-1);
+            if (cell.isString() ? okNum : n >= 0) rows = n;
+        }
+    }
+    static const QRegularExpression dml(QStringLiteral(
+        "^\\s*(INSERT|UPDATE|DELETE|REPLACE|MERGE|UPSERT)\\b"),
+        QRegularExpression::CaseInsensitiveOption);
+    if (rows >= 0 && (rows > 0 || dml.match(sql).hasMatch())) {
+        if (!forModel) return AIPanel::tr("applied, %n row(s) changed", nullptr, rows);
+        return rows == 1 ? QStringLiteral("applied, 1 row changed")
+                         : QStringLiteral("applied, %1 rows changed").arg(rows);
+    }
+    return forModel ? QStringLiteral("applied") : AIPanel::tr("applied");
+}
+
+void AIPanel::finishApprovedMutation(const QSharedPointer<ApprovedMutation> &run,
+                                     const AiTools::ToolResult &real) {
+    if (!m_runningMutations.removeOne(run)) return;
+    const QSharedPointer<PendingApproval> pa = run->pa;
+    bool ok = false;
+    const bool interrupted = run->stopRequested && run->engineInterruptible;
+    const QString outcome = mutationOutcome(real, pa->sql, interrupted, &ok, /*forModel=*/false);
+    const QString outcomeEn = mutationOutcome(real, pa->sql, interrupted, &ok, /*forModel=*/true);
+    const AiPalette p = aiPalette();
+    const QString okFg = aiIsDark() ? QStringLiteral("#9BD9A0") : QStringLiteral("#1B5E20");
+    QString first = outcome;
+    if (!first.isEmpty()) first[0] = first[0].toUpper();
+    pa->liveStatus.clear();
+    pa->outcome = first;
+    setApprovalLiveStatus(pa, QStringLiteral("<span style='color:%1;'>%2 %3.</span>")
+                                  .arg(ok ? okFg : p.errFg, ok ? QStringLiteral("✓") : QStringLiteral("✗"),
+                                       first.toHtmlEscaped()));
+    if (ok) m_repeatGuard.stateChanged();  // the data changed
+
+    // Its turn still waits for it: the outcome is the tool result.
+    if (!run->movedOn && run->serial == m_turnSerial) {
+        const QString label = pa->sqlContext;
+        if (!ok) {
+            noteToolOutcome(run->sig, true,
+                            pa->name + QStringLiteral(" (") + label + QStringLiteral(") — ")
+                                + real.errorKind + QStringLiteral(": ") + outcomeEn);
+            m_turnToolActions.append(pa->name + QStringLiteral(" (") + label
+                                     + QStringLiteral(") — failed: ") + real.errorKind);
+        } else {
+            noteToolOutcome(run->sig, false, QString());
+            m_turnToolActions.append(pa->name + QStringLiteral(" (") + label
+                                     + QStringLiteral(") — query executed"));
+        }
+        QJsonObject payload;
+        payload["id"] = pa->id;
+        payload["name"] = pa->name;
+        payload["args"] = pa->args;
+        payload["content"] = real.content;
+        m_pendingToolResults.append(payload);
+        refreshMutationCards();  // the next change in the queue runs now
+        maybeResumeAfterApprovals();
+        if (!turnActive()) settleStopButton();
+        return;
+    }
+    refreshMutationCards();
+
+    // Its turn was left meanwhile: the conversation learns the outcome.
+    // The conversation gets it in English (it is sent to the model); the
+    // status line and a notice show it translated.
+    const bool notStarted = real.errorKind == QLatin1String("not_started");
+    const QString sqlShort = shortSqlForNote(pa->sql);
+    LateNote note;
+    if (m_closingChanges && notStarted) {
+        note.en = QStringLiteral("An approved statement was not run: Notepatra was closing before it "
+                                 "started (%1). Nothing was changed.").arg(sqlShort);
+        note.shown = tr("An approved statement was not run: Notepatra was closing before it started "
+                        "(%1). Nothing was changed.").arg(sqlShort);
+    } else if (m_closingChanges && real.errorKind == QLatin1String("unknown_at_quit")) {
+        note.en = QStringLiteral("An approved statement was still running when Notepatra closed (%1); "
+                                 "its outcome is not known.").arg(sqlShort);
+        note.shown = tr("An approved statement was still running when Notepatra closed (%1); its "
+                        "outcome is not known.").arg(sqlShort);
+    } else if (notStarted) {
+        note.en = QStringLiteral("An approved statement from an earlier step was not run: Stop came "
+                                 "before it started (%1). Nothing was changed.").arg(sqlShort);
+        note.shown = tr("An approved statement from an earlier step was not run: Stop came before it "
+                        "started (%1). Nothing was changed.").arg(sqlShort);
+    } else {
+        note.en = QStringLiteral("An approved statement from an earlier step finished after you moved "
+                                 "on: %1 : %2.").arg(sqlShort, outcomeEn);
+        note.shown = tr("An approved statement from an earlier step finished after you moved on: "
+                        "%1 : %2.").arg(sqlShort, outcome);
+    }
+    // Another mode's conversation: the status line does not show its outcome
+    // here; that conversation does.
+    setStatus(run->conversation == &activeMessages()
+                  ? note.shown
+                  : tr("An approved change of a conversation in another mode has ended; its "
+                       "outcome is shown there."),
+              !ok);
+    // Its conversation was cleared: a notice in that conversation's chat.
+    if (!recordLateOutcome(run, note)) addLateNotice(run, note.shown);
+    // No request in flight: Stop is on only while another change can be stopped.
+    if (!m_inAssistantBubble && m_heldSendKey.isEmpty() && !m_inDbQueryLoop) settleStopButton();
+}
+
+// Late notes held back while their turn was being answered again.
+void AIPanel::flushLateOutcomes() {
+    const auto held = m_heldLateNotes;
+    m_heldLateNotes.clear();
+    for (const auto &h : held)
+        if (!recordLateOutcome(h.first, h.second)) addLateNotice(h.first, h.second.shown);
+}
+
+// Kept across re-renders until the next Clear of that conversation; drawn at
+// once when it is shown and no reply streams (else with the next re-render).
+void AIPanel::addLateNotice(const QSharedPointer<ApprovedMutation> &run, const QString &shown) {
+    const void *key = run && run->conversation ? run->conversation : &activeMessages();
+    m_lateNotices.append(qMakePair(key, shown));
+    if (key == &activeMessages() && m_chatLayout && !m_inAssistantBubble) renderContextNotice(shown);
+}
+
+bool AIPanel::recordLateOutcome(const QSharedPointer<ApprovedMutation> &run, const LateNote &note) {
+    QVector<ChatMessage> *h = run->history;
+    if (!h) return false;
+    // Find the turn's user message again (later turns may have been added).
+    int u = -1;
+    if (run->userIndex >= 0 && run->userIndex < h->size()
+            && h->at(run->userIndex).role == ChatMessage::User
+            && h->at(run->userIndex).text == run->userText)
+        u = run->userIndex;
+    for (int i = h->size() - 1; u < 0 && i >= 0; --i)
+        if (h->at(i).role == ChatMessage::User && h->at(i).text == run->userText) u = i;
+    if (u < 0) return false;
+    // The turn's reply (the last assistant message before the next user
+    // message) gets the note; a turn with no reply text gets one, so the
+    // roles still alternate and the next request carries it as the
+    // assistant's own words.
+    int next = u + 1;
+    while (next < h->size() && h->at(next).role != ChatMessage::User) ++next;
+    int reply = -1;
+    for (int i = next - 1; i > u; --i)
+        if (h->at(i).role == ChatMessage::Assistant) { reply = i; break; }
+    if (reply < 0 && m_inAssistantBubble && h == m_turnMessages && u == m_turnUserIndex) {
+        // That turn is being answered again (Retry): the note joins its
+        // reply when it ends, never as a second assistant message.
+        m_heldLateNotes.append(qMakePair(run, note));
+        return true;
+    }
+    if (reply >= 0) {
+        (*h)[reply].text += QStringLiteral("\n\n") + note.en;
+    } else {
+        ChatMessage m;
+        m.role = ChatMessage::Assistant;
+        m.text = note.en;
+        h->insert(next, m);
+        if (m_turnMessages == h && m_turnUserIndex >= next) ++m_turnUserIndex;
+        for (const auto &other : m_runningMutations)
+            if (other && other->history == h && other->userIndex >= next) ++other->userIndex;
+    }
+    saveChatHistoryNow();
+    // Shown at once, unless the card already shows the outcome or a reply is
+    // streaming into the chat (then the next re-render shows it).
+    if (h == &activeMessages() && m_chatLayout && !m_inAssistantBubble && !run->pa->statusLbl)
+        renderTranscript();
+    return true;
 }
 
 // v0.1.112 — single bookkeeping point for one executed tool outcome. On
@@ -6767,6 +8053,91 @@ void AIPanel::forceFinalizeEmptyToolTurn() {
     if (!forced.isEmpty()) streamIntoAssistantBubble(forced);
 }
 
+// The round's stream ended and its tool calls (if any) have run.
+void AIPanel::onRoundStreamEnded(const QString &response) {
+    m_lastResponse = response;
+    // v0.1.111 — if Agent write-approval cards are still awaiting the
+    // user, DON'T flush or finalise: the turn is paused on the user, not
+    // the model. The card's button (maybeResumeAfterApprovals) flushes
+    // once the last approval resolves. Leave the bubble in its streaming
+    // state ("agent paused, awaiting you").
+    if (m_pendingWriteApprovals > 0 || mutationsOfThisTurn() > 0) {
+        m_streamFinishedAwaitingApproval = true;
+        // Stop stays available while an approved change runs: it ends the
+        // turn (and interrupts an engine that can be interrupted).
+        settleStopButton();
+        return;
+    }
+    // v0.1.35 — agent loop: if any tool calls landed during this
+    // stream, flush them back to the model BEFORE finalising the
+    // bubble. flushPendingToolResults handles the round-trip and
+    // re-opens the assistant bubble for the next response chunk.
+    if (m_toolsActiveThisTurn && !m_pendingToolResults.isEmpty()
+        && !m_finalAnswerRound) {
+        flushPendingToolResults();
+        return;
+    }
+    // The final tool-less round ends the turn whatever the model sent.
+    m_pendingToolResults = QJsonArray();
+    // v0.1.112 — never end a tool-active turn with an empty reply:
+    // surface the last tool error / action log instead.
+    forceFinalizeEmptyToolTurn();
+    m_toolsActiveThisTurn = false;
+    m_toolCallsThisTurn = 0;
+    m_toolCallsTotal = 0;
+    m_toolRoundsThisTurn = 0;
+    m_finalAnswerRound = false;
+    m_turnWriteApprovalFile = false;  // re-arm the file-write gate each new turn
+    settleStopButton();
+    endAssistantBubble();
+}
+
+void AIPanel::queueToolCall(const QString &id, const QString &name,
+                            const QJsonObject &args) {
+    m_queuedToolCalls.append(QueuedToolCall{id, name, args, m_turnSerial});
+    QMetaObject::invokeMethod(this, &AIPanel::runQueuedToolCalls, Qt::QueuedConnection);
+}
+
+bool AIPanel::roundToolsBusy() const {
+    if (m_toolExecRunning && m_toolExecSerial == m_turnSerial) return true;
+    for (const QueuedToolCall &c : m_queuedToolCalls)
+        if (c.serial == m_turnSerial) return true;
+    return false;
+}
+
+// Runs the recorded calls in arrival order, from the event loop. A call may
+// wait (query_sql / csv_query) in a local event loop; calls recorded during
+// that wait are picked up by this same drain. Then the held stream end, if
+// it is the current turn's, continues or ends the round.
+void AIPanel::runQueuedToolCalls() {
+    if (m_toolExecRunning) return;  // the drain below picks new calls up
+    m_toolExecRunning = true;
+    const QPointer<AIPanel> self(this);
+    while (!m_queuedToolCalls.isEmpty()) {
+        const QueuedToolCall c = m_queuedToolCalls.takeFirst();
+        if (c.serial != m_turnSerial) continue;  // its turn was stopped or replaced
+        m_toolExecSerial = c.serial;
+        handleToolCall(c.id, c.name, c.args);
+        if (!self) return;  // the panel was deleted while a call waited
+    }
+    m_toolExecRunning = false;
+    if (!m_streamEndPending) return;
+    m_streamEndPending = false;
+    const QString text = m_streamEndText;
+    m_streamEndText.clear();
+    if (m_streamEndSerial == m_turnSerial) onRoundStreamEnded(text);
+}
+
+void AIPanel::abandonTurnWork() {
+    markMutationsMovedOn(false);
+    m_roundBreakPending = false;
+    ++m_turnSerial;
+    m_queuedToolCalls.clear();
+    m_streamEndPending = false;
+    m_streamEndText.clear();
+    if (m_dbWaitLoop) m_dbWaitLoop->quit();
+}
+
 void AIPanel::flushPendingToolResults() {
     if (m_pendingToolResults.isEmpty()) return;
     if (!m_ollama) {  // hardening: guard m_ollama (continueWithToolResults would deref a null nam)
@@ -6775,8 +8146,19 @@ void AIPanel::flushPendingToolResults() {
         return;
     }
 
+    // The backend, server or model changed since the turn began: its
+    // results go nowhere (never to another server), and the turn ends.
+    if (!m_turnClientKey.isEmpty() && m_ollama->capsKey(m_ollama->model()) != m_turnClientKey) {
+        endTurnNow(QStringLiteral("backend-switched"));
+        setStatus(tr("The turn ended: the backend or model changed while it ran."), true);
+        return;
+    }
+
     const QJsonArray batch = m_pendingToolResults;
     m_pendingToolResults = QJsonArray();
+    // A request goes out (also the continuation after an approval card):
+    // Stop can end it.
+    if (m_stopBtn) m_stopBtn->setEnabled(true);
 
     // v0.1.112 — one-shot perseveration nudge: armed by noteToolOutcome on
     // the 2nd identical failure, delivered as a role:system note appended
@@ -6792,6 +8174,7 @@ void AIPanel::flushPendingToolResults() {
         m_finalAnswerRound = true;
         QString note = AgentTurnBudget::finalAnswerNote(m_toolCallsTotal, m_toolRoundsThisTurn);
         if (!nudge.isEmpty()) note = nudge + QStringLiteral("\n\n") + note;
+        m_roundBreakPending = true;
         m_ollama->continueWithToolResults(batch, m_lastSystemPromptForTools, m_lastToolsArray,
                                           note, /*offerTools=*/false);
         return;
@@ -6799,6 +8182,7 @@ void AIPanel::flushPendingToolResults() {
 
     // Continue the conversation: feed the tool results back, the model
     // will keep streaming text or call more tools.
+    m_roundBreakPending = true;
     m_ollama->continueWithToolResults(batch, m_lastSystemPromptForTools,
                                       m_lastToolsArray, nudge);
     // The streaming-bubble flow continues into the same body — token
@@ -7645,8 +9029,8 @@ private:
 }  // namespace
 
 void AIPanel::openAiSettingsDialog() {
-#ifndef NOTEPATRA_NO_CLOUD  // cloud-free build: no cloud keys, no Test request
     QDialog dlg(this);
+#ifndef NOTEPATRA_NO_CLOUD  // cloud-free build: no cloud keys, no Test request
     dlg.setWindowTitle(tr("AI Settings — Cloud Providers"));
     dlg.setMinimumWidth(640);
     dlg.setMinimumHeight(460);
@@ -7655,6 +9039,8 @@ void AIPanel::openAiSettingsDialog() {
     auto *root = new QVBoxLayout(&dlg);
     root->setContentsMargins(20, 18, 20, 14);
     root->setSpacing(14);
+
+    root->addWidget(buildContextCapSection(&dlg));
 
     auto *intro = new QLabel(tr(
         "<b>Configure cloud AI providers.</b><br>"
@@ -7693,9 +9079,117 @@ void AIPanel::openAiSettingsDialog() {
     connect(btnBox, &QDialogButtonBox::rejected, &dlg, &QDialog::accept);
     connect(btnBox, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     root->addWidget(btnBox);
+#else
+    // Cloud-free build: only the context limit.
+    dlg.setWindowTitle(tr("AI Settings"));
+    auto *root = new QVBoxLayout(&dlg);
+    root->setContentsMargins(20, 18, 20, 14);
+    root->addWidget(buildContextCapSection(&dlg));
+    auto *btnBox = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(btnBox, &QDialogButtonBox::rejected, &dlg, &QDialog::accept);
+    root->addWidget(btnBox);
+#endif
 
     dlg.exec();
-#endif
+}
+
+// AI Settings: the user's cap on the context window. The window the
+// assistant uses is what the backend reports for the model (Ollama
+// /api/show, OpenAI-compatible /v1/models), never more than this cap.
+namespace {
+// The Context limit box. 0 is "Default (8192)" and sits in the step sequence
+// where its size belongs (after 4096, before 16384), so one step up from
+// Default never lowers the window. Values 1..2047 are shown as 2048, the
+// value that applies. Steps (arrows, wheel, keys) save at once; typed
+// values save on editingFinished, and when the box goes away.
+class ContextCapSpinBox : public QSpinBox {
+public:
+    explicit ContextCapSpinBox(QWidget *parent) : QSpinBox(parent) {}
+    ~ContextCapSpinBox() override { commit(false); }
+
+    static int effective(int v) {
+        return v <= 0 ? AiContextBudget::kOllamaChatDefault : qMax(v, AiContextBudget::kMinWindow);
+    }
+    static const QVector<int> &sequence() {
+        static const QVector<int> seq{2048, 4096, 0, 16384, 32768, 65536, 131072,
+                                      262144, 524288, AiContextBudget::kMaxUserCap};
+        return seq;
+    }
+    static int stepFrom(int v, bool up) {
+        const int e = effective(v);
+        const QVector<int> &seq = sequence();
+        if (up) {
+            for (int s : seq)
+                if (effective(s) > e) return s;
+        } else {
+            for (int i = seq.size() - 1; i >= 0; --i)
+                if (effective(seq[i]) < e) return seq[i];
+        }
+        return v;
+    }
+    void stepBy(int steps) override {
+        int v = value();
+        for (int i = 0; i < qAbs(steps); ++i) v = stepFrom(v, steps > 0);
+        setValue(v);
+        commit(true);
+    }
+    void commit(bool updateDisplay) {
+        int v = value();
+        if (v > 0 && v < AiContextBudget::kMinWindow) {
+            v = AiContextBudget::kMinWindow;
+            if (updateDisplay) {
+                const QSignalBlocker block(this);
+                setValue(v);
+            }
+        }
+        if (Config::instance().aiContextCap != v) {
+            Config::instance().aiContextCap = v;
+            Config::instance().save();
+        }
+    }
+
+protected:
+    StepEnabled stepEnabled() const override {
+        StepEnabled e = StepNone;
+        if (stepFrom(value(), true) != value()) e |= StepUpEnabled;
+        if (stepFrom(value(), false) != value()) e |= StepDownEnabled;
+        return e;
+    }
+    QString textFromValue(int v) const override {
+        if (v > 0 && v < AiContextBudget::kMinWindow)
+            return QSpinBox::textFromValue(AiContextBudget::kMinWindow);
+        return QSpinBox::textFromValue(v);
+    }
+};
+}  // namespace
+
+QWidget *AIPanel::buildContextCapSection(QWidget *parent) {
+    auto *box = new QWidget(parent);
+    box->setObjectName(QStringLiteral("aiContextCapSection"));
+    auto *lay = new QHBoxLayout(box);
+    lay->setContentsMargins(0, 0, 0, 0);
+    auto *lbl = new QLabel(tr("Context limit (tokens):"), box);
+    auto *spin = new ContextCapSpinBox(box);
+    spin->setObjectName(QStringLiteral("aiContextCapSpin"));
+    spin->setRange(0, AiContextBudget::kMaxUserCap);
+    // 0 = default: today's window, no extra local memory.
+    spin->setSpecialValueText(tr("Default (%1)").arg(AiContextBudget::kOllamaChatDefault));
+    spin->setValue(qBound(0, Config::instance().aiContextCap, AiContextBudget::kMaxUserCap));
+    spin->setToolTip(tr(
+        "Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain "
+        "Chat, which Ollama answers as a single prompt), or the model's own smaller trained "
+        "window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use "
+        "the model's window up to this limit. A larger window lets the model see more and "
+        "uses more memory. A Modelfile num_ctx smaller than the default does not lower it: "
+        "set a smaller limit here for that. Cloud and other servers use the window they "
+        "report.").arg(AiContextBudget::kOllamaChatDefault)
+                       .arg(AiContextBudget::kOllamaGenerateDefault));
+    connect(spin, &QSpinBox::editingFinished, spin, [spin]() { spin->commit(true); });
+    lbl->setBuddy(spin);
+    lay->addWidget(lbl);
+    lay->addWidget(spin);
+    lay->addStretch(1);
+    return box;
 }
 
 // v0.1.61 (Item 8) — handler for the bottom 3-segment toggle.
@@ -7725,11 +9219,20 @@ void AIPanel::chatModeSelectorChanged(int segment) {
     // reviewed no longer matches the surface). Mirrors applyModeWithCancel's
     // intent-mode discard — the held tool call is resolved with a structured
     // cancel so the model never hangs waiting on it.
+    // The turn that waited on the card ends with it.
     if (m_chatModeSegment == ChatModeSegment::Chat
             && (prevSegment == ChatModeSegment::Compose
                 || prevSegment == ChatModeSegment::Agent)
             && !m_openApprovals.isEmpty())
-        cancelPendingWriteApprovals(QStringLiteral("segment-switched"));
+        endTurnNow(QStringLiteral("segment-switched"));
+    // A question waiting to be sent was asked in the segment just left: as
+    // on a mode switch, it is not sent and comes back to the input.
+    if (m_chatModeSegment != prevSegment && !m_heldSendKey.isEmpty()) {
+        cancelHeldSend();
+        setHoldOutcome(tr("Not sent: the segment changed while your question waited; it is back "
+                          "in the input.") + takeNotReattached(), false);
+        if (!turnActive()) settleStopButton();
+    }
 
     // v0.1.115 (item 5) — persist the segment so a re-entered Coding session
     // (or the next launch) restores it. Guarded to Coding mode: the strip only

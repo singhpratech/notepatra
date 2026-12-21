@@ -16,6 +16,7 @@
 #include <QThread>
 #include <QTimer>
 #include <cstdio>
+#include <cstdlib>
 #include <csignal>
 #include <exception>
 #ifdef Q_OS_WIN
@@ -37,6 +38,7 @@
 #  include <string>
 #endif
 #include "mainwindow.h"
+#include "aipanel.h"
 #include "remoteopen.h"
 #include "singleinstance.h"
 #include "cliargs.h"
@@ -282,6 +284,23 @@ int main(int argc, char *argv[]) {
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling, true);
     QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps, true);
 
+    // Destroyed after the application and the window (declared before
+    // them): when quitting left an approved AI change still running in its
+    // worker (AIPanel::closeApprovedChanges gave it a bounded time), the
+    // process ends here, after the session and the chat were saved on
+    // aboutToQuit and every window was closed, without static destruction,
+    // which that worker could still be using (DuckDB, the Qt SQL registry).
+    // The crash flag is disarmed first: only crash handlers write it, and
+    // nothing that happens from here on is a crash of this session.
+    struct LeaveIfChangeStillRuns {
+        int code = 0;
+        ~LeaveIfChangeStillRuns() {
+            if (!AIPanel::approvedChangeLeftRunning()) return;
+            std::fflush(nullptr);
+            crashFlagDisarm();
+            std::_Exit(code);
+        }
+    } leaveGuard;
     QApplication app(argc, argv);
     app.setApplicationName("Notepatra");          // bare name — drives QSettings / config paths, keep stable
     app.setApplicationDisplayName(NOTEPATRA_FLAVOR_NAME);  // flavor-aware name shown in window/taskbar
@@ -570,5 +589,6 @@ int main(int argc, char *argv[]) {
             QCoreApplication::translate("main", "Could not open: %1 (not found or not a file)")
                 .arg(cli.notFound.join(QStringLiteral(", "))));
 
-    return app.exec();
+    leaveGuard.code = app.exec();
+    return leaveGuard.code;
 }

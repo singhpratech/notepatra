@@ -85,8 +85,61 @@ public:
     // autoload_known_extensions = false), so nothing, from the moment the file
     // is opened, can read another file, ATTACH one, reach the network or fetch
     // an extension. For callers that only read the catalog of the file.
+    //
+    // One database file, one writer: in this process a file is open by one
+    // read-write instance and nothing else, or by read-only instances only.
+    // DuckDB's file lock does not separate instances of one process: a second
+    // writer's commit is lost when the first one checkpoints, and a reader can
+    // read blocks a writer has reused. Every open passes this gate and holds
+    // it until close(); ":memory:" is exempt. The gate knows a file however
+    // it is named: "duckdb:" and a leading "~" are read as ATTACH reads them
+    // (localPath, which is also what DuckDB is given to open), and on Unix an existing
+    // file is known by device and inode (hard links, symbolic links), a file
+    // not created yet by where it will be created (a link to it included). On
+    // Windows the key is the canonical path, case-folded: hard links and
+    // other names of one file there are not recognised.
+    //
+    // Before the file's gate, every open (in memory too) takes the
+    // process-wide DuckDB lock: shared, or, with `use.exclusive`, alone. An
+    // instance that runs statements nothing has vetted (the SQL notebook with
+    // writes allowed, which may ATTACH or IMPORT any file under any name)
+    // opens exclusive, so while it is open no other instance in the process
+    // is, and nothing it attaches can meet one; no SQL is read to decide
+    // this. An exclusive opener that waits holds new shared openers back.
+    //
+    // When the lock or the file is taken, an opener with `use.cancelled`
+    // waits (off the GUI thread) until that returns true; one without is
+    // refused at once with a message naming `who` holds it. A writer
+    // waiting for readers to finish holds new readers back, so it is never
+    // starved. `waiting`, when set, is told what the opener waits for each
+    // time that changes, as a phrase that fits "Waiting for …" ("the
+    // database file, which X is using", "DuckDB, which X is using to run
+    // statements with writes allowed", "DuckDB, which X is waiting to use
+    // for statements with writes allowed"); empty: it no longer waits.
+    // `holder` is English (it may reach the model or an MCP client),
+    // `shown` the same in the user's language.
+    struct Use {
+        QString who;                     // English, marked QT_TRANSLATE_NOOP("DuckDb", ...)
+        std::function<bool()> cancelled; // set: wait; unset: refuse when taken
+        std::function<void(const QString &holder, const QString &shown)> waiting;
+        bool exclusive = false;          // no other DuckDB instance open meanwhile
+    };
+    // `path` with a leading "~" replaced as DuckDB replaces it (HOME, or
+    // USERPROFILE on Windows); other paths unchanged.
+    static QString expandHome(const QString &path);
+    // The file the database name `path` stands for, as ATTACH reads it: a
+    // leading "duckdb:" (any case) dropped, then expandHome. open() gives
+    // DuckDB this path (DuckDB's own open fails on the prefix).
+    static QString localPath(const QString &path);
+    // A `Use::who` in the user's language, for display.
+    static QString shownWho(const QString &who);
+    enum class OpenFailure { None, InUse, Cancelled, Other };
     bool open(const QString &path, QString *outError = nullptr,
               bool readOnly = false, bool noExternalAccess = false);
+    bool open(const QString &path, QString *outError, bool readOnly, const Use &use,
+              bool noExternalAccess = false);
+    // Why the last open() failed.
+    OpenFailure lastOpenFailure() const;
 
     // Close any open connection / database. Safe to call repeatedly.
     void close();
@@ -111,7 +164,8 @@ public:
     // introspection) run through the direct path with a post-fetch cap; those
     // are bounded by construction.
     // exec() runs every statement in `sql` (the SQL notebook with writes
-    // allowed relies on that); use it only for SQL nothing has vetted.
+    // allowed relies on that); use it only for SQL nothing has vetted and that
+    // runs alone in the process (Use::exclusive).
     ResultSet exec(const QString &sql, int rowCap = 10000);
 
     // As exec(), for SQL a classifier vetted (a read, or an approved write):
@@ -119,6 +173,11 @@ public:
     // nothing runs and the result carries an error. The vetting read the text
     // as one statement; DuckDB reading more means the two disagree.
     ResultSet execSingle(const QString &sql, int rowCap = 10000);
+
+    // How many statements DuckDB's parser reads in `sql`, without a database
+    // (a private in-memory instance that only parses): 0 when it does not
+    // parse (`parseError` set), -1 when DuckDB is not available.
+    static int statementCount(const QString &sql, QString *parseError = nullptr);
 
     // Same as exec but streams each row to `cb` instead of accumulating.
     // Returns column names (always populated) plus an error string (empty
