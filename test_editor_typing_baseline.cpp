@@ -9,6 +9,8 @@
 #include "mainwindow.h"
 #include "editor.h"
 #include "findreplace.h"
+#include "typing_composer.h"
+#include "typing_schemes.h"
 
 #include <QAction>
 #include <QApplication>
@@ -65,6 +67,7 @@ static QAction *actionNamed(MainWindow &mw, const QString &plain);
 
 static Editor *freshTab(MainWindow &mw) {
     actionNamed(mw, "New")->trigger();
+    QApplication::setActiveWindow(&mw);
     Editor *ed = mw.currentEditor();
     ed->setFocus();
     settle();
@@ -211,13 +214,14 @@ static void testMacro(MainWindow &mw, const Run &r) {
 
 static void testShortcuts(MainWindow &mw, const Run &r, const QString &dir) {
     std::printf("-- %s: Ctrl shortcuts still fire\n", qPrintable(r.name));
-    const QString path = dir + "/" + r.name.left(1) + "-save.txt";
+    const QString path = dir + "/" + QString(r.name).replace(QLatin1Char(' '), QLatin1Char('-')) + "-save.txt";
     {
         QFile f(path);
         f.open(QIODevice::WriteOnly);
         f.write("seed");
     }
     mw.openFile(path);
+    QApplication::setActiveWindow(&mw);
     settle();
     Editor *ed = mw.currentEditor();
     EXPECT(lbl(r, "the temp file is open"), ed && ed->filePath() == QFileInfo(path).absoluteFilePath());
@@ -330,6 +334,7 @@ int main(int argc, char *argv[]) {
     setvbuf(stdout, nullptr, _IONBF, 0);
     QApplication app(argc, argv);
 
+    npSetTypingSchemes({{"ascii", "ASCII", "ASCII", "Latn", "test", false}});
     QTemporaryDir wd;
     MainWindow mw;
     mw.show();
@@ -339,6 +344,28 @@ int main(int argc, char *argv[]) {
     Run plain;
     plain.name = QStringLiteral("plain");
     runAll(mw, plain, wd.path());
+
+    // Phonetic typing installed (first turned on), then off again.
+    mw.setTypingEnabled(true);
+    mw.setTypingEnabled(false);
+    TypingComposer *tc = mw.typingComposer();
+    EXPECT("the composer exists after the first switch-on", tc != nullptr);
+    if (!tc) return 1;
+    EXPECT("and filters the current editor", tc->isAttached(mw.currentEditor()));
+    Run off;
+    off.name = QStringLiteral("composer off");
+    runAll(mw, off, wd.path());
+
+    // On, with a scheme that leaves every letter as typed: the same text
+    // arrives, a word at a time.
+    mw.setTypingEnabled(true);
+    tc->setConverter([](const QString &, const QString &in, bool) { return QStringList{in}; });
+    Run on;
+    on.name = QStringLiteral("composer on");
+    on.flush = [tc] { tc->commitPending(); };
+    on.lettersImmediate = false;
+    runAll(mw, on, wd.path());
+    EXPECT("the composer saw the typing", tc->isEnabled());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

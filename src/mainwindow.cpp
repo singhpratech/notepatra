@@ -323,6 +323,8 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include <QUrl>
 #include <Qsci/qsciscintilla.h>
 #include "shortcut_hints.h"
+#include "typing_composer.h"
+#include "typing_schemes.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
 // is File | Edit | Search | View | Tools | Format | Settings | Window | Help:
@@ -1222,6 +1224,18 @@ static QRect centeredWindowRect(int wWant, int hWant) {
     return clampWindowToScreens(QRect(x, y, w, h));
 }
 
+// Phonetic typing engine (rust-core translit), the composer's production converter.
+static QStringList typingConvert(const QString &scheme, const QString &input, bool nativeDigits) {
+    return RustCore::translitConvert(scheme, input, nativeDigits);
+}
+
+static QVector<TypingScheme> engineTypingSchemes() {
+    QVector<TypingScheme> out;
+    for (const RustCore::TranslitScheme &e : RustCore::translitSchemes())
+        out.push_back({e.id, e.name, e.native, e.script, e.kind, e.nativeDigits, e.wordChars});
+    return out;
+}
+
 MainWindow::MainWindow(bool standaloneNoSession)
     : m_standaloneNoSession(standaloneNoSession) {
     setWindowTitle("new 1 - " NOTEPATRA_FLAVOR_NAME);
@@ -1661,6 +1675,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTab);
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int) {
         if (Editor *ed = m_tabs->currentEditor()) m_lastEditor = ed;
+        if (m_typing) m_typing->attach(m_tabs->currentEditor());
         if (m_macroRecording && m_macro) {
             m_macro->endRecording();
             m_savedMacro = m_macro->save();
@@ -1747,6 +1762,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
     setCentralWidget(central);
 
     // ── Menus, toolbar, shortcuts ──
+    if (npTypingSchemes().isEmpty()) npSetTypingSchemes(engineTypingSchemes());
     buildMenus();
     buildToolbar();
     setupShortcuts();
@@ -1768,6 +1784,9 @@ MainWindow::MainWindow(bool standaloneNoSession)
     });
     connect(m_statusBar, &NppStatusBar::encodingClicked, this, [this](const QPoint &g) {
         if (m_encodingMenu) m_encodingMenu->popup(g);
+    });
+    connect(m_statusBar, &NppStatusBar::typingClicked, this, [this](const QPoint &g) {
+        if (m_typingMenu) m_typingMenu->popup(g);
     });
     connect(m_statusBar, &NppStatusBar::eolClicked, this, [this](const QPoint &g) {
         // EOL Conversion is a submenu inside Edit; found by objectName, not
@@ -4542,6 +4561,38 @@ void MainWindow::buildMenus() {
         if (auto *e = E()) e->insert(QDateTime::currentDateTime().toString(Qt::ISODate));
     });
 
+    // Phonetic typing: on/off for this window, then the (global) language.
+    // The status-bar indicator pops up the same menu.
+    edit->addSeparator();
+    m_typingMenu = edit->addMenu(tr("Phonetic T&yping"));
+    m_typingMenu->setObjectName(QStringLiteral("menuPhoneticTyping"));
+    m_typingAct = m_typingMenu->addAction(tr("&Phonetic Typing"));
+    m_typingAct->setObjectName(QStringLiteral("actionPhoneticTyping"));
+    m_typingAct->setCheckable(true);
+    m_typingAct->setShortcut(Shortcuts::phoneticTyping());
+    m_typingAct->setEnabled(!npTypingSchemes().isEmpty());
+    connect(m_typingAct, &QAction::triggered, this, [this](bool on) { setTypingEnabled(on); });
+    m_typingMenu->addSeparator();
+    m_typingLangGroup = new QActionGroup(this);
+    m_typingLangGroup->setExclusive(true);
+    for (const TypingScheme &sc : npTypingSchemes()) {
+        // Native name on the left, English name in the shortcut column.
+        const QString label = sc.native.isEmpty() || sc.native == sc.name
+                                  ? sc.name : sc.native + QLatin1Char('\t') + sc.name;
+        QAction *a = m_typingMenu->addAction(label);
+        a->setCheckable(true);
+        a->setData(sc.id);
+        m_typingLangGroup->addAction(a);
+        connect(a, &QAction::triggered, this, [this, id = sc.id]() {
+            Config::instance().typingScheme = id;
+            Config::instance().save();
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *mw = qobject_cast<MainWindow *>(top)) mw->applyTypingSettings();
+            setTypingEnabled(true);
+        });
+    }
+    applyTypingSettings();
+
     // ═══ SEARCH ═══
     auto *search = mb->addMenu(tr("&Search"));
     search->addAction(tr("&Find..."), this, [FD]() { FD()->showFind(); }, QKeySequence("Ctrl+F"));
@@ -6754,7 +6805,9 @@ void MainWindow::buildMenus() {
             .arg(col(Shortcuts::replace()), col(Shortcuts::fullScreen()),
                  col(Shortcuts::terminal()),
                  Shortcuts::aiAssistantHint().leftJustified(15) + QLatin1Char(' '),
-                 col(Shortcuts::sendHttpRequest())));
+                 col(Shortcuts::sendHttpRequest()))
+            //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
+            + tr("\n\nTYPING\n  %1Phonetic Typing on/off").arg(col(Shortcuts::phoneticTyping())));
     });
 
     help->addSeparator();
@@ -7629,6 +7682,9 @@ void MainWindow::runStartupNow() {
     m_startupDone = true;
     scheduleRemoteOpenFlush();
 
+    // Phonetic typing comes back on only if it was on at the last quit.
+    if (!m_standaloneNoSession && Config::instance().typingOn) setTypingEnabled(true);
+
     // Clears BOTH marker stages (restoreSession's "<pid> <ms>" and the
     // "cliopen" overwrite above). Standalone windows and live-owner skips
     // never touch it — it belongs to the primary / the live owner.
@@ -7899,6 +7955,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     saveSession();   // no-ops in both session-less modes
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();
+        Config::instance().typingOn = typingEnabled();
         Config::instance().save();
     }
 
@@ -8739,6 +8796,57 @@ void MainWindow::applyConfigEverywhere() {
 
     // 4. View menu checkmarks reflect the new state.
     syncViewMenuToActiveEditor();
+
+    // 5. Typing language and its digits.
+    applyTypingSettings();
+}
+
+bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabled(); }
+
+void MainWindow::ensureTypingComposer() {
+    if (m_typing) return;
+    m_typing = new TypingComposer(&typingConvert, this);
+    for (int i = 0; i < m_tabs->count(); ++i)
+        if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
+    connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) {
+        if (m_typingAct) m_typingAct->setChecked(typingEnabled());
+        updateTypingIndicator();
+    });
+    applyTypingSettings();
+}
+
+void MainWindow::setTypingEnabled(bool on) {
+    if (on && npTypingSchemes().isEmpty()) on = false;
+    if (on || m_typing) {
+        ensureTypingComposer();
+        m_typing->setEnabled(on);
+    }
+    if (m_typingAct) m_typingAct->setChecked(typingEnabled());
+    updateTypingIndicator();
+}
+
+void MainWindow::applyTypingSettings() {
+    const Config &cfg = Config::instance();
+    const TypingScheme sc = npTypingScheme(cfg.typingScheme);
+    if (m_typingLangGroup)
+        for (QAction *a : m_typingLangGroup->actions()) a->setChecked(a->data().toString() == sc.id);
+    if (m_typing) {
+        m_typing->setScheme(sc.id);
+        m_typing->setNativeDigits(sc.nativeDigits && cfg.uiNumerals != npNumeralsLatin());
+        m_typing->setWordChars(sc.wordChars);
+    }
+    updateTypingIndicator();
+}
+
+void MainWindow::updateTypingIndicator() {
+    if (!m_statusBar) return;
+    if (!typingEnabled()) {
+        m_statusBar->updateTyping(QString());
+        return;
+    }
+    const TypingScheme sc = npTypingScheme(Config::instance().typingScheme);
+    //: Status bar while phonetic typing is on; %1 = the language in its own script.
+    m_statusBar->updateTyping(tr("Typing: %1").arg(sc.native.isEmpty() ? sc.name : sc.native));
 }
 
 // Pull editor state back into the View menu's checkable QActions so the

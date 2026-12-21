@@ -345,6 +345,8 @@ void testPreferences() {
     Config &cfg = Config::instance();
     cfg.uiLanguage = QStringLiteral("en");
     cfg.uiNumerals = npNumeralsNative();
+    // The typing language has no digits of its own here (Hindi typing shows the row too).
+    cfg.typingScheme = QStringLiteral("fr");
     PreferencesDialog dlg;
     auto *combo = dlg.findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
     auto *row = dlg.findChild<QWidget *>(QStringLiteral("uiNumeralsRow"));
@@ -356,6 +358,16 @@ void testPreferences() {
     dlg.show();
     pump(20);
     EXPECT("English selected: Numbers hidden", !row->isVisible());
+    if (auto *typing = dlg.findChild<QComboBox *>(QStringLiteral("typingLanguageCombo"));
+        typing && typing->findData(QStringLiteral("hi")) >= 0) {
+        const int before = typing->currentIndex();
+        typing->setCurrentIndex(typing->findData(QStringLiteral("hi")));
+        pump(20);
+        EXPECT("English UI with Hindi typing: Numbers shown (they set the typed digits)",
+               row->isVisible());
+        typing->setCurrentIndex(before);
+        pump(20);
+    }
     EXPECT("labels as specified",
            native->text() == QString::fromUtf8("Devanagari (१२३)") && latin->text() == QLatin1String("English (123)"));
     combo->setCurrentIndex(combo->findData(QStringLiteral("hi")));
@@ -382,6 +394,7 @@ void testPreferences() {
     dlg.close();
     cfg.uiLanguage = QStringLiteral("en");
     cfg.uiNumerals = npNumeralsNative();
+    cfg.typingScheme = QStringLiteral("hi");
     cfg.save();
 }
 

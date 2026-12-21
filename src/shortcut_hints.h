@@ -63,6 +63,11 @@ inline QKeySequence sendHttpRequest() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+R"));
 }
 
+// Phonetic typing on/off (Cmd+Shift+Space on macOS).
+inline QKeySequence phoneticTyping() {
+    return QKeySequence(QStringLiteral("Ctrl+Shift+Space"));
+}
+
 inline QString nativeText(const QKeySequence &k) {
     return k.toString(QKeySequence::NativeText);
 }

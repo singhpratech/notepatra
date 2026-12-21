@@ -1,0 +1,528 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "typing_composer.h"
+#include "text_commit.h"
+
+#include <QAbstractScrollArea>
+#include <QApplication>
+#include <QFontDatabase>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
+#include <QLineEdit>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPlainTextEdit>
+#include <QScreen>
+#include <QTextEdit>
+#include <QTimer>
+
+#include <Qsci/qscilexer.h>
+#include <Qsci/qsciscintilla.h>
+
+namespace {
+
+constexpr int kMaxCandidates = 8;
+
+QColor fromBgr(long bgr) {
+    return QColor(int(bgr & 0xFF), int((bgr >> 8) & 0xFF), int((bgr >> 16) & 0xFF));
+}
+
+QColor mix(const QColor &a, const QColor &b, qreal t) {
+    return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t,
+                            a.greenF() + (b.greenF() - a.greenF()) * t,
+                            a.blueF() + (b.blueF() - a.blueF()) * t);
+}
+
+bool isAsciiLetter(QChar c) {
+    const ushort u = c.unicode();
+    return (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z');
+}
+
+bool isAsciiPrintable(QChar c) { return c.unicode() >= 0x20 && c.unicode() < 0x7F; }
+
+bool isModifierKey(int key) {
+    switch (key) {
+    case Qt::Key_Shift:
+    case Qt::Key_Control:
+    case Qt::Key_Alt:
+    case Qt::Key_AltGr:
+    case Qt::Key_Meta:
+    case Qt::Key_Super_L:
+    case Qt::Key_Super_R:
+    case Qt::Key_Hyper_L:
+    case Qt::Key_Hyper_R:
+    case Qt::Key_CapsLock:
+    case Qt::Key_NumLock:
+    case Qt::Key_ScrollLock:
+    case Qt::Key_Mode_switch:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Lexers for prose: composing is allowed everywhere in them.
+bool isProseLexer(const QString &lang) {
+    return lang == QLatin1String("Plain Text") || lang == QLatin1String("Markdown") ||
+           lang == QLatin1String("CSV");
+}
+
+// Comment, string and text style classes (the keywords npp_palette uses).
+bool isProseStyle(QsciLexer *lexer, int style) {
+    const QString d = lexer->description(style).toLower();
+    return d.contains(QLatin1String("comment")) || d.contains(QLatin1String("string")) ||
+           d.contains(QLatin1String("char")) || d.contains(QLatin1String("literal")) ||
+           d.contains(QLatin1String("heredoc")) || d.contains(QLatin1String("backtick")) ||
+           d.contains(QLatin1String("verbatim")) || d.contains(QLatin1String("text"));
+}
+
+}  // namespace
+
+// The candidate list at the caret: a tool-tip window that never takes focus.
+class TypingPopup : public QWidget {
+public:
+    std::function<void(int)> picked;
+
+    TypingPopup()
+        : QWidget(nullptr, Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus) {
+        setAttribute(Qt::WA_ShowWithoutActivating);
+        setAttribute(Qt::WA_TranslucentBackground, false);
+        setFocusPolicy(Qt::NoFocus);
+        setObjectName(QStringLiteral("typingPopup"));
+        setMouseTracking(true);
+    }
+
+    void setContent(const QString &buffer, const QStringList &cands, int selected) {
+        m_buffer = buffer;
+        m_cands = cands;
+        m_selected = selected;
+        relayout();
+        update();
+    }
+
+    void setColors(const QColor &bg, const QColor &fg) {
+        m_bg = bg;
+        m_fg = fg;
+        update();
+    }
+
+    int rowAt(const QPoint &p) const {
+        const int y = p.y() - headerHeight();
+        if (y < 0) return -1;
+        const int row = y / rowHeight();
+        return row < m_cands.size() ? row : -1;
+    }
+
+    QRect rowRect(int i) const { return QRect(0, headerHeight() + i * rowHeight(), width(), rowHeight()); }
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, false);
+        const QColor accent(0xCC, 0x78, 0x5C);
+        const QColor muted = mix(m_bg, m_fg, 0.62);
+        const QColor line = mix(m_bg, m_fg, 0.18);
+        const QColor band = mix(m_bg, m_fg, 0.05);
+        p.fillRect(rect(), m_bg);
+
+        // Header: what the user typed.
+        const QRect head(0, 0, width(), headerHeight());
+        p.fillRect(head, band);
+        p.setPen(line);
+        p.drawLine(head.bottomLeft(), head.bottomRight());
+        p.setFont(uiFont());
+        p.setPen(muted);
+        const QRect headText = head.adjusted(12, 0, -12, 0);
+        p.drawText(headText, Qt::AlignLeft | Qt::AlignVCenter, typingLabel());
+        p.setFont(monoFont());
+        p.setPen(m_fg);
+        p.drawText(headText, Qt::AlignRight | Qt::AlignVCenter, m_buffer);
+
+        // Candidates.
+        for (int i = 0; i < m_cands.size(); ++i) {
+            const QRect r = rowRect(i);
+            if (i == m_selected) {
+                p.fillRect(r, mix(m_bg, accent, 0.22));
+                p.fillRect(QRect(r.left(), r.top(), 3, r.height()), accent);
+            }
+            p.setFont(uiFont());
+            p.setPen(muted);
+            p.drawText(QRect(r.left() + 12, r.top(), 18, r.height()), Qt::AlignLeft | Qt::AlignVCenter,
+                       QString::number(i + 1));
+            p.setFont(candidateFont());
+            p.setPen(m_fg);
+            p.drawText(r.adjusted(36, 0, -12, 0), Qt::AlignLeft | Qt::AlignVCenter, m_cands.at(i));
+        }
+
+        // Footer: the keys.
+        const QRect foot(0, height() - footerHeight(), width(), footerHeight());
+        p.setPen(line);
+        p.drawLine(foot.topLeft(), foot.topRight());
+        p.setFont(hintFont());
+        p.setPen(muted);
+        p.drawText(foot.adjusted(12, 0, -12, 0), Qt::AlignLeft | Qt::AlignVCenter, hintLabel());
+
+        p.setPen(mix(m_bg, m_fg, 0.32));
+        p.setBrush(Qt::NoBrush);
+        p.drawRect(rect().adjusted(0, 0, -1, -1));
+    }
+
+    void mouseMoveEvent(QMouseEvent *e) override {
+        const int row = rowAt(e->pos());
+        setCursor(row >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    }
+
+    void mousePressEvent(QMouseEvent *e) override {
+        const int row = rowAt(e->pos());
+        if (row >= 0 && picked) picked(row);
+        e->accept();
+    }
+
+private:
+    static QString typingLabel() {
+        //: Typing popup header, followed by the Latin letters typed so far.
+        return QCoreApplication::translate("TypingComposer", "You are typing:");
+    }
+    static QString hintLabel() {
+        //: Typing popup footer: the keys that choose a candidate.
+        return QCoreApplication::translate("TypingComposer",
+                                           "Space: pick  ·  Up/Down: choose  ·  Esc: keep Latin");
+    }
+    QFont uiFont() const {
+        QFont f = QApplication::font();
+        return f;
+    }
+    QFont hintFont() const {
+        QFont f = QApplication::font();
+        f.setPointSizeF(qMax(7.0, f.pointSizeF() * 0.9));
+        return f;
+    }
+    QFont monoFont() const {
+        QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        f.setPointSizeF(QApplication::font().pointSizeF());
+        return f;
+    }
+    QFont candidateFont() const {
+        QFont f = QApplication::font();
+        f.setPointSizeF(f.pointSizeF() * 1.35);
+        return f;
+    }
+    int headerHeight() const { return QFontMetrics(uiFont()).height() + 12; }
+    int footerHeight() const { return QFontMetrics(hintFont()).height() + 10; }
+    int rowHeight() const { return QFontMetrics(candidateFont()).height() + 8; }
+
+    void relayout() {
+        const QFontMetrics cand(candidateFont());
+        int w = QFontMetrics(uiFont()).horizontalAdvance(typingLabel()) +
+                QFontMetrics(monoFont()).horizontalAdvance(m_buffer) + 40;
+        w = qMax(w, QFontMetrics(hintFont()).horizontalAdvance(hintLabel()) + 24);
+        for (const QString &c : qAsConst(m_cands)) w = qMax(w, cand.horizontalAdvance(c) + 60);
+        setFixedSize(qMax(w, 240), headerHeight() + int(m_cands.size()) * rowHeight() + footerHeight());
+    }
+
+    QString m_buffer;
+    QStringList m_cands;
+    int m_selected = 0;
+    QColor m_bg = Qt::white;
+    QColor m_fg = Qt::black;
+};
+
+TypingComposer::TypingComposer(Converter convert, QObject *parent)
+    : QObject(parent), m_convert(std::move(convert)) {}
+
+TypingComposer::~TypingComposer() { delete m_popup; }
+
+QWidget *TypingComposer::popup() const { return m_popup; }
+
+QRect TypingComposer::candidateRect(int index) const {
+    return m_popup && index >= 0 && index < m_candidates.size() ? m_popup->rowRect(index) : QRect();
+}
+
+void TypingComposer::attach(QWidget *w) {
+    if (!w || m_attached.contains(w)) return;
+    m_attached.insert(w);
+    w->installEventFilter(this);
+    if (auto *area = qobject_cast<QAbstractScrollArea *>(w)) area->viewport()->installEventFilter(this);
+    connect(w, &QObject::destroyed, this, [this, w]() { m_attached.remove(w); });
+}
+
+bool TypingComposer::isAttached(QWidget *w) const { return m_attached.contains(w); }
+
+void TypingComposer::setEnabled(bool on) {
+    if (on == m_enabled) return;
+    if (!on) commitPending();
+    m_enabled = on;
+    emit enabledChanged(on);
+}
+
+void TypingComposer::setScheme(const QString &scheme) {
+    if (scheme == m_scheme) return;
+    commitPending();
+    m_scheme = scheme;
+}
+
+void TypingComposer::commitPending() {
+    if (!isComposing()) return;
+    commit(m_candidates.value(m_selected, m_buffer), nullptr);
+}
+
+bool TypingComposer::composeAllowedAt(QsciScintilla *ed) {
+    QsciLexer *lexer = ed ? ed->lexer() : nullptr;
+    if (!lexer || isProseLexer(QString::fromLatin1(lexer->language()))) return true;
+    const long caret = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+    const long length = ed->SendScintilla(QsciScintillaBase::SCI_GETLENGTH);
+    const long endStyled = ed->SendScintilla(QsciScintillaBase::SCI_GETENDSTYLED);
+    if (endStyled <= caret) ed->SendScintilla(QsciScintillaBase::SCI_COLOURISE, endStyled, qMin(length, caret + 1));
+    auto styleAt = [ed](long pos) { return int(ed->SendScintilla(QsciScintillaBase::SCI_GETSTYLEAT, pos)); };
+    if (caret == 0) return length > 0 && isProseStyle(lexer, styleAt(0));
+    if (!isProseStyle(lexer, styleAt(caret - 1))) return false;
+    // After a closing quote the caret is outside the string: the next
+    // character (when there is one on the line) must be in the class too.
+    if (caret >= length) return true;
+    const char next = char(ed->SendScintilla(QsciScintillaBase::SCI_GETCHARAT, caret));
+    if (next == '\n' || next == '\r') {
+        const QString prev = lexer->description(styleAt(caret - 1)).toLower();
+        return prev.contains(QLatin1String("comment")) || prev.contains(QLatin1String("unclosed")) ||
+               prev.contains(QLatin1String("text"));
+    }
+    return isProseStyle(lexer, styleAt(caret));
+}
+
+QWidget *TypingComposer::ownerOf(QObject *obj) const {
+    auto *w = qobject_cast<QWidget *>(obj);
+    if (!w) return nullptr;
+    if (m_attached.contains(w)) return w;
+    QWidget *parent = w->parentWidget();
+    return parent && m_attached.contains(parent) ? parent : nullptr;
+}
+
+bool TypingComposer::eventFilter(QObject *obj, QEvent *ev) {
+    if (!m_enabled || m_reentry || NpTextCommit::inProgress()) return false;
+    QWidget *w = ownerOf(obj);
+    if (!w) return false;
+    const bool onWidget = obj == w;
+    switch (ev->type()) {
+    case QEvent::ShortcutOverride: {
+        if (!isComposing() || !onWidget) return false;
+        auto *ke = static_cast<QKeyEvent *>(ev);
+        const Qt::KeyboardModifiers cmd =
+            ke->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+        if (cmd || (ke->key() >= Qt::Key_F1 && ke->key() <= Qt::Key_F35)) {
+            commitPending();  // the shortcut then runs on the committed text
+            return false;
+        }
+        ke->accept();  // Esc, Enter, Backspace, arrows, letters: the composer's keys
+        return true;
+    }
+    case QEvent::KeyPress:
+        return onWidget && handleKey(w, static_cast<QKeyEvent *>(ev));
+    case QEvent::InputMethod:
+        // An OS input method's text goes straight to the widget.
+        if (onWidget) commitPending();
+        return false;
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonDblClick:
+    case QEvent::FocusOut:
+    case QEvent::Hide:
+        if (w == m_target) commitPending();
+        return false;
+    case QEvent::Resize:
+    case QEvent::Move:
+    case QEvent::Wheel:
+        if (w == m_target && isComposing())
+            QTimer::singleShot(0, this, [this]() { placePopup(); });
+        return false;
+    default:
+        return false;
+    }
+}
+
+bool TypingComposer::handleKey(QWidget *w, QKeyEvent *ke) {
+    const int key = ke->key();
+    if (isModifierKey(key)) return false;
+    const Qt::KeyboardModifiers cmd =
+        ke->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+    const QString text = ke->text();
+    const bool oneAscii = text.size() == 1 && isAsciiPrintable(text.at(0));
+
+    if (!isComposing() || w != m_target) {
+        if (isComposing()) commitPending();
+        if (cmd || !oneAscii || text == QLatin1String(" ")) return false;
+        if (!startsComposition(w, text)) return false;
+        startOrAppend(w, text);
+        return true;
+    }
+
+    if (cmd) {
+        commitPending();
+        return false;
+    }
+    switch (key) {
+    case Qt::Key_Backspace:
+        m_buffer.chop(1);
+        if (m_buffer.isEmpty())
+            cancel();
+        else
+            refresh();
+        return true;
+    case Qt::Key_Escape:
+        commit(m_buffer, nullptr);
+        return true;
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+        commitPending();
+        return true;
+    case Qt::Key_Up:
+        select(m_selected - 1);
+        return true;
+    case Qt::Key_Down:
+        select(m_selected + 1);
+        return true;
+    default:
+        break;
+    }
+    if (oneAscii && (isAsciiLetter(text.at(0)) ||
+                     (text != QLatin1String(" ") && joinsBuffer(text)))) {
+        startOrAppend(w, text);
+        return true;
+    }
+    if (!text.isEmpty() && text.at(0).isPrint()) {
+        // Space, punctuation, other text: the word, then the key, as one step.
+        commit(m_candidates.value(m_selected, m_buffer), ke);
+        return true;
+    }
+    // Navigation, Tab, Delete: the word, then the key as usual.
+    commitPending();
+    return false;
+}
+
+bool TypingComposer::startsComposition(QWidget *w, const QString &text) const {
+    if (!w->isEnabled()) return false;
+    if (auto *le = qobject_cast<QLineEdit *>(w)) {
+        if (le->isReadOnly() || le->echoMode() != QLineEdit::Normal) return false;
+    } else if (auto *pe = qobject_cast<QPlainTextEdit *>(w)) {
+        if (pe->isReadOnly()) return false;
+    } else if (auto *te = qobject_cast<QTextEdit *>(w)) {
+        if (te->isReadOnly()) return false;
+    } else if (auto *ed = qobject_cast<QsciScintilla *>(w)) {
+        if (ed->isReadOnly() || !composeAllowedAt(ed)) return false;
+    } else {
+        return false;
+    }
+    // A letter always composes; a digit or a sign only when the scheme
+    // changes it (Hindi digits, a Devanagari danda).
+    return isAsciiLetter(text.at(0)) || best(text) != text;
+}
+
+QString TypingComposer::best(const QString &input) const {
+    const QStringList c = m_convert ? m_convert(m_scheme, input, m_nativeDigits) : QStringList();
+    return c.isEmpty() ? input : c.first();
+}
+
+bool TypingComposer::joinsBuffer(const QString &text) const {
+    // A sign the scheme reads inside words joins it, and so does one the
+    // conversion changes (e' -> é, a digit in Hindi). Passed through
+    // unchanged, it ends the word instead.
+    if (m_wordChars.contains(text)) return true;
+    return best(m_buffer + text) != best(m_buffer) + text;
+}
+
+void TypingComposer::startOrAppend(QWidget *w, const QString &text) {
+    if (!isComposing()) {
+        m_target = w;
+        if (auto *ed = qobject_cast<QsciScintilla *>(w))
+            if (ed->SendScintilla(QsciScintillaBase::SCI_AUTOCACTIVE))
+                ed->SendScintilla(QsciScintillaBase::SCI_AUTOCCANCEL);
+    }
+    m_buffer += text;
+    refresh();
+}
+
+void TypingComposer::refresh() {
+    QStringList c = m_convert ? m_convert(m_scheme, m_buffer, m_nativeDigits) : QStringList();
+    c.removeAll(QString());
+    c.removeDuplicates();
+    if (c.isEmpty()) c << m_buffer;
+    m_candidates = c.mid(0, kMaxCandidates);
+    m_selected = 0;
+    if (!m_popup) {
+        m_popup = new TypingPopup;
+        m_popup->picked = [this](int row) {
+            if (row >= 0 && row < m_candidates.size()) commit(m_candidates.at(row), nullptr);
+        };
+    }
+    m_popup->setContent(m_buffer, m_candidates, m_selected);
+    placePopup();
+}
+
+void TypingComposer::select(int index) {
+    if (m_candidates.isEmpty()) return;
+    const int n = int(m_candidates.size());
+    m_selected = (index % n + n) % n;
+    if (m_popup) m_popup->setContent(m_buffer, m_candidates, m_selected);
+}
+
+void TypingComposer::placePopup() {
+    QWidget *w = m_target;
+    if (!m_popup || !w || !isComposing()) return;
+    QColor bg = w->palette().color(QPalette::Base);
+    QColor fg = w->palette().color(QPalette::Text);
+    QRect caret;  // global
+    if (auto *ed = qobject_cast<QsciScintilla *>(w)) {
+        bg = fromBgr(ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETBACK, 32L));  // STYLE_DEFAULT
+        fg = fromBgr(ed->SendScintilla(QsciScintillaBase::SCI_STYLEGETFORE, 32L));
+        const long pos = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
+        const long line = ed->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, pos);
+        const int x = int(ed->SendScintilla(QsciScintillaBase::SCI_POINTXFROMPOSITION, 0L, pos));
+        const int y = int(ed->SendScintilla(QsciScintillaBase::SCI_POINTYFROMPOSITION, 0L, pos));
+        const int h = int(ed->SendScintilla(QsciScintillaBase::SCI_TEXTHEIGHT, line));
+        caret = QRect(ed->viewport()->mapToGlobal(QPoint(x, y)), QSize(1, h));
+    } else {
+        const QRect r = w->inputMethodQuery(Qt::ImCursorRectangle).toRect();
+        caret = QRect(w->mapToGlobal(r.topLeft()), r.size().expandedTo(QSize(1, w->fontMetrics().height())));
+    }
+    m_popup->setColors(bg, fg);
+    QPoint at(caret.left(), caret.bottom() + 4);
+    QScreen *screen = QGuiApplication::screenAt(caret.center());
+    if (!screen) screen = w->screen();
+    if (screen) {
+        const QRect avail = screen->availableGeometry();
+        if (at.y() + m_popup->height() > avail.bottom())
+            at.setY(caret.top() - m_popup->height() - 4);
+        at.setX(qBound(avail.left(), at.x(), qMax(avail.left(), avail.right() - m_popup->width())));
+        at.setY(qMax(avail.top(), at.y()));
+    }
+    m_popup->move(at);
+    if (!m_popup->isVisible()) m_popup->show();
+    m_popup->raise();
+}
+
+void TypingComposer::cancel() {
+    m_buffer.clear();
+    m_candidates.clear();
+    m_selected = 0;
+    if (m_popup) m_popup->hide();
+}
+
+void TypingComposer::commit(QString word, QKeyEvent *trailing) {
+    QPointer<QWidget> w = m_target;
+    cancel();
+    if (!w) return;
+    m_reentry = true;
+    auto *ed = qobject_cast<QsciScintilla *>(w.data());
+    if (ed) {
+        ed->beginUndoAction();
+        NpTextCommit::commit(ed, word);
+    } else if (!word.isEmpty()) {
+        QInputMethodEvent ime;
+        ime.setCommitString(word);
+        QCoreApplication::sendEvent(w, &ime);
+    }
+    if (trailing && w) {
+        QKeyEvent again(trailing->type(), trailing->key(), trailing->modifiers(), trailing->text(),
+                        trailing->isAutoRepeat(), ushort(trailing->count()));
+        QCoreApplication::sendEvent(w, &again);
+    }
+    if (ed && w) ed->endUndoAction();
+    m_reentry = false;
+}
