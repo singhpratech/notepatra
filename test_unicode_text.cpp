@@ -176,6 +176,104 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     dlg.close();
 }
 
+// ── Fix 3: regex Find Next / Replace on non-ASCII text ───────────────────────
+// Find Next and single Replace used QScintilla's byte-based regex engine while
+// Count used Rust: `[०-९]+` selected a wrong character, and Replace wrote into
+// the middle of a Devanagari letter (पृष्ठ -> #ृष्ठ).
+static QPair<long, long> selection(Editor *ed) {
+    return {long(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART)),
+            long(ed->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND))};
+}
+
+static void testRegexFindNextAgreesWithCount(MainWindow &mw, Editor *ed) {
+    std::printf("-- regex Find Next / Replace agree with Count\n");
+    FindReplaceDialog dlg(&mw);
+    dlg.showFind();
+    QApplication::processEvents();
+    FindUi ui = findUi(dlg);
+    radioNamed(ui.findTab, "Regular expression")->setChecked(true);
+    QPushButton *next = buttonNamed(ui.findTab, "Find Next");
+    QPushButton *prev = buttonNamed(ui.findTab, "Find Previous");
+
+    const QString doc = u("पृष्ठ १२ और ३४५\nPage 12 and 345\n");
+    ed->setText(doc);
+    ed->setCursorPosition(0, 0);
+    ui.findInput->setCurrentText(u("[०-९]+"));
+    buttonNamed(ui.findTab, "Count")->click();
+    EXPECT("Count of [०-९]+ = 2", dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+    const auto spans = RustCore::findAll(doc, u("[०-९]+"), true, false, false);
+    EXPECT("engine reports 2 spans", spans.size() == 2);
+    if (spans.size() == 2) {
+        next->click();
+        EXPECT("Find Next selects exactly the first Count span",
+               selection(ed) == qMakePair(long(spans[0].start),
+                                          long(spans[0].start + spans[0].length)));
+        EXPECT("first match text is १२", ed->selectedText() == u("१२"));
+        next->click();
+        EXPECT("Find Next selects exactly the second Count span",
+               selection(ed) == qMakePair(long(spans[1].start),
+                                          long(spans[1].start + spans[1].length)));
+        EXPECT("second match text is ३४५", ed->selectedText() == u("३४५"));
+        prev->click();
+        EXPECT("Find Previous goes back to the first span", ed->selectedText() == u("१२"));
+    }
+
+    // English regex behaviour (on English text; Rust's \d is Unicode-aware, so
+    // in a mixed document it also matches Devanagari digits, as Count does).
+    ed->setText("Title 7\nPage 12 and 345\n");
+    ed->setCursorPosition(0, 0);
+    ui.findInput->setCurrentText("\\d+");
+    next->click();
+    EXPECT("English \\d+ Find Next selects 7", ed->selectedText() == "7");
+    next->click();
+    EXPECT("English \\d+ Find Next selects 12", ed->selectedText() == "12");
+    next->click();
+    EXPECT("English \\d+ Find Next selects 345", ed->selectedText() == "345");
+    ed->setCursorPosition(0, 0);
+    ui.findInput->setCurrentText("^Page");
+    next->click();
+    EXPECT("^ anchors at a line start in Find Next", ed->selectedText() == "Page");
+    buttonNamed(ui.findTab, "Count")->click();
+    EXPECT("Count agrees: ^Page = 1", dialogStatus(&dlg).startsWith("Count: 1 match(es)"));
+    ui.findInput->setCurrentText("[0-9]+$");
+    buttonNamed(ui.findTab, "Count")->click();
+    EXPECT("Count: [0-9]+$ matches at each line end",
+           dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+    ed->setText("a 1\r\nb 22\r\n");
+    buttonNamed(ui.findTab, "Count")->click();
+    EXPECT("Count: $ matches before CRLF", dialogStatus(&dlg).startsWith("Count: 2 match(es)"));
+
+    // Replace (single) with regex on Hindi.
+    dlg.showReplace();
+    radioNamed(ui.replTab, "Regex")->setChecked(true);
+    QPushButton *replace = buttonNamed(ui.replTab, "Replace");
+    ed->setText(doc);
+    ed->setCursorPosition(0, 0);
+    ui.replFind->setCurrentText(u("[०-९]+"));
+    ui.replWith->setCurrentText("#");
+    replace->click();   // selects the first match
+    replace->click();   // replaces it, selects the next
+    EXPECT("single regex Replace on Hindi does not corrupt letters",
+           ed->text().startsWith(u("पृष्ठ # और ३४५\n")));
+    EXPECT("next Hindi match is selected after Replace", ed->selectedText() == u("३४५"));
+    ed->undo();
+    EXPECT("one undo restores the replaced match", ed->text() == doc);
+
+    // Capture groups expand like Replace All.
+    ed->setText("Page 12 and 345\n");
+    ed->setCursorPosition(0, 0);
+    ui.replFind->setCurrentText("(\\d+)");
+    ui.replWith->setCurrentText("<$1>");
+    replace->click();
+    replace->click();
+    EXPECT("single regex Replace expands $1", ed->text() == "Page <12> and 345\n");
+    buttonNamed(ui.replTab, "Replace All")->click();
+    EXPECT("Replace All agrees", ed->text() == "Page <<12>> and <345>\n");
+    radioNamed(ui.replTab, "Normal")->setChecked(true);
+    radioNamed(ui.findTab, "Normal")->setChecked(true);
+    dlg.close();
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -204,6 +302,7 @@ int main(int argc, char *argv[]) {
     if (!ed) return 1;
 
     testWholeWordNonAscii(mw, ed, wd.path());
+    testRegexFindNextAgreesWithCount(mw, ed);
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

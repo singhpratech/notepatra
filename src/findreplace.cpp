@@ -37,6 +37,55 @@ static QString wholeWordWrap(const QString &pattern, bool isRegex) {
         .arg(isRegex ? pattern : RustCore::regexEscape(pattern));
 }
 
+// One search spec for every Rust-engine path in this dialog, so Count, Find
+// Next, Replace, Replace All, Find All and Mark agree on what a match is.
+// Regex patterns are line-anchored ((?m): ^ and $ match at every line, as in
+// Notepad++ and in the Scintilla-engine Find Next this replaced) and CRLF-aware
+// ((?R): `.` and `$` treat \r\n as one line break).
+struct SearchSpec {
+    QString pattern;
+    bool regex;
+};
+static SearchSpec searchSpec(const QString &needle, bool isRegex, bool wholeWord) {
+    SearchSpec s{needle, isRegex};
+    if (wholeWord) {
+        s.pattern = wholeWordWrap(needle, isRegex);
+        s.regex = true;
+    }
+    if (s.regex) s.pattern.prepend(QLatin1String("(?mR)"));
+    return s;
+}
+
+// Select the next (or previous) match relative to the current selection, from
+// the same Rust spans Count and Mark use. Spans are UTF-8 byte ranges into the
+// document, which are Scintilla positions. QScintilla's own regex engine
+// (findFirst) matches BYTES, so `[०-९]+` selected part of a Devanagari
+// character and Replace wrote into the middle of one (पृष्ठ -> #ृष्ठ).
+static bool selectRustMatch(Editor *e, const SearchSpec &spec, bool cs, bool forward) {
+    const auto spans = RustCore::findAll(e->text(), spec.pattern, spec.regex, cs, false);
+    const long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
+    const long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
+    const RustCore::Match *hit = nullptr;
+    if (forward) {
+        for (const auto &m : spans) {
+            const long a = long(m.start);
+            // An empty match AT the caret is the one just found: step past it.
+            if (a > selEnd || (a == selEnd && m.length > 0)) { hit = &m; break; }
+        }
+    } else {
+        for (auto it = spans.crbegin(); it != spans.crend(); ++it) {
+            const long a = long(it->start), b = long(it->start + it->length);
+            if (b <= selStart && !(it->length == 0 && a == selStart)) { hit = &*it; break; }
+        }
+    }
+    if (!hit) return false;
+    const long a = long(hit->start), b = long(hit->start + hit->length);
+    const long line = e->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, a);
+    e->SendScintilla(QsciScintilla::SCI_ENSUREVISIBLEENFORCEPOLICY, line);
+    e->SendScintilla(QsciScintilla::SCI_SETSEL, a, b);
+    return true;
+}
+
 void FindReplaceDialog::setDialogStatus(const QString &msg, bool isError) {
     // The bottom dialog status bar is the SINGLE source of truth — visible
     // regardless of active tab. The Find-tab inline m_resultLabel is kept
@@ -309,6 +358,15 @@ void FindReplaceDialog::buildReplaceTab(QWidget *tab) {
         QString text = comboText(m_replFindInput); if (text.isEmpty()) return;
         if (m_rModeExtended->isChecked()) text = processExtended(text);
         bool isRegex = m_rModeRegex->isChecked();
+        if (isRegex) {
+            const SearchSpec spec = searchSpec(text, true, m_rWholeWord->isChecked());
+            if (!selectRustMatch(e, spec, m_rMatchCase->isChecked(), true)
+                && m_rWrapAround->isChecked()) {
+                e->setCursorPosition(0, 0);
+                selectRustMatch(e, spec, m_rMatchCase->isChecked(), true);
+            }
+            return;
+        }
         e->findFirst(text, isRegex, m_rMatchCase->isChecked(), m_rWholeWord->isChecked(),
                      m_rWrapAround->isChecked(), true);
     });
@@ -556,12 +614,17 @@ void FindReplaceDialog::doFindNext(bool forward) {
     bool isRegex = m_modeRegex->isChecked();
     QString needle = text;
     if (m_modeExtended->isChecked()) needle = processExtended(needle);
+    const SearchSpec spec = searchSpec(needle, isRegex, m_wholeWord->isChecked());
+    auto findOnce = [&]() {
+        if (isRegex) return selectRustMatch(e, spec, m_matchCase->isChecked(), forward);
+        return e->findFirst(needle, false, m_matchCase->isChecked(),
+                            m_wholeWord->isChecked(), /*wrap=*/false, forward);
+    };
 
     // First attempt: search from cursor forward (or backward) WITHOUT
     // wrap-around. If we find a match we're still mid-cycle; if not, we
     // hit the end of this iteration.
-    bool found = e->findFirst(needle, isRegex, m_matchCase->isChecked(),
-                              m_wholeWord->isChecked(), /*wrap=*/false, forward);
+    bool found = findOnce();
     if (found) {
         m_atFindCycleEnd = false;
         setDialogStatus(QString("Found: \"%1\"").arg(text));
@@ -597,8 +660,7 @@ void FindReplaceDialog::doFindNext(bool forward) {
         if (lastLine < 0) lastLine = 0;
         e->setCursorPosition(lastLine, e->text(lastLine).length());
     }
-    found = e->findFirst(needle, isRegex, m_matchCase->isChecked(),
-                         m_wholeWord->isChecked(), /*wrap=*/false, forward);
+    found = findOnce();
     if (found) {
         m_atFindCycleEnd = false;
         setDialogStatus(QString("Search wrapped — resumed from %1: \"%2\"")
@@ -620,13 +682,9 @@ void FindReplaceDialog::doCount() {
 
     if (m_modeExtended->isChecked()) needle = processExtended(needle);
 
-    bool isRegex = m_modeRegex->isChecked();
-    QString pattern = needle;
-    if (m_wholeWord->isChecked()) {
-        pattern = wholeWordWrap(pattern, isRegex);
-        isRegex = true;
-    }
-    size_t count = RustCore::countMatches(e->text(), pattern, isRegex,
+    const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
+                                       m_wholeWord->isChecked());
+    size_t count = RustCore::countMatches(e->text(), spec.pattern, spec.regex,
                                            m_matchCase->isChecked());
     setDialogStatus(QString("Count: %1 match(es) for \"%2\"").arg(count).arg(needle));
 }
@@ -639,10 +697,10 @@ void FindReplaceDialog::doFindAllCurrent() {
 
     if (m_modeExtended->isChecked()) needle = processExtended(needle);
 
-    auto positions = RustCore::findAll(e->text(), needle,
-                                        m_modeRegex->isChecked(),
-                                        m_matchCase->isChecked(),
-                                        m_wholeWord->isChecked());
+    const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
+                                       m_wholeWord->isChecked());
+    auto positions = RustCore::findAll(e->text(), spec.pattern, spec.regex,
+                                        m_matchCase->isChecked(), false);
 
     // Show results in bottom panel (like Notepad++).
     // v0.1.46 — DO NOT clear(); each search must stack as a new
@@ -711,10 +769,10 @@ void FindReplaceDialog::doFindAllOpened() {
         if (!ed) continue;
 
         QString name = ed->filePath().isEmpty() ? tabs->tabText(t) : ed->filePath();
-        auto positions = RustCore::findAll(ed->text(), needle,
-                                            m_modeRegex->isChecked(),
-                                            m_matchCase->isChecked(),
-                                            m_wholeWord->isChecked());
+        const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
+                                           m_wholeWord->isChecked());
+        auto positions = RustCore::findAll(ed->text(), spec.pattern, spec.regex,
+                                            m_matchCase->isChecked(), false);
         if (positions.isEmpty()) continue;
 
         fileCount++;
@@ -772,6 +830,55 @@ void FindReplaceDialog::doReplace() {
     // Re-finding at the selection's own start both verifies the selection and
     // arms the find state, which is what makes the following replace() real.
     bool didReplace = false;
+    if (isRegex) {
+        // Regex: the Rust engine Count and Replace All use, not QScintilla's
+        // byte-based one. The selection must be exactly one of Count's spans;
+        // the replacement is expanded by the same engine Replace All uses
+        // ($1, ${name}), so a single Replace and Replace All agree.
+        const SearchSpec spec = searchSpec(text, true, wholeWord);
+        QString problem;
+        if (e->hasSelectedText() && !text.isEmpty()) {
+            const long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
+            const long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
+            const QString doc = e->text();
+            for (const auto &m : RustCore::findAll(doc, spec.pattern, true, matchCase, false)) {
+                if (long(m.start) != selStart || long(m.start + m.length) != selEnd) continue;
+                const QByteArray hit8 = doc.toUtf8().mid(int(m.start), int(m.length));
+                const QString hit = QString::fromUtf8(hit8);
+                // Expanding on the match alone is only right when the pattern
+                // matches it alone the same way (no dependence on context).
+                const auto self = RustCore::findAll(hit, spec.pattern, true, matchCase, false);
+                if (self.size() == 1 && self[0].start == 0
+                    && self[0].length == size_t(hit8.size())) {
+                    e->replaceSelectedText(
+                        RustCore::replaceAll(hit, spec.pattern, repl, true, matchCase));
+                    didReplace = true;
+                } else {
+                    problem = QStringLiteral("This match depends on the text around it and "
+                                             "cannot be replaced on its own; use Replace All");
+                }
+                break;
+            }
+        }
+        if (!problem.isEmpty()) {
+            setDialogStatus(problem, true);
+            return;
+        }
+        bool found = selectRustMatch(e, spec, matchCase, true);
+        if (!found && m_rWrapAround->isChecked()) {
+            e->setCursorPosition(0, 0);
+            found = selectRustMatch(e, spec, matchCase, true);
+        }
+        if (didReplace && found)
+            setDialogStatus(QString("Replaced 1 occurrence — next match selected"));
+        else if (didReplace)
+            setDialogStatus(QString("Replaced 1 occurrence — no further matches"));
+        else if (found)
+            setDialogStatus(QString("Next match selected — press Replace again to replace it"));
+        else
+            setDialogStatus(QString("Not found: \"%1\"").arg(text), true);
+        return;
+    }
     if (e->hasSelectedText()) {
         const long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
         const long selEnd   = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
@@ -818,14 +925,13 @@ void FindReplaceDialog::doReplaceAll() {
     if (m_replFindInput->findText(findText) < 0) m_replFindInput->insertItem(0, findText);
     if (m_replInput->findText(replText) < 0) m_replInput->insertItem(0, replText);
 
-    bool isRegex = m_rModeRegex->isChecked();
-    QString pattern = findText;
-    if (m_rWholeWord->isChecked()) {
-        pattern = wholeWordWrap(pattern, isRegex);
-        // Literal promoted to regex — keep user dollars literal.
-        if (!isRegex) replText.replace(QLatin1String("$"), QLatin1String("$$"));
-        isRegex = true;
-    }
+    const SearchSpec spec = searchSpec(findText, m_rModeRegex->isChecked(),
+                                       m_rWholeWord->isChecked());
+    // Literal promoted to regex — keep user dollars literal.
+    if (spec.regex && !m_rModeRegex->isChecked())
+        replText.replace(QLatin1String("$"), QLatin1String("$$"));
+    const QString &pattern = spec.pattern;
+    const bool isRegex = spec.regex;
 
     size_t count = RustCore::countMatches(e->text(), pattern, isRegex,
                                            m_rMatchCase->isChecked());
@@ -858,14 +964,13 @@ void FindReplaceDialog::doReplaceAllOpened() {
     auto *tabs = mw->findChild<QTabWidget *>();
     if (!tabs) return;
 
-    bool isRegex = m_rModeRegex->isChecked();
-    QString pattern = findText;
-    if (m_rWholeWord->isChecked()) {
-        pattern = wholeWordWrap(pattern, isRegex);
-        // Literal promoted to regex — keep user dollars literal.
-        if (!isRegex) replText.replace(QLatin1String("$"), QLatin1String("$$"));
-        isRegex = true;
-    }
+    const SearchSpec spec = searchSpec(findText, m_rModeRegex->isChecked(),
+                                       m_rWholeWord->isChecked());
+    // Literal promoted to regex — keep user dollars literal.
+    if (spec.regex && !m_rModeRegex->isChecked())
+        replText.replace(QLatin1String("$"), QLatin1String("$$"));
+    const QString &pattern = spec.pattern;
+    const bool isRegex = spec.regex;
 
     int totalReplaced = 0;
     int filesTouched = 0;
@@ -905,6 +1010,8 @@ void FindReplaceDialog::doFindInFiles() {
         pattern = wholeWordWrap(pattern, isRegex);
         isRegex = true;
     }
+    const SearchSpec spec = searchSpec(needle, m_fifRegex->isChecked(),
+                                       m_fifWholeWord->isChecked());
     // Compiled once — the old per-line rebuild was O(lines) compiles.
     const QRegularExpression lineRe(pattern,
         m_fifMatchCase->isChecked() ? QRegularExpression::NoPatternOption
@@ -949,8 +1056,8 @@ void FindReplaceDialog::doFindInFiles() {
         QTextStream stream(&file);
         QString content = stream.readAll();
 
-        size_t count = RustCore::countMatches(content, pattern,
-                                               isRegex,
+        size_t count = RustCore::countMatches(content, spec.pattern,
+                                               spec.regex,
                                                m_fifMatchCase->isChecked());
         if (count == 0) continue;
 
@@ -1010,10 +1117,10 @@ void FindReplaceDialog::doMarkAll() {
         e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, e->text().toUtf8().size());
     }
 
-    auto positions = RustCore::findAll(e->text(), needle,
-                                        m_markRegex->isChecked(),
-                                        m_markCase->isChecked(),
-                                        m_markWholeWord->isChecked());
+    const SearchSpec spec = searchSpec(needle, m_markRegex->isChecked(),
+                                       m_markWholeWord->isChecked());
+    auto positions = RustCore::findAll(e->text(), spec.pattern, spec.regex,
+                                        m_markCase->isChecked(), false);
 
     QByteArray utf8 = e->text().toUtf8();
 
