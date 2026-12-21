@@ -12,6 +12,7 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QScopedPointer>
 #include <QTextCodec>
 #include <QTimer>
 
@@ -143,6 +144,41 @@ static void testWidenWordEscapes() {
     }
 }
 
+// ── Fix 9: UTF-16 files are text, not binary ─────────────────────────────────
+// looksBinary() saw the NUL bytes of UTF-16 and skipped the file; the search
+// then read every file as UTF-8 anyway.
+static void testUtf16Files() {
+    std::printf("-- UTF-16 files are searched\n");
+    QTemporaryDir dir;
+    const QString text = u("नमस्ते hello\nab कर्म hello\n");
+    QTextCodec *le = QTextCodec::codecForName("UTF-16LE");
+    QTextCodec *be = QTextCodec::codecForName("UTF-16BE");
+    QScopedPointer<QTextEncoder> leEnc(le->makeEncoder(QTextCodec::IgnoreHeader));
+    QScopedPointer<QTextEncoder> beEnc(be->makeEncoder(QTextCodec::IgnoreHeader));
+    writeBytes(dir.path() + "/le.txt", QByteArray("\xFF\xFE", 2) + leEnc->fromUnicode(text));
+    writeBytes(dir.path() + "/be.txt", QByteArray("\xFE\xFF", 2) + beEnc->fromUnicode(text));
+    auto hits = run(dir.path(), "hello");
+    check("literal: 2 hits in each UTF-16 file", hits.size() == 4, describe(hits));
+    if (hits.size() == 4) {
+        check("UTF-16 BE line 1 col 7", hitIs(hits[0], 1, 7, 5, "hello"), describe(hits));
+        check("UTF-16 BE line 2 col 8", hitIs(hits[1], 2, 8, 5, "hello"), describe(hits));
+        check("UTF-16 LE line 1 col 7", hitIs(hits[2], 1, 7, 5, "hello"), describe(hits));
+        check("UTF-16 LE line 2 col 8", hitIs(hits[3], 2, 8, 5, "hello"), describe(hits));
+    }
+    hits = run(dir.path(), u("कर्म"));
+    check("Hindi literal found in both UTF-16 files", hits.size() == 2 &&
+          hitIs(hits[0], 2, 3, 4, u("कर्म")) && hitIs(hits[1], 2, 3, 4, u("कर्म")),
+          describe(hits));
+    hits = run(dir.path(), u("क\\S+"), /*regex*/ true);
+    check("regex finds the Hindi word in both UTF-16 files", hits.size() == 2 &&
+          hitIs(hits[0], 2, 3, 4, u("कर्म")) && hitIs(hits[1], 2, 3, 4, u("कर्म")),
+          describe(hits));
+    // A real binary file with NULs is still skipped.
+    writeBytes(dir.path() + "/bin.dat", QByteArray("\x00\x01hello\x00\x02", 10));
+    hits = run(dir.path(), "hello");
+    check("binary file still skipped", hits.size() == 4, describe(hits));
+}
+
 int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -150,6 +186,7 @@ int main(int argc, char **argv) {
     testUtf8Bom();
     testUnicodeRegex();
     testWidenWordEscapes();
+    testUtf16Files();
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

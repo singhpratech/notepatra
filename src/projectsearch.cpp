@@ -40,6 +40,7 @@ static int s_matchVecId   = qRegisterMetaType<QVector<ProjectSearchMatch>>("QVec
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QTextCodec>
 #include "unicode_text.h"
 #include <QScrollArea>
 #include <QScrollBar>
@@ -153,10 +154,21 @@ static void walkSourceTree(const QString &root, const QStringList &globs,
 // .go/.rs/.java/.html/.xml/.yaml/.md/.log) never contain NUL bytes.
 // Binary files (images, compiled objects, PDFs, archives) contain
 // plenty. This matches the heuristic used by grep and ripgrep.
+//
+// A UTF-16 / UTF-32 file is full of NUL bytes and is still text: its byte-
+// order mark is checked first (those files used to be skipped as binary).
+static QTextCodec *utfBomCodec(const QByteArray &head) {
+    if (!head.startsWith("\xFF\xFE") && !head.startsWith("\xFE\xFF") &&
+        !head.startsWith(QByteArray("\x00\x00\xFE\xFF", 4)))
+        return nullptr;
+    return QTextCodec::codecForUtfText(head, nullptr);
+}
+
 static bool looksBinary(const QString &path) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return false;
     QByteArray head = f.read(4096);
+    if (utfBomCodec(head)) return false;
     return head.contains('\0');
 }
 
@@ -404,6 +416,10 @@ void ProjectSearchWorker::search(const Params &p) {
         if (!useRegex && fi.size() <= kRustFastCap) {
             QByteArray raw = f.readAll();
             f.close();
+            // UTF-16 / UTF-32 with a BOM: search its UTF-8 form. Offsets and
+            // lines below are computed on these bytes, so they stay right.
+            if (QTextCodec *bom = utfBomCodec(raw.left(4)))
+                raw = bom->toUnicode(raw).toUtf8();
             // Search the text WITHOUT its BOM. QString::fromUtf8 below drops
             // a UTF-8 BOM, so Rust's byte offsets count from after it; using
             // them on the raw bytes shifted every column by 3.
@@ -519,6 +535,8 @@ void ProjectSearchWorker::search(const Params &p) {
         // bucket caps at maxMatchesPerFile/N.
         QTextStream ts(&f);
         ts.setCodec("UTF-8");
+        // Default is UTF-8; a UTF-16/32 BOM switches the stream's codec.
+        ts.setAutoDetectUnicode(true);
         int lineNum = 0;
         // For all-words streaming: one hit bucket per token; final emit
         // happens once we've confirmed every bucket is non-empty.
