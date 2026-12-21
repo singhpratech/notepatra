@@ -1,0 +1,134 @@
+# Indic phonetic rules (Hindi defaults; other scripts layer overrides on top).
+# Phonemes are written in Devanagari and mapped to the target script.
+#
+# key<TAB>alternative<TAB>alternative...   best first
+# key  = [^ | <C | <V] latin [$ | >X]
+#   ^ word start, <C / <V after a consonant / vowel, $ word end,
+#   >X before a consonant of class X: K velar, J palatal, R retroflex,
+#   T dental, P labial, N nasal, S stop or sibilant, C any; >V before a vowel.
+#   The most specific matching key wins.
+# alternative = phonemes, optional :cost (default 2 per position).
+# Special phonemes: {zwnj} {zwj} {chillu} {khandata}. A lone "-" deletes the key.
+# ITRANS-compatible: uppercase is exact (T ट, D ड, N ण, Sh ष, R ऋ, L ळ),
+# lowercase follows common Google-style spelling with ranked alternatives.
+
+# ── vowels ──
+a	अ	आ:4
+^a	अ	आ:2
+<Ca$	आ	अ:1
+aa	आ	अ:5
+A	आ
+i	इ	ई:3
+<Ci$	ई	इ:2
+<Vi$	ई	इ:2
+ii	ई
+ee	ई	इ:5
+I	ई
+u	उ	ऊ:3
+uu	ऊ
+oo	ऊ	उ:5
+U	ऊ
+e	ए
+E	ए
+ai	ऐ	अई:4
+<Cai$	आई	ऐ:1	अई:2
+o	ओ
+O	ऑ
+au	औ
+ou	औ
+R	ऋ
+RRi	ऋ
+R^i	ऋ
+RRI	ॠ
+R^I	ॠ
+L^i	ऌ
+# "kri" may be क्रि or कृ
+ri	रइ
+^ri	रइ	ऋ:2
+<Cri	रइ	ऋ:2
+ri$	रई	रइ:2
+<Cri$	रई	रइ:2	ऋ:3
+rii	रई
+ree	रई
+
+# ── consonants ──
+k	क
+kh	ख	ख़:2
+K	ख	ख़:2
+q	क़	क:2
+g	ग
+gh	घ	ग़:3
+G	ग़
+~N	ङ
+N^	ङ
+c	च
+ch	च	छ:2
+C	छ
+Ch	छ
+chh	छ
+j	ज
+jh	झ
+~n	ञ
+JN	ञ
+T	ट
+Th	ठ
+D	ड	ड़:2
+Dh	ढ	ढ़:2
+.D	ड़
+.Dh	ढ़
+N	ण
+t	त	ट:3
+th	थ	ठ:3
+d	द	ड:3	ड़:4
+dh	ध	ढ:3	ढ़:4
+n	न
+p	प
+ph	फ	फ़:3
+f	फ़	फ:1
+b	ब
+bh	भ
+m	म
+y	य
+r	र
+l	ल
+L	ळ
+v	व
+w	व
+sh	श	ष:3
+Sh	ष
+shh	ष
+s	स
+h	ह
+x	क्ष	क्स:3
+ksh	क्ष	क्श:3
+kSh	क्ष
+GY	ज्ञ
+dny	ज्ञ
+j~n	ज्ञ
+z	ज़	ज:1
+Z	ज़
+
+# ── nasals before a consonant, word-final n ──
+n>S	ं	न:1
+m>P	ं	म:2
+<Vn$	न	ं:2
+
+# ── signs ──
+M	ं
+.n	ं
+MM	ँ
+.N	ँ
+~	ँ
+H	ः
+# explicit halant: k_ = क्  ;  __ adds ZWNJ (visible halant), _= adds ZWJ
+.h	्
+_	्
+__	्{zwnj}
+_=	्{zwj}
+.a	ऽ
+OM	ॐ
+AUM	ॐ
+# danda: | is ।, || is ॥; a plain . stays a full stop (ITRANS uses the dot
+# as a prefix in .h .a .n .N .D)
+|	।
+||	॥

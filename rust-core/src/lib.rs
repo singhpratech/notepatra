@@ -20,6 +20,7 @@ mod keygen;
 mod search;
 mod sql_fmt;
 mod text_ops;
+mod translit;
 
 use libc::{c_char, c_int, size_t};
 
@@ -566,6 +567,58 @@ pub unsafe extern "C" fn npc_fix_brackets_report(
 pub unsafe extern "C" fn npc_check_brackets(text: *const c_char, text_len: size_t) -> TextResult {
     let input = unsafe { str_from_raw(text, text_len) };
     text_to_result(bracket_fix::check_brackets(input))
+}
+
+// ═══════════════════════════════════════════════════════════
+// Phonetic typing (translit/)
+// ═══════════════════════════════════════════════════════════
+
+/// JSON array of the typing schemes. Free with npc_free_string.
+#[no_mangle]
+pub extern "C" fn npc_translit_schemes() -> *mut c_char {
+    let json = std::panic::catch_unwind(translit::schemes_json).unwrap_or_else(|_| "[]".into());
+    CString::new(json).unwrap_or_default().into_raw()
+}
+
+/// JSON {"candidates":[...],"exact":"..."} for the pending Latin word.
+/// flags bit 0: native digits (Hindi). Free with npc_free_string.
+#[no_mangle]
+pub unsafe extern "C" fn npc_translit_convert(
+    scheme_id: *const c_char,
+    input_utf8: *const c_char,
+    flags: u32,
+) -> *mut c_char {
+    const EMPTY: &str = "{\"candidates\":[],\"exact\":\"\"}";
+    let read = |p: *const c_char| -> String {
+        if p.is_null() {
+            String::new()
+        } else {
+            unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
+        }
+    };
+    let scheme = read(scheme_id);
+    let input = read(input_utf8);
+    let json = std::panic::catch_unwind(|| translit::convert_json(&scheme, &input, flags))
+        .unwrap_or_else(|_| EMPTY.into());
+    CString::new(json).unwrap_or_default().into_raw()
+}
+
+/// Reserved for dictionary packs; returns 0 (not available).
+#[no_mangle]
+pub unsafe extern "C" fn npc_translit_load_pack(
+    scheme_id: *const c_char,
+    path: *const c_char,
+) -> c_int {
+    if scheme_id.is_null() || path.is_null() {
+        return 0;
+    }
+    let scheme = unsafe { CStr::from_ptr(scheme_id) }
+        .to_string_lossy()
+        .into_owned();
+    let path = unsafe { CStr::from_ptr(path) }
+        .to_string_lossy()
+        .into_owned();
+    std::panic::catch_unwind(|| translit::load_pack(&scheme, &path)).unwrap_or(0)
 }
 
 // ═══════════════════════════════════════════════════════════

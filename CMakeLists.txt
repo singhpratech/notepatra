@@ -4205,6 +4205,42 @@ endif()
 # The DOM-equivalence fuzzing lives in rust-core (cargo test); this pins
 # the bridge: formatted text + empty message, or the input unchanged + a
 # message with line and column.
+# Phonetic typing engine through the C++ bridge (Rust translit/).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_translit_ffi.cpp")
+    add_executable(test_translit_ffi
+        test_translit_ffi.cpp
+        src/rustbridge.cpp
+    )
+    add_dependencies(test_translit_ffi rust_core)
+    target_include_directories(test_translit_ffi PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+    )
+    target_link_libraries(test_translit_ffi PRIVATE
+        Qt5::Core
+        ${RUST_LIB}
+    )
+    if(WIN32)
+        target_link_libraries(test_translit_ffi PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32
+        )
+    elseif(APPLE)
+        target_link_libraries(test_translit_ffi PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_translit_ffi PRIVATE pthread dl m)
+    endif()
+    add_test(NAME test_translit_ffi COMMAND $<TARGET_FILE:test_translit_ffi>)
+    set_tests_properties(test_translit_ffi PROPERTIES
+        LABELS "regression;translit"
+        TIMEOUT 60
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+    message(STATUS "Regression test enabled — target: test_translit_ffi")
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_htmlfmt.cpp")
     add_executable(test_htmlfmt
         test_htmlfmt.cpp

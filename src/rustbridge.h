@@ -6,6 +6,7 @@
 #include <QString>
 #include <QByteArray>
 #include <QVector>
+#include <QStringList>
 #include <notepad_core.h>
 
 /**
@@ -120,6 +121,23 @@ QString minifyHtml(const QString &text, QString *message = nullptr);
 QString fixBrackets(const QString &text);
 QString fixBracketsReport(const QString &text);
 QString checkBrackets(const QString &text);
+
+// Phonetic typing. Schemes in priority order; candidates best first (at most
+// 8), empty for an unknown scheme, empty input or non-Latin input. `exact`
+// (optional) receives the rule-only reading, always one of the candidates.
+struct TranslitScheme {
+    QString id;         // "hi", "ko-2set", ...
+    QString name;       // English name
+    QString native;     // name in its own script
+    QString script;     // ISO 15924 code ("Deva", "Hang", ...)
+    QString kind;       // "phonetic", "keyboard", "accents" or "tones"
+    bool nativeDigits;  // flags bit 0 applies (Hindi)
+    QString wordChars;  // punctuation the scheme reads inside a word
+};
+
+QVector<TranslitScheme> translitSchemes();
+QStringList translitConvert(const QString &scheme, const QString &input, bool nativeDigits,
+                            QString *exact = nullptr);
 
 } // namespace RustCore
 
