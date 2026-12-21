@@ -11,7 +11,7 @@ FunctionList::FunctionList(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    auto *header = new QLabel("  Function List");
+    auto *header = new QLabel(tr("  Function List"));
     header->setMinimumHeight(28);
     header->setStyleSheet("QLabel { font-weight: 600; padding: 4px 6px; }");
     layout->addWidget(header);
@@ -71,14 +71,14 @@ void FunctionList::updateSymbols(const QString &text, const QString &language) {
         QTreeWidgetItem *parent;
         if (sym.kind == "class") {
             if (!classesNode) {
-                classesNode = new QTreeWidgetItem(m_tree, QStringList("Classes"));
+                classesNode = new QTreeWidgetItem(m_tree, QStringList(tr("Classes")));
                 classesNode->setExpanded(true);
                 QFont bf = classesNode->font(0); bf.setBold(true); classesNode->setFont(0, bf);
             }
             parent = classesNode;
         } else {
             if (!funcsNode) {
-                funcsNode = new QTreeWidgetItem(m_tree, QStringList("Functions"));
+                funcsNode = new QTreeWidgetItem(m_tree, QStringList(tr("Functions")));
                 funcsNode->setExpanded(true);
                 QFont bf = funcsNode->font(0); bf.setBold(true); funcsNode->setFont(0, bf);
             }
