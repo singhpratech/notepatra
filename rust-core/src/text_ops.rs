@@ -138,6 +138,24 @@ fn title_case(text: &str) -> String {
     result
 }
 
+/// Characters that end a sentence: Latin . ! ?, the Devanagari danda । and
+/// double danda ॥, CJK full-width 。！？, Arabic ؟ and Urdu ۔, and a line break.
+fn ends_sentence(c: char) -> bool {
+    matches!(
+        c,
+        '.' | '!'
+            | '?'
+            | '\n'
+            | '\u{0964}'
+            | '\u{0965}'
+            | '\u{3002}'
+            | '\u{FF01}'
+            | '\u{FF1F}'
+            | '\u{061F}'
+            | '\u{06D4}'
+    )
+}
+
 fn sentence_case(text: &str) -> String {
     let mut result = String::with_capacity(text.len());
     let mut capitalize_next = true;
@@ -146,8 +164,9 @@ fn sentence_case(text: &str) -> String {
             result.extend(c.to_uppercase());
             capitalize_next = false;
         } else {
-            result.push(c.to_lowercase().next().unwrap_or(c));
-            if c == '.' || c == '!' || c == '?' || c == '\n' {
+            // Every char of the lowercase form (İ lowercases to i + U+0307).
+            result.extend(c.to_lowercase());
+            if ends_sentence(c) {
                 capitalize_next = true;
             }
         }
@@ -178,6 +197,25 @@ mod unicode_tests {
 
     // Numeric sort read only ASCII digits: every Devanagari-numbered line
     // parsed as "not a number" and sank to the end in input order.
+    #[test]
+    fn sentence_case_ends_at_danda() {
+        assert_eq!(
+            convert_case("नमस्ते। HELLO world। यह ठीक है॥ AND MORE", 3),
+            "नमस्ते। Hello world। यह ठीक है॥ And more"
+        );
+        assert_eq!(
+            convert_case("你好。HELLO！WORLD？OK", 3),
+            "你好。Hello！World？Ok"
+        );
+        // ASCII unchanged.
+        assert_eq!(
+            convert_case("hello WORLD. second ONE! third? fourth\nfifth", 3),
+            "Hello world. Second one! Third? Fourth\nFifth"
+        );
+        // A multi-char lowercase form is kept whole (İ -> i + U+0307).
+        assert_eq!(convert_case("aBC \u{0130}X", 3), "Abc i\u{0307}x");
+    }
+
     #[test]
     fn numeric_sort_reads_devanagari_digits() {
         let input = "१२०\n९\n३५\n१००२\n";
