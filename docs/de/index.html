@@ -149,7 +149,7 @@
           "name": "Was ist Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust, gebaut für das KI-Zeitalter. Er läuft unter Linux, macOS auf Apple Silicon und Windows, das reine native Programm ist ~14 MB groß (~14.9 MB unter Linux x64), er unterstützt 238 Dateitypen mit 82 Sprach-Lexern und bringt KI-gestützte Formatierer mit, die defektes JSON, HTML und fehlende Klammern reparieren. Das KI-Panel bietet sechs Backends in der Auswahlliste — zwei lokale (Ollama, llama.cpp) und vier in der Cloud (Ollama Cloud, OpenRouter, OpenAI, Azure OpenAI) —, und der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte Basis-URL für jeden OpenAI-kompatiblen Server."
+            "text": "Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust, gebaut für das KI-Zeitalter. Er läuft unter Linux, macOS auf Apple Silicon und Windows, das reine native Programm ist ~14 MB groß (~14.9 MB unter Linux x64), er unterstützt 238 Dateitypen mit 82 Sprach-Lexern und bringt KI-gestützte Formatierer mit, die defektes JSON, HTML und fehlende Klammern reparieren. Der KI-Bereich bietet sechs Backends in der Auswahlliste — zwei lokale (Ollama, llama.cpp) und vier in der Cloud (Ollama Cloud, OpenRouter, OpenAI, Azure OpenAI) —, und der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte Basis-URL für jeden OpenAI-kompatiblen Server."
           }
         },
         {
@@ -157,7 +157,7 @@
           "name": "Ist Notepatra kostenlos? Gibt es eine kostenpflichtige Version?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra ist für immer kostenlos und steht unter der GPL-3.0. Es gibt keine kostenpflichtige Version, kein Abo, kein teures Enterprise-Upgrade und keine Telemetrie. Der Quellcode ist offen auf GitHub."
+            "text": "Notepatra ist für immer kostenlos und steht unter der GPL-3.0. Es gibt keine kostenpflichtige Version, kein Abo, keine Enterprise-Edition gegen Aufpreis und keine Telemetrie. Der Quellcode ist offen auf GitHub."
           }
         },
         {
@@ -181,7 +181,7 @@
           "name": "Schickt Notepatra meinen Code in die Cloud?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Nein. Bei Notepatra hat lokale Verarbeitung Vorrang. Das KI-Panel bietet zwei lokale Backends in der Auswahlliste — Ollama und llama.cpp (llama-server, lädt jede GGUF-Datei direkt) —, und der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte Basis-URL, sodass Sie ihn auf jeden OpenAI-kompatiblen Server richten können, den Sie installiert haben (das sind eigenständige Programme, die Sie selbst installieren und lizenzieren; sie werden nicht mit Notepatra ausgeliefert). In der aktuellen Version gibt es keine Telemetrie, keine Analyse, keinen Pflicht-API-Schlüssel und keinen Notepatra-Server. Die einzigen ausgehenden Netzwerkverbindungen sind: das von Ihnen gewählte KI-Backend (wenn Sie auf eine KI-Schaltfläche klicken), git push/pull (wenn Sie auf diese Schaltflächen klicken), der Tab REST-Client (wenn Sie ausdrücklich eine Anfrage senden) und eine tägliche Update-Prüfung bei api.github.com (standardmäßig aktiv)."
+            "text": "Nein. Bei Notepatra hat lokale Verarbeitung Vorrang. Der KI-Bereich bietet zwei lokale Backends in der Auswahlliste — Ollama und llama.cpp (llama-server, lädt jede GGUF-Datei direkt) —, und der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte Basis-URL, sodass Sie ihn auf jeden OpenAI-kompatiblen Server richten können, den Sie installiert haben (das sind eigenständige Programme, die Sie selbst installieren und lizenzieren; sie werden nicht mit Notepatra ausgeliefert). In der aktuellen Version gibt es keine Telemetrie, keine Analyse, keinen Pflicht-API-Schlüssel und keinen Notepatra-Server. Die einzigen ausgehenden Netzwerkverbindungen sind: das von Ihnen gewählte KI-Backend (wenn Sie auf eine KI-Schaltfläche klicken), git push/pull (wenn Sie auf diese Schaltflächen klicken), der Tab REST-Client (wenn Sie ausdrücklich eine Anfrage senden) und eine tägliche Update-Prüfung bei api.github.com (standardmäßig aktiv)."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Welche Sprachen und Dateitypen unterstützt Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra unterstützt mit v0.1.138 238 Dateitypen mit 82 Sprach-Lexern: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore und viele mehr."
+            "text": "Stand v0.1.138 unterstützt Notepatra 238 Dateitypen mit 82 Sprach-Lexern: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore und viele mehr."
           }
         },
         {
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.138 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Der Code-Editor für das KI-Zeitalter</h1>
-        <p>Kleines natives Programm (~14 MB ohne Beigaben, ~5.3 MB komprimiert unter Linux). C++ und Rust. 238 Dateitypen · 82 Sprach-Lexer. Formatierer für JSON / HTML / SQL; JSON und Klammern werden nur dort repariert, wo die Korrektur eindeutig ist, sonst hilft die lokale KI. <strong>Standardmäßig lokale KI; Cloud-LLMs nur, wenn Sie sie einschalten.</strong> Oder wählen Sie die <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Version „Local AI“</a>: Sie verweigert technisch jede Verbindung zu öffentlichen KI-Diensten. <strong>Neu in v0.1.138:</strong> Datenbanknamen werden immer in Anführungszeichen gesetzt, und die Prüfung von SQL aus dem KI-Assistenten und aus MCP-Clients folgt den Regeln der jeweiligen Datenbank. <strong>MCP:</strong> Die 119 Tools des <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-Servers</a> (Bearbeiten, Tabs, Git, SQL, Noter, REST; jeden Schreibzugriff genehmigen Sie) verbinden Claude, Codex oder jeden anderen MCP-Client direkt mit Ihrem Editor.</p>
+        <p>Kleines natives Programm (~14 MB ohne Beigaben, ~5.3 MB komprimiert unter Linux). C++ und Rust. 238 Dateitypen · 82 Sprach-Lexer. Formatierer für JSON / HTML / SQL; JSON und Klammern werden nur dort repariert, wo die Korrektur eindeutig ist, sonst hilft die lokale KI. <strong>Standardmäßig lokale KI; Cloud-LLMs nur, wenn Sie sie einschalten.</strong> Oder wählen Sie die <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Version „Local AI“</a>, die Verbindungen zu öffentlichen KI-Diensten schon technisch verweigert. <strong>Neu in v0.1.138:</strong> Datenbanknamen werden immer in Anführungszeichen gesetzt, und die Prüfung von SQL aus dem KI-Assistenten und aus MCP-Clients folgt den Regeln der jeweiligen Datenbank. <strong>MCP:</strong> Die 119 Tools des <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-Servers</a> (Bearbeiten, Tabs, Git, SQL, Noter, REST; jeden Schreibzugriff genehmigen Sie) verbinden Claude, Codex oder jeden anderen MCP-Client direkt mit Ihrem Editor.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Installationsbefehl nach Betriebssystem">
@@ -311,7 +311,7 @@
             <div>
                 <div class="section-label">10 Sprachen</div>
                 <h2 id="speaks-title">Notepatra spricht Ihre Sprache</h2>
-                <p>Menüs, Dialoge, das KI-Panel und die Einstellungen, auf Englisch und in neun weiteren Sprachen. Wählen Sie Ihre unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>; die Änderung wird beim nächsten Start von Notepatra wirksam.</p>
+                <p>Menüs, Dialoge, der KI-Bereich und die Einstellungen, auf Englisch und in neun weiteren Sprachen. Wählen Sie Ihre unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>; die Änderung wird beim nächsten Start von Notepatra wirksam.</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -376,7 +376,7 @@
             </div>
             <div class="pillar">
                 <div class="pillar-glyph">✦</div>
-                <h3>Werkzeuge eingebaut.</h3>
+                <h3>Eingebaute Werkzeuge.</h3>
                 <p>KI · Vergleichen mit Unterschieden auf Wortebene · Git · Terminal · Formatierer für JSON/HTML/SQL · REST-Client · Makros · Passwortgenerator. Keine Plugins zusammensuchen. Funktioniert ab dem ersten Start.</p>
             </div>
         </div>
@@ -384,7 +384,7 @@
 
     <!-- Stats -->
     <div class="stats">
-        <div class="stat"><div class="stat-number">~<span>14</span> MB</div><div class="stat-label">Reines Programm</div></div>
+        <div class="stat"><div class="stat-number">~<span>14</span> MB</div><div class="stat-label">Programm ohne Beigaben</div></div>
         <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">Dateitypen</div></div>
         <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">Sprach-Lexer</div></div>
         <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">Grenze für vollständiges Laden</div></div>
@@ -512,7 +512,7 @@
 
           <p style="margin: 18px auto 0; max-width: 760px; text-align: center;
                     font-size: 12.5px; color: var(--text-dim); line-height: 1.6;">
-            Beide Varianten arbeiten standardmäßig lokal. Die reguläre Version bietet zusätzlich optionale Cloud-Backends, die Sie in der KI-Seitenleiste wählen; die Version „Local AI“ weist sie auf Netzwerkebene ab, prüfbar für Compliance-Zwecke. <code style="color:var(--green); font-size:12px;">notepatra --version</code> zeigt, welche Variante Sie installiert haben. Die Installationsskripte laden die Lite-Version; für die Full-Version (mit der mitgelieferten DuckDB-Engine) führen Sie <code style="color:var(--green); font-size:12px;">curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh</code> aus, unter Windows <code style="color:var(--green); font-size:12px;">$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex</code>. Unter Linux braucht die Full-Version außerdem das Qt WebEngine Ihrer Distribution (<code style="color:var(--green); font-size:12px;">libqt5webenginewidgets5</code> / <code style="color:var(--green); font-size:12px;">qt5-qtwebengine</code>). Seit v0.1.137 gibt es die Full-Version auch als Windows-MSI für die Installation pro Rechner (<code style="color:var(--green); font-size:12px;">notepatra-full-&lt;version&gt;.msi</code>), gedacht für die Verteilung auf viele Geräte; sie ersetzt das Lite-MSI, und das Lite-MSI ersetzt sie.
+            Beide Varianten arbeiten standardmäßig lokal. Die reguläre Version bietet zusätzlich optionale Cloud-Backends, die Sie in der KI-Seitenleiste wählen; die Version „Local AI“ weist sie auf Netzwerkebene ab, prüfbar für Compliance-Zwecke. <code style="color:var(--green); font-size:12px;">notepatra --version</code> zeigt, welche Variante Sie installiert haben. Die Installationsskripte laden die Lite-Version; für die Full-Version (mit der mitgelieferten DuckDB-Engine) führen Sie <code style="color:var(--green); font-size:12px;">curl -fsSL https://notepatra.org/install.sh | NOTEPATRA_FULL=1 sh</code> aus, unter Windows <code style="color:var(--green); font-size:12px;">$env:NOTEPATRA_FULL=1; irm https://notepatra.org/install.ps1 | iex</code>. Unter Linux braucht die Full-Version außerdem das Qt WebEngine Ihrer Distribution (<code style="color:var(--green); font-size:12px;">libqt5webenginewidgets5</code> / <code style="color:var(--green); font-size:12px;">qt5-qtwebengine</code>). Seit v0.1.137 gibt es die Full-Version auch als rechnerweites Windows-MSI für alle Benutzer (<code style="color:var(--green); font-size:12px;">notepatra-full-&lt;version&gt;.msi</code>), gedacht für die Verteilung auf viele Geräte; sie ersetzt das Lite-MSI, und das Lite-MSI ersetzt sie.
           </p>
         </div>
 
@@ -554,7 +554,7 @@
                     font-size: 14px; line-height: 1.6;">
             <strong style="color: var(--c-text); font-size: 15px;">💼 Portables .zip = das meistgeladene Format.</strong>
             Überall entpacken — USB-Stick, abgeriegelter Firmenlaptop, Cloud-Sync-Ordner.
-            Keine Registry, keine Administratorrechte. Dabei sind zwei Helfer für einen Klick:
+            Keine Registry-Einträge, keine Administratorrechte. Mit dabei sind zwei Hilfsskripte für einen Klick:
             <code style="color:var(--green); font-size: 12px;">register-associations.bat</code>
             nimmt Notepatra für 27 Dateiendungen in das Windows-Menü „Öffnen mit“ auf
             (<code>.txt .md .json .py .cpp .js .rs .go .sql .html .css</code> und weitere),
@@ -661,7 +661,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
                 <h3>Vorschaubereich — Markdown, HTML, Notebooks, SQL-Zellen <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">VERBESSERT IN v0.1.131</span></h3>
-                <p>Ein Bereich neben dem Editor (<code>Ctrl+Shift+V</code> oder die Schaltfläche <strong>Vorschau</strong> in der Werkzeugzeile). <strong>Markdown</strong> wird beim Tippen live dargestellt und folgt dem Design; <strong>HTML</strong> wird in Lite mit der Engine von Qt dargestellt und in Full unter Linux und Windows mit Chromium (Full unter macOS nutzt die Engine von Qt) — JavaScript aus, keine externen Ressourcen, die Seite kann im Bereich nicht weiternavigieren. <strong>Jupyter-<code>.ipynb</code></strong> erscheint als schreibgeschütztes Notebook samt Ausgaben. Eine <code>.sql</code>-Datei läuft als <strong>SQL-Zellen</strong>, getrennt durch <code>-- %%</code>: Ausführen, Alle ausführen, Stoppen und <code>Ctrl+Return</code> gegen eine temporäre Wegwerf-Datenbank oder eine gespeicherte Verbindung, die <strong>schreibgeschützt bleibt, bis Sie „Schreibzugriffe erlauben“ ankreuzen</strong>. Keine neue Abhängigkeit, kein Netzwerk.</p>
+                <p>Ein Bereich neben dem Editor (<code>Ctrl+Shift+V</code> oder die Schaltfläche <strong>Vorschau</strong> in der Werkzeugzeile). <strong>Markdown</strong> wird beim Tippen live dargestellt und folgt dem Design; <strong>HTML</strong> wird in Lite mit der Engine von Qt dargestellt und in Full unter Linux und Windows mit Chromium (Full unter macOS nutzt die Engine von Qt) — JavaScript aus, keine externen Ressourcen, die Seite kann im Bereich nicht weiternavigieren. <strong>Jupyter-Notebooks (<code>.ipynb</code>)</strong> erscheinen schreibgeschützt samt Ausgaben. Eine <code>.sql</code>-Datei läuft als <strong>SQL-Zellen</strong>, getrennt durch <code>-- %%</code>: Ausführen, Alle ausführen, Stoppen und <code>Ctrl+Return</code> gegen eine temporäre Wegwerf-Datenbank oder eine gespeicherte Verbindung, die <strong>schreibgeschützt bleibt, bis Sie „Schreibzugriffe erlauben“ aktivieren</strong>. Keine neue Abhängigkeit, kein Netzwerk.</p>
             </div>
             <!-- Password Generator — the v0.1.129 headline, now slot 2.
                  Only the current release carries a NEW pill — see stale-text-check. -->
@@ -701,7 +701,7 @@
             <div class="feature-card" style="border-color: rgba(204,120,92,0.35); box-shadow: 0 10px 30px rgba(204,120,92,0.10);">
                 <div class="feature-icon fi-orange">🗒️</div>
                 <h3>Noter — Besprechungsnotizen</h3>
-                <p>Ein lokaler Notizbereich mit zwei Spalten — links die Notizliste, rechts der Editor. <strong>Keine Konten, keine Bots</strong>; die Notizen liegen als einfache Dateien unter <code>~/Documents/Notepatra/Noter/</code>. Die KI-Funktion <strong>Extract</strong> (<code>Ctrl+Alt+E</code>) zieht eine Zusammenfassung heraus, dazu Aufgaben, Entscheidungen, offene Fragen und Risiken. Setzen Sie Erinnerungen an jeder Notiz — oder direkt aus Extract —, und alle landen in einer zentralen Liste <strong>Erinnerungen</strong> (Überfällig · Heute · Diese Woche · Später), mit Desktop-Benachrichtigungen zum Fälligkeitszeitpunkt, solange Notepatra läuft.</p>
+                <p>Ein lokaler Notizbereich mit zwei Spalten — links die Notizliste, rechts der Editor. <strong>Keine Konten, keine Bots</strong>; die Notizen liegen als einfache Dateien unter <code>~/Documents/Notepatra/Noter/</code>. Die KI-Funktion <strong>Extract</strong> (<code>Ctrl+Alt+E</code>) zieht eine Zusammenfassung heraus, dazu Aufgaben, Entscheidungen, offene Fragen und Risiken. Setzen Sie Erinnerungen an jeder Notiz — oder direkt aus Extract —, und alle landen in der zentralen Liste <strong>Reminders</strong> (Überfällig · Heute · Diese Woche · Später), mit Desktop-Benachrichtigungen zum Fälligkeitszeitpunkt, solange Notepatra läuft.</p>
             </div>
             <!-- Diagram tool — the v0.1.102 flagship. Same Clay-orange star
                  halo + NEW pill as the other headline features. -->
@@ -755,7 +755,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-red">👁</div>
                 <h3>Erkennt Änderungen an Dateien</h3>
-                <p>Jemand ändert Ihre Datei außerhalb des Editors? Notepatra fragt: neu laden oder Ihre Fassung behalten. Der Git-Rand zeigt geänderte Zeilen in Grün/Gelb/Rot.</p>
+                <p>Jemand ändert Ihre Datei außerhalb des Editors? Notepatra fragt: neu laden oder Ihre Fassung behalten. Die Git-Randleiste zeigt geänderte Zeilen in Grün/Gelb/Rot.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-teal">🎙</div>
@@ -878,7 +878,7 @@
     <!-- Security -->
     <section id="security">
         <div class="section-label">Sicherheit</div>
-        <div class="section-title">Überprüfbar. Lokal. Finger weg von Ihren Daten.</div>
+        <div class="section-title">Überprüfbar. Lokal. Ihre Daten bleiben unangetastet.</div>
         <div class="section-desc">Die App sendet keine Analysedaten und keine Telemetrie. Netzwerkverkehr entsteht nur durch ausdrückliche Aktionen — KI-Anfrage, git push/pull, REST-Client — plus eine tägliche Update-Prüfung (standardmäßig aktiv). Jede Version hat Prüfsummen und ist kryptografisch signiert. Erst prüfen, dann starten.</div>
 
         <div class="features-grid">
@@ -1067,7 +1067,7 @@
                 <p>Standardmäßig nicht — bei Notepatra hat lokale Verarbeitung Vorrang. Wählen Sie ein lokales KI-Backend (Ollama auf <code>localhost:11434</code> oder llama-server von llama.cpp auf <code>localhost:8080</code>), und nichts verlässt Ihren Rechner. Der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte URL, sodass Sie ihn zu jedem OpenAI-kompatiblen Server leiten können, den Sie installiert haben (das sind eigenständige Programme, die Sie selbst installieren und lizenzieren). Cloud-Backends (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) wählen Sie <strong>nur bei Bedarf</strong> in der Auswahlliste der KI-Seitenleiste. Auch dann entfernt der Filter für Zugangsdaten aus v0.1.55 API-Schlüssel / Tokens / Blöcke mit privaten Schlüsseln aus Code und Chat-Inhalten, bevor sie Ihren Rechner verlassen, und der Schalter „Geöffnete Datei automatisch anhängen“ (standardmäßig AUS, nur im Programmiermodus) bestimmt, ob die aktive Datei im Editor für das Modell überhaupt sichtbar ist. Nachprüfbar mit <code style="color:var(--green);font-size:12px;">strace</code>.</p>
             </div>
             <div class="feature-card">
-                <h3>Welche Sprachen hebt Notepatra hervor?</h3>
+                <h3>Für welche Sprachen bietet Notepatra Syntaxhervorhebung?</h3>
                 <p>238 Dateitypen über <strong>82 Sprach-Lexer</strong>, Stand v0.1.138 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile und mehr. Jeder Lexer kennt die Syntax zum Kommentieren / Auskommentieren / Blockkommentieren (Ctrl+/ für Zeilen, Ctrl+Shift+Q für Blöcke) und wird über die Dateiendung korrekt zugeordnet.</p>
             </div>
             <div class="feature-card">
@@ -1079,7 +1079,7 @@
                 <p>Jede Version kommt mit SHA-256-Prüfsummen, cosign-Signaturen (Sigstore + Rekor) und SLSA-Herkunftsnachweisen. Die Installationsskripte prüfen SHA-256 automatisch und brechen bei einer Abweichung ab. Die vollständige Anleitung steht in <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md" style="color:var(--green);">SECURITY.md</a>.</p>
             </div>
             <div class="feature-card">
-                <h3>Öffnet es große Dateien?</h3>
+                <h3>Öffnet Notepatra auch große Dateien?</h3>
                 <p>Ja — große Dateien werden vollständig geladen. Der Rust-Kern lädt per Memory-Mapping (mmap2) und vermeidet so doppeltes Lesen beim Öffnen; danach liegt die Datei im Puffer des Editors (beim Laden braucht sie kurzzeitig etwa das Dreifache ihrer Größe an RAM, danach ~1-2x). Dateien bis ~1.86 GB werden vollständig geladen; größere Dateien öffnen sich gekürzt und schreibgeschützt. Bei Dateien von 50 MB bis ~1.86 GB werden Lexer/Syntaxhervorhebung, Autovervollständigung, Zeilenumbruch und Einrückungshilfslinien automatisch abgeschaltet, damit alles flüssig bleibt; die Dateien bleiben aber voll bearbeitbar.</p>
             </div>
             <div class="feature-card">
@@ -1087,7 +1087,7 @@
                 <p>Ja. Legen Sie eine <code style="color:var(--green);font-size:12px;">.so</code>/<code style="color:var(--green);font-size:12px;">.dylib</code>/<code style="color:var(--green);font-size:12px;">.dll</code> in den Ordner <code style="color:var(--green);font-size:12px;">plugins</code> Ihres Konfigurationsverzeichnisses (<code style="color:var(--green);font-size:12px;">~/.config/notepatra/plugins</code> unter Linux, <code style="color:var(--green);font-size:12px;">~/Library/Application Support/Notepatra/plugins</code> unter macOS, <code style="color:var(--green);font-size:12px;">%APPDATA%\Notepatra\plugins</code> unter Windows), oder nutzen Sie Plugins → Plugin-Ordner öffnen. Die C-API für Plugins besteht aus zwei Funktionen: <code style="color:var(--green);font-size:12px;">notepatra_plugin_name()</code> und <code style="color:var(--green);font-size:12px;">notepatra_plugin_run(text, len)</code>. Ein Beispiel steht im README.</p>
             </div>
             <div class="feature-card">
-                <h3>Wer hat es gebaut und warum?</h3>
+                <h3>Wer hat Notepatra gebaut und warum?</h3>
                 <p>Gebaut von <a href="https://github.com/singhpratech" style="color:var(--green);">Prateek Singh</a>. Kurz gesagt: Linux und macOS hatten einen erstklassigen nativen Code-Editor verdient, und 2026 einen mit eingebauter KI — standardmäßig lokal, plattformübergreifend aus einer Codebasis, ~14 MB ohne Beigaben.</p>
             </div>
         </div>
