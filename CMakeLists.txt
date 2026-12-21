@@ -3176,8 +3176,10 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
         target_link_libraries(test_unicode_text PRIVATE ${DUCKDB_LIBRARY})
     endif()
     notepatra_add_qt_test(test_unicode_text)
+    # ~95 s on Linux: the search and typing cost checks run on 16 MB and
+    # 10 MB documents; slower runners need the headroom.
     set_tests_properties(test_unicode_text PROPERTIES
-        LABELS "regression;findreplace;unicode" TIMEOUT 300)
+        LABELS "regression;findreplace;unicode" TIMEOUT 600)
     message(STATUS "Regression test enabled — target: test_unicode_text")
 endif()
 
