@@ -237,7 +237,7 @@ int main(int argc, char *argv[]) {
     // all_open: one card, every tab and its count.
     r = callCard("apply_edit", {{"find", "and"}, {"replace", "&"}, {"all", true},
                                 {"scope", "all_open"}, {"match_case", false}}, false);
-    EXPECT("all_open card lists the scope", cardSays(lastCardText, "open tab(s)"));
+    EXPECT("all_open card lists the scope", cardSays(lastCardText, "open tab"));
     EXPECT("all_open Deny changed nothing", pe->text() == "price $1.50 and $1\n");
 
     // ── comment_lines / line_edit / set_eol on a Python file ──

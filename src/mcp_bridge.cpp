@@ -3830,7 +3830,7 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
     if (verb == QLatin1String("undo") || verb == QLatin1String("redo")) {
         int steps = 1;
         if (!(e = optInt(args, "steps", 1, 100, 1, false, &steps)).isEmpty()) return e;
-        //: %1 is the verb name undo or redo (kept in English), %2 the tab, %3 a count.
+        //: %1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.
         *what = tr("%1 in '%2': %1 the last %n edit(s)", nullptr, steps)
                     .arg(verb, label);
     } else if (verb == QLatin1String("transform_lines")) {
@@ -4297,10 +4297,9 @@ void McpBridge::applyEditEx(QLocalSocket *client, int id,
     QString desc;
     QStringList lines;
     if (allOpen) {
-        //: %1 = number of open tabs, %2 = the edit; %n = matches in total.
-        desc = tr("apply_edit in %1 open tab(s): %2 (%n match(es) "
-                  "in total)", nullptr, int(total))
-                   .arg(targets.size()).arg(what);
+        //: %1 = "N open tab(s)", %2 = the edit; %n = matches in total.
+        desc = tr("apply_edit in %1: %2 (%n match(es) in total)", nullptr, int(total))
+                   .arg(tr("%n open tab(s)", nullptr, int(targets.size())), what);
         for (const Target &t : targets)
             lines << QStringLiteral("%1: %2").arg(sanitizeForCard(t.title)).arg(t.count);
     } else {

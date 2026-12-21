@@ -67,6 +67,15 @@ static QString cap(const QRegularExpressionMatch &m, int i) {
     return QString();
 }
 
+// The %n number of whichever plural form matched.
+static QString capN(const QRegularExpressionMatch &m) {
+    for (int form = 0; form < 4; ++form) {
+        const QString v = m.captured(QStringLiteral("n%1").arg(form));
+        if (!v.isNull()) return v;
+    }
+    return QString();
+}
+
 // Build a fixture big enough that a scan takes >50 ms — so the 10 Hz
 // live-status timer definitely fires at least once during the scan
 // phase and we can observe a "Searching — …" transition.
@@ -132,9 +141,10 @@ int main(int argc, char **argv) {
     // queued invoke to the worker, returns immediately, and the UI
     // updates via the worker's queued signals as usual.
     const QRegularExpression doneRe = statusRegex(
-        "✓ %1 matches across %n file(s) · scanned %2 files, %3 lines in %4.");
+        "✓ %1 across %n file(s) · scanned %2, %3 lines in %4.");
     const QRegularExpression noneRe = statusRegex(
-        "No matches — scanned %1 files, %2 lines in %3.");
+        "No matches — scanned %n file(s), %1 lines in %2.");
+    const QRegularExpression filesRe = statusRegex("%n file(s)");
     auto isFinal = [&](const QString &s) {
         return doneRe.match(s).hasMatch() || noneRe.match(s).hasMatch();
     };
@@ -203,14 +213,14 @@ int main(int argc, char **argv) {
         }
     if (sawFinal) {
         // Pick the scanned-files / lines / elapsed fields out of whichever
-        // final template matched (the no-match one numbers them %1..%3).
+        // final template matched (the done one nests "N file(s)" as %2).
         QString files, lines, elapsed;
         const QRegularExpressionMatch dm = doneRe.match(finalSample);
         if (dm.hasMatch()) {
-            files = cap(dm, 2); lines = cap(dm, 3); elapsed = cap(dm, 4);
+            files = capN(filesRe.match(cap(dm, 2))); lines = cap(dm, 3); elapsed = cap(dm, 4);
         } else {
             const QRegularExpressionMatch nm = noneRe.match(finalSample);
-            files = cap(nm, 1); lines = cap(nm, 2); elapsed = cap(nm, 3);
+            files = capN(nm); lines = cap(nm, 1); elapsed = cap(nm, 2);
         }
         check("final line has 'scanned N files'",
               QRegularExpression("^\\d+$").match(files).hasMatch(), finalSample);
