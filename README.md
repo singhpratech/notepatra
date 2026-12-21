@@ -857,5 +857,6 @@ Notepatra links against several open-source libraries. None of them ask for mone
 | **Rust crates** (mostly MIT/Apache-2.0) | MIT/Apache-2.0 dual | Memory-safe core: file I/O, search, JSON/HTML/SQL fixers, diff |
 | **Ollama** (when used for AI) | MIT | Optional local AI runtime — runs separately, you install it yourself |
 | **Qt 5.15 translations** (`qtbase_<lang>.qm` for zh_CN, ja, ko, fr, es, de, pt_BR, ru) | GPL-3.0 with The Qt Company GPL Exception 1.0 | Qt's standard buttons and dialogs in those languages, compiled in; notice in [`translations/qt/LICENSE`](translations/qt/LICENSE) |
+| **Unicode / CLDR data** (emoji-test 18.0 filtered to emoji 15.1, CLDR 49 English annotations, UCD 18.0.0 names) | Unicode License v3 | Emoji & Symbols picker names, keywords and character table, compiled in; notice in [`resources/emoji/LICENSE`](resources/emoji/LICENSE) |
 
 The combination is GPL-3.0 because QScintilla is GPL-3.0 and the GPL is contagious. If you don't like that, the alternative would be to pay Riverbank Computing for a commercial QScintilla license — Notepatra doesn't.
