@@ -1161,6 +1161,44 @@ static void testUtf16NoBomRoundTrip(const QString &dir) {
     EXPECT("the leading U+FEFF is kept", readAll(path) == QByteArray("\xEF\xBB\xBF" "abc\n"));
 }
 
+// ── Review H1: stray NUL bytes in 8-bit/UTF-8 text never open as UTF-16 ──────
+static void testStrayNulRoundTrip(const QString &dir) {
+    std::printf("-- text with stray NUL bytes saves byte-identical\n");
+    QByteArray csv = "id,name,amount\n";
+    for (int i = 0; i < 60; ++i) {
+        csv += QByteArray::number(i) + ",Asha Kumar," + QByteArray::number(i * 17) + "\n";
+        if (i == 30) csv += '\0';
+    }
+    QByteArray hindi;
+    for (int i = 0; i < 10; ++i)
+        hindi += u("नमस्ते दुनिया").toUtf8() + '\0' + u(" हिन्दी पाठ\n").toUtf8();
+    const struct { const char *name; QByteArray bytes; const char *enc; } cases[] = {
+        {"ASCII + one NUL",
+         QByteArray("hello world this is plain text\0 more text here\nsecond line, ok\n", 63),
+         "UTF-8"},
+        {"odd-length file with NULs",
+         QByteArray("ab\0cd\nline two\0 x\nline three\0 and more text!\n", 45), "UTF-8"},
+        {"CSV with one NUL", csv, "UTF-8"},
+        {"UTF-8 Hindi with NULs", hindi, "UTF-8"},
+        {"cp1252 with NULs", QByteArray("caf\xe9" " cr\xe8" "me\0 br\xfb" "l\xe9" "es\n", 20).repeated(20),
+         "windows-1252"},
+    };
+    for (const auto &c : cases) {
+        const QString path = dir + "/straynul.txt";
+        writeFile(path, c.bytes);
+        Editor ed;
+        ed.loadFile(path);
+        EXPECT(QString("%1: opens as %2 (got %3)").arg(c.name, c.enc, ed.encoding())
+                   .toUtf8().constData(),
+               ed.encoding() == QLatin1String(c.enc));
+        ed.saveFile(path);
+        EXPECT(QString("%1: unedited save is byte-identical (%2 -> %3 bytes)")
+                   .arg(c.name).arg(c.bytes.size()).arg(readAll(path).size())
+                   .toUtf8().constData(),
+               readAll(path) == c.bytes);
+    }
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("XDG_CONFIG_HOME", cfg.path().toUtf8());
@@ -1202,6 +1240,7 @@ int main(int argc, char *argv[]) {
     testWidgetFontFallbacks(wd.path());
     testInputMethodQuery();
     testUtf16NoBomRoundTrip(wd.path());
+    testStrayNulRoundTrip(wd.path());
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

@@ -288,19 +288,45 @@ fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
     }
 }
 
-/// BOM-less UTF-16 by decoding: only for a sample that holds NUL bytes (no
-/// UTF-8 text does) and decodes, in one byte order, to text with no U+0000,
-/// no unpaired surrogate (one cut at the sample's end aside), no C0/C1
-/// control but tab, line feed, form feed and carriage return, and no
-/// noncharacter. When both orders pass, the one with more ASCII wins (LE
-/// "A" is 41 00; read as BE it is U+4100). Binary data fails on its 00 00
-/// pairs and control bytes, so it is still reported as binary.
-fn sniff_utf16_by_decoding(sample: &[u8]) -> Option<DetectedEnc> {
-    if sample.len() < 4 || !sample.contains(&0) {
+/// BOM-less UTF-16 by decoding, for text the column-of-nulls ratio misses
+/// (Hindi, CJK, emoji). Plain 8-bit or UTF-8 text with a few stray NUL bytes
+/// must NOT land here: decoding it as UTF-16 shows garbage and a save
+/// rewrites every byte. So the sample must look like UTF-16 on every count:
+///
+/// * it is not the whole of an odd-length file;
+/// * NUL bytes are at least 1% of its 16-bit units (and at least two);
+/// * it is not valid UTF-8 with multi-byte characters in it;
+/// * in the chosen byte order it decodes with no U+0000, no unpaired
+///   surrogate (one cut by the sample's end aside), no C0/C1 control but
+///   tab, LF, FF and CR, and no noncharacter;
+/// * at least a quarter of its NULs are the high byte of an ASCII unit in
+///   that order (spaces, digits, newlines of real UTF-16 text);
+/// * when it holds a 0x0A byte, at least one unit is a real line break
+///   (8-bit text has its 0x0A bytes paired with letters);
+/// * under 60% of its units are two printable ASCII bytes (8-bit text is
+///   close to 100%; CJK UTF-16 about 25%, kana about 50%, Hindi, Korean,
+///   Cyrillic and emoji about 0%).
+///
+/// When both orders pass, the one with more line breaks, then more ASCII
+/// units, wins.
+fn sniff_utf16_by_decoding(sample: &[u8], following: &[u8]) -> Option<DetectedEnc> {
+    if sample.len() < 4 {
         return None;
     }
+    if following.is_empty() && sample.len() < 4096 && sample.len() % 2 == 1 {
+        return None; // the whole file, odd length: not UTF-16
+    }
     let units = sample.len() / 2;
-    let score = |le: bool| -> Option<usize> {
+    let nuls = sample[..units * 2].iter().filter(|&&b| b == 0).count();
+    if nuls < 2 || nuls * 100 < units {
+        return None;
+    }
+    if sample.iter().any(|&b| b >= 0x80) && sample_is_utf8(sample, following) {
+        return None;
+    }
+    let has_lf_byte = sample.contains(&0x0A);
+    // (line breaks, ASCII units) for one byte order, None when implausible.
+    let score = |le: bool| -> Option<(usize, usize)> {
         let unit = |i: usize| {
             let (a, b) = (sample[2 * i], sample[2 * i + 1]);
             if le {
@@ -309,10 +335,14 @@ fn sniff_utf16_by_decoding(sample: &[u8]) -> Option<DetectedEnc> {
                 u16::from_be_bytes([a, b])
             }
         };
-        let mut ascii = 0usize;
+        let (mut ascii, mut breaks, mut printable_pairs) = (0usize, 0usize, 0usize);
         let mut i = 0;
         while i < units {
             let u = unit(i);
+            let (lo, hi) = ((u & 0xFF) as u8, (u >> 8) as u8);
+            if (0x20..=0x7E).contains(&lo) && (0x20..=0x7E).contains(&hi) {
+                printable_pairs += 1;
+            }
             match u {
                 0xD800..=0xDBFF => {
                     if i + 1 == units {
@@ -325,14 +355,21 @@ fn sniff_utf16_by_decoding(sample: &[u8]) -> Option<DetectedEnc> {
                     continue;
                 }
                 0xDC00..=0xDFFF | 0xFFFE | 0xFFFF => return None,
-                0x09 | 0x0A | 0x0C | 0x0D => ascii += 1,
+                0x0A | 0x0D => {
+                    breaks += 1;
+                    ascii += 1;
+                }
+                0x09 | 0x0C => ascii += 1,
                 0x00..=0x1F | 0x7F..=0x9F => return None,
                 0x20..=0x7E => ascii += 1,
                 _ => {}
             }
             i += 1;
         }
-        Some(ascii)
+        if ascii * 4 < nuls || (has_lf_byte && breaks == 0) || printable_pairs * 10 >= units * 6 {
+            return None;
+        }
+        Some((breaks, ascii))
     };
     match (score(true), score(false)) {
         (Some(le), Some(be)) if le >= be => Some(DetectedEnc::Utf16LeNoBom),
@@ -400,7 +437,7 @@ fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
     // BOM-less UTF-16 whose text is not mostly ASCII (Hindi, CJK, emoji):
     // the column-of-nulls ratio above misses it, and the NUL bytes of its
     // spaces and newlines then flagged the file as binary.
-    if let Some(det) = sniff_utf16_by_decoding(sample) {
+    if let Some(det) = sniff_utf16_by_decoding(sample, following) {
         return det;
     }
 
@@ -606,6 +643,108 @@ mod tests {
         let mut bin = vec![0u8; 64];
         bin.extend_from_slice(&[1, 2, 3, 4, 0x7F, 0x80, 0xFF, 0x10]);
         assert_eq!(label_of(&bin), "BINARY");
+    }
+
+    // Text with a few stray NUL bytes is not UTF-16: it must open in the
+    // encoding it opened in before the decoding sniff existed.
+    #[test]
+    fn stray_nul_bytes_do_not_make_text_utf16() {
+        let mut cases: Vec<(&str, Vec<u8>, &str)> = Vec::new();
+        cases.push((
+            "ASCII + one NUL",
+            b"hello world this is plain text\0 more text here\nsecond line of text, ok\n".to_vec(),
+            "UTF-8",
+        ));
+        cases.push((
+            "odd-length ASCII with NULs",
+            b"ab\0cd\nline two\0 x\nline three\0 and more text\n".to_vec(),
+            "UTF-8",
+        ));
+        let mut csv = b"id,name,amount\n".to_vec();
+        for i in 0..60 {
+            csv.extend_from_slice(format!("{i},Asha Kumar,{}\n", i * 17).as_bytes());
+            if i == 30 {
+                csv.push(0);
+            }
+        }
+        cases.push(("CSV with one NUL", csv, "UTF-8"));
+        let mut hindi = Vec::new();
+        for _ in 0..10 {
+            hindi.extend_from_slice("नमस्ते दुनिया".as_bytes());
+            hindi.push(0);
+            hindi.extend_from_slice(" हिन्दी पाठ\n".as_bytes());
+        }
+        cases.push(("UTF-8 Hindi with NULs", hindi, "UTF-8"));
+        for line in [
+            &b"caf\xe9 cr\xe8me\0 br\xfbl\xe9e\n"[..],
+            b"caf\xe9 cr\xe8me\0 br\xfbl\xe9es\n",
+        ] {
+            cases.push(("cp1252 with NULs", line.repeat(20), "windows-1252"));
+        }
+        for (name, bytes, want) in &cases {
+            assert_eq!(label_of(bytes), *want, "{name}");
+            assert_eq!(status_of(bytes), 0, "{name}");
+        }
+    }
+
+    #[test]
+    fn utf16_sniff_leaves_binaries_alone() {
+        let mut seed = 0x1234_5678u32;
+        let mut noise = |n: usize| -> Vec<u8> {
+            (0..n)
+                .map(|_| {
+                    seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+                    (seed >> 16) as u8
+                })
+                .collect()
+        };
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x01\0\0\0\x01\0\x08\x06\0\0\0".to_vec();
+        png.extend(noise(1200));
+        let mut zip = b"PK\x03\x04\x14\0\0\0\x08\0".to_vec();
+        zip.extend(noise(2000));
+        let mut pdf = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<< /Length 900 /Filter /FlateDecode >>\nstream\n".to_vec();
+        pdf.extend(noise(900));
+        let mut elf = b"\x7fELF\x02\x01\x01\0\0\0\0\0\0\0\0\0\x03\0>\0\x01\0\0\0".to_vec();
+        elf.extend(vec![0u8; 200]);
+        elf.extend(noise(800));
+        let mut sqlite = b"SQLite format 3\0\x10\0\x01\x01\0@  ".to_vec();
+        sqlite.extend(vec![0u8; 4000]);
+        let utf32: Vec<u8> = "hello, world\nनमस्ते\n"
+            .chars()
+            .flat_map(|c| (c as u32).to_le_bytes())
+            .collect();
+        for (name, bytes) in [
+            ("PNG", png),
+            ("ZIP", zip),
+            ("PDF", pdf),
+            ("ELF", elf),
+            ("SQLite", sqlite),
+            ("UTF-32 LE", utf32),
+        ] {
+            let label = label_of(&bytes);
+            assert!(!label.starts_with("UTF-16"), "{name} opened as {label}");
+        }
+    }
+
+    #[test]
+    fn utf16_without_bom_real_text_samples() {
+        let samples = [
+            "文件名和文件夹在这个目录里面，我们需要整理它们。中华人民共和国成立于一九四九年。\n",
+            "これはテストです。ひらがなとカタカナのテキストをたくさん書きます。\n",
+            "안녕하세요 세계 이것은 한국어 텍스트입니다\n",
+            "Привет мир это русский текст\n",
+            "😀🇮🇳❤️👍🏽 hello 👨‍👩‍👧\n",
+            "નમસ્તે દુનિયા આ ગુજરાતી લખાણ છે\n",
+        ];
+        for line in samples {
+            // Long enough that the 4 KiB sample is cut mid-file.
+            let text = line.repeat(80);
+            let le: Vec<u8> = text.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+            let be: Vec<u8> = text.encode_utf16().flat_map(|u| u.to_be_bytes()).collect();
+            assert_eq!(label_of(&le), "UTF-16 LE", "{line}");
+            assert_eq!(text_of(&le), text);
+            assert_eq!(label_of(&be), "UTF-16 BE", "{line}");
+        }
     }
 
     #[test]
