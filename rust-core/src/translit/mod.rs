@@ -15,6 +15,7 @@ mod kbest;
 mod korean;
 mod lexicon;
 mod pinyin;
+mod russian;
 mod table;
 #[cfg(test)]
 mod tests;
@@ -91,6 +92,7 @@ pub const SCHEMES: &[SchemeInfo] = &[
         "tones",
         false,
     ),
+    s("ru", "Russian", "русский", "Cyrl", "phonetic", false),
 ];
 
 const fn s(
@@ -122,6 +124,7 @@ pub fn word_chars(id: &str) -> String {
         "ko-rr" => "-'".into(),
         "ja-kana" => "-'.,[]".into(),
         "zh-pinyin" => "012345:".into(),
+        "ru" => "'#".into(),
         _ => match indic::scheme(id) {
             Some(sc) => {
                 let mut w = sc.table().word_chars.clone();
@@ -178,6 +181,7 @@ pub fn convert(scheme: &str, input: &str, flags: u32) -> Output {
         "ko-rr" => korean::convert_rr(input),
         "ja-kana" => kana::convert(input),
         "zh-pinyin" => pinyin::convert(input),
+        "ru" => russian::convert(input),
         _ => match indic::scheme(scheme) {
             Some(sc) => sc.convert(input, flags & FLAG_NATIVE_DIGITS != 0 && sc.native_digits),
             None => return Output::default(),
