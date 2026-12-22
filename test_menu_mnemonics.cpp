@@ -13,6 +13,7 @@
 //   - the menu bar against the window's Alt+<key> shortcuts (Alt+X, Alt+0...):
 //     a top-level menu on the same key swallows the shortcut. Runs in the UI
 //     language under scripts/i18n-suite.sh, so a translation cannot take it.
+//     Not on macOS, which has no Alt mnemonics (a [SKIP] with its reason).
 
 #include "editor.h"
 #include "findreplace.h"
@@ -125,7 +126,7 @@ static int checkWindowMenus(MainWindow &mw, const QString &layout) {
 
 // Single-key Alt shortcuts (Alt+X, not Alt+Shift+X or Ctrl+Alt+X) of every
 // action and QShortcut the window owns: "Alt+X" -> who registered it.
-static QHash<QKeySequence, QStringList> altShortcuts(MainWindow &mw) {
+[[maybe_unused]] static QHash<QKeySequence, QStringList> altShortcuts(MainWindow &mw) {
     QHash<QKeySequence, QStringList> out;
     auto add = [&](const QKeySequence &k, const QString &who) {
         if (k.count() != 1) return;
@@ -142,6 +143,19 @@ static QHash<QKeySequence, QStringList> altShortcuts(MainWindow &mw) {
 }
 
 static void checkMenuBarVsAltShortcuts(MainWindow &mw) {
+#ifdef Q_OS_MACOS
+    // macOS has no Alt menu mnemonics: Qt turns them off there
+    // (qt_sequence_no_mnemonics = true in qkeysequence.cpp, so
+    // QKeySequence::mnemonic() is always empty and the menu bar registers no
+    // Alt+letter), and Toggle Unicode is Ctrl+Alt+X, not Alt+X
+    // (shortcut_hints.h). A menu title cannot swallow an Alt+<key> shortcut.
+    // The check below proves the premise, so a Qt that turns mnemonics on
+    // fails here instead of skipping.
+    check(QStringLiteral("macOS: Qt gives menu titles no Alt mnemonic"),
+          QKeySequence::mnemonic(QStringLiteral("E&xit")).isEmpty() &&
+              mw.menuBar()->actions().size() >= 5);
+    std::printf("  [SKIP] menu bar vs Alt+<key>: macOS menus have no Alt mnemonics\n");
+#else
     const QHash<QKeySequence, QStringList> alt = altShortcuts(mw);
     check(QStringLiteral("the window has Alt+<key> shortcuts to check (%1)").arg(alt.size()),
           alt.contains(QKeySequence(QStringLiteral("Alt+X"))));
@@ -158,6 +172,7 @@ static void checkMenuBarVsAltShortcuts(MainWindow &mw) {
     }
     check(QStringLiteral("menu bar: %1 top-level menus, none on an Alt+<key> shortcut").arg(menus),
           menus >= 5 && g_fail == failBefore);
+#endif
 }
 
 // Opens a popup with `open`, returns the texts of the menu that showed.
