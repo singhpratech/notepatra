@@ -128,7 +128,7 @@ int main(int argc, char **argv) {
     check("utf8PrefixAtGrapheme: every byte cap gives a clean prefix", bytesSafe);
     check("utf8PrefixAtGrapheme: ASCII exact", NpText::utf8PrefixAtGrapheme("abcdef", 4) == "abcd");
     check("utf8PrefixAtGrapheme: invalid bytes fall back to a byte cut",
-          NpText::utf8PrefixAtGrapheme(QByteArray("ab\xff\xfecd"), 3) == QByteArray("ab\xff"));
+          NpText::utf8PrefixAtGrapheme(QByteArray("ab\xff\xfe" "cd"), 3) == QByteArray("ab\xff"));
     bool cut = false;
     QByteArray utf16("\xFF\xFE");
     for (const QChar c : QString::fromUtf8("नमस्ते")) { utf16.append(char(c.unicode() & 0xFF)); utf16.append(char(c.unicode() >> 8)); }

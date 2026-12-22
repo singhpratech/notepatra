@@ -71,7 +71,7 @@ inline void insertWhole(QsciScintilla *ed, QString text) {
         ed->SendScintilla(QsciScintillaBase::SCI_SETSEL, start, end);
     }
     const QByteArray bytes = text.toUtf8();
-    ed->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, static_cast<unsigned long>(0), bytes.constData());
+    ed->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, static_cast<uintptr_t>(0), bytes.constData());
 }
 
 inline Path commit(QsciScintilla *ed, const QString &text) {
@@ -115,7 +115,7 @@ inline Path commit(QsciScintilla *ed, const QString &text) {
         }
         if (inserted == before) {
             const QByteArray bytes = cluster.toUtf8();
-            ed->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, static_cast<unsigned long>(0),
+            ed->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, static_cast<uintptr_t>(0),
                               bytes.constData());
             path = Path::ReplaceSel;
         }

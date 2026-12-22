@@ -160,7 +160,7 @@ inline bool splitsEmojiAt(const char *d, qint64 len, qint64 pos) {
     constexpr qint64 kSpan = 256;
     qint64 ws = std::max<qint64>(0, pos - kSpan);
     while (ws > 0 && (uchar(d[ws]) & 0xC0) == 0x80) --ws;
-    qint64 we = std::min(len, pos + kSpan);
+    qint64 we = (std::min)(len, pos + kSpan);
     while (we < len && (uchar(d[we]) & 0xC0) == 0x80) ++we;
     const QString window = QString::fromUtf8(d + ws, int(we - ws));
     const int idx = QString::fromUtf8(d + ws, int(pos - ws)).size();
@@ -306,13 +306,13 @@ inline QVector<Match> canonicalSpans(const char *d, qint64 len, const Query &q, 
     QVector<Match> out;
     if (c.unchanged) {
         for (const Match &m : rawFind(d + a, b - a, needle, false, q.caseSensitive, 0, b - a,
-                                      std::numeric_limits<qint64>::max()))
+                                      (std::numeric_limits<qint64>::max)()))
             out.append({size_t(qint64(m.start) + a), m.length});
         return out;
     }
     for (const Match &m : rawFind(c.nfd.constData(), c.nfd.size(), needle, false,
                                   q.caseSensitive, 0, c.nfd.size(),
-                                  std::numeric_limits<qint64>::max())) {
+                                  (std::numeric_limits<qint64>::max)())) {
         qint64 s = 0, e = 0;
         if (!mapBack(c.changed, qint64(m.start), &s)) continue;
         if (!mapBack(c.changed, qint64(m.start + m.length), &e)) continue;
@@ -331,7 +331,7 @@ inline QVector<Match> findAll(const char *d, qint64 len, const Query &q, int *dr
         raw = canonicalSpans(d, len, q, 0, len);
     } else {
         raw = rawFind(d, len, q.pattern.toUtf8(), q.regex, q.caseSensitive, 0, len,
-                      std::numeric_limits<qint64>::max());
+                      (std::numeric_limits<qint64>::max)());
     }
     QVector<Match> out;
     out.reserve(raw.size());
@@ -379,13 +379,13 @@ inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart,
         }
         qint64 a = selEnd, window = 64 * 1024;
         while (a < len) {
-            const qint64 b = std::min(len, a + window);
+            const qint64 b = (std::min)(len, a + window);
             for (const Match &m : canonicalSpans(d, len, q, a, b)) {
                 if (b < len && qint64(m.start) >= b - margin) break;
                 if (acceptForward(m) && keep(d, len, m, q)) { *hit = m; return true; }
             }
             if (b >= len) return false;
-            a = std::max(a + 1, b - margin);
+            a = (std::max)(a + 1, b - margin);
             window *= 2;
         }
         return false;
@@ -398,7 +398,7 @@ inline bool findNext(const char *d, qint64 len, const Query &q, qint64 selStart,
             raw = canonicalSpans(d, len, q, a, selStart);
         } else {
             raw = rawFind(d, len, pattern8, q.regex, q.caseSensitive, a, selStart,
-                          std::numeric_limits<qint64>::max());
+                          (std::numeric_limits<qint64>::max)());
         }
         for (auto it = raw.crbegin(); it != raw.crend(); ++it)
             if (acceptBackward(*it) && keep(d, len, *it, q)) { *hit = *it; return true; }

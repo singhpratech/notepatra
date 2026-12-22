@@ -968,7 +968,7 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     // While typing, never insert a lone match by itself.
     SendScintilla(SCI_AUTOCSETCHOOSESINGLE, fromTyping ? 0L : oldSingle);
     const QByteArray list = words.join(QLatin1Char(' ')).toUtf8();
-    SendScintilla(SCI_AUTOCSHOW, (unsigned long)prefix.toUtf8().size(), list.constData());
+    SendScintilla(SCI_AUTOCSHOW, uintptr_t(prefix.toUtf8().size()), list.constData());
     SendScintilla(SCI_AUTOCSETSEPARATOR, oldSep);
     SendScintilla(SCI_AUTOCSETORDER, oldOrder);
     SendScintilla(SCI_AUTOCSETCHOOSESINGLE, oldSingle);
