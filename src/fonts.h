@@ -183,6 +183,15 @@ inline void notepatraInstallFontFallbacks() {
                              QFontDatabase::systemFont(QFontDatabase::GeneralFont).family(),
                              notepatraDefaultUiFamily(), notepatraDefaultCodeFamily()})
         notepatraEnsureScriptFallbacks(f);
+#ifdef Q_OS_MACOS
+    // Qt's CoreText font database has no "monospace" (on Linux fontconfig
+    // makes it an alias), so a style sheet's closing `monospace` drew in the
+    // proportional system font. Qt tries a missing family's substitutes in
+    // its place: the code family.
+    const QString code = notepatraDefaultCodeFamily();
+    if (notepatraFamilyInstalled(code) && QFont::substitutes(QStringLiteral("monospace")).isEmpty())
+        QFont::insertSubstitution(QStringLiteral("monospace"), code);
+#endif
 }
 
 // A concrete monospace family for widgets outside the editor (diff views,

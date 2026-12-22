@@ -1275,6 +1275,13 @@ static void testWidgetFontFallbacks(const QString &dir) {
         EXPECT(QString("\"monospace\" is still fixed pitch (%1)").arg(generic.family())
                    .toUtf8().constData(),
                generic.fixedPitch());
+#ifdef Q_OS_MACOS
+        // Qt reads CoreText here, not fontconfig (a Homebrew fc-match answers
+        // for a library Qt does not use): "monospace" is the code family.
+        EXPECT(QString("\"monospace\" resolves to the code family %1 (got %2)")
+                   .arg(notepatraDefaultCodeFamily(), generic.family()).toUtf8().constData(),
+               generic.family().compare(notepatraDefaultCodeFamily(), Qt::CaseInsensitive) == 0);
+#else
         // The family fontconfig itself picks, where fc-match is installed.
         QProcess fc;
         fc.start("fc-match", {"-f", "%{family}", "monospace"});
@@ -1285,6 +1292,7 @@ static void testWidgetFontFallbacks(const QString &dir) {
                        .arg(want, generic.family()).toUtf8().constData(),
                    generic.family().compare(want, Qt::CaseInsensitive) == 0);
         }
+#endif
         const QFontInfo widgetMono(notepatraMonoFont(10));
         EXPECT(QString("the widget mono font is fixed pitch (%1)").arg(widgetMono.family())
                    .toUtf8().constData(),
