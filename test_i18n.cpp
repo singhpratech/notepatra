@@ -211,7 +211,15 @@ private slots:
         }
         {
             // The context menu of every QLineEdit (the Find box among them):
-            // the words are Hindi, the shortcut after the tab stays "Ctrl+Z".
+            // the words are Hindi, the shortcut after the tab stays "Ctrl+Z",
+            // not a translated modifier name. On macOS Qt writes the native
+            // key symbols instead (QKeySequence::NativeText: Command + Z),
+            // which no catalogue translates.
+#ifdef Q_OS_MACOS
+            const QString undoKey = QString(QChar(0x2318)) + QLatin1Char('Z');
+#else
+            const QString undoKey = QStringLiteral("Ctrl+Z");
+#endif
             QLineEdit edit(QStringLiteral("text"));
             std::unique_ptr<QMenu> menu(edit.createStandardContextMenu());
             QStringList texts;
@@ -220,7 +228,7 @@ private slots:
             QVERIFY2(texts.size() >= 7, qPrintable(texts.join(QLatin1Char('|'))));
             QVERIFY2(texts.at(0).startsWith(QStringLiteral("पूर्ववत करें (&U)")), qPrintable(texts.at(0)));
             if (texts.at(0).contains(QLatin1Char('\t')))
-                QCOMPARE(texts.at(0).section(QLatin1Char('\t'), 1), QStringLiteral("Ctrl+Z"));
+                QCOMPARE(texts.at(0).section(QLatin1Char('\t'), 1), undoKey);
             bool selectAll = false;
             for (const QString &t : texts) {
                 QVERIFY2(!t.section(QLatin1Char('\t'), 0, 0).contains(QRegularExpression(QStringLiteral("[A-Za-z]{2}"))),
