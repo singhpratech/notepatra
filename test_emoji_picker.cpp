@@ -78,6 +78,12 @@
 #include <cstdio>
 #include <functional>
 
+#ifdef Q_OS_MACOS
+// QtGui exports it without a header. Qt turns mnemonics off on macOS; E6
+// turns them on to press the menu item's letter as on Linux and Windows.
+void qt_set_sequence_auto_mnemonic(bool b);
+#endif
+
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond) \
     do { if (cond) { ++g_pass; std::printf("  [PASS] %s\n", label); } \
@@ -107,10 +113,7 @@ void pump(int ms) {
     }
 }
 
-QString cps(std::initializer_list<uint> list) {
-    QVector<uint> v(list);
-    return QString::fromUcs4(v.constData(), v.size());
-}
+QString cps(const QVector<uint> &v) { return QString::fromUcs4(v.constData(), v.size()); }
 
 const QString kFire = cps({0x1F525});
 const QString kGrin = cps({0x1F600});
@@ -118,6 +121,14 @@ const QString kWave = cps({0x1F44B});
 const QString kIndia = cps({0x1F1EE, 0x1F1F3});
 const QString kRupee = cps({0x20B9});
 const QString kOm = cps({0x0950});
+
+// The Unicode toggle's real key: Alt+X, on macOS Cmd+Option+X (Option+X
+// types a character there). Qt::ControlModifier is Cmd on macOS.
+void pressUnicodeToggle(QWidget *w) {
+    const int k = Shortcuts::unicodeToggle()[0];
+    QTest::keyClick(w, Qt::Key(k & ~Qt::KeyboardModifierMask),
+                    Qt::KeyboardModifiers(k & Qt::KeyboardModifierMask));
+}
 
 QAction *actionNamed(MainWindow *mw, const char *name) {
     return mw->findChild<QAction *>(QString::fromLatin1(name));
@@ -302,7 +313,9 @@ void testSearch() {
         for (int i : cat.search(QString::fromLatin1(q), n)) out << bare(es.at(i).text);
         return out;
     };
-    struct Rank { const char *query; QVector<std::initializer_list<uint>> first; };
+    // QVector, not std::initializer_list: a stored initializer_list outlives
+    // its array, so the wanted list read freed stack (garbage on macOS).
+    struct Rank { const char *query; QVector<QVector<uint>> first; };
     const QVector<Rank> ranks = {
         {"heart", {{0x2764}}},
         {"smile", {{0x263A}, {0x1F642}, {0x1F604}, {0x1F600}, {0x1F60A}}},
@@ -599,10 +612,10 @@ void testAltX(MainWindow *mw, Editor *e) {
     QApplication::setActiveWindow(mw);
     e->setFocus();
     pump(50);
-    QTest::keyClick(e, Qt::Key_X, Qt::AltModifier);
+    pressUnicodeToggle(e);
     pump(50);
     EXPECT("pressing Alt+X in the editor converts", e->text() == cps({0x2603}));
-    QTest::keyClick(e, Qt::Key_X, Qt::AltModifier);
+    pressUnicodeToggle(e);
     pump(50);
     EXPECT("pressing it again converts back", e->text() == "U+2603");
 }
@@ -965,7 +978,13 @@ void testContextMenu(MainWindow *mw, Editor *e) {
         for (QAction *a : acts)
             if (!a->isSeparator() && !mine.isEmpty() && mnemonic(a->text()) == mine) ++sameLetter;
         // QMenu matches a mnemonic on the key's text, so any script works.
+#ifdef Q_OS_MACOS
+        qt_set_sequence_auto_mnemonic(true);
+#endif
         if (!mine.isEmpty()) QTest::sendKeyEvent(QTest::Click, m, Qt::Key_unknown, mine, Qt::NoModifier);
+#ifdef Q_OS_MACOS
+        qt_set_sequence_auto_mnemonic(false);
+#endif
     });
     EXPECT("right-click menu has Emoji & Symbols", ctx != nullptr);
     EXPECT("it sits right after Paste", before == QCoreApplication::translate("Editor", "&Paste"));
@@ -1001,7 +1020,7 @@ void testFocus(MainWindow *mw, Editor *e) {
     std::printf("\nE7 Alt+X and the picker act where the user types\n");
     QAction *alt = actionNamed(mw, "actionUnicodeToggle");
     auto altX = [](QWidget *w) {
-        QTest::keyClick(w, Qt::Key_X, Qt::AltModifier);
+        pressUnicodeToggle(w);
         pump(20);
     };
     auto picker = [](QWidget *w) {
