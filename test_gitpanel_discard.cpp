@@ -219,8 +219,15 @@ int main(int argc, char *argv[]) {
 
     std::printf("=== tracked file ===\n");
     text = discardVia(panel, "tracked.txt", false);
+    // QMessageBox::setWindowTitle ignores the title on macOS ("Message boxes
+    // on the mac do not have a title", qmessagebox.cpp; Apple's guidelines).
+#ifdef Q_OS_MACOS
+    const QString discardTitle;
+#else
+    const QString discardTitle = T("Discard changes");
+#endif
     check("a tracked file gets the plain question",
-          text.startsWith(T("Discard changes") + "\n" +
+          text.startsWith(discardTitle + "\n" +
                           T("Discard local changes for:\n%1").arg("tracked.txt")) &&
               !text.contains(deletesText(1, "tracked.txt")),
           text);
