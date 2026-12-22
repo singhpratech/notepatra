@@ -362,6 +362,17 @@ QString positionForScanCode(quint32 code, ScanTable table) {
     return QString();
 }
 
+QString positionForKeyEvent(quint32 nativeScanCode, quint32 nativeVirtualKey, int qtKey,
+                            ScanTable table) {
+    if (nativeScanCode == 0) return positionForQtKey(qtKey);
+#ifdef Q_OS_MACOS
+    if (table == ScanTable::Current) table = ScanTable::MacOS;
+#endif
+    // kVK_ANSI_A is 0, so the virtual keycode is read whatever its value.
+    return table == ScanTable::MacOS ? positionForScanCode(nativeVirtualKey, table)
+                                     : positionForScanCode(nativeScanCode, table);
+}
+
 QString positionForQtKey(int key) {
     if (key >= Qt::Key_A && key <= Qt::Key_Z) {
         const char c = char('a' + (key - Qt::Key_A));

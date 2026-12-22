@@ -116,13 +116,42 @@ static void clicks(VirtualKeyboard *kb, const QStringList &ids) {
     for (const QString &id : ids) click(kb, id);
 }
 
+#ifdef Q_OS_MACOS
+// The kVK_* virtual keycode (HIToolbox/Events.h) of the keys used here, by
+// X11 keycode. Written out, not read from the table under test.
+static quint32 macVirtualKey(quint32 x11) {
+    switch (x11) {
+    case 11: return 0x13;  // 2
+    case 12: return 0x14;  // 3
+    case 22: return 0x33;  // Backspace (kVK_Delete)
+    case 24: return 0x0C;  // Q
+    case 26: return 0x0E;  // E
+    case 33: return 0x23;  // P
+    case 34: return 0x21;  // [
+    case 38: return 0x00;  // A (kVK_ANSI_A is 0)
+    case 39: return 0x01;  // S
+    case 42: return 0x05;  // G
+    case 45: return 0x28;  // K
+    default: return 0xFFFF;
+    }
+}
+#endif
+
 // A physical key as X11 reports it: keycode (evdev + 8), the Qt key and text
-// the OS layout produced.
+// the OS layout produced. On macOS as Qt's Cocoa plugin sends it: scan code
+// 1 for every key and the place in the virtual keycode; 0 stays 0 (no key).
 static bool physical(QWidget *w, quint32 scan, int key, const QString &text,
                      Qt::KeyboardModifiers mods = Qt::NoModifier) {
-    QKeyEvent press(QEvent::KeyPress, key, mods, scan, 0, 0, text);
+    quint32 vk = 0;
+#ifdef Q_OS_MACOS
+    if (scan != 0) {
+        vk = macVirtualKey(scan);
+        scan = 1;
+    }
+#endif
+    QKeyEvent press(QEvent::KeyPress, key, mods, scan, vk, 0, text);
     QApplication::sendEvent(w, &press);
-    QKeyEvent release(QEvent::KeyRelease, key, mods, scan, 0, 0, text);
+    QKeyEvent release(QEvent::KeyRelease, key, mods, scan, vk, 0, text);
     QApplication::sendEvent(w, &release);
     return press.isAccepted();
 }
@@ -350,6 +379,20 @@ static void testScanCodes() {
     }
     EXPECT("Qt key fallback: K = AC08, ! = AE01",
            Vk::positionForQtKey(Qt::Key_K) == u("AC08") && Vk::positionForQtKey(Qt::Key_Exclam) == u("AE01"));
+    // Key events: Qt's Cocoa plugin sends scan code 1 and the kVK code.
+    EXPECT("macOS event: scan 1 + kVK 0x28 = AC08 (K)",
+           Vk::positionForKeyEvent(1, 0x28, Qt::Key_L, ScanTable::MacOS) == u("AC08"));
+    EXPECT("macOS event: scan 1 + kVK 0x00 = AC01 (A)",
+           Vk::positionForKeyEvent(1, 0x00, Qt::Key_Q, ScanTable::MacOS) == u("AC01"));
+    EXPECT("macOS event: Return (kVK 0x24) is not a character key",
+           Vk::positionForKeyEvent(1, 0x24, Qt::Key_Return, ScanTable::MacOS).isEmpty());
+    EXPECT("X11 event: keycode 45 = AC08, whatever the Qt key",
+           Vk::positionForKeyEvent(45, 0x6B, Qt::Key_L, ScanTable::Linux) == u("AC08"));
+    EXPECT("Windows event: scan 0x25 = AC08",
+           Vk::positionForKeyEvent(0x25, 0x4B, Qt::Key_L, ScanTable::Windows) == u("AC08"));
+    EXPECT("no scan code (not from the keyboard): the Qt key's US place",
+           Vk::positionForKeyEvent(0, 0, Qt::Key_K, ScanTable::MacOS) == u("AC08") &&
+               Vk::positionForKeyEvent(0, 0, Qt::Key_K, ScanTable::Linux) == u("AC08"));
 }
 
 // ── In the window ───────────────────────────────────────────────────────────

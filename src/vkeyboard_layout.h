@@ -71,6 +71,11 @@ enum class ScanTable { Linux, Windows, MacOS, Current };
 QString positionForScanCode(quint32 code, ScanTable table = ScanTable::Current);
 // Fallback: the position a Qt key has on a US keyboard.
 QString positionForQtKey(int key);
+// Position of a key event from its native codes. Qt's macOS (Cocoa) plugin
+// has no scan code: every keyboard event carries 1, and the place is the
+// virtual keycode. A scan code of 0 means not from the keyboard: the Qt key.
+QString positionForKeyEvent(quint32 nativeScanCode, quint32 nativeVirtualKey, int qtKey,
+                            ScanTable table = ScanTable::Current);
 
 // ── Engine ──────────────────────────────────────────────────────────────────
 // One key press turned into what to do. Commit: insert `text`. Compose: give

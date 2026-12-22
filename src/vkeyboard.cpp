@@ -1283,12 +1283,8 @@ bool VirtualKeyboard::physicalKey(QObject *obj, QEvent *ev) {
     if (m_physAltGr) mods &= ~(Qt::ControlModifier | Qt::AltModifier);
     if (mods & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier | Qt::KeypadModifier))
         return false;
-    quint32 code = ke->nativeScanCode();
-#ifdef Q_OS_MACOS
-    if (code == 0) code = ke->nativeVirtualKey();
-#endif
-    QString pos = Vk::positionForScanCode(code);
-    if (pos.isEmpty() && code == 0) pos = Vk::positionForQtKey(ke->key());
+    const QString pos =
+        Vk::positionForKeyEvent(ke->nativeScanCode(), ke->nativeVirtualKey(), ke->key());
     if (pos.isEmpty()) {
         // A pending dead key types its accent on Space.
         if (press && ke->key() == Qt::Key_Space && !m_engine.pendingDead().isEmpty()) {
