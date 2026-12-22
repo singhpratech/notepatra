@@ -1459,7 +1459,7 @@ static void testUtf16NoBomRoundTrip(const QString &dir) {
     writeFile(path, "seed\n");
     Editor ed;
     ed.loadFile(path);
-    ed.SendScintilla(QsciScintilla::SCI_SETTEXT, 0UL, "\xEF\xBB\xBF" "abc\n");
+    ed.SendScintilla(QsciScintilla::SCI_SETTEXT, uintptr_t(0), "\xEF\xBB\xBF" "abc\n");
     EXPECT("UTF-8 document starting with U+FEFF saves", ed.saveFile(path));
     EXPECT("the leading U+FEFF is kept", readAll(path) == QByteArray("\xEF\xBB\xBF" "abc\n"));
 }
@@ -1676,7 +1676,7 @@ static void testWholeWordMatchesScintilla(MainWindow &mw, Editor *ed) {
         if (wc.isEmpty())
             ed->SendScintilla(QsciScintilla::SCI_SETCHARSDEFAULT);
         else
-            ed->SendScintilla(QsciScintilla::SCI_SETWORDCHARS, 0UL, wc.constData());
+            ed->SendScintilla(QsciScintilla::SCI_SETWORDCHARS, uintptr_t(0), wc.constData());
         for (const char *doc : docs) {
             for (const char *needle : needles) {
                 ed->setText(QString::fromUtf8(doc));

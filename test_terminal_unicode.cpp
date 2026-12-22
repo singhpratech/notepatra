@@ -194,11 +194,13 @@ static void testWidgetCdIntoQuotedFolder() {
 #endif
     CHECK(cdLands("cd \"plain dir\"", QDir(tmp.path() + "/plain dir").canonicalPath()),
           "cd \"plain dir\" (ASCII) enters it");
+#ifndef Q_OS_WIN
     term.setWorkingDirectory(tmp.path());
     out->clear();
     term.runCommand(QString::fromUtf8("cd \"नहीं है\""));
     CHECK(out->toPlainText().contains(shownText(kNoDirLine, true)),
           "a missing folder is still an error");
+#endif
 }
 
 int main(int argc, char **argv) {

@@ -422,15 +422,15 @@ void testAltX(MainWindow *mw, Editor *e) {
     QAction *act = actionNamed(mw, "actionUnicodeToggle");
     EXPECT("Edit > Insert has the Unicode toggle", act != nullptr);
     if (!act) return;
+    // MSVC takes no #ifdef inside a macro's arguments.
+#ifdef Q_OS_MACOS
+    const QString platformAltX = QStringLiteral("Ctrl+Alt+X");
+#else
+    const QString platformAltX = QStringLiteral("Alt+X");
+#endif
     EXPECT("its shortcut is the platform Alt+X",
            act->shortcut() == Shortcuts::unicodeToggle() &&
-               act->shortcut().toString(QKeySequence::PortableText) ==
-#ifdef Q_OS_MACOS
-                   "Ctrl+Alt+X"
-#else
-                   "Alt+X"
-#endif
-    );
+               act->shortcut().toString(QKeySequence::PortableText) == platformAltX);
     reset(e, "say 1F525");
     act->trigger();
     EXPECT("hex before the caret becomes the character", e->text() == "say " + kFire);
