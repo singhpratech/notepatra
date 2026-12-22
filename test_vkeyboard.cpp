@@ -20,12 +20,14 @@
 #include "typing_composer.h"
 #include "vkeyboard.h"
 #include "vkeyboard_layout.h"
+#include "fonts.h"
 
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
 #include <QDockWidget>
 #include <QFile>
+#include <QFontDatabase>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -47,6 +49,15 @@
 
 #include <cstdio>
 #include <cstdlib>
+
+// Qt's offscreen plugin on Windows reads fonts only from QT_QPA_FONTDIR (or Qt's lib/fonts),
+// not C:\Windows\Fonts: on a CI runner it has no font at all, and every glyph is an empty
+// box one em wide. (On Linux the same plugin then lists only generic names.)
+static bool noRealFonts() {
+    for (const QString &f : QFontDatabase().families())
+        if (!notepatraIsGenericFamily(f)) return false;
+    return true;
+}
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond)                                                                        \
@@ -137,16 +148,46 @@ static quint32 macVirtualKey(quint32 x11) {
 }
 #endif
 
+// The set-1 scan code and VK_* virtual key (WinUser.h) Qt's Windows plugin
+// sends for the keys used here, by X11 keycode. Written out, not read from
+// the table under test.
+struct WinKey {
+    quint32 scan, vk;
+};
+static WinKey windowsKey(quint32 x11) {
+    switch (x11) {
+    case 11: return {0x03, 0x32};  // 2
+    case 12: return {0x04, 0x33};  // 3
+    case 22: return {0x0E, 0x08};  // Backspace
+    case 24: return {0x10, 0x51};  // Q
+    case 26: return {0x12, 0x45};  // E
+    case 33: return {0x19, 0x50};  // P
+    case 34: return {0x1A, 0xDB};  // [ (VK_OEM_4)
+    case 38: return {0x1E, 0x41};  // A
+    case 39: return {0x1F, 0x53};  // S
+    case 42: return {0x22, 0x47};  // G
+    case 45: return {0x25, 0x4B};  // K
+    default: return {0x1FF, 0};
+    }
+}
+
 // A physical key as X11 reports it: keycode (evdev + 8), the Qt key and text
 // the OS layout produced. On macOS as Qt's Cocoa plugin sends it: scan code
-// 1 for every key and the place in the virtual keycode; 0 stays 0 (no key).
+// 1 for every key and the place in the virtual keycode. On Windows the set-1
+// scan code and the VK code. 0 stays 0 (no key).
 static bool physical(QWidget *w, quint32 scan, int key, const QString &text,
                      Qt::KeyboardModifiers mods = Qt::NoModifier) {
     quint32 vk = 0;
-#ifdef Q_OS_MACOS
+#if defined(Q_OS_MACOS)
     if (scan != 0) {
         vk = macVirtualKey(scan);
         scan = 1;
+    }
+#elif defined(Q_OS_WIN)
+    if (scan != 0) {
+        const WinKey k = windowsKey(scan);
+        scan = k.scan;
+        vk = k.vk;
     }
 #endif
     QKeyEvent press(QEvent::KeyPress, key, mods, scan, vk, 0, text);
@@ -392,7 +433,25 @@ static void testScanCodes() {
            Vk::positionForKeyEvent(0x25, 0x4B, Qt::Key_L, ScanTable::Windows) == u("AC08"));
     EXPECT("no scan code (not from the keyboard): the Qt key's US place",
            Vk::positionForKeyEvent(0, 0, Qt::Key_K, ScanTable::MacOS) == u("AC08") &&
-               Vk::positionForKeyEvent(0, 0, Qt::Key_K, ScanTable::Linux) == u("AC08"));
+               Vk::positionForKeyEvent(0, 0, Qt::Key_K, ScanTable::Linux) == u("AC08") &&
+               Vk::positionForKeyEvent(0, 0, Qt::Key_K, ScanTable::Windows) == u("AC08"));
+    // Qt's Windows plugin: lParam bits 16-24, the set-1 code plus the extended bit.
+    bool winSame = true;
+    for (quint32 x11 : {11u, 12u, 22u, 24u, 26u, 33u, 34u, 38u, 39u, 42u, 45u}) {
+        const WinKey k = windowsKey(x11);
+        winSame = winSame && Vk::positionForKeyEvent(k.scan, k.vk, 0, ScanTable::Windows) ==
+                                 Vk::positionForKeyEvent(x11, 0, 0, ScanTable::Linux);
+    }
+    EXPECT("Windows events: every key pressed below is in the place X11 gives it", winSame);
+    EXPECT("Windows event: extended keys (right Alt 0x138, keypad / 0x135, keypad Enter 0x11C) are not letters",
+           Vk::positionForKeyEvent(0x138, 0x12, Qt::Key_Alt, ScanTable::Windows).isEmpty() &&
+               Vk::positionForKeyEvent(0x135, 0x6F, Qt::Key_Slash, ScanTable::Windows).isEmpty() &&
+               Vk::positionForKeyEvent(0x11C, 0x0D, Qt::Key_Enter, ScanTable::Windows).isEmpty());
+    EXPECT("Windows event: ISO < > (0x56), JIS yen (0x7D) and ro (0x73), grave (0x29)",
+           Vk::positionForKeyEvent(0x56, 0xE2, Qt::Key_Less, ScanTable::Windows) == u("LSGT") &&
+               Vk::positionForKeyEvent(0x7D, 0xDC, Qt::Key_yen, ScanTable::Windows) == u("AE13") &&
+               Vk::positionForKeyEvent(0x73, 0xC1, Qt::Key_Backslash, ScanTable::Windows) == u("AB11") &&
+               Vk::positionForKeyEvent(0x29, 0xC0, Qt::Key_QuoteLeft, ScanTable::Windows) == u("TLDE"));
 }
 
 // ── In the window ───────────────────────────────────────────────────────────
@@ -914,8 +973,11 @@ static void testDocked(MainWindow &mw, VirtualKeyboard *kb) {
     EXPECT("docked: at most 40 % of the window (" + QByteArray::number(kb->dock()->height()) + " of " +
                QByteArray::number(mw.height()) + ")",
            kb->dock()->height() <= mw.height() * 2 / 5 + 2);
+    // No font (Qt offscreen on Windows): "← Backspace" in boxes one em wide cannot fit.
+    const bool fonts = !noRealFonts();
+    if (!fonts) std::printf("    (no fonts in this platform plugin: clipping not checked)\n");
     QStringList clipped = kb->clippedKeys();
-    EXPECT("docked: legends still fit (" + q(clipped.mid(0, 4).join(' ')) + ")", clipped.isEmpty());
+    EXPECT("docked: legends still fit (" + q(clipped.mid(0, 4).join(' ')) + ")", !fonts || clipped.isEmpty());
     // A small window (1366x768 at 150 %): small keys drop their corner labels, main stays readable.
     mw.resize(911, 512);
     settle();
@@ -927,7 +989,7 @@ static void testDocked(MainWindow &mw, VirtualKeyboard *kb) {
         clipped = kb->clippedKeys();
         EXPECT(QByteArray(id) + " small dock: main legend " + QByteArray::number(kb->mainFontPixelSize()) +
                    " px, nothing clipped (" + q(clipped.mid(0, 4).join(' ')) + ")",
-               kb->mainFontPixelSize() >= 13 && clipped.isEmpty());
+               kb->mainFontPixelSize() >= 13 && (!fonts || clipped.isEmpty()));
     }
     kb->setLayoutId("hi-inscript");
     kb->setDocked(false);
