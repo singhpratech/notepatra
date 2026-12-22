@@ -53,6 +53,18 @@ int matchWords(const QStringList &words, const QStringList &stems, const QString
     return best;
 }
 
+// Lines without their CR: a Windows checkout (git autocrlf) or a pack saved
+// in Notepad ends them in CRLF, which made every section name end in "\r".
+QList<QByteArray> linesOf(const QByteArray &utf8) {
+    QList<QByteArray> lines = utf8.split('\n');
+    for (QByteArray &l : lines)
+        if (l.endsWith('\r')) l.chop(1);
+    return lines;
+}
+
+// "# ..." is a comment; "#\uFE0F\u20E3<TAB>keycap: #" is the keycap entry.
+bool isComment(const QByteArray &line) { return line.startsWith('#') && !line.contains('\t'); }
+
 }  // namespace
 
 const EmojiCatalog &EmojiCatalog::instance() { return mutableInstance(); }
@@ -75,8 +87,8 @@ bool EmojiCatalog::load(const QByteArray &utf8) {
     m_byKey.clear();
     m_words.clear();
     QString section;
-    for (const QByteArray &raw : utf8.split('\n')) {
-        if (raw.isEmpty() || raw.startsWith('#')) continue;
+    for (const QByteArray &raw : linesOf(utf8)) {
+        if (raw.isEmpty() || isComment(raw)) continue;
         const QString line = QString::fromUtf8(raw);
         if (line.startsWith(QLatin1Char('='))) {
             section = line.mid(1);
@@ -199,8 +211,8 @@ QVector<int> EmojiCatalog::search(const QString &query, int limit) const {
 
 int EmojiCatalog::loadLocalizedPack(const QByteArray &utf8) {
     int matched = 0;
-    for (const QByteArray &raw : utf8.split('\n')) {
-        if (raw.isEmpty() || raw.startsWith('#')) continue;
+    for (const QByteArray &raw : linesOf(utf8)) {
+        if (raw.isEmpty() || isComment(raw)) continue;
         const QStringList f = QString::fromUtf8(raw).split(QLatin1Char('\t'));
         if (f.size() < 2) continue;
         const int idx = m_byText.value(f.at(0), -1);

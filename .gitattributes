@@ -3,3 +3,7 @@
 rust-core/data/translit/**/*.txt text eol=lf
 rust-core/data/translit/**/*.tsv text eol=lf
 scripts/translit/**/*.tsv text eol=lf
+# Data compiled in as Qt resources: the same bytes on every platform.
+resources/emoji/*.txt text eol=lf
+resources/keyboards/*.kbd text eol=lf
+resources/keyboards/index.txt text eol=lf
