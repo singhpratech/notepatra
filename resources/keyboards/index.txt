@@ -19,3 +19,4 @@ de-qwertz
 es-es
 pt-br
 ru
+ru-translit
