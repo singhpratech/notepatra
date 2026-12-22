@@ -337,9 +337,13 @@ jobs:
             libqt5charts5-dev libqt5sql5-sqlite \
             qtwebengine5-dev libqt5webenginewidgets5 \
             libqt5svg5-dev qt5-image-formats-plugins \
-            qttools5-dev qttools5-dev-tools
+            qttools5-dev qttools5-dev-tools \
+            fonts-noto-core fonts-noto-cjk
           # qttools5-dev(-tools): lrelease/lupdate + Qt5LinguistTools for the
-          # UI translations (CMake fails without them).
+          # UI translations (CMake fails without them). fonts-noto-core and
+          # fonts-noto-cjk as in the x64 job: test_i18n_render and
+          # test_i18n_ui_audit check Hindi and CJK glyphs, which the runner's
+          # default fonts do not have.
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable @ 2026-05-14

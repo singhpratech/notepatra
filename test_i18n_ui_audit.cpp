@@ -13,7 +13,10 @@
 // FAIL: a character with no glyph in the resolved font, Qt's font fallback
 //       included (QTextLayout glyph id 0), when the machine has a font for
 //       the language's script (otherwise the glyph check is reported as
-//       skipped for that language, naming the script);
+//       skipped for that language, naming the script) and some installed
+//       font has the character; a character no installed font has (English
+//       lists the languages' names in their own scripts) is a SKIP naming
+//       the code point;
 // FAIL: two top-level menus with the same mnemonic letter (a clash the
 //       English menu bar already has is reported as the English source's:
 //       KNOWN for English, SAME for a translation that keeps it).
@@ -39,6 +42,7 @@
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
+#include <QRawFont>
 #include <QSet>
 #include <QStyle>
 #include <QTabBar>
@@ -93,10 +97,40 @@ QFontDatabase::WritingSystem scriptOf(const QString &code) {
     return QFontDatabase::Latin;
 }
 
+// Whether any installed font has a glyph for the code point. Qt's fallback can
+// only be blamed for a missing glyph when one of them does. Cached.
+bool machineHasGlyph(uint ucs4) {
+    static QHash<uint, bool> cache;
+    const auto it = cache.constFind(ucs4);
+    if (it != cache.cend()) return it.value();
+    bool found = false;
+    for (const QString &family : QFontDatabase().families()) {
+        QFont f(family);
+        f.setStyleStrategy(QFont::NoFontMerging);
+        if (QRawFont::fromFont(f).supportsCharacter(ucs4)) {
+            found = true;
+            break;
+        }
+    }
+    cache.insert(ucs4, found);
+    return found;
+}
+
+// The family of the first run that drew a .notdef (glyph id 0), or "".
+QString notdefFamily(const QString &text, const QFont &font) {
+    QTextLayout layout(text, font);
+    layout.beginLayout();
+    layout.createLine().setLineWidth(1e6);
+    layout.endLayout();
+    for (const QGlyphRun &run : layout.glyphRuns())
+        if (run.glyphIndexes().contains(0)) return run.rawFont().familyName();
+    return QString();
+}
+
 struct Audit {
     QString code;
     bool glyphCheck = true;
-    int texts = 0, missing = 0, clipped = 0, dupMenus = 0, overflow = 0;
+    int texts = 0, missing = 0, uncovered = 0, clipped = 0, dupMenus = 0, overflow = 0;
     QSet<QString> seen;
 
     void glyphs(const QString &where, const QString &text, const QFont &font) {
@@ -105,18 +139,39 @@ struct Audit {
         seen.insert(where + p);
         ++texts;
         if (!glyphCheck) return;
-        QTextLayout layout(p, font);
-        layout.beginLayout();
-        layout.createLine().setLineWidth(1e6);
-        layout.endLayout();
-        for (const QGlyphRun &run : layout.glyphRuns()) {
-            if (!run.glyphIndexes().contains(0)) continue;
-            ++missing;
-            ++g_fail;
-            line(QStringLiteral("  FAIL [%1] missing glyph in %2: \"%3\" (font %4)")
-                     .arg(code, where, p, run.rawFont().familyName()));
-            return;
+        QString family = notdefFamily(p, font);
+        if (family.isNull()) return;
+        // Code points no installed font has cannot be drawn by any fallback
+        // (English lists the other languages' names in their own scripts, on
+        // a machine that may have no font for them): SKIP those. The rest of
+        // the text must still draw, or Qt's fallback really failed.
+        QString rest;
+        QStringList none;
+        for (const uint c : p.toUcs4()) {
+            if (machineHasGlyph(c)) {
+                if (QChar::requiresSurrogates(c)) {
+                    rest += QChar(QChar::highSurrogate(c));
+                    rest += QChar(QChar::lowSurrogate(c));
+                } else {
+                    rest += QChar(c);
+                }
+            } else {
+                none << QStringLiteral("U+") +
+                            QString::number(c, 16).toUpper().rightJustified(4, QLatin1Char('0'));
+            }
         }
+        if (!none.isEmpty()) {
+            none.removeDuplicates();
+            ++uncovered;
+            line(QStringLiteral("  SKIP [%1] glyph check in %2: \"%3\": no installed font has %4")
+                     .arg(code, where, p, none.join(QLatin1Char(' '))));
+            family = notdefFamily(rest, font);
+            if (family.isNull()) return;
+        }
+        ++missing;
+        ++g_fail;
+        line(QStringLiteral("  FAIL [%1] missing glyph in %2: \"%3\" (font %4)")
+                 .arg(code, where, p, family));
     }
 
     void clip(const QString &where, const QString &text, int need, int have) {
@@ -320,7 +375,9 @@ int main(int argc, char *argv[]) {
         QApplication::processEvents();
         summary << QStringLiteral("%1: %2 texts, %3 missing glyphs%4, %5 clipped, %6 duplicate mnemonics, %7 menu-bar overflow")
                        .arg(code).arg(a.texts).arg(a.missing)
-                       .arg(a.glyphCheck ? QString() : QStringLiteral(" (glyph check skipped)"))
+                       .arg(!a.glyphCheck ? QStringLiteral(" (glyph check skipped)")
+                            : a.uncovered ? QStringLiteral(" (%1 texts with characters no installed font has)").arg(a.uncovered)
+                                          : QString())
                        .arg(a.clipped).arg(a.dupMenus).arg(a.overflow);
     }
     UiLanguage::install(app, QStringLiteral("en"));
