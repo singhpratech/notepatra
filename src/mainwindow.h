@@ -42,6 +42,7 @@ class NotesPanel;
 class NotesReminderEngine;
 class PreviewPane;
 class VirtualKeyboard;
+class VkWindowHooks;
 class TypingComposer;
 class QActionGroup;
 class EmojiPicker;
@@ -431,6 +432,8 @@ private:
 
     VirtualKeyboard *m_vkb = nullptr;
     QAction *m_vkbAct = nullptr;
+    VkWindowHooks *m_vkbHooks = nullptr;  // shortcut + toggles in every window
+    VirtualKeyboard *ensureOnScreenKeyboard();
 };
 
 #endif

@@ -3622,6 +3622,46 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard.cpp")
     message(STATUS "Regression test enabled — target: test_vkeyboard")
 endif()
 
+# ── On-Screen Keyboard everywhere: every field, dialog, the terminal, modal dialogs ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard_everywhere.cpp")
+    set(VKEYBOARD_EVERYWHERE_SOURCES ${SOURCES})
+    list(FILTER VKEYBOARD_EVERYWHERE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_vkeyboard_everywhere test_vkeyboard_everywhere.cpp
+        ${VKEYBOARD_EVERYWHERE_SOURCES} ${HEADERS})
+    add_dependencies(test_vkeyboard_everywhere rust_core)
+    target_compile_definitions(test_vkeyboard_everywhere PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_vkeyboard_everywhere PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_vkeyboard_everywhere PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_vkeyboard_everywhere PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_vkeyboard_everywhere PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_vkeyboard_everywhere PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_vkeyboard_everywhere PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_vkeyboard_everywhere)
+    set_tests_properties(test_vkeyboard_everywhere PROPERTIES
+        LABELS "integration;keyboard;mainwindow" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_vkeyboard_everywhere")
+endif()
+
 # ── Text commit helper: typed text through the keyboard path (text_commit.h) ──
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit

@@ -14090,6 +14090,12 @@ Le téléchargement a été supprimé. Votre installation actuelle n&apos;est pa
         <source>Click a text field first</source>
         <translation>Cliquez d&apos;abord dans un champ de texte</translation>
     </message>
+    <message>
+        <location line="+383"/>
+        <source>On-Screen Keyboard (%1)</source>
+        <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
+        <translation>Clavier visuel (%1)</translation>
+    </message>
 </context>
 <context>
     <name>WelcomeWidget</name>

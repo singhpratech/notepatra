@@ -19,6 +19,8 @@ public:
     ~TerminalWidget();
     void setWorkingDirectory(const QString &dir);
     void runCommand(const QString &cmd);
+    // The command line: the On-Screen Keyboard types here (Enter runs it).
+    QLineEdit *inputField() const { return m_input; }
 
 public slots:
     // Re-apply theme-aware chrome (header strip, prompt pill, input bar,

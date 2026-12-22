@@ -14103,6 +14103,12 @@ La descarga se eliminó. Tu instalación actual no se modifica.</translation>
         <source>Click a text field first</source>
         <translation>Primero haz clic en un campo de texto</translation>
     </message>
+    <message>
+        <location line="+383"/>
+        <source>On-Screen Keyboard (%1)</source>
+        <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
+        <translation>Teclado en pantalla (%1)</translation>
+    </message>
 </context>
 <context>
     <name>WelcomeWidget</name>
