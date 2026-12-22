@@ -87,12 +87,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - Rename checks the new name before saving, so a refused rename no longer writes the file and then offers to reload it. Save All no longer makes the file watcher offer to reload files the app just saved.
 - Help: the guide names the menus and buttons that exist. Remove Empty Lines and Remove Blank Lines say what each removes, and Insert > Date shows its example in the month name it inserts.
 - The AI backend choices in Preferences are never cut off.
+- Windows: CSV files (Data mode, the AI `csv_query` tool, the MCP CSV query in Lite) and Find in Files read a UTF-8 file without a byte-order mark as UTF-8, not in the ANSI code page. Hindi, accents, `₹`, `€` and emoji were garbled, and filters and searches on them found nothing. The order is: byte-order mark, else UTF-8 when valid, else the ANSI code page.
 
 ### Known limits
 - Noter is not translated: its panels and dialogs stay in English in every interface language.
 - Phonetic typing has no Japanese kanji and no Chinese characters; the Japanese and Chinese schemes type kana and pinyin with tone marks.
 - Emoji & Symbols searches English names and keywords only.
 - macOS builds are not notarized.
+- Windows: AltGr in the On-Screen Keyboard's physical-key mode types the Windows layout's character, not the on-screen layout's AltGr character.
 
 ---
 
