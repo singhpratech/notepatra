@@ -56,6 +56,16 @@ bool looksLikeCsv(const QString &pathOrName) {
            lower.endsWith(".psv") || lower.endsWith(".tab");
 }
 
+// The CSV's own encoding for a stream on `f` (open, at its start): a BOM,
+// else UTF-8 when the first 4 MB are valid UTF-8, else the system code page
+// (an ANSI export from Excel on Windows). Without it Qt 5 read every CSV in
+// the system code page: on Windows a UTF-8 Hindi header became mojibake.
+static void useFileEncoding(QTextStream &ts, QFile &f) {
+    constexpr qint64 kSample = 4 * 1024 * 1024;
+    const QByteArray head = f.peek(kSample);
+    ts.setCodec(NpText::streamCodec(head, f.size() <= kSample));
+}
+
 // ── Record reader (RFC 4180) ───────────────────────────────────────────
 // A field that opens with '"' may hold the delimiter, doubled quotes and line
 // breaks, so one record can span several physical lines. A '"' inside an
@@ -588,6 +598,7 @@ CsvSchema detectSchema(const QString &filePath, int maxScanRows) {
     QStringList sampleLines;
     {
         QTextStream ts(&f);
+        useFileEncoding(ts, f);
         while (!ts.atEnd() && sampleLines.size() < maxScanRows)
             sampleLines.append(ts.readLine());
     }
@@ -600,6 +611,7 @@ CsvSchema detectSchema(const QString &filePath, int maxScanRows) {
     // Re-read as records (a quoted field may span lines) up to maxScanRows.
     f.seek(0);
     QTextStream ts(&f);
+    useFileEncoding(ts, f);
     LineReader in;
     in.ts = &ts;
     QVector<QStringList> records;
@@ -739,6 +751,7 @@ QString buildPreviewText(const QString &filePath,
     // Head + tail (whole records, so a quoted multi-line field stays intact)
     if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream ts(&f);
+        useFileEncoding(ts, f);
         LineReader in;
         in.ts = &ts;
         QStringList allLines;
@@ -844,6 +857,7 @@ bool loadIntoSqlite(const QString &filePath,
         return false;
     }
     QTextStream ts(&f);
+    useFileEncoding(ts, f);
     LineReader in;
     in.ts = &ts;
     int rowsLoaded = 0;
