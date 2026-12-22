@@ -36,6 +36,7 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QFrame>
 #include <QLabel>
 #include <QSpinBox>
@@ -300,6 +301,7 @@ public:
     }
     static bool sendHeld(AIPanel *p) { return !p->m_heldSendKey.isEmpty(); }
     static int probeWaitsRunOut(AIPanel *p) { return p->m_probeWaitsRunOut; }
+    static constexpr int probeWaitMs() { return AIPanel::kProbeWaitMs; }
     static QString inputText(AIPanel *p) { return p->m_customInput->toPlainText(); }
     static void typeOnly(AIPanel *p, const QString &text) { p->m_customInput->setPlainText(text); }
     // A quick action (Explain) on a selection.
@@ -2941,9 +2943,15 @@ static void testStreamReaders(const QString &ws) {
 // awaited starts after that wait, never inline on the GUI thread.
 // ═══════════════════════════════════════════════════════════════════════
 static QString g_slowDb;
+static int g_slowDbSerial = 0;
 static void setupSlowDb(const QString &ws) {
-    g_slowDb = ws + QStringLiteral("/slow.db");
+    // A new file each time. A query an earlier section stopped waiting for
+    // runs on to its end with the previous file open, and Windows does not
+    // delete an open file: re-creating it in place added one more row with
+    // id 1 each time, and every "WHERE id = 1" then changed several rows.
+    g_slowDb = ws + QStringLiteral("/slow-%1.db").arg(++g_slowDbSerial);
     QFile::remove(g_slowDb);
+    int rows = -1;
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("slow_setup"));
         db.setDatabaseName(g_slowDb);
@@ -2951,9 +2959,16 @@ static void setupSlowDb(const QString &ws) {
         QSqlQuery q(db);
         q.exec(QStringLiteral("CREATE TABLE s(id INTEGER, v REAL)"));
         q.exec(QStringLiteral("INSERT INTO s VALUES(1, 1.25)"));
+        if (q.exec(QStringLiteral("SELECT count(*) FROM s")) && q.next()) rows = q.value(0).toInt();
+        q = QSqlQuery();
         db.close();
     }
     QSqlDatabase::removeDatabase(QStringLiteral("slow_setup"));
+    // The row counts the checks expect ("1 row(s) changed") need one row.
+    if (rows != 1)
+        check(QStringLiteral("slow database set up with exactly one row (%1 rows in %2)")
+                  .arg(rows).arg(QFileInfo(g_slowDb).fileName()),
+              false);
     QVector<DbConnections::Record> all = DbConnections::loadAll();
     for (int i = all.size() - 1; i >= 0; --i)
         if (all[i].name == QLatin1String("slow")) all.remove(i);
@@ -4148,6 +4163,18 @@ static void testModelFreshness(const QString &ws) {
         tmp.listen(QHostAddress::LocalHost, 0);
         const quint16 port = tmp.serverPort();
         tmp.close();
+        // What this system takes to refuse a connection to a closed local
+        // port: about nothing on Linux and macOS; Windows retries the
+        // connection for about 2 s before it reports the refusal.
+        qint64 refuseMs = 0;
+        {
+            QTcpSocket probe;
+            QElapsedTimer t;
+            t.start();
+            probe.connectToHost(QHostAddress::LocalHost, port);
+            probe.waitForConnected(10000);
+            refuseMs = t.elapsed();
+        }
         MockOllama mock;
         mock.start();
         AIPanel *panel = makePanel(mock, ws);
@@ -4159,20 +4186,28 @@ static void testModelFreshness(const QString &ws) {
         QObject::connect(AIPanelTestAccess::client(panel), &OllamaClient::error, &ctx,
                          [&](const QString &e) { err = e; });
         qint64 worst = 0;
+        int failed = 0;
         for (int i = 0; i < 3; ++i) {
             err.clear();
             QElapsedTimer t;
             t.start();
             AIPanelTestAccess::send(panel, QStringLiteral("question %1").arg(i));
-            waitUntil([&]() { return !err.isEmpty(); }, 10000);
+            if (waitUntil([&]() { return !err.isEmpty(); }, 10000)) ++failed;
             worst = qMax(worst, t.elapsed());
             settle(50);
         }
-        std::printf("  [info] no server: the error came after at most %lld ms\n", (long long)worst);
-        // At once: the failure ends each wait, none runs out.
-        check(QStringLiteral("P no server: every send fails at once (worst %1 ms, %2 waits run out), nothing runs on")
-                  .arg(worst).arg(AIPanelTestAccess::probeWaitsRunOut(panel)),
-              !err.isEmpty() && AIPanelTestAccess::probeWaitsRunOut(panel) == 0
+        std::printf("  [info] no server: the error came after at most %lld ms (a refused connection "
+                    "takes %lld ms here)\n", (long long)worst, (long long)refuseMs);
+        // The refusal ends each wait for /api/show, none runs out. Where the
+        // system itself takes most of the wait to refuse, the first wait runs
+        // out before it, and no later send waits again.
+        const int waitsRunOut = AIPanelTestAccess::probeWaitsRunOut(panel);
+        const bool slowRefusal = refuseMs >= AIPanelTestAccess::probeWaitMs() / 2;
+        const qint64 bound = (slowRefusal ? AIPanelTestAccess::probeWaitMs() : 0) + 2 * refuseMs + 1500;
+        check(QStringLiteral("P no server: every send fails as soon as the connection is refused (worst %1 ms, "
+                             "at most %2; %3 waits run out, at most %4), nothing runs on")
+                  .arg(worst).arg(bound).arg(waitsRunOut).arg(slowRefusal ? 1 : 0),
+              failed == 3 && worst <= bound && waitsRunOut <= (slowRefusal ? 1 : 0)
                   && !AIPanelTestAccess::turnRunning(panel));
         delete panel;
     }
