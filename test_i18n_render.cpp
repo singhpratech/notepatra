@@ -12,9 +12,11 @@
 //   (b) Devanagari only: for conjunct, pre-base matra and reph strings the
 //       shaped glyph sequence differs from the plain one-glyph-per-code-point
 //       character map, i.e. shaping ran (कि: the matra glyph comes first);
-//   (c) Devanagari only: the laid-out line, and the ink of every glyph, fit
-//       in QFontMetrics::height() of the application font, so marks above
-//       and below are not clipped in a default-height label.
+//   (c) Devanagari only: nothing is clipped: the ink of every glyph, marks
+//       above and below included, is inside the laid-out line, and the size
+//       Qt gives the text (QFontMetrics::size, a QLabel's size hint) holds
+//       that line. The line may be taller than the application font's
+//       height when the Devanagari fallback font's is.
 // No font for a script = QSKIP naming the font to install, never a silent pass.
 // Chinese, Japanese and Korean get check (a).
 
@@ -22,6 +24,7 @@
 #include <QFontDatabase>
 #include <QFontMetricsF>
 #include <QGlyphRun>
+#include <QLabel>
 #include <QRawFont>
 #include <QTextLayout>
 #include <QtTest>
@@ -31,6 +34,8 @@ namespace {
 struct Shaped {
     QVector<quint32> glyphs;
     qreal lineHeight = 0;     // line ascent + descent
+    qreal lineAscent = 0;
+    qreal lineDescent = 0;
     qreal inkTop = 0;         // highest ink, relative to the baseline (negative = up)
     qreal inkBottom = 0;      // lowest ink, relative to the baseline
     QStringList families;     // fonts the runs were drawn with
@@ -43,6 +48,8 @@ Shaped shape(const QString &text, const QFont &font) {
     QTextLine line = layout.createLine();
     line.setLineWidth(100000);
     layout.endLayout();
+    s.lineAscent = line.ascent();
+    s.lineDescent = line.descent();
     s.lineHeight = line.ascent() + line.descent();
     const qreal baseline = line.y() + line.ascent();
     for (const QGlyphRun &run : layout.glyphRuns()) {
@@ -175,16 +182,29 @@ void TestI18nRender::devanagari() {
         }
     }
 
-    // (c) nothing clipped in a default-height label of the UI font.
+    // (c) nothing clipped. The UI font's fallback for Devanagari can have a
+    // taller line than the UI font itself (CI: DejaVu Sans 19 px with Noto
+    // Sans Devanagari 22 px; macOS: .AppleSystemUIFont 18.8 px with
+    // .AppleIndicFont 24.5 px), so a Hindi row may be taller than an English
+    // one. That is spacing, not clipping, as long as the ink of every glyph
+    // is inside the laid-out line and Qt sizes widgets for that line:
+    // QFontMetrics::size (labels, menu items, buttons, tabs) runs the same
+    // layout, and a QLabel's size hint holds it.
+    const QString fonts = ui.families.join(QLatin1Char('/'));
+    QVERIFY2(-ui.inkTop <= ui.lineAscent + 0.5 && ui.inkBottom <= ui.lineDescent + 0.5,
+             qPrintable(QStringLiteral("ink %1..%2 px outside line ascent %3 / descent %4 (fonts %5)")
+                            .arg(ui.inkTop).arg(ui.inkBottom).arg(ui.lineAscent)
+                            .arg(ui.lineDescent).arg(fonts)));
     const QFontMetricsF fm(uiFont);
-    QVERIFY2(ui.lineHeight <= fm.height() + 0.5,
-             qPrintable(QStringLiteral("line %1 px > font height %2 px (fonts %3)")
-                            .arg(ui.lineHeight).arg(fm.height())
-                            .arg(ui.families.join(QLatin1Char('/')))));
-    QVERIFY2(-ui.inkTop <= fm.ascent() + 0.5 && ui.inkBottom <= fm.descent() + 0.5,
-             qPrintable(QStringLiteral("ink %1..%2 px outside ascent %3 / descent %4")
-                            .arg(ui.inkTop).arg(ui.inkBottom).arg(fm.ascent())
-                            .arg(fm.descent())));
+    const qreal asked = fm.size(Qt::TextSingleLine, text).height();
+    QVERIFY2(asked + 0.5 >= ui.lineHeight,
+             qPrintable(QStringLiteral("Qt asks for %1 px, the line is %2 px (fonts %3)")
+                            .arg(asked).arg(ui.lineHeight).arg(fonts)));
+    QLabel label(text);
+    label.setFont(uiFont);
+    QVERIFY2(label.sizeHint().height() + 1 >= ui.lineHeight,
+             qPrintable(QStringLiteral("label size hint %1 px, the line is %2 px (fonts %3)")
+                            .arg(label.sizeHint().height()).arg(ui.lineHeight).arg(fonts)));
 }
 
 void TestI18nRender::cjk_data() {
