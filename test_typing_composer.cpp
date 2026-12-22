@@ -18,6 +18,7 @@
 #include "lexerutils.h"
 #include "mcp_bridge.h"
 #include "tabmanager.h"
+#include "fonts.h"
 
 #include <QAction>
 #include <QApplication>
@@ -27,6 +28,8 @@
 #include <QRadioButton>
 #include <QTimer>
 #include <QDir>
+#include <QDirIterator>
+#include <QRegularExpression>
 #include <QPointer>
 #include <QElapsedTimer>
 #include <QFrame>
@@ -35,6 +38,8 @@
 #include <QLocalSocket>
 #include <QMessageBox>
 #include <QFile>
+#include <QFontDatabase>
+#include <QScreen>
 #include <QFileInfo>
 #include <QHash>
 #include <QImage>
@@ -55,6 +60,15 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+
+// Qt's offscreen plugin on Windows reads fonts only from QT_QPA_FONTDIR (or Qt's lib/fonts),
+// not C:\Windows\Fonts: on a CI runner it has no font at all, and every glyph is an empty
+// box one em wide. (On Linux the same plugin then lists only generic names.)
+static bool noRealFonts() {
+    for (const QString &f : QFontDatabase().families())
+        if (!notepatraIsGenericFamily(f)) return false;
+    return true;
+}
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond)                                                                        \
@@ -561,9 +575,10 @@ static void testThemes(MainWindow &mw) {
         for (int y = row.top(); y <= row.bottom(); ++y)
             for (int x = row.left(); x <= row.right(); ++x)
                 far = qMax(far, qAbs(img.pixelColor(x, y).lightnessF() - got.lightnessF()));
+        // No font (Qt offscreen on Windows): text draws nothing, so no contrast to measure.
         EXPECT(QByteArray(theme) + ": candidate text contrasts with the paper (" +
-                   QByteArray::number(far, 'f', 2) + ")",
-               !row.isEmpty() && far > 0.45);
+                   QByteArray::number(far, 'f', 2) + (noRealFonts() ? ", no fonts: not measured" : "") + ")",
+               !row.isEmpty() && (far > 0.45 || noRealFonts()));
         key(ed, Qt::Key_Escape);
         ed->setModified(false);
     }
@@ -582,8 +597,17 @@ static void testPopupNoFocus(MainWindow &mw) {
                                              pop->focusPolicy() == Qt::NoFocus);
     EXPECT("the editor keeps focus", QApplication::focusWidget() == ed);
     const QRect caret(ed->viewport()->mapToGlobal(QPoint(0, 0)), ed->viewport()->size());
-    EXPECT("it sits over the editor, below the caret line",
-           caret.contains(pop->geometry().topLeft()) && pop->geometry().top() > caret.top());
+    const QRect pg = pop->geometry();
+    // Wider than the room right of the caret: moved left, its right edge on the screen's.
+    const QRect avail = pop->screen()->availableGeometry();
+    const bool heldLeft = pg.right() >= avail.right() - 4 &&
+                          caret.contains(QPoint(caret.left(), pg.top()));
+    EXPECT(QByteArray("it sits over the editor, below the caret line (popup ") +
+               QByteArray::number(pg.x()) + "," + QByteArray::number(pg.y()) + " " +
+               QByteArray::number(pg.width()) + "x" + QByteArray::number(pg.height()) + ", editor " +
+               QByteArray::number(caret.x()) + "," + QByteArray::number(caret.y()) + " " +
+               QByteArray::number(caret.width()) + "x" + QByteArray::number(caret.height()) + ")",
+           (caret.contains(pg.topLeft()) || heldLeft) && pg.top() > caret.top());
     key(ed, Qt::Key_Escape);
 }
 
@@ -1200,6 +1224,33 @@ static void testTextBeforeCaret() {
     const qint64 ms = t.elapsed();
     EXPECT(QByteArray("20 reads on a 20 MB line take under 20 ms (") + QByteArray::number(ms) + " ms)",
            ms < 20 && last.endsWith(QStringLiteral(" \"x")));
+
+    // SendScintilla returns a long: 32 bits on Windows, so a pointer read through it is cut
+    // in half and the read crashes there (it works on Linux and macOS). Pointer messages go
+    // through SendScintillaPtrResult, or the bytes are copied (SCI_GETTEXTRANGE).
+    const QRegularExpression ptrMsg(QStringLiteral(
+        R"(\bSendScintilla\s*\(\s*(?:\w+::)?SCI_(?:GETRANGEPOINTER|GETCHARACTERPOINTER|GETDOCPOINTER|)"
+        R"(GETDIRECTPOINTER|GETDIRECTFUNCTION|GETDIRECTSTATUSFUNCTION|CREATEDOCUMENT|CREATELOADER)\b)"));
+    QStringList offenders;
+    int scanned = 0;
+    const QString srcDir = QStringLiteral(NOTEPATRA_SOURCE_DIR "/src");
+    QDirIterator it(srcDir, {QStringLiteral("*.cpp"), QStringLiteral("*.h")}, QDir::Files,
+                    QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        ++scanned;
+        const QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
+        for (int i = 0; i < lines.size(); ++i) {
+            const QString code = lines.at(i).section(QStringLiteral("//"), 0, 0);
+            if (ptrMsg.match(code).hasMatch())
+                offenders << QDir(srcDir).relativeFilePath(f.fileName()) + QLatin1Char(':') +
+                                 QString::number(i + 1);
+        }
+    }
+    EXPECT(QByteArray("no pointer is read through SendScintilla's long result (") +
+               QByteArray::number(scanned) + " files; " + offenders.join(QLatin1Char(' ')).toUtf8() + ")",
+           scanned > 100 && offenders.isEmpty());
 }
 
 // The language-change note sits right under the interface language only.

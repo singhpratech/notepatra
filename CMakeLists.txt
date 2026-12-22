@@ -3544,7 +3544,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_composer.cp
     add_executable(test_typing_composer
         test_typing_composer.cpp ${TYPING_COMPOSER_SOURCES} ${HEADERS})
     add_dependencies(test_typing_composer rust_core)
-    target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     target_include_directories(test_typing_composer PRIVATE
         ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
         ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})

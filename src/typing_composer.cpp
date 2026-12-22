@@ -38,6 +38,17 @@ QColor mix(const QColor &a, const QColor &b, qreal t) {
                             a.blueF() + (b.blueF() - a.blueF()) * t);
 }
 
+// Bytes [from, to) of the document, copied. Not SCI_GETRANGEPOINTER: SendScintilla
+// returns a long, which on Windows is 32 bits and cuts the pointer in half.
+QByteArray documentBytes(QsciScintilla *ed, long from, long to) {
+    QByteArray buf;
+    if (to <= from) return buf;
+    buf.resize(int(to - from) + 1);
+    ed->SendScintilla(QsciScintillaBase::SCI_GETTEXTRANGE, from, to, buf.data());
+    buf.chop(1);
+    return buf;
+}
+
 bool isAsciiLetter(QChar c) {
     const ushort u = c.unicode();
     return (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z');
@@ -101,11 +112,7 @@ bool quoteOpenIn(const QString &text, QChar q) {
 
 // Inside a {% %} or {{ }} tag of a Jinja, Twig or Liquid template, just before `caret`.
 bool inTemplateTag(QsciScintilla *ed, long caret) {
-    const long from = qMax(0L, caret - 4000);
-    const auto *p = reinterpret_cast<const char *>(
-        ed->SendScintilla(QsciScintillaBase::SCI_GETRANGEPOINTER, from, caret - from));
-    if (!p) return false;
-    const QByteArray text = QByteArray::fromRawData(p, int(caret - from));
+    const QByteArray text = documentBytes(ed, qMax(0L, caret - 4000), caret);
     const int open = qMax(text.lastIndexOf("{%"), text.lastIndexOf("{{"));
     const int close = qMax(text.lastIndexOf("%}"), text.lastIndexOf("}}"));
     return open >= 0 && open > close;
@@ -364,13 +371,12 @@ void TypingComposer::commitPending() {
 QString TypingComposer::editorTextBeforeCaret(QsciScintilla *ed) {
     const long caret = ed->SendScintilla(QsciScintillaBase::SCI_GETCURRENTPOS);
     const long line = ed->SendScintilla(QsciScintillaBase::SCI_LINEFROMPOSITION, caret);
-    long from = qMax(ed->SendScintilla(QsciScintillaBase::SCI_POSITIONFROMLINE, line), caret - 4000);
-    const auto *p = reinterpret_cast<const char *>(
-        ed->SendScintilla(QsciScintillaBase::SCI_GETRANGEPOINTER, from, caret - from));
-    if (!p || caret <= from) return QString();
+    const long from =
+        qMax(ed->SendScintilla(QsciScintillaBase::SCI_POSITIONFROMLINE, line), caret - 4000);
+    const QByteArray text = documentBytes(ed, from, caret);
     int skip = 0;  // start on a whole UTF-8 character
-    while (skip < caret - from && (uchar(p[skip]) & 0xC0) == 0x80) ++skip;
-    return QString::fromUtf8(p + skip, int(caret - from) - skip);
+    while (skip < text.size() && (uchar(text.at(skip)) & 0xC0) == 0x80) ++skip;
+    return QString::fromUtf8(text.constData() + skip, text.size() - skip);
 }
 
 bool TypingComposer::composeAllowedAt(QsciScintilla *ed) {
