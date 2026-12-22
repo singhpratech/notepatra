@@ -86,6 +86,16 @@ static void key(Editor *ed, Qt::Key k, Qt::KeyboardModifiers m = Qt::NoModifier)
     QTest::keyClick(ed, k, m);
 }
 
+// The caret to the line start. QScintilla's macOS keys: Home scrolls to the
+// top and leaves the caret; Cmd+Left (Qt's Ctrl+Left there) is line start.
+static void lineStart(Editor *ed) {
+#ifdef Q_OS_MACOS
+    key(ed, Qt::Key_Left, Qt::ControlModifier);
+#else
+    key(ed, Qt::Key_Home);
+#endif
+}
+
 static void sendText(Editor *ed, const QString &text) {
     QKeyEvent press(QEvent::KeyPress, 0, Qt::NoModifier, text);
     QApplication::sendEvent(ed, &press);
@@ -124,7 +134,7 @@ static void testAsciiEditing(MainWindow &mw, const Run &r) {
     key(ed, Qt::Key_Backspace);
     EXPECT(lbl(r, "Backspace removes one character " + shown(ed->text())),
            ed->text() == "hello worl");
-    key(ed, Qt::Key_Home);
+    lineStart(ed);
     key(ed, Qt::Key_Delete);
     EXPECT(lbl(r, "Delete removes the next character " + shown(ed->text())),
            ed->text() == "ello worl");
@@ -198,7 +208,7 @@ static void testUndoGrouping(MainWindow &mw, const Run &r) {
            ed->text().isEmpty());
     ed->redo();
     EXPECT(lbl(r, "redo brings it back " + shown(ed->text())), ed->text() == "one two");
-    key(ed, Qt::Key_Home);
+    lineStart(ed);
     type(ed, "!");
     EXPECT(lbl(r, "typing at another place " + shown(ed->text())), ed->text() == "!one two");
     ed->undo();

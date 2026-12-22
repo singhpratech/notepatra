@@ -437,7 +437,11 @@ static void testCodeFile(MainWindow &mw, const QString &dir) {
     EXPECT(shown("and the keys type Latin", ed->text().section('\n', 2, 2)),
            ed->text().section('\n', 2, 2) == "z = kaam");
     ed->setCursorPosition(1, 0);
+#ifdef Q_OS_MACOS
+    key(ed, Qt::Key_Right, Qt::ControlModifier);  // Cmd+Right: End only scrolls on macOS
+#else
     key(ed, Qt::Key_End);
+#endif
     type(ed, "kaam");
     EXPECT(shown("after the closing quote is code again", ed->text().section('\n', 1, 1)),
            !tc->isComposing() && ed->text().section('\n', 1, 1) == u("y = \"काम\"kaam"));
@@ -875,10 +879,18 @@ static const char *const kComposingStyles[] = {
 
 static void testStyleTable(MainWindow &mw) {
     std::printf("-- the styles that compose, for every language\n");
-    QStringList langs;
+    // A top-level menu, or under Format in the compact menu bar (macOS).
+    QMenu *langMenu = nullptr;
+    const QString langTitle = QCoreApplication::translate("MainWindow", "&Language");
     for (QAction *top : mw.menuBar()->actions()) {
-        if (!top->menu() || top->text() != QCoreApplication::translate("MainWindow", "&Language")) continue;
-        for (QAction *a : top->menu()->actions()) {
+        if (!top->menu()) continue;
+        if (top->text() == langTitle) langMenu = top->menu();
+        for (QAction *sub : top->menu()->actions())
+            if (!langMenu && sub->menu() && sub->text() == langTitle) langMenu = sub->menu();
+    }
+    QStringList langs;
+    if (langMenu) {
+        for (QAction *a : langMenu->actions()) {
             if (a->isSeparator()) continue;
             if (a->menu()) {
                 if (a->text() == QCoreApplication::translate("MainWindow", "More Languages"))
