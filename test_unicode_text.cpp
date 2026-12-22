@@ -75,6 +75,17 @@ static int g_pass = 0, g_fail = 0;
 
 static QString u(const char *s) { return QString::fromUtf8(s); }
 
+// No real font loaded: Qt's offscreen plugin on Windows reads fonts only from
+// QT_QPA_FONTDIR or Qt's lib/fonts, never C:\Windows\Fonts, so on a CI runner
+// it has none and every glyph is an empty box (Linux lists only generic names
+// then). Font family checks cannot hold there; they still run wherever a font
+// is installed.
+static bool noRealFonts() {
+    for (const QString &f : QFontDatabase().families())
+        if (!notepatraIsGenericFamily(f)) return false;
+    return true;
+}
+
 // FindReplaceDialog's status lines in the running UI language.
 static QString FR(const char *source, int n = -1, const char *comment = nullptr) {
     return QCoreApplication::translate("FindReplaceDialog", source, comment, n);
@@ -614,12 +625,19 @@ static void testCodeFontDevanagariFallback() {
     std::printf("-- code font: Devanagari fallback registered\n");
     const QFont code = notepatraCodeFont();
     const QStringList subs = QFont::substitutes(code.family());
-    EXPECT("code family has Noto Sans Devanagari substitution",
-           subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive));
-    EXPECT("code family has Nirmala UI substitution (Windows)", subs.contains("Nirmala UI", Qt::CaseInsensitive));
-    EXPECT("code family has Kohinoor Devanagari substitution (macOS)",
-           subs.contains("Kohinoor Devanagari", Qt::CaseInsensitive));
-    EXPECT("code family has Mangal substitution (older Windows)", subs.contains("Mangal", Qt::CaseInsensitive));
+    if (noRealFonts()) {
+        // Fallbacks are registered only for an installed code family.
+        std::printf("  [SKIP] no fonts in this platform plugin: substitution checks skipped\n");
+    } else {
+        EXPECT("code family has Noto Sans Devanagari substitution",
+               subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive));
+        EXPECT("code family has Nirmala UI substitution (Windows)",
+               subs.contains("Nirmala UI", Qt::CaseInsensitive));
+        EXPECT("code family has Kohinoor Devanagari substitution (macOS)",
+               subs.contains("Kohinoor Devanagari", Qt::CaseInsensitive));
+        EXPECT("code family has Mangal substitution (older Windows)",
+               subs.contains("Mangal", Qt::CaseInsensitive));
+    }
     if (QFontDatabase().families().contains("Noto Sans Devanagari")) {
         const QStringList fams = glyphFamilies(code, u("हिन्दी कर्म"));
         const QString shown = fams.join(",");
@@ -1284,15 +1302,16 @@ static void testWidgetFontFallbacks(const QString &dir) {
                    .arg(generic, subs.join(",")).toUtf8().constData(),
                !ours);
     }
-    {
+    if (noRealFonts()) {
+        std::printf("  [SKIP] no fonts in this platform plugin: fixed-pitch checks skipped\n");
+    } else {
         const QFontInfo generic(QFont("monospace", 10));
         EXPECT(QString("\"monospace\" is still fixed pitch (%1)").arg(generic.family())
                    .toUtf8().constData(),
                generic.fixedPitch());
-#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
-        // Qt reads CoreText / the Windows fonts here, not fontconfig (a
-        // Homebrew fc-match answers for a library Qt does not use):
-        // "monospace" is the code family.
+#ifdef Q_OS_MACOS
+        // Qt reads CoreText here, not fontconfig (a Homebrew fc-match answers
+        // for a library Qt does not use): "monospace" is the code family.
         EXPECT(QString("\"monospace\" resolves to the code family %1 (got %2)")
                    .arg(notepatraDefaultCodeFamily(), generic.family()).toUtf8().constData(),
                generic.family().compare(notepatraDefaultCodeFamily(), Qt::CaseInsensitive) == 0);

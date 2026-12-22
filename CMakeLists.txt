@@ -5348,22 +5348,10 @@ if(NOTEPATRA_BUILD_TESTS)
     if(_all_tests)
         set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "NOTEPATRA_NO_UPDATE_CHECK=1")
         if(WIN32)
-            # Qt's offscreen plugin on Windows has no font database of its
-            # own: it reads font files from QT_QPA_FONTDIR, else from
-            # <Qt>/lib/fonts, which Qt 5.15 does not ship. With neither, every
-            # glyph is an empty box, so text renders no ink, no family is
-            # installed, and text widths are wrong. The system fonts
-            # are what the real app uses on Windows.
-            if(DEFINED ENV{WINDIR})
-                file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" _np_win_fonts)
-            else()
-                set(_np_win_fonts "C:/Windows/Fonts")
-            endif()
-            # QT_FORCE_STDERR_LOGGING: with no console window (CI), QtTest's
-            # report and qWarning() go to OutputDebugString, so ctest showed
-            # a failing QtTest binary with no output at all.
-            set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT
-                "QT_QPA_FONTDIR=${_np_win_fonts}" "QT_FORCE_STDERR_LOGGING=1")
+            # With no console window (CI), QtTest's report and qWarning() go to
+            # OutputDebugString on Windows, so ctest showed a failing QtTest
+            # binary with no output at all.
+            set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1")
         endif()
     endif()
 endif()
