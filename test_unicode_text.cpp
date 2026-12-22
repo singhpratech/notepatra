@@ -54,6 +54,7 @@
 #include <QGlyphRun>
 #include <QRawFont>
 #include <QTextLayout>
+#include <QTextCodec>
 
 #include <algorithm>
 #include <cstdio>
@@ -155,6 +156,19 @@ static void writeFile(const QString &path, const QByteArray &bytes) {
     f.close();
 }
 
+// Find All in Find in Files, run with Windows-1252 as the system code page, as
+// on a Western-European Windows PC. Qt 5 reads a bare QTextStream in the system
+// code page, so there no UTF-8 Hindi or CJK file ever matched; the UTF-8 code
+// page of Linux and macOS hid it.
+static void findAllInFiles(QWidget *fifTab) {
+    QTextCodec *const was = QTextCodec::codecForLocale();
+    QTextCodec *const cp1252 = QTextCodec::codecForName("Windows-1252");
+    if (cp1252) QTextCodec::setCodecForLocale(cp1252);
+    else EXPECT("Windows-1252 codec available (setup)", false);
+    buttonNamed(fifTab, "Find All")->click();
+    QTextCodec::setCodecForLocale(was);
+}
+
 struct FindUi {
     QWidget *findTab = nullptr, *replTab = nullptr, *fifTab = nullptr;
     QComboBox *findInput = nullptr, *replFind = nullptr, *replWith = nullptr;
@@ -240,11 +254,11 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
     ui.fifFilter->setCurrentText("fif.txt");
     checkNamed(ui.fifTab, "Whole word")->setChecked(true);
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("whole-word Find in Files on CJK finds 2 hits",
            dialogStatus(&dlg).startsWith(fifText(2, 1)));
     ui.fifFind->setCurrentText(u("कर्म"));
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("whole-word Find in Files on Hindi finds 2 hits",
            dialogStatus(&dlg).startsWith(fifText(2, 1)));
     checkNamed(ui.fifTab, "Whole word")->setChecked(false);
@@ -508,13 +522,13 @@ static void testQtRegexUnicode(MainWindow &mw, const QString &dir) {
     ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
     ui.fifFilter->setCurrentText("fif8.txt");
     checkNamed(ui.fifTab, "Whole word")->setChecked(true);
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("whole-word Find in Files lists exactly the 1 matching line",
            listedLines(mw) == 1);
     checkNamed(ui.fifTab, "Whole word")->setChecked(false);
     checkNamed(ui.fifTab, "Regex")->setChecked(true);
     ui.fifFind->setCurrentText(u("^\\w+$"));
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("regex ^\\w+$ lists the one-word Hindi line and the ASCII line",
            listedLines(mw) == 2);
     checkNamed(ui.fifTab, "Regex")->setChecked(false);
@@ -1018,7 +1032,7 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     ui.fifFind->setCurrentText(composed);
     ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
     ui.fifFilter->setCurrentText("nukta.txt");
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("Find in Files finds both spellings",
            dialogStatus(&dlg).startsWith(fifText(2, 1)));
 
@@ -2180,8 +2194,17 @@ int main(int argc, char *argv[]) {
 
     qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
     QApplication app(argc, argv);
+    // Settings, sessions and recent files go to the throwaway folder.
+    const QString appCfg = QDir::cleanPath(QDir::fromNativeSeparators(Config::appConfigDirPath()));
+    EXPECT(QString("the app config dir is in the test's own folder (%1)").arg(appCfg).toUtf8().constData(),
+           appCfg.startsWith(QDir::cleanPath(cfg.path()) + QLatin1Char('/')));
+#ifndef Q_OS_WIN
+    // Not on Windows: Qt 5 takes the home folder from the user's profile
+    // (GetUserProfileDirectory on the process token), never from HOME or
+    // USERPROFILE, so no test can move it there; APPDATA above moves the config.
     EXPECT(QString("the test runs in its own home (%1)").arg(QDir::homePath()).toUtf8().constData(),
            QDir(QDir::homePath()).canonicalPath() == QDir(cfg.path()).canonicalPath());
+#endif
 
     QTemporaryDir wd;
     const QString path = wd.path() + "/sample.txt";
