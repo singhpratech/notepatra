@@ -439,6 +439,23 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     urlEdit->setPlaceholderText(tr("Leave empty to use the default for the chosen backend"));
     urlRow->addWidget(urlEdit, 1);
     aiLay->addLayout(urlRow);
+    // http:// to a public host: refused when typed here (save below). A value
+    // stored earlier is kept, so it does not block the other settings, and this
+    // note under the field says what is wrong with it.
+    const QString insecureBaseUrlText =
+        tr("The Base URL uses http:// to a public host. Your API key would "
+           "be sent in plaintext and visible to anyone on the network path.\n\n"
+           "Use https:// or leave the Base URL empty.");
+    auto *insecureUrlNote = new QLabel(insecureBaseUrlText);
+    insecureUrlNote->setObjectName(QStringLiteral("insecureBaseUrlNote"));
+    insecureUrlNote->setWordWrap(true);
+    aiLay->addWidget(insecureUrlNote);
+    auto showInsecureNote = [insecureUrlNote](const QString &text) {
+        insecureUrlNote->setVisible(NotepatraNetworkPolicy::checkAiBaseUrl(text, QString()) ==
+                                    NotepatraNetworkPolicy::AiBaseUrlVerdict::InsecureHttp);
+    };
+    showInsecureNote(urlEdit->text());
+    connect(urlEdit, &QLineEdit::textChanged, insecureUrlNote, showInsecureNote);
 
     auto *keyRow = new QHBoxLayout;
     keyRow->addWidget(new QLabel(tr("API Key:")));
@@ -485,57 +502,36 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         // Free-form URL that the AI client sends the API key + prompts to.
         // Hard-reject malformed input and plain-http public hosts; warn-and-confirm
         // for any host outside the vendor allowlist (an attacker-controlled "faster mirror"
-        // would otherwise harvest API keys silently).
-        const QString proposedBaseUrl = urlEdit->text().trimmed();
-        if (!proposedBaseUrl.isEmpty()) {
-            const QUrl probe = QUrl::fromUserInput(proposedBaseUrl);
-            if (!probe.isValid() || probe.host().isEmpty() ||
-                (probe.scheme() != "http" && probe.scheme() != "https")) {
-                QMessageBox::warning(this, tr("Invalid Base URL"),
-                    tr("The Base URL does not look like a valid http(s) URL.\n\n"
-                       "Example: https://api.openai.com/v1\n"
-                       "Or leave empty to use the default for the chosen backend."));
-                return false;
-            }
-            if (probe.scheme().compare("http", Qt::CaseInsensitive) == 0 &&
-                !NotepatraNetworkPolicy::isPrivateNetworkHost(probe)) {
-                QMessageBox::warning(this, tr("Insecure Base URL"),
-                    tr("The Base URL uses http:// to a public host. Your API key would "
-                       "be sent in plaintext and visible to anyone on the network path.\n\n"
-                       "Use https:// or leave the Base URL empty."));
-                return false;
-            }
-            static const QStringList kVendorSuffixes = {
-                QStringLiteral("openai.com"),
-                QStringLiteral("openai.azure.com"),
-                QStringLiteral("openrouter.ai"),
-                QStringLiteral("anthropic.com"),
-                QStringLiteral("googleapis.com"),
-                QStringLiteral("ollama.com"),
-                QStringLiteral("mistral.ai"),
-                QStringLiteral("groq.com"),
-                QStringLiteral("cohere.ai"),
-            };
-            const QString host = probe.host().toLower();
-            bool isVendor = false;
-            for (const QString &suffix : kVendorSuffixes) {
-                if (host == suffix || host.endsWith(QStringLiteral(".") + suffix)) {
-                    isVendor = true;
-                    break;
-                }
-            }
-            if (!isVendor && !NotepatraNetworkPolicy::isPrivateNetworkHost(probe)) {
-                const auto reply = QMessageBox::question(
-                    this, tr("Non-vendor Base URL"),
-                    tr("You are about to send your API key and chat prompts to a "
-                       "non-vendor host:\n\n    %1\n\n"
-                       "Only continue if you explicitly trust this host. A malicious "
-                       "\"faster mirror\" URL is a known way to harvest API keys.\n\n"
-                       "Continue?").arg(host),
-                    QMessageBox::Yes | QMessageBox::No,
-                    QMessageBox::No);
-                if (reply != QMessageBox::Yes) return false;
-            }
+        // would otherwise harvest API keys silently). Only a value changed in this
+        // dialog is checked: a stored one must not block saving anything else.
+        using NotepatraNetworkPolicy::AiBaseUrlVerdict;
+        switch (NotepatraNetworkPolicy::checkAiBaseUrl(urlEdit->text(),
+                                                       Config::instance().aiBaseUrl)) {
+        case AiBaseUrlVerdict::Accept:
+            break;
+        case AiBaseUrlVerdict::Invalid:
+            QMessageBox::warning(this, tr("Invalid Base URL"),
+                tr("The Base URL does not look like a valid http(s) URL.\n\n"
+                   "Example: https://api.openai.com/v1\n"
+                   "Or leave empty to use the default for the chosen backend."));
+            return false;
+        case AiBaseUrlVerdict::InsecureHttp:
+            QMessageBox::warning(this, tr("Insecure Base URL"), insecureBaseUrlText);
+            return false;
+        case AiBaseUrlVerdict::ConfirmNonVendor: {
+            const QString host = QUrl::fromUserInput(urlEdit->text().trimmed()).host().toLower();
+            const auto reply = QMessageBox::question(
+                this, tr("Non-vendor Base URL"),
+                tr("You are about to send your API key and chat prompts to a "
+                   "non-vendor host:\n\n    %1\n\n"
+                   "Only continue if you explicitly trust this host. A malicious "
+                   "\"faster mirror\" URL is a known way to harvest API keys.\n\n"
+                   "Continue?").arg(host),
+                QMessageBox::Yes | QMessageBox::No,
+                QMessageBox::No);
+            if (reply != QMessageBox::Yes) return false;
+            break;
+        }
         }
 
         auto &cfg2 = Config::instance();
