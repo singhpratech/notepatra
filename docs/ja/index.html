@@ -84,7 +84,7 @@
       "operatingSystem": ["Linux", "Windows", "macOS"],
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
-      "description": "独自のC++17/Rustコアを持つ、Qt5 + QScintillaベースのネイティブコードエディター。AI時代のために作られています。実行ファイル本体はどのプラットフォームでも約18 MB（Linux x64では18.3 MB）。Liteのダウンロードサイズは5.3 MB（Linux x64 tar.gz）、28.8 MB（Qt同梱のmacOS DMG）、45.5 MB（Qt DLL同梱のWindows MSI）。238種類のファイル形式、82言語のレキサー、JSON / HTML / SQLの修正機能。AIドックのドロップダウンには6つのバックエンドを搭載：Ollama、llama.cpp（GGUF）、OpenRouter、Ollama Cloud、OpenAI、Azure OpenAI。llama.cppの項目にはURLを自由に設定できるため、OpenAI互換サーバーならどれにでも接続できます。ずっと無料。Linux、Windows、macOS対応。",
+      "description": "独自のC++17/Rustコアを持つ、Qt5 + QScintillaベースのネイティブコードエディター。AI時代のために作られています。実行ファイル本体はどのプラットフォームでも約18 MB（Linux x64では18.3 MB）。Liteのダウンロードサイズは7.7 MB（Linux x64 tar.gz）、31.1 MB（Qt同梱のmacOS DMG）、50.5 MB（Qt DLL同梱のWindows MSI）。238種類のファイル形式、82言語のレキサー、JSON / HTML / SQLの修正機能。AIドックのドロップダウンには6つのバックエンドを搭載：Ollama、llama.cpp（GGUF）、OpenRouter、Ollama Cloud、OpenAI、Azure OpenAI。llama.cppの項目にはURLを自由に設定できるため、OpenAI互換サーバーならどれにでも接続できます。ずっと無料。Linux、Windows、macOS対応。",
       "softwareVersion": "0.1.139",
       "fileSize": "18.3 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
@@ -173,7 +173,7 @@
           "name": "Notepatraのバイナリのサイズはどのくらいですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatraの実行ファイル本体は、どのプラットフォームでも約18 MB（Linux x64では18.3 MB）です。最新のv0.1.139のダウンロードサイズは、Linux x64 tar.gzが5.3 MB、Linux ARM64 tar.gzが5.0 MB、macOS DMG（Qt同梱）が28.8 MB、Windowsは（Qt + QScintillaのDLL同梱で）MSIが45.5 MB、NSISが33.5 MB、ポータブルzipが38.3 MB です。Windowsではインストール後のディスク使用量が約75-85 MB になります。これはMSIが圧縮されたペイロードから同梱のQt5 DLLとQScintilla DLLを展開するためで、Qtアプリのインストーラーではごく普通のことです。LinuxではQt5をディストリビューションのリポジトリから使うため、インストール後もとても小さいままです（ディスク上で約18.3 MB / 本体のみ）。Notepatraのインストールサイズは、プラットフォームによって約18.3–85 MB です。"
+            "text": "Notepatraの実行ファイル本体は、どのプラットフォームでも約18 MB（Linux x64では18.3 MB）です。最新のv0.1.139のダウンロードサイズは、Linux x64 tar.gzが7.7 MB、Linux ARM64 tar.gzが7.4 MB、macOS DMG（Qt同梱）が31.1 MB、Windowsは（Qt + QScintillaのDLL同梱で）MSIが50.5 MB、NSISが35.6 MB、ポータブルzipが40.5 MB です。Windowsではインストール後のディスク使用量が約75-85 MB になります。これはMSIが圧縮されたペイロードから同梱のQt5 DLLとQScintilla DLLを展開するためで、Qtアプリのインストーラーではごく普通のことです。LinuxではQt5をディストリビューションのリポジトリから使うため、インストール後もとても小さいままです（ディスク上で約18.3 MB / 本体のみ）。Notepatraのインストールサイズは、プラットフォームによって約18.3–85 MB です。"
           }
         },
         {
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.139 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI時代のためのコードエディター</h1>
-        <p>小さなネイティブバイナリ（本体のみで約18 MB、Linuxでは圧縮時約5.3 MB）。C++とRustで開発。238種類のファイル形式・82言語のレキサー。JSON / HTML / SQLのフォーマッターを搭載し、JSONとかっこの修復は直し方がひとつに決まる場合だけ自動で行い、それ以外はローカルAIが補います。<strong>AIは既定でローカル。クラウドのLLMは使うと決めたときだけ。</strong>公開AIエンドポイントとの通信を構造上できなくしたバイナリが必要なら、<a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AIビルド</a>を選んでください。<strong>v0.1.139の新機能：</strong>10言語のインターフェイス、音訳入力、スクリーンキーボード、絵文字と記号のピッカー、そしてモデルのコンテキストウィンドウに収まるAIアシスタントのターン。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCPサーバー</a>の119個のツール（編集、タブ、Git、SQL、Noter、REST。書き込みはすべてあなたの承認が必要）で、Claude、Codex、その他あらゆるMCPクライアントをエディターに直接つなげます。</p>
+        <p>小さなネイティブバイナリ（本体のみで約18 MB、Linuxでは圧縮時約7.7 MB）。C++とRustで開発。238種類のファイル形式・82言語のレキサー。JSON / HTML / SQLのフォーマッターを搭載し、JSONとかっこの修復は直し方がひとつに決まる場合だけ自動で行い、それ以外はローカルAIが補います。<strong>AIは既定でローカル。クラウドのLLMは使うと決めたときだけ。</strong>公開AIエンドポイントとの通信を構造上できなくしたバイナリが必要なら、<a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AIビルド</a>を選んでください。<strong>v0.1.139の新機能：</strong>10言語のインターフェイス、音訳入力、スクリーンキーボード、絵文字と記号のピッカー、そしてモデルのコンテキストウィンドウに収まるAIアシスタントのターン。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCPサーバー</a>の119個のツール（編集、タブ、Git、SQL、Noter、REST。書き込みはすべてあなたの承認が必要）で、Claude、Codex、その他あらゆるMCPクライアントをエディターに直接つなげます。</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="OS別のインストールコマンド">
@@ -517,26 +517,26 @@
             <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux x64</h4>
-                <p>バイナリ・5.3 MB .tar.gz</p>
+                <p>バイナリ・7.7 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux ARM64</h4>
-                <p>aarch64・Raspberry Pi 5・5.0 MB .tar.gz</p>
+                <p>aarch64・Raspberry Pi 5・7.4 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🍎</div>
                 <h4>macOS Apple Silicon</h4>
-                <p>M1 / M2 / M3 / M4・28.8 MB .dmg</p>
+                <p>M1 / M2 / M3 / M4・31.1 MB .dmg</p>
                 <p class="download-note">まだ公証（notarization）を受けていません。初回起動時は、一度開いてから「システム設定 › プライバシーとセキュリティ › このまま開く」を選んでください（macOS 15以降）。macOS 14以前では「右クリック › 開く」を使います。</p>
                 <span class="download-btn">.dmg</span>
             </a>
             <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🪟</div>
                 <h4>Windows x64</h4>
-                <p>38.3 MB zip・45.5 MB MSI・33.5 MB setup.exe</p>
+                <p>40.5 MB zip・50.5 MB MSI・35.6 MB setup.exe</p>
                 <p class="download-note">まだAuthenticode署名はありません。SmartScreenの警告が出たら「詳細情報 › 実行」を選んでください。</p>
                 <span class="download-btn">.zip / .msi / .exe</span>
             </a>
@@ -1040,7 +1040,7 @@
             </div>
             <div class="feature-card">
                 <h3>バイナリのサイズはどのくらいですか？</h3>
-                <p>実行ファイル本体は、どのプラットフォームでも<strong>約18 MB</strong>（Linux x64では18.3 MB）です。v0.1.139のダウンロードサイズ：Linux x64 tar.gzが<strong>5.3 MB</strong>・Linux ARM64 tar.gzが<strong>5.0 MB</strong>・macOS DMGが<strong>28.8 MB</strong>・WindowsはMSIが<strong>45.5 MB</strong> / NSISが<strong>33.5 MB</strong> / ポータブルzipが<strong>38.3 MB</strong>。<strong>Windowsにインストールすると</strong>、MSIが圧縮されたペイロードから同梱のQt5 + QScintilla DLLを展開するため、ディスク使用量は約75-85 MB に増えます。これはQtベースのインストーラーならどれでも普通のことです。LinuxではQtがシステムのパッケージなので、とても小さいままです（ディスク上で約18 MB）。macOSとWindowsでは、どこでも動くようにQt + QScintillaのDLLを同梱しています。</p>
+                <p>実行ファイル本体は、どのプラットフォームでも<strong>約18 MB</strong>（Linux x64では18.3 MB）です。v0.1.139のダウンロードサイズ：Linux x64 tar.gzが<strong>7.7 MB</strong>・Linux ARM64 tar.gzが<strong>7.4 MB</strong>・macOS DMGが<strong>31.1 MB</strong>・WindowsはMSIが<strong>50.5 MB</strong> / NSISが<strong>35.6 MB</strong> / ポータブルzipが<strong>40.5 MB</strong>。<strong>Windowsにインストールすると</strong>、MSIが圧縮されたペイロードから同梱のQt5 + QScintilla DLLを展開するため、ディスク使用量は約75-85 MB に増えます。これはQtベースのインストーラーならどれでも普通のことです。LinuxではQtがシステムのパッケージなので、とても小さいままです（ディスク上で約18 MB）。macOSとWindowsでは、どこでも動くようにQt + QScintillaのDLLを同梱しています。</p>
             </div>
             <div class="feature-card">
                 <h3>私のコードはクラウドに送られますか？</h3>
