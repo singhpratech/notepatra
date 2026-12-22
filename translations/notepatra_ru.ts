@@ -4056,10 +4056,10 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>файл базы данных, запись в который ожидает %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2451"/>
+        <location filename="../src/mainwindow.cpp" line="+2453"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location filename="../src/mcp_host_control.cpp" line="+904"/>
         <location line="+146"/>
         <source>a query from an MCP client</source>
         <translation>запрос от MCP-клиента</translation>
@@ -4149,13 +4149,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+316"/>
+        <location filename="../src/editor.cpp" line="+317"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 пкс, %2 пкс</translation>
     </message>
     <message numerus="yes">
-        <location line="+269"/>
+        <location line="+277"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4165,7 +4165,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+629"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>Выделите шестнадцатеричный код, например 1F525, или один символ.</translation>
     </message>
@@ -4210,7 +4210,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>Документ доступен только для чтения.</translation>
     </message>
     <message>
-        <location line="+503"/>
+        <location line="+514"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>«%1» не открыт: %2 ГБ превышает ваш лимит памяти %3 ГБ. Увеличьте его в разделе «Параметры → Правка → Большие файлы» и откройте файл снова.</translation>
     </message>
@@ -4545,7 +4545,7 @@ Notepatra может его открыть, но для загрузки нуж�
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+212"/>
+        <location filename="../src/findreplace.cpp" line="+211"/>
         <source>Find / Replace</source>
         <translation>Найти / Заменить</translation>
     </message>
@@ -4860,7 +4860,7 @@ Notepatra может его открыть, но для загрузки нуж�
         <translation>Нигде не найдено: «%1»</translation>
     </message>
     <message numerus="yes">
-        <location line="+474"/>
+        <location line="+476"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>Помечены первые %1 из %n вхождения — ограничение ради производительности на больших файлах</numerusform>
@@ -4882,7 +4882,7 @@ Notepatra может его открыть, но для загрузки нуж�
         <translation type="vanished">Подсчёт: «%2» — совпадений: %1</translation>
     </message>
     <message>
-        <location line="-436"/>
+        <location line="-438"/>
         <source>Untitled</source>
         <translation>Без имени</translation>
     </message>
@@ -4903,7 +4903,7 @@ Notepatra может его открыть, но для загрузки нуж�
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+291"/>
+        <location line="+293"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n совпадение</numerusform>
@@ -4912,9 +4912,9 @@ Notepatra может его открыть, но для загрузки нуж�
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-290"/>
+        <location line="-292"/>
         <location line="+198"/>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n файл</numerusform>
@@ -4923,7 +4923,7 @@ Notepatra может его открыть, но для загрузки нуж�
         </translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
         <translation>Заменить все в открытых: %1 (%2)</translation>
@@ -4938,13 +4938,13 @@ Notepatra может его открыть, но для загрузки нуж�
         </translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+94"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>Найти в файлах: %1 (%2)</translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-207"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>Заменено 1 вхождение — выделено следующее совпадение</translation>
@@ -5006,7 +5006,7 @@ Notepatra может его открыть, но для загрузки нуж�
         </translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+133"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>Найти в файлах: 0 совпадений для «%1»</translation>
     </message>
@@ -5992,7 +5992,7 @@ Notepatra может его открыть, но для загрузки нуж�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1793"/>
+        <location filename="../src/mainwindow.cpp" line="-1794"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6371,7 +6371,7 @@ Notepatra может его открыть, но для загрузки нуж�
         <translation>Открыть файлы</translation>
     </message>
     <message>
-        <location line="+2378"/>
+        <location line="+2379"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>Не удалось сохранить</translation>
@@ -6885,7 +6885,7 @@ Nothing was renamed.</source>
         <translation>Метка времени ISO 8601</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+77"/>
         <source>&amp;Search</source>
         <translation>П&amp;оиск</translation>
     </message>
@@ -7406,7 +7406,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 Вся обработка ЛОКАЛЬНАЯ. Ничего не покидает ваш компьютер.</translation>
     </message>
     <message>
-        <location line="-4436"/>
+        <location line="-4441"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7624,7 +7624,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2831"/>
+        <location line="+2832"/>
         <source>Save as UTF-8</source>
         <translation>Сохранить в UTF-8</translation>
     </message>
@@ -7772,7 +7772,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>&amp;Фонетический ввод</translation>
     </message>
     <message>
-        <location line="+737"/>
+        <location line="+741"/>
         <source>On-Screen Keyboard</source>
         <translation>Экранная клавиатура</translation>
     </message>
@@ -8105,12 +8105,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2600"/>
+        <location line="+2602"/>
         <source>Compare</source>
         <translation>Сравнить</translation>
     </message>
     <message>
-        <location line="-2600"/>
+        <location line="-2602"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>Для сравнения нужны как минимум 2 открытые вкладки.</translation>
     </message>
@@ -8522,7 +8522,7 @@ Restart Notepatra.</source>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;Первый редактор, созданный для эпохи ИИ.&lt;/p&gt;&lt;p&gt;Молниеносный нативный редактор кода для Linux, macOS и Windows.&lt;br&gt;Нативный C++ + Rust. Без Electron.&lt;br&gt;Расширений файлов: %3 · лексеров языков: %4. Система плагинов. Файлы до 2 ГБ.&lt;br&gt;6 ИИ-бэкендов — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Никакой телеметрии.&lt;/p&gt;&lt;p&gt;Сайт: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Исходный код: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Идея — &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Создано с помощью Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2085"/>
+        <location line="+2150"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Ввод: %1</translation>
@@ -8532,7 +8532,7 @@ Restart Notepatra.</source>
         <translation type="vanished">Макрос воспроизведён раз: %1.</translation>
     </message>
     <message>
-        <location line="-2347"/>
+        <location line="-2412"/>
         <source>&amp;Save Current Macro...</source>
         <translation>&amp;Сохранить текущий макрос...</translation>
     </message>
@@ -9070,7 +9070,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Вкладка сеанса пропущена — файл больше не существует: %1</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+125"/>
         <source>…and %1 more</source>
         <translation>…и ещё %1</translation>
     </message>
@@ -10293,7 +10293,7 @@ Staged files:
         <translation>длина : %1   строк : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4368"/>
+        <location filename="../src/mainwindow.cpp" line="-4374"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>CR LF (Windows)</translation>
@@ -11445,7 +11445,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+59"/>
+        <location filename="../src/preferences.cpp" line="+60"/>
         <source>Preferences</source>
         <translation>Параметры</translation>
     </message>
@@ -11494,7 +11494,19 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>%1 включает и выключает фонетический ввод.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+6"/>
+        <source>Turn on typing automatically in text</source>
+        <extracomment>Preferences &gt; General &gt; Language: phonetic typing turns itself on where you write text.</extracomment>
+        <translation>Автоматически включать фонетический ввод в тексте</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>On in plain text and Markdown, the Find boxes, the AI prompt and Noter; off in code files and in number, path and password fields. %1 still turns it on or off where you are.</source>
+        <extracomment>Tooltip of &quot;Turn on typing automatically in text&quot;; %1 = the key that turns typing on and off.</extracomment>
+        <translation>Включён в обычном тексте и Markdown, полях поиска, запросе к ИИ и Noter; выключен в файлах кода и в полях чисел, путей и паролей. %1 по-прежнему включает и выключает его там, где вы находитесь.</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>Toolbar</source>
         <translation>Панель инструментов</translation>
     </message>
@@ -13684,7 +13696,7 @@ Sending…</source>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+262"/>
+        <location filename="../src/typing_composer.cpp" line="+269"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>Вы вводите:</translation>

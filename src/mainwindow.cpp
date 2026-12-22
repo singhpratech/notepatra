@@ -331,6 +331,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "shortcut_hints.h"
 #include "typing_composer.h"
 #include "typing_flush.h"
+#include "typing_auto.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
 
@@ -1692,7 +1693,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTab);
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int) {
         if (Editor *ed = m_tabs->currentEditor()) m_lastEditor = ed;
-        if (m_typing) m_typing->attach(m_tabs->currentEditor());
+        if (m_typing) attachTypingTargets();  // also a Noter tab's body
+        updateTypingIndicator();
         if (m_macroRecording && m_macro) {
             m_macro->endRecording();
             m_savedMacro = m_macro->save();
@@ -4712,7 +4714,11 @@ void MainWindow::buildMenus() {
     m_typingAct->setCheckable(true);
     m_typingAct->setShortcut(Shortcuts::phoneticTyping());
     m_typingAct->setEnabled(!npTypingSchemes().isEmpty());
-    connect(m_typingAct, &QAction::triggered, this, [this](bool on) { setTypingEnabled(on); });
+    connect(m_typingAct, &QAction::triggered, this, [this](bool on) {
+        // In automatic mode the key flips the focused field, whatever the action showed.
+        if (m_typing && typingAutoActive()) on = !typingEnabled();
+        setTypingEnabled(on);
+    });
     m_typingMenu->addSeparator();
     m_typingLangGroup = new QActionGroup(this);
     m_typingLangGroup->setExclusive(true);
@@ -7857,8 +7863,10 @@ void MainWindow::runStartupNow() {
     m_startupDone = true;
     scheduleRemoteOpenFlush();
 
-    // Phonetic typing comes back on only if it was on at the last quit.
-    if (!m_standaloneNoSession && Config::instance().typingOn) setTypingEnabled(true);
+    // Phonetic typing comes back on only if it was on at the last quit
+    // (window-wide mode; in automatic mode each field starts by its rule).
+    if (!m_standaloneNoSession && !typingAutoActive() && Config::instance().typingOn)
+        setTypingEnabled(true);
 
     // Clears BOTH marker stages (restoreSession's "<pid> <ms>" and the
     // "cliopen" overwrite above). Standalone windows and live-owner skips
@@ -8184,7 +8192,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     if (m_vkb && m_vkb->isOpen()) m_vkb->saveState();
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();
-        Config::instance().typingOn = typingEnabled();
+        if (!typingAutoActive()) Config::instance().typingOn = typingEnabled();
         Config::instance().save();
     }
 
@@ -9053,36 +9061,89 @@ void MainWindow::applyConfigEverywhere() {
     applyTypingSettings();
 }
 
-bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabled(); }
+bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabledFor(typingTarget()); }
+
+// Automatic typing is on when the preference says so, or (never changed) for
+// a Hindi interface. Read each time: the interface language may change.
+bool MainWindow::typingAutoActive() const {
+    return !npTypingSchemes().isEmpty() &&
+           npTypingAutoOn(Config::instance().typingAuto, UiLanguage::inEffect());
+}
+
+// The field or editor typing acts on: the focused one when the composer
+// filters it, else the current editor tab.
+QWidget *MainWindow::typingTarget() const {
+    if (m_typing)
+        if (QWidget *w = m_typing->attachedOwner(QApplication::focusWidget())) return w;
+    return m_tabs ? m_tabs->currentEditor() : nullptr;
+}
+
+// Whether typing starts on in `w` in automatic mode (nullopt: not automatic).
+// Editors: plain text and Markdown on, every other language off. The Find
+// dialog's search fields follow the current document (so "print" stays Latin
+// over a Python file), Go To and other number fields are off. The AI prompt and
+// a Noter note body are text.
+std::optional<bool> MainWindow::typingAutoFor(QWidget *w) const {
+    if (!w || !typingAutoActive()) return std::nullopt;
+    if (auto *ed = qobject_cast<Editor *>(w)) return npTypingAutoLanguage(ed->language());
+    if (!npTypingAutoField(w)) return false;
+    if (m_findDialog && m_findDialog->typingFields().contains(w)) {
+        Editor *doc = m_tabs ? m_tabs->currentEditor() : nullptr;
+        return !doc || npTypingAutoLanguage(doc->language());
+    }
+    return true;
+}
 
 void MainWindow::ensureTypingComposer() {
     if (m_typing) return;
     m_typing = new TypingComposer(&typingConvert, this);
+    m_typing->setAutoPolicy([this](QWidget *w) { return typingAutoFor(w); });
     attachTypingTargets();
-    connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) {
-        if (m_typingAct) m_typingAct->setChecked(typingEnabled());
-        updateTypingIndicator();
-    });
+    connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) { updateTypingIndicator(); });
+    // The indicator follows the focused field.
+    m_typingFocusConn =
+        connect(qApp, &QApplication::focusChanged, this, [this]() { updateTypingIndicator(); });
+    // A word picked from the typing popup (Enter, a click): Hindi suggestions
+    // for it, counting the keys it took toward the completion threshold.
+    connect(m_typing, &TypingComposer::wordPicked, this,
+            [](QWidget *target, const QString &, const QString &typed) {
+                if (auto *ed = qobject_cast<Editor *>(target))
+                    ed->showUnicodeWordCompletion(true, int(typed.size()));
+            });
     applyTypingSettings();
 }
 
-// Every editor tab, the Find dialog's text fields and the AI prompt box.
+// Every editor tab, a Noter tab's note body, the Find dialog's text fields and
+// the AI prompt box.
 void MainWindow::attachTypingTargets() {
     if (!m_typing) return;
-    for (int i = 0; i < m_tabs->count(); ++i)
-        if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
+    for (int i = 0; i < m_tabs->count(); ++i) {
+        if (Editor *e = m_tabs->editorAt(i)) {
+            m_typing->attach(e);
+            // A language change can turn automatic typing on or off there.
+            connect(e, &Editor::documentIdentityChanged, this, &MainWindow::updateTypingIndicator,
+                    Qt::UniqueConnection);
+        } else if (auto *noter = qobject_cast<NotesPanel *>(m_tabs->widget(i))) {
+            if (noter->bodyEditor()) m_typing->attach(noter->bodyEditor());
+        }
+    }
     if (m_findDialog)
         for (QWidget *w : m_findDialog->typingFields()) m_typing->attach(w);
     if (m_aiDockPanel) m_typing->attach(m_aiDockPanel->promptInput());
+}
+
+// Widgets destroyed after ~MainWindow's body still send focus and hide events.
+void MainWindow::stopTypingCallbacks() {
+    disconnect(m_typingFocusConn);
+    if (m_typing) m_typing->setAutoPolicy({});
 }
 
 void MainWindow::setTypingEnabled(bool on) {
     if (on && npTypingSchemes().isEmpty()) on = false;
     if (on || m_typing) {
         ensureTypingComposer();
-        m_typing->setEnabled(on);
+        m_typing->setEnabledFor(typingTarget(), on);  // window-wide unless automatic there
     }
-    if (m_typingAct) m_typingAct->setChecked(typingEnabled());
     updateTypingIndicator();
 }
 
@@ -9091,6 +9152,14 @@ void MainWindow::applyTypingSettings() {
     const TypingScheme sc = npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect());
     if (m_typingLangGroup)
         for (QAction *a : m_typingLangGroup->actions()) a->setChecked(a->data().toString() == sc.id);
+    // Automatic typing needs the composer from the start; switching the mode
+    // forgets the per-field choices of the last one.
+    const bool automatic = typingAutoActive();
+    if (automatic) ensureTypingComposer();  // re-enters once, with m_typing set
+    if (automatic != m_typingAutoWas) {
+        m_typingAutoWas = automatic;
+        if (m_typing) m_typing->clearUserChoices();
+    }
     if (m_typing) {
         m_typing->setScheme(sc.id);
         m_typing->setNativeDigits(sc.nativeDigits && cfg.uiNumerals != npNumeralsLatin());
@@ -9099,7 +9168,9 @@ void MainWindow::applyTypingSettings() {
     updateTypingIndicator();
 }
 
+// The indicator and the menu check show the state of the focused field or editor.
 void MainWindow::updateTypingIndicator() {
+    if (m_typingAct) m_typingAct->setChecked(typingEnabled());
     if (!m_statusBar) return;
     if (!typingEnabled()) {
         m_statusBar->updateTyping(QString());

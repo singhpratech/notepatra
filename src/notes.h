@@ -76,6 +76,9 @@ public:
                         NotesReminderEngine *sharedEngine = nullptr);
     ~NotesPanel() override;
 
+    // The note body (phonetic typing attaches to it).
+    QTextEdit *bodyEditor() const { return m_editor; }
+
     // Open a brand-new meeting note. Creates the file under
     // <notesRoot>/Inbox/ with a slugged filename based on today's
     // date + the title placeholder, then loads it.

@@ -109,6 +109,10 @@ public:
     // and whether typing was on when the app last quit.
     QString typingScheme;
     bool typingOn = false;
+    // v0.1.140 — phonetic typing on by itself in text (plain text, Markdown,
+    // Find, the AI prompt, Noter) and off in code: -1 = the interface
+    // language decides (on for Hindi), 0 = off, 1 = on. See typing_auto.h.
+    int typingAuto = -1;
 
     // AI backend selection. One of "Ollama" (default), "llama.cpp",
     // "OpenAI-compat" (LM Studio / Jan / vLLM / anything speaking the
@@ -355,6 +359,7 @@ public:
         uiNumerals = o.value("uiNumerals").toString(uiNumerals);
         typingScheme = o.value("typingScheme").toString(typingScheme);
         typingOn = o.value("typingOn").toBool(typingOn);
+        typingAuto = o.value("typingAuto").toInt(typingAuto);
         aiBackend = o.value("aiBackend").toString(aiBackend);
         aiNoterModel = o.value("aiNoterModel").toString(aiNoterModel);
         aiBaseUrl = o.value("aiBaseUrl").toString(aiBaseUrl);
@@ -473,6 +478,7 @@ public:
         o["uiNumerals"] = uiNumerals;
         o["typingScheme"] = typingScheme;
         o["typingOn"] = typingOn;
+        o["typingAuto"] = typingAuto;
         o["aiBackend"] = aiBackend;
         o["aiNoterModel"] = aiNoterModel;
         o["aiBaseUrl"] = aiBaseUrl;

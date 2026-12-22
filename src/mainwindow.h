@@ -13,6 +13,7 @@
 #include <QSet>
 #include <QVector>
 #include <functional>
+#include <optional>
 #include "tabmanager.h"
 #include "statusbar.h"
 #include "fileexplorer.h"
@@ -58,10 +59,15 @@ public:
     Editor *currentEditor();
 
     // Phonetic typing in this window (the language is global, in Config).
-    // The composer exists only once typing was first turned on.
+    // The composer exists only once typing was first turned on, or from the
+    // start when it turns on by itself in text (typingAutoActive()).
+    // typingEnabled()/setTypingEnabled() act on the focused text field or
+    // editor (typingTarget()): per field in automatic mode, else window-wide.
     TypingComposer *typingComposer() const { return m_typing; }
     bool typingEnabled() const;
     void setTypingEnabled(bool on);
+    bool typingAutoActive() const;
+    QWidget *typingTarget() const;
 
     // ── Workspace roots ──────────────────────────────────────────────────
     //
@@ -293,10 +299,15 @@ private:
     QMenu *m_typingMenu = nullptr;
     QAction *m_typingAct = nullptr;
     QActionGroup *m_typingLangGroup = nullptr;
+    bool m_typingAutoWas = false;
+    QMetaObject::Connection m_typingFocusConn;
+    // From the destructor: the composer and qApp stop calling into this window.
+    void stopTypingCallbacks();
     void ensureTypingComposer();
     void attachTypingTargets();
     void applyTypingSettings();
     void updateTypingIndicator();
+    std::optional<bool> typingAutoFor(QWidget *w) const;
     PluginManager m_pluginManager;
     QTimer *m_autoSaveTimer = nullptr;
     QTimer *m_wordCountTimer = nullptr;

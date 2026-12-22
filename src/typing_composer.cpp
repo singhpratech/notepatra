@@ -345,10 +345,38 @@ void TypingComposer::attach(QWidget *w) {
     // An editable combo takes the keys and hands them to its line edit unfiltered.
     if (auto *combo = qobject_cast<QComboBox *>(w->parentWidget()))
         if (combo->lineEdit() == w) combo->installEventFilter(this);
-    connect(w, &QObject::destroyed, this, [this, w]() { m_attached.remove(w); });
+    connect(w, &QObject::destroyed, this, [this, w]() {
+        m_attached.remove(w);
+        m_userChoice.remove(w);
+    });
 }
 
 bool TypingComposer::isAttached(QWidget *w) const { return m_attached.contains(w); }
+
+bool TypingComposer::isAutomaticFor(QWidget *w) const {
+    return w && m_autoPolicy && m_autoPolicy(w).has_value();
+}
+
+bool TypingComposer::isEnabledFor(QWidget *w) const {
+    if (w && m_autoPolicy) {
+        if (const std::optional<bool> automatic = m_autoPolicy(w)) {
+            const auto it = m_userChoice.constFind(w);
+            return it != m_userChoice.cend() ? it.value() : *automatic;
+        }
+    }
+    return m_enabled;
+}
+
+void TypingComposer::setEnabledFor(QWidget *w, bool on) {
+    if (!isAutomaticFor(w)) {
+        setEnabled(on);
+        return;
+    }
+    if (!on && w == m_target) commitPending();
+    const bool was = isEnabledFor(w);
+    m_userChoice.insert(w, on);
+    if (was != on) emit enabledChanged(on);
+}
 
 void TypingComposer::setEnabled(bool on) {
     if (on == m_enabled) return;
@@ -429,9 +457,28 @@ QWidget *TypingComposer::ownerOf(QObject *obj) const {
 }
 
 bool TypingComposer::eventFilter(QObject *obj, QEvent *ev) {
-    if (!m_enabled || m_reentry || NpTextCommit::inProgress()) return false;
+    switch (ev->type()) {
+    case QEvent::ShortcutOverride:
+    case QEvent::KeyPress:
+    case QEvent::InputMethod:
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonDblClick:
+    case QEvent::FocusOut:
+    case QEvent::Hide:
+    case QEvent::Resize:
+    case QEvent::Move:
+    case QEvent::Wheel:
+        break;
+    default:
+        return false;  // before the policy below: paint events come by the thousand
+    }
+    if ((!m_enabled && !m_autoPolicy) || m_reentry || NpTextCommit::inProgress()) return false;
     QWidget *w = ownerOf(obj);
     if (!w) return false;
+    if (!isEnabledFor(w)) {
+        if (w == m_target) commitPending();  // turned off here since the word began
+        return false;
+    }
     const bool onWidget = obj == w || (obj == w->parentWidget() && qobject_cast<QComboBox *>(obj));
     switch (ev->type()) {
     case QEvent::ShortcutOverride: {
@@ -502,7 +549,7 @@ bool TypingComposer::handleKey(QWidget *w, QKeyEvent *ke) {
         return true;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-        commitPending();
+        commit(m_candidates.value(m_selected, m_buffer), nullptr, true);
         return true;
     case Qt::Key_Up:
         select(m_selected - 1);
@@ -635,7 +682,7 @@ void TypingComposer::refresh() {
     if (!m_popup) {
         m_popup = new TypingPopup;
         m_popup->picked = [this](int row) {
-            if (row >= 0 && row < m_candidates.size()) commit(m_candidates.at(row), nullptr);
+            if (row >= 0 && row < m_candidates.size()) commit(m_candidates.at(row), nullptr, true);
         };
     }
     m_popup->setContent(m_buffer, m_candidates, m_selected);
@@ -696,11 +743,13 @@ void TypingComposer::cancel() {
     if (m_popup) m_popup->hide();
 }
 
-void TypingComposer::commit(QString word, QKeyEvent *trailing) {
+void TypingComposer::commit(QString word, QKeyEvent *trailing, bool picked) {
     QPointer<QWidget> w = m_target;
+    const QString typed = m_buffer;
     cancel();
     if (!w) return;
     m_reentry = true;
+    ++NpTypingFlush::committing();
     // The word was typed while the widget was writable: it lands even if it was locked since.
     auto *ed = qobject_cast<QsciScintilla *>(w.data());
     auto *le = qobject_cast<QLineEdit *>(w.data());
@@ -724,5 +773,7 @@ void TypingComposer::commit(QString word, QKeyEvent *trailing) {
         QCoreApplication::sendEvent(w, &again);
     }
     if (ed && w) ed->endUndoAction();
+    --NpTypingFlush::committing();
     m_reentry = false;
+    if (picked && w && !word.isEmpty()) emit wordPicked(w, word, typed);
 }
