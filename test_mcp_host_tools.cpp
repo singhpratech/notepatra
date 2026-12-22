@@ -20,6 +20,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QFrame>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -34,8 +35,6 @@
 #include <QTranslator>
 #include <QDialog>
 #include <QTimer>
-#include <QAbstractButton>
-#include <QMessageBox>
 
 #include <algorithm>
 #include <cstdio>
@@ -436,6 +435,18 @@ int main(int argc, char *argv[]) {
             }
         } pseudo;
         QCoreApplication::installTranslator(&pseudo);
+        // Nothing here may bring up a box: on the offscreen platform on
+        // Windows any QMessageBox crashes the process. One that comes anyway
+        // is closed (so the run ends here too) and named by a failed check.
+        QStringList boxes;
+        QTimer noModal;
+        QObject::connect(&noModal, &QTimer::timeout, [&boxes] {
+            if (auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                boxes << dlg->windowTitle();
+                dlg->reject();
+            }
+        });
+        noModal.start(50);
         const char *const keys[] = {"PasswordGenerator", "JSONTools", "Diagram"};
         for (const char *key : keys)
             for (QAction *a : g_mw->findChildren<QAction *>())
@@ -463,19 +474,12 @@ int main(int argc, char *argv[]) {
                std::any_of(titles.cbegin(), titles.cend(),
                            [](const QString &t) { return t.startsWith("lines.txt"); }));
 
-        // Diff tabs are titled from data: English on the wire too.
-        QStringList dismissed;
-        QTimer noModal;
-        QObject::connect(&noModal, &QTimer::timeout, [&dismissed] {
-            if (auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
-                dismissed << dlg->windowTitle();
-                dlg->reject();
-            }
-        });
-        noModal.start(50);
+        // Diff tabs are titled from data: English on the wire too. The two
+        // sides differ in more than spaces: Compare ignores spaces by
+        // default and announces identical sides with a box.
         if (auto *json = g_mw->findChild<FormatterPanel *>()) {
-            json->recordFix("{}", "{ }", QCoreApplication::translate("FormatterTools", "Format"),
-                            "Format");
+            json->recordFix("{\"a\":1}", "{\n  \"a\": 1\n}",
+                            QCoreApplication::translate("FormatterTools", "Format"), "Format");
             for (QPushButton *b : json->findChildren<QPushButton *>())
                 if (b->text() == QCoreApplication::translate("FormatterPanel", "Show Diff"))
                     b->click();
@@ -488,9 +492,6 @@ int main(int argc, char *argv[]) {
                 QCoreApplication::translate("GitPanel", "Diff · %1").arg("a.txt"), "x\n", "y\n",
                 d, "sub/a.txt");
         pump(100);
-        noModal.stop();
-        if (!dismissed.isEmpty())
-            std::printf("  (dismissed: %s)\n", qPrintable(dismissed.join(" | ")));
         QStringList diffShown;
         for (int i = 0; i < tm->count(); ++i) diffShown << tm->tabText(i);
         QStringList diffWire;
@@ -535,15 +536,13 @@ int main(int argc, char *argv[]) {
 
         // A rename the system refuses: Qt's own error text follows the UI
         // language (qtbase_<lang>, here the pseudo translator); MCP stays English.
-        // "File Deleted — keep it in the editor?" answers Yes.
-        QTimer keepBox;
-        QObject::connect(&keepBox, &QTimer::timeout, [] {
-            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                if (QAbstractButton *yes = box->button(QMessageBox::Yes)) yes->click();
-        });
-        keepBox.start(50);
+        // The file is no longer watched before it is deleted, so no "File
+        // Deleted" box asks about it (this checks the rename, not the watcher).
         writeFile(d + "/gone.txt", "x\n");
         const qint64 gt = openFile(d + "/gone.txt");
+        for (QFileSystemWatcher *w : g_mw->findChildren<QFileSystemWatcher *>())
+            for (const QString &f : w->files())
+                if (QFileInfo(f) == QFileInfo(d + "/gone.txt")) w->removePath(f);
         QFile::remove(d + "/gone.txt");
         r = callCard("rename_file", {{"tab_id", gt}, {"new_name", "gone2.txt"}}, true);
         const QString gw = r.value("error").toString();
@@ -556,7 +555,11 @@ int main(int argc, char *argv[]) {
         g_mw->renameTabFile(gi, QStringLiteral("gone3.txt"), &gen, &gshown);
         EXPECT(qPrintable(QStringLiteral("the dialog keeps Qt's translated text (%1)").arg(gshown)),
                gshown == QStringLiteral("\u1E8A[Source file does not exist.]") && gen == gw);
-        keepBox.stop();
+        pump(100);
+        noModal.stop();
+        EXPECT(qPrintable(QStringLiteral("no box came up in the translated-title checks (%1)")
+                              .arg(boxes.join(" | "))),
+               boxes.isEmpty());
         QCoreApplication::removeTranslator(&pseudo);
     }
 
