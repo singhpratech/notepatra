@@ -1152,32 +1152,41 @@ static void testGraphemeCaret() {
     EXPECT("Right at line end goes to the next line", pos() == 10);
 
     std::printf("-- Ctrl+arrows and double-click with joiners and emoji\n");
+#ifdef Q_OS_MACOS
+    // QScintilla's macOS keys: Option+Left/Right step words (Cmd, Qt's Ctrl,
+    // goes to the line's ends), and Option+Right stops at the END of a word.
+    const Qt::KeyboardModifiers wordMod = Qt::AltModifier;
+    const long gap = 0;
+#else
+    const Qt::KeyboardModifiers wordMod = Qt::ControlModifier;
+    const long gap = 1;  // Ctrl+Right stops after the space, at the next word
+#endif
     const QString word = u("क्\u200Cषणिक");  // क्‌षणिक with ZWNJ
     ed.setText(word + " next\n");
     const long wordLen = word.toUtf8().size();
     ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
-    key(ed, Qt::Key_Right, Qt::ControlModifier);
+    key(ed, Qt::Key_Right, wordMod);
     EXPECT(QString("Ctrl+Right steps over the whole ZWNJ word (at %1, want %2)")
-               .arg(pos()).arg(wordLen + 1).toUtf8().constData(),
-           pos() == wordLen + 1);
+               .arg(pos()).arg(wordLen + gap).toUtf8().constData(),
+           pos() == wordLen + gap);
     ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, wordLen);
-    key(ed, Qt::Key_Left, Qt::ControlModifier);
+    key(ed, Qt::Key_Left, wordMod);
     EXPECT(QString("Ctrl+Left steps back over the whole ZWNJ word (at %1)").arg(pos())
                .toUtf8().constData(),
            pos() == 0);
     ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
-    key(ed, Qt::Key_Right, Qt::ControlModifier | Qt::ShiftModifier);
+    key(ed, Qt::Key_Right, wordMod | Qt::ShiftModifier);
     EXPECT("Ctrl+Shift+Right selects the whole ZWNJ word",
-           ed.selectedText() == word + " ");
+           ed.selectedText() == word + QString(" ").left(int(gap)));
     const QString zwjWord = u("क्\u200Dष");
     ed.setText(u("x ") + zwjWord + u(" y\n"));
     ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 2L);
-    key(ed, Qt::Key_Right, Qt::ControlModifier);
-    EXPECT("Ctrl+Right steps over the whole ZWJ word", pos() == 2 + zwjWord.toUtf8().size() + 1);
+    key(ed, Qt::Key_Right, wordMod);
+    EXPECT("Ctrl+Right steps over the whole ZWJ word", pos() == 2 + zwjWord.toUtf8().size() + gap);
     ed.setText("alpha beta\n");
     ed.SendScintilla(QsciScintilla::SCI_GOTOPOS, 0L);
-    key(ed, Qt::Key_Right, Qt::ControlModifier);
-    EXPECT("ASCII Ctrl+Right unchanged", pos() == 6);
+    key(ed, Qt::Key_Right, wordMod);
+    EXPECT("ASCII Ctrl+Right unchanged", pos() == 5 + gap);
 
     ed.setText(word + " next\n");
     doubleClickAt(ed, u("क्\u200C").toUtf8().size() + 3);  // on ण

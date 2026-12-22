@@ -1472,17 +1472,28 @@ void Editor::keyPressEvent(QKeyEvent *event) {
         event->accept();
         return;
     }
-    // Ctrl(+Shift)+Left/Right: step over a joiner inside a word (see
-    // joinerBridgeAt) instead of stopping at it.
+    // Word steps (+Shift): step over a joiner inside a word (see
+    // joinerBridgeAt) instead of stopping at it. QScintilla's macOS keys:
+    // Option+Left is WordLeft and Option+Right WordRightEnd, which stops at
+    // a word's END, so before a joiner; Cmd(Qt Ctrl)+Left/Right go to the
+    // line's ends. Elsewhere Ctrl+Left/Right, which stop at a word's start.
     const int key = event->key();
-    if ((key == Qt::Key_Left || key == Qt::Key_Right) &&
-        (event->modifiers() & Qt::ControlModifier) &&
-        !(event->modifiers() & (Qt::AltModifier | Qt::MetaModifier))) {
+#ifdef Q_OS_MACOS
+    const Qt::KeyboardModifiers wordMod = Qt::AltModifier;
+    const bool stopsBeforeJoiner = key == Qt::Key_Right;
+#else
+    const Qt::KeyboardModifiers wordMod = Qt::ControlModifier;
+    const bool stopsBeforeJoiner = false;
+#endif
+    const Qt::KeyboardModifiers others =
+        (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier) & ~wordMod;
+    if ((key == Qt::Key_Left || key == Qt::Key_Right) && (event->modifiers() & wordMod) &&
+        !(event->modifiers() & others)) {
         long before = SendScintilla(SCI_GETCURRENTPOS);
         QsciScintilla::keyPressEvent(event);
         for (int guard = 0; guard < 64; ++guard) {
             const long now = SendScintilla(SCI_GETCURRENTPOS);
-            if (now == before || !joinerBridgeAt(now)) break;
+            if (now == before || !joinerBridgeAt(stopsBeforeJoiner ? now + 3 : now)) break;
             before = now;
             QsciScintilla::keyPressEvent(event);
         }
