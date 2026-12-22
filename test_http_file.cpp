@@ -205,6 +205,39 @@ static void sectionVariables() {
     EXPECT("referencedVariables", referencedVariables("{{a}} {{ $uuid }} {{a}} {{#x}}") == (QStringList{"a", "$uuid"}));
 }
 
+// Hindi variable names: "@नाम = …" is declared (any non-space name), so
+// "{{नाम}}" must be substituted. A name scanner built on isLetterOrNumber()
+// stopped at the vowel sign "ा" (a mark), so the reference was not a valid
+// name and stayed in the URL as literal text.
+static void sectionUnicodeNames() {
+    std::printf("-- B2: non-ASCII variable names --\n");
+    const QString text = QString::fromUtf8(
+        "@नाम = राम\n"
+        "@शहर_कोड = दिल्ली-110001\n"
+        "@क्‍ष = zwj\n"
+        "GET https://x.test/{{नाम}}/{{ शहर_कोड }}?q={{क्‍ष}}\n");
+    const Document d = parse(text);
+    EXPECT("Hindi variable declarations are parsed", d.variables.size() == 3 &&
+                                                         d.variables.at(0).first == QString::fromUtf8("नाम"));
+    Resolver r({}, d.variables);
+    const ResolveResult rr = r.resolve(d.requests.value(0).url);
+    EXPECT("{{नाम}} (vowel sign) is substituted",
+           rr.text == QString::fromUtf8("https://x.test/राम/दिल्ली-110001?q=zwj"));
+    EXPECT("no undefined names", rr.ok());
+    EXPECT("referencedVariables keeps whole Hindi names",
+           referencedVariables(text) == (QStringList{QString::fromUtf8("नाम"),
+                                                     QString::fromUtf8("शहर_कोड"),
+                                                     QString::fromUtf8("क्‍ष")}));
+    const ResolveResult missing = Resolver().resolve(QString::fromUtf8("{{अनजाना}}"));
+    EXPECT("an undefined Hindi name is reported, not ignored",
+           missing.undefined == QStringList{QString::fromUtf8("अनजाना")});
+    // ASCII rules unchanged: punctuation still makes a reference invalid.
+    EXPECT("ASCII: {{a b}} is still not a name", Resolver().resolve("{{a b}}").ok());
+    EXPECT("ASCII: {{a/b}} is still not a name", Resolver().resolve("{{a/b}}").ok());
+    EXPECT("a lone mark is a name, reported undefined",
+           Resolver().resolve(QString::fromUtf8("{{ा}}")).undefined.size() == 1);
+}
+
 static void sectionEnvironments() {
     std::printf("-- C: environments --\n");
     const Environments e = parseEnvironments(
@@ -382,6 +415,7 @@ int main(int argc, char **argv) {
     std::printf("=== test_http_file ===\n");
     sectionParser();
     sectionVariables();
+    sectionUnicodeNames();
     sectionEnvironments();
     sectionHistory();
     std::printf("=== %d passed, %d failed ===\n", g_pass, g_fail);

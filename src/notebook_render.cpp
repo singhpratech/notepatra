@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "notebook_render.h"
+#include "unicode_text.h"
+#include "fonts.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -9,6 +11,7 @@
 #include <QRegularExpression>
 #include <QStringList>
 #include <QColor>
+#include <QCoreApplication>
 #include <QFontDatabase>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -57,7 +60,10 @@ QString markdownToHtml(const QString &md, const Colors *colors) {
     }
     QTextCursor cur(&doc);
     QTextCharFormat mono;
-    mono.setFontFamily(QStringLiteral("monospace"));
+    // A concrete mono family (with Devanagari + emoji fallbacks) first, then
+    // the generic name, which exported HTML needs on machines without it.
+    mono.setFontFamily(notepatraMonoFamily());
+    mono.setFontFamilies(QStringList{notepatraMonoFamily(), QStringLiteral("monospace")});
     mono.setFontFixedPitch(true);
     for (const QTextBlock &b : qAsConst(codeBlocks)) {
         QTextBlockFormat bf;
@@ -176,14 +182,16 @@ QString ipynbToHtml(const QByteArray &json, const Colors &c,
     const QJsonDocument doc = QJsonDocument::fromJson(json, &pe);
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
         if (err) *err = pe.error != QJsonParseError::NoError
-                            ? QStringLiteral("invalid notebook JSON: %1").arg(pe.errorString())
-                            : QStringLiteral("invalid notebook JSON: top level is not an object");
+                            ? QCoreApplication::translate("NotebookRender", "invalid notebook JSON: %1").arg(pe.errorString())
+                            : QCoreApplication::translate("NotebookRender", "invalid notebook JSON: top level is not an object");
         return QString();
     }
     const QJsonObject root = doc.object();
     const int nbformat = root.value(QStringLiteral("nbformat")).toInt(0);
     if (nbformat < 4) {
-        if (err) *err = QStringLiteral("unsupported nbformat %1 (only nbformat 4 is supported)").arg(nbformat);
+        if (err)
+            *err = QCoreApplication::translate("NotebookRender", "unsupported nbformat %1 (only nbformat 4 is supported)")
+                       .arg(nbformat);
         return QString();
     }
     const QJsonObject meta = root.value(QStringLiteral("metadata")).toObject();
@@ -264,7 +272,8 @@ QString ipynbToHtml(const QByteArray &json, const Colors &c,
             }
         }
     }
-    if (cells.isEmpty()) body = label(QStringLiteral("(empty notebook)"), c.dimFg);
+    if (cells.isEmpty())
+        body = label(QCoreApplication::translate("NotebookRender", "(empty notebook)"), c.dimFg);
 
     return QStringLiteral("<html><body style=\"color:%1;\">").arg(c.fg) + body +
            QStringLiteral("</body></html>");
@@ -369,7 +378,8 @@ QVector<SqlStatementSpan> splitSqlStatements(const QString &sql) {
         start = -1;
         hasCode = false;
     };
-    auto isIdent = [](QChar c) { return c.isLetterOrNumber() || c == QLatin1Char('_'); };
+    // A mark (vowel sign) continues a name: "की$x" is a name, not a $x$ quote.
+    auto isIdent = [](QChar c) { return NpText::isNameChar(c) || c == QLatin1Char('_'); };
     int i = 0;
     while (i < n) {
         const QChar c = sql.at(i);

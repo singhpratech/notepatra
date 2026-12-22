@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "editor.h"
+#include "typing_flush.h"
+#include <algorithm>
+#include <QPointer>
+#include <cstring>
+#include "unicode_text.h"
+#include "grapheme.h"
+#include "unicode_hex.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "rustbridge.h"
@@ -114,6 +121,7 @@
 
 #include <QAction>
 #include <QContextMenuEvent>
+#include <QCoreApplication>
 #include <QFile>
 #include <QFont>
 #include <QColor>
@@ -127,9 +135,15 @@
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QTextCodec>
+#include <QScopedPointer>
+#include <QApplication>
+#include <QSet>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
 #include <QToolTip>
 #include <QVector>
 #include "gitgutter.h"
+#include "theme_detect.h"
 #include "git_hunk_apply.h"
 #include "gutter_hunk_popup.h"
 
@@ -298,7 +312,8 @@ protected:
         painter.drawLine(m_viewportPos.x(), 0, m_viewportPos.x(), height());
         painter.drawLine(0, m_viewportPos.y(), width(), m_viewportPos.y());
 
-        const QString label = QString("%1 px, %2 px").arg(m_documentPx.x()).arg(m_documentPx.y());
+        //: Crosshair readout: %1 = x, %2 = y position in pixels
+        const QString label = QCoreApplication::translate("Editor", "%1 px, %2 px").arg(m_documentPx.x()).arg(m_documentPx.y());
         painter.setFont(notepatraUiFont(9, QFont::DemiBold));
         QFontMetrics metrics(painter.font());
         QRect bubble(0, 0, metrics.horizontalAdvance(label) + 14, metrics.height() + 8);
@@ -343,6 +358,16 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // v0.1.91 — manual change-history tracking. SCN_MODIFIED tells us which
     // lines changed; SCN_SAVEPOINTREACHED tells us the user just saved (or
     // we just loaded — guarded by m_loadingFile).
+    // Typed-word completion for non-ASCII words (QScintilla's own word scan
+    // is byte-based and never sees them). Runs after QScintilla's handler.
+    connect(this, &QsciScintillaBase::SCN_CHARADDED, this,
+            [this](int) { showUnicodeWordCompletion(true); });
+    connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
+            [this](int pos, int type, const char *, int length) {
+                trackCompletionWords(pos, type, length);
+                if (type & (0x01 | 0x02))  // insert / delete
+                    ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
+            });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
@@ -508,17 +533,93 @@ void Editor::setEncoding(const QString &name) {
     emit encodingChanged(m_encoding);
 }
 
-void Editor::convertEncoding(const QString &name) {
+// The legacy single-byte codec for an encoding label, or nullptr for the
+// Unicode encodings (UTF-8/16/32 store every character).
+static QTextCodec *legacyCodecFor(const QString &enc) {
+    const QString lower = enc.toLower();
+    if (enc.isEmpty() || lower.startsWith(QLatin1String("utf"))) return nullptr;
+    QTextCodec *codec = QTextCodec::codecForName(enc.toUtf8());
+    if (!codec) {
+        if (lower.contains("ansi") || lower.contains("windows-1252"))
+            codec = QTextCodec::codecForName("Windows-1252");
+        else if (lower.contains("iso-8859-1") || lower.contains("latin-1"))
+            codec = QTextCodec::codecForName("ISO 8859-1");
+    }
+    return codec;
+}
+
+QString Editor::unencodableReport(const QString &encoding, const QString &text, bool localized) {
+    QTextCodec *codec = legacyCodecFor(encoding);
+    if (!codec || codec->canEncode(text)) return QString();
+    // Slow path only when something is lost: walk whole characters (a flag,
+    // an emoji with its skin tone or VS16, a letter with its marks), count
+    // the ones the codec cannot hold and list the first few distinct ones.
+    constexpr int kListed = 8;
+    int count = 0, firstLine = 0, line = 1;
+    QStringList listed;
+    bool more = false;
+    for (int i = 0; i < text.size();) {
+        const QChar c = text.at(i);
+        if (c == QLatin1Char('\n')) { ++line; ++i; continue; }
+        if (c.unicode() < 0x80) { ++i; continue; }
+        const int end = Grapheme::clusterEnd(text, i);
+        const QString cluster = text.mid(i, end - i);
+        i = end;
+        if (codec->canEncode(cluster)) continue;
+        if (count++ == 0) firstLine = line;
+        if (listed.contains(cluster)) continue;
+        if (listed.size() < kListed) listed << cluster;
+        else more = true;
+    }
+    if (count == 0) return QString();
+    QStringList shown;
+    for (const QString &cl : listed) {
+        QStringList codes;
+        for (const uint cp : cl.toUcs4())
+            codes << QStringLiteral("U+") +
+                         QString::number(cp, 16).toUpper().rightJustified(4, QLatin1Char('0'));
+        shown << QStringLiteral("\"%1\" (%2)").arg(cl, codes.join(QLatin1Char(' ')));
+    }
+    if (localized)
+        //: %1 = encoding name, %2 = line number, %3 = the characters with their code points.
+        return tr("%1 cannot store %n character(s) in this document, starting on "
+                  "line %2: %3. Saving in %1 would replace them with '?'. "
+                  "Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).",
+                  nullptr, count)
+            .arg(encoding)
+            .arg(firstLine)
+            .arg(shown.join(QStringLiteral(", ")) + (more ? QStringLiteral(", ...") : QString()));
+    return QStringLiteral("%1 cannot store %2 character(s) in this document, starting on "
+                          "line %3: %4%5. Saving in %1 would replace them with '?'. "
+                          "Keep the file in UTF-8 instead (Encoding > Convert to > UTF-8).")
+        .arg(encoding).arg(count).arg(firstLine)
+        .arg(shown.join(QStringLiteral(", ")), more ? QStringLiteral(", ...") : QString());
+}
+
+bool Editor::saveAsUtf8Instead(const QString &path) {
+    if (!convertEncoding(QStringLiteral("UTF-8"))) return false;
+    return saveFile(path);
+}
+
+bool Editor::convertEncoding(const QString &name, QString *problem, QString *problemLocalized) {
     // Keep the current QString text in memory (Qt strings are unicode);
     // only the LABEL changes. Next saveFile() writes bytes in the new
     // encoding. Marks the buffer dirty so the user is prompted to save.
-    if (m_encoding == name) return;
+    if (m_encoding == name) return true;
+    const QString report = unencodableReport(name, text());
+    if (!report.isEmpty()) {
+        if (problem) *problem = report;
+        if (problemLocalized) *problemLocalized = unencodableReport(name, text(), true);
+        return false;
+    }
     m_encoding = name;
     setModified(true);
     emit encodingChanged(m_encoding);
+    return true;
 }
 
 bool Editor::reloadWithEncoding(const QString &name, bool force) {
+    NpTypingFlush::before(this);
     if (m_filePath.isEmpty()) {
         // No file on disk to re-read from. Treat like convertEncoding.
         convertEncoding(name);
@@ -745,8 +846,771 @@ void Editor::setupMargins() {
     SendScintilla(SCI_INDICSETOUTLINEALPHA, 9, 255);
 }
 
+// QScintilla collects completion words with a byte-based word-character
+// set (ASCII letters, digits, '_'), set per lexer and not changeable from
+// outside, so a Hindi, CJK or accented word never got a completion list:
+// every byte of it reads as a separator. When the word before the caret
+// holds a non-ASCII character, the list is built here from the document's
+// words (letters, digits, combining marks, joiners) and shown with
+// SCI_AUTOCSHOW; Scintilla then filters it as the user keeps typing. ASCII
+// prefixes are left to QScintilla, so English completion is unchanged.
+namespace {
+// A completion word character: letters, digits, marks, '_' and the joiners.
+bool isCompletionWordCp(uint cp) {
+    if (cp < 0x80) {
+        return (cp >= '0' && cp <= '9') || (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') ||
+               cp == '_';
+    }
+    return QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == 0x200C || cp == 0x200D;
+}
+
+// The code point starting at byte i (well-formed UTF-8 assumed; a stray
+// byte decodes as itself and is never a word character), and its length.
+uint decodeUtf8At(const char *d, long n, long i, int *len) {
+    const uchar b = uchar(d[i]);
+    int need = b >= 0xF0 ? 3 : b >= 0xE0 ? 2 : b >= 0xC0 ? 1 : 0;
+    if (b < 0x80 || need == 0 || i + need >= n) {
+        *len = 1;
+        return b < 0x80 ? b : 0xFFFD;
+    }
+    uint cp = b & (0x3F >> need);
+    for (int k = 1; k <= need; ++k) {
+        const uchar c = uchar(d[i + k]);
+        if ((c & 0xC0) != 0x80) { *len = 1; return 0xFFFD; }
+        cp = (cp << 6) | (c & 0x3F);
+    }
+    *len = need + 1;
+    return cp;
+}
+}  // namespace
+
+// QScintilla collects completion words with a byte-based word-character
+// set (ASCII letters, digits, '_'), set per lexer and not changeable from
+// outside, so a Hindi, CJK or accented word never got a completion list:
+// every byte of it reads as a separator. When the word before the caret
+// holds a non-ASCII character, the list is built here from the document's
+// words (letters, digits, combining marks, joiners) and shown with
+// SCI_AUTOCSHOW; Scintilla then filters it as the user keeps typing. ASCII
+// prefixes are left to QScintilla, so English completion is unchanged.
+//
+// It runs on every typed character, so it does no work unless that
+// character ends a word holding non-ASCII text: it reads at most 256 bytes
+// before the caret (64 for a short word). The document's words are counted
+// once, the first time a list is needed, and then kept up to date edit by
+// edit: each change reads only the words it touches (see
+// trackCompletionWords), so a key costs the same in a 10 MB document as in
+// a small one.
+bool Editor::showUnicodeWordCompletion(bool fromTyping) {
+    if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
+    if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    if (caret <= 0) return false;
+    // The word before the caret, from a bounded window of bytes: 64, then
+    // 256 when the word reaches the start of the first window.
+    QByteArray window;
+    long from = 0, start = 0, wn = 0;
+    bool nonAscii = false;
+    for (long size : {64L, 256L}) {
+        from = qMax(0L, caret - size);
+        window = completionBytes(from, caret);
+        const char *w = window.constData();
+        long skip = 0;
+        // Start on a character boundary.
+        while (from + skip < caret && (uchar(w[skip]) & 0xC0) == 0x80) ++skip;
+        window.remove(0, int(skip));
+        from += skip;
+        w = window.constData();
+        wn = caret - from;
+        // Code point starts in the window, walked back from the caret.
+        start = wn;
+        nonAscii = false;
+        while (start > 0) {
+            long k = start - 1;
+            while (k > 0 && (uchar(w[k]) & 0xC0) == 0x80) --k;
+            int len = 0;
+            const uint cp = decodeUtf8At(w, wn, k, &len);
+            if (k + len != start || !isCompletionWordCp(cp)) break;
+            if (cp >= 0x80) nonAscii = true;
+            start = k;
+        }
+        if (start > 0 || from == 0) break;
+    }
+    if (start == wn || !nonAscii) return false;
+    if (start == 0 && from > 0) return false;  // a word longer than the window
+    const QString prefix = QString::fromUtf8(window.constData() + start, int(wn - start));
+    if (fromTyping && prefix.size() < qMax(1, autoCompletionThreshold())) return false;
+
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    if (docLen > 16L * 1024 * 1024) return false;
+    if (!m_unicodeWordsBuilt && !buildCompletionWords()) return false;
+
+    // A list already open (QScintilla's, from the ASCII start of "café", or
+    // ours from the previous keystroke) is rebuilt for the longer prefix.
+    if (SendScintilla(SCI_AUTOCACTIVE)) SendScintilla(SCI_AUTOCCANCEL);
+    const bool caseSensitive = autoCompletionCaseSensitivity();
+    QStringList words;
+    // Case-sensitive: the words with this prefix sit together in the map.
+    auto it = caseSensitive ? m_unicodeWords.lowerBound(prefix) : m_unicodeWords.cbegin();
+    for (; it != m_unicodeWords.cend() && words.size() < 500; ++it) {
+        const QString &word = it.key();
+        if (word.size() > prefix.size() &&
+            word.startsWith(prefix, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive))
+            words << word;
+        else if (caseSensitive && !word.startsWith(prefix))
+            break;
+    }
+    if (words.isEmpty()) return false;
+    const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);
+    const long oldOrder = SendScintilla(SCI_AUTOCGETORDER);
+    const long oldSingle = SendScintilla(SCI_AUTOCGETCHOOSESINGLE);
+    SendScintilla(SCI_AUTOCSETSEPARATOR, long(' '));
+    SendScintilla(SCI_AUTOCSETORDER, 1L /* SC_ORDER_PERFORMSORT */);
+    // While typing, never insert a lone match by itself.
+    SendScintilla(SCI_AUTOCSETCHOOSESINGLE, fromTyping ? 0L : oldSingle);
+    const QByteArray list = words.join(QLatin1Char(' ')).toUtf8();
+    SendScintilla(SCI_AUTOCSHOW, uintptr_t(prefix.toUtf8().size()), list.constData());
+    SendScintilla(SCI_AUTOCSETSEPARATOR, oldSep);
+    SendScintilla(SCI_AUTOCSETORDER, oldOrder);
+    SendScintilla(SCI_AUTOCSETCHOOSESINGLE, oldSingle);
+    return SendScintilla(SCI_AUTOCACTIVE) != 0;
+}
+
+// Bytes [from, to) of the document, without moving Scintilla's gap.
+QByteArray Editor::completionBytes(long from, long to) {
+    QByteArray buf;
+    if (to <= from) return buf;
+    buf.resize(int(to - from) + 1);
+    SendScintilla(SCI_GETTEXTRANGE, from, to, buf.data());
+    buf.chop(1);
+    m_completionStats.bytesRead += to - from;
+    return buf;
+}
+
+// Where the run of word characters that ends at `pos` starts (`pos` when
+// none does). Reads 32 bytes, more only for a longer word.
+long Editor::completionWordStart(long pos) {
+    for (long size = 32;; size *= 4) {
+        const long from = qMax(0L, pos - size);
+        const QByteArray b = completionBytes(from, pos);
+        const char *d = b.constData();
+        const long n = b.size();
+        long lo = 0;
+        while (lo < n && (uchar(d[lo]) & 0xC0) == 0x80) ++lo;
+        long start = n;
+        while (start > lo) {
+            long k = start - 1;
+            while (k > lo && (uchar(d[k]) & 0xC0) == 0x80) --k;
+            int len = 0;
+            const uint cp = decodeUtf8At(d, n, k, &len);
+            if (k + len != start || !isCompletionWordCp(cp)) return from + start;
+            start = k;
+        }
+        if (from == 0 || size >= 4096) return from + start;
+    }
+}
+
+// Where the run of word characters that starts at `pos` ends.
+long Editor::completionWordEnd(long pos) {
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    for (long size = 32;; size *= 4) {
+        const long to = qMin(docLen, pos + size);
+        const QByteArray b = completionBytes(pos, to);
+        const char *d = b.constData();
+        const long n = b.size();
+        long e = 0;
+        bool cut = false;
+        while (e < n) {
+            const uchar c = uchar(d[e]);
+            const int need = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+            if (e + need >= n && to < docLen) { cut = true; break; }
+            int len = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, n, e, &len))) return pos + e;
+            e += len;
+        }
+        if ((!cut && to >= docLen) || size >= 4096) return pos + e;
+    }
+}
+
+// Counts (delta +1) or uncounts (-1) every word holding a non-ASCII
+// character in [from, to), a range that starts and ends at word edges.
+void Editor::countCompletionWords(long from, long to, int delta) {
+    const QByteArray b = completionBytes(from, to);
+    const char *d = b.constData();
+    const long n = b.size();
+    long i = 0;
+    while (i < n) {
+        int len = 0;
+        if (!isCompletionWordCp(decodeUtf8At(d, n, i, &len))) { i += len; continue; }
+        const long a = i;
+        bool nonAscii = false;
+        while (i < n) {
+            const uint cp = decodeUtf8At(d, n, i, &len);
+            if (!isCompletionWordCp(cp)) break;
+            if (cp >= 0x80) nonAscii = true;
+            i += len;
+        }
+        if (!nonAscii) continue;
+        const QString word = QString::fromUtf8(d + a, int(i - a));
+        auto it = m_unicodeWords.find(word);
+        if (delta > 0) {
+            if (it == m_unicodeWords.end()) m_unicodeWords.insert(word, delta);
+            else it.value() += delta;
+        } else if (it != m_unicodeWords.end()) {
+            it.value() += delta;
+            if (it.value() <= 0) m_unicodeWords.erase(it);
+        }
+    }
+}
+
+// The document's non-ASCII words, counted from its bytes in place.
+bool Editor::buildCompletionWords() {
+    m_unicodeWords.clear();
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+    if (!d) return false;
+    ++m_completionStats.rebuilds;
+    m_completionStats.bytesRead += docLen;
+    long i = 0;
+    while (i < docLen) {
+        // Skip to the next non-ASCII byte, eight bytes at a time.
+        while (i + 8 <= docLen) {
+            quint64 v;
+            std::memcpy(&v, d + i, 8);
+            if (v & 0x8080808080808080ULL) break;
+            i += 8;
+        }
+        while (i < docLen && uchar(d[i]) < 0x80) ++i;
+        if (i >= docLen) break;
+        int len = 0;
+        if (!isCompletionWordCp(decodeUtf8At(d, docLen, i, &len))) { i += len; continue; }
+        // The whole word around it: back over word characters, then forward.
+        long a = i;
+        while (a > 0) {
+            long k = a - 1;
+            while (k > 0 && (uchar(d[k]) & 0xC0) == 0x80) --k;
+            int l = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, docLen, k, &l)) || k + l != a) break;
+            a = k;
+        }
+        long b = i;
+        while (b < docLen) {
+            int l = 0;
+            if (!isCompletionWordCp(decodeUtf8At(d, docLen, b, &l))) break;
+            b += l;
+        }
+        m_unicodeWords[QString::fromUtf8(d + a, int(b - a))] += 1;
+        i = b;
+    }
+    m_unicodeWordsBuilt = true;
+    return true;
+}
+
+// Keeps the counted words in step with an edit: before it, the words it
+// touches are uncounted; after it, the same stretch (now longer or
+// shorter) is counted again. A large edit (loading, Replace All, a big
+// paste or undo) drops the words instead; they are counted again when a
+// list is next needed. Nothing is done until a list has been needed once.
+void Editor::trackCompletionWords(int pos, int type, int length) {
+    if (!m_unicodeWordsBuilt) return;
+    constexpr int kInsert = 0x1, kDelete = 0x2, kBeforeInsert = 0x400, kBeforeDelete = 0x800;
+    auto drop = [this] {
+        m_unicodeWords.clear();
+        m_unicodeWordsBuilt = false;
+        m_wordEditFrom = m_wordEditTo = -1;
+    };
+    if (type & (kBeforeInsert | kBeforeDelete)) {
+        if (length > 64 * 1024 || m_wordEditFrom >= 0) return drop();
+        const long end = (type & kBeforeDelete) ? long(pos) + length : long(pos);
+        m_wordEditFrom = completionWordStart(pos);
+        m_wordEditTo = completionWordEnd(end);
+        countCompletionWords(m_wordEditFrom, m_wordEditTo, -1);
+    } else if (type & (kInsert | kDelete)) {
+        if (m_wordEditFrom < 0) return drop();
+        const long to = (type & kInsert) ? m_wordEditTo + length : m_wordEditTo - length;
+        countCompletionWords(m_wordEditFrom, to, +1);
+        m_wordEditFrom = m_wordEditTo = -1;
+    }
+}
+
+void Editor::autoCompleteFromDocument() {
+    if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromDocument();
+}
+
+void Editor::autoCompleteFromAll() {
+    if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromAll();
+}
+
+bool Editor::normalizeToNfc() {
+    const bool sel = hasSelectedText();
+    const QString before = sel ? selectedText() : text();
+    const QString after = before.normalized(QString::NormalizationForm_C);
+    if (after == before || isReadOnly()) return false;
+    beginUndoAction();
+    if (!sel) {
+        // Keep the caret on the same line instead of jumping to the end.
+        int line = 0, index = 0;
+        getCursorPosition(&line, &index);
+        selectAll();
+        replaceSelectedText(after);
+        setCursorPosition(qMin(line, lines() - 1), 0);
+    } else {
+        replaceSelectedText(after);
+    }
+    endUndoAction();
+    return true;
+}
+
+static QByteArray rangeBytes(const Editor *e, int start, int end);
+
+QString Editor::unicodeToggleMessage(const NpUnicodeHex::Result &r, bool selection) {
+    using NpUnicodeHex::Error;
+    switch (r.error) {
+    case Error::None:
+        return QString();
+    case Error::Nothing:
+        return selection ? tr("Select a hex code such as 1F525, or one character.")
+                         : tr("Type a hex code such as 1F525 before the caret first.");
+    case Error::Surrogate:
+        return tr("%1 is a surrogate code point, not a character.").arg(NpUnicodeHex::label(r.codePoint));
+    case Error::NonCharacter:
+        return tr("%1 is a noncharacter and cannot be inserted.").arg(NpUnicodeHex::label(r.codePoint));
+    case Error::Null:
+        return tr("U+0000 (NUL) cannot be inserted.");
+    case Error::Control:
+        return tr("%1 is a control character and is not inserted this way.")
+            .arg(NpUnicodeHex::label(r.codePoint));
+    case Error::OutOfRange:
+        return tr("Unicode ends at U+10FFFF.");
+    case Error::Unassigned:
+        return tr("%1 is not an assigned character.").arg(NpUnicodeHex::label(r.codePoint));
+    }
+    return QString();
+}
+
+QString Editor::toggleUnicodeAtCaret(NpUnicodeHex::Known known) {
+    using namespace NpUnicodeHex;
+    if (isReadOnly()) return tr("The document is read-only.");
+    // Every selection and caret on its own, left to right, one undo step.
+    struct Piece {
+        int index;
+        long start, end, from = 0, to = 0;
+        Result r;
+    };
+    const int n = int(SendScintilla(SCI_GETSELECTIONS));
+    const int mainSel = int(SendScintilla(SCI_GETMAINSELECTION));
+    QVector<Piece> pieces;
+    for (int i = 0; i < n; ++i)
+        pieces.append({i, long(SendScintilla(SCI_GETSELECTIONNSTART, i)),
+                       long(SendScintilla(SCI_GETSELECTIONNEND, i))});
+    std::sort(pieces.begin(), pieces.end(),
+              [](const Piece &a, const Piece &b) { return a.start < b.start; });
+    const bool remembered = n == 1 && m_altXStamp == m_editStamp && !m_altXChar.isEmpty();
+    long prevEnd = 0;
+    for (Piece &p : pieces) {
+        if (p.start != p.end) {
+            const QString text = QString::fromUtf8(rangeBytes(this, int(p.start), int(p.end)));
+            // The character the last Alt+X made, still selected: back to its code.
+            const bool back = remembered && m_altXSelStart == p.start && m_altXPos == p.end &&
+                              text == m_altXChar;
+            p.r = back ? charToHex(text) : convertSelection(text, known);
+            p.from = p.start;
+            p.to = p.end;
+        } else {
+            const long caret = p.start;
+            const long lineStart = SendScintilla(SCI_POSITIONFROMLINE,
+                                                 SendScintilla(SCI_LINEFROMPOSITION, caret));
+            // Enough for "U+10FFFF" or one character, without reading a giant
+            // line, and never into the previous selection.
+            long start = qMax(qMax(lineStart, caret - 32), prevEnd);
+            while (start < caret && (uchar(SendScintilla(SCI_GETCHARAT, start)) & 0xC0) == 0x80)
+                ++start;
+            const QString before = QString::fromUtf8(rangeBytes(this, int(start), int(caret)));
+            const bool again = remembered && m_altXSelStart < 0 && m_altXPos == caret &&
+                               before.endsWith(m_altXChar);
+            p.r = toggle(before, again, known);
+            p.to = caret;
+            p.from = caret - before.right(p.r.remove).toUtf8().size();
+        }
+        prevEnd = p.end;
+    }
+    const Piece *failed = nullptr;
+    int done = 0;
+    for (const Piece &p : pieces) {
+        if (p.r.error == Error::None) ++done;
+        else if (!failed || p.index == mainSel) failed = &p;
+    }
+    if (done == 0) return unicodeToggleMessage(failed->r, failed->start != failed->end);
+    beginUndoAction();
+    for (int k = pieces.size() - 1; k >= 0; --k) {
+        const Piece &p = pieces.at(k);
+        if (p.r.error != Error::None) continue;
+        const QByteArray bytes = p.r.insert.toUtf8();
+        SendScintilla(SCI_SETTARGETRANGE, p.from, p.to);
+        SendScintilla(SCI_REPLACETARGET, bytes.size(), bytes.constData());
+    }
+    endUndoAction();
+    long delta = 0;
+    int newMain = 0;
+    for (int k = 0; k < pieces.size(); ++k) {
+        const Piece &p = pieces.at(k);
+        long anchor = p.start + delta, caret = p.end + delta;
+        if (p.r.error == Error::None) {
+            const long size = p.r.insert.toUtf8().size();
+            const long from = p.from + delta;
+            caret = from + size;
+            anchor = p.start != p.end ? from : caret;
+            delta += size - (p.to - p.from);
+        }
+        if (k == 0) SendScintilla(SCI_SETSELECTION, caret, anchor);
+        else SendScintilla(SCI_ADDSELECTION, caret, anchor);
+        if (p.index == mainSel) newMain = k;
+    }
+    SendScintilla(SCI_SETMAINSELECTION, newMain);
+    // A character just made from hex turns back into its code on the next press.
+    m_altXChar.clear();
+    if (n == 1 && done == 1) {
+        const Piece &p = pieces.first();
+        const QString made = p.r.insert;
+        if (made.toUcs4().size() == 1 && !made.startsWith(QLatin1String("U+"))) {
+            m_altXChar = made;
+            m_altXStamp = m_editStamp;
+            m_altXPos = p.from + made.toUtf8().size();
+            m_altXSelStart = p.start != p.end ? p.from : -1;
+        }
+    }
+    return failed ? unicodeToggleMessage(failed->r, failed->start != failed->end) : QString();
+}
+
+// Split text into single code points (surrogate pairs stay together).
+static QStringList codePoints(const QString &text) {
+    QStringList out;
+    for (int i = 0; i < text.size(); ++i) {
+        const int len = (text.at(i).isHighSurrogate() && i + 1 < text.size()
+                         && text.at(i + 1).isLowSurrogate()) ? 2 : 1;
+        out << text.mid(i, len);
+        i += len - 1;
+    }
+    return out;
+}
+
+// Typed text QScintilla's key path cannot take. It inserts e->text() only
+// when text[0].isPrint(), and hands the whole string to Scintilla as ONE
+// character. So:
+//   * more than one code point in one event (Hindi InScript ligature keys
+//     "क्ष", emoji flags, ZWJ sequences, skin tones, keycaps, emoji + VS16)
+//     throws std::runtime_error "UTF32FromUTF8: attempted write beyond end"
+//     in QScintilla 2.14.1 and the app aborts;
+//   * a supplementary-plane character (😀, 𝒜) starts with a surrogate,
+//     which is not isPrint(), so it was silently dropped;
+//   * format characters (ZWNJ, ZWJ, ZWSP, U+FEFF) are not isPrint() either,
+//     and ZWNJ is a real key on Hindi and Persian layouts.
+// Such text goes through QScintilla's input-method commit path, which adds
+// one code point at a time through the same typing code (selection
+// replacement, overtype, multiple carets, autocomplete triggers), as one
+// undo step. Shortcuts (Ctrl/Alt/Meta) and control keys are untouched.
+static bool needsCommitPath(const QString &text) {
+    if (text.isEmpty()) return false;
+    for (QChar c : text)
+        if (c.unicode() < 0x20 || c.unicode() == 0x7F) return false;
+    return text.size() > 1 || !text.at(0).isPrint();
+}
+
+// Document bytes [start, end). QsciScintilla::bytes() appends a NUL.
+static QByteArray rangeBytes(const Editor *e, int start, int end) {
+    QByteArray b = e->bytes(start, end);
+    b.truncate(qMax(0, end - start));
+    return b;
+}
+
+// Left / Right (with or without Shift), forward Delete and Backspace over
+// user-perceived characters. Scintilla steps one code point, so the caret
+// stopped inside क्ष (after the virama), inside a flag (between its two
+// regional indicators) or inside 👨‍👩‍👧, and Delete removed only part of one.
+// Here a step covers a whole grapheme cluster (grapheme.h). Backspace keeps
+// deleting one code point for Indic text (so a vowel sign can be retyped),
+// but removes a whole emoji cluster, which has no meaningful pieces.
+// Only single, non-rectangular selections are handled; ASCII never gets here
+// past the first byte check, so its behaviour is Scintilla's own.
+bool Editor::handleClusterKey(QKeyEvent *event) {
+    const int key = event->key();
+    if (key != Qt::Key_Left && key != Qt::Key_Right && key != Qt::Key_Delete &&
+        key != Qt::Key_Backspace)
+        return false;
+    const Qt::KeyboardModifiers mods = event->modifiers() &
+        (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+    const bool shift = mods == Qt::ShiftModifier;
+    if (mods != Qt::NoModifier && !shift) return false;
+    const bool edit = key == Qt::Key_Delete || key == Qt::Key_Backspace;
+    if (edit && (shift || isReadOnly())) return false;
+    if (SendScintilla(SCI_GETSELECTIONS) != 1 || SendScintilla(SCI_SELECTIONISRECTANGLE))
+        return false;
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    const long anchor = SendScintilla(SCI_GETANCHOR);
+    if (caret != anchor && !shift) return false;  // collapse / delete selection: Scintilla's
+    const bool forward = key == Qt::Key_Right || key == Qt::Key_Delete;
+    auto byteAt = [this](long p) { return uchar(SendScintilla(SCI_GETCHARAT, p)); };
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    if (forward) {
+        if (caret >= docLen) return false;
+        if (byteAt(caret) < 0x80 && (caret + 1 >= docLen || byteAt(caret + 1) < 0x80)) return false;
+    } else {
+        if (caret <= 0 || byteAt(caret - 1) < 0x80) return false;
+    }
+    const long line = SendScintilla(SCI_LINEFROMPOSITION, caret);
+    const long lineStart = SendScintilla(SCI_POSITIONFROMLINE, line);
+    const long lineEnd = SendScintilla(SCI_GETLINEENDPOSITION, line);
+    if ((forward && caret >= lineEnd) || (!forward && caret <= lineStart)) return false;
+    if (lineEnd - lineStart > (1L << 20)) return false;  // one giant line: keep it cheap
+    const QByteArray lb = rangeBytes(this, int(lineStart), int(lineEnd));
+    const QString ls = QString::fromUtf8(lb.constData(), lb.size());
+    const int idx = QString::fromUtf8(lb.constData(), int(caret - lineStart)).size();
+    if (idx > ls.size()) return false;
+    const int target = forward ? Grapheme::nextBoundary(ls, idx)
+                               : Grapheme::previousBoundary(ls, idx);
+    int oneCodePoint = idx;
+    if (forward) oneCodePoint += (idx + 1 < ls.size() && ls.at(idx).isHighSurrogate()) ? 2 : 1;
+    else oneCodePoint -= (idx >= 2 && ls.at(idx - 1).isLowSurrogate()) ? 2 : 1;
+    if (target == oneCodePoint) return false;  // a one-code-point character: Scintilla's step
+    const long targetByte = lineStart + ls.left(target).toUtf8().size();
+    switch (key) {
+    case Qt::Key_Right:
+    case Qt::Key_Left:
+        SendScintilla(SCI_SETSEL, shift ? anchor : targetByte, targetByte);
+        SendScintilla(SCI_CHOOSECARETX);
+        return true;
+    case Qt::Key_Delete:
+        beginUndoAction();
+        SendScintilla(SCI_DELETERANGE, caret, targetByte - caret);
+        endUndoAction();
+        return true;
+    default:  // Backspace
+        if (!Grapheme::isEmojiCluster(ls, target, idx)) return false;
+        beginUndoAction();
+        SendScintilla(SCI_DELETERANGE, targetByte, caret - targetByte);
+        endUndoAction();
+        return true;
+    }
+}
+
+// Scintilla classes ZWNJ / ZWJ (format characters) as spaces, so Ctrl+Left /
+// Right and double-click split क्‌षणिक (with ZWNJ) into two words. True when
+// `pos` sits right after a joiner that has word characters on both sides.
+// After Scintilla's double-click word selection: an emoji cluster under the
+// click is selected whole (Scintilla classes pictographs as punctuation and
+// ZWJ as a space, so it took a run of several emoji, or half a family), and
+// a word is extended across ZWNJ / ZWJ joiners inside it.
+void Editor::fixDoubleClickSelection(int clickPos) {
+    m_dblClickSelStart = m_dblClickSelEnd = -1;
+    if (clickPos < 0) return;
+    const long line = SendScintilla(SCI_LINEFROMPOSITION, clickPos);
+    const long lineStart = SendScintilla(SCI_POSITIONFROMLINE, line);
+    const long lineEnd = SendScintilla(SCI_GETLINEENDPOSITION, line);
+    if (lineEnd - lineStart > (1L << 20) || clickPos >= lineEnd) return;
+    const QByteArray lb = rangeBytes(this, int(lineStart), int(lineEnd));
+    bool ascii = true;
+    for (char c : lb) ascii = ascii && uchar(c) < 0x80;
+    if (ascii) return;
+    const QString ls = QString::fromUtf8(lb.constData(), lb.size());
+    const int idx = QString::fromUtf8(lb.constData(), int(clickPos - lineStart)).size();
+    const int cs = Grapheme::clusterStartAtOrBefore(ls, idx);
+    const int ce = Grapheme::clusterEnd(ls, cs);
+    if (Grapheme::isEmojiCluster(ls, cs, ce)) {
+        m_dblClickSelStart = lineStart + ls.left(cs).toUtf8().size();
+        m_dblClickSelEnd = lineStart + ls.left(ce).toUtf8().size();
+        SendScintilla(SCI_SETSEL, m_dblClickSelStart, m_dblClickSelEnd);
+        return;
+    }
+    long a = SendScintilla(SCI_GETSELECTIONSTART), b = SendScintilla(SCI_GETSELECTIONEND);
+    if (a == b) return;
+    bool grew = false;
+    for (int guard = 0; guard < 64 && joinerBridgeAt(a); ++guard) {
+        a = SendScintilla(SCI_WORDSTARTPOSITION, a - 3, 1);
+        grew = true;
+    }
+    for (int guard = 0; guard < 64 && joinerBridgeAt(b + 3); ++guard) {
+        b = SendScintilla(SCI_WORDENDPOSITION, b + 3, 1);
+        grew = true;
+    }
+    if (grew) {
+        m_dblClickSelStart = a;
+        m_dblClickSelEnd = b;
+        SendScintilla(SCI_SETSEL, a, b);
+    }
+}
+
+void Editor::mouseReleaseEvent(QMouseEvent *event) {
+    QsciScintilla::mouseReleaseEvent(event);
+    // Not after a double-click-and-drag (Scintilla extends that by words).
+    if (m_dblClickSelStart >= 0 &&
+        (event->pos() - m_dblClickPoint).manhattanLength() < QApplication::startDragDistance()) {
+        SendScintilla(SCI_SETSEL, m_dblClickSelStart, m_dblClickSelEnd);
+    }
+    if (m_dblClickSelStart >= 0) {
+        m_dblClickSelStart = m_dblClickSelEnd = -1;
+    }
+}
+
+bool Editor::joinerBridgeAt(long pos) const {
+    auto *self = const_cast<Editor *>(this);
+    const long len = self->SendScintilla(SCI_GETLENGTH);
+    if (pos < 4 || pos >= len) return false;
+    const QByteArray j = rangeBytes(this, int(pos - 3), int(pos));
+    static const QByteArray zwnj("\xE2\x80\x8C"), zwj("\xE2\x80\x8D");
+    if (j != zwnj && j != zwj) return false;
+    const long before = self->SendScintilla(SCI_POSITIONBEFORE, pos - 3);
+    const QString prev = QString::fromUtf8(rangeBytes(this, int(before), int(pos - 3)));
+    const long after = self->SendScintilla(SCI_POSITIONAFTER, pos);
+    const QString next = QString::fromUtf8(rangeBytes(this, int(pos), int(after)));
+    return prev.size() == 1 && next.size() == 1 && UnicodeText::isWordChar(prev.at(0)) &&
+           !UnicodeText::isJoiner(prev.at(0)) && UnicodeText::isWordChar(next.at(0)) &&
+           !UnicodeText::isJoiner(next.at(0));
+}
+
+void Editor::keyPressEvent(QKeyEvent *event) {
+    const Qt::KeyboardModifiers cmd = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
+    if (handleClusterKey(event)) {
+        event->accept();
+        return;
+    }
+    // Word steps (+Shift): step over a joiner inside a word (see
+    // joinerBridgeAt) instead of stopping at it. QScintilla's macOS keys:
+    // Option+Left is WordLeft and Option+Right WordRightEnd, which stops at
+    // a word's END, so before a joiner; Cmd(Qt Ctrl)+Left/Right go to the
+    // line's ends. Elsewhere Ctrl+Left/Right, which stop at a word's start.
+    const int key = event->key();
+#ifdef Q_OS_MACOS
+    const Qt::KeyboardModifiers wordMod = Qt::AltModifier;
+    const bool stopsBeforeJoiner = key == Qt::Key_Right;
+#else
+    const Qt::KeyboardModifiers wordMod = Qt::ControlModifier;
+    const bool stopsBeforeJoiner = false;
+#endif
+    const Qt::KeyboardModifiers others =
+        (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier) & ~wordMod;
+    if ((key == Qt::Key_Left || key == Qt::Key_Right) && (event->modifiers() & wordMod) &&
+        !(event->modifiers() & others)) {
+        long before = SendScintilla(SCI_GETCURRENTPOS);
+        QsciScintilla::keyPressEvent(event);
+        for (int guard = 0; guard < 64; ++guard) {
+            const long now = SendScintilla(SCI_GETCURRENTPOS);
+            if (now == before || !joinerBridgeAt(stopsBeforeJoiner ? now + 3 : now)) break;
+            before = now;
+            QsciScintilla::keyPressEvent(event);
+        }
+        return;
+    }
+    if (!(event->modifiers() & cmd) && !isReadOnly() && needsCommitPath(event->text())) {
+        QInputMethodEvent commit;
+        commit.setCommitString(event->text());
+        beginUndoAction();
+        QsciScintilla::inputMethodEvent(&commit);
+        endUndoAction();
+        event->accept();
+        return;
+    }
+    QsciScintilla::keyPressEvent(event);
+}
+
+// What input methods (Hindi phonetic IMEs, emoji pickers, CJK) read back to
+// edit text in place. QScintilla 2.14.1 answers with the WHOLE document
+// plus a stray trailing U+0000, and with BYTE offsets where Qt expects
+// UTF-16 positions: after "😀😀ab" it reported 10 instead of 6, so an IME
+// that replaces the text before the caret took the wrong characters. Here
+// the surrounding text is the caret's line (a window of it on a giant line),
+// and every position is a UTF-16 index into that text.
+QVariant Editor::inputMethodQuery(Qt::InputMethodQuery query) const {
+    switch (query) {
+    case Qt::ImSurroundingText:
+    case Qt::ImCursorPosition:
+    case Qt::ImAnchorPosition:
+    case Qt::ImTextBeforeCursor:
+    case Qt::ImTextAfterCursor:
+    case Qt::ImCurrentSelection:
+        break;
+    default:
+        return QsciScintilla::inputMethodQuery(query);
+    }
+    auto *self = const_cast<Editor *>(this);
+    if (query == Qt::ImCurrentSelection) return selectedText();
+    const long caret = self->SendScintilla(SCI_GETCURRENTPOS);
+    const long anchor = self->SendScintilla(SCI_GETANCHOR);
+    const long line = self->SendScintilla(SCI_LINEFROMPOSITION, caret);
+    long start = self->SendScintilla(SCI_POSITIONFROMLINE, line);
+    long end = self->SendScintilla(SCI_GETLINEENDPOSITION, line);
+    constexpr long kWindow = 8192;  // bytes each side of the caret
+    auto isContinuation = [self](long p) {
+        return (uchar(self->SendScintilla(SCI_GETCHARAT, p)) & 0xC0) == 0x80;
+    };
+    if (caret - start > kWindow) {
+        start = caret - kWindow;
+        while (start < caret && isContinuation(start)) ++start;
+    }
+    if (end - caret > kWindow) {
+        end = caret + kWindow;
+        while (end > caret && isContinuation(end)) --end;
+    }
+    const QByteArray bytesAll = rangeBytes(this, int(start), int(end));
+    auto index16 = [&](long pos) {
+        pos = qBound(start, pos, end);
+        return QString::fromUtf8(bytesAll.constData(), int(pos - start)).size();
+    };
+    switch (query) {
+    case Qt::ImSurroundingText:
+        return QString::fromUtf8(bytesAll);
+    case Qt::ImCursorPosition:
+        return index16(caret);
+    case Qt::ImAnchorPosition:
+        return index16(anchor);
+    case Qt::ImTextBeforeCursor:
+        return QString::fromUtf8(bytesAll.constData(), int(caret - start));
+    default:  // Qt::ImTextAfterCursor
+        return QString::fromUtf8(bytesAll.mid(int(caret - start)));
+    }
+}
+
+void Editor::inputMethodEvent(QInputMethodEvent *event) {
+    const QStringList cps = codePoints(event->commitString());
+    // An IME may ask to replace text around the caret first (phonetic Hindi
+    // input rewrites the previous syllable this way). Its offsets are UTF-16
+    // positions relative to the caret, as inputMethodQuery() reports them;
+    // QScintilla ignored them, so the old syllable stayed and the new one was
+    // added after it.
+    const bool replaces = event->replacementLength() > 0 || event->replacementStart() != 0;
+    if ((cps.size() > 1 || replaces) && event->preeditString().isEmpty() && !isReadOnly()) {
+        beginUndoAction();
+        if (replaces) {
+            const long caret = SendScintilla(SCI_GETCURRENTPOS);
+            const long line = SendScintilla(SCI_LINEFROMPOSITION, caret);
+            const long ls = SendScintilla(SCI_POSITIONFROMLINE, line);
+            const long le = SendScintilla(SCI_GETLINEENDPOSITION, line);
+            const QByteArray lb = rangeBytes(this, int(ls), int(le));
+            const QString text = QString::fromUtf8(lb);
+            const int idx = QString::fromUtf8(lb.constData(), int(caret - ls)).size();
+            const int a = qBound(0, idx + event->replacementStart(), int(text.size()));
+            const int b = qBound(a, a + event->replacementLength(), int(text.size()));
+            SendScintilla(SCI_SETSEL, ls + text.left(a).toUtf8().size(),
+                          ls + text.left(b).toUtf8().size());
+            if (cps.isEmpty()) removeSelectedText();
+        }
+        for (const QString &cp : cps) {
+            QInputMethodEvent one;
+            one.setCommitString(cp);
+            QsciScintilla::inputMethodEvent(&one);
+        }
+        endUndoAction();
+        event->accept();
+        return;
+    }
+    QsciScintilla::inputMethodEvent(event);
+}
+
 void Editor::mouseDoubleClickEvent(QMouseEvent *event) {
     QsciScintilla::mouseDoubleClickEvent(event);
+    m_dblClickPoint = event->pos();
+    if (event->button() == Qt::LeftButton && !(event->modifiers() & Qt::AltModifier) &&
+        SendScintilla(SCI_GETSELECTIONS) == 1)
+        fixDoubleClickSelection(int(SendScintilla(SCI_CHARPOSITIONFROMPOINTCLOSE,
+                                                  event->pos().x(), event->pos().y())));
     // After default double-click selects the word, highlight all occurrences
     if (hasSelectedText()) {
         QString word = selectedText().trimmed();
@@ -820,6 +1684,7 @@ int Editor::recomputeWordCount() {
 }
 
 bool Editor::loadFile(const QString &path, QString *errorOut) {
+    NpTypingFlush::before(this);
     // D5 — no modal may exec() before this editor's top-level window is
     // visible (pre-show session restore / CLI / remote opens would hang
     // invisibly behind it).
@@ -869,7 +1734,7 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
         if (errorOut)
             *errorOut = tr("\"%1\": %2").arg(QFileInfo(path).fileName(), result.errorMsg);
         else if (windowVisible)
-            QMessageBox::warning(this, "Error", result.errorMsg);
+            QMessageBox::warning(this, tr("Error"), result.errorMsg);
         return false;
     }
 
@@ -937,7 +1802,26 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
     return true;
 }
 
+// Encode without a byte-order mark. Qt's UTF-16LE/BE codecs emit their own
+// BOM from fromUnicode(), so the BOM saveFile writes itself came out twice
+// (FF FE FF FE ...), and a "UTF-16 LE" (no BOM) file gained one on save.
+static QByteArray encodeNoHeader(QTextCodec *codec, const QString &text) {
+    QScopedPointer<QTextEncoder> enc(codec->makeEncoder(QTextCodec::IgnoreHeader));
+    return enc->fromUnicode(text);
+}
+
+void Editor::setText(const QString &text) {
+    NpTypingFlush::before(this);
+    QsciScintilla::setText(text);
+}
+
+void Editor::setReadOnly(bool ro) {
+    if (ro) NpTypingFlush::before(this);
+    QsciScintilla::setReadOnly(ro);
+}
+
 bool Editor::saveFile(const QString &path) {
+    NpTypingFlush::before(this);
     QString savePath = path.isEmpty() ? m_filePath : path;
     if (savePath.isEmpty()) return false;
 
@@ -947,9 +1831,27 @@ bool Editor::saveFile(const QString &path) {
     // centric). Now we encode the QString through the right QTextCodec
     // for the chosen encoding and write the bytes directly via QFile.
     // BOM bytes are prepended for UTF-8 BOM / UTF-16 LE / UTF-16 BE.
-    const QString textOut = text();
+    // The document's own bytes, decoded keeping a leading U+FEFF: text()
+    // decodes with QString::fromUtf8, which drops it as if it were a BOM, so
+    // a document starting with U+FEFF (a ZWNBSP, or a file with two BOMs)
+    // lost it on every save.
+    const int docLen = int(SendScintilla(SCI_GETLENGTH));
+    const QByteArray docBytes = rangeBytes(this, 0, docLen);
+    QScopedPointer<QTextDecoder> utf8Decoder(
+        QTextCodec::codecForName("UTF-8")->makeDecoder(QTextCodec::IgnoreHeader));
+    const QString textOut = utf8Decoder->toUnicode(docBytes);
     QByteArray bytes;
     const QString enc = m_encoding;
+
+    // Refuse to write a legacy encoding that cannot hold the text: the codec
+    // would turn every such character into '?' and the user would find out
+    // only after reopening the file.
+    m_lastSaveError = unencodableReport(enc, textOut);
+    m_lastSaveErrorLocalized.clear();
+    if (!m_lastSaveError.isEmpty()) {
+        m_lastSaveErrorLocalized = unencodableReport(enc, textOut, true);
+        return false;
+    }
 
     // v0.1.78 — full BOM round-trip. Pre-v0.1.78, opening a UTF-16 LE BOM
     // file (e.g. SQL Server Generate-Scripts output) and saving it would
@@ -964,11 +1866,11 @@ bool Editor::saveFile(const QString &path) {
     } else if (enc.compare("UTF-16 LE BOM", Qt::CaseInsensitive) == 0) {
         QTextCodec *codec = QTextCodec::codecForName("UTF-16LE");
         bytes = QByteArray::fromHex("FFFE");
-        if (codec) bytes += codec->fromUnicode(textOut);
+        if (codec) bytes += encodeNoHeader(codec, textOut);
     } else if (enc.compare("UTF-16 BE BOM", Qt::CaseInsensitive) == 0) {
         QTextCodec *codec = QTextCodec::codecForName("UTF-16BE");
         bytes = QByteArray::fromHex("FEFF");
-        if (codec) bytes += codec->fromUnicode(textOut);
+        if (codec) bytes += encodeNoHeader(codec, textOut);
     } else if (enc.compare("UTF-32 LE BOM", Qt::CaseInsensitive) == 0) {
         bytes = QByteArray::fromHex("FFFE0000");
         // toUcs4 folds surrogate pairs into real code points (non-BMP safe).
@@ -1004,11 +1906,11 @@ bool Editor::saveFile(const QString &path) {
                 codec = QTextCodec::codecForName("ISO 8859-1");
         }
         if (!codec) {
-            QMessageBox::warning(this, "Unknown encoding",
-                QString("Could not find a codec for %1. Falling back to UTF-8.").arg(enc));
+            QMessageBox::warning(this, tr("Unknown encoding"),
+                tr("Could not find a codec for %1. Falling back to UTF-8.").arg(enc));
             bytes = textOut.toUtf8();
         } else {
-            bytes = codec->fromUnicode(textOut);
+            bytes = encodeNoHeader(codec, textOut);
         }
     }
 
@@ -1126,10 +2028,12 @@ void Editor::applyNotepadPlusPalette(QsciLexer *lexer, const QFont &baseFont) {
     ::applyNotepadPlusPalette(lexer, baseFont, themeName);
 }
 
-void Editor::applyTheme(const QString &themeName) {
+void Editor::applyTheme(const QString &name) {
+    // Callers may pass Config::theme as is: "System" resolves here, so the
+    // paper and the lexer palette always come from the same concrete theme.
+    const Theme theme = resolveTheme(name);
+    const QString themeName = theme.name;
     m_themeName = themeName;
-    const QMap<QString, Theme> themes = allThemes();
-    const Theme theme = themes.contains(themeName) ? themes[themeName] : darkTheme();
 
     setPaper(theme.editorBg);
     setColor(theme.editorFg);
@@ -1175,7 +2079,7 @@ void Editor::setCrosshairVisible(bool visible) {
 }
 
 void Editor::updateMeasurementTheme() {
-    const QString themeName = m_themeName.isEmpty() ? Config::instance().theme : m_themeName;
+    const QString themeName = m_themeName.isEmpty() ? npResolvedThemeName() : m_themeName;
     const MeasurementTheme theme = measurementThemeFor(themeName);
 
     if (m_horizontalRuler) m_horizontalRuler->setThemeName(themeName);
@@ -1185,7 +2089,7 @@ void Editor::updateMeasurementTheme() {
         m_rulerCorner->setStyleSheet(QString(
             "background: %1; border-right: 1px solid %2; border-bottom: 1px solid %2;")
             .arg(theme.bg.name(), theme.border.name()));
-        m_rulerCorner->setToolTip("Pixel rulers");
+        m_rulerCorner->setToolTip(tr("Pixel rulers"));
     }
 }
 
@@ -1339,7 +2243,7 @@ void Editor::onMarginClicked(int margin, int line, Qt::KeyboardModifiers) {
             // Only reload if the buffer is clean — we don't want to clobber
             // unsaved edits. (The popup only operates on the on-disk diff,
             // but the buffer may have post-save edits on top.)
-            if (!isModified()) loadFile(path);
+            if (!NpTypingFlush::modifiedAfterFlush(this)) loadFile(path);
             updateGitGutter();
         });
         popup->showAt(globalPos);
@@ -1815,6 +2719,19 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     auto *pasteAct = menu.addAction(tr("&Paste"), this, [this]() { paste(); });
     pasteAct->setShortcut(QKeySequence::Paste);
 
+    // The window owns the picker; a bare Editor (tests, tools) has none.
+    if (QAction *picker = window()->findChild<QAction *>(QStringLiteral("actionEmojiPicker"))) {
+        // The picker types where focus is: make that this editor.
+        QPointer<QAction> act = picker;
+        auto *emojiAct = menu.addAction(tr("Emoji && &Symbols..."), this, [this, act]() {
+            setFocus();
+            if (act) act->trigger();
+        });
+        emojiAct->setObjectName(QStringLiteral("ctxEmojiPicker"));
+        emojiAct->setShortcut(picker->shortcut());
+        emojiAct->setEnabled(!isReadOnly());
+    }
+
     menu.addSeparator();
     menu.addAction(tr("Select &All"), this, [this]() { selectAll(); })
         ->setShortcut(QKeySequence::SelectAll);
@@ -1843,12 +2760,12 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     // ── v0.1.45 — explicit Comment / Uncomment, NPP-style ───────────
     menu.addSeparator();
 
-    auto *cmtLineAct = menu.addAction(tr("&Comment Line"), this,
+    auto *cmtLineAct = menu.addAction(tr("Comm&ent Line"), this,
         [this]() { commentLine(); });
     cmtLineAct->setShortcut(QKeySequence("Ctrl+K"));
     cmtLineAct->setEnabled(!cs.line.isEmpty());
 
-    auto *uncmtLineAct = menu.addAction(tr("&Uncomment Line"), this,
+    auto *uncmtLineAct = menu.addAction(tr("U&ncomment Line"), this,
         [this]() { uncommentLine(); });
     // Ctrl+Alt+U — Ctrl+Shift+K is reserved for Delete Current Line (v0.1.107).
     uncmtLineAct->setShortcut(QKeySequence("Ctrl+Alt+U"));
@@ -1858,7 +2775,7 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
         [this]() { commentBlock(); });
     cmtBlockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 
-    auto *uncmtBlockAct = menu.addAction(tr("Un&comment Block"), this,
+    auto *uncmtBlockAct = menu.addAction(tr("Uncomment Bl&ock"), this,
         [this]() { uncommentBlock(); });
     uncmtBlockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 

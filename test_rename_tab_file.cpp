@@ -187,6 +187,34 @@ int main(int argc, char *argv[]) {
         EXPECT("no sub dir created", !QFileInfo::exists(d + QStringLiteral("/sub")));
     }
 
+    // (e) checking a name first touches nothing: the Rename prompt checks
+    // before it saves, so a bad or taken name writes no unsaved changes.
+    std::printf("\n(e) check only\n");
+    {
+        const QString c = d + QStringLiteral("/c.txt");
+        const QString taken = d + QStringLiteral("/taken.txt");
+        writeFile(c, "ON DISK\n");
+        writeFile(taken, "TAKEN\n");
+        mw->openFile(c);
+        QApplication::processEvents();
+        const int idx = tabFor(tm, c);
+        Editor *e = tm->editorAt(idx);
+        if (e) e->setText(QStringLiteral("UNSAVED\n"));
+        EXPECT("taken name: TargetExists",
+               mw->renameTabFile(idx, QStringLiteral("taken.txt"), nullptr, nullptr, true) ==
+                   MainWindow::RenameResult::TargetExists);
+        EXPECT("invalid name: InvalidName",
+               mw->renameTabFile(idx, QStringLiteral("a/b"), nullptr, nullptr, true) ==
+                   MainWindow::RenameResult::InvalidName);
+        EXPECT("free name: would rename",
+               mw->renameTabFile(idx, QStringLiteral("free.txt"), nullptr, nullptr, true) ==
+                   MainWindow::RenameResult::Renamed);
+        EXPECT("nothing saved", readFile(c) == QByteArray("ON DISK\n"));
+        EXPECT("nothing moved", !QFileInfo::exists(d + QStringLiteral("/free.txt")) &&
+                                    readFile(taken) == QByteArray("TAKEN\n"));
+        EXPECT("buffer still modified", e && e->isModified());
+    }
+
     for (int i = 0; i < tm->count(); ++i)
         if (Editor *e = tm->editorAt(i)) e->setModified(false);
     delete mw;

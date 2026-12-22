@@ -52,6 +52,11 @@ static bool anyLabelContains(QWidget *root, const QString &needle) {
     return false;
 }
 
+// Same source string MainWindow shows while the session restores.
+static QString restoringText() {
+    return QCoreApplication::translate("MainWindow", "Restoring session...");
+}
+
 static QString g_cfgDir;
 
 static QString sessionPath()  { return g_cfgDir + "/session.json"; }
@@ -132,7 +137,7 @@ int main(int argc, char *argv[]) {
         mw.show();
         EXPECT("window visible before restore", mw.isVisible());
         EXPECT("still no restored tab after show()", tabForName(tm, "sess.txt") == nullptr);
-        EXPECT("statusbar shows 'Restoring session'", anyLabelContains(&mw, "Restoring session"));
+        EXPECT("statusbar shows 'Restoring session'", anyLabelContains(&mw, restoringText()));
 
         mw.setStartupActions({cliTxt}, 3);
         mw.runStartupNow();
@@ -148,7 +153,7 @@ int main(int argc, char *argv[]) {
             EXPECT("gotoLine(3) landed on 0-based line 2", line == 2);
         }
         EXPECT("'Restoring session' message cleared",
-               !anyLabelContains(&mw, "Restoring session"));
+               !anyLabelContains(&mw, restoringText()));
         EXPECT("marker absent after startup", !QFileInfo::exists(markerPath()));
 
         const int count = tm->count();

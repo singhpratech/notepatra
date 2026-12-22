@@ -1,0 +1,52 @@
+# Punjabi (Gurmukhi InScript): Enhanced InScript (BIS) via m17n-db pa-inscript2-guru.mim
+# key base shift altgr altgr+shift; -- = nothing
+id pa-inscript
+name ਪੰਜਾਬੀ — InScript
+english Punjabi (Gurmukhi InScript)
+geometry ansi
+script Guru
+digits ascii
+quick ੰ ੱ ਂ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ੜ ੴ ₹ ।
+AE01 1 -- \u{200D} ੧
+AE02 2 -- \u{200C} ੨
+AE03 3 ੍ਰ ੩
+AE04 4 ੱ ₹ ੪
+AE05 5 -- ੫
+AE06 6 -- ੬
+AE07 7 -- ੭
+AE08 8 -- ੮
+AE09 9 ( ੯
+AE10 0 ) ੦
+AE11 - ਃ
+AD01 ੌ ਔ
+AD02 ੈ ਐ
+AD03 ਾ ਆ
+AD04 ੀ ਈ
+AD05 ੂ ਊ
+AD06 ਬ ਭ
+AD07 ਹ ਙ
+AD08 ਗ ਘ ਗ਼
+AD09 ਦ ਧ
+AD10 ਜ ਝ ਜ਼
+AD11 ਡ ਢ ੜ
+AD12 ਼ ਞ
+AC01 ੋ ਓ
+AC02 ੇ ਏ
+AC03 ੍ ਅ ੑ ☬
+AC04 ਿ ਇ -- ੲ
+AC05 ੁ ਉ
+AC06 ਪ ਫ -- ਫ਼
+AC07 ਰ
+AC08 ਕ ਖ -- ਖ਼
+AC09 ਤ ਥ
+AC10 ਚ ਛ
+AC11 ਟ ਠ
+AB02 ੰ ਂ ਁ ੴ
+AB03 ਮ ਣ
+AB04 ਨ
+AB05 ਵ
+AB06 ਲ -- -- ਲ਼
+AB07 ਸ ਸ਼
+AB08 ,
+AB09 . । ॥
+AB10 ਯ -- ੵ

@@ -110,6 +110,10 @@ Strength strength(double bits);
 // empty string when they can. Callers must check this before generate().
 QString validate(const Options &o);
 
+// The same reason in the UI language, for the password panel. validate()
+// stays English because the AI and MCP password tools return it.
+QString validateLocalized(const Options &o);
+
 // One password. Returns an empty string if validate() would fail.
 QString generate(const Options &o);
 

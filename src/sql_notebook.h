@@ -137,6 +137,8 @@ private:
     bool m_scratchWalDone = false;
     bool m_runInterruptible = false;  // DuckDB honours the token; Qt SQL drivers do not
     QTimer *m_timeout = nullptr;
+    QTimer *m_waitPoll = nullptr;  // refreshes the running cell while it waits for its database
+    QString m_runWaitingFor;       // what that cell waits for, translated; empty: not waiting
     int m_timeoutMs = kTimeoutMs;
     QElapsedTimer m_elapsed;
 };

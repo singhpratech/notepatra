@@ -38,9 +38,23 @@
 
 #include "dbconnections.h"
 #include "mcp_bridge.h"
+#include "save_report.h"
 
 namespace {
 constexpr int kWaitMs = 10000;
+
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so the English wording checks run only while the card heading
+// is English; everything the test checks on the wire still runs.
+bool cardWordingIsEnglish() {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    return QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+}
+#define VERIFY_CARD_WORDING(cond) \
+    do { if (cardWordingIsEnglish()) QVERIFY(cond); } while (0)
+#define VERIFY_CARD_WORDING2(cond, msg) \
+    do { if (cardWordingIsEnglish()) QVERIFY2(cond, msg); } while (0)
 
 struct FakeTab {
     QString title;
@@ -99,6 +113,7 @@ private:
     // v0.1.119 depth-wave fake state.
     QJsonArray m_reminders;         // raw reminders the host would return
     bool m_gitFail = false;         // runGit returns an error
+    QString m_saveRefusal;          // non-empty: saves fail with this encoding refusal
     bool m_gitHuge = false;         // runGit returns > 256 KB
     QString m_openedNote;           // last open_note target
     bool m_noterOpened = false;     // open_noter fired
@@ -335,7 +350,7 @@ private:
         };
         h.saveTab = [this](int idx) {
             if (idx < 0 || idx >= m_fakeTabs.size() ||
-                m_fakeTabs[idx].path.isEmpty())
+                m_fakeTabs[idx].path.isEmpty() || !m_saveRefusal.isEmpty())
                 return false;
             m_savedTabs.append(idx);
             m_fakeTabs[idx].modified = false;
@@ -343,8 +358,9 @@ private:
         };
         // v0.1.121 (issue #4): "Save As" — adopt the new path (the bridge has
         // already validated it) and clear modified.
+        h.saveError = [this](int) { return m_saveRefusal; };
         h.saveTabAs = [this](int idx, const QString &path) {
-            if (idx < 0 || idx >= m_fakeTabs.size()) return false;
+            if (idx < 0 || idx >= m_fakeTabs.size() || !m_saveRefusal.isEmpty()) return false;
             m_fakeTabs[idx].path = path;
             m_fakeTabs[idx].modified = false;
             m_savedAsPath = path;
@@ -799,8 +815,11 @@ private:
 
     // Waits for a card whose description label contains `needle` — needed
     // when one card replaces another and a plain findChild could still see
-    // the deleteLater'd predecessor.
+    // the deleteLater'd predecessor. The needle is English card wording, so
+    // under a UI language (scripts/i18n-suite.sh) any visible card other
+    // than `previous` (the card just resolved) is taken instead.
     QFrame *waitForCardContaining(const QString &needle,
+                                  QFrame *previous = nullptr,
                                   int timeoutMs = kWaitMs) {
         QElapsedTimer t;
         t.start();
@@ -809,6 +828,10 @@ private:
                 QStringLiteral("mcpApprovalCard"));
             for (QFrame *c : cards) {
                 if (!c->isVisible()) continue;  // skip a dismissed predecessor
+                if (!cardWordingIsEnglish()) {
+                    if (c != previous) return c;
+                    continue;
+                }
                 auto *d = c->findChild<QLabel *>(
                     QStringLiteral("mcpApprovalDesc"));
                 if (d && d->text().contains(needle)) return c;
@@ -909,6 +932,7 @@ private slots:
         m_savedAsPath.clear();
         m_reminders = QJsonArray();
         m_gitFail = false;
+        m_saveRefusal.clear();
         m_gitHuge = false;
         m_openedNote.clear();
         m_noterOpened = false;
@@ -1159,6 +1183,40 @@ private slots:
         notInt[QStringLiteral("max_bytes")] = QStringLiteral("100");
         QCOMPARE(call(s, 83, QStringLiteral("read_tab"), notInt)
                      .value(QLatin1String("ok")).toBool(), false);
+    }
+
+    // max_bytes counts characters (UTF-16 units, per the tool description);
+    // the cut must not split an emoji's surrogate pair, a letter from its
+    // vowel sign, or a conjunct. ASCII keeps the exact cut (test above).
+    void read_tab_max_bytes_cuts_between_characters() {
+        const QString unit = QString::fromUtf8("क्षत्रिय 😀 नमस्ते ");
+        QString text;
+        while (text.size() < 400) text += unit;
+        m_fakeTabs[1].text = text;
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        for (int cap = 1; cap <= unit.size() + 1; ++cap) {
+            QJsonObject args;
+            args[QStringLiteral("index")] = 1;
+            args[QStringLiteral("max_bytes")] = cap;
+            const QJsonObject r = call(s, 300 + cap, QStringLiteral("read_tab"), args)
+                                      .value(QLatin1String("result")).toObject();
+            const QString got = r.value(QLatin1String("text")).toString();
+            QVERIFY2(got.size() <= cap, qPrintable(QString::number(cap)));
+            QVERIFY(text.startsWith(got));
+            QVERIFY(r.value(QLatin1String("truncated")).toBool());
+            QCOMPARE(r.value(QLatin1String("total_chars")).toInt(), text.size());
+            if (!got.isEmpty()) {
+                const QChar last = got.at(got.size() - 1);
+                QVERIFY2(!last.isHighSurrogate(), qPrintable(QString("cap %1 splits an emoji").arg(cap)));
+                QVERIFY2(last.combiningClass() != 9,
+                         qPrintable(QString("cap %1 ends on a bare virama").arg(cap)));
+            }
+            QVERIFY2(!text.at(got.size()).isMark() && !text.at(got.size()).isLowSurrogate(),
+                     qPrintable(QString("cap %1 leaves a vowel sign behind").arg(cap)));
+        }
+        m_fakeTabs[1].text = QString(10000, QLatin1Char('y'));
     }
 
     // ── v0.1.126 · NP-11 ──────────────────────────────────────────────
@@ -1775,6 +1833,78 @@ private slots:
         // user is never asked to approve a write that cannot be honoured.
         QCOMPARE(m_fakeTabs[0].text.contains(QStringLiteral("MARKER-zq7")),
                  false);
+    }
+
+    // A word still being typed lands before any verb that may read positions or change text.
+    // Only McpBridge::readOnlyVerbs() skip that; each must be a real verb whose handler never
+    // asks for approval, and the hook must run before the dispatch so a new verb flushes too.
+    void every_verb_but_the_reads_lands_typing_first() {
+        QFile f(QStringLiteral(NOTEPATRA_SOURCE_DIR "/src/mcp_bridge.cpp"));
+        QVERIFY2(f.open(QIODevice::ReadOnly | QIODevice::Text), "cannot read mcp_bridge.cpp");
+        const QString src = QString::fromUtf8(f.readAll());
+        const int start = src.indexOf(QLatin1String("void McpBridge::handleLine("));
+        QVERIFY(start >= 0);
+        const int end = src.indexOf(QRegularExpression(QStringLiteral("\\n\\S[^\\n]*McpBridge::")), start + 1);
+        const QString dispatch = src.mid(start, end - start);
+        const int hook = dispatch.indexOf(QLatin1String("m_host.beforeVerb("));
+        const int firstVerb = dispatch.indexOf(QLatin1String("verb == QLatin1String("));
+        QVERIFY2(hook >= 0 && firstVerb > hook, "beforeVerb must run before the first verb is dispatched");
+
+        QHash<QString, QString> handlerOf;
+        const QRegularExpression verbRe(QStringLiteral("verb == QLatin1String\\(\"(\\w+)\"\\)"));
+        const QRegularExpression callRe(QStringLiteral("\\b(verb[A-Z]\\w*)\\("));
+        for (auto it = verbRe.globalMatch(dispatch); it.hasNext();) {
+            const QRegularExpressionMatch m = it.next();
+            handlerOf.insert(m.captured(1), callRe.match(dispatch, m.capturedEnd()).captured(1));
+        }
+        // Families dispatched by set: else if (kGitVerbs().contains(verb)) verbGitWrite(...).
+        const QRegularExpression familyRe(QStringLiteral("(k\\w+Verbs)\\(\\)\\.contains\\(verb\\)"));
+        for (auto it = familyRe.globalMatch(dispatch); it.hasNext();) {
+            const QRegularExpressionMatch m = it.next();
+            const QString fn = callRe.match(dispatch, m.capturedEnd()).captured(1);
+            const int def = src.indexOf(QStringLiteral("const QSet<QString> &%1() {").arg(m.captured(1)));
+            QVERIFY2(def >= 0, qPrintable(m.captured(1) + QStringLiteral(" not found")));
+            const QString body = src.mid(def, src.indexOf(QLatin1String("return s;"), def) - def);
+            const QRegularExpression nameRe(QStringLiteral("QStringLiteral\\(\"(\\w+)\"\\)"));
+            for (auto n = nameRe.globalMatch(body); n.hasNext();) handlerOf.insert(n.next().captured(1), fn);
+        }
+        QVERIFY2(handlerOf.size() >= 100, qPrintable(QStringLiteral("parsed only %1 verbs").arg(handlerOf.size())));
+
+        const QStringList reads = McpBridge::readOnlyVerbs();
+        QVERIFY(!reads.isEmpty());
+        for (const QString &v : reads) {
+            QVERIFY2(handlerOf.contains(v), qPrintable(v + QStringLiteral(" is not a verb")));
+            const QString fn = handlerOf.value(v);
+            const int at = src.indexOf(QStringLiteral("void McpBridge::%1(").arg(fn));
+            QVERIFY2(!fn.isEmpty() && at >= 0, qPrintable(v + QStringLiteral(": handler not found")));
+            const int next = src.indexOf(QRegularExpression(QStringLiteral("\\n\\S[^\\n]*McpBridge::")), at + 1);
+            QVERIFY2(!src.mid(at, next - at).contains(QLatin1String("enqueue")),
+                     qPrintable(v + QStringLiteral(" asks for approval, so it writes: it must not skip beforeVerb")));
+        }
+
+        // Live: reads do not call the hook, a write calls it on arrival and again on Approve.
+        QStringList calls;
+        McpEditorHost host = makeHost();
+        host.beforeVerb = [&calls](const QString &verb) { calls << verb; };
+        delete m_bridge;
+        m_bridge = new McpBridge(std::move(host), this, m_name);
+        QVERIFY(m_bridge->isListening());
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        call(s, 1, QStringLiteral("list_open_tabs"));
+        call(s, 2, QStringLiteral("read_tab"), {{"tab_index", 0}});
+        QCOMPARE(calls, QStringList());
+        call(s, 3, QStringLiteral("goto_line"), {{"tab_index", 0}, {"line", 1}});
+        QCOMPARE(calls, QStringList{QStringLiteral("goto_line")});
+        calls.clear();
+        sendRequest(s, 4, QStringLiteral("insert_text"), {{"tab_index", 0}, {"text", "Q"}, {"line", 1}, {"col", 1}});
+        QFrame *card = waitForCard();
+        QVERIFY(card);
+        QCOMPARE(calls, QStringList{QStringLiteral("insert_text")});
+        card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+        QVERIFY(readObj(s).value(QLatin1String("ok")).toBool());
+        QCOMPARE(calls, (QStringList{QStringLiteral("insert_text"), QStringLiteral("insert_text")}));
     }
 
     // ── v0.1.118 expansive wave ──────────────────────────────────────
@@ -2555,9 +2685,9 @@ private slots:
         auto *desc = card->findChild<QLabel *>(
             QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("AI tool (MCP) requests")));
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("insert 4 chars into 'notes.txt'")));
         // R17: inserted text is previewed whole, in the scrollable box.
         auto *prev = card->findChild<QPlainTextEdit *>(
@@ -2606,7 +2736,7 @@ private slots:
         auto *desc = card->findChild<QLabel *>(
             QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(QLatin1String("at the cursor")));
+        VERIFY_CARD_WORDING(desc->text().contains(QLatin1String("at the cursor")));
         auto *deny = card->findChild<QPushButton *>(
             QStringLiteral("mcpDenyBtn"));
         QVERIFY(deny);
@@ -2645,7 +2775,7 @@ private slots:
         auto *desc = card->findChild<QLabel *>(
             QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("replace the selection in 'notes.txt'")));
         auto *approve = card->findChild<QPushButton *>(
             QStringLiteral("mcpApproveBtn"));
@@ -2702,7 +2832,7 @@ private slots:
         allArgs[QStringLiteral("all")] = true;
         allArgs[QStringLiteral("tab_index")] = 0;
         sendRequest(s, 66, QStringLiteral("apply_edit"), allArgs);
-        card = waitForCardContaining(QStringLiteral("every"));
+        card = waitForCardContaining(QStringLiteral("every"), card);
         QVERIFY(card);
         approve = card->findChild<QPushButton *>(
             QStringLiteral("mcpApproveBtn"));
@@ -2745,7 +2875,7 @@ private slots:
             QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
         // v0.1.121 (issue #4): the card names the exact destination path.
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QStringLiteral("save 'notes.txt' to %1")
                 .arg(QDir::toNativeSeparators(
                     QStringLiteral("/fake/notes.txt")))));
@@ -2915,7 +3045,7 @@ private slots:
         QCOMPARE(resp.value(QLatin1String("id")).toInt(), 73);
         QVERIFY(resp.value(QLatin1String("ok")).toBool());
         // The second card follows automatically; deny it.
-        card = waitForCardContaining(QStringLiteral("6 chars"));
+        card = waitForCardContaining(QStringLiteral("6 chars"), card);
         QVERIFY(card);
         auto *deny = card->findChild<QPushButton *>(
             QStringLiteral("mcpDenyBtn"));
@@ -3327,9 +3457,9 @@ private slots:
         auto *desc =
             card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("create note 'Meeting X'")));
-        QVERIFY(desc->text().contains(QLatin1String("chars)")));
+        VERIFY_CARD_WORDING(desc->text().contains(QLatin1String("chars)")));
         // Held: no response, no host mutation until Approve.
         QTest::qWait(120);
         QVERIFY(!s.canReadLine());
@@ -3375,7 +3505,7 @@ private slots:
         auto *desc =
             card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("append 13 chars to 'NoteA'")));
         card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
         const QJsonObject r = readObj(s);
@@ -3432,7 +3562,7 @@ private slots:
         auto *desc =
             card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("set reminder on 'RemNote' for")));
         card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
         const QJsonObject r = readObj(s);
@@ -3489,7 +3619,7 @@ private slots:
         auto *desc =
             card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(QLatin1String("export 'd.npd' as PNG to")));
+        VERIFY_CARD_WORDING(desc->text().contains(QLatin1String("export 'd.npd' as PNG to")));
         card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
         const QJsonObject r = readObj(s);
         QVERIFY(r.value(QLatin1String("ok")).toBool());
@@ -3569,7 +3699,7 @@ private slots:
         auto *desc =
             card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY2(desc->text().contains(
+        VERIFY_CARD_WORDING2(desc->text().contains(
                      QLatin1String("OVERWRITE existing file:")),
                  qPrintable(desc->text()));
         card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
@@ -3667,7 +3797,7 @@ private slots:
         auto *desc =
             card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(
+        VERIFY_CARD_WORDING(desc->text().contains(
             QLatin1String("REPLACE the diagram source of 'd.npd'")));
         // Held: no mutation before Approve.
         QCOMPARE(m_fakeTabs.at(di).text, QStringLiteral("node a (Start)\n"));
@@ -4270,7 +4400,7 @@ private slots:
         QVERIFY(card);
         auto *desc = card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"));
         QVERIFY(desc);
-        QVERIFY(desc->text().contains(QLatin1String("export a chart as PNG")));
+        VERIFY_CARD_WORDING(desc->text().contains(QLatin1String("export a chart as PNG")));
         card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
         QJsonObject r = readObj(s);
         QVERIFY(r.value(QLatin1String("ok")).toBool());
@@ -4743,8 +4873,10 @@ private slots:
         auto *cd = card->findChild<QLabel *>(QStringLiteral("mcpApprovalCountdown"));
         QVERIFY(cd);
         const QString first = cd->text();
-        QVERIFY2(first == QStringLiteral("Auto-deny in 1:05") ||
-                     first == QStringLiteral("Auto-deny in 1:04"),
+        const QString countdown =
+            QCoreApplication::translate("McpBridge", "Auto-deny in %1:%2");
+        QVERIFY2(first == countdown.arg(1).arg(QStringLiteral("05")) ||
+                     first == countdown.arg(1).arg(QStringLiteral("04")),
                  qPrintable(first));
         QTRY_VERIFY_WITH_TIMEOUT(cd->text() != first, 3000);
         QVERIFY(clickCard(false));
@@ -4822,9 +4954,11 @@ private slots:
             {QStringLiteral("set_encoding"), withTab({{"encoding", "UTF-16 LE"}}),
              QStringLiteral("set_encoding in 'notes.txt': save as UTF-16 LE")},
             {QStringLiteral("undo"), withTab({{"steps", 2}}),
-             QStringLiteral("undo in 'notes.txt': undo the last 2 edit(s)")},
+             QCoreApplication::translate("McpBridge", "%1 in '%2': %1 the last %n edit(s)", nullptr, 2)
+                 .arg(QStringLiteral("undo"), QStringLiteral("notes.txt"))},
             {QStringLiteral("redo"), withTab({}),
-             QStringLiteral("redo in 'notes.txt': redo the last 1 edit(s)")},
+             QCoreApplication::translate("McpBridge", "%1 in '%2': %1 the last %n edit(s)", nullptr, 1)
+                 .arg(QStringLiteral("redo"), QStringLiteral("notes.txt"))},
             {QStringLiteral("rename_file"), withTab({{"new_name", "renamed.txt"}}),
              QStringLiteral("rename_file: rename")},
         };
@@ -4835,7 +4969,7 @@ private slots:
             const int editsBefore = m_edits;
             sendRequest(s, ++rid, c.verb, c.args);
             const QString card = cardText();
-            QVERIFY2(card.contains(c.mustSay), qPrintable(c.verb + QStringLiteral(": ") + card));
+            VERIFY_CARD_WORDING2(card.contains(c.mustSay), qPrintable(c.verb + QStringLiteral(": ") + card));
             QVERIFY(clickCard(false));
             QCOMPARE(readObj(s).value(QLatin1String("error")).toString(),
                      QStringLiteral("denied by user"));
@@ -4886,7 +5020,7 @@ private slots:
         QVERIFY(r.value(QLatin1String("error")).toString().contains(QLatin1String("discard_unsaved")));
         re[QStringLiteral("discard_unsaved")] = true;
         sendRequest(s, 221, QStringLiteral("set_encoding"), re);
-        QVERIFY(cardText().contains(QLatin1String("UNSAVED CHANGES WILL BE LOST")));
+        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("UNSAVED CHANGES WILL BE LOST")));
         QVERIFY(clickCard(false));
         readObj(s);
         QVERIFY(waitForCardGone());
@@ -4913,7 +5047,7 @@ private slots:
         QCOMPARE(m_fakeTabs.size(), n);
         // With consent: a card that says the changes are lost; Deny keeps it.
         sendRequest(s, 3, QStringLiteral("close_tab"), {{"tab_index", 1}, {"discard_unsaved", true}});
-        QVERIFY(cardText().contains(QLatin1String("DISCARD its unsaved changes")));
+        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("DISCARD its unsaved changes")));
         QVERIFY(clickCard(false));
         readObj(s);
         QCOMPARE(m_fakeTabs.size(), n);
@@ -4930,6 +5064,42 @@ private slots:
         QVERIFY(m_tabActions.contains(QStringLiteral("close_tab")));
     }
 
+    // A save refused for its encoding answers with the reason, which names
+    // the encoding, not a bare "could not save" (and never opens a dialog).
+    void save_refused_for_encoding_names_it() {
+        m_saveRefusal = QStringLiteral(
+            "windows-1252 cannot store 1 character(s) in this document, starting on line 1: "
+            "\"\u0915\" (U+0915). Saving in windows-1252 would replace them with '?'.");
+        m_fakeTabs[0].modified = true;
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        sendRequest(s, 301, QStringLiteral("save_tab"), {{"tab_index", 0}});
+        QVERIFY(waitForCard());
+        QVERIFY(clickCard(true));
+        QJsonObject r = readObj(s);
+        QCOMPARE(r.value(QLatin1String("ok")).toBool(), false);
+        QCOMPARE(r.value(QLatin1String("error")).toString(),
+                 QStringLiteral("could not save %1: %2")
+                     .arg(QDir::toNativeSeparators(QStringLiteral("/fake/notes.txt")),
+                          m_saveRefusal));
+        QVERIFY(waitForCardGone());
+        sendRequest(s, 302, QStringLiteral("save_all"));
+        QVERIFY(waitForCard());
+        QVERIFY(clickCard(true));
+        r = readObj(s).value(QLatin1String("result")).toObject();
+        const QJsonArray failed = r.value(QLatin1String("failed")).toArray();
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(failed.first().toObject().value(QLatin1String("error")).toString(),
+                 QStringLiteral("could not save: %1").arg(m_saveRefusal));
+        QVERIFY(waitForCardGone());
+        // A plain write failure keeps its old wording.
+        m_saveRefusal.clear();
+        QCOMPARE(SaveReport::wireError(QStringLiteral("/fake/x.txt"), QString()),
+                 QStringLiteral("could not save: %1")
+                     .arg(QDir::toNativeSeparators(QStringLiteral("/fake/x.txt"))));
+    }
+
     void v0133_save_all_one_card_lists_files() {
         m_fakeTabs[0].modified = true; // /fake/notes.txt
         m_fakeTabs.append({QStringLiteral("b.txt"), QStringLiteral("/fake/b.txt"),
@@ -4942,8 +5112,8 @@ private slots:
         sendRequest(s, 1, QStringLiteral("save_all"));
         QFrame *card = waitForCard();
         QVERIFY(card);
-        QVERIFY(cardText().contains(QLatin1String("save 2 modified file(s)")));
-        QVERIFY(cardText().contains(QLatin1String("1 untitled tab(s) skipped")));
+        QVERIFY(cardText().contains(QCoreApplication::translate("McpBridge", "%n modified file(s)", nullptr, 2)));
+        QVERIFY(cardText().contains(QCoreApplication::translate("McpBridge", "%n untitled tab(s)", nullptr, 1)));
         const QString preview = card->findChild<QLabel *>(QStringLiteral("mcpApprovalPreview"))->text();
         QVERIFY(preview.contains(QLatin1String("notes.txt")) && preview.contains(QLatin1String("b.txt")));
         QVERIFY(!preview.contains(QLatin1String(".bashrc")));
@@ -5110,6 +5280,48 @@ private slots:
         QCOMPARE(res.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
     }
 
+    // whole_word with Hindi: a vowel sign (a combining mark) is part of the
+    // word it follows, so "कम" is not a whole word inside "कमा" or "माकम".
+    void unicode_whole_word_marks() {
+        m_fakeTabs[0].text = QString::fromUtf8("कमा माकम कम\n");
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        const QJsonArray m = call(s, 1, QStringLiteral("find_in_tab"),
+                                  {{"index", 0}, {"query", QString::fromUtf8("कम")},
+                                   {"whole_word", true}})
+                                 .value(QLatin1String("result")).toObject()
+                                 .value(QLatin1String("matches")).toArray();
+        QCOMPARE(m.size(), 1);
+        QCOMPARE(m.at(0).toObject().value(QLatin1String("column")).toInt(), 10);
+        // Without whole_word the first hit is inside "कमा".
+        const QJsonArray any = call(s, 2, QStringLiteral("find_in_tab"),
+                                    {{"index", 0}, {"query", QString::fromUtf8("कम")}})
+                                   .value(QLatin1String("result")).toObject()
+                                   .value(QLatin1String("matches")).toArray();
+        QCOMPARE(any.at(0).toObject().value(QLatin1String("column")).toInt(), 1);
+    }
+
+    // The one column unit on this wire: 1-based UTF-16 code units (an emoji
+    // is 2). find_in_tab defines it; the host converts for select_range,
+    // insert_text and get_status (test_mcp_host_control "cols:").
+    void find_in_tab_columns_are_utf16_units() {
+        const QString saved = m_fakeTabs[0].text;
+        m_fakeTabs[0].text = QString::fromUtf8("😀😀x\nनमस्ते x\nabc x\n");
+        QLocalSocket s;
+        QVERIFY(connectClient(s));
+        readGreeting(s);
+        const QJsonArray m = call(s, 1, QStringLiteral("find_in_tab"),
+                                  {{"index", 0}, {"query", "x"}, {"match_case", true}})
+                                 .value(QLatin1String("result")).toObject()
+                                 .value(QLatin1String("matches")).toArray();
+        QCOMPARE(m.size(), 3);
+        QCOMPARE(m.at(0).toObject().value(QLatin1String("column")).toInt(), 5);
+        QCOMPARE(m.at(1).toObject().value(QLatin1String("column")).toInt(), 8);
+        QCOMPARE(m.at(2).toObject().value(QLatin1String("column")).toInt(), 5);
+        m_fakeTabs[0].text = saved;
+    }
+
     // apply_edit options: literal default unchanged; options go to the host
     // engine; all_open shows one card with every tab and its count.
     void v0133_apply_edit_options_and_all_open() {
@@ -5123,8 +5335,8 @@ private slots:
                      {"match_case", false}, {"scope", "all_open"}});
         QFrame *card = waitForCard();
         QVERIFY(card);
-        QVERIFY(cardText().contains(QLatin1String("2 open tab(s)")));
-        QVERIFY(cardText().contains(QLatin1String("case-insensitive")));
+        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("2 open tab")));
+        VERIFY_CARD_WORDING(cardText().contains(QLatin1String("case-insensitive")));
         // R17: find, replace and the per-tab counts, in the scrollable box.
         auto *full = card->findChild<QPlainTextEdit *>(QStringLiteral("mcpApprovalPreviewFull"));
         QVERIFY(full);

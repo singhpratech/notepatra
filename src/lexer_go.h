@@ -11,7 +11,8 @@
 // types, functions, and predeclared identifiers.
 class LexerGo : public QsciLexerCPP {
 public:
-    explicit LexerGo(QObject *parent = nullptr) : QsciLexerCPP(parent) {}
+    // Back-quoted raw strings are strings in Go.
+    explicit LexerGo(QObject *parent = nullptr) : QsciLexerCPP(parent) { setHighlightBackQuotedStrings(true); }
     const char *language() const override { return "Go"; }
     const char *keywords(int set) const override;
 };

@@ -2,6 +2,7 @@
 
 #include "fontpack_dialog.h"
 
+#include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -18,12 +19,32 @@ using NotepatraFontPack::Installer;
 
 static QString categoryLabel(Category c) {
     switch (c) {
-        case Category::CodeMono: return QObject::tr("Code · Monospace");
-        case Category::UiSans:   return QObject::tr("UI · Sans-serif");
-        case Category::Serif:    return QObject::tr("Serif · Prose");
-        case Category::Display:  return QObject::tr("Display · Distinctive");
+        case Category::CodeMono:
+            return QCoreApplication::translate("FontPackDialog", "Code · Monospace");
+        case Category::UiSans:
+            return QCoreApplication::translate("FontPackDialog", "UI · Sans-serif");
+        case Category::Serif:
+            return QCoreApplication::translate("FontPackDialog", "Serif · Prose");
+        case Category::Display:
+            return QCoreApplication::translate("FontPackDialog", "Display · Distinctive");
     }
     return QString();
+}
+
+// Entry::variant is an English display word from the catalogue in
+// fontpack.cpp; these are every value it takes, for translation.
+static const char *const kVariantNames[] = {
+    QT_TRANSLATE_NOOP("FontPackDialog", "Regular"),
+    QT_TRANSLATE_NOOP("FontPackDialog", "Bold"),
+    QT_TRANSLATE_NOOP("FontPackDialog", "Italic"),
+};
+
+static QString variantLabel(const QString &variant) {
+    for (const char *v : kVariantNames)
+        if (variant == QLatin1String(v))
+            //: Font style name shown in the Manage Fonts list.
+            return QCoreApplication::translate("FontPackDialog", v);
+    return variant;
 }
 
 static QString humanSize(qint64 bytes) {
@@ -137,7 +158,7 @@ void FontPackDialog::rebuildTree() {
         it->setFlags(it->flags() | Qt::ItemIsUserCheckable);
         it->setCheckState(0, Qt::Unchecked);
         it->setText(0, e.family);
-        it->setText(1, e.variant);
+        it->setText(1, variantLabel(e.variant));
         it->setText(2, humanSize(e.approxSize));
         it->setText(3, e.license);
         it->setText(4, e.origin);
@@ -213,7 +234,7 @@ void FontPackDialog::onInstallSelected() {
     m_progress->setValue(0);
     m_btnInstall->setEnabled(false);
     m_btnRemove->setEnabled(false);
-    m_status->setText(tr("Downloading %1 font(s)…").arg(m_totalToInstall));
+    m_status->setText(tr("Downloading %n font(s)…", nullptr, m_totalToInstall));
     m_installer->install(toFetch);
 }
 
@@ -232,7 +253,7 @@ void FontPackDialog::onRemoveSelected() {
         }
     }
     rebuildTree();
-    m_status->setText(tr("Removed %1 font(s). Currently-rendered text keeps the previous family until you restart Notepatra.").arg(removed));
+    m_status->setText(tr("Removed %n font(s). Currently-rendered text keeps the previous family until you restart Notepatra.", nullptr, removed));
 }
 
 void FontPackDialog::onFontProgress(const Entry &e,
@@ -247,7 +268,7 @@ void FontPackDialog::onFontProgress(const Entry &e,
     m_progress->setRange(0, 100);
     m_progress->setValue(int(overall * 100.0));
     m_status->setText(tr("Downloading %1 %2 — %3 / %4")
-                      .arg(e.family, e.variant,
+                      .arg(e.family, variantLabel(e.variant),
                            humanSize(received), humanSize(total)));
 }
 
@@ -256,7 +277,7 @@ void FontPackDialog::onFontFinishedOne(const Entry &e,
     ++m_doneSoFar;
     if (!ok) {
         m_status->setText(tr("Failed: %1 %2 — %3")
-                          .arg(e.family, e.variant, error));
+                          .arg(e.family, variantLabel(e.variant), error));
     }
 }
 
@@ -265,7 +286,7 @@ void FontPackDialog::onAllFinished() {
     m_btnInstall->setEnabled(true);
     m_btnRemove->setEnabled(true);
     rebuildTree();
-    m_status->setText(tr("Done — installed %1 font(s).").arg(m_doneSoFar));
+    m_status->setText(tr("Done — installed %n font(s).", nullptr, m_doneSoFar));
     m_doneSoFar = 0;
     m_totalToInstall = 0;
 }

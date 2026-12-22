@@ -31,9 +31,12 @@ public:
     // report that found this, the transcript of the session driving the tool.
     // Anything that decides "what is the user working on" MUST use this one,
     // and must treat "" as "nothing is scoped", not as "start at home".
-    QString workspaceRoot() const {
-        return m_rootExplicit ? m_rootPath : QString();
-    }
+    //
+    // Browsing (↑, double-click a folder) moves only the tree and the path
+    // box, never this: the workspace bounds the MCP file sandbox and
+    // search_project, and keys the AI chat history, so four clicks on ↑ must
+    // not widen it to the whole disk.
+    QString workspaceRoot() const { return m_workspaceRoot; }
 
     // v0.1.61 — hidden-path filter. Right-click any tree node to add it
     // to the hidden set; "Show hidden" empties the set. Persisted across
@@ -50,13 +53,16 @@ signals:
     void hiddenPathsChanged(const QStringList &paths);
 
 private:
+    void navigateTo(const QString &path, bool commit);
+
     QFileSystemModel *m_model;
     QTreeView *m_tree;
     QComboBox *m_pathCombo;
     QString m_rootPath;
-    // False until the user actually picks a folder. The ctor's home-directory
-    // seed does NOT set it — that is a placeholder for the view, not a choice.
-    bool m_rootExplicit = false;
+    // Empty until the user commits a folder (Open Folder, a dropdown pick,
+    // Enter in the path box). The ctor's home-directory seed does NOT set it
+    // — that is a placeholder for the view, not a choice.
+    QString m_workspaceRoot;
 
     // v0.1.61 — proxy that filters out anything in m_hiddenPaths so the
     // tree view doesn't render hidden entries. Operates on absolute file

@@ -10,8 +10,9 @@ export const BASE = `https://github.com/${REPO}/releases/download/${TAG}/`;
 
 // One per page in docs/*.html ("notfound" is 404.html, which GitHub Pages
 // serves for any unknown path). test/counters.test.mjs derives the page list
-// from docs/ and fails when a page is added without a counter.
-export const PAGES = ['index', 'docs', 'mcp', 'enterprise', 'notfound'];
+// from docs/ and fails when a page is added without a counter. The translated
+// copies (/hi/, /hi/languages.html, ...) count as index and languages.
+export const PAGES = ['index', 'docs', 'mcp', 'enterprise', 'languages', 'notfound'];
 
 // Referring-site class, decided in the browser from document.referrer's host.
 // The host itself never leaves the browser.

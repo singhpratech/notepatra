@@ -38,6 +38,9 @@ test('page mapping', () => {
         '/mcp.html': 'mcp', '/mcp': 'mcp', '/enterprise.html': 'enterprise',
         '/no-such-page': 'notfound', '/docs/': 'notfound', '/index.html/../x': 'notfound',
         '/%3Cscript%3E': 'notfound', '/a/b/c.html': 'notfound',
+        '/languages.html': 'languages', '/hi/': 'index', '/hi/index.html': 'index',
+        '/pt/languages.html': 'languages', '/zh/languages': 'languages', '/xx/': 'notfound',
+        '/hi': 'notfound',
     };
     for (const [pathname, want] of Object.entries(cases)) {
         assert.equal(run(ON, { location: { pathname } }).names()[0], 'page-' + want, pathname);
@@ -152,7 +155,7 @@ test('a fetch that throws or rejects never escapes into the page', async () => {
 
 test('every name the script can request is a counter file, and every counter except the control is reachable', () => {
     const seen = new Set();
-    const paths = ['/', '/docs.html', '/mcp.html', '/enterprise.html', '/nope'];
+    const paths = ['/', '/docs.html', '/mcp.html', '/enterprise.html', '/languages.html', '/hi/', '/nope'];
     const refs = ['', 'https://notepatra.org/', 'https://google.com/', 'https://news.ycombinator.com/', 'https://reddit.com/',
         'https://github.com/', 'https://lobste.rs/', 'https://t.co/', 'https://mastodon.social/', 'https://youtube.com/', 'https://example.org/'];
     for (const pathname of paths) for (const referrer of refs) for (const innerWidth of [300, 800, 1400]) {
@@ -173,7 +176,7 @@ test('every name the script can request is a counter file, and every counter exc
 test('page script stays small and loads nothing else', () => {
     const src = shippedSource();
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ');
-    assert.ok(code.length < 2400, 'page script grew to ' + code.length + ' bytes without comments');
+    assert.ok(code.length < 2500, 'page script grew to ' + code.length + ' bytes without comments');
     assert.doesNotMatch(src, /localStorage|sessionStorage|document\.cookie|indexedDB|sendBeacon|XMLHttpRequest|importScripts|createElement/);
     assert.doesNotMatch(src, /setTimeout|setInterval/, 'no retries or timers');
     // The DL allow-list in the script matches counters.mjs.

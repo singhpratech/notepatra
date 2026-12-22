@@ -25,6 +25,9 @@
 #include "mainwindow.h"
 #include "aipanel.h"
 #include "dbconnections.h"
+#ifdef NOTEPATRA_HAVE_DUCKDB
+#include "duckdb_client.h"
+#endif
 #include "editor.h"
 #include "preview_pane.h"
 #include "sql_notebook.h"
@@ -128,14 +131,19 @@ static QAction *findActionByShortcut(QWidget *root, const QKeySequence &seq) {
     return nullptr;
 }
 
+// Theme actions carry a stable objectName ("theme" + config key); the menu
+// text is translated.
 static QAction *findThemeAction(QWidget *root, const QString &name) {
-    for (QMenu *m : root->findChildren<QMenu *>()) {
-        if (m->title() != QLatin1String("&Theme")) continue;
-        for (QAction *a : m->actions())
-            if (a->text() == name) return a;
-    }
-    return nullptr;
+    return root->findChild<QAction *>(QStringLiteral("theme") + name);
 }
+
+// UI text in the UI language (English when no language is installed),
+// translated from the same source string the widget's tr() uses.
+static QString pp(const char *src) { return QCoreApplication::translate("PreviewPane", src); }
+static QString nbt(const char *src) { return QCoreApplication::translate("SqlNotebookWidget", src); }
+static QString mwt(const char *src) { return QCoreApplication::translate("MainWindow", src); }
+// The text before %1 in a translated "...%1..." string.
+static QString before1(const QString &s) { return s.section(QStringLiteral("%1"), 0, 0); }
 
 static QTabWidget *tabsOf(QWidget *w) {
     for (QWidget *p = w; p; p = p->parentWidget())
@@ -232,7 +240,7 @@ int main(int argc, char *argv[]) {
     std::printf("-- a: startup layout --\n");
     EXPECT_TRUE("a: pane hidden at startup", !pane->isVisible());
     EXPECT_TRUE("a: action text and shortcut",
-                previewAct->text() == QLatin1String("Preview Pane") &&
+                previewAct->text() == mwt("Preview Pane") &&
                     previewAct->shortcut() == QKeySequence("Ctrl+Shift+V") && previewAct->isCheckable());
     QSplitter *mainSplit = nullptr;
     for (AIPanel *p : mw.findChildren<AIPanel *>()) {
@@ -278,7 +286,9 @@ int main(int argc, char *argv[]) {
     EXPECT_TRUE("c: pane still visible on .py tab", pane->isVisible());
     EXPECT_TRUE("c: mode None on .py tab", pane->mode() == PreviewPane::Mode::None);
     EXPECT_TRUE("c: placeholder shown", pane->placeholder()->isVisible() &&
-                pane->placeholder()->text().contains(QLatin1String("SQL notebooks")));
+                pane->placeholder()->text() ==
+                    pp("Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks "
+                       "(cells separated by -- %%)."));
     if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, mdPath));
     QTest::qWait(30);
     EXPECT_TRUE("c: back on .md -> Markdown again", pane->mode() == PreviewPane::Mode::Markdown &&
@@ -330,7 +340,7 @@ int main(int argc, char *argv[]) {
     EXPECT_TRUE("f: mode SqlNotebook", pane->mode() == PreviewPane::Mode::SqlNotebook);
     EXPECT_TRUE("f: 3 cells", nb->cellCount() == 3);
     EXPECT_TRUE("f: scratch SQLite selected",
-                nb->connectionCombo()->currentText().startsWith(QLatin1String("Scratch (SQLite")));
+                nb->connectionCombo()->currentText() == nbt("Scratch (SQLite, temporary)"));
     EXPECT_TRUE("f: allow writes forced on for scratch",
                 nb->allowWritesBox()->isChecked() && !nb->allowWritesBox()->isEnabled());
     for (int i = 0; i < 3; ++i) {
@@ -359,7 +369,7 @@ int main(int argc, char *argv[]) {
                     nb->resultTableAt(2)->item(0, 0)->text() == QLatin1String("3"));
     nb->runCell(3);
     EXPECT_TRUE("f: error cell finished", waitIdle(nb));
-    EXPECT_TRUE("f: error reported in status", nb->statusTextAt(3).startsWith(QLatin1String("Error")) &&
+    EXPECT_TRUE("f: error reported in status", nb->statusTextAt(3).startsWith(before1(nbt("Error: %1"))) &&
                 nb->statusTextAt(3).contains(QLatin1String("nonexistent")));
 
     // ── g ──
@@ -389,8 +399,9 @@ int main(int argc, char *argv[]) {
     nb->runCell(zCell);
     EXPECT_TRUE("g: mutation cell finished", waitIdle(nb));
     EXPECT_TRUE("g: read-only rejection reported",
-                nb->statusTextAt(zCell).startsWith(QLatin1String("Error")) &&
-                    nb->statusTextAt(zCell).contains(QLatin1String("read-only")));
+                nb->statusTextAt(zCell) ==
+                    nbt("Error: read-only connection. This statement changes data or is not a "
+                        "single statement; tick \"Allow writes\" to run it."));
     const QStringList savedTables = sqliteTables(savedDb);
     EXPECT_TRUE("g: saved database has no table z", savedTables.contains(QLatin1String("keep")) &&
                 !savedTables.contains(QLatin1String("z")));
@@ -599,7 +610,8 @@ int main(int argc, char *argv[]) {
         QTableWidget *ra = nb->resultTableAt(0);
         EXPECT_TRUE("l: edited cell keeps its previous result, marked stale",
                     ra && ra->rowCount() == 2 && ra->isVisibleTo(nb) &&
-                        nb->statusTextAt(0).contains(QLatin1String("stale"), Qt::CaseInsensitive));
+                        nb->statusTextAt(0).startsWith(
+                            before1(nbt("(stale: the cell changed since this run) %1"))));
         std::printf("     status[0]=%s\n", qPrintable(nb->statusTextAt(0)));
     }
 
@@ -626,7 +638,7 @@ int main(int argc, char *argv[]) {
         QTest::qWait(400);
         EXPECT_TRUE("m: language change to SQL -> SQL notebook",
                     pane->mode() == PreviewPane::Mode::SqlNotebook &&
-                        pane->headerText().startsWith(QLatin1String("SQL notebook")));
+                        pane->headerText().startsWith(before1(pp("SQL notebook — %1"))));
         untitled->setLanguage(QStringLiteral("Markdown"));
         QTest::qWait(400);
         EXPECT_TRUE("m: language change back to Markdown", pane->mode() == PreviewPane::Mode::Markdown);
@@ -642,12 +654,12 @@ int main(int argc, char *argv[]) {
         Editor *adv = mw.currentEditor();
         QMenu *viewMenu = nullptr;
         for (QMenu *m : mw.findChildren<QMenu *>())
-            if (m->title() == QLatin1String("&View")) viewMenu = m;
+            if (m->title() == mwt("&View")) viewMenu = m;
         QAction *runAct = nullptr, *advAct = nullptr;
         if (viewMenu)
             for (QAction *a : viewMenu->actions()) {
-                if (a->text().startsWith(QLatin1String("Run SQL Cell and Advance"))) advAct = a;
-                else if (a->text().startsWith(QLatin1String("Run SQL Cell"))) runAct = a;
+                if (a->text().startsWith(mwt("Run SQL Cell and Advance"))) advAct = a;
+                else if (a->text().startsWith(mwt("Run SQL Cell"))) runAct = a;
             }
         EXPECT_TRUE("n: View menu lists Run SQL Cell and Run SQL Cell and Advance", runAct && advAct);
         EXPECT_TRUE("n: both enabled on a SQL notebook", runAct && advAct && runAct->isEnabled() && advAct->isEnabled());
@@ -731,6 +743,75 @@ int main(int argc, char *argv[]) {
                     dShaped && d->item(0, 2)->text() == QLatin1String("NULL") &&
                         !d->item(0, 2)->data(Qt::ForegroundRole).isValid());
         if (!dShaped) std::printf("     duck status=%s\n", qPrintable(nb->statusTextAt(0)));
+        {
+            // A cell whose DuckDB file another part of the app writes to
+            // waits for it; when its time runs out it says it only waited
+            // and did not run, not "Timed out".
+            const QString heldDb = work.path() + QStringLiteral("/held.duckdb");
+            {
+                DuckDb::Client seed;
+                seed.open(heldDb);
+                seed.exec(QStringLiteral("CREATE TABLE t AS SELECT 1 AS v"));
+            }
+            QVector<DbConnections::Record> recs = DbConnections::loadAll();
+            DbConnections::Record held;
+            held.name = QStringLiteral("Held DuckDB");
+            held.driver = QStringLiteral("DUCKDB");
+            held.database = heldDb;
+            recs.append(held);
+            DbConnections::saveAll(recs);
+            nb->refreshConnections();
+            const int heldIdx = nb->connectionCombo()->findText(held.name);
+            nb->connectionCombo()->setCurrentIndex(heldIdx);
+            const QString heldSql = writeFile(work.path(), "held.sql", "select v from t;\n");
+            mw.openFile(heldSql);
+            QTest::qWait(30);
+            DuckDb::Client writer;
+            const bool holding =
+                writer.open(heldDb, nullptr, false, DuckDb::Client::Use{QStringLiteral("an approved change"), {}, {}});
+            nb->setTimeoutMs(700);
+            nb->runCell(0);
+            QElapsedTimer ht;
+            ht.start();
+            QString whileBusy;  // what the cell said last while it waited
+            while (nb->isBusy() && ht.elapsed() < 4000) {
+                QTest::qWait(20);
+                if (nb->isBusy() && !nb->statusTextAt(0).isEmpty()) whileBusy = nb->statusTextAt(0);
+            }
+            std::printf("     held status=%s (while waiting: %s)\n", qPrintable(nb->statusTextAt(0)),
+                        qPrintable(whileBusy));
+            EXPECT_TRUE("o: while it waits the cell says who holds the file, not Running...",
+                        whileBusy == SqlNotebookWidget::tr("Waiting for %1. The cell runs when that has finished.")
+                                         .arg(QCoreApplication::translate("DuckDb", "the database file, which %1 is using")
+                                                  .arg(DuckDb::Client::shownWho(QStringLiteral("an approved change")))));
+            EXPECT_TRUE("o: a cell that only waited for its file says so, not Timed out",
+                        heldIdx >= 0 && holding && !nb->isBusy()
+                            && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
+                            && nb->statusTextAt(0).contains(QLatin1String("an approved change")));
+            nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+            writer.close();
+            // A write cell (Allow writes) waiting for DuckDB while an AI read
+            // uses it names the AI assistant, never the notebook itself.
+            DuckDb::Client aiRead;
+            const bool reading = aiRead.open(heldDb, nullptr, true,
+                                             DuckDb::Client::Use{QStringLiteral("a query from the AI assistant"), {}, {}});
+            const QString writeSql = writeFile(work.path(), "held_write.sql", "insert into t values (2);\n");
+            mw.openFile(writeSql);
+            QTest::qWait(30);
+            nb->allowWritesBox()->setChecked(true);
+            nb->setTimeoutMs(700);
+            nb->runCell(0);
+            ht.restart();
+            while (nb->isBusy() && ht.elapsed() < 4000) QTest::qWait(20);
+            std::printf("     write-cell status=%s\n", qPrintable(nb->statusTextAt(0)));
+            EXPECT_TRUE("o: a write cell waiting on an AI read names the AI assistant, not itself",
+                        reading && !nb->isBusy()
+                            && nb->statusTextAt(0).startsWith(QLatin1String("Waited"))
+                            && nb->statusTextAt(0).contains(QLatin1String("which a query from the AI assistant is using"))
+                            && !nb->statusTextAt(0).contains(QLatin1String("the SQL notebook")));
+            nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
+            nb->allowWritesBox()->setChecked(false);
+        }
         nb->connectionCombo()->setCurrentIndex(0);
 #endif
     }
@@ -745,7 +826,7 @@ int main(int argc, char *argv[]) {
         nb->connectionCombo()->setCurrentIndex(0);
         auto *hint = nb->findChild<QLabel *>(QStringLiteral("sqlNotebookHint"));
         EXPECT_TRUE("p: header hint suggests -- %% cells",
-                    hint && hint->isVisibleTo(nb) && hint->text().contains(QLatin1String("Tip: add -- %% lines")));
+                    hint && hint->isVisibleTo(nb) && hint->text() == nbt("Tip: add -- %% lines to split this file into cells"));
         pl->setFocus();
         pl->setCursorPosition(1, 3);
         QTest::keyClick(pl, Qt::Key_Return, Qt::ControlModifier);
@@ -865,9 +946,9 @@ int main(int argc, char *argv[]) {
         EXPECT_TRUE("r: saved .html -> Html mode", pane->mode() == PreviewPane::Mode::Html);
         EXPECT_TRUE("r: button visible and enabled for a saved file",
                     openBtn && openBtn->isVisibleTo(pane) && openBtn->isEnabled() &&
-                        openBtn->text() == QLatin1String("Open in browser"));
+                        openBtn->text() == pp("Open in browser"));
         EXPECT_TRUE("r: saved, unmodified -> plain tooltip",
-                    openBtn && openBtn->toolTip() == QLatin1String("Open the saved file in your default browser"));
+                    openBtn && openBtn->toolTip() == pp("Open the saved file in your default browser"));
         if (openBtn) QTest::mouseClick(openBtn, Qt::LeftButton);
         QApplication::processEvents();
         EXPECT_TRUE("r: click opens exactly the saved file's URL",
@@ -877,7 +958,9 @@ int main(int argc, char *argv[]) {
         pageEd->append(QStringLiteral("\n<p>unsaved</p>"));
         QApplication::processEvents();
         EXPECT_TRUE("r: unsaved edits -> still enabled, tooltip names the last saved version",
-                    openBtn && openBtn->isEnabled() && openBtn->toolTip().contains(QLatin1String("last saved")));
+                    openBtn && openBtn->isEnabled() && openBtn->toolTip() ==
+                        pp("Open the saved file in your default browser. It shows the last saved "
+                           "version; unsaved edits are not included."));
         // File > Save records the new mtime, so the file watcher raises no reload prompt.
         QAction *saveAct = findActionByShortcut(&mw, QKeySequence(QKeySequence::Save));
         EXPECT_TRUE("r: Save action found", saveAct != nullptr);
@@ -885,14 +968,14 @@ int main(int argc, char *argv[]) {
         QApplication::processEvents();
         EXPECT_TRUE("r: save clears the unsaved-edits tooltip",
                     !pageEd->isModified() && openBtn &&
-                        openBtn->toolTip() == QLatin1String("Open the saved file in your default browser"));
+                        openBtn->toolTip() == pp("Open the saved file in your default browser"));
 
 #ifdef NOTEPATRA_WITH_WEBENGINE
         EXPECT_TRUE("r: WebEngine header has no (basic)",
-                    pane->headerText() == QStringLiteral("HTML preview — open me.html"));
+                    pane->headerText() == pp("HTML preview — %1").arg("open me.html"));
         EXPECT_TRUE("r: WebEngine hint says scripts are off",
-                    pane->hintText() == QLatin1String("Scripts are off and nothing is loaded from the network. "
-                                                      "Use Open in browser to run the page."));
+                    pane->hintText() == pp("Scripts are off and nothing is loaded from the network. "
+                                           "Use Open in browser to run the page."));
         {
             // Over 1.5 MB falls back to the basic engine and says so.
             QByteArray big("<html><body><h1>Big</h1>");
@@ -903,20 +986,20 @@ int main(int argc, char *argv[]) {
             mw.openFile(bigPath);
             QTest::qWait(60);
             EXPECT_TRUE("r: >1.5 MB HTML header says (basic)",
-                        pane->headerText() == QStringLiteral("HTML preview (basic) — big.html"));
+                        pane->headerText() == pp("HTML preview (basic) — %1").arg("big.html"));
             EXPECT_TRUE("r: >1.5 MB HTML hint explains the size fallback",
-                        pane->hintText() == QLatin1String("This file is too large for the full preview, so basic "
-                                                          "rendering is shown. Use Open in browser for the real page."));
+                        pane->hintText() == pp("This file is too large for the full preview, so basic "
+                                               "rendering is shown. Use Open in browser for the real page."));
             if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, pagePath));
             QTest::qWait(60);
         }
 #else
         EXPECT_TRUE("r: basic engine -> header says (basic)",
-                    pane->headerText() == QStringLiteral("HTML preview (basic) — open me.html"));
+                    pane->headerText() == pp("HTML preview (basic) — %1").arg("open me.html"));
         std::printf("     header=%s\n", qPrintable(pane->headerText()));
         EXPECT_TRUE("r: basic engine -> hint names the limits",
-                    pane->hintText() == QLatin1String("Basic rendering: modern CSS and scripts are not shown. "
-                                                      "Use Open in browser for the real page."));
+                    pane->hintText() == pp("Basic rendering: modern CSS and scripts are not shown. "
+                                           "Use Open in browser for the real page."));
 #endif
         EXPECT_TRUE("r: hint line visible with the full text in its tooltip",
                     pane->hintLabel() && pane->hintLabel()->isVisibleTo(pane) &&
@@ -934,7 +1017,7 @@ int main(int argc, char *argv[]) {
         EXPECT_TRUE("r: untitled -> button visible but disabled",
                     openBtn && openBtn->isVisibleTo(pane) && !openBtn->isEnabled());
         EXPECT_TRUE("r: untitled -> tooltip asks to save first",
-                    openBtn && openBtn->toolTip() == QLatin1String("Save the file to open it in a browser"));
+                    openBtn && openBtn->toolTip() == pp("Save the file to open it in a browser"));
         const int before = catcher.urls.size();
         if (openBtn) QTest::mouseClick(openBtn, Qt::LeftButton);
         QApplication::processEvents();
@@ -946,7 +1029,7 @@ int main(int argc, char *argv[]) {
         QTest::qWait(60);
         EXPECT_TRUE("r: after Save As the button is enabled",
                     openBtn && openBtn->isEnabled() &&
-                        openBtn->toolTip() == QLatin1String("Open the saved file in your default browser"));
+                        openBtn->toolTip() == pp("Open the saved file in your default browser"));
 
         // Every other mode: no button, no hint.
         if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, mdPath));
@@ -955,7 +1038,7 @@ int main(int argc, char *argv[]) {
                                                         !openBtn->isVisibleTo(pane));
         EXPECT_TRUE("r: Markdown -> hint hidden",
                     pane->hintText().isEmpty() && pane->hintLabel() && !pane->hintLabel()->isVisibleTo(pane));
-        EXPECT_TRUE("r: Markdown header unchanged", pane->headerText() == QStringLiteral("Markdown preview — readme.md"));
+        EXPECT_TRUE("r: Markdown header unchanged", pane->headerText() == pp("Markdown preview — %1").arg("readme.md"));
         if (tabs) tabs->setCurrentIndex(tabIndexForPath(tabs, sqlPath));
         QTest::qWait(60);
         EXPECT_TRUE("r: SQL notebook -> button and hint hidden",
@@ -992,7 +1075,7 @@ int main(int argc, char *argv[]) {
         nb->stop();
         while (nb->isBusy() && st.elapsed() < 1000) QTest::qWait(20);
         EXPECT_TRUE("z: Stop frees the UI within 1 s", !nb->isBusy());
-        EXPECT_TRUE("z: status says Stopped", nb->statusTextAt(0).contains(QLatin1String("Stopped")));
+        EXPECT_TRUE("z: status says Stopped", nb->statusTextAt(0).startsWith(nbt("Stopped.")));
         EXPECT_TRUE("z: connection combo re-enabled", nb->connectionCombo()->isEnabled());
         std::printf("     status[0]=%s\n", qPrintable(nb->statusTextAt(0)));
         nb->runCell(1);
@@ -1000,7 +1083,7 @@ int main(int argc, char *argv[]) {
         nb->runCell(2);
         waitIdle(nb, 8000);
         EXPECT_TRUE("z: scratch DB still writable + readable after a Stop",
-                    !nb->statusTextAt(1).startsWith(QLatin1String("Error")) && nb->resultTableAt(2) &&
+                    !nb->statusTextAt(1).startsWith(before1(nbt("Error: %1"))) && nb->resultTableAt(2) &&
                         nb->resultTableAt(2)->item(0, 0) && nb->resultTableAt(2)->item(0, 0)->text() == QLatin1String("5"));
         std::printf("     status[1]=%s | status[2]=%s\n", qPrintable(nb->statusTextAt(1)),
                     qPrintable(nb->statusTextAt(2)));
@@ -1012,7 +1095,7 @@ int main(int argc, char *argv[]) {
         tt.start();
         while (nb->isBusy() && tt.elapsed() < 3000) QTest::qWait(20);
         EXPECT_TRUE("z: injected timeout frees the UI", !nb->isBusy());
-        EXPECT_TRUE("z: status says Timed out", nb->statusTextAt(0).startsWith(QLatin1String("Timed out after")));
+        EXPECT_TRUE("z: status says Timed out", nb->statusTextAt(0).startsWith(nbt("Timed out after %1.").arg(nbt("%1 ms").arg(500))));
         std::printf("     status[0]=%s\n", qPrintable(nb->statusTextAt(0)));
         nb->setTimeoutMs(SqlNotebookWidget::kTimeoutMs);
     }

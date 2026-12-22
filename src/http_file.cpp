@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "http_file.h"
+#include "unicode_text.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -157,8 +159,10 @@ bool validName(const QString &n) {
     if (n.isEmpty()) return false;
     if (n.startsWith(QLatin1Char('$'))) return n.size() > 1;
     for (const QChar c : n) {
-        if (c.isLetterOrNumber() || c == QLatin1Char('_') || c == QLatin1Char('-') ||
-            c == QLatin1Char('.'))
+        // Marks and joiners too: "@नाम = …" declares any non-space name, so
+        // {{नाम}} (a vowel sign after न) must be a valid reference.
+        if (NpText::isNameChar(c) || NpText::isJoiner(c) || c == QLatin1Char('_') ||
+            c == QLatin1Char('-') || c == QLatin1Char('.'))
             continue;
         return false;
     }
@@ -359,10 +363,13 @@ Environments parseEnvironments(const QByteArray &publicJson, const QByteArray &p
         QJsonParseError err;
         const QJsonDocument doc = QJsonDocument::fromJson(*d.data, &err);
         if (err.error != QJsonParseError::NoError || !doc.isObject()) {
-            const QString why = err.error != QJsonParseError::NoError
-                                    ? err.errorString() + QStringLiteral(" at offset ") +
-                                          QString::number(err.offset)
-                                    : QStringLiteral("top level is not an object");
+            // Shown in the REST panel only (environment file problem note).
+            const QString why =
+                err.error != QJsonParseError::NoError
+                    //: %1 is Qt's JSON parse error text, %2 a byte offset in the file.
+                    ? QCoreApplication::translate("HttpFile", "%1 at offset %2")
+                          .arg(err.errorString(), QString::number(err.offset))
+                    : QCoreApplication::translate("HttpFile", "top level is not an object");
             if (!env.error.isEmpty()) env.error += QStringLiteral("; ");
             env.error += QString::fromLatin1(d.file) + QStringLiteral(": ") + why;
             continue;

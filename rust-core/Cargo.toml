@@ -39,6 +39,8 @@ tempfile = "3"
 # fuzz harness and to pin the pretty-print layout.
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+# Test-only NFC oracle for the phonetic-typing engine (output is NFC by construction).
+unicode-normalization = "0.1"
 
 # Crypto deps (rsa, p256/p384) are unusably slow unoptimised, which would
 # make `cargo test` in the dev profile take minutes on RSA keygen.

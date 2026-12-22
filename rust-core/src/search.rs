@@ -77,6 +77,194 @@ pub fn find_all(
     spans_to_result(spans)
 }
 
+/// Matches that start in `from..to` (byte offsets, moved forward onto
+/// character boundaries), at most `limit` of them, in order. The whole
+/// haystack is the context: a regex sees what precedes `from` (`^`, `\b`),
+/// and a match may run past `to`. After each match the search resumes at its
+/// end (one character on for an empty match), so from a caret this finds
+/// what Find Next from that caret finds. As in `find_iter` (and so as Count
+/// and Replace All on the whole text), an empty match right where the
+/// previous match ended is not a match of its own: `.*` on "ab" is one match.
+///
+/// Works on bytes: the editor's buffer is searched in place, without the
+/// cost of validating tens of megabytes of UTF-8 on every Find Next.
+/// Invalid sequences simply match nothing; an empty match never lands
+/// inside a character.
+pub fn find_from(
+    haystack: &[u8],
+    needle: &str,
+    is_regex: bool,
+    case_sensitive: bool,
+    from: usize,
+    to: usize,
+    limit: usize,
+) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    if needle.is_empty() || limit == 0 {
+        return out;
+    }
+    let len = haystack.len();
+    let is_boundary = |p: usize| p >= len || (haystack[p] & 0xC0) != 0x80;
+    let boundary = |mut p: usize| {
+        p = p.min(len);
+        while !is_boundary(p) {
+            p += 1;
+        }
+        p
+    };
+    let (from, to) = (boundary(from), boundary(to));
+    if from > to || (from == to && to < len) {
+        return out;
+    }
+    let in_range = |start: usize| start < to || (start == to && to == len);
+    if !is_regex && case_sensitive {
+        let Ok(ac) = AhoCorasick::new([needle]) else {
+            return out;
+        };
+        let mut pos = from;
+        while pos <= len && out.len() < limit {
+            let input = aho_corasick::Input::new(haystack).span(pos..len);
+            match ac.find(input) {
+                Some(m) if in_range(m.start()) => {
+                    out.push((m.start(), m.end()));
+                    pos = m.end();
+                }
+                _ => break,
+            }
+        }
+        return out;
+    }
+    let pattern = if is_regex {
+        needle.to_string()
+    } else {
+        regex::escape(needle)
+    };
+    let Ok(re) = regex::bytes::RegexBuilder::new(&pattern)
+        .case_insensitive(!case_sensitive)
+        .build()
+    else {
+        return out;
+    };
+    if from == 0 {
+        // The whole text from its start (Count, Replace All): the engine's
+        // own iterator, much cheaper per match than restarting a search.
+        for m in re.find_iter(haystack) {
+            if out.len() >= limit || !in_range(m.start()) {
+                break;
+            }
+            if m.start() == m.end() && !is_boundary(m.start()) {
+                continue;
+            }
+            out.push((m.start(), m.end()));
+        }
+        return out;
+    }
+    let mut pos = from;
+    let mut last_end: Option<usize> = None;
+    while out.len() < limit && pos <= len {
+        let Some(m) = re.find_at(haystack, pos) else {
+            break;
+        };
+        if !in_range(m.start()) {
+            break;
+        }
+        let empty = m.end() == m.start();
+        if !(empty && (!is_boundary(m.start()) || last_end == Some(m.start()))) {
+            out.push((m.start(), m.end()));
+            last_end = Some(m.end());
+        }
+        pos = if empty {
+            boundary(m.end() + 1)
+        } else {
+            m.end()
+        };
+        if empty && m.end() >= len {
+            break;
+        }
+    }
+    out
+}
+
+/// `find_from` for the FFI.
+pub fn find_from_result(
+    bytes: &[u8],
+    needle: &str,
+    is_regex: bool,
+    case_sensitive: bool,
+    from: usize,
+    to: usize,
+    limit: usize,
+) -> SearchResult {
+    spans_to_result(find_from(
+        bytes,
+        needle,
+        is_regex,
+        case_sensitive,
+        from,
+        to,
+        limit,
+    ))
+}
+
+/// `haystack` with each span (byte ranges of regex matches, in order, as
+/// `find_from` reports them from the start) replaced by `replacement`
+/// expanded against that match: one compiled regex and one pass over the
+/// text, so each match has the context that found it. A span that is not one
+/// of the engine's matches is left as it is. None when the pattern does not
+/// compile.
+pub fn replace_spans(
+    haystack: &str,
+    pattern: &str,
+    case_sensitive: bool,
+    replacement: &str,
+    spans: &[(usize, usize)],
+) -> Option<String> {
+    let re = RegexBuilder::new(pattern)
+        .case_insensitive(!case_sensitive)
+        .build()
+        .ok()?;
+    let expands = replacement.contains('$');
+    let mut out = String::with_capacity(haystack.len());
+    let mut at = 0;
+    let mut wanted = spans.iter().peekable();
+    // Walk the engine's matches and the spans together (both in order): a
+    // match that is the next span is replaced, any other is left alone.
+    let mut replace = |start: usize, end: usize, out: &mut String, with: &dyn Fn(&mut String)| {
+        while wanted.peek().is_some_and(|&&(s, _)| s < start) {
+            wanted.next();
+        }
+        if wanted.peek() == Some(&&(start, end)) {
+            wanted.next();
+            out.push_str(&haystack[at..start]);
+            with(out);
+            at = end;
+        }
+        wanted.peek().is_some()
+    };
+    if expands {
+        for caps in re.captures_iter(haystack) {
+            let Some(m) = caps.get(0) else { continue };
+            let more = replace(m.start(), m.end(), &mut out, &|o: &mut String| {
+                caps.expand(replacement, o)
+            });
+            if !more {
+                break;
+            }
+        }
+    } else {
+        for m in re.find_iter(haystack) {
+            let more = replace(m.start(), m.end(), &mut out, &|o: &mut String| {
+                o.push_str(replacement)
+            });
+            if !more {
+                break;
+            }
+        }
+    }
+    out.push_str(&haystack[at..]);
+    Some(out)
+}
+
 /// Hand the spans across the FFI as two parallel arrays. Both are reclaimed by
 /// `npc_free_matches`, which must free exactly as many as this allocates.
 fn spans_to_result(spans: Vec<(usize, usize)>) -> SearchResult {
@@ -210,6 +398,183 @@ mod tests {
         let starts = unsafe { Vec::from_raw_parts(result.positions, result.count, result.count) };
         let lengths = unsafe { Vec::from_raw_parts(result.lengths, result.count, result.count) };
         starts.into_iter().zip(lengths).collect()
+    }
+
+    // Count and Replace All compare find_from with find_iter (find_all): they
+    // must agree, empty matches included, or every count doubles and Replace
+    // All falls back to expanding match by match.
+    // Case-insensitive literal search: an ASCII needle in ASCII text finds
+    // exactly what it found before (Count's find_all, unchanged), from the
+    // start and from any offset.
+    #[test]
+    fn ascii_case_insensitive_literal_is_unchanged() {
+        let mut seed = 0x9E37_79B9u32;
+        let mut next = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+            (seed >> 16) % n
+        };
+        const ALPHABET: &[u8] = b"aAbBkKsS _-.\n";
+        for _ in 0..200 {
+            let doc: String = (0..300)
+                .map(|_| ALPHABET[next(ALPHABET.len() as u32) as usize] as char)
+                .collect();
+            let needle: String = (0..1 + next(3))
+                .map(|_| ALPHABET[next(8) as usize] as char)
+                .collect();
+            let want: Vec<(usize, usize)> = spans_of(find_all(&doc, &needle, false, false, false))
+                .into_iter()
+                .map(|(st, len)| (st, st + len))
+                .collect();
+            let got = find_from(
+                doc.as_bytes(),
+                &needle,
+                false,
+                false,
+                0,
+                doc.len(),
+                usize::MAX,
+            );
+            assert_eq!(got, want, "{needle:?} in {doc:?}");
+            let from = next(doc.len() as u32) as usize;
+            let tail: Vec<_> = want.iter().copied().filter(|&(st, _)| st >= from).collect();
+            let got = find_from(
+                doc.as_bytes(),
+                &needle,
+                false,
+                false,
+                from,
+                doc.len(),
+                usize::MAX,
+            );
+            assert_eq!(got, tail, "{needle:?} from {from} in {doc:?}");
+        }
+    }
+
+    #[test]
+    fn find_from_agrees_with_find_all() {
+        let docs = [
+            "ab\ncd\n",
+            "line one  \nline two\t\n\n  \nend",
+            "foo bar\r\nbaz\r\n",
+            "xxoxoo o",
+            "Kelvin k K kk Straße STRASSE",
+            "",
+            "a",
+            "naïve café — naïve",
+        ];
+        let patterns = [
+            (".*", true),
+            ("[ \t]*$", true),
+            ("(?m)[ \t]*$", true),
+            ("(?m)^", true),
+            ("o*", true),
+            ("x?", true),
+            ("\\b", true),
+            ("(?m)$", true),
+            ("\\w+", true),
+            ("k", false),
+            ("ss", false),
+            ("ab", false),
+            ("é", false),
+        ];
+        for doc in docs {
+            for (pat, regex) in patterns {
+                for cs in [true, false] {
+                    let want = spans_of(find_all(doc, pat, regex, cs, false));
+                    let got: Vec<(usize, usize)> =
+                        find_from(doc.as_bytes(), pat, regex, cs, 0, doc.len(), usize::MAX)
+                            .into_iter()
+                            .map(|(a, b)| (a, b - a))
+                            .collect();
+                    assert_eq!(got, want, "{pat:?} (regex {regex}, cs {cs}) in {doc:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn replace_spans_expands_each_match_with_one_regex() {
+        let doc = "ab\ncd\n";
+        let spans = find_from(doc.as_bytes(), ".*", true, true, 0, doc.len(), usize::MAX);
+        assert_eq!(
+            replace_spans(doc, ".*", true, "X", &spans).unwrap(),
+            "X\nX\nX"
+        );
+        let doc = "one two\nthree four\n";
+        let spans: Vec<(usize, usize)> = find_from(
+            doc.as_bytes(),
+            r"(\w+) (\w+)",
+            true,
+            true,
+            0,
+            doc.len(),
+            usize::MAX,
+        )
+        .into_iter()
+        .filter(|&(a, _)| a > 0)
+        .collect();
+        assert_eq!(
+            replace_spans(doc, r"(\w+) (\w+)", true, "${2} ${1}", &spans).unwrap(),
+            "one two\nfour three\n"
+        );
+        // Context is the whole text: ^ only matches at line starts.
+        let doc = "a a\na";
+        let spans = vec![(0, 1), (4, 5)];
+        assert_eq!(
+            replace_spans(doc, "(?m)^a", true, "B", &spans).unwrap(),
+            "B a\nB"
+        );
+        assert!(replace_spans(doc, "(", true, "B", &spans).is_none());
+    }
+
+    #[test]
+    fn find_from_searches_on_from_the_offset_with_full_context() {
+        let hay = "aaa needle x needle\nneedle".as_bytes();
+        let all = find_from(hay, "needle", false, true, 0, hay.len(), usize::MAX);
+        assert_eq!(all, vec![(4, 10), (13, 19), (20, 26)]);
+        assert_eq!(
+            find_from(hay, "needle", false, true, 5, hay.len(), 1),
+            vec![(13, 19)]
+        );
+        assert_eq!(
+            find_from(hay, "needle", false, true, 0, 13, usize::MAX),
+            vec![(4, 10)]
+        );
+        assert_eq!(
+            find_from(hay, "needle", false, true, 0, 14, usize::MAX),
+            vec![(4, 10), (13, 19)]
+        );
+        assert_eq!(
+            find_from(hay, "NEEDLE", false, false, 14, hay.len(), 9),
+            vec![(20, 26)]
+        );
+        // A regex sees the text before `from`: ^ does not fire mid-line.
+        assert_eq!(
+            find_from(hay, "(?m)^needle", true, true, 5, hay.len(), 9),
+            vec![(20, 26)]
+        );
+        assert_eq!(
+            find_from(hay, r"\bneedle", true, true, 15, hay.len(), 9),
+            vec![(20, 26)]
+        );
+        // Overlapping start, as Find Next from a caret inside a match.
+        assert_eq!(find_from(b"aaa", "aa", false, true, 1, 3, 9), vec![(1, 3)]);
+        assert_eq!(find_from(b"aaa", "aa", true, true, 1, 3, 9), vec![(1, 3)]);
+        // Empty matches step one character, never splitting UTF-8.
+        assert_eq!(find_from("éé".as_bytes(), "", true, true, 0, 4, 9), vec![]);
+        assert_eq!(
+            find_from("éé".as_bytes(), "x*", true, true, 1, 4, 9),
+            vec![(2, 2), (4, 4)]
+        );
+        // Invalid UTF-8 is searched all the same.
+        assert_eq!(
+            find_from(b"a\xffb", "b", false, true, 0, 3, 9),
+            vec![(2, 3)]
+        );
+        assert_eq!(
+            find_from(b"a\xffb", "B", false, false, 0, 3, 9),
+            vec![(2, 3)]
+        );
     }
 
     #[test]

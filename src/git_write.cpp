@@ -4,6 +4,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonArray>
 #include <QPointer>
 #include <QProcess>
@@ -12,6 +13,11 @@
 
 namespace GitWrite {
 namespace {
+// runAsync processes still running, with the call that answers them.
+QHash<QProcess *, std::function<void(Result)>> &pendingRuns() {
+    static QHash<QProcess *, std::function<void(Result)>> runs;
+    return runs;
+}
 
 QProcessEnvironment gitEnv() {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -34,11 +40,17 @@ void prepare(QProcess &p, const QString &dir, bool literalPaths = false) {
     p.setProgram(QStringLiteral("git"));
 }
 
+// Non-ASCII file names as UTF-8 in git's output, not octal escapes.
+QStringList withQuotePathOff(const QStringList &args) {
+    return QStringList{QStringLiteral("-c"), QStringLiteral("core.quotePath=false")} + args;
+}
+
 } // namespace
 
 QString Result::message(const QString &what) const {
     if (!started) return QStringLiteral("%1 failed: git could not be started").arg(what);
     if (timedOut) return QStringLiteral("%1 timed out").arg(what);
+    if (cancelled) return QStringLiteral("%1 cancelled: Notepatra is closing").arg(what);
     const QString text = (err.trimmed().isEmpty() ? out : err).trimmed();
     return text.isEmpty() ? QStringLiteral("%1 failed (exit code %2)").arg(what).arg(exitCode)
                           : QStringLiteral("%1 failed: %2").arg(what, text.left(4000));
@@ -48,7 +60,7 @@ Result run(const QString &dir, const QStringList &args, int timeoutMs, bool lite
     Result r;
     QProcess p;
     prepare(p, dir, literalPaths);
-    p.setArguments(args);
+    p.setArguments(withQuotePathOff(args));
     p.start();
     if (!p.waitForStarted(3000)) return r;
     r.started = true;
@@ -70,16 +82,19 @@ void runAsync(QObject *context, const QString &dir, const QStringList &args, int
               std::function<void(const Result &)> done) {
     auto *p = new QProcess(context);
     prepare(*p, dir);
-    p->setArguments(args);
+    p->setArguments(withQuotePathOff(args));
     auto *timer = new QTimer(p);
     timer->setSingleShot(true);
     auto finished = std::make_shared<bool>(false);
     auto finish = [p, done, finished](Result r) {
         if (*finished) return;
         *finished = true;
+        pendingRuns().remove(p);
         done(r);
         p->deleteLater();
     };
+    pendingRuns().insert(p, finish);
+    QObject::connect(p, &QObject::destroyed, [p]() { pendingRuns().remove(p); });
     QObject::connect(timer, &QTimer::timeout, p, [p, finish]() {
         Result r;
         r.started = true;
@@ -106,6 +121,20 @@ void runAsync(QObject *context, const QString &dir, const QStringList &args, int
     p->start();
     p->closeWriteChannel();
     timer->start(timeoutMs);
+}
+
+void cancelAsync(QObject *context) {
+    for (QProcess *p : pendingRuns().keys()) {
+        if (p->parent() != context) continue;
+        const auto finish = pendingRuns().value(p);
+        p->disconnect();
+        p->kill();
+        p->waitForFinished(2000);
+        Result r;
+        r.started = true;
+        r.cancelled = true;
+        finish(r);
+    }
 }
 
 QString repoRoot(const QString &dir, QString *err) {

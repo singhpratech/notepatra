@@ -99,7 +99,7 @@ private:
 };
 
 FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
-    // Display placeholder ONLY — deliberately leaves m_rootExplicit false, so
+    // Display placeholder ONLY — deliberately leaves m_workspaceRoot empty, so
     // workspaceRoot() stays empty until the user opens a folder. Do not treat
     // this as a workspace; see the comment on workspaceRoot() in the header.
     m_rootPath = QDir::homePath();
@@ -151,29 +151,24 @@ FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
     //
     // currentTextChanged fires on every keystroke of an editable combo, so
     // typing a path re-rooted the tree once per character AND, worse, latched
-    // m_rootExplicit on whatever prefix happened to be a directory. Typing a
+    // the workspace on whatever prefix happened to be a directory. Typing a
     // single "/" was enough to make "/" the user's "explicit workspace"
     // permanently — which then anchors the AI file sandbox at the filesystem
     // root and hands search_project the whole disk. The flag has no way back.
     //
     // Both signals below are user-commit events; neither can fire mid-typing.
-    auto navigateTo = [this](const QString &path) {
-        if (!QFileInfo(path).isDir()) return;
-        m_rootPath = path;
-        m_rootExplicit = true;  // a deliberate, committed choice
-        m_model->setRootPath(path);
-        m_tree->setRootIndex(m_proxy->mapFromSource(m_model->index(path)));
-    };
     connect(m_pathCombo, QOverload<int>::of(&QComboBox::activated), this,
-            [this, navigateTo](int) { navigateTo(m_pathCombo->currentText()); });
+            [this](int) { navigateTo(m_pathCombo->currentText(), true); });
     if (auto *edit = m_pathCombo->lineEdit())
         connect(edit, &QLineEdit::returnPressed, this,
-                [this, navigateTo] { navigateTo(m_pathCombo->currentText()); });
+                [this] { navigateTo(m_pathCombo->currentText(), true); });
 
+    // ↑ and double-click on a folder used to set only the path box text,
+    // which stopped navigating once the box stopped following its text, so
+    // the tree never moved. They re-root the tree directly now.
     connect(upBtn, &QPushButton::clicked, this, [this]() {
         QDir dir(m_rootPath);
-        if (dir.cdUp())
-            m_pathCombo->setCurrentText(QDir::toNativeSeparators(dir.absolutePath()));
+        if (dir.cdUp()) navigateTo(dir.absolutePath(), false);
     });
 
     connect(m_tree, &QTreeView::doubleClicked, this, [this](const QModelIndex &proxyIdx) {
@@ -182,7 +177,7 @@ FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
         if (QFileInfo(path).isFile())
             emit fileOpenRequested(path);
         else if (QFileInfo(path).isDir())
-            m_pathCombo->setCurrentText(QDir::toNativeSeparators(path));
+            navigateTo(path, false);
     });
 
     // v0.1.61 — right-click menu: Hide adds the clicked node's absolute
@@ -221,11 +216,21 @@ FileExplorer::FileExplorer(QWidget *parent) : QWidget(parent) {
 }
 
 void FileExplorer::setRoot(const QString &path) {
-    if (QFileInfo(path).isDir()) {
-        m_rootPath = path;
-        m_rootExplicit = true;  // Open Folder / restored workspace
-        m_pathCombo->setCurrentText(QDir::toNativeSeparators(path));
-    }
+    navigateTo(path, true);  // Open Folder / dropped folder / restored workspace
+}
+
+// Re-root the tree at `path` and show it in the path box. Only a commit
+// (Open Folder, a dropdown pick, Enter) makes it the workspace; browsing
+// (↑, double-click) moves the view and nothing else.
+void FileExplorer::navigateTo(const QString &path, bool commit) {
+    if (path.isEmpty() || !QFileInfo(path).isDir()) return;
+    // Stored as given: the workspace root keys per-workspace state (AI chat
+    // history), so it is not re-spelled here.
+    m_rootPath = path;
+    if (commit) m_workspaceRoot = path;
+    m_model->setRootPath(path);
+    m_tree->setRootIndex(m_proxy->mapFromSource(m_model->index(path)));
+    m_pathCombo->setCurrentText(QDir::toNativeSeparators(path));
 }
 
 QStringList FileExplorer::hiddenPaths() const {

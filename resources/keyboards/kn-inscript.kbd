@@ -1,0 +1,55 @@
+# Kannada (InScript): Enhanced InScript (BIS) via m17n-db kn-inscript2.mim
+# key base shift altgr altgr+shift; -- = nothing
+id kn-inscript
+name ಕನ್ನಡ — InScript
+english Kannada (InScript)
+geometry ansi
+script Knda
+digits ascii
+quick ಕ್ಷ ತ್ರ ಜ್ಞ ಶ್ರ ಓಂ ₹ । ॥ ಽ
+TLDE ೊ ಒ
+AE01 1 -- \u{200D} ೧
+AE02 2 -- \u{200C} ೨
+AE03 3 ್ರ ೩
+AE04 4 ರ್ ₹ ೪
+AE05 5 ಜ್ಞ ೫
+AE06 6 ತ್ರ ೬
+AE07 7 ಕ್ಷ ೭
+AE08 8 ಶ್ರ ೮
+AE09 9 ( ೯
+AE10 0 ) ೦
+AE11 - ಃ
+AE12 ೃ ಋ ೄ ೠ
+AD01 ೌ ಔ
+AD02 ೈ ಐ
+AD03 ಾ ಆ
+AD04 ೀ ಈ ೣ ೡ
+AD05 ೂ ಊ
+AD06 ಬ ಭ
+AD07 ಹ ಙ ೱ
+AD08 ಗ ಘ
+AD09 ದ ಧ
+AD10 ಜ ಝ
+AD11 ಡ ಢ
+AD12 ಼ ಞ
+AC01 ೋ ಓ
+AC02 ೇ ಏ
+AC03 ್ ಅ
+AC04 ಿ ಇ ೢ ಌ
+AC05 ು ಉ
+AC06 ಪ ಫ -- ೞ
+AC07 ರ ಱ ೲ
+AC08 ಕ ಖ
+AC09 ತ ಥ
+AC10 ಚ ಛ
+AC11 ಟ ಠ
+AB01 ೆ ಎ
+AB02 ಂ
+AB03 ಮ ಣ
+AB04 ನ
+AB05 ವ
+AB06 ಲ ಳ
+AB07 ಸ ಶ
+AB08 , ಷ
+AB09 . । ॥ ಽ
+AB10 ಯ

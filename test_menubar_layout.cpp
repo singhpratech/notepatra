@@ -19,6 +19,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QHash>
 #include <QMenu>
 #include <QMenuBar>
 #include <QRegularExpression>
@@ -34,6 +35,26 @@ static int g_pass = 0, g_fail = 0;
          else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } } while (0)
 
 static QString plain(const QString &t) { return QString(t).remove(QLatin1Char('&')).trimmed(); }
+
+// English menu name -> the MainWindow tr() source of its title, so the
+// checks compare against the title in the running UI language.
+static QString L(const QString &en) {
+    static const QHash<QString, const char *> src = {
+        {"File", "&File"},         {"Edit", "&Edit"},           {"Search", "&Search"},
+        {"View", "&View"},         {"Tools", "&Tools"},         {"Encoding", "E&ncoding"},
+        {"Language", "&Language"}, {"Settings", "Settin&gs"},   {"Utilities", "Util&ities"},
+        {"Plugins", "Pl&ugins"},   {"Macro", "&Macro"},         {"Run", "&Run"},
+        {"Window", "&Window"},     {"Help", "&Help"},           {"Format", "F&ormat"},
+    };
+    const char *s = src.value(en, nullptr);
+    return s ? plain(QCoreApplication::translate("MainWindow", s)) : QStringLiteral("<unknown %1>").arg(en);
+}
+
+static QStringList L(const QStringList &en) {
+    QStringList out;
+    for (const QString &e : en) out << L(e);
+    return out;
+}
 
 static QList<QMenu *> topMenus(MainWindow &mw) {
     QList<QMenu *> out;
@@ -147,16 +168,16 @@ int main(int argc, char *argv[]) {
         const QStringList t = titles(topMenus(mw));
         std::printf("     %s\n", qPrintable(t.join(" | ")));
         EXPECT("M1: 14 top-level menus in today's order",
-               t == QStringList({"File", "Edit", "Search", "View", "Tools", "Encoding", "Language",
-                                 "Settings", "Utilities", "Plugins", "Macro", "Run", "Window",
-                                 "Help"}));
+               t == L(QStringList({"File", "Edit", "Search", "View", "Tools", "Encoding", "Language",
+                                   "Settings", "Utilities", "Plugins", "Macro", "Run", "Window",
+                                   "Help"})));
         fullLeaves = allLeaves(mw);
-        for (const QString &name : kMoved) fullMoved[name] = leavesOf(topMenu(mw, name));
+        for (const QString &name : kMoved) fullMoved[name] = leavesOf(topMenu(mw, L(name)));
         std::printf("-- M4: status-bar clicks (full) --\n");
         EXPECT("M4: Language indicator opens the Language menu",
-               popupAfter(mw, &NppStatusBar::languageClicked) == "Language");
+               popupAfter(mw, &NppStatusBar::languageClicked) == L("Language"));
         EXPECT("M4: Encoding indicator opens the Encoding menu",
-               popupAfter(mw, &NppStatusBar::encodingClicked) == "Encoding");
+               popupAfter(mw, &NppStatusBar::encodingClicked) == L("Encoding"));
     }
 
     std::printf("-- M2: compact layout --\n");
@@ -169,14 +190,14 @@ int main(int argc, char *argv[]) {
         const QStringList t = titles(tops);
         std::printf("     %s\n", qPrintable(t.join(" | ")));
         EXPECT("M2: 9 top-level menus in order",
-               t == QStringList({"File", "Edit", "Search", "View", "Tools", "Format", "Settings",
-                                 "Window", "Help"}));
-        QMenu *format = topMenu(mw, "Format");
-        QMenu *tools = topMenu(mw, "Tools");
+               t == L(QStringList({"File", "Edit", "Search", "View", "Tools", "Format", "Settings",
+                                   "Window", "Help"})));
+        QMenu *format = topMenu(mw, L("Format"));
+        QMenu *tools = topMenu(mw, L("Tools"));
         QStringList formatSubs, toolsTail;
         if (format)
             for (QAction *a : format->actions()) formatSubs << plain(a->text());
-        EXPECT("M2: Format holds exactly Encoding, Language", formatSubs == QStringList({"Encoding", "Language"}));
+        EXPECT("M2: Format holds exactly Encoding, Language", formatSubs == L(QStringList({"Encoding", "Language"})));
         if (tools) {
             const QList<QAction *> acts = tools->actions();
             for (int i = std::max(0, int(acts.size()) - 5); i < acts.size(); ++i)
@@ -184,10 +205,10 @@ int main(int argc, char *argv[]) {
         }
         std::printf("     Tools ends with: %s\n", qPrintable(toolsTail.join(" ")));
         EXPECT("M2: Tools ends with a separator then Utilities, Plugins, Macro, Run",
-               toolsTail == QStringList({"|", "Utilities", "Plugins", "Macro", "Run"}));
+               toolsTail == QStringList({"|"}) + L(QStringList({"Utilities", "Plugins", "Macro", "Run"})));
         for (const QString &name : {QStringLiteral("Utilities"), QStringLiteral("Plugins"),
                                     QStringLiteral("Macro"), QStringLiteral("Run")})
-            EXPECT(qPrintable("M2: Tools > " + name + " is a submenu"), submenu(tools, name) != nullptr);
+            EXPECT(qPrintable("M2: Tools > " + name + " is a submenu"), submenu(tools, L(name)) != nullptr);
         const QChar fm = format ? mnemonic(format->title()) : QChar();
         int clashes = 0;
         for (QMenu *m : tops)
@@ -201,7 +222,7 @@ int main(int argc, char *argv[]) {
         EXPECT("M3: leaf action count matches", !fullLeaves.isEmpty() && fullLeaves.size() == compactLeaves.size());
         EXPECT("M3: every leaf action text + shortcut matches", fullLeaves == compactLeaves);
         for (const QString &name : kMoved) {
-            QMenu *m = (name == "Encoding" || name == "Language") ? submenu(format, name) : submenu(tools, name);
+            QMenu *m = (name == "Encoding" || name == "Language") ? submenu(format, L(name)) : submenu(tools, L(name));
             const QStringList got = leavesOf(m);
             EXPECT(qPrintable("M3: moved " + name + " keeps its own items"),
                    !got.isEmpty() && got == fullMoved.value(name));
@@ -209,9 +230,9 @@ int main(int argc, char *argv[]) {
 
         std::printf("-- M4: status-bar clicks (compact) --\n");
         EXPECT("M4: Language indicator opens the nested Language menu",
-               popupAfter(mw, &NppStatusBar::languageClicked) == "Language");
+               popupAfter(mw, &NppStatusBar::languageClicked) == L("Language"));
         EXPECT("M4: Encoding indicator opens the nested Encoding menu",
-               popupAfter(mw, &NppStatusBar::encodingClicked) == "Encoding");
+               popupAfter(mw, &NppStatusBar::encodingClicked) == L("Encoding"));
 
         std::printf("-- M5: macOS text-heuristic roles --\n");
         int stray = 0;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "welcome.h"
+#include "theme_detect.h"
 #include "config.h"
 #include "fonts.h"
 #include "tool_colors.h"
@@ -11,6 +12,7 @@
 #include <QDir>
 #include <QEvent>
 #include <QFileInfo>
+#include <QFontMetrics>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -52,11 +54,7 @@ private:
 
 namespace {
 
-static bool welcomeIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool welcomeIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct WelcomePalette {
     QString bg;
@@ -220,7 +218,7 @@ void WelcomeWidget::buildHeroSection(QVBoxLayout *parent) {
         heroLayout->addSpacing(6);
     }
 
-    auto *title = new QLabel("Welcome to Notepatra");
+    auto *title = new QLabel(tr("Welcome to Notepatra"));
     QFont titleFont = notepatraUiFont();
     titleFont.setPointSize(32);
     titleFont.setWeight(QFont::DemiBold);
@@ -228,8 +226,8 @@ void WelcomeWidget::buildHeroSection(QVBoxLayout *parent) {
     title->setStyleSheet(QString("color: %1;").arg(p.textPrimary));
 
     auto *tagline = new QLabel(
-        "A native C++/Rust code editor with local-first AI (cloud-optional). "
-        "Built for the AI era — free forever, no telemetry, no mandatory API key*.");
+        tr("A native C++/Rust code editor with local-first AI (cloud-optional). "
+           "Built for the AI era — free forever, no telemetry, no mandatory API key*."));
     QFont taglineFont = notepatraUiFont();
     taglineFont.setPointSize(14);
     tagline->setFont(taglineFont);
@@ -243,8 +241,8 @@ void WelcomeWidget::buildHeroSection(QVBoxLayout *parent) {
     // of the box nothing leaves the machine — but the asterisk + this
     // line keep the marketing claim aligned with reality.
     auto *taglineNote = new QLabel(
-        "* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) via "
-        "Settings → AI; those requests leave your machine if you do.");
+        tr("* You can opt into cloud LLMs (OpenAI / OpenRouter / etc.) in "
+           "the AI panel; those requests leave your machine if you do."));
     QFont noteFont = notepatraUiFont();
     noteFont.setPointSize(10);
     taglineNote->setFont(noteFont);
@@ -270,17 +268,17 @@ void WelcomeWidget::buildQuickActions(QVBoxLayout *parent) {
     auto *row = new QHBoxLayout;
     row->setSpacing(10);
 
-    auto *newBtn = new QPushButton("  New file");
+    auto *newBtn = new QPushButton(tr("  New file"));
     newBtn->setStyleSheet(primaryActionStyle());
     newBtn->setCursor(Qt::PointingHandCursor);
     connect(newBtn, &QPushButton::clicked, this, &WelcomeWidget::actionNewFile);
 
-    auto *openBtn = new QPushButton("  Open file…");
+    auto *openBtn = new QPushButton(tr("  Open file…"));
     openBtn->setStyleSheet(secondaryActionStyle());
     openBtn->setCursor(Qt::PointingHandCursor);
     connect(openBtn, &QPushButton::clicked, this, &WelcomeWidget::actionOpenFile);
 
-    auto *folderBtn = new QPushButton("  Open folder…");
+    auto *folderBtn = new QPushButton(tr("  Open folder…"));
     folderBtn->setStyleSheet(secondaryActionStyle());
     folderBtn->setCursor(Qt::PointingHandCursor);
     connect(folderBtn, &QPushButton::clicked, this, &WelcomeWidget::actionOpenFolder);
@@ -301,7 +299,7 @@ void WelcomeWidget::buildRecentFiles(QVBoxLayout *parent) {
 
     const auto p = welcomePalette();
 
-    auto *header = new QLabel("Recent files");
+    auto *header = new QLabel(tr("Recent files"));
     QFont hf = notepatraUiFont();
     hf.setPointSize(11);
     hf.setWeight(QFont::DemiBold);
@@ -408,7 +406,7 @@ QWidget *WelcomeWidget::makeFeatureCard(QStyle::StandardPixmap icon, const QStri
 void WelcomeWidget::buildFeatureCards(QVBoxLayout *parent) {
     const auto p = welcomePalette();
 
-    auto *header = new QLabel("Everything built-in — no plugins to install");
+    auto *header = new QLabel(tr("Everything built-in — no plugins to install"));
     QFont hf = notepatraUiFont();
     hf.setPointSize(11);
     hf.setWeight(QFont::DemiBold);
@@ -435,50 +433,51 @@ void WelcomeWidget::buildFeatureCards(QVBoxLayout *parent) {
     const QList<Feat> features = {
         // Project Search promoted to slot 1 — the single most-used
         // productivity feature. AI Assistant follows, then the rest.
-        {QStyle::SP_FileDialogContentsView, QString("Project Search (%1)").arg(key("Ctrl+Shift+G")),
-         "Lightning-fast recursive search across file names AND contents. Any size, any language. Exact line:col coordinates — double-click a match to jump the caret to the exact character.",
+        {QStyle::SP_FileDialogContentsView, tr("Project Search (%1)").arg(key("Ctrl+Shift+G")),
+         tr("Lightning-fast recursive search across file names AND contents. Any size, any language. Exact line:col coordinates — double-click a match to jump the caret to the exact character."),
          "ProjectSearch", hex("ProjectSearch")},
-        {QStyle::SP_MessageBoxInformation, "AI Assistant",
-         "Local-first AI — Ollama · llama.cpp (GGUF) · LM Studio · any OpenAI-compatible server. Cloud backends optional: OpenRouter, OpenAI, Azure, Ollama Cloud. Explain · Find Bugs · Refactor · Tests. Zero telemetry.",
+        {QStyle::SP_MessageBoxInformation, tr("AI Assistant"),
+         tr("Local-first AI — Ollama · llama.cpp (GGUF) · LM Studio · any OpenAI-compatible server. Cloud backends optional: OpenRouter, OpenAI, Azure, Ollama Cloud. Explain · Find Bugs · Refactor · Tests. Zero telemetry."),
          "AIAssistant", hex("AI")},
-        {QStyle::SP_ComputerIcon, "Terminal",
-         "Built-in shell tab. Run git, npm, make, cargo — without leaving the editor.",
+        {QStyle::SP_ComputerIcon, tr("Terminal"),
+         tr("Built-in shell tab. Run git, npm, make, cargo — without leaving the editor."),
          "Terminal", hex("Terminal")},
-        {QStyle::SP_FileDialogDetailedView, "Compare",
-         "Word-level diff with red/green intra-line highlighting. Pick any two tabs or any file on disk.",
+        {QStyle::SP_FileDialogDetailedView, tr("Compare"),
+         tr("Word-level diff with red/green intra-line highlighting. Pick any two tabs or any file on disk."),
          "Compare", hex("Compare")},
-        {QStyle::SP_FileIcon, "JSON Tools",
-         "Format · Minify · Fix + Format · AI Fix. Fixes trailing commas, unquoted keys, single quotes; says where anything else is wrong.",
+        {QStyle::SP_FileIcon, tr("JSON Tools"),
+         tr("Format · Minify · Fix + Format · AI Fix. Fixes trailing commas, unquoted keys, single quotes; says where anything else is wrong."),
          "JSONTools", hex("JSON")},
-        {QStyle::SP_FileLinkIcon, "HTML Tools",
-         "Format with configurable indent, minify, check structure, AI Fix suggestions.",
+        {QStyle::SP_FileLinkIcon, tr("HTML Tools"),
+         tr("Format with configurable indent, minify, check structure, AI Fix suggestions."),
          "HTMLTools", hex("HTML")},
-        {QStyle::SP_DriveHDIcon, "SQL Formatter",
-         "T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite. UPPERCASE/lowercase keywords, custom indent.",
+        {QStyle::SP_DriveHDIcon, tr("SQL Formatter"),
+         tr("T-SQL · PL/SQL · MySQL · PostgreSQL · SQLite. UPPERCASE/lowercase keywords, custom indent."),
          "SQLFormatter", hex("SQL")},
-        {QStyle::SP_BrowserReload, "Bracket Tools",
-         "Checks for mismatched brackets / braces / parens. Auto-fix + AI Fix for anything the parser can't repair.",
+        {QStyle::SP_BrowserReload, tr("Bracket Tools"),
+         tr("Checks for mismatched brackets / braces / parens. Auto-fix + AI Fix for anything the parser can't repair."),
          "BracketTools", hex("Bracket")},
-        {QStyle::SP_DriveNetIcon, "REST Client",
-         "Built-in HTTP request tester. Pretty-prints JSON responses. Import curl commands.",
+        {QStyle::SP_DriveNetIcon, tr("REST Client"),
+         tr("Built-in HTTP request tester. Pretty-prints JSON responses. Import curl commands."),
          "RESTClient", hex("REST")},
-        {QStyle::SP_DirOpenIcon, QString("Noter (%1)").arg(key("Ctrl+Alt+N")),
-         "Meeting notes. AI Extract pulls a summary + action items; reminders fire while Notepatra runs (Noter tab not required), all in a central Reminders list. Local-first, no bots.",
+        {QStyle::SP_DirOpenIcon, tr("Noter (%1)").arg(key("Ctrl+Alt+N")),
+         tr("Meeting notes. AI Extract pulls a summary + action items; reminders fire while Notepatra runs (Noter tab not required), all in a central Reminders list. Local-first, no bots."),
          "Noter", hex("Noter")},
-        {QStyle::SP_DialogYesButton, "Password Generator",
-         "Random passwords, word passphrases and SSH key pairs (Ed25519 / ECDSA / RSA) from the OS random source, with a real entropy readout. Fully offline · nothing written to disk unless you save a key · the clipboard clears itself after 30 seconds.",
+        {QStyle::SP_DialogYesButton, tr("Password Generator"),
+         tr("Random passwords, word passphrases and SSH key pairs (Ed25519 / ECDSA / RSA) from the OS random source, with a real entropy readout. Fully offline · nothing written to disk unless you save a key · the clipboard clears itself after 30 seconds."),
          "PasswordGenerator", hex("Password")},
-        {QStyle::SP_FileDialogInfoView, QString("Preview Pane (%1)").arg(key("Ctrl+Shift+V")),
-         QString("Live Markdown and HTML preview beside the editor, a read-only Jupyter .ipynb viewer, and SQL notebook cells (split on \"-- %%\" lines) you run one at a time with %1.").arg(key("Ctrl+Return")),
+        {QStyle::SP_FileDialogInfoView, tr("Preview Pane (%1)").arg(key("Ctrl+Shift+V")),
+         //: %1 = a keyboard shortcut; "-- %%" is literal SQL notebook cell syntax, keep it.
+         tr("Live Markdown and HTML preview beside the editor, a read-only Jupyter .ipynb viewer, and SQL notebook cells (split on \"-- %%\" lines) you run one at a time with %1.").arg(key("Ctrl+Return")),
          "PreviewPane", hex("PreviewPane")},
-        {QStyle::SP_FileDialogListView, "Data Analyst",
-         "The Data mode of the AI dock: ask about your CSV files and saved database connections in plain words and get answers with charts inline. Add sources with Manage Connections…",
+        {QStyle::SP_FileDialogListView, tr("Data Analyst"),
+         tr("The Data mode of the AI dock: ask about your CSV files and saved database connections in plain words and get answers with charts inline. Add sources with Manage Connections…"),
          "DataAnalyst", hex("DataAnalyst")},
-        {QStyle::SP_DesktopIcon, "Diagram",
-         "Write flow charts, ER diagrams and system designs as .npd text with a live canvas beside it. AI Generate, Mermaid import, PNG and PDF export. Tools › Diagram.",
+        {QStyle::SP_DesktopIcon, tr("Diagram"),
+         tr("Write flow charts, ER diagrams and system designs as .npd text with a live canvas beside it. AI Generate, Mermaid import, PNG and PDF export. Tools › Diagram."),
          "Diagram", hex("Diagram")},
         {QStyle::SP_DirLinkIcon, "MCP",
-         "The notepatra-mcp sidecar lets Claude Desktop and other MCP clients read and edit your open tabs, local only. Every write waits for your Approve in this window. Click for the setup guide.",
+         tr("The notepatra-mcp sidecar lets Claude Desktop and other MCP clients read and edit your open tabs, local only. Every write waits for your Approve in this window. Click for the setup guide."),
          "MCP", hex("MCP")},
     };
 
@@ -493,7 +492,7 @@ void WelcomeWidget::buildFeatureCards(QVBoxLayout *parent) {
     parent->addWidget(gridWrap);
 }
 
-QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &action) {
+QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &action, int keyWidth) {
     const auto p = welcomePalette();
 
     auto *row = new QWidget;
@@ -507,8 +506,8 @@ QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &acti
     kb->setFont(kbFont);
     kb->setStyleSheet(QString(
         "background: %1; color: %2; border-radius: 4px; "
-        "padding: 2px 8px; min-width: 216px; max-width: 216px;"
-    ).arg(p.shortcutBg, p.shortcutText));
+        "padding: 2px 8px; min-width: %3px; max-width: %3px;"
+    ).arg(p.shortcutBg, p.shortcutText).arg(keyWidth));
 
     auto *act = new QLabel(action);
     QFont actFont = notepatraUiFont();
@@ -525,7 +524,7 @@ QWidget *WelcomeWidget::makeShortcutRow(const QString &keys, const QString &acti
 void WelcomeWidget::buildShortcutsSection(QVBoxLayout *parent) {
     const auto p = welcomePalette();
 
-    auto *header = new QLabel("Essential keyboard shortcuts");
+    auto *header = new QLabel(tr("Essential keyboard shortcuts"));
     QFont hf = notepatraUiFont();
     hf.setPointSize(11);
     hf.setWeight(QFont::DemiBold);
@@ -538,34 +537,46 @@ void WelcomeWidget::buildShortcutsSection(QVBoxLayout *parent) {
     grid->setHorizontalSpacing(40);
     grid->setVerticalSpacing(4);
 
-    struct SC { QList<QKeySequence> keys; QString action; };
+    struct SC { QList<QKeySequence> keys; const char *action; };
     auto ks = [](const char *k) { return QKeySequence(QString::fromLatin1(k)); };
     const QList<SC> shortcuts = {
-        {{ks("Ctrl+N")},              "New file"},
-        {{ks("Ctrl+O")},              "Open file"},
-        {{ks("Ctrl+S")},              "Save"},
-        {{ks("Ctrl+Shift+S")},        "Save As…"},
-        {{ks("Ctrl+Alt+S")},          "Save All"},
-        {{ks("Ctrl+W")},              "Close tab"},
-        {{ks("Ctrl+F")},              "Find"},
-        {{Shortcuts::replace()},      "Replace"},
-        {{ks("Ctrl+G")},              "Go to line"},
-        {{ks("Ctrl+D")},              "Duplicate line"},
-        {{ks("Ctrl+/")},              "Toggle comment"},
-        {{ks("Ctrl+B")},              "Jump to matching brace"},
-        {{ks("F3"), ks("Shift+F3")},  "Find next / previous"},
-        {Shortcuts::aiAssistant(),    "AI Assistant"},
-        {{Shortcuts::terminal()},     "Terminal"},
-        {{ks("Alt+0")},               "Fold all"},
+        {{ks("Ctrl+N")},              QT_TRANSLATE_NOOP("WelcomeWidget", "New file")},
+        {{ks("Ctrl+O")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Open file")},
+        {{ks("Ctrl+S")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Save")},
+        {{ks("Ctrl+Shift+S")},        QT_TRANSLATE_NOOP("WelcomeWidget", "Save As…")},
+        {{ks("Ctrl+Alt+S")},          QT_TRANSLATE_NOOP("WelcomeWidget", "Save All")},
+        {{ks("Ctrl+W")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Close tab")},
+        {{ks("Ctrl+F")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Find")},
+        {{Shortcuts::replace()},      QT_TRANSLATE_NOOP("WelcomeWidget", "Replace")},
+        {{ks("Ctrl+G")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Go to line")},
+        {{ks("Ctrl+D")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Duplicate line")},
+        {{ks("Ctrl+/")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Toggle comment")},
+        {{ks("Ctrl+B")},              QT_TRANSLATE_NOOP("WelcomeWidget", "Jump to matching brace")},
+        {{ks("F3"), ks("Shift+F3")},  QT_TRANSLATE_NOOP("WelcomeWidget", "Find next / previous")},
+        {Shortcuts::aiAssistant(),    QT_TRANSLATE_NOOP("WelcomeWidget", "AI Assistant")},
+        {{Shortcuts::terminal()},     QT_TRANSLATE_NOOP("WelcomeWidget", "Terminal")},
+        {{ks("Alt+0")},               QT_TRANSLATE_NOOP("WelcomeWidget", "Fold all")},
     };
 
-    int col = 0, rowIdx = 0;
+    // Key names are translated by Qt ("Strg+Umschalt+A", "Control+Mayúsculas+A"),
+    // so the key column is as wide as its widest entry, 216 px at least, and
+    // the same in every row.
+    QStringList keyTexts;
+    QFont kbFont = notepatraCodeFont();
+    kbFont.setPointSize(11);
+    const QFontMetrics kbMetrics(kbFont);
+    int keyWidth = 216;
     for (const SC &sc : shortcuts) {
-        const QString keys = sc.action.contains(QLatin1Char('/'))
-                                 ? Shortcuts::nativeText(sc.keys.value(0)) + " / "
-                                       + Shortcuts::nativeText(sc.keys.value(1))
-                                 : Shortcuts::hint(sc.keys);
-        grid->addWidget(makeShortcutRow(keys, sc.action), rowIdx, col);
+        // Decided on the English source, never on the translated label.
+        keyTexts << (QString::fromUtf8(sc.action).contains(QLatin1Char('/'))
+                         ? Shortcuts::nativeText(sc.keys.value(0)) + " / "
+                               + Shortcuts::nativeText(sc.keys.value(1))
+                         : Shortcuts::hint(sc.keys));
+        keyWidth = qMax(keyWidth, kbMetrics.horizontalAdvance(keyTexts.last()) + 2);
+    }
+    int col = 0, rowIdx = 0;
+    for (int i = 0; i < shortcuts.size(); ++i) {
+        grid->addWidget(makeShortcutRow(keyTexts.at(i), tr(shortcuts.at(i).action), keyWidth), rowIdx, col);
         if (++col >= 2) { col = 0; ++rowIdx; }
     }
 
@@ -588,16 +599,16 @@ void WelcomeWidget::buildFooter(QVBoxLayout *parent) {
     row->setSpacing(16);
 
     auto *hint = new QLabel(
-        "Tip: run <code>ollama pull qwen2.5-coder:3b</code> for a local AI Assistant. "
-        "With Ollama, your code stays on your machine. Cloud backends "
-        "(OpenAI, OpenRouter, Azure, Ollama Cloud) are available too — opt-in.");
+        tr("Tip: run <code>ollama pull qwen2.5-coder:3b</code> for a local AI Assistant. "
+           "With Ollama, your code stays on your machine. Cloud backends "
+           "(OpenAI, OpenRouter, Azure, Ollama Cloud) are available too — opt-in."));
     QFont hintFont = notepatraUiFont();
     hintFont.setPointSize(11);
     hint->setFont(hintFont);
     hint->setStyleSheet(QString("color: %1;").arg(p.textMuted));
     hint->setWordWrap(true);
 
-    auto *dontShow = new QCheckBox("Don't show this tab on startup");
+    auto *dontShow = new QCheckBox(tr("Don't show this tab on startup"));
     dontShow->setStyleSheet(QString("color: %1;").arg(p.textSecondary));
     connect(dontShow, &QCheckBox::toggled, this, [this](bool checked) {
         if (checked) emit actionDismissForever();

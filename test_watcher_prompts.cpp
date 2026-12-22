@@ -28,6 +28,7 @@
 #include <QTimer>
 
 #include <cstdio>
+#include <cstdlib>
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond) \
@@ -46,6 +47,9 @@ static bool offscreenWatcherModalUnsafe() {
     return false;
 #endif
 }
+
+// A MainWindow message-box title in the running UI language.
+static QString T(const char *src) { return QCoreApplication::translate("MainWindow", src); }
 
 static void pumpFor(int ms) {
     QElapsedTimer t;
@@ -95,6 +99,14 @@ int main(int argc, char *argv[]) {
     std::printf("=== test_watcher_prompts ===\n\n");
     fflush(stdout);
 
+    // A prompt nobody answers (e.g. a title lookup that stopped matching)
+    // wedges its modal loop; exit red instead of waiting for the ctest TIMEOUT.
+    QTimer::singleShot(120000, []() {
+        std::printf("[WATCHDOG] test_watcher_prompts exceeded 120 s (unanswered prompt?)\n");
+        fflush(stdout);
+        std::_Exit(3);
+    });
+
     if (offscreenWatcherModalUnsafe()) {
         std::printf("  [SKIP] entire test drives watcher modals "
                     "(offscreen Windows/macOS)\n");
@@ -124,7 +136,7 @@ int main(int argc, char *argv[]) {
         QObject::connect(&clicker, &QTimer::timeout,
                          [&yesClicks, &noClicks]() {
             for (QMessageBox *mb : visibleMessageBoxes()) {
-                if (mb->windowTitle() != QLatin1String("File Changed"))
+                if (mb->windowTitle() != T("File Changed"))
                     continue;
                 // First prompt: Yes (reload). Second prompt: No (keep).
                 if (yesClicks == 0) {
@@ -178,7 +190,7 @@ int main(int argc, char *argv[]) {
         clicker.setInterval(50);
         QObject::connect(&clicker, &QTimer::timeout, [&delPrompts]() {
             for (QMessageBox *mb : visibleMessageBoxes()) {
-                if (mb->windowTitle() != QLatin1String("File Deleted"))
+                if (mb->windowTitle() != T("File Deleted"))
                     continue;
                 ++delPrompts;
                 // First deletion: Yes (keep). Second: No (remove tab).
@@ -235,7 +247,7 @@ int main(int argc, char *argv[]) {
             const auto boxes = visibleMessageBoxes();
             maxVisible = qMax(maxVisible, int(boxes.size()));
             for (QMessageBox *mb : boxes) {
-                if (mb->windowTitle() != QLatin1String("File Changed"))
+                if (mb->windowTitle() != T("File Changed"))
                     continue;
                 if (!holdOpen.isValid()) holdOpen.start();
                 // Hold the first prompt open ~400 ms so the OTHER path's
@@ -287,7 +299,7 @@ int main(int argc, char *argv[]) {
             const auto boxes = visibleMessageBoxes();
             maxVisible = qMax(maxVisible, int(boxes.size()));
             for (QMessageBox *mb : boxes) {
-                if (mb->windowTitle() == QLatin1String("File Deleted")) {
+                if (mb->windowTitle() == T("File Deleted")) {
                     // Must never appear. If the gate regresses, answer it
                     // (No deletes the editor closeTab holds) so the broken
                     // build fails FAST as a crash, not a suite hang.
@@ -296,7 +308,7 @@ int main(int argc, char *argv[]) {
                 }
             }
             if (boxes.size() == 1 &&
-                boxes[0]->windowTitle() == QLatin1String("Save")) {
+                boxes[0]->windowTitle() == T("Save")) {
                 if (!deleted) {
                     // Delete the watched file WHILE the close prompt is up —
                     // the fileChanged lands in this modal's nested loop.

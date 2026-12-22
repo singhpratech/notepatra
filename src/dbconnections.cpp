@@ -2298,8 +2298,9 @@ bool isMutation(const QString &sql) {
     return classifySql(sql).mutation;
 }
 
-QStringList listTables(const Record &r, bool *outOk) {
+QStringList listTables(const Record &r, bool *outOk, QString *outErrorKind) {
     if (outOk) *outOk = false;
+    if (outErrorKind) outErrorKind->clear();
     QStringList tables;
 
     // Per-driver introspection query. Each one filters to user tables only —
@@ -2338,8 +2339,13 @@ QStringList listTables(const Record &r, bool *outOk) {
         return tables;  // unknown driver — caller reports the failure.
     }
 
-    QueryResult q = runQuery(r, sql, 500, /*allowMutation=*/false);
-    if (!q.ok) return tables;
+    Record lr = r;
+    if (lr.usedBy.isEmpty()) lr.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a table listing"));
+    QueryResult q = runQuery(lr, sql, 500, /*allowMutation=*/false);
+    if (!q.ok) {
+        if (outErrorKind) *outErrorKind = q.errorKind;
+        return tables;
+    }
     for (const auto &row : q.rows) {
         if (!row.isEmpty()) tables.append(row.first());
     }
@@ -2359,7 +2365,8 @@ QStringList listTables(const Record &r, bool *outOk) {
 //                      options=region;access_key_id;secret;session_token)
 bool openDuckDbForRecord(const Record &r, bool allowMutation,
                          DuckDb::Client &client,
-                         QString *outErr, QString *outErrKind) {
+                         QString *outErr, QString *outErrKind,
+                         QueryInterruptToken *token) {
     auto fail = [&](const QString &e, const QString &kind) {
         if (outErr) *outErr = e;
         if (outErrKind) *outErrKind = kind;
@@ -2403,8 +2410,23 @@ bool openDuckDbForRecord(const Record &r, bool allowMutation,
     const bool sandbox = r.sandboxFilesystem;
 
     QString openErr;
-    if (!client.open(openPath, &openErr, openReadOnly))
-        return fail(openErr, QStringLiteral("open_failed"));
+    DuckDb::Client::Use use;
+    use.who = r.usedBy;
+    // Statements nothing vetted may ATTACH any database file: no other
+    // DuckDB instance is open while they run.
+    use.exclusive = allowMutation && !r.writeVetted;
+    if (token) {
+        use.cancelled = [token]() { return token->interruptRequested(); };
+        use.waiting = [token](const QString &holder, const QString &shown) {
+            token->setWaitingFor(holder, shown);
+        };
+    }
+    if (!client.open(openPath, &openErr, openReadOnly, use)) {
+        const DuckDb::Client::OpenFailure why = client.lastOpenFailure();
+        return fail(openErr, why == DuckDb::Client::OpenFailure::InUse ? QStringLiteral("file_in_use")
+                             : why == DuckDb::Client::OpenFailure::Cancelled ? QStringLiteral("not_started")
+                                                                              : QStringLiteral("open_failed"));
+    }
     if (!registerCsv.isEmpty()
         && !client.registerCsv(registerCsv, "data", &openErr, sandbox))
         return fail(openErr, QStringLiteral("open_failed"));
@@ -2453,6 +2475,10 @@ void QueryInterruptToken::requestInterrupt() {
     QMutexLocker lk(&m_mx);
     if (m_interrupt) m_interrupt();
 }
+bool QueryInterruptToken::interruptible() {
+    QMutexLocker lk(&m_mx);
+    return bool(m_interrupt);
+}
 void QueryInterruptToken::bind(std::function<void()> interruptFn) {
     QMutexLocker lk(&m_mx);
     m_interrupt = std::move(interruptFn);
@@ -2461,6 +2487,31 @@ void QueryInterruptToken::unbind() {
     QMutexLocker lk(&m_mx);
     m_interrupt = nullptr;
 }
+void QueryInterruptToken::setWaitingFor(const QString &holder, const QString &shown) {
+    QMutexLocker lk(&m_mx);
+    m_waitingFor = holder;
+    m_waitingForShown = shown;
+}
+QString QueryInterruptToken::waitingFor() {
+    QMutexLocker lk(&m_mx);
+    return m_waitingFor;
+}
+QString QueryInterruptToken::waitingForShown() {
+    QMutexLocker lk(&m_mx);
+    return m_waitingForShown;
+}
+bool QueryInterruptToken::tryStart() {
+    QMutexLocker lk(&m_mx);
+    if (m_flag.load()) return false;
+    m_started.store(true);
+    return true;
+}
+bool QueryInterruptToken::cancelIfNotStarted() {
+    QMutexLocker lk(&m_mx);
+    if (m_started.load()) return false;
+    m_flag.store(true);
+    return true;
+}
 
 QueryResult runQuery(const Record &r,
                      const QString &sql,
@@ -2468,6 +2519,36 @@ QueryResult runQuery(const Record &r,
                      bool allowMutation,
                      QueryInterruptToken *token) {
     QueryResult out;
+    // DuckDB, writes allowed but not vetted (the SQL notebook): a statement
+    // the read classifier accepts as a pure read shares DuckDB, as it would
+    // without "Allow writes", so only statements that are not vetted reads
+    // take DuckDB to themselves. It opens read-only, as without "Allow
+    // writes", unless its database file does not exist yet: with "Allow
+    // writes" the open creates it, as before, still sharing DuckDB.
+    if (allowMutation && !r.writeVetted
+        && r.driver.compare(QStringLiteral("DUCKDB"), Qt::CaseInsensitive) == 0) {
+        const SqlVerdict read = classifySql(sql, r.sandboxFilesystem,
+                                            driverRunsUnterminatedBatches(r.driver), r.driver);
+        bool sharedRead = read.singleStatement && read.readOnly;
+#ifdef NOTEPATRA_HAVE_DUCKDB
+        // A vetted read is also one statement to DuckDB's own parser; a cell
+        // it reads as several is not a vetted read and takes DuckDB alone.
+        if (sharedRead && DuckDb::Client::statementCount(sql) != 1) sharedRead = false;
+#endif
+        if (sharedRead) {
+#ifdef NOTEPATRA_HAVE_DUCKDB
+            const QString field = r.database.trimmed();
+            const bool fileDb = field.endsWith(QStringLiteral(".duckdb"), Qt::CaseInsensitive)
+                                || field.endsWith(QStringLiteral(".db"), Qt::CaseInsensitive);
+            if (fileDb && !QFileInfo::exists(DuckDb::Client::localPath(field))) {
+                Record vetted = r;
+                vetted.writeVetted = true;
+                return runQuery(vetted, sql, maxRows, true, token);
+            }
+#endif
+            allowMutation = false;
+        }
+    }
     // Authoritative read-only gate: the tokenizing classifier (single
     // statement, no CTE-embedded DML, no EXPLAIN-wrapped DML, no SELECT
     // INTO, no stacking, restricted PRAGMA). allowMutation=true bypasses it
@@ -2491,27 +2572,40 @@ QueryResult runQuery(const Record &r,
 #else
         DuckDb::Client client;
         QString derr, dkind;
-        if (!openDuckDbForRecord(r, allowMutation, client, &derr, &dkind)) {
+        if (!openDuckDbForRecord(r, allowMutation, client, &derr, &dkind, token)) {
             out.error = derr;
             out.errorKind = dkind;
             return out;
         }
         const int cap = qMax(1, qMin(maxRows, 50000));
+        // Interrupted before the statement started: it does not run.
+        if (token && token->interruptRequested()) {
+            out.error = QStringLiteral("Stopped before it started; nothing was run.");
+            out.errorKind = QStringLiteral("not_started");
+            return out;
+        }
         // F1 — make this exec() interruptible from the controller thread. Bind
         // the live client to the token right before exec and unbind right after
         // (no early return in between), so a Stop/timeout on another thread
-        // reaches duckdb_interrupt. Honor an interrupt that was requested before
-        // exec even started (early cancel) — exec() no longer clears a pending
+        // reaches duckdb_interrupt. Honor an interrupt that was requested between
+        // the check above and the bind — exec() no longer clears a pending
         // interrupt at its top.
         if (token) {
             token->bind([&client]() { client.requestInterrupt(); });
-            if (token->interruptRequested()) client.requestInterrupt();
+            if (!token->tryStart()) {  // interrupted before it started
+                token->unbind();
+                out.error = QStringLiteral("Stopped before it started; nothing was run.");
+                out.errorKind = QStringLiteral("not_started");
+                return out;
+            }
         }
         // Vetted SQL (a classified read, an approved write) runs only as the
         // one statement DuckDB's own parser reads in it, never through the
-        // multi-statement path; only a notebook cell with writes allowed,
-        // which nothing vetted, may run several.
-        const bool vetted = !(allowMutation && r.unvettedBatch);
+        // multi-statement path. Only a notebook cell with writes allowed
+        // (unvettedBatch), which nothing vetted, may run several, and only
+        // when it is not marked writeVetted; it then holds DuckDB alone
+        // (openDuckDbForRecord opens it exclusive).
+        const bool vetted = !(allowMutation && r.unvettedBatch && !r.writeVetted);
         DuckDb::ResultSet rs = vetted ? client.execSingle(sql, cap) : client.exec(sql, cap);
         if (token) token->unbind();
         if (!rs.errorMessage.isEmpty()) {
@@ -2546,10 +2640,26 @@ QueryResult runQuery(const Record &r,
         return out;
     }
     if (!roWarn.isEmpty()) out.warning = roWarn;
+    // Interrupted before the statement started: it does not run (a running
+    // Qt SQL statement cannot be interrupted).
+    if (token && token->interruptRequested()) {
+        QSqlDatabase::removeDatabase(cname);
+        out.error = QStringLiteral("Stopped before it started; nothing was run.");
+        out.errorKind = QStringLiteral("not_started");
+        return out;
+    }
 
     {
         QSqlDatabase db = QSqlDatabase::database(cname);
         QSqlQuery q(db);
+        if (token && !token->tryStart()) {  // interrupted before it started
+            q = QSqlQuery();
+            db = QSqlDatabase();
+            QSqlDatabase::removeDatabase(cname);
+            out.error = QStringLiteral("Stopped before it started; nothing was run.");
+            out.errorKind = QStringLiteral("not_started");
+            return out;
+        }
         if (!q.exec(sql)) {
             out.error = q.lastError().text();
             out.errorKind = QStringLiteral("exec_failed");
@@ -2576,6 +2686,7 @@ QueryResult runQuery(const Record &r,
                 out.nulls.append(nullRow);
                 ++out.rowsReturned;
             }
+            if (!q.isSelect()) out.rowsAffected = q.numRowsAffected();
             out.ok = (out.errorKind.isEmpty());
         }
     }
@@ -2767,7 +2878,8 @@ void DbConnectionsDialog::onSelectionChanged() {
 
 void DbConnectionsDialog::onNew() {
     DbConnections::Record r;
-    r.name = QStringLiteral("New connection %1").arg(m_records.size() + 1);
+    //: Default name of a newly added database connection; %1 is its number.
+    r.name = tr("New connection %1").arg(m_records.size() + 1);
     r.driver = QStringLiteral("QSQLITE");
     m_records.append(r);
     refreshList(m_records.size() - 1);
@@ -2822,16 +2934,16 @@ void DbConnectionsDialog::onAccept() {
     // abort entirely).
     if (m_records.size() < m_originalCount) {
         const int deleted = m_originalCount - m_records.size();
+        // One %n sentence each, so every language gets its own plural forms
+        // (notepatra_en.ts keeps the English text exactly as before).
         const QString detail = m_records.isEmpty()
-            ? tr("You are about to delete <b>all %1</b> saved database "
-                 "connection%2. The saved-connections file will be wiped.")
-                  .arg(m_originalCount)
-                  .arg(m_originalCount == 1 ? "" : "s")
-            : tr("You are about to remove <b>%1</b> saved database "
-                 "connection%2 (was %3, now %4). The change writes "
-                 "immediately to disk.")
-                  .arg(deleted)
-                  .arg(deleted == 1 ? "" : "s")
+            ? tr("You are about to delete <b>all %n</b> saved database "
+                 "connection(s). The saved-connections file will be wiped.",
+                 nullptr, int(m_originalCount))
+            //: %n = connections removed, %1 = count before, %2 = count after
+            : tr("You are about to remove <b>%n</b> saved database "
+                 "connection(s) (was %1, now %2). The change writes "
+                 "immediately to disk.", nullptr, int(deleted))
                   .arg(m_originalCount)
                   .arg(m_records.size());
         const auto reply = QMessageBox::warning(this,
@@ -2881,8 +2993,8 @@ void DbConnectionsDialog::onDriverChanged(const QString &drv) {
         // source: DuckDB file, in-memory, CSV, Parquet, JSON, or S3.
         m_browseDb->setVisible(true);
         m_database->setPlaceholderText(tr(
-            ":memory:    or    /path/to.duckdb    or    /path/to.csv    "
-            "or    /path/to.parquet    or    s3://bucket/key"));
+            ":memory:    or    /path/to/file.duckdb    or    /path/to/file.csv    "
+            "or    /path/to/file.parquet    or    s3://bucket/key"));
         m_options->setPlaceholderText(tr(
             "S3 only: region;access_key_id;secret;session_token  "
             "(leave empty for non-S3)"));
@@ -3046,7 +3158,7 @@ void DbConnectionsDialog::refreshDriverHint() {
         // Driver plugin missing — show actionable install commands.
         QString cmd;
         if (drv == QLatin1String("QODBC")) {
-            cmd =
+            cmd = tr(
                 "<b>SQL Server / ODBC driver is missing.</b><br>"
                 "<b>Linux (Debian/Ubuntu):</b> install Qt's ODBC plugin <i>and</i> "
                 "Microsoft's ODBC driver:<br>"
@@ -3054,24 +3166,24 @@ void DbConnectionsDialog::refreshDriverHint() {
                 "<code>curl https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg</code><br>"
                 "<code>sudo ACCEPT_EULA=Y apt-get install msodbcsql18</code><br>"
                 "<b>macOS:</b> <code>brew tap microsoft/mssql-release &amp;&amp; HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18 unixodbc</code><br>"
-                "<b>Windows:</b> already bundled with Qt — restart Notepatra.";
+                "<b>Windows:</b> already bundled with Qt — restart Notepatra.");
         } else if (drv == QLatin1String("QPSQL")) {
-            cmd =
+            cmd = tr(
                 "<b>PostgreSQL driver is missing.</b><br>"
                 "<b>Linux:</b> <code>sudo apt-get install libqt5sql5-psql</code><br>"
                 "<b>macOS:</b> already bundled with <code>brew install qt@5</code><br>"
-                "<b>Windows:</b> already bundled with Qt — restart Notepatra.";
+                "<b>Windows:</b> already bundled with Qt — restart Notepatra.");
         } else if (drv == QLatin1String("QMYSQL")) {
-            cmd =
+            cmd = tr(
                 "<b>MySQL driver is missing.</b><br>"
                 "<b>Linux:</b> <code>sudo apt-get install libqt5sql5-mysql</code><br>"
                 "<b>macOS:</b> already bundled with <code>brew install qt@5</code><br>"
-                "<b>Windows:</b> already bundled with Qt — restart Notepatra.";
+                "<b>Windows:</b> already bundled with Qt — restart Notepatra.");
         } else if (drv == QLatin1String("DUCKDB")) {
-            cmd = "<b>DuckDB isn't in this Lite build.</b> Download the <b>Full</b> "
+            cmd = tr("<b>DuckDB isn't in this Lite build.</b> Download the <b>Full</b> "
                   "release — Linux, macOS and Windows Full all bundle the DuckDB "
                   "v1.1.3 engine next to the binary. (Developers can also build the "
-                  "Full flavor from source with <code>-DNOTEPATRA_FULL=ON</code>.)";
+                  "Full flavor from source with <code>-DNOTEPATRA_FULL=ON</code>.)");
         } else {
             cmd = tr("<b>%1 plugin is not available on this system.</b>").arg(drv);
         }

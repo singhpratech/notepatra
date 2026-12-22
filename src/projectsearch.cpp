@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "projectsearch.h"
+#include "theme_detect.h"
 #include "config.h"
 #include "fonts.h"
+#include "numerals.h"
+#include "numerals_render.h"
 #include "rustbridge.h"
 
 #include <QMetaType>
@@ -40,6 +43,9 @@ static int s_matchVecId   = qRegisterMetaType<QVector<ProjectSearchMatch>>("QVec
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QTextCodec>
+#include "unicode_text.h"
+#include "text_search.h"
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSystemTrayIcon>
@@ -152,10 +158,21 @@ static void walkSourceTree(const QString &root, const QStringList &globs,
 // .go/.rs/.java/.html/.xml/.yaml/.md/.log) never contain NUL bytes.
 // Binary files (images, compiled objects, PDFs, archives) contain
 // plenty. This matches the heuristic used by grep and ripgrep.
+//
+// A UTF-16 / UTF-32 file is full of NUL bytes and is still text: its byte-
+// order mark is checked first (those files used to be skipped as binary).
+static QTextCodec *utfBomCodec(const QByteArray &head) {
+    if (!head.startsWith("\xFF\xFE") && !head.startsWith("\xFE\xFF") &&
+        !head.startsWith(QByteArray("\x00\x00\xFE\xFF", 4)))
+        return nullptr;
+    return QTextCodec::codecForUtfText(head, nullptr);
+}
+
 static bool looksBinary(const QString &path) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return false;
     QByteArray head = f.read(4096);
+    if (utfBomCodec(head)) return false;
     return head.contains('\0');
 }
 
@@ -183,16 +200,24 @@ void ProjectSearchWorker::search(const Params &p) {
 
     // Build matcher once so we're not recompiling on every line
     QRegularExpression regex;
-    bool useRegex = p.regex || p.wholeWord;
+    // Literal text (whole word or not) is matched by TextSearch, as in the
+    // Find dialog: canonically equivalent spellings match (फ़ as U+095E or
+    // फ + nukta), whole word is a neighbour check that also works next to
+    // emoji, and no match splits an emoji cluster.
+    bool useRegex = p.regex;
     if (useRegex) {
-        QString pat = p.regex ? p.query
-                              : "\\b" + QRegularExpression::escape(p.query) + "\\b";
+        // Unicode-aware: without UseUnicodePropertiesOption \w and \b are
+        // ASCII-only, so a whole-word search for a Hindi word never matched.
+        // Whole word uses the shared word-character class (letters, digits,
+        // combining marks, joiners) rather than \b.
+        QString pat = UnicodeText::widenWordEscapes(p.query);
+        if (p.wholeWord) pat = UnicodeText::wholeWordPattern(pat);
         regex.setPattern(pat);
-        regex.setPatternOptions(p.caseSensitive
-            ? QRegularExpression::NoPatternOption
-            : QRegularExpression::CaseInsensitiveOption);
+        regex.setPatternOptions(QRegularExpression::UseUnicodePropertiesOption |
+            (p.caseSensitive ? QRegularExpression::NoPatternOption
+                             : QRegularExpression::CaseInsensitiveOption));
         if (!regex.isValid()) {
-            emit errorOccurred("Invalid regex: " + regex.errorString());
+            emit errorOccurred(tr("Invalid regex: %1").arg(regex.errorString()));
             return;
         }
     }
@@ -205,7 +230,7 @@ void ProjectSearchWorker::search(const Params &p) {
     // EVERY token appears somewhere in it.
     QStringList allWordsTokens;
     bool useAllWords = false;
-    if (p.allWords && !useRegex) {
+    if (p.allWords && !useRegex && !p.wholeWord) {
         const auto parts = p.query.split(QRegularExpression("\\s+"),
                                           Qt::SkipEmptyParts);
         for (const QString &t : parts) {
@@ -319,6 +344,9 @@ void ProjectSearchWorker::search(const Params &p) {
                     const QString needle = p.caseSensitive ? tok : tok.toLower();
                     if (!hayName.contains(needle)) { nameHit = false; break; }
                 }
+            } else if (p.wholeWord || !TextSearch::isAscii(p.query)) {
+                nameHit = !TextSearch::findLiteral(fi.fileName(), p.query, p.caseSensitive,
+                                                   p.wholeWord).isEmpty();
             } else if (p.caseSensitive) {
                 nameHit = fi.fileName().contains(literal);
             } else {
@@ -396,8 +424,16 @@ void ProjectSearchWorker::search(const Params &p) {
         //    source. Large files fall through to the streaming path below.
         constexpr qint64 kRustFastCap = 8 * 1024 * 1024;  // 8 MB
         if (!useRegex && fi.size() <= kRustFastCap) {
-            const QByteArray raw = f.readAll();
+            QByteArray raw = f.readAll();
             f.close();
+            // UTF-16 / UTF-32 with a BOM: search its UTF-8 form. Offsets and
+            // lines below are computed on these bytes, so they stay right.
+            if (QTextCodec *bom = utfBomCodec(raw.left(4)))
+                raw = bom->toUnicode(raw).toUtf8();
+            // Search the text WITHOUT its BOM. QString::fromUtf8 below drops
+            // a UTF-8 BOM, so Rust's byte offsets count from after it; using
+            // them on the raw bytes shifted every column by 3.
+            if (raw.startsWith("\xEF\xBB\xBF")) raw.remove(0, 3);
 
             // Pre-build line-start table over the raw UTF-8 bytes. Done
             // UNCONDITIONALLY so files with zero matches still contribute
@@ -452,8 +488,7 @@ void ProjectSearchWorker::search(const Params &p) {
                 }
             } else {
                 const QVector<RustCore::Match> found =
-                    RustCore::findAll(body, p.query, /*isRegex*/ false,
-                                      p.caseSensitive, /*wholeWord*/ false);
+                    TextSearch::findLiteral(body, p.query, p.caseSensitive, p.wholeWord);
                 for (const RustCore::Match &m : found)
                     hits.append({m.start, int(m.length)});
             }
@@ -509,6 +544,8 @@ void ProjectSearchWorker::search(const Params &p) {
         // bucket caps at maxMatchesPerFile/N.
         QTextStream ts(&f);
         ts.setCodec("UTF-8");
+        // Default is UTF-8; a UTF-16/32 BOM switches the stream's codec.
+        ts.setAutoDetectUnicode(true);
         int lineNum = 0;
         // For all-words streaming: one hit bucket per token; final emit
         // happens once we've confirmed every bucket is non-empty.
@@ -560,7 +597,7 @@ void ProjectSearchWorker::search(const Params &p) {
                         from = idx + needle.length();
                     }
                 }
-            } else {
+            } else if (TextSearch::isAscii(line) && !p.wholeWord) {
                 int from = 0;
                 const QString &hayLine = p.caseSensitive ? line : line.toLower();
                 while (true) {
@@ -576,6 +613,20 @@ void ProjectSearchWorker::search(const Params &p) {
                     ++totalMatchesAtomic;
                     if (fileHits.size() >= maxMatchesPerFile) break;
                     from = idx + literal.length();
+                }
+            } else {
+                QVector<TextSearch::Span16> spans16;
+                TextSearch::findLiteral(line, p.query, p.caseSensitive, p.wholeWord, &spans16);
+                for (const TextSearch::Span16 &sp : spans16) {
+                    ProjectSearchMatch pm;
+                    pm.filePath = path;
+                    pm.lineNumber = lineNum;
+                    pm.lineContent = line;
+                    pm.matchStart = sp.start;
+                    pm.matchLength = sp.length;
+                    fileHits.append(std::move(pm));
+                    ++totalMatchesAtomic;
+                    if (fileHits.size() >= maxMatchesPerFile) break;
                 }
             }
             if (fileHits.size() >= maxMatchesPerFile) break;
@@ -635,11 +686,7 @@ void ProjectSearchWorker::search(const Params &p) {
 
 namespace {
 
-static bool psearchIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool psearchIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct PSearchPalette {
     QString bg, cardBg, inputBg, inputBorder, accent, textPrimary, textSecondary, textMuted, highlight;
@@ -733,7 +780,7 @@ ProjectSearch::ProjectSearch(QWidget *parent) : QWidget(parent) {
     }, Qt::QueuedConnection);
     connect(m_worker, &ProjectSearchWorker::errorOccurred,
             this, [this](const QString &msg) {
-        m_statusLabel->setText("❌ " + msg);
+        npSetDigitText(m_statusLabel, tr("Error: %1").arg(msg));
     }, Qt::QueuedConnection);
 }
 
@@ -785,7 +832,7 @@ void ProjectSearch::buildUi() {
     titleRow->setContentsMargins(0, 0, 0, 0);
     titleRow->setSpacing(8);
 
-    m_title = new QLabel("🔍 Project Search");
+    m_title = new QLabel(tr("Project Search"));
     QFont tf = notepatraUiFont();
     tf.setPointSize(18);
     tf.setWeight(QFont::DemiBold);
@@ -816,7 +863,7 @@ void ProjectSearch::buildUi() {
     closeBtn->setFixedSize(36, 28);
     closeBtn->setCursor(Qt::PointingHandCursor);
     closeBtn->setFlat(true);
-    closeBtn->setToolTip("Close Project Search");
+    closeBtn->setToolTip(tr("Close Project Search"));
     closeBtn->setStyleSheet(
         "QPushButton { background: transparent; border: none; "
         "color: #E81123; font-weight: 700; padding: 0; } "
@@ -832,7 +879,7 @@ void ProjectSearch::buildUi() {
     // Compact hint — the old three-line paragraph was eating vertical
     // space from the results view. One short line is plenty; full doc
     // lives in Help → Feature and Tool Guide.
-    m_hint = new QLabel("Stream search across file names + contents. Double-click a match to jump to that line.");
+    m_hint = new QLabel(tr("Stream search across file names + contents. Double-click a match to jump to that line."));
     m_hint->setWordWrap(true);
     root->addWidget(m_hint);
 
@@ -843,18 +890,18 @@ void ProjectSearch::buildUi() {
     auto refreshHint = [this]() {
         if (m_allWordsChk && m_allWordsChk->isChecked()) {
             m_hint->setText(
-                "Stream search across file names + contents. Double-click a match to jump to that line."
+                tr("Stream search across file names + contents. Double-click a match to jump to that line."
                 "  ·  Each row shows match=N% — 100% means your full phrase is on that line; "
-                "lower % means some of your words are missing.");
+                "lower % means some of your words are missing."));
         } else {
             m_hint->setText(
-                "Stream search across file names + contents. Double-click a match to jump to that line.");
+                tr("Stream search across file names + contents. Double-click a match to jump to that line."));
         }
     };
 
     // ── Query input (big, prominent) ─────────────────────────────────
     m_queryInput = new QLineEdit;
-    m_queryInput->setPlaceholderText("Search any text — words, phrases like \"import os\", or regex patterns…");
+    m_queryInput->setPlaceholderText(tr("Search any text — words, phrases like \"import os\", or regex patterns…"));
     m_queryInput->setFont(QFont(notepatraUiFont().family(), 14));
     m_queryInput->setStyleSheet(QString(
         "QLineEdit { background: %1; color: %2; border: 2px solid %3; "
@@ -866,7 +913,7 @@ void ProjectSearch::buildUi() {
     // ── Folder row ───────────────────────────────────────────────────
     auto *folderRow = new QHBoxLayout;
     folderRow->setSpacing(8);
-    m_folderLabel = new QLabel("Folder:");
+    m_folderLabel = new QLabel(tr("Folder:"));
     folderRow->addWidget(m_folderLabel);
 
     // v0.1.91 — native separators so Windows users see C:\Users\… not
@@ -879,7 +926,7 @@ void ProjectSearch::buildUi() {
     ).arg(p.inputBg, p.textPrimary, p.inputBorder));
     folderRow->addWidget(m_folderInput, 1);
 
-    m_browseBtn = new QPushButton("Browse…");
+    m_browseBtn = new QPushButton(tr("Browse…"));
     m_browseBtn->setCursor(Qt::PointingHandCursor);
     m_browseBtn->setStyleSheet(QString(
         "QPushButton { background: transparent; color: %1; "
@@ -890,7 +937,7 @@ void ProjectSearch::buildUi() {
     root->addLayout(folderRow);
 
     connect(m_browseBtn, &QPushButton::clicked, this, [this]() {
-        QString d = QFileDialog::getExistingDirectory(this, "Search in folder",
+        QString d = QFileDialog::getExistingDirectory(this, tr("Search in folder"),
                                                       m_folderInput->text());
         if (!d.isEmpty()) m_folderInput->setText(QDir::toNativeSeparators(d));
     });
@@ -899,11 +946,11 @@ void ProjectSearch::buildUi() {
     auto *optRow = new QHBoxLayout;
     optRow->setSpacing(16);
 
-    m_globLabel = new QLabel("Files:");
+    m_globLabel = new QLabel(tr("Files:"));
     optRow->addWidget(m_globLabel);
 
     m_globInput = new QLineEdit;
-    m_globInput->setPlaceholderText("*.py, *.js, *.cpp  (empty = all files)");
+    m_globInput->setPlaceholderText(tr("*.py, *.js, *.cpp  (empty = all files)"));
     m_globInput->setStyleSheet(QString(
         "QLineEdit { background: %1; color: %2; border: 1px solid %3; "
         "border-radius: 6px; padding: 6px 10px; }"
@@ -911,24 +958,24 @@ void ProjectSearch::buildUi() {
     m_globInput->setMinimumWidth(260);
     optRow->addWidget(m_globInput);
 
-    m_caseChk  = new QCheckBox("Match case");
+    m_caseChk  = new QCheckBox(tr("Match case"));
     m_caseChk->setToolTip(
-        "Tick to make the search case-sensitive (Apple ≠ apple).\n"
-        "Default OFF — most casual searches don't care about case.");
-    m_wordChk  = new QCheckBox("Whole word");
+        tr("Tick to make the search case-sensitive (Apple ≠ apple).\n"
+        "Default OFF — most casual searches don't care about case."));
+    m_wordChk  = new QCheckBox(tr("Whole word"));
     m_wordChk->setToolTip(
-        "Match the query only when it appears as a whole word — surrounded\n"
+        tr("Match the query only when it appears as a whole word — surrounded\n"
         "by non-word characters (or start/end of line).\n\n"
-        "Example: 'log' will match 'log(x)' but NOT 'logger' or 'catalog'.");
-    m_regexChk = new QCheckBox("Regex");
+        "Example: 'log' will match 'log(x)' but NOT 'logger' or 'catalog'."));
+    m_regexChk = new QCheckBox(tr("Regex"));
     m_regexChk->setToolTip(
-        "Interpret the query as a regular expression (PCRE-style).\n\n"
+        tr("Interpret the query as a regular expression (PCRE-style).\n\n"
         "Examples:\n"
         "   \\bclass\\s+\\w+   — class keyword followed by identifier\n"
         "   TODO|FIXME|XXX    — any of three markers\n"
         "   ^\\s*import\\s     — import statement at line start\n\n"
         "When Regex is on, Whole word and Match all words are ignored —\n"
-        "the regex pattern is used verbatim.");
+        "the regex pattern is used verbatim."));
     // v0.1.93 — multi-token AND search for users who don't want to learn
     // regex. Splits the query on whitespace; matches files containing every
     // token (any order, any distance). Default OFF so a 2-word query like
@@ -937,10 +984,10 @@ void ProjectSearch::buildUi() {
     // semantics. The B-with-tweaks safeguards (amber bar at 10k matches +
     // checkpoint popup at 50k) protect the UI from floods if the user does
     // turn it on against a large folder.
-    m_allWordsChk = new QCheckBox("Match all words");
+    m_allWordsChk = new QCheckBox(tr("Match all words"));
     m_allWordsChk->setChecked(false);
     m_allWordsChk->setToolTip(
-        "Default OFF — your query is searched as an exact phrase.\n\n"
+        tr("Default OFF — your query is searched as an exact phrase.\n\n"
         "Tick this to split your query on whitespace and match files that\n"
         "contain EVERY word, in any order, on any line.\n\n"
         "Example: with this on, 'Create abcd' matches 'CREATE OR ALTER\n"
@@ -948,24 +995,24 @@ void ProjectSearch::buildUi() {
         "Files containing the literal phrase you typed surface at the TOP\n"
         "of the results; files with the words scattered separately appear\n"
         "lower.\n\n"
-        "Ignored when Regex is on.");
+        "Ignored when Regex is on."));
     connect(m_allWordsChk, &QCheckBox::toggled, this, [refreshHint](bool){ refreshHint(); });
     refreshHint();   // seed initial text now that the checkbox exists
-    m_namesChk = new QCheckBox("Also match file names");
+    m_namesChk = new QCheckBox(tr("Also match file names"));
     m_namesChk->setChecked(true);
     m_namesChk->setToolTip(
-        "A file appears in the results if EITHER its name OR its contents\n"
+        tr("A file appears in the results if EITHER its name OR its contents\n"
         "match the query. Tick this when you're not sure whether to search\n"
         "by filename or by file body.\n\n"
         "Example: 'utils' will find utils.py (name match) AND any file that\n"
-        "mentions the word 'utils' inside (content match).");
-    m_binaryChk = new QCheckBox("Include binary files");
+        "mentions the word 'utils' inside (content match)."));
+    m_binaryChk = new QCheckBox(tr("Include binary files"));
     m_binaryChk->setChecked(false);
     m_binaryChk->setToolTip(
-        "By default binary files (images, archives, compiled objects,\n"
+        tr("By default binary files (images, archives, compiled objects,\n"
         "PDFs) are skipped for speed — they contain bytes that aren't\n"
         "human-readable text. Tick to force-search them too (slow on\n"
-        "large media folders).");
+        "large media folders)."));
     for (QCheckBox *cb : {m_caseChk, m_wordChk, m_regexChk, m_allWordsChk, m_namesChk, m_binaryChk}) {
         cb->setStyleSheet(QString("color: %1; font-size: 12px;").arg(p.textSecondary));
         optRow->addWidget(cb);
@@ -977,7 +1024,7 @@ void ProjectSearch::buildUi() {
     auto *actionRow = new QHBoxLayout;
     actionRow->setSpacing(10);
 
-    m_searchBtn = new QPushButton("Search");
+    m_searchBtn = new QPushButton(tr("Search"));
     m_searchBtn->setCursor(Qt::PointingHandCursor);
     m_searchBtn->setStyleSheet(QString(
         "QPushButton { background: %1; color: #FFFFFF; border: none; "
@@ -996,7 +1043,7 @@ void ProjectSearch::buildUi() {
     const QString orangeHover  = QStringLiteral("#FFA94D");
     const QString orangeMuted  = QStringLiteral("#C97B3F");
 
-    m_cancelBtn = new QPushButton("Cancel");
+    m_cancelBtn = new QPushButton(tr("Cancel"));
     m_cancelBtn->setCursor(Qt::PointingHandCursor);
     m_cancelBtn->setEnabled(false);
     m_cancelBtn->setStyleSheet(QString(
@@ -1008,10 +1055,10 @@ void ProjectSearch::buildUi() {
 
     // v0.1.44 — Clear history wipes every stacked session in the
     // results tree. Disabled until at least one session exists.
-    m_clearHistoryBtn = new QPushButton("Clear history");
+    m_clearHistoryBtn = new QPushButton(tr("Clear history"));
     m_clearHistoryBtn->setCursor(Qt::PointingHandCursor);
     m_clearHistoryBtn->setEnabled(false);
-    m_clearHistoryBtn->setToolTip("Remove every stacked search session");
+    m_clearHistoryBtn->setToolTip(tr("Remove every stacked search session"));
     m_clearHistoryBtn->setStyleSheet(QString(
         "QPushButton { background: transparent; color: %1; font-weight: 600; "
         "border: 1px solid %2; border-radius: 8px; padding: 10px 16px; }"
@@ -1042,7 +1089,7 @@ void ProjectSearch::buildUi() {
 
     root->addLayout(actionRow);
 
-    m_statusLabel = new QLabel("Enter a query to start.");
+    m_statusLabel = new QLabel(tr("Enter a query to start."));
     m_statusLabel->setStyleSheet(QString("color: %1; font-size: 12px;").arg(p.textMuted));
     root->addWidget(m_statusLabel);
 
@@ -1054,6 +1101,8 @@ void ProjectSearch::buildUi() {
 
     // ── Results tree ─────────────────────────────────────────────────
     m_results = new QTreeWidget;
+    // History rows with native digits draw them at full size (numerals_render.h).
+    m_results->setItemDelegate(new NpDigitRunDelegate(m_results));
     m_results->setHeaderHidden(true);
     {
         QFont treeFont = notepatraCodeFont();
@@ -1129,12 +1178,12 @@ void ProjectSearch::buildUi() {
         int col  = item->data(0, Qt::UserRole + 2).toInt();
 
         QMenu menu(m_results);
-        auto *actLoc = menu.addAction("Copy location (path:line:col)");
-        auto *actPath = menu.addAction("Copy full path");
+        auto *actLoc = menu.addAction(tr("Copy location (path:line:col)"));
+        auto *actPath = menu.addAction(tr("Copy full path"));
         QAction *actLine = nullptr;
         if (col > 0) {
             // Only child items (actual matches) have a real line:col.
-            actLine = menu.addAction("Copy match line text");
+            actLine = menu.addAction(tr("Copy match line text"));
         }
         QAction *picked = menu.exec(m_results->viewport()->mapToGlobal(pos));
         if (!picked) return;
@@ -1147,7 +1196,8 @@ void ProjectSearch::buildUi() {
         } else if (picked == actPath) {
             cb->setText(QDir::toNativeSeparators(path));
         } else if (picked == actLine) {
-            cb->setText(item->text(0).trimmed());
+            const QVariant ascii = item->data(0, ProjectSearch::AsciiTextRole);
+            cb->setText((ascii.isValid() ? ascii.toString() : item->text(0)).trimmed());
         }
     });
 
@@ -1293,12 +1343,12 @@ void ProjectSearch::focusQuery() {
 
 void ProjectSearch::startSearch() {
     if (m_queryInput->text().isEmpty()) {
-        m_statusLabel->setText("⚠ Enter something to search for.");
+        npSetDigitText(m_statusLabel, tr("⚠ Enter something to search for."));
         m_queryInput->setFocus();
         return;
     }
     if (!QFileInfo(m_folderInput->text()).isDir()) {
-        m_statusLabel->setText("⚠ Folder does not exist: " + m_folderInput->text());
+        npSetDigitText(m_statusLabel, tr("⚠ Folder does not exist: %1").arg(m_folderInput->text()));
         return;
     }
     // v0.1.93 — B-with-tweaks: reset per-search UI state so the previous
@@ -1336,7 +1386,7 @@ void ProjectSearch::startSearch() {
         .arg(m_caseChk->isChecked() ? "Aa "  : "")
         .arg(m_wordChk->isChecked() ? "W "   : "")
         .arg(m_regexChk->isChecked() ? ".*"  : "");
-    const QString stamp = QDateTime::currentDateTime().toString("HH:mm:ss");
+    const QString stamp = npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss"));
     const auto pal = psearchPalette();
 
     // Collapse every prior session so the new one stands out without
@@ -1349,7 +1399,7 @@ void ProjectSearch::startSearch() {
     // Insert at the TOP of the tree so the most recent session is
     // visible without scrolling.
     m_results->insertTopLevelItem(0, m_currentSession);
-    m_currentSession->setText(0, QString("🔎  \"%1\"  %2 — searching… · %3 · %4")
+    m_currentSession->setText(0, tr("\"%1\"  %2 — searching… · %3 · %4")
                                      .arg(queryText, flagsLabel, folderText, stamp));
     QFont sf = m_results->font();
     sf.setBold(true);
@@ -1384,7 +1434,7 @@ void ProjectSearch::startSearch() {
     m_wallTimer.start();
     if (m_liveTimer) m_liveTimer->start();
 
-    m_statusLabel->setText("Walking folder tree — 0 files discovered (0%)…");
+    npSetDigitText(m_statusLabel, npDisplayTemplate(tr("Walking folder tree — 0 files discovered (0%)…")));
     // Determinate bar that grows 0 → 100% across the entire search.
     // The user explicitly does NOT want the bouncing "indeterminate"
     // animation during the walk — they want to see percentage filling.
@@ -1436,7 +1486,7 @@ void ProjectSearch::cancelSearch() {
     m_phase = Phase::Idle;
     if (m_liveTimer && m_liveTimer->isActive()) m_liveTimer->stop();
     // 3. Immediate user feedback — no wait.
-    m_statusLabel->setText("Cancelling… (stopping worker threads)");
+    npSetDigitText(m_statusLabel, tr("Cancelling… (stopping worker threads)"));
     m_cancelBtn->setEnabled(false);
     // Re-enable Search immediately. The worker may still be unwinding in
     // the background, but its m_cancel flag is set so it'll bail at the
@@ -1461,10 +1511,10 @@ void ProjectSearch::onSoftWarning(int totalMatches) {
         "QProgressBar { background: %1; border: none; border-radius: 3px; }"
         "QProgressBar::chunk { background: #FFA94D; border-radius: 3px; }"
     ).arg(p.inputBorder));
-    m_statusLabel->setText(
-        QString("⚠ Found %1+ matches — scan is wide. Hit Cancel anytime "
+    npSetDigitText(m_statusLabel, 
+        tr("⚠ Found %1+ matches — scan is wide. Hit Cancel anytime "
                 "or narrow your query.")
-            .arg(totalMatches));
+            .arg(npDisplayNumber(totalMatches)));
 }
 
 // onPauseAtCheckpoint shows the modal dialog at the 50k threshold. The
@@ -1472,6 +1522,14 @@ void ProjectSearch::onSoftWarning(int totalMatches) {
 //   • Continue (keep going) → resumePastCheckpoint()
 //   • Show me these       → stopButShowResults() (keep partial results)
 //   • Cancel              → cancel() (will discard via cancelSearch path)
+// Count phrases nested as %1/%2 so every count in a sentence has its own plural.
+static QString psearchMatches(int n) {
+    return npDisplayTemplate(ProjectSearch::tr("%n match(es)", nullptr, n));
+}
+static QString psearchFiles(int n) {
+    return npDisplayTemplate(ProjectSearch::tr("%n file(s)", nullptr, n));
+}
+
 void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
                                         int filesDone, int filesTotal) {
     const int pct = filesTotal > 0
@@ -1480,21 +1538,25 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
 
     QMessageBox box(this);
     box.setIcon(QMessageBox::Warning);
-    box.setWindowTitle("Project Search — large result set");
-    box.setText(
-        QString("<b>Found %1 matches across %2 file(s).</b>")
-            .arg(totalMatches).arg(filesWithMatches));
-    box.setInformativeText(
-        QString("Scanned %1 of %2 files (%3%). %4 file(s) still to go.<br><br>"
-                "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
-                "What do you want to do?")
-            .arg(filesDone).arg(filesTotal).arg(pct).arg(remaining));
+    box.setWindowTitle(tr("Project Search — large result set"));
+    box.setText(npRichDigits(
+        //: %1 = "N match(es)".
+        npDisplayTemplate(tr("<b>Found %1 across %n file(s).</b>", nullptr,
+                             int(filesWithMatches)))
+            .arg(psearchMatches(totalMatches)),
+        box.font(), /*html=*/true));
+    box.setInformativeText(npRichDigits(
+        npDisplayTemplate(tr("Scanned %1 of %2 files (%3%). %n file(s) still to go.<br><br>"
+                             "Continuing may use 500&nbsp;MB+ of RAM and take longer. "
+                             "What do you want to do?", nullptr, int(remaining)))
+            .arg(npDisplayNumber(filesDone), npDisplayNumber(filesTotal), npDisplayNumber(pct)),
+        box.font(), /*html=*/true));
 
     // QMessageBox button labels — text only; the role decides which is
     // default and which is the close-button outcome.
-    auto *contBtn  = box.addButton("Continue (find more)", QMessageBox::AcceptRole);
-    auto *showBtn  = box.addButton("Show me these",        QMessageBox::DestructiveRole);
-    auto *cancelBtn = box.addButton("Cancel",               QMessageBox::RejectRole);
+    auto *contBtn  = box.addButton(tr("Continue (find more)"), QMessageBox::AcceptRole);
+    auto *showBtn  = box.addButton(tr("Show me these"),        QMessageBox::DestructiveRole);
+    auto *cancelBtn = box.addButton(tr("Cancel"),               QMessageBox::RejectRole);
     box.setDefaultButton(contBtn);
     box.exec();
 
@@ -1505,9 +1567,9 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
             QMetaObject::invokeMethod(m_worker, "resumePastCheckpoint",
                                        Qt::QueuedConnection);
         }
-        m_statusLabel->setText(
-            QString("▶ Continuing past %1 matches — full scan in progress.")
-                .arg(totalMatches));
+        npSetDigitText(m_statusLabel, 
+            tr("▶ Continuing past %1 matches — full scan in progress.")
+                .arg(npDisplayNumber(totalMatches)));
     } else if (clicked == showBtn) {
         // Keep partial results, stop the scan. Critical: update UI phase
         // IMMEDIATELY so the live status refresher stops painting
@@ -1518,9 +1580,9 @@ void ProjectSearch::onPauseAtCheckpoint(int totalMatches, int filesWithMatches,
         m_stoppedAtCheckpoint = true;
         m_phase = Phase::Idle;
         if (m_liveTimer && m_liveTimer->isActive()) m_liveTimer->stop();
-        m_statusLabel->setText(
-            QString("⏸ Stopping at your request — wrapping up worker "
-                    "threads… (%1 matches kept)").arg(totalMatches));
+        npSetDigitText(m_statusLabel, 
+            tr("⏸ Stopping at your request — wrapping up worker "
+                    "threads… (%1 matches kept)").arg(npDisplayNumber(totalMatches)));
         m_cancelBtn->setEnabled(false);
         // Re-enable Search immediately — same reasoning as cancelSearch():
         // worker unwind is bounded by m_cancel, and a new search queues
@@ -1565,7 +1627,7 @@ void ProjectSearch::onFileNameMatch(const QString &filePath) {
     auto &fileMap = m_perSessionFiles[m_currentSession];
     auto *parent = fileParent(m_currentSession, fileMap, filePath, p.accent);
     auto *child = new QTreeWidgetItem(parent);
-    child->setText(0, "      ↳ filename matches query");
+    child->setText(0, QStringLiteral("      ↳ ") + tr("filename matches query"));
     child->setData(0, Qt::UserRole, filePath);
     child->setData(0, Qt::UserRole + 1, 1);
     child->setForeground(0, QBrush(QColor(p.textSecondary)));
@@ -1604,6 +1666,9 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
         if (line.length() > 240) line = line.left(240) + "…";
         const int col1 = m.matchStart + 1;
         const QString coord = QString("%1:%2").arg(m.lineNumber, 5).arg(col1, -3);
+        const auto digitsFor = [](const QString &number, bool native) {
+            return native ? npToNativeDigits(number) : number;
+        };
 
         int pct = 100;
         if (showRelevance) {
@@ -1620,12 +1685,24 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
         // having the badge always present is more consistent than hiding
         // it for some modes). Right-aligned in a fixed 3-char numeric
         // field so columns line up visually regardless of 1/2/3-digit %.
-        const QString prefix = QString("match=%1%  ")
-                                   .arg(pct, 3, 10, QChar(' '));
-        const QString rendered = QString("      %1%2  │  %3")
-                                     .arg(prefix, coord, line);
+        //
+        // The row shows line:col and match=N% in the UI's digit system; the
+        // ASCII spelling is kept in AsciiTextRole for "Copy match line text"
+        // (see NpDigitTwin in numerals.h). The document's own text is never
+        // mapped.
+        const QString pctField = QString("%1").arg(pct, 3, 10, QChar(' '));
+        const auto build = [&](bool native) {
+            //: Relevance badge on a search result row; %1 = percentage, right-aligned
+            const QString badge = tr("match=%1%");
+            const QString prefix = (native ? npToNativeTemplate(badge) : badge)
+                                       .arg(digitsFor(pctField, native))
+                                   + QStringLiteral("  ");
+            return QString("      %1%2  │  %3").arg(prefix, digitsFor(coord, native), line);
+        };
+        const NpDigitTwin rendered = npDigitTwin(build(false), build(true));
         auto *child = new QTreeWidgetItem(parent);
-        child->setText(0, rendered);
+        child->setText(0, rendered.shown());
+        child->setData(0, ProjectSearch::AsciiTextRole, rendered.ascii);
         // Hover tooltip = native path + line:col + raw line content. The
         // match=N% label on the row is now self-describing, so we don't
         // append a separate relevance explainer here (user feedback:
@@ -1705,25 +1782,27 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
 //   < 60 min → "M min SS s"     (medium searches)
 //   >= 60 m  → "H h MM min SS s" (huge monorepo scans)
 // Format rolls up naturally as the timer ticks past each boundary.
+// Each number is formatted first, then shown with the UI's digits
+// (numerals.h); the template's own text is never digit-mapped.
 static QString psearchFormatElapsed(qint64 ms) {
-    if (ms < 1000) return QString("%1 ms").arg(ms);
+    const auto two = [](qint64 v) { return npDisplayDigits(QStringLiteral("%1").arg(v, 2, 10, QChar('0'))); };
+    if (ms < 1000) return QCoreApplication::translate("ProjectSearch", "%1 ms").arg(npDisplayNumber(ms));
     if (ms < 60'000) {
         double s = ms / 1000.0;
-        return QString("%1 s").arg(s, 0, 'f', s < 10 ? 2 : 1);
+        return QCoreApplication::translate("ProjectSearch", "%1 s")
+            .arg(npDisplayDigits(QString::number(s, 'f', s < 10 ? 2 : 1)));
     }
     const qint64 totalSec = ms / 1000;
     if (totalSec < 3600) {
         const qint64 minutes = totalSec / 60;
         const qint64 seconds = totalSec % 60;
-        return QString("%1 min %2 s").arg(minutes).arg(seconds, 2, 10, QChar('0'));
+        return QCoreApplication::translate("ProjectSearch", "%1 min %2 s").arg(npDisplayNumber(minutes), two(seconds));
     }
     const qint64 hours   = totalSec / 3600;
     const qint64 minutes = (totalSec % 3600) / 60;
     const qint64 seconds = totalSec % 60;
-    return QString("%1 h %2 min %3 s")
-               .arg(hours)
-               .arg(minutes, 2, 10, QChar('0'))
-               .arg(seconds, 2, 10, QChar('0'));
+    return QCoreApplication::translate("ProjectSearch", "%1 h %2 min %3 s")
+               .arg(npDisplayNumber(hours), two(minutes), two(seconds));
 }
 
 // v0.1.93 — per-line relevance %. Used by onMatches to prepend a small
@@ -1753,7 +1832,7 @@ static int psearchPerLineRelevance(const QString &line, const QString &phrase,
 static QString psearchFormatCount(qint64 n) {
     QLocale l(QLocale::C);
     l.setNumberOptions(QLocale::DefaultNumberOptions);
-    return QLocale(QLocale::English).toString(n);
+    return npDisplayDigits(QLocale(QLocale::English).toString(n));
 }
 
 void ProjectSearch::onProgress(int done, int total, int matches,
@@ -1793,26 +1872,26 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         : 0;
 
     if (totalMatches == 0) {
-        m_statusLabel->setText(QString("No matches — scanned %1 files, %2 lines in %3.")
-                                   .arg(totalFiles).arg(lines).arg(elapsed));
+        npSetDigitText(m_statusLabel,
+            npDisplayTemplate(tr("No matches — scanned %n file(s), %1 lines in %2.", nullptr,
+                                 totalFiles))
+                .arg(lines, elapsed));
     } else if (m_stoppedAtCheckpoint) {
         // v0.1.93 — user clicked "Show me these" at the 50k checkpoint.
         // Different status text so they know they're looking at a partial
         // (but their own choice).
-        m_statusLabel->setText(
-            QString("⏸ Stopped at user request — showing %1 matches across "
-                    "%2 file(s) · %3 lines scanned · %4. Search again to "
-                    "see more results.")
-                .arg(totalMatches).arg(filesWithMatches)
-                .arg(lines).arg(elapsed));
+        npSetDigitText(m_statusLabel, 
+            //: %1 = "N match(es)".
+            npDisplayTemplate(tr("⏸ Stopped at user request — showing %1 across "
+                                 "%n file(s) · %2 lines scanned · %3. Search again to "
+                                 "see more results.", nullptr, int(filesWithMatches)))
+                .arg(psearchMatches(totalMatches), lines, elapsed));
     } else {
-        m_statusLabel->setText(
-            QString("✓ %1 matches across %2 file(s) · scanned %3 files, %4 lines in %5.")
-                .arg(totalMatches)
-                .arg(filesWithMatches)
-                .arg(totalFiles)
-                .arg(lines)
-                .arg(elapsed));
+        npSetDigitText(m_statusLabel, 
+            //: %1 = "N match(es)", %2 = "N file(s)" scanned.
+            npDisplayTemplate(tr("✓ %1 across %n file(s) · scanned %2, %3 lines in %4.",
+                                 nullptr, int(filesWithMatches)))
+                .arg(psearchMatches(totalMatches), psearchFiles(totalFiles), lines, elapsed));
     }
 
     // v0.1.93 — desktop notification when a long search completes while
@@ -1839,18 +1918,22 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
         }
         QString title, body;
         if (totalMatches == 0) {
-            title = "Notepatra — Project Search";
-            body = QString("No matches · scanned %1 files in %2.")
-                       .arg(totalFiles).arg(elapsed);
+            title = tr("Notepatra — Project Search");
+            body = npDisplayTemplate(tr("No matches · scanned %n file(s) in %1.", nullptr,
+                                        totalFiles))
+                       .arg(elapsed);
         } else if (m_stoppedAtCheckpoint) {
-            title = "Notepatra — Project Search (partial)";
-            body = QString("Stopped at your request · kept %1 matches across "
-                           "%2 files · %3.")
-                       .arg(totalMatches).arg(filesWithMatches).arg(elapsed);
+            title = tr("Notepatra — Project Search (partial)");
+            //: %1 = "N match(es)".
+            body = npDisplayTemplate(tr("Stopped at your request · kept %1 across "
+                                        "%n file(s) · %2.", nullptr, filesWithMatches))
+                       .arg(psearchMatches(totalMatches), elapsed);
         } else {
-            title = "Notepatra — Project Search done";
-            body = QString("Found %1 matches across %2 files in %3.")
-                       .arg(totalMatches).arg(filesWithMatches).arg(elapsed);
+            title = tr("Notepatra — Project Search done");
+            //: %1 = "N match(es)".
+            body = npDisplayTemplate(tr("Found %1 across %n file(s) in %2.", nullptr,
+                                        filesWithMatches))
+                       .arg(psearchMatches(totalMatches), elapsed);
         }
         s_notifyTray->showMessage(title, body, QSystemTrayIcon::Information,
                                   /*timeoutMs*/ 6000);
@@ -1894,15 +1977,16 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
             .arg(m_wordChk->isChecked() ? "W "   : "")
             .arg(m_regexChk->isChecked() ? ".*"  : "");
         const QString hitsText = totalMatches == 0
-            ? QString("no hits")
-            : QString("%1 hits in %2 file%3")
-                  .arg(totalMatches)
-                  .arg(filesWithMatches)
-                  .arg(filesWithMatches == 1 ? "" : "s");
+            ? tr("no hits")
+            // Each count is its own %n message: "1 hit in 1 file", "2 hits in 1 file".
+            : tr("%1 in %2", "search hit summary: %1 = N hit(s), %2 = M file(s)")
+                  .arg(npDisplayTemplate(tr("%n hit(s)", nullptr, totalMatches)),
+                       npDisplayTemplate(tr("%n file(s)", nullptr, int(filesWithMatches))));
         m_currentSession->setText(0,
-            QString("🔎  \"%1\"  %2 — %3 · %4 · %5")
+            //: Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder
+            tr("\"%1\"  %2 — %3 · %4 · %5")
                 .arg(queryText, flagsLabel, hitsText,
-                     QDateTime::currentDateTime().toString("HH:mm:ss"),
+                     npDisplayDigits(QDateTime::currentDateTime().toString("HH:mm:ss")),
                      folderText));
     }
     // Search done — drop the in-flight pointer; new searches make a
@@ -1923,15 +2007,15 @@ void ProjectSearch::refreshLiveStatus() {
     if (m_phase == Phase::Walking) {
         // No percentage during walk — we don't know the total yet.
         // The number of files discovered ticks up instead.
-        m_statusLabel->setText(
-            QString("Walking folder tree — %1 files discovered · %2 elapsed")
-                .arg(m_lastWalkDiscovered).arg(elapsed));
+        npSetDigitText(m_statusLabel, 
+            tr("Walking folder tree — %1 files discovered · %2 elapsed")
+                .arg(npDisplayNumber(m_lastWalkDiscovered), elapsed));
     } else if (m_phase == Phase::Scanning) {
         const int pct = m_lastFilesTotal > 0
             ? int((double(m_lastFilesDone) / double(m_lastFilesTotal)) * 100.0) : 0;
-        QString base = QString("Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed")
-                .arg(m_lastFilesDone).arg(m_lastFilesTotal).arg(pct)
-                .arg(lines).arg(m_lastMatches).arg(elapsed);
+        QString base = tr("Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed")
+                .arg(npDisplayNumber(m_lastFilesDone), npDisplayNumber(m_lastFilesTotal), npDisplayNumber(pct), lines,
+                     npDisplayNumber(m_lastMatches), elapsed);
         // Stall detection — the live timer ticks at 10 Hz. If the
         // (done, total) pair hasn't advanced for 20 consecutive ticks
         // (~2 seconds), append the last in-flight path so the user
@@ -1947,9 +2031,9 @@ void ProjectSearch::refreshLiveStatus() {
             QString shortPath = m_lastFileInFlight;
             if (shortPath.length() > 80)
                 shortPath = "…" + shortPath.right(79);
-            base += QString("\n· current: %1").arg(shortPath);
+            base += tr("\n· current: %1").arg(shortPath);
         }
-        m_statusLabel->setText(base);
+        npSetDigitText(m_statusLabel, base);
     }
     // Idle = onFinished already wrote the final line — leave it alone.
 }

@@ -47,6 +47,7 @@ class GitPanel : public QWidget {
     Q_OBJECT
 public:
     explicit GitPanel(QWidget *parent = nullptr);
+    ~GitPanel() override;
 
     // Entry point used by MainWindow: pass any path inside (or equal to) a
     // repository. The panel resolves the repo root and pulls everything else

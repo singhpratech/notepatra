@@ -1,0 +1,82 @@
+# Hindi-only rule overrides, layered on indic_base.tsv (same key syntax).
+# Phonemes are independent letters: यअन is य + inherent vowel + न.
+
+# "ao" is आओ in Hindi (no अओ hiatus): bachao, lagao, dikhao, sunao.
+ao	आओ	अओ:3
+# word-final "aon" is the plural आओं: mahilaon, bhashaon, yatraon
+aon	आओन
+aon$	आओं	आओन:1
+
+# Word-final "ein" is the ें of plural nouns and polite verbs:
+# baatein, karein, kholein, dein. Elsewhere the letters stay separate.
+ein	एइन
+ein>S	एइं	एइन:1
+ein$	एं	एँ:1	एइन:2
+
+# Word-final "on" is the oblique plural ों: logon, bachchon, hinduon.
+on	ओन
+on>S	ओं	ओन:1
+on$	ओं	ओन:1
+^on$	ओन	ओं:1
+
+# Word-final "iyan" plurals: kahaniyan, ladkiyan, chhuttiyan.
+yan	यअन	यआन:4
+yan>S	यअं	यअन:1	यआं:3
+<Vyan$	यआँ	यआं:1	यआन:2	यअन:3
+
+# First-person future: karunga, chalunga, paunga, doonga, likhungi.
+unga	उंगअ
+unga$	ऊँगा	ऊंगा:1	उंगा:3
+ungi	उंगइ
+ungi$	ऊँगी	ऊंगी:1	उंगी:3
+oonga	ऊंगअ
+oonga$	ऊँगा	ऊंगा:1
+oongi	ऊंगइ
+oongi$	ऊँगी	ऊंगी:1
+aunga	औंगअ
+aunga$	आऊँगा	आऊंगा:1	औंगा:3
+aungi	औंगइ
+aungi$	आऊँगी	आऊंगी:1	औंगी:3
+
+# ── Lexicon search (lexicon_hi.txt) ──
+# A reading built from these is offered only when it is a lexicon word.
+# @phoneme<TAB>phoneme:cost...  extra readings of one phoneme.
+@अ	आ:3	ऐ:7	ऑ:7	ए:7
+@आ	अ:4	ऑ:6
+@इ	ई:2
+@ई	इ:2
+@उ	ऊ:2	अ:8
+@ऊ	उ:2
+@ए	ऐ:5	अ:7	ई:7
+@ऐ	ए:3
+@ओ	ऑ:2	औ:4	उ:7	अ:8
+@औ	ओ:3	ऑ:4
+@न	ण:3
+@श	ष:3
+@स	श:5	ष:6
+@त	ट:3
+@थ	ठ:3
+@द	ड:3	ड़:3
+@ध	ढ:3	ढ़:3
+@ड	ड़:2
+@ढ	ढ़:2
+@फ	फ़:2
+@ं	ँ:1
+@ँ	ं:1
+# =latin<TAB>latin[<TAB>weak]  English spellings that Hindi romanisation
+# does not use (c without h, -tion). When one applies, the words of the
+# respelled reading come first. A weak rewrite applies only alongside another.
+=ch	ch
+=cch	cch
+=ck	k
+=ce	se
+=ce$	s
+=ci	si
+=cy	si
+=c	k
+=tion	shan
+=ssion	shan
+=nsion	nshan
+=sion	zan
+=y$	i	weak
+=e$		weak

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "preview_pane.h"
+#include "fonts.h"
 
 #include "config.h"
 #include "editor.h"
@@ -76,7 +77,9 @@ QString blend(const QColor &from, const QColor &to, qreal k) {
         .name();
 }
 
-const QString kPlaceholderText = QStringLiteral(
+// Translated where it is shown: tr(kPlaceholderText) in PreviewPane.
+const char *const kPlaceholderText = QT_TRANSLATE_NOOP(
+    "PreviewPane",
     "Preview shows Markdown, HTML, Jupyter notebooks (.ipynb) and SQL notebooks "
     "(cells separated by -- %%).");
 
@@ -156,7 +159,7 @@ PreviewPane::PreviewPane(QWidget *parent) : QWidget(parent) {
     layout->addWidget(m_hint);
 
     m_stack = new QStackedWidget;
-    m_placeholder = new QLabel(kPlaceholderText);
+    m_placeholder = new QLabel(tr(kPlaceholderText));
     m_placeholder->setObjectName(QStringLiteral("previewPanePlaceholder"));
     m_placeholder->setWordWrap(true);
     m_placeholder->setAlignment(Qt::AlignCenter);
@@ -328,12 +331,12 @@ void PreviewPane::applyChrome() {
     m_browser->document()->setDefaultStyleSheet(QStringLiteral(
         "body { color: %1; }"
         "a { color: %2; }"
-        "pre, code { background-color: %3; font-family: monospace; }"
+        "pre, code { background-color: %3; font-family: '%6', monospace; }"
         "table { border-color: %4; }"
         "th { background-color: %3; }"
         "td, th { border-color: %4; padding: 4px; }"
         "blockquote { color: %5; }")
-        .arg(c.fg, c.linkFg, c.codeBg, c.border, c.dimFg));
+        .arg(c.fg, c.linkFg, c.codeBg, c.border, c.dimFg, notepatraMonoFamily()));
     m_sql->applyColors(c);
 }
 
@@ -379,7 +382,7 @@ void PreviewPane::refreshNow() {
     bool basicHtml = false;
 
     if (m_mode == Mode::None) {
-        showPlaceholder(kPlaceholderText);
+        showPlaceholder(tr(kPlaceholderText));
     } else if (ed->length() > kMaxPreviewChars) {
         showPlaceholder(tr("This file is too large to preview."));
     } else {

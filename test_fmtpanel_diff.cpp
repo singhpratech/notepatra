@@ -81,11 +81,12 @@ int main(int argc, char *argv[]) {
             sigTitle = t;
         });
 
-        // Find the Show Diff button by walking children — it has tooltip
-        // mentioning "side-by-side compare"
+        // Find the Show Diff button by walking children, matching the panel's
+        // own label in the active UI language.
+        const QString diffLabel = QCoreApplication::translate("FormatterPanel", "Show Diff");
         QPushButton *diffBtn = nullptr;
         for (auto *btn : p.findChildren<QPushButton *>()) {
-            if (btn->text() == "Show Diff") { diffBtn = btn; break; }
+            if (btn->text() == diffLabel) { diffBtn = btn; break; }
         }
         if (!diffBtn) {
             fprintf(stderr, "✗ Test 4: Show Diff button not found in panel\n");

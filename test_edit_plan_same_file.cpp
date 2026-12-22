@@ -36,8 +36,8 @@ static QMap<QString, QString> applyAll(EditPlanList &plan) {
                      [&disk](const QList<QPair<QString, QString>> &edits) {
                          for (const auto &e : edits) disk[e.first] = e.second;
                      });
-    for (QPushButton *b : plan.findChildren<QPushButton *>())
-        if (b->text() == QStringLiteral("Apply All")) b->click();
+    if (auto *b = plan.findChild<QPushButton *>(QStringLiteral("editPlanApplyAll")))
+        b->click();
     QObject::disconnect(&plan, &EditPlanList::applyRequested, nullptr, nullptr);
     return disk;
 }

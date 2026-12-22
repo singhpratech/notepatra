@@ -20,6 +20,7 @@ namespace GitWrite {
 struct Result {
     bool started = false;
     bool timedOut = false;
+    bool cancelled = false; // stopped by cancelAsync (the window is closing)
     bool ok = false;
     int exitCode = -1;
     QString out;
@@ -29,6 +30,12 @@ struct Result {
     QString message(const QString &what) const;
 };
 
+// A user path as a pathspec that matches only that path: "*.log" or "a[1]"
+// never pulls in other files.
+inline QString literalPathspec(const QString &path) {
+    return QStringLiteral(":(literal)") + path;
+}
+
 // literalPaths: GIT_LITERAL_PATHSPECS=1, for every command whose arguments
 // after "--" are client-supplied paths (no glob, no :(magic)).
 Result run(const QString &dir, const QStringList &args, int timeoutMs = 15000,
@@ -36,6 +43,9 @@ Result run(const QString &dir, const QStringList &args, int timeoutMs = 15000,
 // Same, asynchronously: done() runs on the GUI thread, once.
 void runAsync(QObject *context, const QString &dir, const QStringList &args, int timeoutMs,
               std::function<void(const Result &)> done);
+// Stops every runAsync whose context is `context`; each done() runs now with
+// a cancelled Result. Call it while the context is still whole.
+void cancelAsync(QObject *context);
 
 // Top level of the repository containing dir; "" + *err when it is none.
 QString repoRoot(const QString &dir, QString *err);

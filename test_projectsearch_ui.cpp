@@ -19,6 +19,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 #include <cstdio>
 
@@ -31,6 +32,48 @@ static void check(const char *what, bool ok, const QString &detail = {}) {
                     detail.toUtf8().constData());
         ++g_fail;
     }
+}
+
+// Regex for ProjectSearch's own status template in the active UI language:
+// %1..%9 become named groups a1..a9 and %n the group n, so the checks hold in
+// every language (translations may reorder the placeholders; a %n template
+// has one form per plural, so each form is an alternative).
+static QRegularExpression statusRegex(const char *source, bool wholeLine = true) {
+    const bool plural = QByteArray(source).contains("%n");
+    QStringList forms;
+    for (int n : plural ? QList<int>{1, 2, 5, 7777777} : QList<int>{-1}) {
+        QString t = QCoreApplication::translate("ProjectSearch", source, nullptr, n);
+        // Placeholders to digit-free markers, so only %n's number is left.
+        for (int i = 1; i <= 9; ++i)
+            t.replace(QStringLiteral("%%1").arg(i), QStringLiteral("QQph%1QQ").arg(QChar('A' + i)));
+        if (plural) t.replace(QString::number(n), QStringLiteral("QQnumQQ"));
+        QString pat = QRegularExpression::escape(t);
+        for (int i = 1; i <= 9; ++i)
+            pat.replace(QStringLiteral("QQph%1QQ").arg(QChar('A' + i)),
+                        QStringLiteral("(?<a%1_%2>.+?)").arg(i).arg(forms.size()));
+        pat.replace(QStringLiteral("QQnumQQ"), QStringLiteral("(?<n%1>.+?)").arg(forms.size()));
+        if (!forms.contains(pat)) forms << pat;
+    }
+    return QRegularExpression("^(?:" + forms.join(QLatin1Char('|')) + ")" +
+                              (wholeLine ? "$" : ""));
+}
+
+// Placeholder %i of whichever plural form matched.
+static QString cap(const QRegularExpressionMatch &m, int i) {
+    for (int form = 0; form < 4; ++form) {
+        const QString v = m.captured(QStringLiteral("a%1_%2").arg(i).arg(form));
+        if (!v.isNull()) return v;
+    }
+    return QString();
+}
+
+// The %n number of whichever plural form matched.
+static QString capN(const QRegularExpressionMatch &m) {
+    for (int form = 0; form < 4; ++form) {
+        const QString v = m.captured(QStringLiteral("n%1").arg(form));
+        if (!v.isNull()) return v;
+    }
+    return QString();
 }
 
 // Build a fixture big enough that a scan takes >50 ms — so the 10 Hz
@@ -97,6 +140,15 @@ int main(int argc, char **argv) {
     // Kick off the search synchronously on the UI thread — it posts a
     // queued invoke to the worker, returns immediately, and the UI
     // updates via the worker's queued signals as usual.
+    const QRegularExpression doneRe = statusRegex(
+        "✓ %1 across %n file(s) · scanned %2, %3 lines in %4.");
+    const QRegularExpression noneRe = statusRegex(
+        "No matches — scanned %n file(s), %1 lines in %2.");
+    const QRegularExpression filesRe = statusRegex("%n file(s)");
+    auto isFinal = [&](const QString &s) {
+        return doneRe.match(s).hasMatch() || noneRe.match(s).hasMatch();
+    };
+
     QEventLoop loop;
     bool finished = false;
     QObject::connect(ps.findChild<QLineEdit*>(),
@@ -113,7 +165,7 @@ int main(int argc, char **argv) {
     watchdog.setInterval(100);
     QObject::connect(&watchdog, &QTimer::timeout, &ps, [&]() {
         const QString s = ps.currentStatusText();
-        if (s.startsWith("✓") || s.startsWith("No matches")) {
+        if (isFinal(s)) {
             finished = true;
             QTimer::singleShot(200, &loop, &QEventLoop::quit);  // one extra tick
         }
@@ -138,9 +190,13 @@ int main(int argc, char **argv) {
     // (test_projectsearch) has separately proven every signal fires
     // with correct values, we have complete coverage.
     bool sawWalk = false, sawScan = false;
+    const QRegularExpression walkRe = statusRegex(
+        "Walking folder tree — %1 files discovered · %2 elapsed");
+    const QRegularExpression scanRe = statusRegex(
+        "Searching — %1 / %2 files (%3%) · %4 lines · %5 matches · %6 elapsed", false);
     for (const QString &s : statusHistory) {
-        if (s.startsWith("Walking folder tree")) sawWalk = true;
-        if (s.startsWith("Searching —"))         sawScan = true;
+        if (walkRe.match(s).hasMatch()) sawWalk = true;
+        if (scanRe.match(s).hasMatch()) sawScan = true;
     }
     std::printf("    (intermediate phases observed — walk: %s, scan: %s. "
                 "Scans this small can finish between polls; the worker-level "
@@ -152,15 +208,25 @@ int main(int argc, char **argv) {
     bool sawFinal = false;
     QString finalSample;
     for (const QString &s : statusHistory)
-        if (s.startsWith("✓") || s.startsWith("No matches")) {
+        if (isFinal(s)) {
             sawFinal = true; finalSample = s; break;
         }
     if (sawFinal) {
+        // Pick the scanned-files / lines / elapsed fields out of whichever
+        // final template matched (the done one nests "N file(s)" as %2).
+        QString files, lines, elapsed;
+        const QRegularExpressionMatch dm = doneRe.match(finalSample);
+        if (dm.hasMatch()) {
+            files = capN(filesRe.match(cap(dm, 2))); lines = cap(dm, 3); elapsed = cap(dm, 4);
+        } else {
+            const QRegularExpressionMatch nm = noneRe.match(finalSample);
+            files = capN(nm); lines = cap(nm, 1); elapsed = cap(nm, 2);
+        }
         check("final line has 'scanned N files'",
-              finalSample.contains(QRegExp("scanned\\s+\\d+\\s+files")),
-              finalSample);
-        check("final line has 'lines'",    finalSample.contains("lines"),    finalSample);
-        check("final line has elapsed",    finalSample.contains(" in "),     finalSample);
+              QRegularExpression("^\\d+$").match(files).hasMatch(), finalSample);
+        check("final line has 'lines'",
+              QRegularExpression("^\\d[\\d,]*$").match(lines).hasMatch(), finalSample);
+        check("final line has elapsed",    !elapsed.trimmed().isEmpty(),       finalSample);
     }
 
     // Progress bar must have hit 100 at the end.

@@ -20,6 +20,7 @@ mod keygen;
 mod search;
 mod sql_fmt;
 mod text_ops;
+mod translit;
 
 use libc::{c_char, c_int, size_t};
 
@@ -217,6 +218,79 @@ pub unsafe extern "C" fn npc_convert_whitespace(
 // Search
 // ═══════════════════════════════════════════════════════════
 
+/// Matches starting in `from..to` (byte offsets, half-open), at most `limit`, searched
+/// with the whole text as context. `text` need not be valid UTF-8 (it is not
+/// validated, to keep Find Next on a large buffer cheap): invalid sequences
+/// simply match nothing.
+///
+/// # Safety
+/// `text` must point to `len` readable bytes and `pattern` to a NUL-terminated
+/// string.
+#[no_mangle]
+pub unsafe extern "C" fn npc_find_from(
+    text: *const c_char,
+    len: size_t,
+    pattern: *const c_char,
+    is_regex: c_int,
+    case_sensitive: c_int,
+    from: size_t,
+    to: size_t,
+    limit: size_t,
+) -> SearchResult {
+    let bytes = if text.is_null() || len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(text as *const u8, len) }
+    };
+    let needle = unsafe { CStr::from_ptr(pattern) }.to_str().unwrap_or("");
+    search::find_from_result(
+        bytes,
+        needle,
+        is_regex != 0,
+        case_sensitive != 0,
+        from,
+        to,
+        limit,
+    )
+}
+
+/// Replace the given regex matches of `text` (byte ranges: `starts[i]`,
+/// `lengths[i]`, in order) with `replacement` expanded per match. The text
+/// unchanged when the pattern does not compile.
+///
+/// # Safety
+/// `text` must point to `text_len` bytes, `pattern` and `replacement` to
+/// NUL-terminated strings, and `starts` / `lengths` to `count` values each.
+#[no_mangle]
+pub unsafe extern "C" fn npc_replace_spans(
+    text: *const c_char,
+    text_len: size_t,
+    pattern: *const c_char,
+    case_sensitive: c_int,
+    replacement: *const c_char,
+    starts: *const size_t,
+    lengths: *const size_t,
+    count: size_t,
+) -> TextResult {
+    let haystack = unsafe { str_from_raw(text, text_len) };
+    let (Ok(needle), Ok(repl)) = (
+        unsafe { CStr::from_ptr(pattern) }.to_str(),
+        unsafe { CStr::from_ptr(replacement) }.to_str(),
+    ) else {
+        return text_to_result(haystack.to_string());
+    };
+    let spans: Vec<(usize, usize)> = if count == 0 || starts.is_null() || lengths.is_null() {
+        Vec::new()
+    } else {
+        let s = unsafe { slice::from_raw_parts(starts, count) };
+        let l = unsafe { slice::from_raw_parts(lengths, count) };
+        s.iter().zip(l).map(|(&a, &n)| (a, a + n)).collect()
+    };
+    let out = search::replace_spans(haystack, needle, case_sensitive != 0, repl, &spans)
+        .unwrap_or_else(|| haystack.to_string());
+    text_to_result(out)
+}
+
 /// Find all matches. Returns byte offset positions.
 /// is_regex: 1=regex, 0=literal. case_sensitive: 1=yes, 0=no. whole_word: 1=yes, 0=no.
 #[no_mangle]
@@ -263,6 +337,17 @@ pub unsafe extern "C" fn npc_count_matches(
         Err(_) => return 0,
     };
     search::count_matches(haystack, needle, is_regex != 0, case_sensitive != 0)
+}
+
+/// Escape a literal for use inside a regex pattern given to the search
+/// functions above. Only regex metacharacters are escaped; every other
+/// character (including all non-ASCII text) passes through unchanged.
+/// Qt's QRegularExpression::escape backslash-escapes every non-ASCII char,
+/// which this engine rejects as an unknown escape.
+#[no_mangle]
+pub unsafe extern "C" fn npc_regex_escape(text: *const c_char, text_len: size_t) -> TextResult {
+    let s = unsafe { str_from_raw(text, text_len) };
+    text_to_result(regex::escape(s))
 }
 
 /// Replace all matches.
@@ -566,6 +651,58 @@ pub unsafe extern "C" fn npc_fix_brackets_report(
 pub unsafe extern "C" fn npc_check_brackets(text: *const c_char, text_len: size_t) -> TextResult {
     let input = unsafe { str_from_raw(text, text_len) };
     text_to_result(bracket_fix::check_brackets(input))
+}
+
+// ═══════════════════════════════════════════════════════════
+// Phonetic typing (translit/)
+// ═══════════════════════════════════════════════════════════
+
+/// JSON array of the typing schemes. Free with npc_free_string.
+#[no_mangle]
+pub extern "C" fn npc_translit_schemes() -> *mut c_char {
+    let json = std::panic::catch_unwind(translit::schemes_json).unwrap_or_else(|_| "[]".into());
+    CString::new(json).unwrap_or_default().into_raw()
+}
+
+/// JSON {"candidates":[...],"exact":"..."} for the pending Latin word.
+/// flags bit 0: native digits (Hindi). Free with npc_free_string.
+#[no_mangle]
+pub unsafe extern "C" fn npc_translit_convert(
+    scheme_id: *const c_char,
+    input_utf8: *const c_char,
+    flags: u32,
+) -> *mut c_char {
+    const EMPTY: &str = "{\"candidates\":[],\"exact\":\"\"}";
+    let read = |p: *const c_char| -> String {
+        if p.is_null() {
+            String::new()
+        } else {
+            unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
+        }
+    };
+    let scheme = read(scheme_id);
+    let input = read(input_utf8);
+    let json = std::panic::catch_unwind(|| translit::convert_json(&scheme, &input, flags))
+        .unwrap_or_else(|_| EMPTY.into());
+    CString::new(json).unwrap_or_default().into_raw()
+}
+
+/// Reserved for dictionary packs; returns 0 (not available).
+#[no_mangle]
+pub unsafe extern "C" fn npc_translit_load_pack(
+    scheme_id: *const c_char,
+    path: *const c_char,
+) -> c_int {
+    if scheme_id.is_null() || path.is_null() {
+        return 0;
+    }
+    let scheme = unsafe { CStr::from_ptr(scheme_id) }
+        .to_string_lossy()
+        .into_owned();
+    let path = unsafe { CStr::from_ptr(path) }
+        .to_string_lossy()
+        .into_owned();
+    std::panic::catch_unwind(|| translit::load_pack(&scheme, &path)).unwrap_or(0)
 }
 
 // ═══════════════════════════════════════════════════════════

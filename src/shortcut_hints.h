@@ -5,6 +5,7 @@
 
 // Platform shortcut SSOT (Qt maps "Ctrl" to Cmd on macOS) + NativeText hints.
 
+#include <QCoreApplication>
 #include <QKeySequence>
 #include <QList>
 #include <QString>
@@ -63,14 +64,42 @@ inline QKeySequence sendHttpRequest() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+R"));
 }
 
+// Tools > On-Screen Keyboard (Cmd+Option+K on macOS).
+inline QKeySequence onScreenKeyboard() {
+    return QKeySequence(QStringLiteral("Ctrl+Alt+K"));
+}
+
+// Phonetic typing on/off (Cmd+Shift+Space on macOS).
+inline QKeySequence phoneticTyping() {
+    return QKeySequence(QStringLiteral("Ctrl+Shift+Space"));
+}
+
+// Edit > Insert > Toggle Unicode Code (Word's Alt+X). Option+X types a
+// character on macOS keyboards, so there it is Cmd+Option+X.
+inline QKeySequence unicodeToggle() {
+#ifdef Q_OS_MACOS
+    return QKeySequence(QStringLiteral("Ctrl+Alt+X"));
+#else
+    return QKeySequence(QStringLiteral("Alt+X"));
+#endif
+}
+
+// Edit > Insert > Emoji & Symbols. Not Ctrl+; (Fcitx5 clipboard, older IBus emoji).
+inline QKeySequence emojiPicker() {
+    return QKeySequence(QStringLiteral("Ctrl+Shift+;"));
+}
+
 inline QString nativeText(const QKeySequence &k) {
     return k.toString(QKeySequence::NativeText);
 }
 
 inline QString hint(const QList<QKeySequence> &keys) {
-    QStringList parts;
-    for (const QKeySequence &k : keys) parts << nativeText(k);
-    return parts.join(QStringLiteral(" or "));
+    QString out;
+    for (const QKeySequence &k : keys)
+        out = out.isEmpty() ? nativeText(k)
+                            //: Two keyboard shortcuts that do the same thing, e.g. "Ctrl+Q or Ctrl+Shift+A".
+                            : QCoreApplication::translate("Shortcuts", "%1 or %2").arg(out, nativeText(k));
+    return out;
 }
 
 inline QString aiAssistantHint() { return hint(aiAssistant()); }

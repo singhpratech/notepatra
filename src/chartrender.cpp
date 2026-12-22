@@ -45,6 +45,7 @@
 #include <QToolTip>
 #include <QCursor>
 #include <QLocale>
+#include <QRegularExpression>
 #include <algorithm>
 #include <cmath>
 
@@ -72,6 +73,134 @@ bool looksLikeChartSpec(const QJsonObject &spec) {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
+
+// ── Grouped numbers, decided once per column ─────────────────────────
+// QString::toDouble() reads "1,23,456", "123,456", "₹500" and "१२३" as text,
+// so those rows used to drop out of the chart. A column is converted to
+// numbers only when EVERY non-empty cell reads under ONE grouping style —
+// western (1,234,567), Indian lakh/crore (12,34,567) or none — with an
+// optional sign (- or U+2212), ₹ sign and Devanagari digits, AND the column
+// shows which style it is: a cell with two or more group separators, a
+// decimal point next to a comma, a ₹ sign or Devanagari digits. "1,250" on
+// its own could be a European 1.25, so a column of such cells stays text,
+// exactly as before. Any column that does not qualify is left untouched.
+
+enum NumStyle { kPlain = 1, kWestern = 2, kIndian = 4 };
+
+// Styles `cell` can be read under (0 = not a number), its value, and
+// whether it says by itself which style it is in.
+static int groupedNumberStyles(const QString &in, double *out, bool *evidence) {
+    QString t = in.trimmed();
+    if (t.isEmpty()) return 0;
+    bool ev = false;
+    for (QChar &c : t)
+        if (c.unicode() >= 0x0966 && c.unicode() <= 0x096F) {
+            c = QChar(ushort('0' + (c.unicode() - 0x0966)));
+            ev = true;
+        }
+    bool neg = false;
+    auto takeSign = [&]() {
+        if (!t.isEmpty() && (t.at(0) == QLatin1Char('-') || t.at(0).unicode() == 0x2212)) {
+            neg = !neg;
+            t = t.mid(1).trimmed();
+        }
+    };
+    takeSign();
+    if (!t.isEmpty() && t.at(0).unicode() == 0x20B9) {  // ₹
+        t = t.mid(1).trimmed();
+        ev = true;
+        if (!neg) takeSign();
+    }
+    static const QRegularExpression plain(QStringLiteral("^[0-9]+(?:\\.[0-9]+)?$"));
+    static const QRegularExpression western(
+        QStringLiteral("^[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]+)?$"));
+    static const QRegularExpression indian(
+        QStringLiteral("^[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3}(?:\\.[0-9]+)?$"));
+    int styles = 0;
+    if (plain.match(t).hasMatch()) styles |= kPlain | kWestern | kIndian;
+    if (western.match(t).hasMatch()) styles |= kWestern;
+    if (indian.match(t).hasMatch()) styles |= kIndian;
+    if (!styles) return 0;
+    if (t.count(QLatin1Char(',')) >= 2 || (t.contains(QLatin1Char(',')) && t.contains(QLatin1Char('.'))))
+        ev = true;
+    bool ok = false;
+    const double d = QString(t).remove(QLatin1Char(',')).toDouble(&ok);
+    if (!ok) return 0;
+    *out = neg ? -d : d;
+    *evidence = ev;
+    return styles;
+}
+
+// The measure columns of a spec: the fields whose values are plotted as
+// numbers. Label / category columns (x, label, series) are never listed, so
+// "1,000,000" as a bar label keeps its digits. A histogram's x IS its measure.
+static QStringList measureColumns(const QJsonObject &spec) {
+    const QString type = spec.value("type").toString().toLower();
+    QStringList cols;
+    auto addField = [&](const char *key) {
+        const QJsonValue v = spec.value(QLatin1String(key));
+        if (v.isString() && !v.toString().isEmpty()) cols << v.toString();
+        else if (v.isArray())
+            for (const QJsonValue &e : v.toArray())
+                if (e.isString() && !e.toString().isEmpty()) cols << e.toString();
+    };
+    if (type == "histogram") {
+        addField("x");
+    } else if (type == "pie" || type == "donut") {
+        addField("value");
+        if (cols.isEmpty()) addField("y");
+    } else {
+        addField("y");
+        addField("value");
+    }
+    addField("size");
+    QStringList labels;
+    if (type != "histogram") labels << spec.value("x").toString();
+    labels << spec.value("label").toString() << spec.value("color").toString()
+           << spec.value("series").toString();
+    QStringList out;
+    for (const QString &c : cols)
+        if (!labels.contains(c) && !out.contains(c)) out << c;
+    return out;
+}
+
+// `data` with every qualifying measure column's string cells replaced by
+// numbers. Columns not in `keys` are left exactly as they were.
+static QJsonArray normalizeGroupedNumberColumns(const QJsonArray &data, const QStringList &keys) {
+    QJsonArray out = data;
+    for (const QString &k : keys) {
+        int common = kPlain | kWestern | kIndian;
+        bool evidence = false, needed = false, numeric = true;
+        QVector<int> rowsToSet;
+        QVector<double> values;
+        for (int i = 0; i < data.size() && numeric; ++i) {
+            const QJsonValue v = data.at(i).toObject().value(k);
+            if (v.isUndefined() || v.isNull() || v.isDouble() || v.isBool()) continue;
+            if (!v.isString()) { numeric = false; break; }
+            const QString str = v.toString();
+            if (str.trimmed().isEmpty()) continue;
+            bool plainOk = false;
+            str.toDouble(&plainOk);
+            if (plainOk) continue;  // already a number to toDouble()
+            double d = 0;
+            bool ev = false;
+            const int st = groupedNumberStyles(str, &d, &ev);
+            common &= st;
+            if (!common) { numeric = false; break; }
+            evidence = evidence || ev;
+            needed = true;
+            rowsToSet << i;
+            values << d;
+        }
+        if (!numeric || !needed || !evidence) continue;
+        for (int n = 0; n < rowsToSet.size(); ++n) {
+            QJsonObject o = out.at(rowsToSet[n]).toObject();
+            o[k] = values[n];
+            out[rowsToSet[n]] = o;
+        }
+    }
+    return out;
+}
 
 static bool toDouble(const QJsonValue &v, double *out) {
     if (v.isDouble()) { *out = v.toDouble(); return true; }
@@ -128,12 +257,12 @@ static QChart *renderLineOrScatter(const QJsonObject &spec,
     const QString xCol = spec.value("x").toString();
     const QString yCol = spec.value("y").toString();
     if (xCol.isEmpty() || yCol.isEmpty()) {
-        if (outError) *outError = "line/scatter spec needs 'x' and 'y' column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "line/scatter spec needs 'x' and 'y' column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
     if (data.isEmpty()) {
-        if (outError) *outError = "data array is empty.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty.");
         return nullptr;
     }
 
@@ -233,12 +362,12 @@ static QChart *renderBar(const QJsonObject &spec, QString *outError) {
     const QString xCol = spec.value("x").toString();
     const QString yCol = spec.value("y").toString();
     if (xCol.isEmpty() || yCol.isEmpty()) {
-        if (outError) *outError = "bar spec needs 'x' and 'y' column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "bar spec needs 'x' and 'y' column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
     if (data.isEmpty()) {
-        if (outError) *outError = "data array is empty.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty.");
         return nullptr;
     }
 
@@ -253,7 +382,7 @@ static QChart *renderBar(const QJsonObject &spec, QString *outError) {
     }
     const int N = categories.size();
     if (N == 0) {
-        if (outError) *outError = "no usable rows for bar chart.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "no usable rows for bar chart.");
         return nullptr;
     }
 
@@ -333,6 +462,13 @@ static QChart *renderBar(const QJsonObject &spec, QString *outError) {
             series->attachAxis(xAxis);
             series->attachAxis(yAxis);
         }
+        // With one series per bar the axis took its range from the first
+        // series only, clipping every taller bar. Set it from all values.
+        double lo = 0.0, hi = 0.0;
+        for (double v : values) { lo = qMin(lo, v); hi = qMax(hi, v); }
+        if (hi <= lo) hi = lo + 1.0;
+        yAxis->setRange(lo, hi);
+        yAxis->applyNiceNumbers();
         chart->legend()->setVisible(false);
     } else {
         auto *set = new QBarSet(yCol);
@@ -354,12 +490,12 @@ static QChart *renderPie(const QJsonObject &spec, QString *outError) {
     if (labelCol.isEmpty()) labelCol = spec.value("x").toString();
     if (valueCol.isEmpty()) valueCol = spec.value("y").toString();
     if (labelCol.isEmpty() || valueCol.isEmpty()) {
-        if (outError) *outError = "pie spec needs 'label' + 'value' (or 'x' + 'y') column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "pie spec needs 'label' + 'value' (or 'x' + 'y') column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
     if (data.isEmpty()) {
-        if (outError) *outError = "data array is empty.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty.");
         return nullptr;
     }
 
@@ -373,7 +509,7 @@ static QChart *renderPie(const QJsonObject &spec, QString *outError) {
     }
     if (series->count() == 0) {
         delete series;
-        if (outError) *outError = "no usable rows for pie chart.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "no usable rows for pie chart.");
         return nullptr;
     }
 
@@ -394,12 +530,12 @@ static QChart *renderArea(const QJsonObject &spec, QString *outError) {
     const QString xCol = spec.value("x").toString();
     const QString yCol = spec.value("y").toString();
     if (xCol.isEmpty() || yCol.isEmpty()) {
-        if (outError) *outError = "area spec needs 'x' and 'y' column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "area spec needs 'x' and 'y' column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
     if (data.isEmpty()) {
-        if (outError) *outError = "data array is empty.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty.");
         return nullptr;
     }
 
@@ -469,11 +605,11 @@ static QChart *renderHorizontalBar(const QJsonObject &spec, QString *outError) {
     const QString xCol = spec.value("x").toString();
     const QString yCol = spec.value("y").toString();
     if (xCol.isEmpty() || yCol.isEmpty()) {
-        if (outError) *outError = "horizontal-bar spec needs 'x' (category) and 'y' (value) column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "horizontal-bar spec needs 'x' (category) and 'y' (value) column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
-    if (data.isEmpty()) { if (outError) *outError = "data array is empty."; return nullptr; }
+    if (data.isEmpty()) { if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty."); return nullptr; }
 
     QStringList categories;
     QVector<double> values;
@@ -486,7 +622,7 @@ static QChart *renderHorizontalBar(const QJsonObject &spec, QString *outError) {
     }
     const int N = categories.size();
     if (N == 0) {
-        if (outError) *outError = "no usable rows for horizontal-bar chart.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "no usable rows for horizontal-bar chart.");
         return nullptr;
     }
     const bool inRange = (N >= 3 && N <= 20);
@@ -548,7 +684,7 @@ static QChart *renderMultiBar(const QJsonObject &spec,
                               QString *outError) {
     const QString xCol = spec.value("x").toString();
     if (xCol.isEmpty()) {
-        if (outError) *outError = "multi-bar spec needs 'x' (category) column name.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "multi-bar spec needs 'x' (category) column name.");
         return nullptr;
     }
     QStringList yCols;
@@ -560,11 +696,11 @@ static QChart *renderMultiBar(const QJsonObject &spec,
         yCols.append(yVal.toString());
     }
     if (yCols.isEmpty()) {
-        if (outError) *outError = "multi-bar spec needs 'y' = array of value column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "multi-bar spec needs 'y' = array of value column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
-    if (data.isEmpty()) { if (outError) *outError = "data array is empty."; return nullptr; }
+    if (data.isEmpty()) { if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty."); return nullptr; }
     const bool horizontal = spec.value("horizontal").toBool();
 
     QStringList categories;
@@ -600,7 +736,8 @@ static QChart *renderMultiBar(const QJsonObject &spec,
     catAxis->append(categories);
     catAxis->setTitleText(xCol);
     auto *valAxis = new QValueAxis;
-    valAxis->setTitleText(yCols.size() == 1 ? yCols.first() : QString("value"));
+    //: Value-axis title when a chart plots several value columns.
+    valAxis->setTitleText(yCols.size() == 1 ? yCols.first() : QCoreApplication::translate("ChartRender", "value"));
 
     if (horizontal) {
         chart->addAxis(catAxis, Qt::AlignLeft);
@@ -639,11 +776,11 @@ static QChart *renderDonut(const QJsonObject &spec, QString *outError) {
 static QChart *renderHistogram(const QJsonObject &spec, QString *outError) {
     const QString xCol = spec.value("x").toString();
     if (xCol.isEmpty()) {
-        if (outError) *outError = "histogram spec needs 'x' (numeric column) name.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "histogram spec needs 'x' (numeric column) name.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
-    if (data.isEmpty()) { if (outError) *outError = "data array is empty."; return nullptr; }
+    if (data.isEmpty()) { if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty."); return nullptr; }
 
     int nBins = spec.value("bins").toInt(20);
     if (nBins < 2) nBins = 2;
@@ -658,7 +795,7 @@ static QChart *renderHistogram(const QJsonObject &spec, QString *outError) {
             values.append(v);
     }
     if (values.isEmpty()) {
-        if (outError) *outError = "no numeric values in column '" + xCol + "'.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "no numeric values in column '%1'.").arg(xCol);
         return nullptr;
     }
     auto mm = std::minmax_element(values.begin(), values.end());
@@ -675,7 +812,8 @@ static QChart *renderHistogram(const QJsonObject &spec, QString *outError) {
         ++counts[idx];
     }
 
-    auto *set = new QBarSet(QString("freq(%1)").arg(xCol));
+    //: Histogram bar-set name; %1 is the column name.
+    auto *set = new QBarSet(QCoreApplication::translate("ChartRender", "freq(%1)").arg(xCol));
     QStringList labels;
     labels.reserve(nBins);
     for (int i = 0; i < nBins; ++i) {
@@ -692,8 +830,9 @@ static QChart *renderHistogram(const QJsonObject &spec, QString *outError) {
     auto *chart = new QChart;
     chart->addSeries(series);
     chart->setAnimationOptions(QChart::SeriesAnimations);
+    //: Default histogram title; %1 is the column name.
     chart->setTitle(spec.value("title").toString(
-        QString("Distribution of %1").arg(xCol)));
+        QCoreApplication::translate("ChartRender", "Distribution of %1").arg(xCol)));
 
     auto *xAxis = new QBarCategoryAxis;
     xAxis->append(labels);
@@ -702,7 +841,7 @@ static QChart *renderHistogram(const QJsonObject &spec, QString *outError) {
     chart->addAxis(xAxis, Qt::AlignBottom);
     series->attachAxis(xAxis);
     auto *yAxis = new QValueAxis;
-    yAxis->setTitleText("frequency");
+    yAxis->setTitleText(QCoreApplication::translate("ChartRender", "frequency"));
     chart->addAxis(yAxis, Qt::AlignLeft);
     series->attachAxis(yAxis);
     chart->legend()->setVisible(false);
@@ -716,11 +855,11 @@ static QChart *renderBoxplot(const QJsonObject &spec, QString *outError) {
     const QString xCol = spec.value("x").toString();
     const QString yCol = spec.value("y").toString();
     if (xCol.isEmpty() || yCol.isEmpty()) {
-        if (outError) *outError = "boxplot spec needs 'x' (category) and 'y' (numeric) column names.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "boxplot spec needs 'x' (category) and 'y' (numeric) column names.");
         return nullptr;
     }
     const QJsonArray data = spec.value("data").toArray();
-    if (data.isEmpty()) { if (outError) *outError = "data array is empty."; return nullptr; }
+    if (data.isEmpty()) { if (outError) *outError = QCoreApplication::translate("ChartRender", "data array is empty."); return nullptr; }
 
     QMap<QString, QVector<double>> buckets;
     QStringList orderedKeys;
@@ -734,7 +873,7 @@ static QChart *renderBoxplot(const QJsonObject &spec, QString *outError) {
         buckets[key].append(v);
     }
     if (orderedKeys.isEmpty()) {
-        if (outError) *outError = "no usable rows for boxplot.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "no usable rows for boxplot.");
         return nullptr;
     }
 
@@ -902,7 +1041,8 @@ static void wireSeriesTooltips(QChart *chart, QChartView *view,
                         .arg(formatNum(v));
                     if (multiSet && index >= 0 && index < catTotals.size()
                         && catTotals[index] > 0.0) {
-                        text += QString("<br>%1% of %2 total")
+                        //: Bar hover; %1 is a percentage, %2 the category total.
+                        text += QCoreApplication::translate("ChartRender", "<br>%1% of %2 total")
                                   .arg(QString::number(100.0 * v / catTotals[index],
                                                        'f', 1))
                                   .arg(formatNum(catTotals[index]));
@@ -914,7 +1054,8 @@ static void wireSeriesTooltips(QChart *chart, QChartView *view,
                 [box, formatNum, showCallout, hideCallout](bool status, QBoxSet *bs) {
                     if (!status || !bs) { hideCallout(); return; }
                     showCallout(
-                        QString("<b>%1</b><br>min %2 · Q1 %3<br>med %4<br>Q3 %5 · max %6")
+                        //: Box-plot hover: minimum, first quartile, median, third quartile, maximum.
+                        QCoreApplication::translate("ChartRender", "<b>%1</b><br>min %2 · Q1 %3<br>med %4<br>Q3 %5 · max %6")
                             .arg(bs->label())
                             .arg(formatNum(bs->at(QBoxSet::LowerExtreme)))
                             .arg(formatNum(bs->at(QBoxSet::LowerQuartile)))
@@ -1025,7 +1166,7 @@ static QWidget *buildVegaWrap(const QJsonObject &vegaSpec,
         toolbar->addStretch();
         auto *expandBtn = new QPushButton(wrap);
         expandBtn->setIcon(qApp->style()->standardIcon(QStyle::SP_TitleBarMaxButton));
-        expandBtn->setToolTip(QObject::tr("View larger · export PNG/SVG/HTML/Spec"));
+        expandBtn->setToolTip(QCoreApplication::translate("ChartRender", "View larger · export PNG/SVG/HTML/Spec"));
         expandBtn->setFixedSize(22, 22);
         expandBtn->setFlat(true);
         expandBtn->setCursor(Qt::PointingHandCursor);
@@ -1045,10 +1186,14 @@ static QWidget *buildVegaWrap(const QJsonObject &vegaSpec,
 }
 #endif  // NOTEPATRA_WITH_WEBENGINE
 
-QWidget *renderFromObject(const QJsonObject &spec,
+QWidget *renderFromObject(const QJsonObject &specIn,
                           QWidget *parent,
                           QString *outError,
                           bool withExpandButton) {
+    QJsonObject spec = specIn;
+    if (spec.value("data").isArray())
+        spec["data"] = normalizeGroupedNumberColumns(spec.value("data").toArray(),
+                                                     measureColumns(spec));
     const QString type = spec.value("type").toString().toLower();
 
 #ifdef NOTEPATRA_WITH_WEBENGINE
@@ -1101,11 +1246,13 @@ QWidget *renderFromObject(const QJsonObject &spec,
         // Linux/Windows Full feature; macOS has no Qt5 WebEngine at all.
         if (outError) {
 #if defined(Q_OS_MACOS)
-            *outError = QString("%1 charts need the WebEngine-backed Vega "
+            //: %1 is a chart type keyword such as heatmap (not translated).
+            *outError = QCoreApplication::translate("ChartRender", "%1 charts need the WebEngine-backed Vega "
                                 "renderer, which isn't available on macOS. Use a "
                                 "bar / line / scatter ```chart block instead.").arg(type);
 #else
-            *outError = QString("%1 charts need the Full build (Linux/Windows) "
+            //: %1 is a chart type keyword such as heatmap (not translated).
+            *outError = QCoreApplication::translate("ChartRender", "%1 charts need the Full build (Linux/Windows) "
                                 "for the WebEngine-backed Vega renderer; the native "
                                 "```chart types render in any build.").arg(type);
 #endif
@@ -1113,7 +1260,7 @@ QWidget *renderFromObject(const QJsonObject &spec,
         return nullptr;
     }
     else {
-        if (outError) *outError = QString("Unsupported chart type: %1").arg(type);
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "Unsupported chart type: %1").arg(type);
         return nullptr;
     }
     if (!chart) return nullptr;
@@ -1137,7 +1284,7 @@ QWidget *renderFromObject(const QJsonObject &spec,
         toolbar->addStretch();
         expandBtn = new QPushButton(wrap);
         expandBtn->setIcon(qApp->style()->standardIcon(QStyle::SP_TitleBarMaxButton));
-        expandBtn->setToolTip(QObject::tr("View larger · save as PNG · copy"));
+        expandBtn->setToolTip(QCoreApplication::translate("ChartRender", "View larger · save as PNG · copy"));
         expandBtn->setFixedSize(22, 22);
         expandBtn->setFlat(true);
         expandBtn->setCursor(Qt::PointingHandCursor);
@@ -1189,12 +1336,12 @@ QWidget *renderFromSpec(const QString &jsonText,
     QJsonParseError err;
     QJsonDocument doc = QJsonDocument::fromJson(jsonText.toUtf8(), &err);
     if (err.error != QJsonParseError::NoError) {
-        if (outError) *outError = QString("Chart spec JSON parse error: %1")
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "Chart spec JSON parse error: %1")
                                        .arg(err.errorString());
         return nullptr;
     }
     if (!doc.isObject()) {
-        if (outError) *outError = "Chart spec must be a JSON object.";
+        if (outError) *outError = QCoreApplication::translate("ChartRender", "Chart spec must be a JSON object.");
         return nullptr;
     }
     return renderFromObject(doc.object(), parent, outError);

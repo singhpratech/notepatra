@@ -28,6 +28,7 @@
 #include "restclient.h"
 #include "tabmanager.h"
 #include "atomic_write.h"
+#include "save_report.h"
 
 #include <QAction>
 #include <QCryptographicHash>
@@ -36,6 +37,7 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QFutureWatcher>
+#include <QHash>
 #include <QJsonArray>
 #include <QPointer>
 #include <QRegularExpression>
@@ -156,6 +158,20 @@ QJsonObject connectionJson(const DbConnections::Record &r) {
             {QStringLiteral("has_options"), !r.options.isEmpty()}};
 }
 
+// Who and where a saved connection runs a statement as: every field of the
+// record, password and options included, as one digest. The execute_sql card
+// keeps it from when it was shown; Approve runs only on a record that still
+// has it. Never sent to a client.
+QString connectionBinding(const DbConnections::Record &r) {
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    for (const QString &f : {r.name, r.driver, r.host, QString::number(r.port), r.database,
+                             r.username, r.password, r.options}) {
+        const QByteArray b = f.toUtf8();
+        h.addData(QByteArray::number(b.size()) + ':' + b);
+    }
+    return QString::fromLatin1(h.result().toHex());
+}
+
 // A file database (SQLite, DuckDB) is opened by test_connection and
 // describe_table only when the file is already there: a test or a schema
 // read never creates one. "" when fine.
@@ -175,24 +191,54 @@ const char *kNoPasswordNote =
     "No password, token or connection options are stored by MCP. If the database needs "
     "one, the user enters it in Manage Connections (open_connections_dialog opens it).";
 
+// MCP replies still waiting on a worker or the network, with the call that
+// answers them "cancelled" when their window closes first.
+QHash<quint64, std::pair<QObject *, std::function<void()>>> &owedReplies() {
+    static QHash<quint64, std::pair<QObject *, std::function<void()>>> owed;
+    return owed;
+}
+quint64 oweReply(QObject *owner, std::function<void()> cancel) {
+    static quint64 next = 0;
+    owedReplies().insert(++next, {owner, std::move(cancel)});
+    return next;
+}
+void cancelOwedReplies(QObject *owner) {
+    for (const quint64 id : owedReplies().keys()) {
+        const auto it = owedReplies().constFind(id);
+        if (it == owedReplies().cend() || it->first != owner) continue;
+        const std::function<void()> cancel = it->second;
+        owedReplies().remove(id);
+        cancel();
+    }
+}
+
 // Runs fn on a worker thread; done() gets its result on the GUI thread, or
-// a timeout error once timeoutMs passes (the worker is then left to finish).
+// a timeout error once timeoutMs passes (the worker is then left to finish),
+// or cancelMessage when the window closes first (its late result is dropped).
 void runGuarded(QObject *ctx, int timeoutMs, std::function<QJsonObject(QString *)> fn,
-                McpEditorHost::Done done, const QString &timeoutMessage) {
+                McpEditorHost::Done done, const QString &timeoutMessage,
+                const QString &cancelMessage) {
     struct Out {
         QJsonObject r;
         QString e;
     };
     auto settled = std::make_shared<bool>(false);
+    const quint64 owed = oweReply(ctx, [settled, done, cancelMessage]() {
+        if (*settled) return;
+        *settled = true;
+        done(QJsonObject(), cancelMessage);
+    });
     auto *w = new QFutureWatcher<Out>(ctx);
     auto *t = new QTimer(w);
     t->setSingleShot(true);
-    QObject::connect(t, &QTimer::timeout, ctx, [settled, done, timeoutMessage]() {
+    QObject::connect(t, &QTimer::timeout, ctx, [settled, done, timeoutMessage, owed]() {
+        owedReplies().remove(owed);
         if (*settled) return;
         *settled = true;
         done(QJsonObject(), timeoutMessage);
     });
-    QObject::connect(w, &QFutureWatcher<Out>::finished, ctx, [w, settled, done]() {
+    QObject::connect(w, &QFutureWatcher<Out>::finished, ctx, [w, settled, done, owed]() {
+        owedReplies().remove(owed);
         const Out o = w->result();
         w->deleteLater();
         if (*settled) return;
@@ -208,6 +254,13 @@ void runGuarded(QObject *ctx, int timeoutMs, std::function<QJsonObject(QString *
 }
 
 } // namespace
+
+// MCP git, SQL and REST requests still running answer "cancelled" now, while
+// the bridge that replies and the tabs their success paths touch still exist.
+MainWindow::~MainWindow() {
+    GitWrite::cancelAsync(this);
+    cancelOwedReplies(this);
+}
 
 void MainWindow::installMcpControlHost(McpEditorHost &host) {
     // ── Git (workspace repository only) ────────────────────────────────
@@ -391,7 +444,9 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             ed->setFirstVisibleLine(first);
             // Editor::saveFile keeps the file's encoding, BOM and EOL; atomic.
             if (!ed->saveFile()) {
-                *err = QStringLiteral("resolved in the editor but could not save %1").arg(rel);
+                // Same reason as save_tab: a refused encoding names it.
+                *err = QStringLiteral("resolved in the editor but ") +
+                       SaveReport::wireError(rel, ed->lastSaveError());
                 return out;
             }
             updateTabTitle(t);
@@ -810,6 +865,14 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             }
             return connectionJson(rec);
         }
+        if (op == QLatin1String("connection_binding")) {
+            if (!found) {
+                *err = QStringLiteral("no connection named: %1").arg(name);
+                return out;
+            }
+            out[QStringLiteral("binding")] = connectionBinding(rec);
+            return out;
+        }
         if (op == QLatin1String("classify_sql")) {
             const DbConnections::SqlVerdict v = DbConnections::classifyApprovedWrite(
                 a.value(QLatin1String("sql")).toString(), rec.driver);
@@ -837,6 +900,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                 return out;
             }
             QString e;
+            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
             const QVector<DbSchema::Table> tables = DbSchema::introspect(rec, &e);
             if (tables.isEmpty() && !e.isEmpty()) {
                 *err = QStringLiteral("could not read the schema: %1").arg(scrubDbError(e, rec));
@@ -957,10 +1021,32 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
     host.dataAsync = [this](const QString &op, const QJsonObject &a, McpEditorHost::Done done) {
         const QString name = a.value(QLatin1String("connection_name")).toString();
         DbConnections::Record rec;
-        if (!DbConnections::findByName(name, &rec)) {
+        const bool found = DbConnections::findByName(name, &rec);
+        if (op == QLatin1String("execute_sql")) {
+            // An approved statement runs on the connection its card showed:
+            // not on one edited, removed or added under that name since.
+            const QString bound = a.value(QLatin1String("binding")).toString();
+            if (!found) {
+                done(QJsonObject(), QStringLiteral("connection_unknown: no connection is named '%1' "
+                                                   "any more; the statement was not run and nothing "
+                                                   "was changed").arg(name));
+                return;
+            }
+            if (bound.isEmpty() || connectionBinding(rec) != bound) {
+                done(QJsonObject(), QStringLiteral("connection_changed: the connection '%1' was "
+                                                   "changed after the approval card was shown; the "
+                                                   "statement was not run and nothing was changed")
+                                        .arg(name));
+                return;
+            }
+        }
+        if (!found) {
             done(QJsonObject(), QStringLiteral("no connection named: %1").arg(name));
             return;
         }
+        rec.usedBy = QString::fromLatin1(op == QLatin1String("execute_sql")
+                                              ? QT_TRANSLATE_NOOP("DuckDb", "a change approved for an MCP client")
+                                              : QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
         if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
 #ifdef NOTEPATRA_HAVE_DUCKDB
             rec.sandboxFilesystem = true; // engine-level file-read lockdown
@@ -991,7 +1077,8 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                                       {QStringLiteral("ok"), false},
                                       {QStringLiteral("error"), e}},
                           QString());
-            }, QStringLiteral("timed out after %1 s").arg(kDbTimeoutMs / 1000));
+            }, QStringLiteral("timed out after %1 s").arg(kDbTimeoutMs / 1000),
+               QStringLiteral("test_connection cancelled: Notepatra is closing"));
             return;
         }
         if (op == QLatin1String("execute_sql")) {
@@ -1003,11 +1090,14 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                                         .arg(v.hardFail ? v.hardReason : v.reason));
                 return;
             }
-            runGuarded(this, kSqlTimeoutMs, [rec, sql, name](QString *e) {
+            // Vetted by the gate just above: DuckDB is opened shared.
+            DbConnections::Record vetted = rec;
+            vetted.writeVetted = true;
+            runGuarded(this, kSqlTimeoutMs, [vetted, sql, name](QString *e) {
                 const DbConnections::QueryResult qr =
-                    DbConnections::runQuery(rec, sql, 200, /*allowMutation=*/true, nullptr);
+                    DbConnections::runQuery(vetted, sql, 200, /*allowMutation=*/true, nullptr);
                 if (!qr.ok) {
-                    *e = scrubDbError(qr.error.isEmpty() ? QStringLiteral("query failed") : qr.error, rec);
+                    *e = scrubDbError(qr.error.isEmpty() ? QStringLiteral("query failed") : qr.error, vetted);
                     return QJsonObject();
                 }
                 QJsonArray cols, rows;
@@ -1025,10 +1115,12 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                     r[QStringLiteral("rows")] = rows;
                     r[QStringLiteral("truncated")] = qr.truncated;
                 }
-                if (!qr.warning.isEmpty()) r[QStringLiteral("warning")] = scrubDbError(qr.warning, rec);
+                if (!qr.warning.isEmpty()) r[QStringLiteral("warning")] = scrubDbError(qr.warning, vetted);
                 return r;
             }, done, QStringLiteral("execute_sql timed out after %1 s (the statement may still "
-                                    "complete on the server)").arg(kSqlTimeoutMs / 1000));
+                                    "complete on the server)").arg(kSqlTimeoutMs / 1000),
+               QStringLiteral("execute_sql cancelled: Notepatra is closing (the statement may "
+                              "still complete)"));
             return;
         }
         done(QJsonObject(), QStringLiteral("unknown data op: %1").arg(op));
@@ -1148,7 +1240,13 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
         auto conn = std::make_shared<QMetaObject::Connection>();
         auto gone = std::make_shared<QMetaObject::Connection>();
         QPointer<RestClient> guard(rest);
-        *conn = connect(rest, &RestClient::requestFinished, this, [guard, conn, gone, done]() {
+        const quint64 owed = oweReply(this, [conn, gone, done]() {
+            QObject::disconnect(*conn);
+            QObject::disconnect(*gone);
+            done(QJsonObject(), QStringLiteral("rest_request cancelled: Notepatra is closing"));
+        });
+        *conn = connect(rest, &RestClient::requestFinished, this, [guard, conn, gone, done, owed]() {
+            owedReplies().remove(owed);
             QObject::disconnect(*conn);
             QObject::disconnect(*gone);
             if (!guard) {
@@ -1158,7 +1256,8 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             done(guard->lastResponseJson(kRestBodyCap), QString());
         });
         // Closing the REST tab mid-request aborts it without requestFinished.
-        *gone = connect(rest, &QObject::destroyed, this, [conn, gone, done]() {
+        *gone = connect(rest, &QObject::destroyed, this, [conn, gone, done, owed]() {
+            owedReplies().remove(owed);
             QObject::disconnect(*conn);
             QObject::disconnect(*gone);
             done(QJsonObject(), QStringLiteral("the REST Client tab was closed before the "
@@ -1182,6 +1281,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
         if (req.url.isEmpty()) req.error = QStringLiteral("no resolved request");
         QString e;
         if (!rest->sendResolvedForMcp(req, &e)) {
+            owedReplies().remove(owed);
             QObject::disconnect(*conn);
             QObject::disconnect(*gone);
             done(QJsonObject(), QStringLiteral("not sent: %1").arg(e));

@@ -1,0 +1,21 @@
+# On-screen keyboard layouts, in menu order
+en-us
+hi-inscript
+hi-phonetic
+mr-inscript
+bn-inscript
+gu-inscript
+pa-inscript
+ta-inscript
+te-inscript
+kn-inscript
+ml-inscript
+ko-2set
+ja-kana
+ja-romaji
+zh-pinyin
+fr-azerty
+de-qwertz
+es-es
+pt-br
+ru

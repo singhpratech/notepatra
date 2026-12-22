@@ -1,0 +1,56 @@
+# Hindi (InScript): Enhanced InScript (BIS) via m17n-db hi-inscript2.mim; classic InScript letters kept (ॊ ॆ ऱ ऩ ऴ ळ य़)
+# key base shift altgr altgr+shift; -- = nothing
+id hi-inscript
+name हिन्दी — InScript
+english Hindi (InScript)
+geometry ansi
+script Deva
+digits native
+quick क्ष त्र ज्ञ श्र ॐ ₹ । ॥ ऽ ़
+TLDE ॊ ऒ
+AE01 १ ऍ \u{200D}
+AE02 २ ॅ \u{200C}
+AE03 ३ ्र
+AE04 ४ र् ₹
+AE05 ५ ज्ञ
+AE06 ६ त्र
+AE07 ७ क्ष
+AE08 ८ श्र
+AE09 ९ (
+AE10 ० )
+AE11 - ः
+AE12 ृ ऋ ॄ ॠ
+AD01 ौ औ
+AD02 ै ऐ
+AD03 ा आ
+AD04 ी ई ॣ ॡ
+AD05 ू ऊ
+AD06 ब भ
+AD07 ह ङ
+AD08 ग घ ग़
+AD09 द ध
+AD10 ज झ ज़
+AD11 ड ढ ड़ ढ़
+AD12 ़ ञ
+BKSL ॉ ऑ
+AC01 ो ओ
+AC02 े ए
+AC03 ् अ
+AC04 ि इ ॢ ऌ
+AC05 ु उ
+AC06 प फ -- फ़
+AC07 र ऱ
+AC08 क ख क़ ख़
+AC09 त थ
+AC10 च छ
+AC11 ट ठ
+AB01 ॆ ऎ
+AB02 ं ँ -- ॐ
+AB03 म ण
+AB04 न ऩ
+AB05 व ऴ
+AB06 ल ळ
+AB07 स श
+AB08 , ष ॰
+AB09 . । ॥ ऽ
+AB10 य य़

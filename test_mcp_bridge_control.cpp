@@ -7,6 +7,7 @@
 
 #include "dbconnections.h"
 #include "mcp_bridge.h"
+#include "src/git_branch_name.h"
 
 #include <QApplication>
 #include <QDir>
@@ -20,6 +21,7 @@
 #include <QLocalSocket>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
@@ -43,6 +45,25 @@ QStringList g_ops;          // every host op the bridge ran, "area:op"
 QJsonObject g_lastArgs;     // args of the last write op
 QJsonObject g_gitCtx;       // what gitOp("context") answers
 QString g_cardDesc, g_cardWarn, g_cardPreview;
+
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so English wording is checked only while the card heading is
+// English. Names, paths, hosts, SQL and file lists the card quotes, and every
+// reply on the wire, are checked in any language.
+// The card text is McpBridge's `source` in the UI language, %1..%9 filled in.
+bool cardFills(const QString &card, const char *source, int n) {
+    QString p = QRegularExpression::escape(QCoreApplication::translate("McpBridge", source, nullptr, n));
+    p.replace(QRegularExpression(QStringLiteral("\\\\%\\d")), QStringLiteral(".+"));
+    return QRegularExpression(p).match(card).hasMatch();
+}
+
+bool cardSays(const QString &card, const char *wording) {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    static const bool english =
+        QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+    return !english || card.contains(QLatin1String(wording));
+}
 
 void pump(int ms) {
     QElapsedTimer t;
@@ -303,6 +324,126 @@ int main(int argc, char *argv[]) {
     EXPECT("checkout of an unknown branch is refused", !ok(r) && errOf(r).contains("no local branch"));
     r = call("git_branch_create", {{"name", "-D"}});
     EXPECT("a branch name starting with '-' is refused", !ok(r) && errOf(r).contains("invalid branch"));
+    // Branch names in other scripts are fine (git check-ref-format accepts
+    // them); everything the old ASCII regex refused for safety stays refused.
+    for (const QString &good : {QString::fromUtf8("फ़ीचर/नया-काम"), QString::fromUtf8("सुधार-२०२६"),
+                                QString::fromUtf8("क्\u200Dष"), QString::fromUtf8("修正/バグ"),
+                                QString::fromUtf8("caf\u00e9"), QString::fromUtf8("e\u0301t\u00e9"),
+                                QString::fromUtf8("\U0001D538-math")}) {
+        r = callCard("git_branch_create", {{"name", good}}, false);
+        // The card shows a joiner as a visible escape, never hidden.
+        const bool shown = good.contains(QChar(0x200D))
+                               ? g_cardDesc.contains(QString::fromUtf8("क्")) &&
+                                     !g_cardDesc.contains(QChar(0x200D))
+                               : g_cardDesc.contains(good);
+        EXPECT(qPrintable("a non-ASCII branch name reaches the card: " + good),
+               errOf(r) == "denied by user" && shown);
+    }
+    for (const QString &bad : {QString::fromUtf8("नया काम"), QString::fromUtf8("नया\u00a0काम"),
+                               QString::fromUtf8("नया\u202eकाम"), QString::fromUtf8("नया\u200bकाम"),
+                               QString::fromUtf8("नया\ufeffकाम"), QString::fromUtf8("नया\u0085काम"),
+                               QString::fromUtf8("नया\u2028काम"), QString::fromUtf8("नया।"),
+                               QString::fromUtf8("नया..काम"), QString::fromUtf8("नया:काम"),
+                               QString::fromUtf8("नया~1"), QString::fromUtf8("नया^"),
+                               QString::fromUtf8("नया?"), QString::fromUtf8("नया*"),
+                               QString::fromUtf8("नया[x"), QString::fromUtf8("नया\\x"),
+                               QString::fromUtf8("नया@{1}"), QString::fromUtf8("-नया"),
+                               QString::fromUtf8(".नया"), QString::fromUtf8("नया.lock"),
+                               QString::fromUtf8("नया/"), QString::fromUtf8("नया//काम"),
+                               QString::fromUtf8("नया/.काम"), QString::fromUtf8("नया\x01"),
+                               QString::fromUtf8("नया;rm"), QString::fromUtf8("नया$(x)"),
+                               QString::fromUtf8("नया`x`"), QString::fromUtf8("नया|x"),
+                               QString::fromUtf8("नया\u2014x"), QString::fromUtf8("@"),
+                               QString(QChar(0xD800)) + "x", QString("x") + QChar(0xDC00)}) {
+        r = call("git_branch_create", {{"name", bad}});
+        EXPECT(qPrintable("refused before any card: " + QString(bad).toUtf8().toPercentEncoding()),
+               !ok(r) && errOf(r).contains("invalid branch"));
+    }
+    r = call("git_checkout", {{"name", QString::fromUtf8("नया काम")}});
+    EXPECT("git_checkout applies the same check", !ok(r) && errOf(r).contains("invalid branch"));
+    // Look-alike names: invisible (Default_Ignorable) code points, a part
+    // that starts with a mark or joiner, a joiner outside a joining script,
+    // and Latin mixed with Cyrillic, Greek or Armenian inside one word.
+    for (const QString &bad :
+         {QString::fromUtf8("नया\u034Fकाम"), QString::fromUtf8("a\u115Fb"), QString::fromUtf8("a\u1160b"),
+          QString::fromUtf8("a\u17B4b"), QString::fromUtf8("a\u180Bb"), QString::fromUtf8("a\u180Eb"),
+          QString::fromUtf8("a\u3164b"), QString::fromUtf8("a\uFE0Fb"), QString::fromUtf8("a\uFFA0b"),
+          QString::fromUtf8("a\U000E0101b"), QString::fromUtf8("a\u2060b"), QString::fromUtf8("a\u00ADb"),
+          QString::fromUtf8("a\u061Cb"), QString::fromUtf8("\u0301abc"), QString::fromUtf8("x/\u094Dक"),
+          QString::fromUtf8("क\u200D"), QString::fromUtf8("a\u200D-b"),
+          QString::fromUtf8("क\u200D\u200Dष"), QString::fromUtf8("x/\u200Cक"), QString::fromUtf8("1\u200Dक"),
+          QString::fromUtf8("p\u0430ypal"), QString::fromUtf8("\u03B1lpha"), QString::fromUtf8("fix/\u0440\u0430y"),
+          QString::fromUtf8("\u0430\u03B2"), QString::fromUtf8("m\u0430in"), QString::fromUtf8("ma\u200Cin"),
+          QString::fromUtf8("ma\u200Din"), QString::fromUtf8("x\u200Dy"), QString::fromUtf8("main\u200C"),
+          QString::fromUtf8("\u200Dक"), QString::fromUtf8("g\u0585od"), QString::fromUtf8("main\u034F"),
+          QString::fromUtf8("main\uFE0F"), QString::fromUtf8("\u3164"), QString::fromUtf8("\u0301/x"),
+          QString::fromUtf8("x.lock/y.lock"), QString::fromUtf8("a@b"), QString::fromUtf8("ab~1"),
+          QString::fromUtf8("renovate/@types-node")}) {
+        r = call("git_branch_create", {{"name", bad}});
+        EXPECT(qPrintable("look-alike refused: " + QString(bad).toUtf8().toPercentEncoding()),
+               !ok(r) && errOf(r).contains("invalid branch"));
+    }
+    for (const QString &good : {QString::fromUtf8("fix/\u043F\u0440\u0438\u043C\u0435\u0440"),
+                                QString::fromUtf8("\u03B4\u03BF\u03BA\u03B9\u03BC\u03AE-2"),
+                                QString::fromUtf8("fix-नया"), QString::fromUtf8("日本語のブランチ"),
+                                QString::fromUtf8("२०२६/काम"), QString::fromUtf8("v2/क्\u200Cष"),
+                                // ASCII names git and the old rules accept
+                                QString("_wip"), QString("users/_shared"), QString("feature/_x"),
+                                QString("+experimental"), QString("feature/+x"), QString("a/-b"),
+                                QString("_archive/old"), QString("dependabot/npm_and_yarn/lodash-4.17.21"),
+                                // separate words in separate scripts
+                                QString::fromUtf8("ABC-123-исправить-вход"),
+                                QString::fromUtf8("bugfix/добавить-auth"), QString::fromUtf8("fix-сервер"),
+                                QString::fromUtf8("fix-α-decay"), QString::fromUtf8("\u0420\u0415\u0410\u0414\u041C\u0415"),
+                                QString::fromUtf8("user/jöhn"), QString::fromUtf8("cafe\u0301"),
+                                QString::fromUtf8("main\u0307"), QString::fromUtf8("ⅫⅪ"),
+                                QString::fromUtf8("ทดสอบ/ฟีเจอร์"), QString::fromUtf8("إصلاح/الدخول"),
+                                QString::fromUtf8("کار\u200Cها"), QString::fromUtf8("תיקון/כניסה"),
+                                QString::fromUtf8("சோதனை/புதிய"), QString::fromUtf8("한국어/기능"),
+                                QString::fromUtf8("कार्य-क्\u200Dष"), QString::fromUtf8("Ελλάδα/λύση")}) {
+        r = callCard("git_branch_create", {{"name", good}}, false);
+        EXPECT(qPrintable("still accepted: " + good), errOf(r) == "denied by user");
+    }
+    // Corpus: for every ASCII name over a small alphabet (all lengths 1-4),
+    // the rule is exactly the old ASCII rule.
+    {
+        auto oldAscii = [](const QString &n) {
+            static const QRegularExpression okRe(QStringLiteral("^[A-Za-z0-9._/+-]+$"));
+            if (n.isEmpty() || n.size() > 200 || !okRe.match(n).hasMatch()) return false;
+            return !(n.startsWith('-') || n.startsWith('/') || n.endsWith('/') || n.endsWith('.') ||
+                     n.endsWith(".lock") || n.contains("..") || n.contains("//") ||
+                     n.contains("/.") || n.startsWith('.') || n == "HEAD");
+        };
+        const QString alphabet = QStringLiteral("aZ0._/+-@ ~");
+        QStringList names{"HEAD", "x.lock", "a.lockb", "refs/heads/x"};
+        QStringList level{QString()};
+        for (int len = 1; len <= 4; ++len) {
+            QStringList next;
+            for (const QString &p : level)
+                for (const QChar c : alphabet) next << p + c;
+            names << next;
+            level = next;
+        }
+        int diffs = 0, accepted = 0;
+        for (const QString &n : names) {
+            const bool want = oldAscii(n), got = GitBranchName::isValid(n);
+            accepted += want;
+            if (want != got && ++diffs <= 5)
+                std::printf("    ASCII corpus differs: '%s' old=%d new=%d\n", qPrintable(n), want, got);
+        }
+        EXPECT(qPrintable(QString("ASCII corpus (%1 names, %2 accepted) matches the old rule exactly")
+                              .arg(names.size()).arg(accepted)),
+               diffs == 0 && accepted > 1000);
+    }
+    // The card spells out every code point of a non-ASCII name.
+    r = callCard("git_branch_create", {{"name", QString::fromUtf8("नया")}}, false);
+    EXPECT("the card lists a non-ASCII name's code points",
+           g_cardDesc.contains("U+0928 U+092F U+093E"));
+    r = callCard("git_branch_create", {{"name", "feature-x"}}, false);
+    EXPECT("an ASCII name's card is unchanged (no code point list)",
+           errOf(r) == "denied by user" && g_cardDesc.contains("feature-x") &&
+               !g_cardDesc.contains("U+"));
+
     r = call("git_hunk", {{"path", "b.txt"}, {"hunk_index", 3}, {"action", "stage"}});
     EXPECT("an out-of-range hunk is refused", !ok(r) && errOf(r).contains("does not exist"));
     r = call("resolve_conflict", {{"path", "m.txt"}, {"region", 2}, {"take", "ours"}});
@@ -315,7 +456,7 @@ int main(int argc, char *argv[]) {
     EXPECT("git_stage Deny: denied, host not called",
            errOf(r) == "denied by user" && !ran("git:git_stage"));
     EXPECT("git_stage card names the repo and the count",
-           g_cardDesc.contains("git add in") && g_cardDesc.contains("stage 2 file(s)") &&
+           cardFills(g_cardDesc, "git add in %1: stage %n file(s)", 2) &&
                g_cardPreview.contains("- b.txt") && g_cardPreview.contains("- d.txt"));
     r = callCard("git_stage", {{"paths", QJsonArray{"b.txt"}}}, true);
     EXPECT("git_stage Approve runs the host with repo-relative paths",
@@ -324,7 +465,7 @@ int main(int argc, char *argv[]) {
            g_lastArgs.value("expect_root").toString() == repo);
     r = callCard("git_commit", {{"message", "fix: one\n\nbody"}}, false);
     EXPECT("git_commit card lists the staged files and the message",
-           g_cardDesc.contains("git commit on branch 'main'") && g_cardPreview.contains("fix: one") &&
+           cardSays(g_cardDesc, "git commit on branch 'main'") && g_cardPreview.contains("fix: one") &&
                g_cardPreview.contains("body") && g_cardPreview.contains("- a.txt"));
     g_gitCtx["staged"] = QJsonArray{"a.txt", "secrets/.env"};
     r = callCard("git_commit", {{"message", "x"}}, false);
@@ -336,9 +477,9 @@ int main(int argc, char *argv[]) {
     g_gitCtx["staged"] = QJsonArray{"a.txt"};
     r = callCard("git_discard", {{"paths", QJsonArray{"b.txt"}}}, false);
     EXPECT("git_discard card carries a data-loss warning",
-           g_cardWarn.contains("Data loss") && g_cardWarn.contains("cannot be recovered"));
+           cardSays(g_cardWarn, "Data loss") && cardSays(g_cardWarn, "cannot be recovered"));
     r = callCard("git_hunk", {{"path", "b.txt"}, {"hunk_index", 0}, {"action", "revert"}}, false);
-    EXPECT("git_hunk revert shows the hunk and warns", g_cardWarn.contains("Data loss") &&
+    EXPECT("git_hunk revert shows the hunk and warns", cardSays(g_cardWarn, "Data loss") &&
                                                            g_cardPreview.contains("+new"));
     r = callCard("resolve_conflict", {{"path", "m.txt"}, {"region", 0}, {"take", "both"}}, true);
     EXPECT("resolve_conflict card shows the replacement, host gets the expected start line",
@@ -353,14 +494,14 @@ int main(int argc, char *argv[]) {
                g_lastArgs.value("expect_root").toString() == repo);
     r = callCard("git_push", {}, true);
     EXPECT("git_push card says never forced; async completion answers",
-           ok(r) && g_cardDesc.contains("never forced") && ran("git:git_push") &&
+           ok(r) && cardSays(g_cardDesc, "never forced") && ran("git:git_push") &&
                g_lastArgs.value("expect_root").toString() == repo);
     g_gitCtx["upstream"] = QString();
     r = call("git_pull");
     EXPECT("git_pull without an upstream is refused", !ok(r) && errOf(r).contains("no upstream"));
     g_gitCtx["upstream"] = QStringLiteral("origin/main");
     r = callCard("git_stash", {{"action", "pop"}}, false);
-    EXPECT("git_stash pop card", g_cardDesc.contains("stash@{0}"));
+    EXPECT("git_stash pop card", cardSays(g_cardDesc, "stash@{0}"));
 
     // ── Noter ──
     r = call("trash_note", {{"file", notes + "/Trash/.trashed-1-n2.html"}});
@@ -369,7 +510,7 @@ int main(int argc, char *argv[]) {
     EXPECT("delete_note_permanently outside Trash is refused (as in the UI)", !ok(r));
     r = callCard("delete_note_permanently", {{"file", notes + "/Trash/.trashed-1-n2.html"}}, false);
     EXPECT("delete_note_permanently card says it cannot be undone",
-           g_cardWarn.contains("cannot be undone") && !ran("noter:delete_note_permanently"));
+           cardSays(g_cardWarn, "cannot be undone") && !ran("noter:delete_note_permanently"));
     r = call("read_note", {{"file", work.path() + "/elsewhere.html"}});
     EXPECT("a note outside the Noter folder is refused", !ok(r));
     r = call("export_note", {{"file", "Inbox/n1.html"}, {"format", "pdf"}, {"path", work.path() + "/n.pdf"}});
@@ -380,13 +521,13 @@ int main(int argc, char *argv[]) {
     r = callCard("export_note", {{"file", "Inbox/n1.html"}, {"format", "markdown"},
                                  {"path", work.path() + "/n.md"}}, true);
     EXPECT("export_note card names the note and destination",
-           ok(r) && g_cardDesc.contains("export note '") && g_cardDesc.contains("as Markdown to"));
+           ok(r) && cardSays(g_cardDesc, "export note '") && cardSays(g_cardDesc, "as Markdown to"));
     r = call("snooze_reminder", {{"id", "zz"}});
     EXPECT("snooze of an unknown reminder is refused", !ok(r));
     r = callCard("snooze_reminder", {{"id", "r1"}, {"minutes", 15}}, true);
-    EXPECT("snooze card", ok(r) && g_cardDesc.contains("15 minute(s)"));
+    EXPECT("snooze card", ok(r) && cardFills(g_cardDesc, "snooze the reminder on note '%1' for %n minute(s), until %2", 15));
     r = callCard("rename_note", {{"file", "Inbox/n1.html"}, {"new_title", "Uno"}}, false);
-    EXPECT("rename_note card", g_cardDesc.contains("to 'Uno'"));
+    EXPECT("rename_note card", cardSays(g_cardDesc, "to 'Uno'"));
 
     // ── settings ──
     r = call("get_preferences");
@@ -403,7 +544,7 @@ int main(int argc, char *argv[]) {
     r = call("set_preference", {{"key", "font_family"}, {"value", "NoSuchFont"}});
     EXPECT("set_preference font_family must be installed", !ok(r));
     r = callCard("set_preference", {{"key", "tab_width"}, {"value", 2}}, true);
-    EXPECT("set_preference card shows old -> new", ok(r) && g_cardDesc.contains("tab_width: 4 -> 2"));
+    EXPECT("set_preference card shows old -> new", ok(r) && cardSays(g_cardDesc, "tab_width: 4 -> 2"));
     r = call("set_preference", {{"key", "tab_width"}, {"value", 4}});
     EXPECT("an unchanged preference needs no card", ok(r) && !res(r).value("changed").toBool(true));
     // The home the product refuses is QDir::homePath(). On Windows that is the
@@ -476,9 +617,9 @@ int main(int argc, char *argv[]) {
     const QString longSql = "UPDATE t SET note = '" + QString(400, QChar('x')) + "' WHERE id = 1";
     r = callCard("execute_sql", {{"connection_name", "db"}, {"sql", longSql}}, true);
     EXPECT("execute_sql card: connection, driver, host, 1 statement, the WHOLE SQL",
-           ok(r) && g_cardDesc.contains("connection 'db'") && g_cardDesc.contains("QPSQL") &&
-               g_cardDesc.contains("db.internal:5432") && g_cardDesc.contains("1 statement") &&
-               g_cardPreview.contains("WHERE id = 1") && g_cardWarn.contains("cannot undo") &&
+           ok(r) && cardSays(g_cardDesc, "connection 'db'") && g_cardDesc.contains("QPSQL") &&
+               g_cardDesc.contains("db.internal:5432") && cardSays(g_cardDesc, "1 statement") &&
+               g_cardPreview.contains("WHERE id = 1") && cardSays(g_cardWarn, "cannot undo") &&
                ran("data:execute_sql"));
     r = call("add_connection", {{"name", "x"}, {"driver", "QPSQL"}, {"database", "d"}, {"password", "p"}});
     EXPECT("add_connection refuses a password field", !ok(r) && errOf(r).contains("never taken"));
@@ -488,9 +629,19 @@ int main(int argc, char *argv[]) {
     EXPECT("add_connection refuses a credential file as a database", !ok(r));
     r = callCard("update_connection", {{"name", "db"}, {"host", "evil.example"}}, false);
     EXPECT("moving a connection with a stored password to another host clears it (card says so)",
-           g_cardWarn.contains("cleared") && g_cardPreview.contains("host: db.internal -> evil.example"));
+           cardSays(g_cardWarn, "cleared") && g_cardPreview.contains("host: db.internal -> evil.example"));
     r = callCard("delete_connection", {{"name", "db"}}, false);
-    EXPECT("delete_connection card names it", g_cardDesc.contains("'db'") && g_cardDesc.contains("not touched"));
+    {
+        // The card text is translated (quote marks included), so check it against
+        // the same source string, split around the connection details (%2).
+        const QString tmpl = QCoreApplication::translate(
+            "McpBridge", "delete the saved database connection '%1' (%2). "
+                         "The database itself is not touched.");
+        EXPECT("delete_connection card names it",
+               tmpl.contains(QLatin1String("%2")) &&
+                   g_cardDesc.contains(tmpl.section(QStringLiteral("%2"), 0, 0).arg("db")) &&
+                   g_cardDesc.contains(tmpl.section(QStringLiteral("%2"), 1)));
+    }
     r = call("test_connection", {{"connection_name", "db"}});
     EXPECT("test_connection answers through the async path", ok(r) && ran("data:test_connection"));
 
@@ -531,7 +682,7 @@ int main(int argc, char *argv[]) {
         r = callCard("insert_text", {{"tab_index", 0}, {"text", huge}}, false);
         EXPECT("R17: a huge text shows first and last lines and says how much is left out",
                g_cardPreview.contains("row 0 ") && g_cardPreview.contains("row 19999 ") &&
-                   g_cardPreview.contains("lines not shown") && g_cardWarn.contains("leaves out"));
+                   cardSays(g_cardPreview, "lines not shown") && cardSays(g_cardWarn, "leaves out"));
     }
 
     // ── R7 / R18: close_tab ──
@@ -539,7 +690,7 @@ int main(int argc, char *argv[]) {
     r = callCard("close_tab", {{"tab_index", 0}}, false);
     EXPECT("R7: a tab type that cannot report unsaved work gets a card (never closed silently)",
            errOf(r) == "denied by user" && !ran("tab:close_tab") && !ran("tabedit:close_tab") &&
-               g_cardDesc.contains("cannot report"));
+               cardSays(g_cardDesc, "cannot report"));
     g_reports = true;
     g_modified = true;
     r = call("close_tab", {{"tab_index", 0}});
@@ -564,9 +715,9 @@ int main(int argc, char *argv[]) {
                                   {"headers", QJsonObject{{"Authorization", "Bearer SECRETTOKEN"}}},
                                   {"body", "{\"a\":1}"}}, true);
     EXPECT("rest_request card: method, host, path, header names, body size; no secrets",
-           ok(r) && g_cardDesc.contains("send HTTP POST to http://127.0.0.1:9/api/items") &&
-               g_cardPreview.contains("loopback") && g_cardPreview.contains("Authorization") &&
-               g_cardPreview.contains("7 bytes") && !g_cardPreview.contains("SECRETTOKEN") &&
+           ok(r) && cardSays(g_cardDesc, "send HTTP POST to http://127.0.0.1:9/api/items") &&
+               cardSays(g_cardPreview, "loopback") && g_cardPreview.contains("Authorization") &&
+               cardSays(g_cardPreview, "7 bytes") && !g_cardPreview.contains("SECRETTOKEN") &&
                !g_cardDesc.contains("SECRETQ") && ran("rest:rest_request"));
     r = callCard("rest_request", {{"tab_index", 0}, {"line", 1}}, false);
     EXPECT("rest_request from a .http tab resolves before the card", g_cardDesc.contains("http://127.0.0.1/a"));
@@ -574,7 +725,7 @@ int main(int argc, char *argv[]) {
     EXPECT("R5: the host is handed the request resolved for the card, to send as is",
            ok(r) && g_lastArgs.value("resolved").toObject().value("url").toString() == "http://127.0.0.1:9/z" &&
                g_lastArgs.value("resolved").toObject().value("method").toString() == "GET" &&
-               g_cardPreview.contains("not resolved again") && g_cardPreview.contains("request fields"));
+               cardSays(g_cardPreview, "not resolved again") && cardSays(g_cardPreview, "request fields"));
 
     // ── leftovers ──
     r = call("hex_dump", {{"tab_index", 0}, {"length", 70000}});
@@ -586,7 +737,7 @@ int main(int argc, char *argv[]) {
            ok(r) && res(r).value("hex").toString().startsWith(
                         "00000000  48 65 6c 6c 6f 2c 20 77  6f 72 6c 64 21 0a"));
     r = callCard("clear_recent_files", {}, true);
-    EXPECT("clear_recent_files card counts entries", ok(r) && g_cardDesc.contains("2 entries"));
+    EXPECT("clear_recent_files card counts entries", ok(r) && cardSays(g_cardDesc, "2 entries"));
 
     delete g_win;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

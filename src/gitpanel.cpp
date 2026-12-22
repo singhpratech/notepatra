@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gitpanel.h"
+#include "git_write.h"
+#include "unicode_text.h"
+#include "fonts.h"
 #include "theme_detect.h"
 
 #include <QAction>
@@ -104,7 +107,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     // ── 1. SOURCE CONTROL header band ───────────────────────────────────────
     // 24 px clipped on Windows where bold-font descenders pushed the text
     // into the next row. minimumHeight(28) lets the label grow naturally.
-    m_sourceControlHeader = new QLabel("  SOURCE CONTROL");
+    m_sourceControlHeader = new QLabel(QStringLiteral("  ") + tr("SOURCE CONTROL"));
     m_sourceControlHeader->setMinimumHeight(28);
     root->addWidget(m_sourceControlHeader);
 
@@ -112,7 +115,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     // Rendered inline just under the header so it's the first thing users
     // see if git isn't on PATH. Keeps the rest of the panel disabled but
     // visible — nothing worse than a blank widget with no explanation.
-    m_gitMissingBanner = new QLabel("  git not found — install git to enable SCM");
+    m_gitMissingBanner = new QLabel(QStringLiteral("  ") + tr("git not found — install git to enable SCM"));
     m_gitMissingBanner->setFixedHeight(28);
     m_gitMissingBanner->setVisible(false);
     root->addWidget(m_gitMissingBanner);
@@ -124,15 +127,15 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     chipLay->setContentsMargins(10, 4, 10, 4);
     chipLay->setSpacing(6);
 
-    m_branchChipLabel = new QLabel("⎇  no repo");
+    m_branchChipLabel = new QLabel(tr("⎇  no repo"));
     chipLay->addWidget(m_branchChipLabel);
 
-    m_fetchBtn = new QPushButton("Fetch");
+    m_fetchBtn = new QPushButton(tr("Fetch"));
     m_fetchBtn->setCursor(Qt::PointingHandCursor);
     m_fetchBtn->setFixedHeight(26);
     chipLay->addWidget(m_fetchBtn);
 
-    m_branchMenuBtn = new QPushButton("Branch ▾");
+    m_branchMenuBtn = new QPushButton(tr("Branch ▾"));
     m_branchMenuBtn->setCursor(Qt::PointingHandCursor);
     m_branchMenuBtn->setFixedHeight(26);
     chipLay->addWidget(m_branchMenuBtn);
@@ -147,7 +150,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     commitLay->setSpacing(6);
 
     m_commitMessage = new QPlainTextEdit;
-    m_commitMessage->setPlaceholderText("Message (Ctrl+Enter to commit)");
+    m_commitMessage->setPlaceholderText(tr("Message (Ctrl+Enter to commit)"));
     m_commitMessage->setFixedHeight(72);
     commitLay->addWidget(m_commitMessage);
 
@@ -155,13 +158,13 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     commitBtnRow->setContentsMargins(0, 0, 0, 0);
     commitBtnRow->setSpacing(8);
 
-    m_commitBtn = new QPushButton("✓  Commit");
+    m_commitBtn = new QPushButton(tr("✓  Commit"));
     m_commitBtn->setCursor(Qt::PointingHandCursor);
     m_commitBtn->setFixedHeight(28);
     m_commitBtn->setEnabled(false);
     commitBtnRow->addWidget(m_commitBtn);
 
-    m_commitHint = new QLabel("0 files staged");
+    m_commitHint = new QLabel(tr("0 files staged"));
     commitBtnRow->addWidget(m_commitHint);
     commitBtnRow->addStretch();
     commitLay->addLayout(commitBtnRow);
@@ -198,13 +201,13 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
         auto *hdrLay = new QHBoxLayout(hdr);
         hdrLay->setContentsMargins(8, 2, 4, 2);
         hdrLay->setSpacing(6);
-        m_diffHeader = new QLabel("diff");
+        m_diffHeader = new QLabel(tr("diff"));
         m_diffHeader->setStyleSheet("font-size: 11px; font-weight: 600;");
         hdrLay->addWidget(m_diffHeader, 1);
         m_diffCloseBtn = new QPushButton(QString::fromUtf8("\xC3\x97"));  // ×
         m_diffCloseBtn->setFlat(true);
         m_diffCloseBtn->setFixedSize(20, 20);
-        m_diffCloseBtn->setToolTip("Close inline diff");
+        m_diffCloseBtn->setToolTip(tr("Close inline diff"));
         m_diffCloseBtn->setCursor(Qt::PointingHandCursor);
         m_diffCloseBtn->setStyleSheet(
             "QPushButton { background: transparent; border: none; "
@@ -216,7 +219,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
 
         m_diffView = new QPlainTextEdit;
         m_diffView->setReadOnly(true);
-        m_diffView->setFont(QFont("monospace", 10));
+        m_diffView->setFont(notepatraMonoFont(10));
         m_diffView->setLineWrapMode(QPlainTextEdit::NoWrap);
         m_diffView->setFrameShape(QFrame::NoFrame);
         diffLay->addWidget(m_diffView, 1);
@@ -250,13 +253,13 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     syncLay->setContentsMargins(10, 4, 10, 4);
     syncLay->setSpacing(6);
 
-    m_pullBtn = new QPushButton("↓ Pull");
+    m_pullBtn = new QPushButton(tr("↓ Pull"));
     m_pullBtn->setFixedHeight(26);
     m_pullBtn->setCursor(Qt::PointingHandCursor);
     m_pullBtn->setEnabled(false);
     syncLay->addWidget(m_pullBtn);
 
-    m_pushBtn = new QPushButton("↑ Push");
+    m_pushBtn = new QPushButton(tr("↑ Push"));
     m_pushBtn->setFixedHeight(26);
     m_pushBtn->setCursor(Qt::PointingHandCursor);
     m_pushBtn->setEnabled(false);
@@ -264,7 +267,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
 
     syncLay->addStretch();
 
-    m_stashMenuBtn = new QPushButton("Stash ▾");
+    m_stashMenuBtn = new QPushButton(tr("Stash ▾"));
     m_stashMenuBtn->setFixedHeight(26);
     m_stashMenuBtn->setCursor(Qt::PointingHandCursor);
     syncLay->addWidget(m_stashMenuBtn);
@@ -272,7 +275,8 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     root->addWidget(m_syncRow);
 
     // ── 6. History (collapsible, collapsed by default) ──────────────────────
-    m_historyToggle = new QPushButton("▸  HISTORY");
+    m_historyToggle = new QPushButton(tr("▸  HISTORY"));
+    m_historyToggle->setObjectName(QStringLiteral("gitHistoryToggle"));
     m_historyToggle->setFixedHeight(26);
     m_historyToggle->setCursor(Qt::PointingHandCursor);
     root->addWidget(m_historyToggle);
@@ -291,7 +295,7 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
     m_historyTree->setSelectionMode(QAbstractItemView::SingleSelection);
     historyLay->addWidget(m_historyTree);
 
-    m_historyMore = new QPushButton("Load 20 more");
+    m_historyMore = new QPushButton(tr("Load 20 more"));
     m_historyMore->setFixedHeight(24);
     m_historyMore->setCursor(Qt::PointingHandCursor);
     historyLay->addWidget(m_historyMore);
@@ -399,6 +403,24 @@ void GitPanel::refresh(const QString &filePath) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Async / sync process runners
 // ─────────────────────────────────────────────────────────────────────────────
+// Every panel git call: non-ASCII file names come out as UTF-8 instead of
+// git's default "\340\244\260..." octal quoting (diff headers, status).
+static QStringList gitArgs(const QStringList &args) {
+    return QStringList{"-c", "core.quotePath=false"} + args;
+}
+
+// A git run still going at teardown would call its finished handler (error
+// box, tree rebuild) on a half-destroyed panel: cut it loose and stop it first.
+GitPanel::~GitPanel() {
+    for (QProcess *proc : findChildren<QProcess *>(QString(), Qt::FindDirectChildrenOnly)) {
+        QObject::disconnect(proc, nullptr, this, nullptr);
+        if (proc->state() != QProcess::NotRunning) {
+            proc->kill();
+            proc->waitForFinished(2000);
+        }
+    }
+}
+
 QProcess *GitPanel::runGitAsync(const QStringList &args,
                                 std::function<void(const QByteArray &, const QByteArray &, bool)> onDone,
                                 const QString &cwd) {
@@ -421,7 +443,7 @@ QProcess *GitPanel::runGitAsync(const QStringList &args,
         proc->deleteLater();
     });
 
-    proc->start("git", args);
+    proc->start("git", gitArgs(args));
     return proc;
 }
 
@@ -430,12 +452,12 @@ bool GitPanel::runGitSync(const QStringList &args, QString *stdoutText, QString 
     QProcess proc;
     const QString runDir = cwd.isEmpty() ? m_repoRoot : cwd;
     if (!runDir.isEmpty()) proc.setWorkingDirectory(runDir);
-    proc.start("git", args);
+    proc.start("git", gitArgs(args));
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished();
         if (stdoutText) *stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
-        if (stderrText) *stderrText = "git command timed out";
+        if (stderrText) *stderrText = tr("git command timed out");
         return false;
     }
     if (stdoutText) *stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
@@ -506,7 +528,7 @@ void GitPanel::refreshStatus() {
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
         m_refreshing = false;
         if (!ok) {
-            showGitError("Git status", QString::fromUtf8(err).trimmed());
+            showGitError(tr("Git status"), QString::fromUtf8(err).trimmed());
             return;
         }
         parsePorcelainV2(out);
@@ -560,7 +582,7 @@ void GitPanel::parsePorcelainV2(const QByteArray &out) {
             const QString line = QString::fromUtf8(r);
             if (line.startsWith("# branch.head ")) {
                 const QString head = line.mid(QByteArray("# branch.head ").size()).trimmed();
-                m_currentBranch = (head == "(detached)") ? QStringLiteral("(detached HEAD)") : head;
+                m_currentBranch = (head == "(detached)") ? tr("(detached HEAD)") : head;
             } else if (line.startsWith("# branch.upstream ")) {
                 m_aheadBehind.upstream = line.mid(QByteArray("# branch.upstream ").size()).trimmed();
             } else if (line.startsWith("# branch.ab ")) {
@@ -670,12 +692,12 @@ void GitPanel::rebuildChangesTree() {
     const NpPalette pal = npPalette();
 
     m_stagedSection = new QTreeWidgetItem(m_tree);
-    m_stagedSection->setText(0, QString("Staged Changes (%1)").arg(m_staged.size()));
+    m_stagedSection->setText(0, tr("Staged Changes (%1)").arg(m_staged.size()));
     styleSectionItem(m_stagedSection, QColor(pal.successFg));
     for (const GitFileEntry &e : m_staged) addFileRow(m_stagedSection, e, true);
 
     m_changesSection = new QTreeWidgetItem(m_tree);
-    m_changesSection->setText(0, QString("Changes (%1)").arg(m_unstaged.size()));
+    m_changesSection->setText(0, tr("Changes (%1)").arg(m_unstaged.size()));
     styleSectionItem(m_changesSection, QColor(pal.warningFg));
     for (const GitFileEntry &e : m_unstaged) addFileRow(m_changesSection, e, false);
 
@@ -683,7 +705,7 @@ void GitPanel::rebuildChangesTree() {
     // user gets feedback instead of a blank tree.
     if (m_staged.isEmpty() && m_unstaged.isEmpty() && !m_repoRoot.isEmpty()) {
         auto *empty = new QTreeWidgetItem(m_tree);
-        empty->setText(0, "  Working tree clean");
+        empty->setText(0, QStringLiteral("  ") + tr("Working tree clean"));
         empty->setForeground(0, QColor(pal.textMuted));
         empty->setFlags(empty->flags() & ~Qt::ItemIsSelectable);
     }
@@ -737,11 +759,11 @@ void GitPanel::addFileRow(QTreeWidgetItem *parent, const GitFileEntry &entry, bo
     const QString path = entry.path;
 
     if (isConflict) {
-        auto *resolveBtn = new QPushButton("Resolve");
+        auto *resolveBtn = new QPushButton(tr("Resolve"));
         resolveBtn->setFixedSize(70, 20);
         resolveBtn->setCursor(Qt::PointingHandCursor);
         resolveBtn->setStyleSheet(inlineActionButtonStyle());
-        resolveBtn->setToolTip("Open file with merge-marker helper");
+        resolveBtn->setToolTip(tr("Open file with merge-marker helper"));
         const QString repoRoot = m_repoRoot;
         connect(resolveBtn, &QPushButton::clicked, this,
                 [this, repoRoot, path]() {
@@ -756,7 +778,7 @@ void GitPanel::addFileRow(QTreeWidgetItem *parent, const GitFileEntry &entry, bo
     btn->setFixedSize(20, 20);
     btn->setCursor(Qt::PointingHandCursor);
     btn->setStyleSheet(inlineActionButtonStyle());
-    btn->setToolTip(staged ? "Unstage" : "Stage");
+    btn->setToolTip(staged ? tr("Unstage") : tr("Stage"));
     connect(btn, &QPushButton::clicked, this, [this, path, staged]() {
         if (staged) unstagePath(path);
         else        stagePath(path);
@@ -770,7 +792,7 @@ void GitPanel::addFileRow(QTreeWidgetItem *parent, const GitFileEntry &entry, bo
 void GitPanel::updateBranchChip() {
     const NpPalette pal = npPalette();
     if (m_repoRoot.isEmpty()) {
-        m_branchChipLabel->setText("⎇  no repo");
+        m_branchChipLabel->setText(tr("⎇  no repo"));
         m_branchChipLabel->setStyleSheet(QString(
             "QLabel { color: %1; font-size: 12px; font-weight: 600; padding: 2px 8px; "
             "background: %2; border: 1px solid %3; border-radius: 4px; }")
@@ -801,8 +823,8 @@ void GitPanel::updateSyncRow() {
     const int behind = m_aheadBehind.behind;
     const int ahead  = m_aheadBehind.ahead;
 
-    m_pullBtn->setText(behind > 0 ? QString("↓ Pull (%1)").arg(behind) : "↓ Pull");
-    m_pushBtn->setText(ahead  > 0 ? QString("↑ Push (%1)").arg(ahead)  : "↑ Push");
+    m_pullBtn->setText(behind > 0 ? tr("↓ Pull (%1)").arg(behind) : tr("↓ Pull"));
+    m_pushBtn->setText(ahead  > 0 ? tr("↑ Push (%1)").arg(ahead)  : tr("↑ Push"));
 
     // Buttons are enabled only when there's something to sync. That matches
     // the plan — disabled when count = 0.
@@ -814,7 +836,7 @@ void GitPanel::updateSyncRow() {
 void GitPanel::updateCommitHint() {
     const bool hasRepo = !m_repoRoot.isEmpty();
     const int n = m_staged.size();
-    if (m_commitHint) m_commitHint->setText(QString("%1 files staged").arg(n));
+    if (m_commitHint) m_commitHint->setText(tr("%1 files staged").arg(n));
 
     const bool hasMsg = !m_commitMessage->toPlainText().trimmed().isEmpty();
     // VS Code behavior: the commit button is enabled when there's a message
@@ -840,7 +862,7 @@ void GitPanel::onCommitClicked() {
 
     runGitAsync(args, [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) {
-            showGitError("Commit failed",
+            showGitError(tr("Commit failed"),
                          QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
             return;
         }
@@ -856,7 +878,7 @@ void GitPanel::onFetchClicked() {
     runGitAsync({"fetch", "--all", "--prune"},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) {
-            showGitError("Fetch failed",
+            showGitError(tr("Fetch failed"),
                          QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
         }
         refreshStatus();
@@ -869,7 +891,7 @@ void GitPanel::onPullClicked() {
     runGitAsync({"pull", "--stat"},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) {
-            showGitError("Pull failed",
+            showGitError(tr("Pull failed"),
                          QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
         }
         refreshStatus();
@@ -883,7 +905,7 @@ void GitPanel::onPushClicked() {
     runGitAsync({"push"},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
         if (!ok) {
-            showGitError("Push failed",
+            showGitError(tr("Push failed"),
                          QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
         }
         refreshStatus();
@@ -897,15 +919,15 @@ void GitPanel::onBranchMenuClicked() {
     runGitSync({"branch", "--format=%(refname:short)"}, &branchesOut, nullptr, 4000);
     const QStringList branches = branchesOut.split('\n', Qt::SkipEmptyParts);
 
-    auto *newAct = menu.addAction("New branch…");
+    auto *newAct = menu.addAction(tr("New branch…"));
     connect(newAct, &QAction::triggered, this, [this]() {
         bool ok = false;
-        const QString name = QInputDialog::getText(this, "New branch",
-            "Branch name:", QLineEdit::Normal, "", &ok).trimmed();
+        const QString name = QInputDialog::getText(this, tr("New branch"),
+            tr("Branch name:"), QLineEdit::Normal, "", &ok).trimmed();
         if (!ok || name.isEmpty()) return;
         runGitAsync({"checkout", "-b", name},
             [this](const QByteArray &out, const QByteArray &err, bool okc) {
-            if (!okc) showGitError("New branch",
+            if (!okc) showGitError(tr("New branch"),
                                    QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
             refreshStatus();
         });
@@ -918,7 +940,7 @@ void GitPanel::onBranchMenuClicked() {
         connect(a, &QAction::triggered, this, [this, b]() {
             runGitAsync({"checkout", b},
                 [this](const QByteArray &out, const QByteArray &err, bool ok) {
-                if (!ok) showGitError("Checkout",
+                if (!ok) showGitError(tr("Checkout"),
                                       QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
                 refreshStatus();
             });
@@ -931,37 +953,37 @@ void GitPanel::onStashMenuClicked() {
     if (m_repoRoot.isEmpty()) return;
     QMenu menu(this);
 
-    auto *stashAct = menu.addAction("Stash");
+    auto *stashAct = menu.addAction(tr("Stash"));
     connect(stashAct, &QAction::triggered, this, [this]() {
         bool ok = false;
-        const QString msg = QInputDialog::getText(this, "Stash",
-            "Optional stash message:", QLineEdit::Normal, "", &ok).trimmed();
+        const QString msg = QInputDialog::getText(this, tr("Stash"),
+            tr("Optional stash message:"), QLineEdit::Normal, "", &ok).trimmed();
         if (!ok) return;
         QStringList args{"stash", "push", "-u"};
         if (!msg.isEmpty()) args << "-m" << msg;
         runGitAsync(args,
             [this](const QByteArray &out, const QByteArray &err, bool okp) {
-            if (!okp) showGitError("Stash",
+            if (!okp) showGitError(tr("Stash"),
                                    QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
             refreshStatus();
         });
     });
 
-    auto *popAct = menu.addAction("Pop");
+    auto *popAct = menu.addAction(tr("Pop"));
     connect(popAct, &QAction::triggered, this, [this]() {
         runGitAsync({"stash", "pop"},
             [this](const QByteArray &out, const QByteArray &err, bool ok) {
-            if (!ok) showGitError("Stash pop",
+            if (!ok) showGitError(tr("Stash pop"),
                                   QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
             refreshStatus();
         });
     });
 
-    auto *applyAct = menu.addAction("Apply");
+    auto *applyAct = menu.addAction(tr("Apply"));
     connect(applyAct, &QAction::triggered, this, [this]() {
         runGitAsync({"stash", "apply"},
             [this](const QByteArray &out, const QByteArray &err, bool ok) {
-            if (!ok) showGitError("Stash apply",
+            if (!ok) showGitError(tr("Stash apply"),
                                   QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
             refreshStatus();
         });
@@ -976,7 +998,7 @@ void GitPanel::onStashMenuClicked() {
 void GitPanel::toggleHistory() {
     m_historyExpanded = !m_historyExpanded;
     m_historyBody->setVisible(m_historyExpanded);
-    m_historyToggle->setText(m_historyExpanded ? "▾  HISTORY" : "▸  HISTORY");
+    m_historyToggle->setText(m_historyExpanded ? tr("▾  HISTORY") : tr("▸  HISTORY"));
     if (m_historyExpanded && m_historyLoaded == 0 && !m_repoRoot.isEmpty())
         loadHistory(20, false);
 }
@@ -1008,7 +1030,7 @@ void GitPanel::loadHistory(int limit, bool append) {
             if (f.size() < 5) continue;
             auto *item = new QTreeWidgetItem(m_historyTree);
             item->setText(0, QString("%1  %2  ·  %3")
-                          .arg(f[1], f[2].left(60), f[4]));
+                          .arg(f[1], NpText::elide(f[2], 60), f[4]));
             item->setToolTip(0, QString("%1\n%2  (%3, %4)").arg(f[2], f[0], f[3], f[4]));
             item->setData(0, PathRole, f[1]);  // short hash
         }
@@ -1022,9 +1044,9 @@ void GitPanel::loadHistory(int limit, bool append) {
 // ─────────────────────────────────────────────────────────────────────────────
 void GitPanel::stagePath(const QString &path) {
     if (path.isEmpty()) return;
-    runGitAsync({"add", "--", path},
+    runGitAsync({"add", "--", GitWrite::literalPathspec(path)},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
-        if (!ok) showGitError("Stage",
+        if (!ok) showGitError(tr("Stage"),
                               QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
         refreshStatus();
     });
@@ -1032,32 +1054,77 @@ void GitPanel::stagePath(const QString &path) {
 
 void GitPanel::unstagePath(const QString &path) {
     if (path.isEmpty()) return;
-    runGitAsync({"reset", "HEAD", "--", path},
+    runGitAsync({"reset", "HEAD", "--", GitWrite::literalPathspec(path)},
         [this](const QByteArray &out, const QByteArray &err, bool ok) {
-        if (!ok) showGitError("Unstage",
+        if (!ok) showGitError(tr("Unstage"),
                               QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
         refreshStatus();
     });
 }
 
+// A file name as the user should read it: a newline or CR in the name
+// shows as a visible mark instead of breaking the list.
+static QString visibleName(QString name) {
+    name.replace(QLatin1Char('\n'), QChar(0x21B5));
+    name.replace(QLatin1Char('\r'), QChar(0x240D));
+    return name;
+}
+
 void GitPanel::discardPath(const QString &path) {
     if (path.isEmpty()) return;
+    // Untracked files need `clean -f`, which deletes them; everything else
+    // uses `checkout --`. -uall lists each file inside an untracked folder;
+    // -z gives the names as they are, never git's quoted form.
+    const QString spec = GitWrite::literalPathspec(path);
+    QProcess st;
+    if (!m_repoRoot.isEmpty()) st.setWorkingDirectory(m_repoRoot);
+    st.start(QStringLiteral("git"), gitArgs({"status", "--porcelain", "-z", "-uall", "--", spec}));
+    if (!st.waitForFinished(5000)) st.kill();
+    const QList<QByteArray> records = st.readAllStandardOutput().split('\0');
+    QStringList untrackedFiles;
+    int nestedRepos = 0;
+    bool untracked = false;
+    for (int i = 0; i < records.size(); ++i) {
+        const QByteArray &r = records[i];
+        if (r.size() < 4) continue;
+        if (i == 0) untracked = r.startsWith("?? ");
+        if (r[0] == 'R' || r[0] == 'C') ++i;  // the next record is the old name
+        if (!r.startsWith("?? ")) continue;
+        const QString name = QString::fromUtf8(r.mid(3));
+        // A nested repository shows as its folder; git clean -f skips it.
+        if (name.endsWith(QLatin1Char('/'))) ++nestedRepos;
+        else untrackedFiles << name;
+    }
+    QString question = tr("Discard local changes for:\n%1").arg(visibleName(path));
+    if (untracked) {
+        constexpr int kListed = 20;
+        QStringList shown;
+        for (const QString &n : untrackedFiles.mid(0, kListed)) shown << visibleName(n);
+        if (untrackedFiles.size() > kListed)
+            shown << tr("… and %n more", nullptr, int(untrackedFiles.size() - kListed));
+        if (!untrackedFiles.isEmpty())
+            //: %1 = the list of files, one per line.
+            question += QStringLiteral("\n\n") +
+                        tr("This is not tracked by Git, so discarding it permanently deletes "
+                           "%n file(s) from disk (git clean -f). They cannot be recovered:\n%1",
+                           nullptr, int(untrackedFiles.size()))
+                            .arg(shown.join(QLatin1Char('\n')));
+        if (nestedRepos > 0)
+            question += QStringLiteral("\n\n") +
+                        tr("%n nested repository folder(s) are left in place.", nullptr,
+                           nestedRepos);
+    }
     const auto reply = QMessageBox::warning(
-        this, "Discard changes",
-        QString("Discard local changes for:\n%1").arg(path),
+        this, untracked ? tr("Delete untracked files") : tr("Discard changes"), question,
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (reply != QMessageBox::Yes) return;
 
-    // Untracked files need `clean -f`; everything else uses `checkout --`.
-    QString statusOut;
-    runGitSync({"status", "--porcelain", "--", path}, &statusOut, nullptr, 5000);
-    const bool untracked = statusOut.startsWith("??");
     const QStringList args = untracked
-        ? QStringList{"clean", "-f", "--", path}
-        : QStringList{"checkout", "--", path};
+        ? QStringList{"clean", "-f", "--", spec}
+        : QStringList{"checkout", "--", spec};
 
     runGitAsync(args, [this](const QByteArray &out, const QByteArray &err, bool ok) {
-        if (!ok) showGitError("Discard",
+        if (!ok) showGitError(tr("Discard"),
                               QString::fromUtf8(err.isEmpty() ? out : err).trimmed());
         refreshStatus();
     });
@@ -1085,11 +1152,11 @@ void GitPanel::openDiffForPath(const QString &path) {
 
     QString rightText;
     QFile f(abs);
-    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        rightText = QTextStream(&f).readAll();
+    if (f.open(QIODevice::ReadOnly)) {
+        rightText = NpText::decodeTextFile(f.readAll());
     }
 
-    const QString title = QString("Diff · %1").arg(QFileInfo(path).fileName());
+    const QString title = tr("Diff · %1").arg(QFileInfo(path).fileName());
     // v0.1.62 — emit the git-aware signal so MainWindow can render the
     // per-hunk Stage / Revert strip on the CompareWidget. The legacy
     // signal is still defined in the header for any out-of-tree
@@ -1110,21 +1177,21 @@ void GitPanel::showInlineDiffForPath(const QString &path, bool staged) {
 
     QStringList args = {"diff", "--no-color"};
     if (staged) args << "--cached";
-    args << "--" << path;
+    args << "--" << GitWrite::literalPathspec(path);
 
     runGitAsync(args, [this, path, staged](const QByteArray &out, const QByteArray &err, bool ok) {
         if (m_diffPath != path || m_diffStaged != staged) return; // race: user moved on
         QString text;
         if (!ok) {
-            text = QString("(failed to load diff)\n%1").arg(QString::fromUtf8(err));
+            text = tr("(failed to load diff)\n%1").arg(QString::fromUtf8(err));
         } else if (out.isEmpty()) {
             // git diff prints nothing for new untracked files. Show a hint
             // + the file content as a synthetic +diff so the user sees
             // SOMETHING useful instead of an empty pane.
             const QString abs = QDir(m_repoRoot).filePath(path);
             QFile f(abs);
-            if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-                const QString body = QTextStream(&f).readAll();
+            if (f.open(QIODevice::ReadOnly)) {
+                const QString body = NpText::decodeTextFile(f.readAll());
                 QString synth;
                 synth += QString("--- /dev/null\n+++ b/%1\n").arg(path);
                 for (const QString &ln : body.split('\n', Qt::KeepEmptyParts)) {
@@ -1132,14 +1199,14 @@ void GitPanel::showInlineDiffForPath(const QString &path, bool staged) {
                 }
                 text = synth;
             } else {
-                text = "(file is empty or unreadable)";
+                text = tr("(file is empty or unreadable)");
             }
         } else {
             text = QString::fromUtf8(out);
         }
 
-        m_diffHeader->setText(QString("%1  %2")
-            .arg(staged ? "STAGED" : "CHANGES")
+        m_diffHeader->setText(QStringLiteral("%1  %2")
+            .arg(staged ? tr("STAGED") : tr("CHANGES"))
             .arg(path));
         renderDiffText(text);
 
@@ -1205,15 +1272,15 @@ void GitPanel::showFileContextMenu(const QPoint &pos) {
     if (path.isEmpty()) return;
 
     QMenu menu(this);
-    menu.addAction("Open file", this, [this, path]() { openFilePath(path); });
-    menu.addAction("Open diff", this, [this, path]() { openDiffForPath(path); });
+    menu.addAction(tr("Open file"), this, [this, path]() { openFilePath(path); });
+    menu.addAction(tr("Open diff"), this, [this, path]() { openDiffForPath(path); });
     menu.addSeparator();
     if (staged) {
-        menu.addAction("Unstage", this, [this, path]() { unstagePath(path); });
+        menu.addAction(tr("Unstage"), this, [this, path]() { unstagePath(path); });
     } else {
-        menu.addAction("Stage", this, [this, path]() { stagePath(path); });
+        menu.addAction(tr("Stage"), this, [this, path]() { stagePath(path); });
     }
-    menu.addAction("Discard", this, [this, path]() { discardPath(path); });
+    menu.addAction(tr("Discard"), this, [this, path]() { discardPath(path); });
     menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }
 
@@ -1226,7 +1293,7 @@ void GitPanel::scheduleDebouncedRefresh() {
 }
 
 void GitPanel::showGitError(const QString &title, const QString &details) {
-    QMessageBox::critical(this, title, details.isEmpty() ? "Git command failed." : details);
+    QMessageBox::critical(this, title, details.isEmpty() ? tr("Git command failed.") : details);
 }
 
 QString GitPanel::relativeToRepo(const QString &path) const {

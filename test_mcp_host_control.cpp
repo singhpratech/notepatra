@@ -16,6 +16,8 @@
 #include "tabmanager.h"
 
 #include <QApplication>
+#include <QSqlQuery>
+#include <QSqlDatabase>
 #include <QDialog>
 #include <QDir>
 #include <QElapsedTimer>
@@ -44,9 +46,14 @@
 #include "duckdb_client.h"
 #endif
 #include "sql_ident.h"
+#include "projectsearch.h"
+#include <QAction>
 #include "rest_history.h"
 
 #include <QTextEdit>
+#include <QTextCodec>
+#include <QHash>
+#include <Qsci/qsciscintilla.h>
 
 #include <cstdio>
 #include <functional>
@@ -62,6 +69,18 @@ MainWindow *g_mw = nullptr;
 QLocalSocket *g_sock = nullptr;
 int g_id = 0;
 QString g_cardDesc, g_cardWarn, g_cardPreview;
+
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so English wording is checked only while the card heading is
+// English. Names, paths, hosts, SQL and file lists the card quotes, and every
+// reply on the wire, are checked in any language.
+bool cardSays(const QString &card, const char *wording) {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    static const bool english =
+        QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+    return !english || card.contains(QLatin1String(wording));
+}
 
 void pump(int ms) {
     QElapsedTimer t;
@@ -316,7 +335,7 @@ int main(int argc, char *argv[]) {
         writeFile(g_repo + "/a.txt", "changed\n");
         r = callCard("git_discard", {{"paths", QJsonArray{"a.txt"}}}, false);
         EXPECT("git_discard card warns; Deny keeps the change",
-               g_cardWarn.contains("Data loss") && readFile(g_repo + "/a.txt") == "changed\n");
+               cardSays(g_cardWarn, "Data loss") && readFile(g_repo + "/a.txt") == "changed\n");
         r = callCard("git_discard", {{"paths", QJsonArray{"a.txt"}}}, true);
         EXPECT("git_discard Approve restores the committed text",
                ok(r) && readFile(g_repo + "/a.txt") == "one\nTWO\nthree\n");
@@ -412,6 +431,12 @@ int main(int argc, char *argv[]) {
         EXPECT("git_checkout refuses to overwrite local changes (git's own message)",
                !ok(r) && errOf(r).contains("overwritten") && readFile(g_repo + "/a.txt") == "local edit\n");
         git({"checkout", "--", "a.txt"});
+        {   // A Hindi branch name passes the bridge and git's own check.
+            const QString hi = QString::fromUtf8("फ़ीचर/नया-काम");
+            r = callCard("git_branch_create", {{"name", hi}}, true);
+            EXPECT("git_branch_create with a Hindi name",
+                   ok(r) && git({"branch", "--list", hi}).contains(hi));
+        }
 #ifndef Q_OS_WIN
         {
             // An open tab with UNSAVED edits whose file changes on checkout:
@@ -534,7 +559,7 @@ int main(int argc, char *argv[]) {
     const QString trashed2 = res(r).value("file").toString();
     r = callCard("delete_note_permanently", {{"file", trashed2}}, true);
     EXPECT("delete_note_permanently from Trash (card says cannot be undone)",
-           ok(r) && g_cardWarn.contains("cannot be undone") && !QFileInfo::exists(trashed2));
+           ok(r) && cardSays(g_cardWarn, "cannot be undone") && !QFileInfo::exists(trashed2));
     r = callCard("create_note", {{"title", "Exported"}, {"body", "export me"}}, true);
     const QString exportSrc = res(r).value("file").toString();
     r = callCard("export_note", {{"file", exportSrc}, {"format", "markdown"},
@@ -599,6 +624,78 @@ int main(int argc, char *argv[]) {
                      false);
         EXPECT("export_query_results reaches its card for the same text (denied here)",
                !r.contains("no_card") && !ok(r));
+    }
+    {
+        // The connection the card showed is the one that runs. Edited (its
+        // file, or only its password), removed, or removed and added again
+        // with other values while the card waits: nothing runs.
+        const QString otherPath = work.path() + "/other.db";
+        QFile::copy(dbPath, otherPath);  // the same table t
+        auto edit = [](const std::function<void(DbConnections::Record &)> &f) {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            for (auto &rec : all)
+                if (rec.name == QLatin1String("scratch")) f(rec);
+            DbConnections::saveAll(all);
+        };
+        DbConnections::Record original;
+        DbConnections::findByName("scratch", &original);
+        auto restore = [&]() {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            bool had = false;
+            for (auto &rec : all)
+                if (rec.name == QLatin1String("scratch")) { rec = original; had = true; }
+            if (!had) all.append(original);
+            DbConnections::saveAll(all);
+        };
+        auto moved = [&](const QString &db) {
+            int n = -1;
+            QString cname, e;
+            DbConnections::Record rec = original;
+            rec.database = db;
+            if (DbConnections::open(rec, &cname, &e)) {
+                {
+                    QSqlQuery q(QSqlDatabase::database(cname));
+                    if (q.exec("SELECT COUNT(*) FROM t WHERE name = 'moved'") && q.next()) n = q.value(0).toInt();
+                }
+                QSqlDatabase::removeDatabase(cname);
+            }
+            return n;
+        };
+        const QJsonObject ins{{"connection_name", "scratch"}, {"sql", "INSERT INTO t (name) VALUES ('moved')"}};
+        r = callCard("execute_sql", ins, true, [&]() { edit([&](DbConnections::Record &c) { c.database = otherPath; }); });
+        EXPECT("execute_sql: the connection's file changed while the card waited -> not run",
+               !ok(r) && errOf(r).startsWith("connection_changed:") && moved(dbPath) == 0 && moved(otherPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true, [&]() { edit([&](DbConnections::Record &c) { c.password = "other"; }); });
+        EXPECT("execute_sql: only its password changed -> not run",
+               !ok(r) && errOf(r).startsWith("connection_changed:") && moved(dbPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true, [&]() {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            for (int i = all.size() - 1; i >= 0; --i)
+                if (all.at(i).name == QLatin1String("scratch")) all.remove(i);
+            DbConnections::saveAll(all);
+        });
+        EXPECT("execute_sql: the connection removed while the card waited -> not run",
+               !ok(r) && errOf(r).startsWith("connection_unknown:") && moved(dbPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true, [&]() {
+            QVector<DbConnections::Record> all = DbConnections::loadAll();
+            for (int i = all.size() - 1; i >= 0; --i)
+                if (all.at(i).name == QLatin1String("scratch")) all.remove(i);
+            DbConnections::Record again = original;
+            again.database = otherPath;
+            all.append(again);
+            DbConnections::saveAll(all);
+        });
+        EXPECT("execute_sql: removed and added again with another file -> not run",
+               !ok(r) && errOf(r).startsWith("connection_changed:") && moved(dbPath) == 0 && moved(otherPath) == 0);
+        restore();
+        r = callCard("execute_sql", ins, true);
+        EXPECT("execute_sql: unchanged, it runs on the connection the card showed",
+               ok(r) && moved(dbPath) == 1 && moved(otherPath) == 0);
+        r = callCard("execute_sql", {{"connection_name", "scratch"}, {"sql", "DELETE FROM t WHERE name = 'moved'"}}, true);
+        EXPECT("fixture: the row is removed again", ok(r) && moved(dbPath) == 0);
     }
     r = call("execute_sql", {{"connection_name", "scratch"}, {"sql", "DELETE FROM t; DROP TABLE t"}});
     EXPECT("execute_sql stacked statements refused", !ok(r) && errOf(r).contains("exactly one"));
@@ -909,6 +1006,201 @@ int main(int argc, char *argv[]) {
     EXPECT("hex_dump outside the workspace refused", !ok(r));
     r = callCard("clear_recent_files", {}, true);
     EXPECT("clear_recent_files empties the list", ok(r) && Config::instance().recentFiles.isEmpty());
+
+    {   // MCP columns are UTF-16 code units everywhere. find_in_tab always
+        // reported them; cursor_col / selection cols were QScintilla code
+        // points and insert_text / select_range took code points, so on
+        // "😀😀x" find_in_tab said column 5 and insert_text at column 5 went
+        // past the end of the line. ASCII results are unchanged.
+        writeFile(g_repo + "/cols.txt",
+                  QString::fromUtf8("😀😀x\nनमस्ते x\nabc x\n😀a😀x\n").toUtf8());
+        const qint64 tid = openFile(g_repo + "/cols.txt");
+        Editor *ed = editorById(tid);
+        EXPECT("cols: file opened", tid >= 0 && ed);
+        r = call("find_in_tab", {{"tab_id", tid}, {"query", "x"}, {"match_case", true}});
+        QHash<int, int> colOf;
+        for (const QJsonValue &m : res(r).value("matches").toArray())
+            colOf[m.toObject().value("line").toInt()] = m.toObject().value("column").toInt();
+        EXPECT("cols: find_in_tab reports UTF-16 columns (5, 8, 5, 6)",
+               colOf.value(1) == 5 && colOf.value(2) == 8 && colOf.value(3) == 5 && colOf.value(4) == 6);
+        const QStringList want = {QString::fromUtf8("😀😀Yx"), QString::fromUtf8("नमस्ते Yx"),
+                                  QStringLiteral("abc Yx"), QString::fromUtf8("😀a😀Yx")};
+        for (int line = 1; line <= 4 && ed; ++line) {
+            const int col = colOf.value(line);
+            // select_range on the hit selects exactly the hit, and the
+            // cursor / selection come back in the same unit.
+            r = call("select_range", {{"tab_id", tid}, {"start_line", line}, {"start_col", col},
+                                      {"end_line", line}, {"end_col", col + 1}});
+            const QByteArray tag = QByteArray::number(line);
+            EXPECT(("cols: select_range at the find column selects the hit, line " + tag).constData(),
+                   ok(r) && ed->selectedText() == "x");
+            const QJsonObject st = res(call("get_status"));
+            EXPECT(("cols: get_status cursor_col uses the same unit, line " + tag).constData(),
+                   st.value("cursor_line").toInt() == line && st.value("cursor_col").toInt() == col + 1);
+            const QJsonObject sel = st.value("selection").toObject();
+            EXPECT(("cols: get_status selection cols use the same unit, line " + tag).constData(),
+                   !st.contains("selection") ||
+                       (sel.value("start_col").toInt() == col && sel.value("end_col").toInt() == col + 1));
+            r = callCard("insert_text", {{"tab_id", tid}, {"line", line}, {"col", col}, {"text", "Y"}}, true);
+            QString got = ed->text(line - 1);
+            while (got.endsWith('\n') || got.endsWith('\r')) got.chop(1);
+            EXPECT(("cols: insert_text at the find column lands before the hit, line " + tag).constData(),
+                   ok(r) && got == want.at(line - 1));
+        }
+        // Project Search hands over a UTF-16 column; the cursor must land on
+        // the match, not past it (QScintilla's index counts code points).
+        writeFile(g_repo + "/ps-cols.txt", QString::fromUtf8("a😀😀needle\n").toUtf8());
+        ProjectSearch *ps = nullptr;
+        for (QAction *act : g_mw->findChildren<QAction *>())
+            if (act->property("npFeatureAction").toString() == QLatin1String("ProjectSearch")) {
+                act->trigger();
+                break;
+            }
+        pump(100);
+        ps = g_mw->findChild<ProjectSearch *>();
+        EXPECT("cols: Project Search opened (vacuity guard)", ps != nullptr);
+        if (ps) {
+            emit ps->openFileAtLineCol(g_repo + "/ps-cols.txt", 1, 6);  // 'n' is UTF-16 column 6
+            pump(100);
+            auto *tm = g_mw->findChild<TabManager *>();
+            Editor *pe = tm ? tm->editorAt(tm->currentIndex()) : nullptr;
+            int l = -1, idx = -1;
+            if (pe) pe->getCursorPosition(&l, &idx);
+            EXPECT("cols: a Project Search hit after emoji puts the cursor on the match",
+                   pe && l == 0 && idx == 3);
+        }
+        // A column inside a surrogate pair never splits the emoji.
+        if (ed) {
+            r = callCard("insert_text", {{"tab_id", tid}, {"line", 1}, {"col", 2}, {"text", "Z"}}, true);
+            QString got = ed->text(0);
+            while (got.endsWith('\n')) got.chop(1);
+            EXPECT("cols: a column inside an emoji inserts before it, never between its halves",
+                   ok(r) && got == QString::fromUtf8("Z😀😀Yx"));
+            ed->setModified(false);
+        }
+    }
+
+    {   // compare_with_file reads the file as UTF-8, not the system code page
+        // (ANSI on Windows turned Hindi into '?'): forced to windows-1252 here.
+        QTextCodec *const oldLocale = QTextCodec::codecForLocale();
+        QTextCodec::setCodecForLocale(QTextCodec::codecForName("windows-1252"));
+        const QString body = QString::fromUtf8("तुलना: नमस्ते दुनिया\nक्षत्रिय\n");
+        // ASCII file name: on Linux a forced locale codec also re-encodes
+        // file names, which is not what is under test.
+        writeFile(g_repo + "/compare-hi.txt", body.toUtf8());
+        r = call("compare_with_file", {{"path", g_repo + "/compare-hi.txt"}});
+        pump(100);
+        bool shown = false;
+        for (QWidget *w : QApplication::topLevelWidgets()) {
+            if (!w->isVisible() || w == g_mw) continue;
+            for (QsciScintilla *sc : w->findChildren<QsciScintilla *>())
+                if (sc->text().contains(QString::fromUtf8("तुलना: नमस्ते दुनिया"))) shown = true;
+            if (shown) { w->close(); break; }
+        }
+        EXPECT("compare_with_file shows a Hindi file intact", ok(r) && shown);
+        // UTF-16LE with a BOM and CRLF: the Text-mode read dropped every 0x0D
+        // byte before decoding (U+090D is 0D 09), shredding the text.
+        {
+            const QString t = QString::fromUtf8("a\r\nऍb č അ\r\n");
+            QByteArray b("\xFF\xFE");
+            for (const QChar c : t) { b.append(char(c.unicode() & 0xFF)); b.append(char(c.unicode() >> 8)); }
+            writeFile(g_repo + "/compare-u16.txt", b);
+            r = call("compare_with_file", {{"path", g_repo + "/compare-u16.txt"}});
+            pump(100);
+            bool intact = false;
+            for (QWidget *w : QApplication::topLevelWidgets()) {
+                if (!w->isVisible() || w == g_mw) continue;
+                for (QsciScintilla *sc : w->findChildren<QsciScintilla *>())
+                    if (sc->text().contains(QString::fromUtf8("ऍb č അ")) && sc->text().startsWith("a\n"))
+                        intact = true;
+                if (intact) { w->close(); break; }
+            }
+            EXPECT("compare_with_file reads a UTF-16LE CRLF file intact", ok(r) && intact);
+        }
+        QTextCodec::setCodecForLocale(oldLocale);
+    }
+
+    // ── closing the window while approved requests are still running ──
+    // A git wrapper first on PATH makes fetch sleep, a recursive CTE keeps
+    // SQLite busy, a local server never answers. Deleting the window must
+    // answer each request in English, not leave it unanswered.
+    {
+        auto approveNext = [](const QString &verb, const QJsonObject &args) {
+            send(verb, args);
+            QFrame *card = liveCard();
+            if (card) card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+            pump(50);
+            return card != nullptr;
+        };
+        QTemporaryDir bin;
+        const QByteArray oldPath = qgetenv("PATH");
+        bool gitRunning = false;
+#ifndef Q_OS_WIN
+        if (haveGit) {
+            const QString realGit = QStandardPaths::findExecutable("git");
+            QFile wrapper(bin.path() + "/git");
+            wrapper.open(QIODevice::WriteOnly);
+            wrapper.write(QStringLiteral("#!/bin/sh\n"
+                                         "for a in \"$@\"; do [ \"$a\" = fetch ] && exec sleep 30; done\n"
+                                         "exec '%1' \"$@\"\n").arg(realGit).toUtf8());
+            wrapper.close();
+            wrapper.setPermissions(wrapper.permissions() | QFileDevice::ExeOwner);
+            qputenv("PATH", bin.path().toUtf8() + ":" + oldPath);
+            if (approveNext("git_fetch", {})) {
+                QElapsedTimer w;
+                w.start();
+                while (!gitRunning && w.elapsed() < 5000) {
+                    pump(20);
+                    for (QProcess *p : g_mw->findChildren<QProcess *>())
+                        if (p->state() == QProcess::Running && p->arguments().contains("fetch"))
+                            gitRunning = true;
+                }
+            }
+            EXPECT("an approved git_fetch is running when the window is deleted", gitRunning);
+        }
+#endif
+        callCard("add_connection", {{"name", "closing"}, {"driver", "QSQLITE"},
+                                    {"database", work.path() + "/closing.db"}}, true);
+        callCard("execute_sql", {{"connection_name", "closing"},
+                                 {"sql", "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"}}, true);
+        const bool sqlCard = approveNext(
+            "execute_sql", {{"connection_name", "closing"},
+                            {"sql", "INSERT INTO t (name) WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL "
+                                    "SELECT x + 1 FROM c WHERE x < 20000000) SELECT count(*) FROM c"}});
+        EXPECT("a slow execute_sql was approved", sqlCard);
+        QTcpServer silent;
+        silent.listen(QHostAddress::LocalHost, 0);
+        const bool restCard = approveNext(
+            "rest_request", {{"method", "GET"},
+                             {"url", QStringLiteral("http://127.0.0.1:%1/hang").arg(silent.serverPort())}});
+        QElapsedTimer w;
+        w.start();
+        while (!silent.hasPendingConnections() && w.elapsed() < 5000) pump(20);
+        EXPECT("a rest_request to a server that never answers was sent",
+               restCard && silent.hasPendingConnections());
+
+        QElapsedTimer t;
+        t.start();
+        delete g_mw;
+        g_mw = nullptr;
+        const qint64 ms = t.elapsed();
+        EXPECT("deleting the window returns promptly", ms < 5000);
+        QStringList answers;
+        for (int k = 0; k < 3; ++k) {
+            const QJsonObject r2 = readObj(1500);
+            if (r2.contains("timeout")) break;
+            answers << (ok(r2) ? res(r2).value("error").toString() : errOf(r2));
+        }
+        const QString all = answers.join(QStringLiteral(" | "));
+        if (gitRunning)
+            EXPECT("the pending git_fetch is told Notepatra is closing",
+                   answers.contains("git fetch cancelled: Notepatra is closing"));
+        EXPECT(qPrintable("the pending execute_sql is told Notepatra is closing (" + all + ")"),
+               all.contains("execute_sql cancelled: Notepatra is closing"));
+        EXPECT("the pending rest_request is told Notepatra is closing",
+               answers.contains("rest_request cancelled: Notepatra is closing"));
+        qputenv("PATH", oldPath);
+    }
 
     delete g_mw;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

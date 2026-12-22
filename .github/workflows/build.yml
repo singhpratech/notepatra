@@ -31,7 +31,16 @@ jobs:
             qtbase5-dev libqscintilla2-qt5-dev \
             libqt5charts5-dev libqt5sql5-sqlite \
             qtwebengine5-dev libqt5webenginewidgets5 \
-            libqt5svg5-dev qt5-image-formats-plugins
+            libqt5svg5-dev qt5-image-formats-plugins \
+            qttools5-dev qttools5-dev-tools \
+            fonts-noto-core fonts-noto-cjk
+          # qttools5-dev(-tools): lrelease/lupdate + Qt5LinguistTools for the
+          # UI translations (CMake fails without them). fonts-noto-core
+          # (Noto Sans Devanagari) and fonts-noto-cjk: test_i18n_render checks
+          # Hindi shaping and CJK glyphs and SKIPS without a font for the script.
+
+      - name: Check UI translations (i18n-check)
+        run: bash scripts/i18n-check.sh
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable @ 2026-05-14
@@ -287,25 +296,31 @@ jobs:
           bash scripts/linux-launch-smoke.sh "$APPIMAGE" 8
 
       # Tests that need DuckDB (the DuckDB wrapper, the database tree on
-      # DuckDB files, MCP describe on a DuckDB file). No Lite tree builds them,
-      # so they run here, in the existing build-full tree, configured with the
-      # same flags as above plus -DBUILD_TESTING=ON. LAST in the job, after
-      # every upload and smoke test, and it builds only these three test
-      # targets: no shipped artifact is rebuilt, repacked or uploaded again.
+      # DuckDB files, MCP describe on a DuckDB file, and the DuckDB sections
+      # of test_ai_agent_loop and test_preview_pane, which the Lite trees
+      # compile without). No Lite tree builds them, so they run here, in the
+      # existing build-full tree, configured with the same flags as above plus
+      # -DBUILD_TESTING=ON. LAST in the job, after every upload and smoke
+      # test, and it builds only these five test targets: no shipped artifact
+      # is rebuilt, repacked or uploaded again. test_preview_pane renders
+      # with WebEngine, so it runs on a private X server.
       - name: Full-only DuckDB tests (build-full)
-        timeout-minutes: 30
+        timeout-minutes: 45
         shell: bash
         run: |
           cd build-full
           cmake .. -DCMAKE_BUILD_TYPE=Release -DNOTEPATRA_WITH_WEBENGINE=ON -DBUILD_TESTING=ON
           cmake --build . --parallel "$(nproc)" \
-            --target test_duckdb test_db_query_runner test_mcp_host_control
-          for T in test_duckdb test_db_query_runner test_mcp_host_control; do
+            --target test_duckdb test_db_query_runner test_mcp_host_control test_ai_agent_loop test_preview_pane
+          for T in test_duckdb test_db_query_runner test_mcp_host_control test_ai_agent_loop test_preview_pane; do
             LISTED=$(ctest -N -R "^${T}\$")
             grep -q "Total Tests: 1" <<<"$LISTED" || { echo "::error::$T is not registered in build-full"; echo "$LISTED"; exit 1; }
           done
           QT_QPA_PLATFORM=offscreen NOTEPATRA_NO_UPDATE_CHECK=1 \
-            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_mcp_host_control)$'
+            ctest --output-on-failure -R '^(test_duckdb|test_db_query_runner|test_mcp_host_control|test_ai_agent_loop)$'
+          # The runner's AppArmor blocks Chromium's user-namespace sandbox.
+          QT_QPA_PLATFORM=xcb NOTEPATRA_NO_UPDATE_CHECK=1 QTWEBENGINE_DISABLE_SANDBOX=1 \
+            xvfb-run -a ctest --output-on-failure -R '^test_preview_pane$'
 
   build-linux-arm:
     runs-on: ubuntu-24.04-arm
@@ -321,7 +336,14 @@ jobs:
             qtbase5-dev libqscintilla2-qt5-dev \
             libqt5charts5-dev libqt5sql5-sqlite \
             qtwebengine5-dev libqt5webenginewidgets5 \
-            libqt5svg5-dev qt5-image-formats-plugins
+            libqt5svg5-dev qt5-image-formats-plugins \
+            qttools5-dev qttools5-dev-tools \
+            fonts-noto-core fonts-noto-cjk
+          # qttools5-dev(-tools): lrelease/lupdate + Qt5LinguistTools for the
+          # UI translations (CMake fails without them). fonts-noto-core and
+          # fonts-noto-cjk as in the x64 job: test_i18n_render and
+          # test_i18n_ui_audit check Hindi and CJK glyphs, which the runner's
+          # default fonts do not have.
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable @ 2026-05-14
@@ -525,6 +547,10 @@ jobs:
         run: |
           brew install qt@5 cmake
           QT_PATH=$(brew --prefix qt@5)
+          # qt@5 ships the Linguist tools the UI translations need (lrelease,
+          # lupdate, lib/cmake/Qt5LinguistTools); fail here, by name, if not.
+          test -x "$QT_PATH/bin/lrelease" && test -f "$QT_PATH/lib/cmake/Qt5LinguistTools/Qt5LinguistToolsConfig.cmake" \
+            || { echo "::error::qt@5 has no lrelease / Qt5LinguistTools: UI translations cannot be built"; exit 1; }
           export PATH="$QT_PATH/bin:$PATH"
           export PKG_CONFIG_PATH="$QT_PATH/lib/pkgconfig:$PKG_CONFIG_PATH"
           curl -L -o qscintilla.tar.gz \
@@ -1396,6 +1422,26 @@ jobs:
           # Qt SQL is part of base Qt; SQLite driver also ships by default.
           modules: 'qtcharts qtwebengine'
           dir: '${{ runner.temp }}/Qt'
+
+      # v0.1.139 — the UI translations are compiled at build time and CMake
+      # fails without Qt5LinguistTools. install-qt-action installs every
+      # archive of the Qt 5.15.2 desktop package by default (no `archives:`
+      # input above), qttools with lrelease.exe among them; fail here, by
+      # name, if that ever stops being true.
+      - name: Check Qt Linguist tools (lrelease)
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $lr  = Get-ChildItem -Path "$env:RUNNER_TEMP\Qt" -Recurse -Filter "lrelease.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          $cfg = Get-ChildItem -Path "$env:RUNNER_TEMP\Qt" -Recurse -Filter "Qt5LinguistToolsConfig.cmake" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $lr -or -not $cfg) {
+            Write-Host "::error::Qt 5.15.2 from install-qt-action has no lrelease.exe or Qt5LinguistToolsConfig.cmake: the UI translations cannot be built"
+            exit 1
+          }
+          & $lr.FullName -version
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::$($lr.FullName) does not run"; exit 1 }
+          Write-Host "lrelease: $($lr.FullName)"
+          Write-Host "Qt5LinguistTools: $($cfg.FullName)"
 
       - name: Install OpenSSL 1.1 runtime DLLs (for QNetworkAccessManager HTTPS)
         shell: pwsh

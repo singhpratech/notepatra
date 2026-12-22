@@ -27,9 +27,12 @@ struct Request {
 
 struct ImportResult {
     bool ok = false;
-    QString error;      // set when ok == false
+    QString error;      // set when ok == false (English: MCP returns it)
     Request request;
-    QStringList notes;  // things that were ignored or not applied
+    QStringList notes;  // things that were ignored or not applied (English)
+    // The same texts in the UI language, for the REST panel.
+    QString errorLocalized;
+    QStringList notesLocalized;
 };
 
 ImportResult fromCurl(const QString &command);

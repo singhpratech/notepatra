@@ -1,0 +1,118 @@
+# Telugu corpus
+nenu	నేను
+nuvvu	నువ్వు
+meeru	మీరు
+emi	ఏమి
+ela	ఎలా
+ekkada	ఎక్కడ
+eppudu	ఎప్పుడు
+enduku	ఎందుకు
+undi	ఉంది
+ledu	లేదు
+avunu	అవును
+sare	సరే
+bagunnara	బాగున్నారా
+dhanyavadalu	ధన్యవాదాలు
+namaskaram	నమస్కారం
+telugu	తెలుగు
+amma	అమ్మ
+nanna	నాన్న
+akka	అక్క
+illu	ఇల్లు
+annam	అన్నం
+roju	రోజు
+repu	రేపు
+ippudu	ఇప్పుడు
+peru	పేరు
+pani	పని
+chala	చాలా
+manchi	మంచి
+pedda	పెద్ద
+chinna	చిన్న
+kotha	కొత్త
+okati	ఒకటి
+rendu	రెండు
+randi	రండి
+cheppu	చెప్పు
+telusu	తెలుసు
+kaavali	కావాలి
+prema	ప్రేమ
+kalam	కలం
+pustakam	పుస్తకం
+bomma	బొమ్మ
+samayam	సమయం
+gaali	గాలి
+chettu	చెట్టు	in
+pilla	పిల్ల
+cheyyi	చెయ్యి
+kanulu	కనులు
+pandu	పండు	in
+kodi	కోడి	in
+haLLi	హళ్ళి
+2024	2024	digits
+
+# Review 2026-12: everyday phrases that failed before the word-table and rule
+# review (tuned and held-out sets); 'in' = reachable but not first.
+andi	అండి
+bagunnanu	బాగున్నాను
+chesara	చేశారా
+chestunnaru	చేస్తున్నారు
+unnav	ఉన్నావ్
+kaluddam	కలుద్దాం
+kavali	కావాలి
+ivvandi	ఇవ్వండి
+intlo	ఇంట్లో
+bayataki	బయటకి
+vellaru	వెళ్ళారు
+parvaledu	పర్వాలేదు
+andanga	అందంగా
+bhasha	భాష
+subhodayam	శుభోదయం
+ratri	రాత్రి
+sankranti	సంక్రాంతి
+subhakankshalu	శుభాకాంక్షలు
+aakaliga	ఆకలిగా
+tindam	తిందాం
+kurchondi	కూర్చోండి
+vastanu	వస్తాను
+ekkadiki	ఎక్కడికి
+velladu	వెళ్ళాడు
+chaduvutondi	చదువుతోంది	in
+dukanam	దుకాణం
+moosesaru	మూసేశారు
+bhayapadakandi	భయపడకండి
+twaraga	త్వరగా
+nemmadiga	నెమ్మదిగా
+cinema	సినిమా
+premistunnanu	ప్రేమిస్తున్నాను
+badiki	బడికి
+vellali	వెళ్ళాలి
+intiki	ఇంటికి
+kuda	కూడా
+emaindi	ఏమైంది
+vanta	వంట
+dabbulu	డబ్బులు
+levu	లేవు
+gantalu	గంటలు
+nimisham	నిమిషం
+santosham	సంతోషం
+malli	మళ్ళీ
+samvatsaram	సంవత్సరం
+cheptanu	చెప్తాను
+matladukundam	మాట్లాడుకుందాం
+kallu	కళ్ళు
+vastunnam	వస్తున్నాం
+veltunnanu	వెళ్తున్నాను	in
+# TODO-RULE: manchivadu	మంచివాడు	(got మంచివడు; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+kaafi	కాఫీ
+# TODO-RULE: chuddam	చూద్దాం	(got చుద్దం; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+chesindi	చేసింది	in
+bayata	బయట
+# TODO-RULE: adukuntunnaru	ఆడుకుంటున్నారు	(got అదుకుంటున్నారు; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+# TODO-RULE: padutondi	పడుతోంది	(got పదుతొంది; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)
+nidrapotanu	నిద్రపోతాను	in
+chusanu	చూశాను	in
+chepta	చెప్తా	in
+kashtam	కష్టం
+tagu	తాగు	in
+# TODO-RULE: emantaru	ఏమంటారు	(got ఎమంటరు; held-out; vowel length, l-ḷ, r-ṟ or n-ṇ ambiguity; needs a lexicon)

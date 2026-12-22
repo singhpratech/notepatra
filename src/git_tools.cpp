@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "git_tools.h"
+#include "unicode_text.h"
 
 #include <QByteArray>
 #include <QDir>
@@ -99,7 +100,14 @@ GitRunResult runGit(const QStringList &argv, const QString &workspaceRoot) {
     GitRunResult res;
     QProcess proc;
     proc.setWorkingDirectory(workspaceRoot);
-    proc.start("git", argv);
+    // A path argument names one path: "*" or ".e*" must not reach the files
+    // the deny-list refuses by name.
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("GIT_LITERAL_PATHSPECS"), QStringLiteral("1"));
+    proc.setProcessEnvironment(env);
+    // core.quotePath=false: print non-ASCII file names as UTF-8, not as
+    // "\340\244\260..." octal escapes (diff headers, --name-only, status).
+    proc.start("git", QStringList{"-c", "core.quotePath=false"} + argv);
     if (!proc.waitForStarted(2000)) {
         res.started = false;
         res.stderrBytes = "git executable could not be started";
@@ -163,7 +171,9 @@ QJsonObject capDiffPayload(const QByteArray &raw, int capBytes) {
         out["size_bytes"] = raw.size();
         return out;
     }
-    QByteArray clipped = raw.left(capBytes);
+    // Cut on a character / cluster boundary: a cut inside a 3-byte Hindi
+    // letter used to end the text in U+FFFD.
+    const QByteArray clipped = NpText::utf8PrefixAtGrapheme(raw, capBytes);
     QString text = QString::fromUtf8(clipped);
     text += QString("\n[... truncated — diff is %1 bytes; first %2 KB shown ...]")
                 .arg(raw.size()).arg(capBytes / 1024);

@@ -114,6 +114,30 @@ int main(int argc, char *argv[]) {
               !out.contains("line 2999\n"));
     }
 
+    // 4b. A long line with no newline near the cap: the cut used to land
+    //     anywhere, e.g. right after a virama or between an emoji's halves.
+    {
+        const QString unit = QString::fromUtf8("क्षत्रिय😀श्रम");
+        bool clean = true;
+        QString bad;
+        for (int pad = 0; pad < unit.size() + 1 && clean; ++pad) {
+            QString text(pad, QLatin1Char('x'));
+            while (text.size() < 13000) text += unit;
+            const QString out = AiContext::buildWorkspaceContextBlock("/ws/hi.txt", text, {}, "/ws");
+            const int m = out.indexOf(QStringLiteral("\n… [truncated"));
+            const int start = out.indexOf(QStringLiteral("```\n")) + 4;
+            if (m < 0 || start < 4) { clean = false; bad = "no truncation marker"; break; }
+            const QString body = out.mid(start, m - start);
+            const QChar last = body.at(body.size() - 1);
+            if (!text.startsWith(body) || last.isHighSurrogate() || last.combiningClass() == 9 ||
+                text.at(body.size()).isMark()) {
+                clean = false;
+                bad = QStringLiteral("pad %1 ends with U+%2").arg(pad).arg(last.unicode(), 4, 16);
+            }
+        }
+        check("long Hindi line — cut between clusters (every offset)", clean, bad);
+    }
+
     // 5. Many other tabs → combined excerpt budget respected; at most
     //    ~10 KB of "other file" body emitted.
     {

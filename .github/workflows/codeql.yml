@@ -41,7 +41,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake \
             qtbase5-dev libqscintilla2-qt5-dev \
-            libqt5charts5-dev libqt5sql5-sqlite
+            libqt5charts5-dev libqt5sql5-sqlite \
+            qttools5-dev qttools5-dev-tools
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable @ 2026-05-14

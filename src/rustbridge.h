@@ -6,6 +6,7 @@
 #include <QString>
 #include <QByteArray>
 #include <QVector>
+#include <QStringList>
 #include <notepad_core.h>
 
 /**
@@ -51,10 +52,24 @@ struct Match {
 
 QVector<Match> findAll(const QString &text, const QString &pattern,
                        bool isRegex, bool caseSensitive, bool wholeWord);
+// Matches starting in [from, to) of UTF-8 bytes searched in place (no copy;
+// the whole buffer is the context for ^ and \b), at most `limit` of them.
+// `text` with the regex matches `spans` (byte ranges into its UTF-8, in
+// order) replaced by `replacement` expanded per match, one compiled regex.
+QString replaceSpans(const QString &text, const QString &pattern, bool caseSensitive,
+                     const QString &replacement, const QVector<Match> &spans);
+QVector<Match> findFrom(const char *data, qint64 len, const QByteArray &pattern,
+                        bool isRegex, bool caseSensitive, qint64 from, qint64 to,
+                        qint64 limit);
 size_t countMatches(const QString &text, const QString &pattern,
                     bool isRegex, bool caseSensitive);
 QString replaceAll(const QString &text, const QString &pattern,
                    const QString &replacement, bool isRegex, bool caseSensitive);
+// Escape a literal for the patterns above. Use this, never
+// QRegularExpression::escape: Qt escapes every non-ASCII character and the
+// Rust regex engine rejects those escapes, so a whole-word search for
+// "café" or a Hindi/CJK word silently matched nothing.
+QString regexEscape(const QString &literal);
 
 // Hashing
 QString computeHash(const QByteArray &data, int algo);
@@ -120,6 +135,23 @@ QString minifyHtml(const QString &text, QString *message = nullptr);
 QString fixBrackets(const QString &text);
 QString fixBracketsReport(const QString &text);
 QString checkBrackets(const QString &text);
+
+// Phonetic typing. Schemes in priority order; candidates best first (at most
+// 8), empty for an unknown scheme, empty input or non-Latin input. `exact`
+// (optional) receives the rule-only reading, always one of the candidates.
+struct TranslitScheme {
+    QString id;         // "hi", "ko-2set", ...
+    QString name;       // English name
+    QString native;     // name in its own script
+    QString script;     // ISO 15924 code ("Deva", "Hang", ...)
+    QString kind;       // "phonetic", "keyboard", "accents" or "tones"
+    bool nativeDigits;  // flags bit 0 applies (Hindi)
+    QString wordChars;  // punctuation the scheme reads inside a word
+};
+
+QVector<TranslitScheme> translitSchemes();
+QStringList translitConvert(const QString &scheme, const QString &input, bool nativeDigits,
+                            QString *exact = nullptr);
 
 } // namespace RustCore
 

@@ -11,6 +11,8 @@
 #include "tabmanager.h"
 #include "config.h"
 #include "mcp_bridge.h"
+#include "fmtpanel.h"
+#include "gitpanel.h"
 
 #include <QAction>
 #include <QApplication>
@@ -18,6 +20,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QFrame>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -29,7 +32,11 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTranslator>
+#include <QDialog>
+#include <QTimer>
 
+#include <algorithm>
 #include <cstdio>
 
 static int g_pass = 0, g_fail = 0;
@@ -83,6 +90,18 @@ QFrame *liveCard(int timeoutMs = 5000) {
 }
 
 QString lastCardText;
+
+// Approval-card wording is UI text (the card is in the window; nothing on it
+// goes over the socket). Under a UI language (scripts/i18n-suite.sh) it is
+// translated, so English wording is checked only while the card heading is
+// English. Names, paths, hosts, SQL and file lists the card quotes, and every
+// reply on the wire, are checked in any language.
+bool cardSays(const QString &card, const char *wording) {
+    static const char kHeading[] = "AI tool (MCP) requests: %1";
+    static const bool english =
+        QCoreApplication::translate("McpBridge", kHeading) == QLatin1String(kHeading);
+    return !english || card.contains(QLatin1String(wording));
+}
 
 // Write verb: wait for the card, click Approve or Deny, return the response.
 QJsonObject callCard(const QString &verb, const QJsonObject &args, bool approve) {
@@ -168,7 +187,7 @@ int main(int argc, char *argv[]) {
     QJsonObject r = callCard("transform_lines", {{"tab_id", lt}, {"op", "sort_asc"}}, false);
     EXPECT("transform_lines Deny leaves the buffer", le->text() == "b\na\nc\n" && !le->isModified());
     EXPECT("card names tool, tab, op and scope",
-           lastCardText.contains("transform_lines in 'lines.txt': sort_asc on the whole document"));
+           cardSays(lastCardText, "transform_lines in 'lines.txt': sort_asc on the whole document"));
     r = callCard("transform_lines", {{"tab_id", lt}, {"op", "sort_asc"}}, true);
     // RustCore::sortLines drops the final newline; the menu does the same.
     EXPECT("transform_lines Approve sorts", ok(r) && le->text() == "a\nb\nc");
@@ -183,7 +202,8 @@ int main(int argc, char *argv[]) {
     {
         QAction *menuSortAsc = nullptr;
         for (QAction *a : g_mw->findChildren<QAction *>())
-            if (a->text() == QStringLiteral("Sort Lexicographically &Ascending")) menuSortAsc = a;
+            if (a->text() == QCoreApplication::translate("MainWindow", "Sort Lexicographically &Ascending"))
+                menuSortAsc = a;
         g_mw->findChild<TabManager *>()->setCurrentWidget(le);
         pump(20);
         if (menuSortAsc) menuSortAsc->trigger();
@@ -216,7 +236,7 @@ int main(int argc, char *argv[]) {
     // all_open: one card, every tab and its count.
     r = callCard("apply_edit", {{"find", "and"}, {"replace", "&"}, {"all", true},
                                 {"scope", "all_open"}, {"match_case", false}}, false);
-    EXPECT("all_open card lists the scope", lastCardText.contains("open tab(s)"));
+    EXPECT("all_open card lists the scope", cardSays(lastCardText, "open tab"));
     EXPECT("all_open Deny changed nothing", pe->text() == "price $1.50 and $1\n");
 
     // ── comment_lines / line_edit / set_eol on a Python file ──
@@ -227,6 +247,15 @@ int main(int argc, char *argv[]) {
                                    {"action", "comment"}}, true);
     EXPECT("comment_lines uses the language's line comment",
            ok(r) && pye->text() == "# x = 1\n# y = 2\n");
+    // Emoji on the last line: the selection end is a code-point index, and
+    // a UTF-16 length used to reach into the next line and comment it too.
+    writeFile(d + "/emoji.py", QString::fromUtf8("x = '😀😀'\ny = 2\nz = 3\n").toUtf8());
+    const qint64 em = openFile(d + "/emoji.py");
+    Editor *eme = editorById(em);
+    r = callCard("comment_lines", {{"tab_id", em}, {"start_line", 1}, {"end_line", 1},
+                                   {"action", "comment"}}, true);
+    EXPECT("comment_lines on an emoji line comments that line only",
+           ok(r) && eme && eme->text() == QString::fromUtf8("# x = '😀😀'\ny = 2\nz = 3\n"));
     r = callCard("line_edit", {{"tab_id", py}, {"line", 1}, {"op", "duplicate"}}, true);
     EXPECT("line_edit duplicate", ok(r) && pye->lines() >= 4 && pye->text().startsWith("# x = 1\n# x = 1\n"));
     r = callCard("set_eol", {{"tab_id", py}, {"eol", "crlf"}}, true);
@@ -357,7 +386,7 @@ int main(int argc, char *argv[]) {
         me->setSelection(0, 0, 0, 4);
         QAction *bold = nullptr;
         for (QAction *a : g_mw->findChildren<QAction *>())
-            if (a->text() == QString::fromUtf8("Selection → Bold")) bold = a;
+            if (a->text() == QCoreApplication::translate("MainWindow", "Selection → Bold")) bold = a;
         if (bold) bold->trigger();
         EXPECT("Tools > Markdown Converter > Bold still works", me->text() == "**word**\n");
         r = call("markdown_convert", {{"text", "word"}, {"op", "bold"}});
@@ -394,6 +423,145 @@ int main(int argc, char *argv[]) {
     EXPECT("close_tab discard after approval", ok(r) && !editorById(pt));
     r = call("activate_tab", {{"tab_id", ct}});
     EXPECT("a closed tab's id is an error", !ok(r));
+
+    // ── list_open_tabs: tool tabs keep their English title on the wire ──
+    // A pseudo translator makes every UI string visibly non-English; the tab
+    // bar shows that, while MCP clients still see "Password Generator".
+    {
+        struct PseudoTranslator : QTranslator {
+            bool isEmpty() const override { return false; }
+            QString translate(const char *, const char *src, const char *, int) const override {
+                return QStringLiteral("\u1E8A[") + QString::fromUtf8(src) + QLatin1Char(']');
+            }
+        } pseudo;
+        QCoreApplication::installTranslator(&pseudo);
+        // Nothing here may bring up a box: on the offscreen platform on
+        // Windows any QMessageBox crashes the process. One that comes anyway
+        // is closed (so the run ends here too) and named by a failed check.
+        QStringList boxes;
+        QTimer noModal;
+        QObject::connect(&noModal, &QTimer::timeout, [&boxes] {
+            if (auto *dlg = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                boxes << dlg->windowTitle();
+                dlg->reject();
+            }
+        });
+        noModal.start(50);
+        const char *const keys[] = {"PasswordGenerator", "JSONTools", "Diagram"};
+        for (const char *key : keys)
+            for (QAction *a : g_mw->findChildren<QAction *>())
+                if (a->property("npFeatureAction").toString() == QLatin1String(key)) {
+                    a->trigger();
+                    break;
+                }
+        pump(100);
+        auto *tm = g_mw->findChild<TabManager *>();
+        QStringList shown;
+        for (int i = 0; i < tm->count(); ++i) shown << tm->tabText(i);
+        EXPECT("the tool tabs are shown in the pseudo language",
+               shown.contains(QStringLiteral("\u1E8A[Password Generator]")) &&
+                   shown.contains(QStringLiteral("\u1E8A[JSON Tools]")) &&
+                   shown.contains(QStringLiteral("\u1E8A[Diagram]")));
+        QStringList titles;
+        for (const QJsonValue &v : res(call("list_open_tabs")).value("tabs").toArray())
+            titles << v.toObject().value("title").toString();
+        EXPECT("list_open_tabs reports the tool tabs' English titles",
+               titles.contains("Password Generator") && titles.contains("JSON Tools") &&
+                   titles.contains("Diagram"));
+        EXPECT("no translated title goes over the wire",
+               !titles.join(QLatin1Char('|')).contains(QChar(0x1E8A)));
+        EXPECT("a document keeps its file name",
+               std::any_of(titles.cbegin(), titles.cend(),
+                           [](const QString &t) { return t.startsWith("lines.txt"); }));
+
+        // Diff tabs are titled from data: English on the wire too. The two
+        // sides differ in more than spaces: Compare ignores spaces by
+        // default and announces identical sides with a box.
+        if (auto *json = g_mw->findChild<FormatterPanel *>()) {
+            json->recordFix("{\"a\":1}", "{\n  \"a\": 1\n}",
+                            QCoreApplication::translate("FormatterTools", "Format"), "Format");
+            for (QPushButton *b : json->findChildren<QPushButton *>())
+                if (b->text() == QCoreApplication::translate("FormatterPanel", "Show Diff"))
+                    b->click();
+        }
+        if (auto *git = g_mw->findChild<QAction *>(QStringLiteral("actGitIntegration")))
+            git->trigger();
+        pump(50);
+        if (auto *gp = qobject_cast<GitPanel *>(tm->currentWidget()))
+            emit gp->openDiffInTabWithGit(
+                QCoreApplication::translate("GitPanel", "Diff · %1").arg("a.txt"), "x\n", "y\n",
+                d, "sub/a.txt");
+        pump(100);
+        QStringList diffShown;
+        for (int i = 0; i < tm->count(); ++i) diffShown << tm->tabText(i);
+        QStringList diffWire;
+        for (const QJsonValue &v : res(call("list_open_tabs")).value("tabs").toArray())
+            diffWire << v.toObject().value("title").toString();
+        EXPECT(qPrintable(QStringLiteral("Diff tabs show the translated title (%1)")
+                              .arg(diffShown.join(" | "))),
+               diffShown.contains(QStringLiteral("\u1E8A[Diff: %1]").arg("\u1E8A[Format]")) &&
+                   diffShown.contains(QStringLiteral("\u1E8A[Diff · %1]").arg("a.txt")));
+        EXPECT(qPrintable(QStringLiteral("list_open_tabs names Diff tabs in English (%1)")
+                              .arg(diffWire.join(" | "))),
+               diffWire.contains("Diff: Format") && diffWire.contains(QString::fromUtf8("Diff · a.txt")) &&
+                   !diffWire.join(QLatin1Char('|')).contains(QChar(0x1E8A)));
+
+        // Rename that cannot save first (Hindi in an ISO-8859-1 tab): MCP gets
+        // the English reason, the Rename dialog the translated one.
+        writeFile(d + "/enc.txt", "plain\n");
+        const qint64 et = openFile(d + "/enc.txt");
+        Editor *ee = editorById(et);
+        if (ee) {
+            ee->setEncoding(QStringLiteral("ISO-8859-1"));
+            ee->setText(QString::fromUtf8("\xe0\xa4\xa8\xe0\xa4\xae\n"));
+        }
+        r = callCard("rename_file", {{"tab_id", et}, {"new_name", "enc2.txt"}}, true);
+        const QString wire = r.value("error").toString();
+        EXPECT("rename_file that cannot save first fails in English",
+               !ok(r) && wire.contains("Could not save the current changes first:") &&
+                   wire.contains("ISO-8859-1 cannot store") && !wire.contains(QChar(0x1E8A)));
+        int ei = -1;
+        for (int i = 0; i < tm->count(); ++i)
+            if (tm->editorAt(i) == ee) ei = i;
+        QString en, shownErr;
+        const auto rr = g_mw->renameTabFile(ei, QStringLiteral("enc3.txt"), &en, &shownErr);
+        EXPECT("the Rename dialog's copy is translated, the MCP copy is not",
+               rr == MainWindow::RenameResult::SaveFailed && en == wire &&
+                   shownErr.startsWith(QStringLiteral("\u1E8A[Could not save the current changes "
+                                                      "first: \u1E8A[ISO-8859-1 cannot store")));
+        EXPECT("nothing was renamed",
+               QFileInfo::exists(d + "/enc.txt") && !QFileInfo::exists(d + "/enc2.txt") &&
+                   !QFileInfo::exists(d + "/enc3.txt"));
+        if (ee) ee->setModified(false);
+
+        // A rename the system refuses: Qt's own error text follows the UI
+        // language (qtbase_<lang>, here the pseudo translator); MCP stays English.
+        // The file is no longer watched before it is deleted, so no "File
+        // Deleted" box asks about it (this checks the rename, not the watcher).
+        writeFile(d + "/gone.txt", "x\n");
+        const qint64 gt = openFile(d + "/gone.txt");
+        for (QFileSystemWatcher *w : g_mw->findChildren<QFileSystemWatcher *>())
+            for (const QString &f : w->files())
+                if (QFileInfo(f) == QFileInfo(d + "/gone.txt")) w->removePath(f);
+        QFile::remove(d + "/gone.txt");
+        r = callCard("rename_file", {{"tab_id", gt}, {"new_name", "gone2.txt"}}, true);
+        const QString gw = r.value("error").toString();
+        EXPECT(qPrintable(QStringLiteral("a refused rename reaches MCP in English (%1)").arg(gw)),
+               !ok(r) && gw.contains("Source file does not exist") && !gw.contains(QChar(0x1E8A)));
+        int gi = -1;
+        for (int i = 0; i < tm->count(); ++i)
+            if (tm->editorAt(i) == editorById(gt)) gi = i;
+        QString gen, gshown;
+        g_mw->renameTabFile(gi, QStringLiteral("gone3.txt"), &gen, &gshown);
+        EXPECT(qPrintable(QStringLiteral("the dialog keeps Qt's translated text (%1)").arg(gshown)),
+               gshown == QStringLiteral("\u1E8A[Source file does not exist.]") && gen == gw);
+        pump(100);
+        noModal.stop();
+        EXPECT(qPrintable(QStringLiteral("no box came up in the translated-title checks (%1)")
+                              .arg(boxes.join(" | "))),
+               boxes.isEmpty());
+        QCoreApplication::removeTranslator(&pseudo);
+    }
 
     delete g_mw;
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

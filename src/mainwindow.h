@@ -28,6 +28,7 @@
 #include "searchresults.h"
 #include "welcome.h"
 #include "projectsearch.h"
+#include <QElapsedTimer>
 #include "themes.h"
 #include "config.h"
 // QVector<TodoRow> member (m_noterUndelivered) needs the complete type.
@@ -40,6 +41,10 @@ class QMenu;
 class NotesPanel;
 class NotesReminderEngine;
 class PreviewPane;
+class VirtualKeyboard;
+class TypingComposer;
+class QActionGroup;
+class EmojiPicker;
 struct McpEditorHost;
 
 class MainWindow : public QMainWindow {
@@ -49,7 +54,14 @@ public:
     // reads or writes session/recovery state — can't clobber the primary's
     // session.json or destroy its crash evidence.
     explicit MainWindow(bool standaloneNoSession = false);
+    ~MainWindow() override;
     Editor *currentEditor();
+
+    // Phonetic typing in this window (the language is global, in Config).
+    // The composer exists only once typing was first turned on.
+    TypingComposer *typingComposer() const { return m_typing; }
+    bool typingEnabled() const;
+    void setTypingEnabled(bool on);
 
     // ── Workspace roots ──────────────────────────────────────────────────
     //
@@ -117,9 +129,12 @@ public:
     QStringList pendingStartupNotices() const { return m_startupNotices; }
 
     // Rename the file behind tab `idx` in place; never overwrites an existing file.
+    // errorOut is English (MCP), errorLocalized the same text for the dialog.
+    // `checkOnly`: validate the name and touch nothing (Renamed = it would go ahead).
     enum class RenameResult { Renamed, Unchanged, NoFile, InvalidName, TargetExists,
                               SaveFailed, RenameFailed };
-    RenameResult renameTabFile(int idx, const QString &newName, QString *errorOut = nullptr);
+    RenameResult renameTabFile(int idx, const QString &newName, QString *errorOut = nullptr,
+                               QString *errorLocalized = nullptr, bool checkOnly = false);
 
     // Tools > Markdown Converter transform (op: table, list, code_block, bold,
     // italic, link, heading, html_to_markdown); null = nothing to replace.
@@ -150,6 +165,10 @@ public:
     int updateChecksStartedForTest() const { return m_updateChecksStarted; }
     void setUpdateCheckDryRunForTest(bool on) { m_updateCheckDryRunForTest = on; }
 
+    // Tools > On-Screen Keyboard (created on first use).
+    void setOnScreenKeyboardVisible(bool show);
+    VirtualKeyboard *onScreenKeyboard() const { return m_vkb; }
+
 signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
     // the Scintilla editors + statusbar + Welcome + main-window stylesheet.
@@ -162,10 +181,16 @@ protected:
     void closeEvent(QCloseEvent *event) override;
     void showEvent(QShowEvent *event) override;
     void changeEvent(QEvent *event) override;
+    void followSystemTheme(bool force);
+    bool m_applyingTheme = false;
+    QElapsedTimer m_systemThemeChecked;
+    bool m_systemThemeProbing = false;  // a worker-thread probe is running
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
 private:
+    bool offerSaveAsUtf8(Editor *e, const QString &path, bool *written);
+    bool saveEditorOrReport(Editor *e, const QString &path, const QString &consequence);
     void buildMenus();
     void buildToolbar();
     void setupShortcuts();
@@ -214,6 +239,7 @@ private:
     FileExplorer *m_explorer;
     FunctionList *m_funcList;
     FindReplaceDialog *m_findDialog = nullptr;
+    EmojiPicker *m_emojiPicker = nullptr;  // Edit > Insert > Emoji & Symbols, made on first use
     QSplitter *m_splitter;
     // v0.1.70 — internal horizontal splitter inside m_aiDockHost holding
     // [m_explorer | m_aiDockPanel]. Lets the file tree live inside the
@@ -263,6 +289,14 @@ private:
     // Top-level menus, or under Format in the compact (macOS) menu bar.
     QMenu *m_encodingMenu = nullptr;
     QMenu *m_languageMenu = nullptr;
+    TypingComposer *m_typing = nullptr;
+    QMenu *m_typingMenu = nullptr;
+    QAction *m_typingAct = nullptr;
+    QActionGroup *m_typingLangGroup = nullptr;
+    void ensureTypingComposer();
+    void attachTypingTargets();
+    void applyTypingSettings();
+    void updateTypingIndicator();
     PluginManager m_pluginManager;
     QTimer *m_autoSaveTimer = nullptr;
     QTimer *m_wordCountTimer = nullptr;
@@ -394,6 +428,9 @@ private:
     QAction *m_macroLoadAct = nullptr;
     void macroUpdateActions();
     void macroEnsureObject();       // (re)create QsciMacro on current editor
+
+    VirtualKeyboard *m_vkb = nullptr;
+    QAction *m_vkbAct = nullptr;
 };
 
 #endif

@@ -16,6 +16,7 @@
 #include <QThread>
 #include <QTimer>
 #include <cstdio>
+#include <cstdlib>
 #include <csignal>
 #include <exception>
 #ifdef Q_OS_WIN
@@ -37,6 +38,7 @@
 #  include <string>
 #endif
 #include "mainwindow.h"
+#include "aipanel.h"
 #include "remoteopen.h"
 #include "singleinstance.h"
 #include "cliargs.h"
@@ -47,6 +49,8 @@
 #include "fontpack.h"
 #include "build_flavor.h"
 #include "file_open_filter.h"
+#include "numerals.h"
+#include "ui_language.h"
 
 // NOTEPATRA_VERSION is injected at compile time from CMakeLists.txt's
 // project(Notepatra VERSION X.Y.Z ...) so a single bump in CMake propagates
@@ -280,11 +284,38 @@ int main(int argc, char *argv[]) {
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling, true);
     QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps, true);
 
+    // Destroyed after the application and the window (declared before
+    // them): when quitting left an approved AI change still running in its
+    // worker (AIPanel::closeApprovedChanges gave it a bounded time), the
+    // process ends here, after the session and the chat were saved on
+    // aboutToQuit and every window was closed, without static destruction,
+    // which that worker could still be using (DuckDB, the Qt SQL registry).
+    // The crash flag is disarmed first: only crash handlers write it, and
+    // nothing that happens from here on is a crash of this session.
+    struct LeaveIfChangeStillRuns {
+        int code = 0;
+        ~LeaveIfChangeStillRuns() {
+            if (!AIPanel::approvedChangeLeftRunning()) return;
+            std::fflush(nullptr);
+            crashFlagDisarm();
+            std::_Exit(code);
+        }
+    } leaveGuard;
     QApplication app(argc, argv);
     app.setApplicationName("Notepatra");          // bare name — drives QSettings / config paths, keep stable
     app.setApplicationDisplayName(NOTEPATRA_FLAVOR_NAME);  // flavor-aware name shown in window/taskbar
     app.setOrganizationName("Notepatra");
     app.setApplicationVersion(NOTEPATRA_VERSION);
+    // Interface language, before anything below builds a UI string (startup
+    // notices, the single-instance fallback, session restore, MainWindow).
+    // UI text only: QLocale::setDefault stays untouched so number and date
+    // parsing is the same in every language.
+    const QString uiLanguageInEffect =
+        UiLanguage::install(app, UiLanguage::startupCode(Config::instance().uiLanguage));
+    // Digits of the numbers the app reports (numerals.h): from the language
+    // actually installed (a Hindi catalogue that fails to load means English
+    // and ASCII digits) and the Numbers choice in Preferences.
+    npSetNativeDigits(npNativeDigitsWanted(uiLanguageInEffect, Config::instance().uiNumerals));
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif
@@ -538,14 +569,14 @@ int main(int argc, char *argv[]) {
     // NppStatusBar — Notepatra never calls setStatusBar.
     const bool standaloneMode = newWindow || standaloneFallback;
     if (standaloneFallback)
-        window.queueStartupNotice(QObject::tr(
+        window.queueStartupNotice(QCoreApplication::translate("main",
             "Another Notepatra is running but not responding — opened a "
             "temporary window; your saved session is untouched."));
     // In standalone mode the crash flag belongs to the primary's next normal
     // launch — don't surface or clear it here.
     if (crashedLastRun && !standaloneMode) {
         window.queueStartupNotice(
-            QObject::tr("Notepatra closed unexpectedly last time."));
+            QCoreApplication::translate("main", "Notepatra closed unexpectedly last time."));
         // Queued for surfacing, THEN cleared — if we crash before the event
         // loop runs this, the flag survives to the next launch.
         QTimer::singleShot(0, &window, [crashFlagPath]() {
@@ -554,8 +585,10 @@ int main(int argc, char *argv[]) {
     }
     if (!cli.notFound.isEmpty())
         window.queueStartupNotice(
-            QObject::tr("Could not open: %1 (not found or not a file)")
+            //: %1 is a comma-separated list of the file paths given on the command line
+            QCoreApplication::translate("main", "Could not open: %1 (not found or not a file)")
                 .arg(cli.notFound.join(QStringLiteral(", "))));
 
-    return app.exec();
+    leaveGuard.code = app.exec();
+    return leaveGuard.code;
 }

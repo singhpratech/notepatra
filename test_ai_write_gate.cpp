@@ -59,6 +59,7 @@
 #include <QStringList>
 #include <QTcpServer>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QVector>
 #ifdef NOTEPATRA_HAVE_DUCKDB
 #include "duckdb_client.h"
@@ -91,9 +92,15 @@ class AIPanelTestAccess {
 public:
     // Approval SSOT — mirrors the H8/H9 harness in test_ai_chat_history.cpp.
     static int openApprovalCount(AIPanel *p) { return p->m_openApprovals.size(); }
+    // An approved SQL change runs on a worker; this waits until it has
+    // reported (a file write is done when resolveApproval returns).
     static void approveLastOpen(AIPanel *p) {
-        if (!p->m_openApprovals.isEmpty())
-            p->resolveApproval(p->m_openApprovals.last(), /*approve=*/true);
+        if (p->m_openApprovals.isEmpty()) return;
+        p->resolveApproval(p->m_openApprovals.last(), /*approve=*/true);
+        QElapsedTimer t;
+        t.start();
+        while (!p->m_runningMutations.isEmpty() && t.elapsed() < 20000)
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
     }
     static void callHandleToolCall(AIPanel *p, const QString &id,
                                    const QString &name, const QJsonObject &args) {
@@ -174,8 +181,10 @@ static QString lastTruncationText(AIPanel &panel) {
     if (frames.isEmpty()) return QString();
     QFrame *card = frames.last();
     const QList<QLabel *> labels = card->findChildren<QLabel *>();
+    const QString prefix = QCoreApplication::translate("AIPanel", "Response cut off — %1")
+                               .section(QStringLiteral("%1"), 0, 0);
     for (QLabel *l : labels)
-        if (l->text().contains(QLatin1String("Response cut off")))
+        if (l->text().startsWith(prefix))
             return l->text();
     return labels.isEmpty() ? QString() : labels.first()->text();
 }
@@ -365,8 +374,9 @@ static void testSegmentSwitchDiscardsApproval() {
     AIPanelTestAccess::switchToAskSegment(&panel);
     check("switch to Ask DISCARDED the pending FileWrite approval (count == 0)",
           AIPanelTestAccess::openApprovalCount(&panel) == 0);
-    check("discarded approval resolved with a structured cancel (result queued)",
-          AIPanelTestAccess::pendingToolResultCount(&panel) == 1);
+    // The switch ends the turn the card belonged to: its cancel goes nowhere.
+    check("the discarded approval's turn ended: nothing is queued to send",
+          AIPanelTestAccess::pendingToolResultCount(&panel) == 0);
     // The write must never have hit disk.
     check("the proposed file was NOT created on disk",
           !QFile::exists(tmp.path() + "/agent_new.txt"));
@@ -583,7 +593,7 @@ static void testTruncationReasonMap() {
     {
         const QString t = lastTruncationText(panel);
         check("network-drop maps to 'Connection lost mid-response'",
-              t.contains(QLatin1String("Connection lost mid-response")));
+              t.contains(QCoreApplication::translate("AIPanel", "Connection lost mid-response")));
         check("network-drop appends the ':' detail",
               t.contains(QLatin1String("socket closed")));
     }
@@ -592,22 +602,25 @@ static void testTruncationReasonMap() {
     {
         const QString t = lastTruncationText(panel);
         check("bare network-drop maps to the base string",
-              t.contains(QLatin1String("Connection lost mid-response")));
+              t.contains(QCoreApplication::translate("AIPanel", "Connection lost mid-response")));
         check("bare network-drop appends NO detail parens",
               !t.contains(QLatin1Char('(')));
     }
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("backend-abort"));
     check("backend-abort maps to 'The model stopped unexpectedly'",
-          lastTruncationText(panel).contains(QLatin1String("The model stopped unexpectedly")));
+          lastTruncationText(panel).contains(
+              QCoreApplication::translate("AIPanel", "The model stopped unexpectedly")));
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("context-limit"));
     check("context-limit maps to the output/context-limit string",
-          lastTruncationText(panel).contains(QLatin1String("output/context limit")));
+          lastTruncationText(panel).contains(
+              QCoreApplication::translate("AIPanel", "Hit the model's output/context limit")));
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("content-filter"));
     check("content-filter maps to the provider content-filter string",
-          lastTruncationText(panel).contains(QLatin1String("Blocked by the provider's content filter")));
+          lastTruncationText(panel).contains(
+              QCoreApplication::translate("AIPanel", "Blocked by the provider's content filter")));
 
     AIPanelTestAccess::renderTruncationNotice(&panel, QStringLiteral("some-future-token"));
     check("unknown token is shown verbatim (never an empty notice)",
@@ -713,6 +726,8 @@ static void testApprovedSqlStrict(const QString &scratch, const QString &sqliteP
         AIPanelTestAccess::approveLastOpen(&panel);
         check("approved first mutation ran (row 101 present)",
               sqliteCount(sqlitePath, "SELECT COUNT(*) FROM t WHERE id = 101") == 1);
+        check("its result tells the model how many rows changed",
+              AIPanelTestAccess::lastPendingContent(&panel).contains("\"rows_affected\":1"));
         AIPanelTestAccess::callHandleToolCall(
             &panel, "w2", "query_sql", sqlArgs("g6", "INSERT INTO t VALUES (102)"));
         check("second mutation in the same turn raises its own card",

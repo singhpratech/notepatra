@@ -25,6 +25,8 @@ class QWidget;
 // Host interface the bridge queries. Plain std::function fields so tests can
 // supply a fake host without linking any widget code.
 struct McpEditorHost {
+    // Runs before a verb that is not read-only reads anything, and again before its approved write.
+    std::function<void(const QString &verb)> beforeVerb;
     std::function<int()> tabCount;
     std::function<QString(int)> tabTitle;
     std::function<QString(int)> tabPath;          // "" for non-file tabs
@@ -87,6 +89,9 @@ struct McpEditorHost {
     // Literal (non-regex) find/replace; → occurrence count, -1 on failure.
     std::function<int(int, const QString &, const QString &, bool)> applyEdit;
     std::function<bool(int)> saveTab;             // path-ful tabs only
+    // Why the last save of tab i was refused for its encoding (the editor's
+    // lastSaveError(); empty for a plain write failure or when unset).
+    std::function<QString(int)> saveError;
     // v0.1.121 (issue #4): "Save As" — write tab i to a NEW absolute path
     // (the bridge has already validated it). Reuses Editor::saveFile(path);
     // unset ⇒ save_tab with a "path" arg is refused as unsupported.
@@ -281,6 +286,8 @@ public:
                                            const QString &platform);
     // chartsUnavailableReason for THIS binary's compile-time flavor.
     static QString chartsUnavailableReasonForThisBuild();
+    // Verbs that only read: no beforeVerb for them.
+    static const QStringList &readOnlyVerbs();
 
 protected:
     // Repositions the approval card when its host widget resizes.
@@ -405,6 +412,7 @@ private:
     struct PendingWrite {
         QPointer<QLocalSocket> client;
         int id = -1;
+        QString verb;
         QString description;
         QString preview;
         CardOptions options;
@@ -518,6 +526,7 @@ private:
     // m_approvalActive is true.
     QList<PendingWrite> m_approvalQueue;
     bool m_approvalActive = false;
+    QString m_verb;  // the request being handled
     QPointer<QFrame> m_card;
     QPointer<QWidget> m_cardParent;
     QTimer *m_approvalTimer = nullptr;

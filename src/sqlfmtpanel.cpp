@@ -26,7 +26,7 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    m_header = new QLabel("  SQL Formatter");
+    m_header = new QLabel(QStringLiteral("  ") + tr("SQL Formatter"));
     // 24 px was tight on Windows where bold-font ascenders+descenders
     // (~18 px) + padding clipped against the next row. 28 gives room.
     m_header->setMinimumHeight(28);
@@ -40,54 +40,54 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     // gaps to 0 and the checkbox label runs into the "Indent:" label.
     optRow->setSpacing(10);
 
-    m_dialectLabel = new QLabel("Dialect:");
+    m_dialectLabel = new QLabel(tr("Dialect:"));
     optRow->addWidget(m_dialectLabel);
     m_dialectCombo = new QComboBox;
     m_dialectCombo->addItems({"ANSI SQL", "T-SQL (SQL Server)", "PL/SQL (Oracle)",
                               "MySQL", "PostgreSQL", "SQLite"});
     optRow->addWidget(m_dialectCombo);
 
-    m_uppercase = new QCheckBox("UPPERCASE keywords");
+    m_uppercase = new QCheckBox(tr("UPPERCASE keywords"));
     m_uppercase->setChecked(true);
     optRow->addWidget(m_uppercase);
-    m_indentLabel = new QLabel("Indent:");
+    m_indentLabel = new QLabel(tr("Indent:"));
     optRow->addWidget(m_indentLabel);
     m_indent = new QSpinBox;
     m_indent->setRange(1, 8);
     m_indent->setValue(4);
     optRow->addWidget(m_indent);
 
-    m_fmtBtn = new QPushButton("Format");
+    m_fmtBtn = new QPushButton(tr("Format"));
     m_fmtBtn->setFixedHeight(26);
     m_fmtBtn->setMinimumWidth(m_fmtBtn->fontMetrics().horizontalAdvance(m_fmtBtn->text()) + 28);
-    m_fmtBtn->setToolTip(
+    m_fmtBtn->setToolTip(tr(
         "Claude-style expanded formatting — one column per line, JOINs aligned, "
-        "WHERE predicates stacked, CASE/WHEN expanded.");
+        "WHERE predicates stacked, CASE/WHEN expanded."));
     optRow->addWidget(m_fmtBtn);
 
     // v0.1.49 — Compact / one-line-where-possible variant. Same parser +
     // dialect support as Format, but keeps short statements on a single
     // line and only breaks at major clause boundaries when the query is
     // long. Useful for pasting many short queries in a row.
-    m_compactBtn = new QPushButton("Compact");
+    m_compactBtn = new QPushButton(tr("Compact"));
     m_compactBtn->setFixedHeight(26);
     m_compactBtn->setMinimumWidth(m_compactBtn->fontMetrics().horizontalAdvance(m_compactBtn->text()) + 28);
-    m_compactBtn->setToolTip(
+    m_compactBtn->setToolTip(tr(
         "Compact / one-line-where-possible. Short queries stay on a single line; "
-        "long ones break only at major clauses (SELECT / FROM / WHERE / GROUP BY).");
+        "long ones break only at major clauses (SELECT / FROM / WHERE / GROUP BY)."));
     optRow->addWidget(m_compactBtn);
 
     // AI Fix (Ollama) — patches syntax errors with a local LLM, then
     // re-runs the Claude-style formatter so the output stays beautiful.
-    m_aiBtn = new QPushButton("AI Fix (Ollama)");
+    m_aiBtn = new QPushButton(tr("AI Fix (Ollama)"));
     m_aiBtn->setFixedHeight(26);
     m_aiBtn->setMinimumWidth(m_aiBtn->fontMetrics().horizontalAdvance(m_aiBtn->text()) + 28);
-    m_aiBtn->setToolTip("Ask a local LLM to fix SQL syntax errors (preserves intent).");
+    m_aiBtn->setToolTip(tr("Ask a local LLM to fix SQL syntax errors (preserves intent)."));
     optRow->addWidget(m_aiBtn);
 
     optRow->addStretch();
 
-    m_copyBtn = new QPushButton("Copy Output");
+    m_copyBtn = new QPushButton(tr("Copy Output"));
     m_copyBtn->setFixedHeight(26);
     m_copyBtn->setMinimumWidth(m_copyBtn->fontMetrics().horizontalAdvance(m_copyBtn->text()) + 28);
     optRow->addWidget(m_copyBtn);
@@ -101,7 +101,7 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     connect(m_ollama, &OllamaClient::finished,      this, &SqlFmtPanel::onAiFinished);
     connect(m_ollama, &OllamaClient::error,         this, &SqlFmtPanel::onAiError);
 
-    m_statusLabel = new QLabel("💡 Paste SQL into the panel below, choose dialect, click Format");
+    m_statusLabel = new QLabel(tr("Paste SQL into the panel below, choose dialect, click Format"));
     m_statusLabel->setFixedHeight(36);
     layout->addWidget(m_statusLabel);
 
@@ -136,16 +136,16 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     connect(m_dialectCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this](int) {
         applySqlDialectKeywords();
-        setStatus(QString("Dialect: %1 — keyword set updated").arg(m_dialectCombo->currentText()), false);
+        setStatus(tr("Dialect: %1 — keyword set updated").arg(m_dialectCombo->currentText()), false);
     });
     connect(m_copyBtn, &QPushButton::clicked, this, [this]() {
         QString text = m_output->text();
         if (text.isEmpty()) {
-            setStatus("Nothing to copy — panel is empty", true);
+            setStatus(tr("Nothing to copy — panel is empty"), true);
             return;
         }
         QApplication::clipboard()->setText(text);
-        setStatus(QString("✓ Copied %1 chars to clipboard").arg(text.length()), false);
+        setStatus(tr("✓ Copied %1 chars to clipboard").arg(text.length()), false);
     });
 }
 
@@ -268,11 +268,12 @@ void SqlFmtPanel::doFormat() {
     QString input = m_output->text();
     if (input.isEmpty()) input = m_inputText;
     if (input.isEmpty()) {
-        setStatus("Empty input — paste SQL into the panel below first", true);
+        setStatus(tr("Empty input — paste SQL into the panel below first"), true);
         return;
     }
 
-    setStatus(QString("Formatting %1 chars (%2)...")
+    //: %1 is a character count, %2 the SQL dialect name.
+    setStatus(tr("Formatting %1 chars (%2)...")
               .arg(input.length()).arg(m_dialectCombo->currentText()), false);
 
     QString formatted;
@@ -281,20 +282,20 @@ void SqlFmtPanel::doFormat() {
                                         m_uppercase->isChecked(),
                                         m_dialectCombo->currentText());
     } catch (const std::exception &e) {
-        setStatus(QString("✗ Format failed: %1").arg(e.what()), true);
+        setStatus(tr("✗ Format failed: %1").arg(e.what()), true);
         return;
     } catch (...) {
-        setStatus("✗ Format failed (unknown error)", true);
+        setStatus(tr("✗ Format failed (unknown error)"), true);
         return;
     }
 
     if (formatted.isEmpty()) {
-        setStatus("✗ Formatter returned empty output", true);
+        setStatus(tr("✗ Formatter returned empty output"), true);
         return;
     }
     m_output->setText(formatted);
     m_inputText = formatted;
-    setStatus(QString("✓ Formatted — %1 chars, %2 lines")
+    setStatus(tr("✓ Formatted — %1 chars, %2 lines")
               .arg(formatted.length()).arg(formatted.count('\n') + 1), false);
 }
 
@@ -304,11 +305,12 @@ void SqlFmtPanel::doCompactFormat() {
     QString input = m_output->text();
     if (input.isEmpty()) input = m_inputText;
     if (input.isEmpty()) {
-        setStatus("Empty input — paste SQL into the panel below first", true);
+        setStatus(tr("Empty input — paste SQL into the panel below first"), true);
         return;
     }
 
-    setStatus(QString("Compacting %1 chars (%2)...")
+    //: %1 is a character count, %2 the SQL dialect name.
+    setStatus(tr("Compacting %1 chars (%2)...")
               .arg(input.length()).arg(m_dialectCombo->currentText()), false);
 
     QString out;
@@ -317,20 +319,20 @@ void SqlFmtPanel::doCompactFormat() {
                                          m_uppercase->isChecked(),
                                          m_dialectCombo->currentText());
     } catch (const std::exception &e) {
-        setStatus(QString("✗ Compact failed: %1").arg(e.what()), true);
+        setStatus(tr("✗ Compact failed: %1").arg(e.what()), true);
         return;
     } catch (...) {
-        setStatus("✗ Compact failed (unknown error)", true);
+        setStatus(tr("✗ Compact failed (unknown error)"), true);
         return;
     }
 
     if (out.isEmpty()) {
-        setStatus("✗ Compact formatter returned empty output", true);
+        setStatus(tr("✗ Compact formatter returned empty output"), true);
         return;
     }
     m_output->setText(out);
     m_inputText = out;
-    setStatus(QString("✓ Compact — %1 chars, %2 lines")
+    setStatus(tr("✓ Compact — %1 chars, %2 lines")
               .arg(out.length()).arg(out.count('\n') + 1), false);
 }
 
@@ -440,7 +442,7 @@ void SqlFmtPanel::doAiFix() {
     QString input = m_output->text();
     if (input.isEmpty()) input = m_inputText;
     if (input.trimmed().isEmpty()) {
-        setStatus("Empty input — paste SQL into the panel below first", true);
+        setStatus(tr("Empty input — paste SQL into the panel below first"), true);
         return;
     }
 
@@ -451,14 +453,15 @@ void SqlFmtPanel::doAiFix() {
     // checking. OllamaStatus polls in the background and just returns a
     // cached bool — no blocking.
     if (!m_ollamaBar->isAvailable()) {
-        setStatus("Ollama not running — start it: ollama serve", true);
-        m_output->setText(
+        setStatus(tr("Ollama not running — start it: ollama serve"), true);
+        //: Shown as SQL comments in the output pane; keep the leading "--" on every line.
+        m_output->setText(tr(
             "-- Ollama is not running.\n"
             "-- Setup:\n"
             "--   1. Install:  curl -fsSL https://ollama.com/install.sh | sh\n"
             "--   2. Pull:     ollama pull qwen2.5-coder:7b\n"
             "--   3. Start:    ollama serve\n"
-            "--   4. Click AI Fix again\n");
+            "--   4. Click AI Fix again\n"));
         return;
     }
 
@@ -467,7 +470,7 @@ void SqlFmtPanel::doAiFix() {
         m_ollamaBar->checkStatus();
         model = m_ollamaBar->selectedModel();
         if (model.isEmpty() || model.startsWith("(")) {
-            setStatus("No models installed — run: ollama pull qwen2.5-coder:7b", true);
+            setStatus(tr("No models installed — run: ollama pull qwen2.5-coder:7b"), true);
             return;
         }
     }
@@ -492,9 +495,9 @@ void SqlFmtPanel::doAiFix() {
         "SQL:\n%2"
     ).arg(dialect, input);
 
-    setStatus(QString("Calling Ollama (%1)…").arg(model), false);
+    setStatus(tr("Calling Ollama (%1)…").arg(model), false);
     m_aiBtn->setEnabled(false);
-    m_aiBtn->setText("AI Fixing…");
+    m_aiBtn->setText(tr("AI Fixing…"));
 
     m_ollama->generate(userPrompt, systemPrompt, /*enableThinking=*/false);
 }
@@ -504,16 +507,16 @@ void SqlFmtPanel::onAiToken(const QString &token) {
     // usually contain scratch text the model retracts (e.g. opening of a
     // ``` fence). We render the cleaned result in onAiFinished().
     m_aiStreamBuffer += token;
-    m_aiBtn->setText(QString("AI Fixing… (%1 chars)").arg(m_aiStreamBuffer.length()));
+    m_aiBtn->setText(tr("AI Fixing… (%1 chars)").arg(m_aiStreamBuffer.length()));
 }
 
 void SqlFmtPanel::onAiFinished(const QString &full) {
     m_aiBtn->setEnabled(true);
-    m_aiBtn->setText("AI Fix (Ollama)");
+    m_aiBtn->setText(tr("AI Fix (Ollama)"));
 
     QString cleaned = cleanAiSqlResponse(full);
     if (cleaned.isEmpty()) {
-        setStatus("AI fix returned empty output — try a different model", true);
+        setStatus(tr("AI fix returned empty output — try a different model"), true);
         return;
     }
 
@@ -536,17 +539,18 @@ void SqlFmtPanel::onAiFinished(const QString &full) {
     m_output->setText(formatted);
     m_inputText = formatted;
 
-    setStatus(QString("Fixed in %1 s with %2 char%3 changed")
-              .arg(secs, 0, 'f', 1)
-              .arg(delta >= 0 ? QString("+%1").arg(delta) : QString::number(delta))
-              .arg(std::abs(delta) == 1 ? "" : "s"),
+    // The size of the delta picks the plural form.
+    //: %1 is seconds, %2 a signed character delta such as +12 or -3.
+    setStatus(tr("Fixed in %1 s with %2 char(s) changed", nullptr, int(std::abs(delta)))
+                  .arg(secs, 0, 'f', 1)
+                  .arg(delta >= 0 ? QString("+%1").arg(delta) : QString::number(delta)),
               false);
 }
 
 void SqlFmtPanel::onAiError(const QString &msg) {
     m_aiBtn->setEnabled(true);
-    m_aiBtn->setText("AI Fix (Ollama)");
-    setStatus(QString("AI fix failed: %1").arg(msg), true);
+    m_aiBtn->setText(tr("AI Fix (Ollama)"));
+    setStatus(tr("AI fix failed: %1").arg(msg), true);
 }
 
 // Cleanup logic mirrors mainwindow.cpp:2113-2131 (JSON AI Fix):

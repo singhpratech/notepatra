@@ -44,8 +44,10 @@ constexpr int kMaxCodeLines = 14;
 QString codePreview(const QString &text) {
     const QStringList lines = text.split(QLatin1Char('\n'));
     if (lines.size() <= kMaxCodeLines) return text;
-    return lines.mid(0, kMaxCodeLines).join(QLatin1Char('\n')) +
-           QStringLiteral("\n... (%1 more lines)").arg(lines.size() - kMaxCodeLines);
+    //: Shown under a cut-off SQL cell preview; %n is the number of hidden lines.
+    return lines.mid(0, kMaxCodeLines).join(QLatin1Char('\n')) + QLatin1Char('\n') +
+           QCoreApplication::translate("SqlNotebookWidget", "... (%n more lines)", nullptr,
+                                       lines.size() - kMaxCodeLines);
 }
 
 // Standard style icon recoloured to `color` so it stays visible on dark themes.
@@ -205,8 +207,30 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
     m_timeout->setSingleShot(true);
     m_timeout->setInterval(m_timeoutMs);
     connect(m_timeout, &QTimer::timeout, this, [this]() {
-        abandonRun(m_timeoutMs % 1000 == 0 ? tr("Timed out after %1 s.").arg(m_timeoutMs / 1000)
-                                            : tr("Timed out after %1 ms.").arg(m_timeoutMs));
+        const QString took = m_timeoutMs % 1000 == 0 ? tr("%1 s").arg(m_timeoutMs / 1000)
+                                                     : tr("%1 ms").arg(m_timeoutMs);
+        // A cell whose statement had not started (it waited for its
+        // database, or was still opening it) is cancelled atomically: it
+        // never runs, and says so.
+        if (m_token && m_token->cancelIfNotStarted()) {
+            const QString holder = m_token->waitingForShown();
+            abandonRun(holder.isEmpty()
+                           ? tr("Timed out after %1 before the statement started; the cell did "
+                                "not run.").arg(took)
+                           : tr("Waited %1 for %2; the cell did not run. Run it again when that "
+                                "has finished.").arg(took, holder));
+            return;
+        }
+        abandonRun(tr("Timed out after %1.").arg(took));
+    });
+
+    m_waitPoll = new QTimer(this);
+    m_waitPoll->setInterval(150);
+    connect(m_waitPoll, &QTimer::timeout, this, [this]() {
+        const QString w = m_token && !m_token->started() ? m_token->waitingForShown() : QString();
+        if (w == m_runWaitingFor) return;
+        m_runWaitingFor = w;
+        updateAllCards();
     });
 
     connect(m_conn, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
@@ -459,7 +483,10 @@ void SqlNotebookWidget::updateCard(int index) {
     const bool running = m_busy && m_runDoc == m_doc && m_runId == slot.id;
     if (card.run) card.run->setEnabled(!m_busy);
     if (!slot.hasResult || running) {
-        card.status->setText(running ? tr("Running...") : QString());
+        card.status->setText(!running ? QString()
+                             : m_runWaitingFor.isEmpty()
+                             ? tr("Running...")
+                             : tr("Waiting for %1. The cell runs when that has finished.").arg(m_runWaitingFor));
         card.status->setVisible(running);
         card.status->setStyleSheet(QString());
         card.table->hide();
@@ -514,6 +541,9 @@ void SqlNotebookWidget::updateAllCards() {
 void SqlNotebookWidget::setBusy(bool busy) {
     if (m_busy == busy) return;
     m_busy = busy;
+    m_runWaitingFor.clear();
+    if (busy) m_waitPoll->start();
+    else m_waitPoll->stop();
     m_stopBtn->setEnabled(busy);
     m_runAllBtn->setEnabled(!busy);
     m_conn->setEnabled(!busy);
@@ -549,6 +579,7 @@ void SqlNotebookWidget::startRun(QObject *doc, int id, const QString &sql, const
     m_runId = id;
     m_runText = slot->cell.text;
     m_runPrefix = statusPrefix;
+    rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "the SQL notebook"));
     m_token = std::make_shared<DbConnections::QueryInterruptToken>();
     auto token = m_token;
     auto keepDir = m_scratchDir;  // the temp DB outlives this widget until the worker returns
@@ -604,9 +635,10 @@ void SqlNotebookWidget::onQueryFinished(const DbConnections::QueryResult &qr) {
         res.rows = qr.rows;
         res.nulls = qr.nulls;
         if (res.hasTable) {
-            res.status = tr("%n row(s) in %1 ms", nullptr, qr.rowsReturned).arg(ms);
-            if (qr.truncated)
-                res.status += tr(" (truncated: showing the first %1 rows)").arg(kMaxRows);
+            res.status = qr.truncated
+                ? tr("%n row(s) in %1 ms (truncated: showing the first %2 rows)", nullptr,
+                     qr.rowsReturned).arg(ms).arg(kMaxRows)
+                : tr("%n row(s) in %1 ms", nullptr, qr.rowsReturned).arg(ms);
         } else {
             res.status = tr("Done in %1 ms").arg(ms);
         }

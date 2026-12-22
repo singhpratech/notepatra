@@ -35,6 +35,11 @@ LEXER_COUNT=82
 FILE_EXT_COUNT=238
 BACKEND_COUNT=6
 MCP_TOOL_COUNT=119
+# UI languages: English (the source language) + one per translations/notepatra_*.ts
+# (v0.1.139: zh_CN, ja, ko, hi, fr, es, de, pt_BR, ru). Derived below; no docs
+# surface quotes it yet, so a new docs mention gets an assert_contains next to
+# the derive-gate.
+UI_LANGUAGE_COUNT=10
 BACKEND_LIST="Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI"
 # BARE_BIN_MB removed v0.1.86 — verify-download-sizes.sh now downloads the
 # actual artifact and asserts byte count + stripped-vs-not, which is strictly
@@ -75,10 +80,26 @@ echo "  canonical: $LEXER_COUNT lexers · $FILE_EXT_COUNT file extensions · $BA
 echo
 
 echo "── App About dialog body (src/mainwindow.cpp) ──"
-assert_contains "About body: file extension count" \
-    src/mainwindow.cpp "$FILE_EXT_COUNT file extensions"
-assert_contains "About body: lexer count" \
-    src/mainwindow.cpp "$LEXER_COUNT language lexers"
+# The About box fills both counts in at build time from scripts/about-counts.cmake,
+# which derives them from src/lexerutils.cpp; it must agree with the derive-gates below.
+assert_contains "About body: file extension count is derived" \
+    src/mainwindow.cpp "QString::number(NOTEPATRA_FILE_EXT_COUNT)"
+assert_contains "About body: lexer count is derived" \
+    src/mainwindow.cpp "QString::number(NOTEPATRA_LEXER_COUNT)"
+if command -v cmake >/dev/null 2>&1; then
+    about_counts="$(cmake -DNP_ROOT="$PWD" -P scripts/about-counts.cmake 2>&1)"
+    if [[ "$about_counts" == "lexers=$LEXER_COUNT extensions=$FILE_EXT_COUNT" ]]; then
+        printf "  ✓ about-counts.cmake gives %s\n" "$about_counts"
+        PASS=$((PASS + 1))
+    else
+        printf "  ✗ about-counts.cmake gives '%s', expected lexers=%s extensions=%s\n" \
+               "$about_counts" "$LEXER_COUNT" "$FILE_EXT_COUNT"
+        FAIL=$((FAIL + 1))
+    fi
+else
+    printf "  ✗ cmake not found: cannot check scripts/about-counts.cmake\n"
+    FAIL=$((FAIL + 1))
+fi
 assert_contains "About body: backend count" \
     src/mainwindow.cpp "$BACKEND_COUNT AI backends"
 assert_contains "About body: full backend list" \
@@ -117,6 +138,20 @@ if [[ "$derived_ext_count" == "$FILE_EXT_COUNT" ]]; then
 else
     printf "  ✗ src/lexerutils.cpp extMap has %s distinct extensions but FILE_EXT_COUNT=%s\n      bump FILE_EXT_COUNT and every docs surface to match the code\n" \
            "$derived_ext_count" "$FILE_EXT_COUNT"
+    FAIL=$((FAIL + 1))
+fi
+
+echo
+echo "── UI language count derived from translations/ ──"
+# notepatra_en.ts holds English plural forms only; English is the "+ 1".
+derived_ui_language_count=$(( $(find translations -maxdepth 1 -name 'notepatra_*.ts' ! -name 'notepatra_en.ts' 2>/dev/null | wc -l) + 1 ))
+if [[ "$derived_ui_language_count" == "$UI_LANGUAGE_COUNT" ]]; then
+    printf "  ✓ translations/ has English + %s catalogues = %s UI languages (matches UI_LANGUAGE_COUNT)\n" \
+           "$((derived_ui_language_count - 1))" "$derived_ui_language_count"
+    PASS=$((PASS + 1))
+else
+    printf "  ✗ translations/ gives %s UI languages but UI_LANGUAGE_COUNT=%s\n      bump UI_LANGUAGE_COUNT and every docs surface to match\n" \
+           "$derived_ui_language_count" "$UI_LANGUAGE_COUNT"
     FAIL=$((FAIL + 1))
 fi
 
@@ -222,7 +257,9 @@ allowed = {total, *tiers.values()}
 files = sys.argv[1:] or (
     ["README.md", "notepatra-mcp/README.md", "notepatra-mcp/Cargo.toml",
      "notepatra-mcp/mcpb/manifest.json", "docs/llms.txt", "scripts/make-og-card.py"]
-    + sorted("docs/" + f for f in os.listdir("docs") if f.endswith(".html")))
+    + sorted("docs/" + f for f in os.listdir("docs") if f.endswith(".html"))
+    + sorted("docs/%s/%s" % (d, f) for d in os.listdir("docs") if os.path.isdir("docs/" + d)
+             for f in os.listdir("docs/" + d) if f.endswith(".html")))
 count_re = re.compile(r"\b(\d+)(?:-tool\b| (?:MCP )?tools\b)", re.I)
 tier_res = [
     re.compile(r"\b(Read|Act|Write)(?:\*\*|</strong>)? \((\d+)\b"),          # Read (46)  **Read** (46)
@@ -731,7 +768,7 @@ echo "── no stale \"new in vX\" freshness badges (X must be the current vers
 # So: any "new in v0.1.<N>" where N != the current version is stale by
 # construction. (This is about the literal phrase "new in"; "since v0.1.118"
 # etc. are fine and expected.)
-stale_new_in=$(grep -rhoE "new in v0\.1\.[0-9]+" docs/*.html 2>/dev/null \
+stale_new_in=$(grep -rhoE "new in v0\.1\.[0-9]+" docs/*.html docs/*/*.html 2>/dev/null \
     | grep -oE "0\.1\.[0-9]+" | sort -u | grep -v "^$VERSION$" || true)
 if [[ -z "$stale_new_in" ]]; then
     printf "  ✓ no \"new in vX\" badge names a stale version\n"
@@ -740,7 +777,7 @@ else
     echo "  ✗ stale \"new in v0.1.X\" freshness badge(s) in docs/*.html: $stale_new_in"
     echo "      current version is $VERSION — reword older introductions as"
     echo "      \"since v0.1.X\" / \"introduced in v0.1.X\", which do not decay"
-    grep -rnE "new in v0\.1\.[0-9]+" docs/*.html | grep -v "$VERSION" | sed 's/^/      /' | head -8
+    grep -rnE "new in v0\.1\.[0-9]+" docs/*.html docs/*/*.html | grep -v "$VERSION" | sed 's/^/      /' | head -8
     FAIL=$((FAIL + 1))
 fi
 
@@ -766,7 +803,7 @@ done < <(grep -rhnoE \
 |this page describes v?0\.1\.[0-9]+\
 |described on this page ship in v?0\.1\.[0-9]+\
 |TOOLS · v?0\.1\.[0-9]+\
-|class=\"tag\">[^<]*v?0\.1\.[0-9]+)" docs/*.html 2>/dev/null || true)
+|class=\"tag\">[^<]*v?0\.1\.[0-9]+)" docs/*.html docs/*/*.html 2>/dev/null || true)
 if [[ -z "$stale_current" ]]; then
     printf "  ✓ no present-tense \"current version\" claim names a stale version\n"
     PASS=$((PASS + 1))
@@ -950,6 +987,41 @@ else
     echo "  ✗ install-script copies outside docs/ (delete them; docs/ is what notepatra.org serves):"
     echo "$dup_install" | sed 's/^/      /'
     FAIL=$((FAIL + 1))
+fi
+
+echo
+echo "── translated website pages match the English ones ──"
+# v0.1.139: the home and Languages pages exist in every UI language
+# (docs/<lang>/index.html, docs/<lang>/languages.html; the list is derived from
+# translations/notepatra_*.ts). The gates above pin counts, versions and sizes on
+# the English pages; scripts/site-i18n-check.py holds each translation to its
+# English page: same markup, same versions / sizes / stat numbers / counts (and
+# no number English does not show), the pinned hero badge byte for byte,
+# identical inline scripts, hreflang set + x-default, self canonical, the
+# language bar, and no rival product names or AI-assistant attribution. So a
+# release that edits English (new release card, new size) fails until all nine
+# translations are updated too.
+assert_contains "index.html home section: $UI_LANGUAGE_COUNT languages" \
+    docs/index.html ">$UI_LANGUAGE_COUNT languages<"
+assert_contains "languages.html: $UI_LANGUAGE_COUNT languages" \
+    docs/languages.html ">$UI_LANGUAGE_COUNT languages<"
+if i18n_out="$(FILE_EXT_COUNT="$FILE_EXT_COUNT" LEXER_COUNT="$LEXER_COUNT" MCP_TOOL_COUNT="$MCP_TOOL_COUNT" \
+        UI_LANGUAGE_COUNT="$UI_LANGUAGE_COUNT" python3 scripts/site-i18n-check.py docs 2>&1)"; then
+    echo "  ✓ translated pages ($(printf '%s\n' "$i18n_out" | sed -n 's/^LANGS //p')) match docs/index.html and docs/languages.html"
+    PASS=$((PASS + 1))
+else
+    if ! grep -q '^LANGS ' <<<"$i18n_out"; then
+        echo "  ✗ site-i18n-check.py did not run (python3 missing or crashed):"
+        printf '%s\n' "$i18n_out" | tail -5 | sed 's/^/      /'
+    else
+        echo "  ✗ translated pages differ from English (run: python3 scripts/site-i18n-check.py):"
+        printf '%s\n' "$i18n_out" | sed -n 's/^BAD /      /p' | head -20
+    fi
+    FAIL=$((FAIL + 1))
+fi
+todo_review=$(grep -o 'TODO-REVIEW' docs/*.html docs/*/*.html 2>/dev/null | wc -l)
+if (( todo_review > 0 )); then
+    echo "  ⓘ $todo_review TODO-REVIEW marker(s) in docs/ (text about features still in review; resolve before release)"
 fi
 
 echo

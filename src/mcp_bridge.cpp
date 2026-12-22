@@ -114,6 +114,11 @@
 // v0.1.133 — tab selector everywhere: tab_id | tab_index (title for reads).
 // Results that name a tab carry tab_index AND tab_id. find_in_tab and
 // search_project take match_case?/whole_word? and report a 1-based column;
+// EVERY column on this wire (find_in_tab / search_project column,
+// get_status cursor_col and selection cols, select_range and insert_text
+// cols) is 1-based and counts UTF-16 code units, the LSP default: an emoji
+// is 2 columns, a Hindi letter or vowel sign 1. The host converts to and
+// from QScintilla's code-point index (NpText::utf16ToCodePointIndex).
 // apply_edit takes regex?/match_case?/whole_word?/scope("tab"|"all_open").
 //   READ  check_brackets/fix_brackets/hash_text{algo}/encode_text{op}/
 //         repair_json/markdown_convert{op}/mermaid_to_npd/list_symbols
@@ -140,7 +145,10 @@
 // Files matching PathDenylist::isSecretPath are refused by open_file,
 // read_tab and find_in_tab, and skipped by both legs of search_project.
 // ═══════════════════════════════════════════════════════════════════════
+#include "unicode_text.h"
 #include "mcp_bridge.h"
+#include "git_branch_name.h"
+#include "save_report.h"
 #include "build_flavor.h"
 #include "config.h"
 #include "diagram/npd_parser.h"
@@ -337,7 +345,7 @@ struct LineMatcher {
     bool matchCase = false;
     bool wholeWord = false;
     QRegularExpression re;
-    // 0-based column of the first match in `line`, -1 when none.
+    // 0-based column (UTF-16 units) of the first match in `line`, -1 when none.
     int find(const QString &line) const {
         if (regex) {
             const QRegularExpressionMatch m = re.match(line);
@@ -345,9 +353,9 @@ struct LineMatcher {
         }
         const Qt::CaseSensitivity cs =
             matchCase ? Qt::CaseSensitive : Qt::CaseInsensitive;
-        const auto isWord = [](QChar c) {
-            return c.isLetterOrNumber() || c == QLatin1Char('_');
-        };
+        // Combining marks and joiners are part of a word (कर्मो is one word,
+        // not कर्म + a separator).
+        const auto isWord = [](QChar c) { return UnicodeText::isWordChar(c); };
         for (int at = line.indexOf(query, 0, cs); at >= 0;
              at = line.indexOf(query, at + 1, cs)) {
             if (!wholeWord) return at;
@@ -372,9 +380,8 @@ QString makeLineMatcher(const QJsonObject &args, LineMatcher *m) {
     m->matchCase = args.value(QLatin1String("match_case")).toBool(m->regex);
     m->wholeWord = args.value(QLatin1String("whole_word")).toBool(false);
     if (m->regex) {
-        const QString pat = m->wholeWord
-                                ? QStringLiteral("\\b(?:%1)\\b").arg(m->query)
-                                : m->query;
+        const QString widened = UnicodeText::widenWordEscapes(m->query);
+        const QString pat = m->wholeWord ? UnicodeText::wholeWordPattern(widened) : widened;
         QRegularExpression::PatternOptions o =
             QRegularExpression::UseUnicodePropertiesOption;
         if (!m->matchCase) o |= QRegularExpression::CaseInsensitiveOption;
@@ -572,19 +579,23 @@ QString fullTextPreview(const QString &text, QString *note = nullptr) {
         const int edge = kFullPreviewMaxChars / 2;
         const int hidden = clean.size() - 2 * edge;
         if (note)
-            *note = QStringLiteral("The text is %1 characters long; the preview leaves out %2 "
-                                   "characters in the middle.").arg(clean.size()).arg(hidden);
+            *note = QCoreApplication::translate(
+                        "McpBridge", "The text is %1 characters long; the preview leaves out %2 "
+                                     "characters in the middle.").arg(clean.size()).arg(hidden);
         return clean.left(edge) +
-               QStringLiteral("\n[... %1 characters not shown ...]\n").arg(hidden) +
+               QCoreApplication::translate("McpBridge", "\n[... %1 characters not shown ...]\n")
+                   .arg(hidden) +
                clean.right(edge);
     }
     const int hidden = lines.size() - 2 * kFullPreviewEdgeLines;
     if (note)
-        *note = QStringLiteral("The text is %1 lines (%2 characters) long; the preview leaves "
-                               "out %3 lines in the middle.")
+        *note = QCoreApplication::translate(
+                    "McpBridge", "The text is %1 lines (%2 characters) long; the preview leaves "
+                                 "out %3 lines in the middle.")
                     .arg(lines.size()).arg(clean.size()).arg(hidden);
     return lines.mid(0, kFullPreviewEdgeLines).join(QLatin1Char('\n')) +
-           QStringLiteral("\n[... %1 lines not shown ...]\n").arg(hidden) +
+           QCoreApplication::translate("McpBridge", "\n[... %1 lines not shown ...]\n")
+               .arg(hidden) +
            lines.mid(lines.size() - kFullPreviewEdgeLines).join(QLatin1Char('\n'));
 }
 
@@ -593,7 +604,8 @@ QString bulletList(const QStringList &items, int cap = 50) {
     for (int i = 0; i < items.size() && i < cap; ++i)
         lines << QStringLiteral("- ") + sanitizeForCard(items.at(i));
     if (items.size() > cap)
-        lines << QStringLiteral("... and %1 more").arg(items.size() - cap);
+        lines << QCoreApplication::translate("McpBridge", "... and %1 more")
+                     .arg(items.size() - cap);
     return lines.join(QLatin1Char('\n'));
 }
 
@@ -616,17 +628,14 @@ QStringList jsonStrings(const QJsonValue &v) {
     return out;
 }
 
-// Git ref-name rules (git check-ref-format --branch), checked before a card.
-bool validBranchName(const QString &n) {
-    static const QRegularExpression ok(QStringLiteral("^[A-Za-z0-9._/+-]+$"));
-    if (n.isEmpty() || n.size() > 200 || !ok.match(n).hasMatch()) return false;
-    if (n.startsWith(QLatin1Char('-')) || n.startsWith(QLatin1Char('/')) ||
-        n.endsWith(QLatin1Char('/')) || n.endsWith(QLatin1Char('.')) ||
-        n.endsWith(QLatin1String(".lock")) || n.contains(QLatin1String("..")) ||
-        n.contains(QLatin1String("//")) || n.contains(QLatin1String("/.")) ||
-        n.startsWith(QLatin1Char('.')) || n == QLatin1String("HEAD"))
-        return false;
-    return true;
+// Branch-name rules live in git_branch_name.h (shared with the tests).
+bool validBranchName(const QString &n) { return GitBranchName::isValid(n); }
+// " [code points: U+...]" after a non-ASCII branch name on the approval card.
+QString branchNameCodePoints(const QString &n) {
+    const QString cps = GitBranchName::codePointList(n);
+    if (cps.isEmpty()) return QString();
+    //: Approval card: %1 lists the branch name's characters as U+XXXX code points.
+    return QLatin1Char(' ') + QCoreApplication::translate("McpBridge", "[code points: %1]").arg(cps);
 }
 
 struct SearchHit {
@@ -1047,6 +1056,19 @@ void McpBridge::onReadyRead(QLocalSocket *client) {
     }
 }
 
+const QStringList &McpBridge::readOnlyVerbs() {
+    static const QStringList reads = {
+        QStringLiteral("list_open_tabs"), QStringLiteral("read_tab"), QStringLiteral("get_selection"),
+        QStringLiteral("search_project"), QStringLiteral("get_status"), QStringLiteral("app_info"),
+        QStringLiteral("list_recent_files"), QStringLiteral("find_in_tab"), QStringLiteral("list_notes"),
+        QStringLiteral("read_note"), QStringLiteral("list_reminders"), QStringLiteral("git_status"),
+        QStringLiteral("git_diff"), QStringLiteral("git_log"), QStringLiteral("git_show"),
+        QStringLiteral("git_branch"), QStringLiteral("validate_npd"), QStringLiteral("list_languages"),
+        QStringLiteral("get_capabilities"), QStringLiteral("get_diagram_source"),
+        QStringLiteral("list_connections"), QStringLiteral("run_query"), QStringLiteral("list_tables")};
+    return reads;
+}
+
 void McpBridge::handleLine(QLocalSocket *client, const QByteArray &line) {
     if (line.isEmpty()) return;
     QJsonParseError perr{};
@@ -1059,6 +1081,8 @@ void McpBridge::handleLine(QLocalSocket *client, const QByteArray &line) {
     const int id = req.value(QLatin1String("id")).toInt(-1);
     const QString verb = req.value(QLatin1String("verb")).toString();
     const QJsonObject args = req.value(QLatin1String("args")).toObject();
+    m_verb = verb;
+    if (m_host.beforeVerb && !readOnlyVerbs().contains(verb)) m_host.beforeVerb(verb);
 
     if (verb == QLatin1String("open_file"))
         verbOpenFile(client, id, args);
@@ -1344,9 +1368,12 @@ void McpBridge::verbReadTab(QLocalSocket *client, int id,
         }
         cap = qMin(want, kReadTabCapChars);
     }
+    // max_bytes counts characters (UTF-16 units, as the tool description
+    // says). The cut moves back to a cluster boundary so it never splits a
+    // surrogate pair, a letter from its vowel sign, or a conjunct.
     const int fullSize = text.size();
     const bool truncated = fullSize > cap;
-    if (truncated) text.truncate(cap);
+    if (truncated) text.truncate(NpText::graphemeCut(text, cap));
     result[QStringLiteral("truncated")] = truncated;
     result[QStringLiteral("total_chars")] = fullSize;
     result[QStringLiteral("text")] = text;
@@ -2268,14 +2295,14 @@ void McpBridge::verbInsertText(QLocalSocket *client, int id,
         }
     }
     const QString desc = line >= 1
-        ? QStringLiteral("insert %1 chars into '%2' at line %3, col %4")
+        ? tr("insert %1 chars into '%2' at line %3, col %4")
               .arg(text.size()).arg(tabLabel(idx)).arg(line).arg(col)
-        : QStringLiteral("insert %1 chars into '%2' at the cursor")
+        : tr("insert %1 chars into '%2' at the cursor")
               .arg(text.size()).arg(tabLabel(idx));
     // R17: the whole inserted text, scrollable; never cut to a teaser.
     CardOptions o;
     o.fullPreview = true;
-    const QString preview = text.isEmpty() ? QStringLiteral("(empty text)")
+    const QString preview = text.isEmpty() ? tr("(empty text)")
                                            : fullTextPreview(text, &o.warning);
     enqueueTabApproval(client, id, idx, desc, preview,
                        [this, line, col, text](int live, QString *execErr) {
@@ -2323,13 +2350,13 @@ void McpBridge::verbReplaceSelection(QLocalSocket *client, int id,
         return;
     }
     const QString desc =
-        QStringLiteral("replace the selection in '%1' with %2 chars")
+        tr("replace the selection in '%1' with %2 chars")
             .arg(tabLabel(idx)).arg(text.size());
     CardOptions o;
     o.fullPreview = true;
     enqueueTabApproval(client, id, idx, desc,
                        text.isEmpty()
-                           ? QStringLiteral("(delete the selection)")
+                           ? tr("(delete the selection)")
                            : fullTextPreview(text, &o.warning),
                        [this, text](int live, QString *execErr) {
         // Re-checked at execute time: the selection may have vanished while
@@ -2426,16 +2453,18 @@ void McpBridge::verbApplyEdit(QLocalSocket *client, int id,
     };
     const int pinned = fingerprint(text);
     const QString desc =
-        QStringLiteral("replace %1 '%2' with '%3' in '%4'")
-            .arg(all ? QStringLiteral("every") : QStringLiteral("the first"),
-                 elideForCard(find, kApprovalDescChars),
+        (all ? tr("replace every '%1' with '%2' in '%3'")
+             : tr("replace the first '%1' with '%2' in '%3'"))
+            .arg(elideForCard(find, kApprovalDescChars),
                  elideForCard(replace, kApprovalDescChars), tabLabel(idx));
     CardOptions o;
     o.fullPreview = true;
     QString findNote, replNote;
-    const QString preview = QStringLiteral("Find:\n") + fullTextPreview(find, &findNote) +
-                            QStringLiteral("\n\nReplace with:\n") +
-                            (replace.isEmpty() ? QStringLiteral("(nothing: the match is deleted)")
+    //: Card preview heading; the text to find follows on the next line.
+    const QString preview = tr("Find:\n") + fullTextPreview(find, &findNote) +
+                            //: Card preview heading; the replacement text follows.
+                            tr("\n\nReplace with:\n") +
+                            (replace.isEmpty() ? tr("(nothing: the match is deleted)")
                                                : fullTextPreview(replace, &replNote));
     o.warning = (findNote + QLatin1Char(' ') + replNote).trimmed();
     enqueueTabApproval(client, id, idx, desc, preview,
@@ -2541,9 +2570,8 @@ void McpBridge::verbSaveTab(QLocalSocket *client, int id,
     const QString shownDest =
         sanitizeForCard(QDir::toNativeSeparators(destPath));
     const QString desc =
-        QStringLiteral("%1save '%2' to %3")
-            .arg(overwrite ? QStringLiteral("OVERWRITE — ") : QString(),
-                 tabLabel(idx), shownDest);
+        (overwrite ? tr("OVERWRITE — save '%1' to %2") : tr("save '%1' to %2"))
+            .arg(tabLabel(idx), shownDest);
     enqueueTabApproval(client, id, idx, desc, shownDest,
                        [this, saveAs, destPath](int live, QString *execErr) {
         bool ok;
@@ -2570,8 +2598,8 @@ void McpBridge::verbSaveTab(QLocalSocket *client, int id,
             ok = m_host.saveTab(live);
         }
         if (!ok) {
-            *execErr = QStringLiteral("could not save: %1")
-                           .arg(QDir::toNativeSeparators(destPath));
+            *execErr = SaveReport::wireError(
+                destPath, m_host.saveError ? m_host.saveError(live) : QString());
             return QJsonObject();
         }
         QJsonObject r;
@@ -2858,12 +2886,12 @@ void McpBridge::verbCreateNote(QLocalSocket *client, int id,
         sendError(client, id, QStringLiteral("body too large"));
         return;
     }
-    const QString desc = QStringLiteral("create note '%1' (%2 chars)")
+    const QString desc = tr("create note '%1' (%2 chars)")
                              .arg(elideForCard(title, kApprovalDescChars))
                              .arg(body.size());
     CardOptions o;
     o.fullPreview = true;
-    const QString preview = body.isEmpty() ? QStringLiteral("(empty body)")
+    const QString preview = body.isEmpty() ? tr("(empty body)")
                                            : fullTextPreview(body, &o.warning);
     enqueueApprovalEx(client, id, desc, preview, o,
                     [this, title, body](QString *execErr) {
@@ -2904,7 +2932,7 @@ void McpBridge::verbAppendNote(QLocalSocket *client, int id,
     }
     const QString root = m_host.notesRoot ? m_host.notesRoot() : QString();
     const QString title = noteTitleForCard(root, fileCanon);
-    const QString desc = QStringLiteral("append %1 chars to '%2'")
+    const QString desc = tr("append %1 chars to '%2'")
                              .arg(text.size())
                              .arg(elideForCard(title, kApprovalDescChars));
     CardOptions o;
@@ -2956,7 +2984,7 @@ void McpBridge::verbSetReminder(QLocalSocket *client, int id,
     const QString title = noteTitleForCard(root, fileCanon);
     const QString human =
         due.toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm"));
-    const QString desc = QStringLiteral("set reminder on '%1' for %2")
+    const QString desc = tr("set reminder on '%1' for %2")
                              .arg(elideForCard(title, kApprovalDescChars), human);
     enqueueApproval(client, id, desc, QString(),
                     [this, fileCanon, due, dueIso](QString *execErr) {
@@ -3038,10 +3066,10 @@ void McpBridge::verbExportDiagram(QLocalSocket *client, int id,
     const bool overwrites = QFileInfo(path).isFile();
     const QString shownPath = sanitizeForCard(QDir::toNativeSeparators(path));
     const QString shownDest = overwrites
-        ? QStringLiteral("OVERWRITE existing file: ") + shownPath
+        ? tr("OVERWRITE existing file: %1").arg(shownPath)
         : shownPath;
     const QString desc =
-        QStringLiteral("export '%1' as %2 to %3")
+        tr("export '%1' as %2 to %3")
             .arg(elideForCard(tabLabel(idx), kApprovalDescChars),
                  format.toUpper(), shownDest);
     enqueueTabApproval(client, id, idx, desc, shownDest,
@@ -3172,13 +3200,13 @@ void McpBridge::verbSetDiagramSource(QLocalSocket *client, int id,
         return;
     }
     const QString desc =
-        QStringLiteral("REPLACE the diagram source of '%1' with %2 chars "
-                       "(the canvas re-renders)")
+        tr("REPLACE the diagram source of '%1' with %2 chars "
+           "(the canvas re-renders)")
             .arg(elideForCard(tabLabel(idx), kApprovalDescChars))
             .arg(source.size());
     CardOptions o;
     o.fullPreview = true;
-    const QString preview = source.isEmpty() ? QStringLiteral("(empty source)")
+    const QString preview = source.isEmpty() ? tr("(empty source)")
                                              : fullTextPreview(source, &o.warning);
     enqueueTabApproval(client, id, idx, desc, preview,
                        [this, source](int live, QString *execErr) {
@@ -3407,10 +3435,10 @@ void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
     const bool overwrites = QFileInfo(path).isFile();
     const QString shownPath = sanitizeForCard(QDir::toNativeSeparators(path));
     const QString shownDest = overwrites
-        ? QStringLiteral("OVERWRITE existing file: ") + shownPath
+        ? tr("OVERWRITE existing file: %1").arg(shownPath)
         : shownPath;
     const QString desc =
-        QStringLiteral("export query results from '%1' to %2")
+        tr("export query results from '%1' to %2")
             .arg(elideForCard(name, kApprovalDescChars), shownDest);
     CardOptions o;
     o.fullPreview = true;
@@ -3492,9 +3520,9 @@ void McpBridge::verbExportChart(QLocalSocket *client, int id,
     const bool overwrites = QFileInfo(path).isFile();
     const QString shownPath = sanitizeForCard(QDir::toNativeSeparators(path));
     const QString shownDest = overwrites
-        ? QStringLiteral("OVERWRITE existing file: ") + shownPath
+        ? tr("OVERWRITE existing file: %1").arg(shownPath)
         : shownPath;
-    const QString desc = QStringLiteral("export a chart as %1 to %2")
+    const QString desc = tr("export a chart as %1 to %2")
                              .arg(format.toUpper(), shownDest);
     const QJsonObject spec = specV.toObject();
     enqueueApproval(client, id, desc, shownDest,
@@ -3688,11 +3716,11 @@ void McpBridge::verbCloseTab(QLocalSocket *client, int id,
     }
     const QString label = elideForCard(tabLabel(idx), kApprovalDescChars);
     const QString desc =
-        modified ? QStringLiteral("close_tab: close '%1' and DISCARD its unsaved changes "
-                                  "(they will be lost)").arg(label)
-                 : QStringLiteral("close_tab: close '%1'. This kind of tab cannot report "
-                                  "whether it holds unsaved work; anything typed or running "
-                                  "in it is lost").arg(label);
+        modified ? tr("close_tab: close '%1' and DISCARD its unsaved changes "
+                      "(they will be lost)").arg(label)
+                 : tr("close_tab: close '%1'. This kind of tab cannot report "
+                      "whether it holds unsaved work; anything typed or running "
+                      "in it is lost").arg(label);
     const QByteArray revision = m_host.tabRevision ? m_host.tabRevision(idx) : QByteArray();
     const QString title = tabLabel(idx);
     enqueueTabApproval(client, id, idx, desc, QString(),
@@ -3750,10 +3778,13 @@ void McpBridge::verbSaveAll(QLocalSocket *client, int id,
     QStringList shown;
     for (const Target &t : targets)
         shown << sanitizeForCard(QDir::toNativeSeparators(t.path));
-    QString desc = QStringLiteral("save_all: save %1 modified file(s) to disk")
-                       .arg(targets.size());
-    if (!untitled.isEmpty())
-        desc += QStringLiteral(" (%1 untitled tab(s) skipped)").arg(untitled.size());
+    const QString desc =
+        untitled.isEmpty()
+            ? tr("save_all: save %n modified file(s) to disk", nullptr, int(targets.size()))
+            //: %1 = "N modified file(s)", %2 = "N untitled tab(s)".
+            : tr("save_all: save %1 to disk (%2 skipped)")
+                  .arg(tr("%n modified file(s)", nullptr, int(targets.size())),
+                       tr("%n untitled tab(s)", nullptr, int(untitled.size())));
     enqueueApproval(client, id, desc,
                     elideForCard(shown.join(QLatin1Char('\n')), 1200),
                     [this, targets, base](QString *) {
@@ -3766,8 +3797,12 @@ void McpBridge::verbSaveAll(QLocalSocket *client, int id,
             if (live >= 0 && QFileInfo(now).absoluteFilePath() !=
                                  QFileInfo(t.path).absoluteFilePath())
                 why = QStringLiteral("the tab now points at another file");
-            if (why.isEmpty() && !m_host.saveTab(live))
-                why = QStringLiteral("could not save");
+            if (why.isEmpty() && !m_host.saveTab(live)) {
+                const QString refusal = m_host.saveError ? m_host.saveError(live) : QString();
+                why = SaveReport::isEncodingRefusal(refusal)
+                          ? QStringLiteral("could not save: %1").arg(refusal)
+                          : QStringLiteral("could not save");
+            }
             if (why.isEmpty()) {
                 saved.append(QDir::toNativeSeparators(t.path));
             } else {
@@ -3795,8 +3830,9 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
     if (verb == QLatin1String("undo") || verb == QLatin1String("redo")) {
         int steps = 1;
         if (!(e = optInt(args, "steps", 1, 100, 1, false, &steps)).isEmpty()) return e;
-        *what = QStringLiteral("%1 in '%2': %1 the last %3 edit(s)")
-                    .arg(verb, label).arg(steps);
+        //: %1 is the verb name undo or redo (kept in English), %2 the tab, %n the number of edits.
+        *what = tr("%1 in '%2': %1 the last %n edit(s)", nullptr, steps)
+                    .arg(verb, label);
     } else if (verb == QLatin1String("transform_lines")) {
         QString op, scope;
         if (!(e = optEnum(args, "op", kLineOps(), QString(), &op)).isEmpty()) return e;
@@ -3805,11 +3841,11 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
                           QStringLiteral("document"), &scope)).isEmpty())
             return e;
         if (scope == QLatin1String("selection") && !hasSel) return QStringLiteral("no selection");
-        *what = QStringLiteral("transform_lines in '%1': %2 on the %3")
-                    .arg(label, op,
-                         scope == QLatin1String("selection")
-                             ? QStringLiteral("selection")
-                             : QStringLiteral("whole document"));
+        //: %2 is a line operation name (kept in English).
+        *what = (scope == QLatin1String("selection")
+                     ? tr("transform_lines in '%1': %2 on the selection")
+                     : tr("transform_lines in '%1': %2 on the whole document"))
+                    .arg(label, op);
     } else if (verb == QLatin1String("convert_case")) {
         QString mode, scope;
         if (!(e = optEnum(args, "mode",
@@ -3823,11 +3859,11 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
                           QStringLiteral("selection"), &scope)).isEmpty())
             return e;
         if (scope == QLatin1String("selection") && !hasSel) return QStringLiteral("no selection");
-        *what = QStringLiteral("convert_case in '%1': %2 case on the %3")
-                    .arg(label, mode,
-                         scope == QLatin1String("selection")
-                             ? QStringLiteral("selection")
-                             : QStringLiteral("whole document"));
+        //: %2 is a case mode name: upper, lower, proper, sentence or invert (kept in English).
+        *what = (scope == QLatin1String("selection")
+                     ? tr("convert_case in '%1': %2 case on the selection")
+                     : tr("convert_case in '%1': %2 case on the whole document"))
+                    .arg(label, mode);
     } else if (verb == QLatin1String("comment_lines")) {
         int a = 0, b = 0;
         QString kind, action;
@@ -3842,7 +3878,8 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
                            QStringLiteral("uncomment")},
                           QStringLiteral("toggle"), &action)).isEmpty())
             return e;
-        *what = QStringLiteral("comment_lines in '%1': %2 %3 comments on lines %4-%5")
+        //: %2 is toggle, comment or uncomment; %3 is line or block (both kept in English).
+        *what = tr("comment_lines in '%1': %2 %3 comments on lines %4-%5")
                     .arg(label, action, kind).arg(a).arg(b);
     } else if (verb == QLatin1String("line_edit")) {
         int line = 0;
@@ -3853,7 +3890,8 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
                            QStringLiteral("move_up"), QStringLiteral("move_down")},
                           QString(), &op)).isEmpty())
             return e;
-        *what = QStringLiteral("line_edit in '%1': %2 line %3").arg(label, op).arg(line);
+        //: %2 is duplicate, delete, move_up or move_down (kept in English).
+        *what = tr("line_edit in '%1': %2 line %3").arg(label, op).arg(line);
     } else if (verb == QLatin1String("set_eol")) {
         QString eol;
         bool convert = true;
@@ -3862,10 +3900,12 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
                           QString(), &eol)).isEmpty())
             return e;
         if (!(e = optBool(args, "convert", true, &convert)).isEmpty()) return e;
-        *what = QStringLiteral("set_eol in '%1': line endings to %2, %3")
-                    .arg(label, eol.toUpper(),
-                         convert ? QStringLiteral("converting every existing line ending")
-                                 : QStringLiteral("for new lines only"));
+        //: %2 is CRLF, LF or CR.
+        *what = (convert
+                     ? tr("set_eol in '%1': line endings to %2, converting every existing "
+                          "line ending")
+                     : tr("set_eol in '%1': line endings to %2, for new lines only"))
+                    .arg(label, eol.toUpper());
     } else if (verb == QLatin1String("set_encoding")) {
         QString enc, mode;
         bool discard = false;
@@ -3876,8 +3916,8 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
             return e;
         if (!(e = optBool(args, "discard_unsaved", false, &discard)).isEmpty()) return e;
         if (mode == QLatin1String("convert")) {
-            *what = QStringLiteral("set_encoding in '%1': save as %2 from now on "
-                                   "(the text is unchanged; the tab becomes modified)")
+            *what = tr("set_encoding in '%1': save as %2 from now on "
+                       "(the text is unchanged; the tab becomes modified)")
                         .arg(label, enc);
         } else {
             if (path.isEmpty())
@@ -3889,16 +3929,15 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
                                       "discard_unsaved:true to ask the user to "
                                       "approve losing them.")
                     .arg(tabLabel(idx));
-            *what = QStringLiteral("set_encoding in '%1': RELOAD from disk decoded "
-                                   "as %2%3")
-                        .arg(label, enc,
-                             modified ? QStringLiteral(" (UNSAVED CHANGES WILL BE LOST)")
-                                      : QString());
+            *what = (modified ? tr("set_encoding in '%1': RELOAD from disk decoded "
+                                   "as %2 (UNSAVED CHANGES WILL BE LOST)")
+                              : tr("set_encoding in '%1': RELOAD from disk decoded as %2"))
+                        .arg(label, enc);
         }
     } else if (verb == QLatin1String("reload_tab")) {
         if (path.isEmpty()) return QStringLiteral("tab '%1' has no file on disk").arg(tabLabel(idx));
-        *what = QStringLiteral("reload_tab: reload '%1' from disk (UNSAVED "
-                               "CHANGES WILL BE LOST)").arg(label);
+        *what = tr("reload_tab: reload '%1' from disk (UNSAVED "
+                   "CHANGES WILL BE LOST)").arg(label);
     } else if (verb == QLatin1String("rename_file")) {
         const QString nn = args.value(QLatin1String("new_name")).toString();
         if (path.isEmpty())
@@ -3916,11 +3955,11 @@ QString McpBridge::describeTabEdit(const QString &verb, const QJsonObject &args,
             return QStringLiteral("a file named '%1' already exists in that folder").arg(nn);
         if (const QString deny = writeDestinationRefusal(dest); !deny.isEmpty())
             return deny;
-        *what = QStringLiteral("rename_file: rename %1 to '%2' in the same folder%3")
+        *what = (modified ? tr("rename_file: rename %1 to '%2' in the same folder "
+                               "(its unsaved changes are saved first)")
+                          : tr("rename_file: rename %1 to '%2' in the same folder"))
                     .arg(sanitizeForCard(QDir::toNativeSeparators(path)),
-                         sanitizeForCard(nn),
-                         modified ? QStringLiteral(" (its unsaved changes are saved first)")
-                                  : QString());
+                         sanitizeForCard(nn));
     } else {
         return QStringLiteral("unknown verb: %1").arg(verb);
     }
@@ -4238,17 +4277,19 @@ void McpBridge::applyEditEx(QLocalSocket *client, int id,
     }
     const bool all = opts.value(QLatin1String("all")).toBool();
     QStringList flags;
-    flags << (opts.value(QLatin1String("regex")).toBool() ? QStringLiteral("regex")
-                                                         : QStringLiteral("literal"));
+    //: Search-mode flag on an approval card, listed with commas before "match".
+    flags << (opts.value(QLatin1String("regex")).toBool() ? tr("regex")
+                                                         : tr("literal"));
     flags << (opts.value(QLatin1String("match_case")).toBool()
-                  ? QStringLiteral("case-sensitive")
-                  : QStringLiteral("case-insensitive"));
+                  ? tr("case-sensitive")
+                  : tr("case-insensitive"));
     if (opts.value(QLatin1String("whole_word")).toBool())
-        flags << QStringLiteral("whole word");
+        flags << tr("whole word");
+    //: %1 is a comma-separated list of search flags (regex, case-sensitive, ...).
     const QString what =
-        QStringLiteral("replace %1 %2 match of '%3' with '%4'")
-            .arg(all ? QStringLiteral("every") : QStringLiteral("the first"),
-                 flags.join(QStringLiteral(", ")),
+        (all ? tr("replace every %1 match of '%2' with '%3'")
+             : tr("replace the first %1 match of '%2' with '%3'"))
+            .arg(flags.join(QStringLiteral(", ")),
                  elideForCard(opts.value(QLatin1String("find")).toString(),
                               kApprovalDescChars),
                  elideForCard(opts.value(QLatin1String("replace")).toString(),
@@ -4256,16 +4297,15 @@ void McpBridge::applyEditEx(QLocalSocket *client, int id,
     QString desc;
     QStringList lines;
     if (allOpen) {
-        desc = QStringLiteral("apply_edit in %1 open tab(s): %2 (%3 match(es) "
-                              "in total)")
-                   .arg(targets.size()).arg(what).arg(total);
+        //: %1 = "N open tab(s)", %2 = the edit; %n = matches in total.
+        desc = tr("apply_edit in %1: %2 (%n match(es) in total)", nullptr, int(total))
+                   .arg(tr("%n open tab(s)", nullptr, int(targets.size())), what);
         for (const Target &t : targets)
             lines << QStringLiteral("%1: %2").arg(sanitizeForCard(t.title)).arg(t.count);
     } else {
-        desc = QStringLiteral("apply_edit in '%1': %2 (%3 match(es))")
+        desc = tr("apply_edit in '%1': %2 (%n match(es))", nullptr, int(targets.first().count))
                    .arg(elideForCard(targets.first().title, kApprovalDescChars),
-                        what)
-                   .arg(targets.first().count);
+                        what);
     }
     // R17: the whole pattern and replacement, scrollable (the line above
     // only names them).
@@ -4274,14 +4314,14 @@ void McpBridge::applyEditEx(QLocalSocket *client, int id,
     QString findNote, replNote;
     const QString repl = opts.value(QLatin1String("replace")).toString();
     QString preview =
-        QStringLiteral("Find:\n") +
+        tr("Find:\n") +
         fullTextPreview(opts.value(QLatin1String("find")).toString(), &findNote) +
-        QStringLiteral("\n\nReplace with:\n") +
-        (repl.isEmpty() ? QStringLiteral("(nothing: each match is deleted)")
+        tr("\n\nReplace with:\n") +
+        (repl.isEmpty() ? tr("(nothing: each match is deleted)")
                         : fullTextPreview(repl, &replNote));
     o.warning = (findNote + QLatin1Char(' ') + replNote).trimmed();
     if (!lines.isEmpty())
-        preview += QStringLiteral("\n\nMatches per tab:\n") +
+        preview += tr("\n\nMatches per tab:\n") +
                    elideForCard(lines.join(QLatin1Char('\n')), 4000);
     enqueueApprovalEx(client, id, desc, preview, o,
                     [this, targets, opts, dry, allOpen](QString *execErr) {
@@ -4404,6 +4444,7 @@ void McpBridge::enqueueApprovalEx(QLocalSocket *client, int id,
     PendingWrite pw;
     pw.client = client;
     pw.id = id;
+    pw.verb = m_verb;
     pw.description = description;
     pw.preview = preview;
     pw.options = options;
@@ -4482,7 +4523,8 @@ void McpBridge::showApprovalCard(QWidget *parent, const PendingWrite &pw) {
     // Defense in depth: every string on the card goes through the same
     // line-break + control-character rendering (idempotent on text the verb
     // already sanitised).
-    hdr->setText(QStringLiteral("AI tool (MCP) requests: %1")
+    //: Approval card heading; %1 describes the requested change.
+    hdr->setText(tr("AI tool (MCP) requests: %1")
                      .arg(sanitizeMultiline(pw.description)));
     hdr->setStyleSheet(QStringLiteral(
         "color:%1; background:transparent; font-weight:600;")
@@ -4596,6 +4638,8 @@ void McpBridge::resolveActiveApproval(bool approved,
     m_approvalActive = false;
     dismissActiveCard();
     if (pw.client && pw.client->state() == QLocalSocket::ConnectedState) {
+        // Text typed while the card was up lands before the write.
+        if (approved && m_host.beforeVerb) m_host.beforeVerb(pw.verb);
         if (approved && pw.executeAsync) {
             // Answer when the work finishes; the next card need not wait.
             QPointer<QLocalSocket> c = pw.client;
@@ -4834,14 +4878,14 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         o.fullPreview = true;
         QString desc;
         if (verb == QLatin1String("git_stage"))
-            desc = QStringLiteral("git add in %1: stage %2 file(s)").arg(shownRepo).arg(rels.size());
+            desc = tr("git add in %1: stage %n file(s)", nullptr, int(rels.size())).arg(shownRepo);
         else if (verb == QLatin1String("git_unstage"))
-            desc = QStringLiteral("git reset in %1: unstage %2 file(s) (the working copy is "
-                                  "kept)").arg(shownRepo).arg(rels.size());
+            desc = tr("git reset in %1: unstage %n file(s) (the working copy is "
+                      "kept)", nullptr, int(rels.size())).arg(shownRepo);
         else {
-            desc = QStringLiteral("git checkout -- in %1: discard the uncommitted changes in "
-                                  "%2 file(s)").arg(shownRepo).arg(rels.size());
-            o.warning = QStringLiteral(
+            desc = tr("git checkout -- in %1: discard the uncommitted changes in "
+                      "%n file(s)", nullptr, int(rels.size())).arg(shownRepo);
+            o.warning = tr(
                 "Data loss: the working-tree changes in these files are thrown away and "
                 "cannot be recovered. Each file goes back to its staged (or last committed) "
                 "content; staged changes are kept and untracked files are never touched.");
@@ -4873,12 +4917,13 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         for (const QString &s : staged)
             if (PathDenylist::isSecretPath(QLatin1Char('/') + s)) secret << s;
         if (!secret.isEmpty())
-            o.warning = QStringLiteral("Staged files on the credential deny-list: %1")
+            o.warning = tr("Staged files on the credential deny-list: %1")
                             .arg(secret.join(QStringLiteral(", ")));
         const QString desc =
-            QStringLiteral("git commit on branch '%1' in %2: %3 staged file(s); hooks run")
-                .arg(sanitizeForCard(branch), shownRepo).arg(staged.size());
-        const QString preview = QStringLiteral("Message:\n%1\n\nStaged files:\n%2")
+            tr("git commit on branch '%1' in %2: %n staged file(s); hooks run", nullptr,
+               int(staged.size()))
+                .arg(sanitizeForCard(branch), shownRepo);
+        const QString preview = tr("Message:\n%1\n\nStaged files:\n%2")
                                     .arg(fullTextPreview(msg), bulletList(staged));
         const QJsonObject a{{QStringLiteral("message"), msg},
                             {QStringLiteral("expect_staged"), QJsonArray::fromStringList(staged)},
@@ -4916,9 +4961,11 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
                 return;
             }
             const QString desc =
-                QStringLiteral("create branch '%1' at the current commit of '%2' in %3%4")
-                    .arg(name, sanitizeForCard(branch), shownRepo,
-                         sw ? QStringLiteral(" and switch to it") : QString());
+                (sw ? tr("create branch '%1' at the current commit of '%2' in %3 and switch "
+                         "to it")
+                    : tr("create branch '%1' at the current commit of '%2' in %3"))
+                    .arg(name, sanitizeForCard(branch), shownRepo) +
+                    branchNameCodePoints(name);
             enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
                               run(QJsonObject{{QStringLiteral("name"), name},
                                               {QStringLiteral("switch"), sw}}));
@@ -4933,9 +4980,10 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
             return;
         }
         const QString desc =
-            QStringLiteral("switch branch in %1: '%2' -> '%3' (git refuses if it would "
-                           "overwrite local changes; open files reload from disk)")
-                .arg(shownRepo, sanitizeForCard(branch), name);
+            tr("switch branch in %1: '%2' -> '%3' (git refuses if it would "
+               "overwrite local changes; open files reload from disk)")
+                    .arg(shownRepo, sanitizeForCard(branch), name) +
+                branchNameCodePoints(name);
         enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
                           run(QJsonObject{{QStringLiteral("name"), name}}));
         return;
@@ -4964,30 +5012,33 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
                 sendError(client, id, QStringLiteral("nothing to stash: the working tree is clean"));
                 return;
             }
-            desc = QStringLiteral("git stash push -u in %1: set aside the changes in %2 "
-                                  "file(s), untracked ones included%3")
-                       .arg(shownRepo).arg(n)
-                       .arg(msg.isEmpty() ? QString()
-                                          : QStringLiteral(" ('%1')").arg(
-                                                elideForCard(sanitizeForCard(msg), kApprovalDescChars)));
+            desc = msg.isEmpty()
+                       ? tr("git stash push -u in %1: set aside the changes in %n "
+                            "file(s), untracked ones included", nullptr, n)
+                             .arg(shownRepo)
+                       //: %2 is the stash message the client supplied.
+                       : tr("git stash push -u in %1: set aside the changes in %n "
+                            "file(s), untracked ones included ('%2')", nullptr, n)
+                             .arg(shownRepo, elideForCard(sanitizeForCard(msg), kApprovalDescChars));
         } else {
             if (stashes == 0) {
                 sendError(client, id, QStringLiteral("there is no stash to %1").arg(action));
                 return;
             }
-            desc = QStringLiteral("git stash %1 in %2: re-apply the latest stash "
-                                  "(stash@{0})%3")
-                       .arg(action, shownRepo,
-                            action == QLatin1String("pop")
-                                ? QStringLiteral(" and drop it if it applies cleanly")
-                                : QStringLiteral(" and keep it"));
+            //: %1 is the git stash action, pop or apply (kept in English).
+            desc = (action == QLatin1String("pop")
+                        ? tr("git stash %1 in %2: re-apply the latest stash "
+                             "(stash@{0}) and drop it if it applies cleanly")
+                        : tr("git stash %1 in %2: re-apply the latest stash "
+                             "(stash@{0}) and keep it"))
+                       .arg(action, shownRepo);
         }
         QJsonObject a{{QStringLiteral("action"), action}};
         if (!msg.isEmpty()) a[QStringLiteral("message")] = msg;
         CardOptions so;
         so.fullPreview = true;
         const QString preview =
-            msg.isEmpty() ? QString() : QStringLiteral("Message:\n") + fullTextPreview(msg, &so.warning);
+            msg.isEmpty() ? QString() : tr("Message:\n") + fullTextPreview(msg, &so.warning);
         enqueueApprovalEx(client, id, desc, preview, so, run(a));
         return;
     }
@@ -5017,14 +5068,14 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         }
         QString desc;
         if (verb == QLatin1String("git_fetch"))
-            desc = QStringLiteral("git fetch from remote '%1' in %2 (network)")
+            desc = tr("git fetch from remote '%1' in %2 (network)")
                        .arg(sanitizeForCard(remote), shownRepo);
         else if (verb == QLatin1String("git_pull"))
-            desc = QStringLiteral("git pull --ff-only: fast-forward '%1' to '%2' in %3 "
-                                  "(network; refused if the branches diverged)")
+            desc = tr("git pull --ff-only: fast-forward '%1' to '%2' in %3 "
+                      "(network; refused if the branches diverged)")
                        .arg(sanitizeForCard(branch), sanitizeForCard(upstream), shownRepo);
         else
-            desc = QStringLiteral("git push: send '%1' to '%2' in %3 (network; never forced)")
+            desc = tr("git push: send '%1' to '%2' in %3 (network; never forced)")
                        .arg(sanitizeForCard(branch), sanitizeForCard(upstream), shownRepo);
         const QJsonObject a{{QStringLiteral("branch"), branch},
                             {QStringLiteral("upstream"), upstream},
@@ -5070,15 +5121,15 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         o.fullPreview = true;
         QString desc;
         if (action == QLatin1String("stage")) {
-            desc = QStringLiteral("stage hunk %1 of %2 (%3) into the git index")
+            desc = tr("stage hunk %1 of %2 (%3) into the git index")
                        .arg(idx).arg(sanitizeForCard(rel),
                                      h.value(QLatin1String("header")).toString());
         } else {
-            desc = QStringLiteral("revert hunk %1 of %2 (%3) in the working copy")
+            desc = tr("revert hunk %1 of %2 (%3) in the working copy")
                        .arg(idx).arg(sanitizeForCard(rel),
                                      h.value(QLatin1String("header")).toString());
-            o.warning = QStringLiteral("Data loss: the lines this hunk added or changed are "
-                                       "removed from the file and cannot be recovered.");
+            o.warning = tr("Data loss: the lines this hunk added or changed are "
+                           "removed from the file and cannot be recovered.");
         }
         enqueueApprovalEx(client, id, desc,
                           sanitizeMultiline(h.value(QLatin1String("diff")).toString()), o,
@@ -5133,16 +5184,20 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         if (take != QLatin1String("ours")) repl += rg.value(QLatin1String("theirs")).toString();
         CardOptions o;
         o.fullPreview = true;
+        const int startLine = rg.value(QLatin1String("start_line")).toInt();
+        const int endLine = rg.value(QLatin1String("end_line")).toInt();
         const QString desc =
-            QStringLiteral("resolve conflict %1 in %2 (lines %3-%4) taking %5, then save the "
-                           "file")
-                .arg(region).arg(sanitizeForCard(rel))
-                .arg(rg.value(QLatin1String("start_line")).toInt())
-                .arg(rg.value(QLatin1String("end_line")).toInt())
-                .arg(take == QLatin1String("both") ? QStringLiteral("both sides (ours, then theirs)")
-                                                   : take);
+            take == QLatin1String("both")
+                ? tr("resolve conflict %1 in %2 (lines %3-%4) taking both sides (ours, then "
+                     "theirs), then save the file")
+                      .arg(region).arg(sanitizeForCard(rel)).arg(startLine).arg(endLine)
+                //: %5 is ours or theirs (kept in English).
+                : tr("resolve conflict %1 in %2 (lines %3-%4) taking %5, then save the "
+                     "file")
+                      .arg(region).arg(sanitizeForCard(rel)).arg(startLine).arg(endLine)
+                      .arg(take);
         enqueueApprovalEx(client, id, desc,
-                          repl.isEmpty() ? QStringLiteral("(the region becomes empty)")
+                          repl.isEmpty() ? tr("(the region becomes empty)")
                                          : sanitizeMultiline(repl),
                           o,
                           run(QJsonObject{{QStringLiteral("path"), rel},
@@ -5215,19 +5270,19 @@ void McpBridge::verbNoter(QLocalSocket *client, int id, const QJsonObject &args,
         const QDateTime due = QDateTime::fromString(
             info.value(QLatin1String("due_iso")).toString(), Qt::ISODate).toLocalTime();
         const QString dueText = due.isValid()
-            ? due.toString(QStringLiteral("yyyy-MM-dd HH:mm")) : QStringLiteral("unknown");
+            //: Shown on an approval card when a reminder's due time is unknown.
+            ? due.toString(QStringLiteral("yyyy-MM-dd HH:mm")) : tr("unknown");
         QString desc;
         QJsonObject a{{QStringLiteral("id"), rid}};
         if (verb == QLatin1String("delete_reminder")) {
-            desc = QStringLiteral("delete the reminder on note '%1' (due %2)").arg(title, dueText);
+            desc = tr("delete the reminder on note '%1' (due %2)").arg(title, dueText);
         } else if (verb == QLatin1String("dismiss_reminder")) {
-            desc = QStringLiteral("dismiss the reminder on note '%1' (due %2); it will not "
-                                  "fire again").arg(title, dueText);
+            desc = tr("dismiss the reminder on note '%1' (due %2); it will not "
+                      "fire again").arg(title, dueText);
         } else {
             const QDateTime until = QDateTime::currentDateTime().addSecs(qint64(minutes) * 60);
-            desc = QStringLiteral("snooze the reminder on note '%1' for %2 minute(s), until %3")
-                       .arg(title).arg(minutes)
-                       .arg(until.toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+            desc = tr("snooze the reminder on note '%1' for %n minute(s), until %2", nullptr, minutes)
+                       .arg(title, until.toString(QStringLiteral("yyyy-MM-dd HH:mm")));
             a[QStringLiteral("minutes")] = minutes;
         }
         enqueueApprovalEx(client, id, desc, QString(), CardOptions(), run(a));
@@ -5273,32 +5328,32 @@ void McpBridge::verbNoter(QLocalSocket *client, int id, const QJsonObject &args,
         }
         a[QStringLiteral("new_title")] = nt;
         enqueueApprovalEx(client, id,
-                          QStringLiteral("rename note '%1' to '%2' (the file is renamed to "
-                                         "match)").arg(title, sanitizeForCard(nt)),
+                          tr("rename note '%1' to '%2' (the file is renamed to "
+                             "match)").arg(title, sanitizeForCard(nt)),
                           QString(), CardOptions(), run(a));
         return;
     }
     if (verb == QLatin1String("trash_note")) {
         enqueueApprovalEx(client, id,
-                          QStringLiteral("move note '%1' to the Noter Trash (restore_note "
-                                         "brings it back)").arg(title),
+                          tr("move note '%1' to the Noter Trash (restore_note "
+                             "brings it back)").arg(title),
                           QString(), CardOptions(), run(a));
         return;
     }
     if (verb == QLatin1String("restore_note")) {
         enqueueApprovalEx(client, id,
-                          QStringLiteral("restore note '%1' from the Noter Trash to the "
-                                         "Inbox").arg(title),
+                          tr("restore note '%1' from the Noter Trash to the "
+                             "Inbox").arg(title),
                           QString(), CardOptions(), run(a));
         return;
     }
     if (verb == QLatin1String("delete_note_permanently")) {
         CardOptions o;
-        o.warning = QStringLiteral("This cannot be undone: the note and its backup copies "
-                                   "are deleted from disk.");
+        o.warning = tr("This cannot be undone: the note and its backup copies "
+                       "are deleted from disk.");
         enqueueApprovalEx(client, id,
-                          QStringLiteral("permanently delete note '%1' from the Noter "
-                                         "Trash").arg(title),
+                          tr("permanently delete note '%1' from the Noter "
+                             "Trash").arg(title),
                           QString(), o, run(a));
         return;
     }
@@ -5344,20 +5399,19 @@ void McpBridge::verbNoter(QLocalSocket *client, int id, const QJsonObject &args,
         }
         const QString shown = sanitizeForCard(QDir::toNativeSeparators(path));
         const QString dest = QFileInfo(path).isFile()
-                                 ? QStringLiteral("OVERWRITE existing file: ") + shown
+                                 ? tr("OVERWRITE existing file: %1").arg(shown)
                                  : shown;
         a[QStringLiteral("format")] = format;
         a[QStringLiteral("path")] = path;
         enqueueApprovalEx(client, id,
-                          QStringLiteral("export note '%1' as %2 to %3%4")
+                          (format == QLatin1String("markdown")
+                               ? tr("export note '%1' as %2 to %3 (images go to a .assets "
+                                    "folder next to it)")
+                               : tr("export note '%1' as %2 to %3"))
                               .arg(title,
                                    format == QLatin1String("pdf") ? QStringLiteral("PDF")
                                                                   : QStringLiteral("Markdown"),
-                                   dest,
-                                   format == QLatin1String("markdown")
-                                       ? QStringLiteral(" (images go to a .assets folder "
-                                                        "next to it)")
-                                       : QString()),
+                                   dest),
                           QString(), CardOptions(), run(a));
         return;
     }
@@ -5595,8 +5649,9 @@ void McpBridge::verbSettings(QLocalSocket *client, int id, const QJsonObject &ar
                                     {QStringLiteral("changed"), false}});
             return;
         }
-        const QString desc = QStringLiteral("change preference %1: %2 -> %3 (applied to every "
-                                            "open editor and saved)")
+        //: %1 is a preference key (kept in English); %2 and %3 the old and new values.
+        const QString desc = tr("change preference %1: %2 -> %3 (applied to every "
+                                "open editor and saved)")
                                  .arg(key, show(cur.value(key)), show(value));
         enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
                           [this, key, value](QString *e) {
@@ -5617,10 +5672,10 @@ void McpBridge::verbSettings(QLocalSocket *client, int id, const QJsonObject &ar
         }
         const QString cur = m_host.workspaceRoot ? m_host.workspaceRoot() : QString();
         const QString desc =
-            QStringLiteral("set the workspace folder to %1 (was: %2). Read tools such as "
-                           "search_project and the git tools then see the files under it.")
+            tr("set the workspace folder to %1 (was: %2). Read tools such as "
+               "search_project and the git tools then see the files under it.")
                 .arg(sanitizeForCard(QDir::toNativeSeparators(canon)),
-                     cur.isEmpty() ? QStringLiteral("none")
+                     cur.isEmpty() ? tr("none", "no previous workspace folder")
                                    : sanitizeForCard(QDir::toNativeSeparators(cur)));
         enqueueApprovalEx(client, id, desc, QString(), CardOptions(), [this, canon](QString *e) {
             return m_host.settingsOp(QStringLiteral("set_workspace_folder"),
@@ -5663,16 +5718,17 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
                                            {{QStringLiteral("connection_name"), name}}, &err);
     const bool exists = err.isEmpty();
     auto describe = [](const QJsonObject &c) {
-        QString s = QStringLiteral("driver %1, database %2")
-                        .arg(c.value(QLatin1String("driver")).toString(),
-                             sanitizeForCard(c.value(QLatin1String("database")).toString()));
+        const QString driver = c.value(QLatin1String("driver")).toString();
+        const QString database = sanitizeForCard(c.value(QLatin1String("database")).toString());
         const QString host = c.value(QLatin1String("host")).toString();
-        if (!host.isEmpty()) {
-            s += QStringLiteral(", host %1").arg(sanitizeForCard(host));
-            if (c.value(QLatin1String("port")).toInt() > 0)
-                s += QStringLiteral(":%1").arg(c.value(QLatin1String("port")).toInt());
-        }
-        return s;
+        if (host.isEmpty())
+            //: Approval card: a saved database connection. %1 is a Qt SQL driver name.
+            return tr("driver %1, database %2").arg(driver, database);
+        QString hostPort = sanitizeForCard(host);
+        if (c.value(QLatin1String("port")).toInt() > 0)
+            hostPort += QStringLiteral(":%1").arg(c.value(QLatin1String("port")).toInt());
+        //: Approval card: a saved database connection. %3 is host or host:port.
+        return tr("driver %1, database %2, host %3").arg(driver, database, hostPort);
     };
 
     if (verb == QLatin1String("describe_table") || verb == QLatin1String("test_connection")) {
@@ -5758,12 +5814,22 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
         }
         CardOptions o;
         o.fullPreview = true;
-        o.warning = QStringLiteral("This changes data in the database. Notepatra cannot undo "
-                                   "it.");
-        const QString desc = QStringLiteral("run SQL on connection '%1' (%2): 1 statement")
+        o.warning = tr("This changes data in the database. Notepatra cannot undo "
+                       "it.");
+        const QString desc = tr("run SQL on connection '%1' (%2): 1 statement")
                                  .arg(sanitizeForCard(name), describe(info));
+        // The connection as the card shows it, bound now: Approve runs on
+        // it only if it is still the same (the host compares).
+        const QString binding = m_host.dataOp(QStringLiteral("connection_binding"),
+                                              {{QStringLiteral("connection_name"), name}}, &err)
+                                    .value(QLatin1String("binding")).toString();
+        if (!err.isEmpty()) {
+            sendError(client, id, err);
+            return;
+        }
         const QJsonObject a{{QStringLiteral("connection_name"), name},
-                            {QStringLiteral("sql"), sql}};
+                            {QStringLiteral("sql"), sql},
+                            {QStringLiteral("binding"), binding}};
         enqueueApprovalEx(client, id, desc, sanitizeMultiline(sql), o, nullptr,
                           [this, a](McpEditorHost::Done done) {
                               m_host.dataAsync(QStringLiteral("execute_sql"), a, done);
@@ -5798,8 +5864,8 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
             return;
         }
         enqueueApprovalEx(client, id,
-                          QStringLiteral("delete the saved database connection '%1' (%2). "
-                                         "The database itself is not touched.")
+                          tr("delete the saved database connection '%1' (%2). "
+                             "The database itself is not touched.")
                               .arg(sanitizeForCard(name), describe(info)),
                           QString(), CardOptions(), [this, name](QString *e) {
                               return m_host.dataOp(QStringLiteral("delete_connection"),
@@ -5908,16 +5974,16 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
     const bool hadSecret = info.value(QLatin1String("has_password")).toBool() ||
                            info.value(QLatin1String("has_options")).toBool();
     if (serverChanged && hadSecret)
-        o.warning = QStringLiteral("The saved password and connection options are cleared "
-                                   "because the server or account changes; the user re-enters "
-                                   "them in Manage Connections.");
+        o.warning = tr("The saved password and connection options are cleared "
+                       "because the server or account changes; the user re-enters "
+                       "them in Manage Connections.");
     rec[QStringLiteral("clear_secret")] = serverChanged;
     rec[QStringLiteral("original_name")] = name;
     const QString desc =
         verb == QLatin1String("add_connection")
-            ? QStringLiteral("add the database connection '%1' (no password is stored; the "
-                             "user enters it in Manage Connections)").arg(sanitizeForCard(name))
-            : QStringLiteral("update the database connection '%1'").arg(sanitizeForCard(name));
+            ? tr("add the database connection '%1' (no password is stored; the "
+                 "user enters it in Manage Connections)").arg(sanitizeForCard(name))
+            : tr("update the database connection '%1'").arg(sanitizeForCard(name));
     enqueueApprovalEx(client, id, desc, changes.join(QLatin1Char('\n')), o,
                       [this, verb, rec](QString *e) { return m_host.dataOp(verb, rec, e); });
 }
@@ -5927,17 +5993,19 @@ namespace {
 QString hostKind(const QString &host) {
     const QString h = host.toLower();
     if (h == QLatin1String("localhost") || h.endsWith(QLatin1String(".localhost")))
-        return QStringLiteral("loopback: this machine");
+        return QCoreApplication::translate("McpBridge", "loopback: this machine");
     QHostAddress a;
-    if (!a.setAddress(h)) return QStringLiteral("resolved by DNS when sent");
-    if (a.isLoopback()) return QStringLiteral("loopback: this machine");
-    if (a.isLinkLocal()) return QStringLiteral("link-local network address");
+    if (!a.setAddress(h))
+        return QCoreApplication::translate("McpBridge", "resolved by DNS when sent");
+    if (a.isLoopback()) return QCoreApplication::translate("McpBridge", "loopback: this machine");
+    if (a.isLinkLocal())
+        return QCoreApplication::translate("McpBridge", "link-local network address");
     const quint32 v4 = a.protocol() == QAbstractSocket::IPv4Protocol ? a.toIPv4Address() : 0;
     const bool priv4 = (v4 >> 24) == 10 || (v4 >> 20) == 0xAC1 || (v4 >> 16) == 0xC0A8 ||
                        (v4 >> 22) == 0x191; // 10/8, 172.16/12, 192.168/16, 100.64/10
     if (priv4 || a.isUniqueLocalUnicast() || a.isSiteLocal())
-        return QStringLiteral("private network address");
-    return QStringLiteral("public address");
+        return QCoreApplication::translate("McpBridge", "private network address");
+    return QCoreApplication::translate("McpBridge", "public address");
 }
 
 bool validHeaderName(const QString &n) {
@@ -6086,28 +6154,29 @@ void McpBridge::verbRest(QLocalSocket *client, int id, const QJsonObject &args,
     const int bodyBytes = res.value(QLatin1String("body")).toString().toUtf8().size();
     const QString port = url.port() > 0 ? QStringLiteral(":%1").arg(url.port()) : QString();
     const QString desc =
-        QStringLiteral("send HTTP %1 to %2://%3%4%5")
+        //: %1 is the HTTP method; %2://%3%4%5 together form the URL (scheme, host, :port, path).
+        tr("send HTTP %1 to %2://%3%4%5")
             .arg(method, scheme, sanitizeForCard(url.host()), port,
                  sanitizeForCard(url.path().isEmpty() ? QStringLiteral("/") : url.path()));
     QStringList preview;
-    preview << QStringLiteral("Host: %1 (%2)").arg(sanitizeForCard(url.host()), hostKind(url.host()));
+    //: %2 says what kind of address the host is (loopback, private network, ...).
+    preview << tr("Host: %1 (%2)").arg(sanitizeForCard(url.host()), hostKind(url.host()));
     if (url.hasQuery())
-        preview << QStringLiteral("Query string: %1 characters (not shown)").arg(url.query().size());
-    preview << QStringLiteral("Headers: %1").arg(names.isEmpty() ? QStringLiteral("none")
-                                                                 : names.join(QStringLiteral(", ")));
-    preview << QStringLiteral("Body: %1 bytes").arg(bodyBytes);
+        preview << tr("Query string: %1 characters (not shown)").arg(url.query().size());
+    preview << tr("Headers: %1").arg(names.isEmpty() ? tr("none", "no HTTP headers")
+                                                     : names.join(QStringLiteral(", ")));
+    preview << tr("Body: %1 bytes").arg(bodyBytes);
     if (!res.value(QLatin1String("file_path")).toString().isEmpty())
-        preview << QStringLiteral("Variables from: %1")
-                       .arg(res.value(QLatin1String("environment")).toString().isEmpty()
-                                ? QStringLiteral("the .http file only (no environment)")
-                                : QStringLiteral("environment '%1' and the .http file")
-                                      .arg(sanitizeForCard(
-                                          res.value(QLatin1String("environment")).toString())));
-    preview << QStringLiteral(
+        preview << (res.value(QLatin1String("environment")).toString().isEmpty()
+                        ? tr("Variables from: the .http file only (no environment)")
+                        : tr("Variables from: environment '%1' and the .http file")
+                              .arg(sanitizeForCard(
+                                  res.value(QLatin1String("environment")).toString())));
+    preview << tr(
         "Exactly this request is sent: variables were resolved for this card and are not "
         "resolved again. Redirects are not followed; 30 s timeout. The REST Client tab shows "
         "the response; its own request fields are left as they are.");
-    preview << QStringLiteral(
+    preview << tr(
         "History keeps the request as written ({{variables}} unexpanded) with secrets as "
         "<redacted>: secret headers (Authorization, Cookie, any *key* header), URL user-info "
         "and token-like query values, and secret-named fields of a JSON or form body; any "
@@ -6143,8 +6212,8 @@ void McpBridge::verbMisc(QLocalSocket *client, int id, const QJsonObject &args,
             return;
         }
         enqueueApprovalEx(client, id,
-                          QStringLiteral("clear the recent files list (%1 entries; the files "
-                                         "themselves are not touched)").arg(n),
+                          tr("clear the recent files list (%1 entries; the files "
+                             "themselves are not touched)").arg(n),
                           QString(), CardOptions(), [this](QString *e) {
                               return m_host.miscOp(QStringLiteral("clear_recent_files"),
                                                    QJsonObject(), e);

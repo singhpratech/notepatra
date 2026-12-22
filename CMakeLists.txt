@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Notepatra VERSION 0.1.138 LANGUAGES CXX)
+project(Notepatra VERSION 0.1.139 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -227,6 +227,12 @@ list(APPEND SOURCES ${CHART_SOURCES})
 # diagram_render.cpp + diagram_view.cpp render natively with QPainter (no
 # WebEngine) so the diagram works in BOTH flavors on every platform.
 file(GLOB DIAGRAM_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/diagram/*.cpp")
+
+# About box counts, derived from src/lexerutils.cpp the way stale-text-check.sh does.
+# Set on mainwindow.cpp only, so a new extension rebuilds one file per target.
+include("${CMAKE_SOURCE_DIR}/scripts/about-counts.cmake")
+set_source_files_properties("${CMAKE_SOURCE_DIR}/src/mainwindow.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "NOTEPATRA_LEXER_COUNT=${NOTEPATRA_LEXER_COUNT};NOTEPATRA_FILE_EXT_COUNT=${NOTEPATRA_FILE_EXT_COUNT}")
 list(APPEND SOURCES ${DIAGRAM_SOURCES})
 
 # v0.1.70 — bundle 14 monochrome SVG icons used by AIPanel welcome cards,
@@ -236,10 +242,18 @@ list(APPEND SOURCES ${DIAGRAM_SOURCES})
 # <img src=':/icons/foo.svg' width='14' height='14'> embeds them inline
 # in QLabel rich text.
 list(APPEND SOURCES resources/icons.qrc)
+# On-screen keyboard layouts (one small text table per layout).
+list(APPEND SOURCES resources/keyboards.qrc)
+
+# v0.1.139 — Emoji & Symbols table (scripts/gen_emoji_table.py), zlib in the binary.
+list(APPEND SOURCES resources/emoji.qrc)
 
 set(HEADERS
     src/mainwindow.h
     src/editor.h
+    src/emoji_picker.h
+    src/emoji_data.h
+    src/text_field.h
     src/lexerutils.h
     src/lexer_go.h
     src/lexer_kotlin.h
@@ -533,6 +547,144 @@ if(NOTEPATRA_USE_DUCKDB)
     endif()
 endif()
 
+# ── UI translations (v0.1.139) ──
+# translations/notepatra_<code>.ts → lrelease → <build>/i18n/notepatra_<code>.qm,
+# plus Qt's own translations vendored in translations/qt/qtbase_<code>.qm
+# (standard buttons, file dialogs; see translations/qt/LICENSE) and, for
+# Hindi, which Qt does not translate, Notepatra's own translations/qt/
+# qtbase_hi.ts (lrelease like the app catalogues), all compiled
+# into the binary under :/i18n/ by an explicit rcc step (no AUTORCC: the .qm
+# files are generated, so the .qrc dependencies are spelled out here).
+# src/ui_language.cpp lists :/i18n/notepatra_*.qm, so adding a language is
+# adding its .ts file; nothing else changes. Lite size cost (v0.1.139,
+# Linux x64): +0.45 MB, almost all of it Qt's compressed qtbase files.
+find_package(Qt5LinguistTools QUIET HINTS "${Qt5_DIR}/.." "${Qt5Core_DIR}/..")
+if(NOT Qt5LinguistTools_FOUND OR NOT TARGET Qt5::lrelease OR NOT TARGET Qt5::lupdate)
+    message(FATAL_ERROR
+        "Qt 5 Linguist tools (lrelease, lupdate and their CMake package "
+        "Qt5LinguistTools) not found. Notepatra compiles its UI translations at "
+        "build time and needs them. Install them:\n"
+        "  Debian/Ubuntu: sudo apt install qttools5-dev qttools5-dev-tools\n"
+        "  Fedora:        sudo dnf install qt5-linguist qt5-qttools-devel\n"
+        "  Arch:          sudo pacman -S qt5-tools\n"
+        "  macOS:         brew install qt@5 (includes them)\n"
+        "  Windows / aqt: the Qt 5.15.2 desktop package includes them (bin/lrelease.exe)\n"
+        "If they are installed in an unusual place, pass -DQt5LinguistTools_DIR=<dir "
+        "containing Qt5LinguistToolsConfig.cmake>.")
+endif()
+get_target_property(_np_lrelease_path Qt5::lrelease IMPORTED_LOCATION)
+message(STATUS "UI translations: lrelease ${_np_lrelease_path}")
+
+file(GLOB NOTEPATRA_TS_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/notepatra_*.ts")
+# notepatra_en.ts is not a UI language: it holds only the %n (plural)
+# messages with their English forms ("1 file" / "5 files") and is installed
+# under every language (src/ui_language.cpp). lupdate fills it -pluralonly.
+set(NOTEPATRA_EN_TS "${CMAKE_SOURCE_DIR}/translations/notepatra_en.ts")
+set(NOTEPATRA_LANGUAGE_TS_FILES ${NOTEPATRA_TS_FILES})
+list(REMOVE_ITEM NOTEPATRA_LANGUAGE_TS_FILES "${NOTEPATRA_EN_TS}")
+file(GLOB NOTEPATRA_QT_QM_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/qt/qtbase_*.qm")
+set(_np_i18n_dir "${CMAKE_BINARY_DIR}/i18n")
+file(MAKE_DIRECTORY "${_np_i18n_dir}")
+set(NOTEPATRA_QM_FILES "")
+foreach(_np_ts IN LISTS NOTEPATRA_TS_FILES)
+    get_filename_component(_np_name "${_np_ts}" NAME_WE)
+    set(_np_qm "${_np_i18n_dir}/${_np_name}.qm")
+    # -nounfinished: an entry ships only once a translator marked it finished
+    # (scripts/i18n-check.sh checks exactly those); the rest shows English.
+    add_custom_command(OUTPUT "${_np_qm}"
+        COMMAND Qt5::lrelease -silent -nounfinished "${_np_ts}" -qm "${_np_qm}"
+        DEPENDS "${_np_ts}"
+        COMMENT "lrelease ${_np_name}.ts"
+        VERBATIM)
+    list(APPEND NOTEPATRA_QM_FILES "${_np_qm}")
+endforeach()
+# Qt's own texts for a language Qt 5.15 has no qtbase catalogue for (Hindi):
+# Notepatra's translation, kept as translations/qt/qtbase_<code>.ts and
+# compiled here like the app catalogues. Not a UI language (the language list
+# comes from notepatra_*.qm only).
+file(GLOB NOTEPATRA_QT_TS_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/translations/qt/qtbase_*.ts")
+foreach(_np_ts IN LISTS NOTEPATRA_QT_TS_FILES)
+    get_filename_component(_np_name "${_np_ts}" NAME_WE)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/translations/qt/${_np_name}.qm")
+        message(FATAL_ERROR "translations/qt has both ${_np_name}.ts and ${_np_name}.qm; keep one.")
+    endif()
+    set(_np_qm "${_np_i18n_dir}/${_np_name}.qm")
+    add_custom_command(OUTPUT "${_np_qm}"
+        COMMAND Qt5::lrelease -silent -nounfinished "${_np_ts}" -qm "${_np_qm}"
+        DEPENDS "${_np_ts}"
+        COMMENT "lrelease ${_np_name}.ts"
+        VERBATIM)
+    list(APPEND NOTEPATRA_QM_FILES "${_np_qm}")
+endforeach()
+set(_np_qrc_text "<!DOCTYPE RCC><RCC version=\"1.0\">\n<qresource prefix=\"/i18n\">\n")
+foreach(_np_qm IN LISTS NOTEPATRA_QM_FILES NOTEPATRA_QT_QM_FILES)
+    get_filename_component(_np_name "${_np_qm}" NAME)
+    string(APPEND _np_qrc_text "    <file alias=\"${_np_name}\">${_np_qm}</file>\n")
+endforeach()
+string(APPEND _np_qrc_text "</qresource>\n</RCC>\n")
+# Write through configure_file so an unchanged list keeps the old timestamp.
+file(WRITE "${_np_i18n_dir}/notepatra_i18n.qrc.tmp" "${_np_qrc_text}")
+configure_file("${_np_i18n_dir}/notepatra_i18n.qrc.tmp" "${_np_i18n_dir}/notepatra_i18n.qrc" COPYONLY)
+# -threshold 0: always zlib the catalogues. rcc's default (compress only when
+# it saves 70%) stores them raw; compressed they cost the binary ~65% less.
+qt5_add_resources(NOTEPATRA_I18N_RCC_SOURCES "${_np_i18n_dir}/notepatra_i18n.qrc"
+    OPTIONS -compress 9 -threshold 0)
+# An OBJECT library, so the app and test_i18n share one rcc/lrelease run
+# (two targets owning the same custom-command outputs race under make -j).
+add_library(notepatra_i18n OBJECT ${NOTEPATRA_I18N_RCC_SOURCES})
+target_link_libraries(notepatra_i18n PRIVATE Qt5::Core)
+target_link_libraries(${EXE_NAME} PRIVATE notepatra_i18n)
+
+# The same catalogues as loose files in <build>/i18n (Qt's copied there too),
+# for NOTEPATRA_I18N_DIR: test binaries that do not embed the resource load
+# them from there under scripts/i18n-suite.sh.
+foreach(_np_qm IN LISTS NOTEPATRA_QT_QM_FILES)
+    get_filename_component(_np_name "${_np_qm}" NAME)
+    configure_file("${_np_qm}" "${_np_i18n_dir}/${_np_name}" COPYONLY)
+endforeach()
+
+# Pseudo-locale en_XA (never shipped, not in the resource): every message
+# accented, ~40% longer and wrapped in ⟦ ⟧, with placeholders, mnemonics,
+# tags, file patterns and shortcuts kept (scripts/i18n-pseudo.py). Built into
+# <build>/i18n/notepatra_en_XA.qm by the notepatra_pseudo target; used by
+# test_i18n_ui_audit (clipping) and `scripts/i18n-suite.sh en_XA` (leaks).
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND AND NOTEPATRA_LANGUAGE_TS_FILES)
+    list(GET NOTEPATRA_LANGUAGE_TS_FILES 0 _np_pseudo_from)
+    add_custom_command(OUTPUT "${_np_i18n_dir}/notepatra_en_XA.qm"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/i18n-pseudo.py"
+                "${_np_pseudo_from}" "${_np_i18n_dir}/notepatra_en_XA.ts"
+        COMMAND Qt5::lrelease -silent "${_np_i18n_dir}/notepatra_en_XA.ts"
+                -qm "${_np_i18n_dir}/notepatra_en_XA.qm"
+        DEPENDS "${_np_pseudo_from}" "${CMAKE_SOURCE_DIR}/scripts/i18n-pseudo.py"
+        COMMENT "pseudo-locale en_XA"
+        VERBATIM)
+    add_custom_target(notepatra_pseudo DEPENDS "${_np_i18n_dir}/notepatra_en_XA.qm")
+endif()
+
+# `cmake --build <dir> --target notepatra_lupdate` refreshes every
+# translations/notepatra_*.ts from the UI sources. Noter (src/notes*) is out
+# of scope and excluded. Obsolete entries are kept (marked vanished/obsolete),
+# locations are written relative to the .ts file. notepatra_en.ts gets only
+# the plural (%n) messages.
+file(GLOB _np_lupdate_sources CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/*.cpp" "${CMAKE_SOURCE_DIR}/src/*.h"
+    "${CMAKE_SOURCE_DIR}/src/charts/*.cpp" "${CMAKE_SOURCE_DIR}/src/charts/*.h"
+    "${CMAKE_SOURCE_DIR}/src/diagram/*.cpp" "${CMAKE_SOURCE_DIR}/src/diagram/*.h")
+list(FILTER _np_lupdate_sources EXCLUDE REGEX "/src/notes[^/]*$")
+list(SORT _np_lupdate_sources)
+string(REPLACE ";" "\n" _np_lupdate_list "${_np_lupdate_sources}")
+file(WRITE "${_np_i18n_dir}/lupdate_sources.lst.tmp" "${_np_lupdate_list}\n")
+configure_file("${_np_i18n_dir}/lupdate_sources.lst.tmp" "${_np_i18n_dir}/lupdate_sources.lst" COPYONLY)
+add_custom_target(notepatra_lupdate
+    COMMAND Qt5::lupdate -locations relative -source-language en
+            "@${_np_i18n_dir}/lupdate_sources.lst" -ts ${NOTEPATRA_LANGUAGE_TS_FILES}
+    COMMAND Qt5::lupdate -pluralonly -locations relative -source-language en
+            "@${_np_i18n_dir}/lupdate_sources.lst" -ts "${NOTEPATRA_EN_TS}"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "lupdate: refreshing translations/notepatra_*.ts from src/ (Noter excluded)"
+    VERBATIM)
+
 # ── Regression tests (opt in via -DBUILD_TESTING=ON) ──
 # BUILD_LEXER_TEST remains as a compatibility alias for old scripts/docs.
 #
@@ -558,6 +710,24 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_ansi.cpp"
     notepatra_add_qt_test(test_terminal_ansi)
     set_tests_properties(test_terminal_ansi PROPERTIES LABELS "smoke;terminal;v0125")
     message(STATUS "Regression test enabled — target: test_terminal_ansi")
+endif()
+
+# Name scanners vs Hindi vowel signs (combining marks), @-mention token.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_names.cpp")
+    add_executable(test_unicode_names test_unicode_names.cpp)
+    target_include_directories(test_unicode_names PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_unicode_names PRIVATE Qt5::Core)
+    notepatra_add_qt_test(test_unicode_names)
+    set_tests_properties(test_unicode_names PROPERTIES LABELS "unit;unicode" TIMEOUT 60)
+endif()
+
+# Terminal output split across reads (UTF-8 + ANSI escapes) and cd paths.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_unicode.cpp")
+    add_executable(test_terminal_unicode test_terminal_unicode.cpp src/terminal.cpp src/terminal.h)
+    target_include_directories(test_terminal_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_terminal_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_terminal_unicode)
+    set_tests_properties(test_terminal_unicode PROPERTIES LABELS "unit;terminal;unicode" TIMEOUT 60)
 endif()
 
 # ── Non-printing character display (Notepad++ "Show Symbol" parity) ─────────
@@ -697,6 +867,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_db_names.cpp")
     set_tests_properties(test_db_names PROPERTIES LABELS "unit;db;security" TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_db_names")
 endif()
+# CSV analyst with Hindi headers and Devanagari / Indian-grouped numbers.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_csv_unicode.cpp")
+    add_executable(test_csv_unicode
+        test_csv_unicode.cpp
+        src/csvanalyst.cpp
+    )
+    target_include_directories(test_csv_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_csv_unicode PRIVATE Qt5::Core Qt5::Sql)
+    notepatra_add_qt_test(test_csv_unicode)
+    set_tests_properties(test_csv_unicode PROPERTIES
+        LABELS "unit;ai;data-analyst;unicode" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_csv_unicode")
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_csv_loader_typing.cpp")
     add_executable(test_csv_loader_typing
         test_csv_loader_typing.cpp
@@ -1212,6 +1396,35 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_prompt_composit
     set_tests_properties(test_ai_prompt_composition PROPERTIES LABELS "unit;ai" TIMEOUT 60)
 endif()
 
+# AI context budget: window derivation, token estimate, tool-result cap and
+# elision order (header-only, pure).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_context_budget.cpp")
+    add_executable(test_ai_context_budget
+        test_ai_context_budget.cpp
+        src/ai_context_budget.h
+    )
+    target_include_directories(test_ai_context_budget PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_context_budget PRIVATE Qt5::Core)
+    target_compile_definitions(test_ai_context_budget PRIVATE
+        NOTEPATRA_TOKEN_SAMPLES="${CMAKE_SOURCE_DIR}/tests/fixtures/token_estimate")
+    add_test(NAME test_ai_context_budget COMMAND $<TARGET_FILE:test_ai_context_budget>)
+    set_tests_properties(test_ai_context_budget PROPERTIES LABELS "unit;ai" TIMEOUT 60)
+endif()
+
+# Property test of the request fitting (planRequest / fitMessages): random
+# conversations from fixed seeds, checked for protocol validity, overflow,
+# the tool-round reply room, idempotence and monotonicity.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_fit_fuzz.cpp")
+    add_executable(test_ai_fit_fuzz
+        test_ai_fit_fuzz.cpp
+        src/ai_context_budget.h
+    )
+    target_include_directories(test_ai_fit_fuzz PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ai_fit_fuzz PRIVATE Qt5::Core)
+    add_test(NAME test_ai_fit_fuzz COMMAND $<TARGET_FILE:test_ai_fit_fuzz>)
+    set_tests_properties(test_ai_fit_fuzz PROPERTIES LABELS "unit;ai" TIMEOUT 300)
+endif()
+
 # v0.1.37 — comprehensive lexer-coverage check. Walks every QsciLexer
 # subclass + every Notepatra-local lexer, applies palette in Light /
 # Dark / Monokai, and asserts no non-Default style falls through to
@@ -1290,6 +1503,23 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_e2e.cpp"
     add_test(NAME test_git_tools_e2e COMMAND $<TARGET_FILE:test_git_tools_e2e>)
     set_tests_properties(test_git_tools_e2e PROPERTIES LABELS "integration;ai;tools;git")
     message(STATUS "Regression test enabled — target: test_git_tools_e2e")
+endif()
+
+# AI / MCP git tools with Hindi file names (quotePath, redaction, caps).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_unicode.cpp")
+    add_executable(test_git_tools_unicode
+        test_git_tools_unicode.cpp
+        src/ai_tools.cpp
+        src/path_denylist.cpp
+        src/atomic_write.cpp
+        src/git_tools.cpp
+        src/csvanalyst.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_git_tools_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_tools_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql)
+    notepatra_add_qt_test(test_git_tools_unicode)
+    set_tests_properties(test_git_tools_unicode PROPERTIES LABELS "unit;ai;tools;git;unicode" TIMEOUT 120)
 endif()
 
 # v0.1.43 — Data Analyst Mode regression suite. Pure-logic tests for the
@@ -1517,7 +1747,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_agent_loop.cpp"
     set_tests_properties(test_ai_agent_loop PROPERTIES
         LABELS "integration;ai;agent-loop"
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 180)
+        TIMEOUT 900)  # slowest measured under load: 276 s (Full); 2x that, x1.5 for Windows = 828
 endif()
 
 # v0.1.68 — integration test for AI dock auto-exit-fullscreen on tab
@@ -2120,6 +2350,104 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menubar_layout.cpp
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_menubar_layout")
+endif()
+
+# No two items of one menu or one Find-dialog page share an Alt letter.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_menu_mnemonics.cpp")
+    set(MENU_MNEMONICS_SOURCES ${SOURCES})
+    list(FILTER MENU_MNEMONICS_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_menu_mnemonics
+        test_menu_mnemonics.cpp
+        ${MENU_MNEMONICS_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_menu_mnemonics rust_core)
+    target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_menu_mnemonics PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_menu_mnemonics PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_menu_mnemonics PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_menu_mnemonics PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_menu_mnemonics PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_menu_mnemonics PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_menu_mnemonics PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_menu_mnemonics PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_menu_mnemonics PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_menu_mnemonics PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_menu_mnemonics COMMAND $<TARGET_FILE:test_menu_mnemonics>)
+    set_tests_properties(test_menu_mnemonics PROPERTIES
+        LABELS "integration;mainwindow;menus;i18n"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_menu_mnemonics")
+endif()
+
+# Files opened at startup or with File > New take the theme, System included.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_theme_startup.cpp")
+    set(THEME_STARTUP_SOURCES ${SOURCES})
+    list(FILTER THEME_STARTUP_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_editor_theme_startup
+        test_editor_theme_startup.cpp
+        ${THEME_STARTUP_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_editor_theme_startup rust_core)
+    target_compile_definitions(test_editor_theme_startup PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_editor_theme_startup PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_editor_theme_startup PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_editor_theme_startup PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_editor_theme_startup PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_editor_theme_startup PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_editor_theme_startup PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_editor_theme_startup PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_editor_theme_startup PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_editor_theme_startup PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_editor_theme_startup PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_editor_theme_startup PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_editor_theme_startup COMMAND $<TARGET_FILE:test_editor_theme_startup>)
+    set_tests_properties(test_editor_theme_startup PROPERTIES
+        LABELS "integration;mainwindow;theme"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_editor_theme_startup")
 endif()
 
 # D3 (win-open-ghost) — status-bar word count: cached + debounced + capped.
@@ -3126,6 +3454,220 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_replace_correctnes
     message(STATUS "Regression test enabled — target: test_replace_correctness")
 endif()
 
+# ─── Unicode text handling (Hindi / CJK / accented Latin) ────────────────
+# Integration test over a real MainWindow: search, replace, save, analysis.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
+    set(UNICODE_TEXT_SOURCES ${SOURCES})
+    list(FILTER UNICODE_TEXT_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_unicode_text
+        test_unicode_text.cpp ${UNICODE_TEXT_SOURCES} ${HEADERS})
+    add_dependencies(test_unicode_text rust_core)
+    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_unicode_text PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_unicode_text PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_unicode_text PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_unicode_text PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_unicode_text PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_unicode_text PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_unicode_text PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_unicode_text PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_unicode_text PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_unicode_text)
+    # ~95 s on Linux: the search and typing cost checks run on 16 MB and
+    # 10 MB documents; slower runners need the headroom.
+    set_tests_properties(test_unicode_text PROPERTIES
+        LABELS "regression;findreplace;unicode" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_unicode_text")
+endif()
+
+# ─── Typing baseline: a real MainWindow editor driven with key events ────
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_typing_baseline.cpp")
+    set(TYPING_BASELINE_SOURCES ${SOURCES})
+    list(FILTER TYPING_BASELINE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_editor_typing_baseline
+        test_editor_typing_baseline.cpp ${TYPING_BASELINE_SOURCES} ${HEADERS})
+    add_dependencies(test_editor_typing_baseline rust_core)
+    target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_editor_typing_baseline PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_editor_typing_baseline PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_editor_typing_baseline PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_editor_typing_baseline PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_editor_typing_baseline PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_editor_typing_baseline PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_editor_typing_baseline PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_editor_typing_baseline PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_editor_typing_baseline PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_editor_typing_baseline)
+    set_tests_properties(test_editor_typing_baseline PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_editor_typing_baseline")
+endif()
+
+# ─── Phonetic typing composer in a real MainWindow (test converter) ─────
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_composer.cpp")
+    set(TYPING_COMPOSER_SOURCES ${SOURCES})
+    list(FILTER TYPING_COMPOSER_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_typing_composer
+        test_typing_composer.cpp ${TYPING_COMPOSER_SOURCES} ${HEADERS})
+    add_dependencies(test_typing_composer rust_core)
+    target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_include_directories(test_typing_composer PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_typing_composer PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_typing_composer PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_typing_composer PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_typing_composer PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_typing_composer PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_typing_composer PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_typing_composer PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_typing_composer PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_typing_composer PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_typing_composer)
+    set_tests_properties(test_typing_composer PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_typing_composer")
+endif()
+
+# ── On-Screen Keyboard: layouts, clicks and physical keys into a real MainWindow ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard.cpp")
+    set(VKEYBOARD_TEST_SOURCES ${SOURCES})
+    list(FILTER VKEYBOARD_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_vkeyboard test_vkeyboard.cpp ${VKEYBOARD_TEST_SOURCES} ${HEADERS})
+    add_dependencies(test_vkeyboard rust_core)
+    target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_vkeyboard PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_vkeyboard PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_vkeyboard PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_vkeyboard PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_vkeyboard PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_vkeyboard PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_vkeyboard PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_vkeyboard PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_vkeyboard PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_vkeyboard PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_vkeyboard)
+    set_tests_properties(test_vkeyboard PROPERTIES
+        LABELS "regression;keyboard;typing" TIMEOUT 300)
+    # The same run at 150 % scale: legends must still fit their keys.
+    add_test(NAME test_vkeyboard_150 COMMAND test_vkeyboard)
+    set_tests_properties(test_vkeyboard_150 PROPERTIES
+        LABELS "regression;keyboard;typing" TIMEOUT 300
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=1.5")
+    message(STATUS "Regression test enabled — target: test_vkeyboard")
+endif()
+
+# ── Text commit helper: typed text through the keyboard path (text_commit.h) ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
+    add_executable(test_text_commit
+        test_text_commit.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
+        ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_csv.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_extras.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_go.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_kotlin.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_plaintext.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_powershell.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_rust.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_swift.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_typescript.cpp
+        ${CMAKE_SOURCE_DIR}/src/rustbridge.cpp
+        ${CMAKE_SOURCE_DIR}/src/gitgutter.cpp
+        ${CMAKE_SOURCE_DIR}/src/git_hunk_apply.cpp
+        ${CMAKE_SOURCE_DIR}/src/path_denylist.cpp
+        ${CMAKE_SOURCE_DIR}/src/gutter_hunk_popup.cpp
+        ${CMAKE_SOURCE_DIR}/src/diff_view.cpp)
+    add_dependencies(test_text_commit rust_core)
+    target_include_directories(test_text_commit PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_text_commit PRIVATE
+        Qt5::Widgets Qt5::Test ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(WIN32)
+        target_compile_definitions(test_text_commit PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_text_commit PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32)
+    elseif(APPLE)
+        target_link_libraries(test_text_commit PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_text_commit PRIVATE pthread dl m)
+    endif()
+    notepatra_add_qt_test(test_text_commit)
+    set_tests_properties(test_text_commit PROPERTIES
+        LABELS "regression;editor;typing" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_text_commit")
+endif()
+
 # ─── v0.1.92 Find→Replace carry-forward regression ──────────────────────
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_findreplace_carry_forward.cpp")
     set(FR_CARRY_SOURCES ${SOURCES})
@@ -3241,6 +3783,38 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_projectsearch.cpp"
     message(STATUS "Regression test enabled — target: test_projectsearch")
 endif()
 
+# Project Search over Hindi / CJK text, BOM files and UTF-16 files.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_projectsearch_unicode.cpp")
+    add_executable(test_projectsearch_unicode
+        test_projectsearch_unicode.cpp
+        src/projectsearch.cpp
+        src/rustbridge.cpp
+    )
+    target_include_directories(test_projectsearch_unicode PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+    )
+    target_link_libraries(test_projectsearch_unicode PRIVATE
+        Qt5::Widgets Qt5::Concurrent ${RUST_LIB})
+    if(WIN32)
+        target_link_libraries(test_projectsearch_unicode PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32
+        )
+    elseif(APPLE)
+        target_link_libraries(test_projectsearch_unicode PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_projectsearch_unicode PRIVATE pthread dl m)
+    endif()
+    add_dependencies(test_projectsearch_unicode rust_core)
+    notepatra_add_qt_test(test_projectsearch_unicode)
+    set_tests_properties(test_projectsearch_unicode PROPERTIES
+        LABELS "unit;search;unicode" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_projectsearch_unicode")
+endif()
+
 # Headless UI smoke test — proves the ProjectSearch widget's status
 # label cycles through the walk → scan → finish text states and that
 # the progress bar fills 0→100 without bouncing. Bypasses xdotool.
@@ -3299,6 +3873,22 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama.cpp")
     add_test(NAME test_ollama COMMAND $<TARGET_FILE:test_ollama>)
     set_tests_properties(test_ollama PROPERTIES LABELS "integration;ollama")
     message(STATUS "Regression test enabled — target: test_ollama")
+endif()
+
+# Ollama NDJSON frames split across reads (mid-line, mid-UTF-8). Local fake
+# server only: no model, no network.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama_stream.cpp")
+    add_executable(test_ollama_stream
+        test_ollama_stream.cpp
+        src/ollama.cpp
+        src/ai_interaction_log.cpp
+        src/credscrub.cpp
+        src/network_policy.cpp
+    )
+    target_include_directories(test_ollama_stream PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql)
+    notepatra_add_qt_test(test_ollama_stream)
+    set_tests_properties(test_ollama_stream PROPERTIES LABELS "unit;ollama;unicode" TIMEOUT 120)
 endif()
 
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_llamacpp.cpp")
@@ -3457,6 +4047,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_chart_types.cpp")
     message(STATUS "Chart-types test enabled — target: test_chart_types")
 endif()
 
+# Chart values written the Indian way (lakh grouping, ₹, Devanagari digits).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_chart_unicode.cpp")
+    add_executable(test_chart_unicode
+        test_chart_unicode.cpp
+        src/chartrender.cpp
+        src/chart_modal.cpp
+        src/chart_spec_to_vega.cpp
+    )
+    target_include_directories(test_chart_unicode PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_chart_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Charts)
+    notepatra_add_qt_test(test_chart_unicode)
+    set_tests_properties(test_chart_unicode PROPERTIES LABELS "unit;charts;unicode" TIMEOUT 60)
+endif()
+
 # v0.1.75 — font-pack manifest + scan-and-load regression test. Builds
 # only fontpack.cpp + its deps; no UI tree linkage.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_fontpack.cpp")
@@ -3491,6 +4095,33 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel.cpp")
     notepatra_add_qt_test(test_gitpanel)
     set_tests_properties(test_gitpanel PROPERTIES LABELS "unit;git;panel")
     message(STATUS "Regression test enabled — target: test_gitpanel")
+endif()
+
+# Git panel with Hindi file names and content against a real temp repo.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_unicode.cpp")
+    add_executable(test_gitpanel_unicode test_gitpanel_unicode.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_unicode PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_unicode)
+    set_tests_properties(test_gitpanel_unicode PROPERTIES LABELS "unit;git;panel;unicode" TIMEOUT 120)
+endif()
+
+# Discard on an untracked path says the files are deleted, and lists them.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.cpp")
+    add_executable(test_gitpanel_discard test_gitpanel_discard.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_discard PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_discard PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_discard)
+    set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+endif()
+
+# Deleting the Git panel while a git command runs: no hang, no error box.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_teardown.cpp")
+    add_executable(test_gitpanel_teardown test_gitpanel_teardown.cpp src/gitpanel.cpp)
+    target_include_directories(test_gitpanel_teardown PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(test_gitpanel_teardown PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
+    notepatra_add_qt_test(test_gitpanel_teardown)
+    set_tests_properties(test_gitpanel_teardown PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
 endif()
 
 # ── MCP bridge protocol test (v0.1.118) ──
@@ -3665,7 +4296,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_duckdb.cpp"
         )
     endif()
     add_test(NAME test_duckdb COMMAND $<TARGET_FILE:test_duckdb>)
-    set_tests_properties(test_duckdb PROPERTIES LABELS "unit;duckdb;data")
+    set_tests_properties(test_duckdb PROPERTIES LABELS "unit;duckdb;data" TIMEOUT 120)
     message(STATUS "DuckDB smoke test enabled — target: test_duckdb")
 endif()
 
@@ -3853,6 +4484,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
     add_executable(test_options_actually_work
         test_options_actually_work.cpp
         src/preferences.cpp
+        src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
         src/gitgutter.cpp
@@ -3992,6 +4624,42 @@ endif()
 # The DOM-equivalence fuzzing lives in rust-core (cargo test); this pins
 # the bridge: formatted text + empty message, or the input unchanged + a
 # message with line and column.
+# Phonetic typing engine through the C++ bridge (Rust translit/).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_translit_ffi.cpp")
+    add_executable(test_translit_ffi
+        test_translit_ffi.cpp
+        src/rustbridge.cpp
+    )
+    add_dependencies(test_translit_ffi rust_core)
+    target_include_directories(test_translit_ffi PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+    )
+    target_link_libraries(test_translit_ffi PRIVATE
+        Qt5::Core
+        ${RUST_LIB}
+    )
+    if(WIN32)
+        target_link_libraries(test_translit_ffi PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32
+        )
+    elseif(APPLE)
+        target_link_libraries(test_translit_ffi PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_translit_ffi PRIVATE pthread dl m)
+    endif()
+    add_test(NAME test_translit_ffi COMMAND $<TARGET_FILE:test_translit_ffi>)
+    set_tests_properties(test_translit_ffi PROPERTIES
+        LABELS "regression;translit"
+        TIMEOUT 60
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+    message(STATUS "Regression test enabled — target: test_translit_ffi")
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_htmlfmt.cpp")
     add_executable(test_htmlfmt
         test_htmlfmt.cpp
@@ -4449,6 +5117,192 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression tests enabled — targets: test_http_file, test_curl_convert, test_rest_client")
 endif()
 
+# v0.1.139 — UI translations. test_i18n: the language list derived from the
+# :/i18n/ resource, install() for every bundled language (seeded Preferences
+# strings + Qt's standard buttons), English fallback, and the Preferences
+# Language combo (userData codes, save). test_i18n_render: Devanagari shaping
+# and CJK glyph coverage with whatever system font supports the script; skips
+# with the missing font's name when there is none.
+if(NOTEPATRA_BUILD_TESTS)
+    add_executable(test_i18n test_i18n.cpp src/ui_language.cpp src/preferences.cpp
+        src/network_policy.cpp src/preferences.h)
+    target_include_directories(test_i18n PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_compile_definitions(test_i18n PRIVATE
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_link_libraries(test_i18n PRIVATE notepatra_i18n Qt5::Widgets Qt5::Network Qt5::Test)
+    notepatra_add_qt_test(test_i18n)
+    set_tests_properties(test_i18n PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
+
+    add_executable(test_i18n_render test_i18n_render.cpp)
+    target_link_libraries(test_i18n_render PRIVATE Qt5::Widgets Qt5::Test)
+    notepatra_add_qt_test(test_i18n_render)
+    set_tests_properties(test_i18n_render PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
+
+    # The singular/plural string pairs that became one %n message render the
+    # old English exactly (notepatra_en.ts), for counts 0, 1, 2, 5.
+    add_executable(test_i18n_plurals test_i18n_plurals.cpp src/ui_language.cpp)
+    target_include_directories(test_i18n_plurals PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_compile_definitions(test_i18n_plurals PRIVATE
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+        NOTEPATRA_LRELEASE="$<TARGET_FILE:Qt5::lrelease>")
+    target_link_libraries(test_i18n_plurals PRIVATE notepatra_i18n Qt5::Core Qt5::Test)
+    notepatra_add_qt_test(test_i18n_plurals)
+    set_tests_properties(test_i18n_plurals PROPERTIES LABELS "unit;i18n" TIMEOUT 60)
+    message(STATUS "Regression tests enabled — targets: test_i18n, test_i18n_render, test_i18n_plurals")
+endif()
+
+# v0.1.139 — every bundled language (and the pseudo-locale) on the real UI:
+# missing glyphs and duplicate top-level mnemonics fail; clipping, menu-bar
+# overflow and in-menu mnemonic clashes are reported (test_i18n_ui_audit.cpp).
+if(NOTEPATRA_BUILD_TESTS)
+    set(I18N_AUDIT_SOURCES ${SOURCES})
+    list(FILTER I18N_AUDIT_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_i18n_ui_audit test_i18n_ui_audit.cpp ${I18N_AUDIT_SOURCES} ${HEADERS})
+    add_dependencies(test_i18n_ui_audit rust_core)
+    if(TARGET notepatra_pseudo)
+        add_dependencies(test_i18n_ui_audit notepatra_pseudo)
+    endif()
+    target_compile_definitions(test_i18n_ui_audit PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_i18n_ui_audit PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_i18n_ui_audit PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_i18n_ui_audit PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_i18n_ui_audit PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_i18n_ui_audit PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_i18n_ui_audit PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_i18n_ui_audit PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_i18n_ui_audit PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_i18n_ui_audit PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_i18n_ui_audit PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_i18n_ui_audit PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_i18n_ui_audit COMMAND $<TARGET_FILE:test_i18n_ui_audit>)
+    set_tests_properties(test_i18n_ui_audit PROPERTIES
+        LABELS "integration;i18n;mainwindow"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NOTEPATRA_I18N_DIR=${_np_i18n_dir};NOTEPATRA_AUDIT_REPORT=${CMAKE_BINARY_DIR}/i18n/ui_audit_report.txt"
+        TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_i18n_ui_audit")
+endif()
+
+# v0.1.139 — Numbers setting (src/numerals.h): Devanagari digits in the
+# numbers the app reports under the Hindi UI (status bar with ASCII label
+# properties, Find counts, Search Results), ASCII under Hindi + latin and
+# every other bundled language, the Preferences choice, and the document,
+# line-number margin and an MCP get_status reply staying ASCII. Real
+# MainWindow; links the translation catalogues to install each language.
+if(NOTEPATRA_BUILD_TESTS)
+    set(NUMERALS_SOURCES ${SOURCES})
+    list(FILTER NUMERALS_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_numerals test_numerals.cpp ${NUMERALS_SOURCES} ${HEADERS})
+    add_dependencies(test_numerals rust_core)
+    target_compile_definitions(test_numerals PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_numerals PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_numerals PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_numerals PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_numerals PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_numerals PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_numerals PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_numerals PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_numerals PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_numerals PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_numerals PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_numerals PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_numerals)
+    set_tests_properties(test_numerals PROPERTIES LABELS "integration;i18n;mainwindow" TIMEOUT 180)
+    message(STATUS "Regression test enabled — target: test_numerals")
+endif()
+
+# v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,
+# src/emoji_data.*, src/unicode_hex.h, resources/emoji/emoji_table.txt):
+# table integrity, search and the Characters pack interface, every cell draws
+# a glyph, Alt+X both ways with refusals and undo, the picker by mouse and by
+# keyboard, every caret, skin tones, Recent. Real MainWindow.
+if(NOTEPATRA_BUILD_TESTS)
+    set(EMOJI_PICKER_SOURCES ${SOURCES})
+    list(FILTER EMOJI_PICKER_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_emoji_picker test_emoji_picker.cpp ${EMOJI_PICKER_SOURCES} ${HEADERS})
+    add_dependencies(test_emoji_picker rust_core)
+    target_compile_definitions(test_emoji_picker PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_emoji_picker PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_emoji_picker PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::Test Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_emoji_picker PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_emoji_picker PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_emoji_picker PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_emoji_picker PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_emoji_picker PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_emoji_picker PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_emoji_picker PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_emoji_picker PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_emoji_picker PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_emoji_picker)
+    set_tests_properties(test_emoji_picker PROPERTIES LABELS "integration;unicode;mainwindow" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_emoji_picker")
+endif()
+
+# v0.1.139 — every Qt test binary can run under a UI language: one that does
+# not already compile src/ui_language.cpp (the ${SOURCES} integration tests
+# do) gets it here, so its NOTEPATRA_UI_LANGUAGE startup hook installs the
+# catalogues from NOTEPATRA_I18N_DIR for scripts/i18n-suite.sh (the leak run
+# covers the wire, MCP and AI tool tests this way). Unset, it does nothing.
+if(NOTEPATRA_BUILD_TESTS)
+    get_property(_np_i18n_targets DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_t IN LISTS _np_i18n_targets)
+        if(NOT _t MATCHES "^test_")
+            continue()
+        endif()
+        get_target_property(_type ${_t} TYPE)
+        get_target_property(_srcs ${_t} SOURCES)
+        get_target_property(_libs ${_t} LINK_LIBRARIES)
+        if(_type STREQUAL "EXECUTABLE" AND _libs MATCHES "Qt5::"
+           AND NOT _srcs MATCHES "ui_language\\.cpp")
+            target_sources(${_t} PRIVATE "${CMAKE_SOURCE_DIR}/src/ui_language.cpp")
+        endif()
+    endforeach()
+endif()
+
 # v0.1.57 hit a CI regression because test_edit_plan was registered with
 # CTest but missing from build.yml's hardcoded --target list — this
 # discovery loop prevents that class of failure forever.
@@ -4494,5 +5348,11 @@ if(NOTEPATRA_BUILD_TESTS)
     get_property(_all_tests DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY TESTS)
     if(_all_tests)
         set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "NOTEPATRA_NO_UPDATE_CHECK=1")
+        if(WIN32)
+            # With no console window (CI), QtTest's report and qWarning() go to
+            # OutputDebugString on Windows, so ctest showed a failing QtTest
+            # binary with no output at all.
+            set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1")
+        endif()
     endif()
 endif()

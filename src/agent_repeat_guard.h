@@ -144,6 +144,10 @@ public:
     // identical read may now return something new, so forget the results.
     void stateChanged() { m_successes.clear(); }
 
+    // A result the model was shown has since been elided from the context
+    // to save room: calling the tool again is legitimate, so forget it.
+    void forgetResult(const QString &sig) { m_successes.remove(sig); }
+
     // New user turn / Stop / clear — drop all streak state.
     void reset() {
         clearFailureStreak();

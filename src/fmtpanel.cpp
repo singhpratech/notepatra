@@ -129,7 +129,7 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
     // input vs output. Disabled until at least one button click produces
     // non-empty output. Works for ANY action (Format, Minify, Fix+Format,
     // AI Fix, etc.) — every transformation gets recorded automatically.
-    m_diffBtn = new QPushButton("Show Diff");
+    m_diffBtn = new QPushButton(tr("Show Diff"));
     m_diffBtn->setFixedHeight(26);
     // v0.1.49 — Windows Segoe UI is ~20 % wider than Linux DejaVu Sans Mono
     // for the same point size, so any button without an explicit minimum
@@ -139,27 +139,28 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
     // narrow labels on Linux/macOS.
     m_diffBtn->setMinimumWidth(m_diffBtn->fontMetrics().horizontalAdvance(m_diffBtn->text()) + 28);
     m_diffBtn->setEnabled(false);
-    m_diffBtn->setToolTip("Open a side-by-side compare of the last action's input vs output");
+    m_diffBtn->setToolTip(tr("Open a side-by-side compare of the last action's input vs output"));
     connect(m_diffBtn, &QPushButton::clicked, this, [this]() {
         if (!hasLastFix()) {
-            setStatus("No transformation recorded yet — click Format / Fix / AI Fix first", true);
+            setStatus(tr("No transformation recorded yet — click Format / Fix / AI Fix first"), true);
             return;
         }
         emit showDiffRequested(m_lastFixInput, m_lastFixOutput,
-                               QString("Diff: %1").arg(m_lastFixActionName));
+                               tr("Diff: %1").arg(m_lastFixActionName),
+                               QStringLiteral("Diff: %1").arg(m_lastFixWireName));
     });
 
-    auto *copyBtn = new QPushButton("Copy Output");
+    auto *copyBtn = new QPushButton(tr("Copy Output"));
     copyBtn->setFixedHeight(26);
     copyBtn->setMinimumWidth(copyBtn->fontMetrics().horizontalAdvance(copyBtn->text()) + 28);
     connect(copyBtn, &QPushButton::clicked, this, [this]() {
         QString text = m_output->text();
         if (text.isEmpty()) {
-            setStatus("Nothing to copy — panel is empty", true);
+            setStatus(tr("Nothing to copy — panel is empty"), true);
             return;
         }
         QApplication::clipboard()->setText(text);
-        setStatus(QString("Copied %1 chars to clipboard").arg(text.length()), false);
+        setStatus(tr("Copied %1 chars to clipboard").arg(text.length()), false);
     });
 
     m_btnRow->addStretch();
@@ -168,7 +169,7 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
     layout->addWidget(btnWidget);
 
     // BIG status banner — every button press updates this so users see something happen
-    m_statusLabel = new QLabel("Paste content into the panel below, then click a button above");
+    m_statusLabel = new QLabel(tr("Paste content into the panel below, then click a button above"));
     m_statusLabel->setStyleSheet(QString(
         "background: %1; color: %2; padding: 8px 12px; "
         "font-size: 13px; font-weight: 600; border-left: 4px solid %3;")
@@ -219,7 +220,7 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
     // Session log — every action taken on this panel during the session is
     // appended here so users can see "what action was taken and what size
     // was fixed for the session" at a glance. Compact, capped at 50 entries.
-    m_logHeader = new QLabel("  Session log");
+    m_logHeader = new QLabel(QStringLiteral("  ") + tr("Session log"));
     m_logHeader->setStyleSheet(QString("background: %1; color: %2; padding: 2px 6px; "
                              "font-size: 10px; font-weight: bold;")
         .arg(fp.logHeaderBg.name(), fp.logHeaderFg.name()));
@@ -345,12 +346,13 @@ void FormatterPanel::setInput(const QString &text) {
         // Just show the original text. The user clicks Format, Fix +
         // Format, or AI Fix manually when they want.
         m_output->setText(text);
-        setStatus(QString("Loaded %1 chars, %2 lines — click a button to transform")
+        setStatus(tr("Loaded %1 chars, %2 lines — click a button to transform")
                   .arg(text.length()).arg(text.count('\n') + 1), false);
     }
 }
 
-void FormatterPanel::addButton(const QString &label, std::function<QString(const QString &)> fn) {
+void FormatterPanel::addButton(const QString &label, std::function<QString(const QString &)> fn,
+                               const QString &wireLabel) {
     auto *btn = new QPushButton(label);
     btn->setFixedHeight(26);
     // v0.1.49 — guarantee buttons are wide enough on Windows where Segoe UI
@@ -367,13 +369,14 @@ void FormatterPanel::addButton(const QString &label, std::function<QString(const
         m_hasFirstAction = true;
     }
 
-    connect(btn, &QPushButton::clicked, this, [this, fn, label]() {
+    connect(btn, &QPushButton::clicked, this, [this, fn, label, wireLabel]() {
         QString input = inputText();
         if (input.isEmpty()) {
-            setStatus("Empty input — paste content into the panel below first", true);
+            setStatus(tr("Empty input — paste content into the panel below first"), true);
             return;
         }
-        setStatus(QString("Running %1 on %2 chars...").arg(label).arg(input.length()), false);
+        //: %1 is the action (button) name, %2 a character count.
+        setStatus(tr("Running %1 on %2 chars...").arg(label).arg(input.length()), false);
 
         // Catch any exception from the formatter (Rust panic, std::exception)
         // and surface it instead of letting it crash the app or fail silently.
@@ -383,11 +386,11 @@ void FormatterPanel::addButton(const QString &label, std::function<QString(const
             output = fn(input);
         } catch (const std::exception &e) {
             TransformNote::clear();
-            setStatus(QString("Failed: %1 — %2").arg(label).arg(e.what()), true);
+            setStatus(tr("Failed: %1 — %2").arg(label).arg(e.what()), true);
             return;
         } catch (...) {
             TransformNote::clear();
-            setStatus(QString("Failed: %1 (unknown error)").arg(label), true);
+            setStatus(tr("Failed: %1 (unknown error)").arg(label), true);
             return;
         }
         // The JSON / bracket wrappers report outcomes they cannot express in
@@ -406,22 +409,22 @@ void FormatterPanel::addButton(const QString &label, std::function<QString(const
         // repair that would be a guess): say exactly why and where, and leave
         // the user's text untouched instead of presenting it as a result.
         if (note.kind == TransformNote::Kind::Error) {
-            setStatus(QString("Not changed: %1 — %2").arg(label, note.text), true,
+            setStatus(tr("Not changed: %1 — %2").arg(label, note.text), true,
                       note.details);
             logAction(label, input.length(), input.length(),
-                      QStringLiteral("not changed: ") + note.text, note.details);
+                      tr("not changed: %1").arg(note.text), note.details);
             return;
         }
 
         if (output.isEmpty()) {
-            setStatus(QString("Failed: %1 returned empty output").arg(label), true);
+            setStatus(tr("Failed: %1 returned empty output").arg(label), true);
             return;
         }
 
         int beforeLen = input.length();
         // Record this transformation for the Show Diff button — capture
         // BEFORE we mutate m_inputText below.
-        recordFix(input, output, label);
+        recordFix(input, output, label, wireLabel);
         m_lastOutput = output;
         m_output->setText(output);
         // Cache the result so the next button operates on the latest output
@@ -430,11 +433,12 @@ void FormatterPanel::addButton(const QString &label, std::function<QString(const
         QString desc = describeChanges(input, output);
         if (note.kind == TransformNote::Kind::Info) {
             // What the fix actually did, with positions.
-            setStatus(QString("Done: %1 — %2").arg(label, note.text), false, note.details);
+            setStatus(tr("Done: %1 — %2").arg(label, note.text), false, note.details);
             logAction(label, beforeLen, output.length(), note.text, note.details);
             return;
         }
-        setStatus(QString("Done: %1 — %2 chars, %3 lines (%4). Click Show Diff to see changes.")
+        //: %1 action name, %2 chars, %3 lines, %4 a short list of changes.
+        setStatus(tr("Done: %1 — %2 chars, %3 lines (%4). Click Show Diff to see changes.")
                   .arg(label).arg(output.length()).arg(output.count('\n') + 1).arg(desc), false);
         // Log to session history with the change description
         logAction(label, beforeLen, output.length(), desc);
@@ -461,46 +465,50 @@ QString FormatterPanel::describeChanges(const QString &before, const QString &af
     int dLines        = (after.count('\n') + 1) - (before.count('\n') + 1);
 
     QStringList parts;
-    auto add = [&](int delta, const QString &singular, const QString &plural) {
-        if (delta == 0) return;
-        QString sign = delta > 0 ? "+" : "−";
-        int abs = delta > 0 ? delta : -delta;
-        QString noun = (abs == 1) ? singular : plural;
-        parts << QString("%1%2 %3").arg(sign).arg(abs).arg(noun);
-    };
+    // Each entry is the sign (+ or −) and one %n phrase. The sign is not in
+    // the message: "%1%n" would read as the placeholder %11 once %n is "1".
+    auto sign = [](int delta) -> QString { return delta > 0 ? "+" : "−"; };
 
-    add(dCommas, "comma", "commas");
+    //: Change summary; a + or − sign is put directly before it.
+    if (dCommas) parts << sign(dCommas) + tr("%n comma(s)", nullptr, qAbs(dCommas));
     int dBraces = dOpenBrace + dCloseBrace;
-    add(dBraces, "brace", "braces");
+    //: Change summary; a + or − sign is put directly before it.
+    if (dBraces) parts << sign(dBraces) + tr("%n brace(s)", nullptr, qAbs(dBraces));
     int dBrackets = dOpenBracket + dCloseBracket;
-    add(dBrackets, "bracket", "brackets");
-    add(dDoubleQuotes, "quote", "quotes");
+    //: Change summary; a + or − sign is put directly before it.
+    if (dBrackets) parts << sign(dBrackets) + tr("%n bracket(s)", nullptr, qAbs(dBrackets));
+    //: Change summary; a + or − sign is put directly before it.
+    if (dDoubleQuotes) parts << sign(dDoubleQuotes) + tr("%n quote(s)", nullptr, qAbs(dDoubleQuotes));
     if (dSingleQuotes < 0) {
         // Single quotes removed → likely converted to double quotes
-        parts << QString("−%1 single→double").arg(-dSingleQuotes);
+        //: %1 is a count of single quotes turned into double quotes.
+        parts << tr("−%1 single→double").arg(-dSingleQuotes);
     } else if (dSingleQuotes > 0) {
-        parts << QString("+%1 single quote%2").arg(dSingleQuotes).arg(dSingleQuotes == 1 ? "" : "s");
+        parts << tr("+%n single quote(s)", nullptr, dSingleQuotes);
     }
-    add(dColons, "colon", "colons");
+    //: Change summary; a + or − sign is put directly before it.
+    if (dColons) parts << sign(dColons) + tr("%n colon(s)", nullptr, qAbs(dColons));
 
     if (parts.isEmpty()) {
         // No char-class delta. Maybe just whitespace or content reordering.
         if (dLines != 0) {
-            return QString("%1%2 lines").arg(dLines > 0 ? "+" : "−").arg(qAbs(dLines));
+            //: %1 is + or −, %2 a count of lines.
+            return tr("%1%2 lines").arg(dLines > 0 ? "+" : "−").arg(qAbs(dLines));
         }
-        return "no structural changes";
+        return tr("no structural changes");
     }
     return parts.join(", ");
 }
 
 void FormatterPanel::recordFix(const QString &before, const QString &after,
-                                const QString &actionName) {
+                                const QString &actionName, const QString &wireName) {
     // Skip ONLY if input was completely empty — otherwise enable Show Diff
     // even when before == after (user might still want to see "no diff").
     if (before.isEmpty()) return;
     m_lastFixInput = before;
     m_lastFixOutput = after;
     m_lastFixActionName = actionName;
+    m_lastFixWireName = wireName.isEmpty() ? actionName : wireName;
     if (m_diffBtn) m_diffBtn->setEnabled(true);
 }
 
@@ -567,7 +575,8 @@ void FormatterPanel::logAction(const QString &action, int beforeChars, int after
         ? "  ±0"
         : (delta > 0 ? QString("+%1").arg(delta) : QString::number(delta));
     QString timestamp = QDateTime::currentDateTime().toString("HH:mm:ss");
-    QString line = QString("[%1] %2: %3 → %4 chars (%5)")
+    //: Session-log entry: [time] action: before → after chars (delta).
+    QString line = tr("[%1] %2: %3 → %4 chars (%5)")
         .arg(timestamp).arg(action).arg(beforeChars).arg(afterChars).arg(deltaStr);
     if (!extra.isEmpty()) line += "  " + extra;
     auto *item = new QListWidgetItem(line);

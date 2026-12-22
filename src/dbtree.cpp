@@ -12,6 +12,7 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QJsonArray>
@@ -194,8 +195,16 @@ bool DbSchema::openDuckDbForIntrospection(const DbConnections::Record &r, DuckDb
     // to register the view over it, so it is locked down right after.
     const bool registersAView =
         !registerCsv.isEmpty() || !registerParquet.isEmpty() || !registerJson.isEmpty();
+    DuckDb::Client::Use use;
+    // The record's caller when it named one (MCP's describe), else the tree.
+    use.who = r.usedBy.isEmpty() ? QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "the database tree"))
+                                 : r.usedBy;
+    // Reading the tree needs a reader slot only, so it works next to other
+    // readers; a file that does not exist yet is created as before.
+    const bool readOnly = openPath != QLatin1String(":memory:")
+                          && QFileInfo::exists(DuckDb::Client::localPath(openPath));
     QString openErr;
-    if (!c.open(openPath, &openErr, false, !registersAView)) {
+    if (!c.open(openPath, &openErr, readOnly, use, !registersAView)) {
         if (outError) *outError = openErr;
         return false;
     }
@@ -369,7 +378,7 @@ void DbTreeDialog::rebuildTree() {
     m_tree->clear();
     auto records = DbConnections::loadAll();
     if (records.isEmpty()) {
-        m_status->setText(tr("No DB connections saved. Add one in Tools → Database Connections."));
+        m_status->setText(tr("No DB connections saved. Add one with Manage Connections… in the AI panel's Data row."));
         return;
     }
     m_status->setText(tr("Click a connection to load its schema."));
@@ -453,7 +462,7 @@ void DbTreeDialog::introspectAndExpand(QTreeWidgetItem *connItem) {
     while (connItem->childCount() > 0) delete connItem->takeChild(0);
     if (!err.isEmpty()) {
         auto *errItem = new QTreeWidgetItem(connItem);
-        errItem->setText(0, tr("✗ ") + err);
+        errItem->setText(0, tr("✗ %1").arg(err));
         errItem->setForeground(0, Qt::red);
         m_status->setText(tr("✗ %1: %2").arg(connName, err));
         connItem->setExpanded(true);
@@ -473,14 +482,17 @@ void DbTreeDialog::introspectAndExpand(QTreeWidgetItem *connItem) {
     for (const auto &t : tables) bySchema[t.schema].append(t);
     for (auto it = bySchema.constBegin(); it != bySchema.constEnd(); ++it) {
         auto *schemaItem = new QTreeWidgetItem(connItem);
-        schemaItem->setText(0, it.key().isEmpty() ? "(default)" : it.key());
-        schemaItem->setText(2, tr("%1 tables").arg(it.value().size()));
+        schemaItem->setText(0, it.key().isEmpty()
+                                  //: Tree label for a table group with no schema name.
+                                  ? tr("(default)", "database schema")
+                                  : it.key());
+        schemaItem->setText(2, tr("%n tables", "", it.value().size()));
         schemaItem->setData(0, Qt::UserRole, NodeSchema);
         for (const auto &t : it.value()) {
             auto *tableItem = new QTreeWidgetItem(schemaItem);
             tableItem->setText(0, t.name);
             tableItem->setText(1, t.type);
-            tableItem->setText(2, tr("%1 cols").arg(t.columns.size()));
+            tableItem->setText(2, tr("%n cols", "", t.columns.size()));
             tableItem->setData(0, Qt::UserRole, NodeTable);
             tableItem->setData(0, Qt::UserRole + 1, connName);
             // Kept apart, so every SQL text built from them quotes each.

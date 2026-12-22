@@ -75,10 +75,27 @@ TextResult npc_convert_whitespace(const char *text, size_t len, int tab_width, i
 
 SearchResult npc_find_all(const char *text, size_t len, const char *pattern,
                           int is_regex, int case_sensitive, int whole_word);
+/* Matches starting in [from, to) (byte offsets; a match may run past `to`;
+   an empty match at the very end counts when to == len),
+   at most `limit`, searched with the whole text as context (regex ^ and \b
+   see the text before `from`). An empty match where the previous match
+   ended is skipped, as in Count / Replace All. The text is not validated:
+   bytes that are not UTF-8 match nothing. */
+SearchResult npc_find_from(const char *text, size_t len, const char *pattern,
+                           int is_regex, int case_sensitive, size_t from, size_t to,
+                           size_t limit);
+/* `text` with the regex matches at starts[i]/lengths[i] (byte ranges, in
+   order) replaced by `replacement` expanded per match ($1, ${name}), one
+   compiled regex. The text unchanged when the pattern does not compile. */
+TextResult npc_replace_spans(const char *text, size_t len, const char *pattern,
+                             int case_sensitive, const char *replacement,
+                             const size_t *starts, const size_t *lengths, size_t count);
 size_t npc_count_matches(const char *text, size_t len, const char *pattern,
                          int is_regex, int case_sensitive);
 TextResult npc_replace_all(const char *text, size_t len, const char *pattern,
                            const char *replacement, int is_regex, int case_sensitive);
+/* Escape regex metacharacters only; non-ASCII passes through unchanged. */
+TextResult npc_regex_escape(const char *text, size_t len);
 
 /* ═══════════ Hashing ═══════════ */
 
@@ -161,6 +178,32 @@ TextResult npc_fix_brackets(const char *text, size_t len);
 /* What npc_fix_brackets changes, each with line/column, or why nothing. */
 TextResult npc_fix_brackets_report(const char *text, size_t len);
 TextResult npc_check_brackets(const char *text, size_t len);
+
+/* ═══════════ Phonetic typing (translit/) ═══════════ */
+
+/* JSON array, priority order:
+ *   [{"id":"hi","name":"Hindi","native":"हिन्दी","script":"Deva",
+ *     "kind":"phonetic","native_digits":true,"word_chars":".=^_|~0123456789"}, ...]
+ * kind: "phonetic", "keyboard" (key positions, ko-2set), "accents" or "tones".
+ * word_chars: non-alphanumeric characters the scheme reads inside a word
+ * (keep them in the pending buffer). Free with npc_free_string. */
+char *npc_translit_schemes(void);
+
+/* Candidates for the whole pending Latin word (stateless; call again on every
+ * keystroke with the full buffer):
+ *   {"candidates":["काम","कम",...],"exact":"काम"}
+ * At most 8, best first. "exact" is the rule-only reading (ITRANS-strict for
+ * Indic, no word table) and is always one of the candidates. flags bit 0:
+ * native digits (Hindi only; ignored elsewhere). Unknown scheme, empty input,
+ * input over 256 characters or holding anything but printable ASCII and Latin
+ * letters U+00C0..U+024F: {"candidates":[],"exact":""}. Output is NFC.
+ * Never panics. Free with npc_free_string. */
+char *npc_translit_convert(const char *scheme_id, const char *input_utf8, uint32_t flags);
+
+/* Reserved: load a dictionary pack (kanji, hanzi, lexicon) for a scheme from
+ * `path`. Returns 1 when loaded, 0 when not available. No packs exist yet,
+ * so this always returns 0. */
+int npc_translit_load_pack(const char *scheme_id, const char *path);
 
 /* ═══════════ Memory management ═══════════ */
 

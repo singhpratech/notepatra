@@ -9,13 +9,17 @@
 // design language. The implementation here is a fresh Qt + Rust port.
 
 #include "compare.h"
+#include "unicode_text.h"
+#include "grapheme.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
 #include "npp_palette.h"
+#include "theme_detect.h"
 #include "rustbridge.h"
 #include "fonts.h"
 #include "config.h"
 
+#include <QCoreApplication>
 #include <QEvent>
 #include <QFont>
 #include <QFrame>
@@ -83,11 +87,7 @@ struct ComparePalette {
     QColor splitterBg, splitterBorder;
 };
 
-static bool compareIsDark() {
-    const QString &t = Config::instance().theme;
-    return t.compare("Dark", Qt::CaseInsensitive) == 0 ||
-           t.compare("Monokai", Qt::CaseInsensitive) == 0;
-}
+static bool compareIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 static ComparePalette comparePalette() {
     ComparePalette p;
@@ -184,13 +184,22 @@ static QVector<InlineToken> tokenizeLine(const QString &line) {
     QVector<InlineToken> tokens;
     const int n = line.size();
     int i = 0;
+    // Walk by grapheme cluster (grapheme.h): a flag, a ZWJ family or an
+    // emoji with a skin tone is one token, and no token boundary falls
+    // between the two halves of a surrogate pair, so a highlight never lands
+    // inside a character.
+    auto wordCluster = [&](int at) {
+        int units = 0;
+        const uint cp = Grapheme::codePointAt(line, at, &units);
+        return QChar::isLetterOrNumber(cp) || QChar::isMark(cp) || cp == '_' ||
+               cp == 0x200C || cp == 0x200D;
+    };
     while (i < n) {
-        int j = i;
-        if (line[i].isLetterOrNumber() || line[i] == '_') {
-            while (j < n && (line[j].isLetterOrNumber() || line[j] == '_')) ++j;
-        } else {
-            // one-char token for punctuation, whitespace, etc
-            j = i + 1;
+        int j = Grapheme::clusterEnd(line, i);
+        // Combining marks and joiners belong to the word: पंक्ति is one token,
+        // not प + ं + क + ् + त + ि.
+        if (wordCluster(i)) {
+            while (j < n && wordCluster(j)) j = Grapheme::clusterEnd(line, j);
         }
         tokens.append({i, j - i, line.mid(i, j - i)});
         i = j;
@@ -256,7 +265,7 @@ static void applyCompareLexer(QsciScintilla *editor, const QString &name, const 
         lexer->setDefaultPaper(pal.editorBg);
         lexer->setDefaultColor(pal.editorFg);
         editor->setLexer(lexer);
-        applyNotepadPlusPalette(lexer, font);
+        applyNotepadPlusPalette(lexer, font, npResolvedThemeName());
         // Applied palette above may have light-mode colours — override default
         // paper to match our compare theme so background matches the markers.
         editor->setPaper(pal.editorBg);
@@ -663,13 +672,13 @@ void CompareWidget::updateEditToggle() {
     // idle state.
     const ComparePalette pal = comparePalette();
     if (m_editable) {
-        m_editToggle->setText("Lock Editing");
-        m_editToggle->setToolTip("Editing is unlocked. Lock to freeze the panes and recompare.");
+        m_editToggle->setText(tr("Lock Editing"));
+        m_editToggle->setToolTip(tr("Editing is unlocked. Lock to freeze the panes and recompare."));
         m_editToggle->setStyleSheet(QString("font-weight: 600; color: %1;")
                                     .arg(pal.symChangedFg.name()));
     } else {
-        m_editToggle->setText("Unlock Editing");
-        m_editToggle->setToolTip("Locked by default. Unlock to edit the compare panes directly.");
+        m_editToggle->setText(tr("Unlock Editing"));
+        m_editToggle->setToolTip(tr("Locked by default. Unlock to edit the compare panes directly."));
         m_editToggle->setStyleSheet(QString("font-weight: 600; color: %1;")
                                     .arg(pal.headerFg.name()));
     }
@@ -693,16 +702,16 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
     // is wider than the previous fixed widths assumed (Windows + Linux
     // were truncating "Recompare" and "Unlock Editing"). Fixed height
     // is preserved for vertical alignment with the checkboxes.
-    auto *prevBtn = new QPushButton("< Prev");
+    auto *prevBtn = new QPushButton(tr("< Prev"));
     prevBtn->setMinimumSize(76, 26);
     prevBtn->setFixedHeight(26);
-    auto *nextBtn = new QPushButton("Next >");
+    auto *nextBtn = new QPushButton(tr("Next >"));
     nextBtn->setMinimumSize(76, 26);
     nextBtn->setFixedHeight(26);
-    auto *recompBtn = new QPushButton("Recompare");
+    auto *recompBtn = new QPushButton(tr("Recompare"));
     recompBtn->setMinimumSize(110, 26);
     recompBtn->setFixedHeight(26);
-    m_editToggle = new QPushButton("Unlock Editing");
+    m_editToggle = new QPushButton(tr("Unlock Editing"));
     m_editToggle->setObjectName("compareEditToggle");
     m_editToggle->setCheckable(true);
     m_editToggle->setMinimumWidth(124);  // fits "Unlock Editing" + "Lock Editing"
@@ -710,26 +719,26 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
     // Close — use the OS-native close icon via QStyle so the glyph never
     // mojibakes on Windows fonts (the previous '✕' Unicode could render
     // as tofu). Plain ASCII "Close" label paired with a standard icon.
-    auto *closeBtn = new QPushButton("Close");
+    auto *closeBtn = new QPushButton(tr("Close"));
     closeBtn->setIcon(style()->standardIcon(QStyle::SP_TitleBarCloseButton));
     closeBtn->setIconSize(QSize(12, 12));
     closeBtn->setMinimumSize(102, 26);
     closeBtn->setFixedHeight(26);
-    closeBtn->setToolTip("Close the compare view");
+    closeBtn->setToolTip(tr("Close the compare view"));
     closeBtn->setStyleSheet("QPushButton { font-weight: 600; padding: 0 12px; }");
 
-    m_ignoreWhitespace = new QCheckBox("Ignore spaces");
+    m_ignoreWhitespace = new QCheckBox(tr("Ignore spaces"));
     // v0.1.36 — default ON. The most common compare-tab use case is
     // "did this code change?" where reformatting / re-indentation
     // shouldn't show up as diffs. Users who want byte-exact compares
     // (whitespace-as-meaning, e.g. YAML / Python) can untick.
     m_ignoreWhitespace->setChecked(true);
-    m_ignoreCase = new QCheckBox("Ignore case");
-    m_ignoreEmptyLines = new QCheckBox("Ignore empty lines");
+    m_ignoreCase = new QCheckBox(tr("Ignore case"));
+    m_ignoreEmptyLines = new QCheckBox(tr("Ignore empty lines"));
     // v0.1.41 — diff-only view. When checked, RowEqual lines are
     // filtered out before rendering, leaving only Added / Deleted /
     // Changed rows. Default OFF (full-files view, current behaviour).
-    m_diffOnly = new QCheckBox("Diff only");
+    m_diffOnly = new QCheckBox(tr("Diff only"));
     // v0.1.42 — default ON. The most common reason to use Compare is
     // "show me what changed, not everything that's the same." Users who
     // want the full files (e.g. for context around a single edit) untick
@@ -737,9 +746,9 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
     // they're in diff-only mode by default.
     m_diffOnly->setChecked(true);
     m_diffOnly->setToolTip(
-        "ON (default): show only Added / Deleted / Changed rows. "
+        tr("ON (default): show only Added / Deleted / Changed rows. "
         "Untick to see the full files with matching lines included. "
-        "Original line numbers are preserved in the gutter either way.");
+        "Original line numbers are preserved in the gutter either way."));
 
     // v0.1.42 — apply theme-aware label colour to the toolbar checkboxes
     // so the labels are visible on dark backgrounds. Without this, the
@@ -815,12 +824,12 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
     auto *headerRow = new QHBoxLayout;
     headerRow->setContentsMargins(0, 0, 0, 0);
     headerRow->setSpacing(2);
-    m_leftHeader = new QLabel("  Left file");
+    m_leftHeader = new QLabel(QStringLiteral("  ") + tr("Left file"));
     m_leftHeader->setMinimumHeight(26);
     m_leftHeader->setStyleSheet(
         "font-weight: 600; background: #F7F7F7; color: #4B4B4B; "
         "padding: 4px 8px; border-bottom: 1px solid #D9D9D9;");
-    m_rightHeader = new QLabel("  Right file");
+    m_rightHeader = new QLabel(QStringLiteral("  ") + tr("Right file"));
     m_rightHeader->setMinimumHeight(26);
     m_rightHeader->setStyleSheet(
         "font-weight: 600; background: #F7F7F7; color: #4B4B4B; "
@@ -1250,11 +1259,11 @@ void CompareWidget::recompare() {
     const bool identical = m_diffLines.isEmpty() && diff.added == 0 && diff.removed == 0;
     const ComparePalette statsPal = comparePalette();
     if (identical) {
-        m_statsLabel->setText(QString("✓ Files are identical — %1 lines").arg(rows.size()));
+        m_statsLabel->setText(tr("✓ Files are identical — %1 lines").arg(rows.size()));
         m_statsLabel->setStyleSheet(QString("font-weight: bold; color: %1;")
             .arg(compareIsDark() ? "#5FE07E" : "#18A02E"));
     } else {
-        m_statsLabel->setText(QString("+%1 added   -%2 removed   %3 diffs   %4 lines")
+        m_statsLabel->setText(tr("+%1 added   -%2 removed   %3 diffs   %4 lines")
                               .arg(diff.added)
                               .arg(diff.removed)
                               .arg(m_diffLines.size())
@@ -1270,12 +1279,12 @@ void CompareWidget::recompare() {
     if (identical && !m_firstCompareDone) {
         m_firstCompareDone = true;
         QMessageBox box(QMessageBox::Information,
-                        "Notepatra — Compare",
-                        "The two files are identical.\n\nNo differences found.",
+                        tr("Notepatra — Compare"),
+                        tr("The two files are identical.\n\nNo differences found."),
                         QMessageBox::NoButton,
                         this);
-        QPushButton *closeBtn = box.addButton("Close comparison", QMessageBox::AcceptRole);
-        QPushButton *keepBtn  = box.addButton("Keep open", QMessageBox::RejectRole);
+        QPushButton *closeBtn = box.addButton(tr("Close comparison"), QMessageBox::AcceptRole);
+        QPushButton *keepBtn  = box.addButton(tr("Keep open"), QMessageBox::RejectRole);
         box.setDefaultButton(closeBtn);
         box.exec();
         if (box.clickedButton() == closeBtn) {
@@ -1320,7 +1329,9 @@ void CompareWidget::navigateNext() {
     m_currentDiff = (m_currentDiff + 1) % m_diffLines.size();
     jumpToRow(m_diffLines[m_currentDiff]);
     m_statsLabel->setText(m_statsLabel->text().split("|").first().trimmed() +
-                          QString("   |   Diff %1/%2")
+                          QStringLiteral("   |   ") +
+                          //: Position in the list of differences: diff %1 of %2
+                          tr("Diff %1/%2")
                               .arg(m_currentDiff + 1)
                               .arg(m_diffLines.size()));
 }
@@ -1331,7 +1342,9 @@ void CompareWidget::navigatePrev() {
     m_currentDiff = (m_currentDiff - 1 + m_diffLines.size()) % m_diffLines.size();
     jumpToRow(m_diffLines[m_currentDiff]);
     m_statsLabel->setText(m_statsLabel->text().split("|").first().trimmed() +
-                          QString("   |   Diff %1/%2")
+                          QStringLiteral("   |   ") +
+                          //: Position in the list of differences: diff %1 of %2
+                          tr("Diff %1/%2")
                               .arg(m_currentDiff + 1)
                               .arg(m_diffLines.size()));
 }
@@ -1476,7 +1489,7 @@ void CompareWidget::rebuildHunkStrip() {
         layout->setContentsMargins(6, 2, 6, 2);
         layout->setSpacing(6);
 
-        auto *label = new QLabel(QString("Hunk %1/%2  ·  rows %3–%4")
+        auto *label = new QLabel(tr("Hunk %1/%2  ·  rows %3–%4")
                                      .arg(h + 1)
                                      .arg(hunks.size())
                                      .arg(hk.firstRow + 1)
@@ -1485,10 +1498,10 @@ void CompareWidget::rebuildHunkStrip() {
                                  .arg(pal.headerFg.name()));
         layout->addWidget(label, 1);
 
-        auto *jumpBtn = new QPushButton("Jump →");
+        auto *jumpBtn = new QPushButton(tr("Jump →"));
         jumpBtn->setCursor(Qt::PointingHandCursor);
         jumpBtn->setStyleSheet(btnStyle);
-        jumpBtn->setToolTip("Scroll the diff to this hunk");
+        jumpBtn->setToolTip(tr("Scroll the diff to this hunk"));
         const int targetRow = hk.firstRow;
         connect(jumpBtn, &QPushButton::clicked, this,
                 [this, targetRow]() { jumpToRow(targetRow); });
@@ -1504,7 +1517,7 @@ CompareDialog::CompareDialog(const QString &leftText, const QString &leftName,
                              const QString &rightText, const QString &rightName, QWidget *parent)
     : QWidget(parent) {
     setWindowFlags(Qt::Window);
-    setWindowTitle(QString("Compare — %1 ↔ %2").arg(leftName, rightName));
+    setWindowTitle(QCoreApplication::translate("CompareDialog", "Compare — %1 ↔ %2").arg(leftName, rightName));
     resize(1200, 700);
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);

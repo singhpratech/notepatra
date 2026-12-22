@@ -232,7 +232,7 @@ VegaChartRenderer::VegaChartRenderer(QWidget *parent)
     connect(m_view, &QWebEngineView::loadFinished, this, [this](bool ok) {
         m_pageReady = ok;
         if (!ok) {
-            emit renderError(QStringLiteral("WebEngine page failed to load"));
+            emit renderError(tr("WebEngine page failed to load"));
             return;
         }
         if (!m_pendingSpec.isEmpty()) {
@@ -259,7 +259,7 @@ void VegaChartRenderer::setSpec(const QJsonObject &vegaLiteSpec) {
         return;
     }
     if (!m_view) {
-        emit renderError(QStringLiteral("Web view not initialised"));
+        emit renderError(tr("Web view not initialised"));
         return;
     }
     const QByteArray specJson = QJsonDocument(vegaLiteSpec).toJson(QJsonDocument::Compact);
@@ -476,10 +476,10 @@ void VegaChartRenderer::buildLiteStubCard() {
     // macOS Full is still "Full" (DuckDB): telling it to get the Full build
     // would be wrong. No macOS build has WebEngine.
     auto *title = new QLabel(
-        QStringLiteral("Inline Vega-Lite charts aren't available in the macOS build"), card);
+        tr("Inline Vega-Lite charts aren't available in the macOS build"), card);
 #else
     auto *title = new QLabel(
-        QStringLiteral("Inline Vega-Lite charts need the Full build (Linux / Windows)"), card);
+        tr("Inline Vega-Lite charts need the Full build (Linux / Windows)"), card);
 #endif
     title->setStyleSheet(QString("color: %1; font-size: 13px; font-weight: 600;")
                              .arg(text.name()));
@@ -494,14 +494,14 @@ void VegaChartRenderer::buildLiteStubCard() {
 
 #if defined(Q_OS_MACOS)
     auto *meta = new QLabel(
-        QStringLiteral("Inline Vega-Lite charts aren't available on macOS "
-                       "(no Apple-Silicon Qt5 WebEngine). Use View JSON, or a "
-                       "native ```chart block — those render on every platform."),
+        tr("Inline Vega-Lite charts aren't available on macOS "
+           "(no Apple-Silicon Qt5 WebEngine). Use the View JSON instead button, or a "
+           "native ```chart block — those render on every platform."),
         card);
 #else
     auto *meta = new QLabel(
-        QStringLiteral("Available in the Full build (Linux & Windows) — swap "
-                       "your Lite binary for the Full download to render charts."),
+        tr("Available in the Full build (Linux & Windows) — swap "
+           "your Lite binary for the Full download to render charts."),
         card);
 #endif
     meta->setWordWrap(true);
@@ -513,7 +513,7 @@ void VegaChartRenderer::buildLiteStubCard() {
     btnRow->setContentsMargins(0, 4, 0, 0);
     btnRow->setSpacing(8);
 
-    auto *installBtn = new QPushButton(QStringLiteral("Install charts pack"), card);
+    auto *installBtn = new QPushButton(tr("Install charts pack"), card);
     installBtn->setCursor(Qt::PointingHandCursor);
     installBtn->setStyleSheet(
         "QPushButton { background: #2563eb; color: white; border: none; "
@@ -524,7 +524,7 @@ void VegaChartRenderer::buildLiteStubCard() {
             [this]() { emit installRequested(); });
     btnRow->addWidget(installBtn);
 
-    m_viewJsonBtn = new QPushButton(QStringLiteral("View JSON instead"), card);
+    m_viewJsonBtn = new QPushButton(tr("View JSON instead"), card);
     m_viewJsonBtn->setCursor(Qt::PointingHandCursor);
     m_viewJsonBtn->setStyleSheet(QString(
         "QPushButton { background: transparent; color: %1; "
@@ -537,7 +537,7 @@ void VegaChartRenderer::buildLiteStubCard() {
         if (!m_lastSpec.isEmpty()) {
             emit viewJsonRequested(m_lastSpec);
             m_viewJsonBtn->setEnabled(false);  // one-shot
-            m_viewJsonBtn->setText(QStringLiteral("JSON shown below"));
+            m_viewJsonBtn->setText(tr("JSON shown below"));
         }
     });
     btnRow->addWidget(m_viewJsonBtn);

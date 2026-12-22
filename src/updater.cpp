@@ -336,10 +336,10 @@ QNetworkReply::NetworkError downloadTo(QNetworkAccessManager &nam,
             const double mbR = received / (1024.0 * 1024.0);
             const double mbT = max / (1024.0 * 1024.0);
             if (max > 0)
-                progress->setLabelText(QObject::tr("Downloading — %1 / %2 MB")
+                progress->setLabelText(QCoreApplication::translate("Updater", "Downloading — %1 / %2 MB")
                                            .arg(mbR, 0, 'f', 1).arg(mbT, 0, 'f', 1));
             else
-                progress->setLabelText(QObject::tr("Downloading — %1 MB")
+                progress->setLabelText(QCoreApplication::translate("Updater", "Downloading — %1 MB")
                                            .arg(mbR, 0, 'f', 1));
         });
     if (progress) {
@@ -392,8 +392,8 @@ bool handoffToInstaller(QWidget *parent, const QString &finalPath,
         }
         const bool ok = QProcess::startDetached(program, args);
         if (!ok) {
-            QMessageBox::warning(parent, QObject::tr("Launch Installer"),
-                QObject::tr("Could not launch the installer:\n%1\n\nThe file has been downloaded and verified. You can run it manually.")
+            QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Launch Installer"),
+                QCoreApplication::translate("Updater", "Could not launch the installer:\n%1\n\nThe file has been downloaded and verified. You can run it manually.")
                     .arg(QDir::toNativeSeparators(finalPath)));
         }
         return ok;
@@ -404,8 +404,8 @@ bool handoffToInstaller(QWidget *parent, const QString &finalPath,
         // way this can break the running app.
         const bool ok = QProcess::startDetached("open", { finalPath });
         if (!ok) {
-            QMessageBox::warning(parent, QObject::tr("Open DMG"),
-                QObject::tr("Could not open the disk image.\nIt has been downloaded to:\n%1")
+            QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Open DMG"),
+                QCoreApplication::translate("Updater", "Could not open the disk image.\nIt has been downloaded to:\n%1")
                     .arg(finalPath));
         }
         return ok;
@@ -445,19 +445,19 @@ bool installReleaseInteractive(QWidget *parent,
     if (!picked.found) {
         QString why;
         if (platform == "windows" && kind == InstallKind::Unknown)
-            why = QObject::tr("Notepatra could not tell how this copy was "
+            why = QCoreApplication::translate("Updater", "Notepatra could not tell how this copy was "
                               "installed, so it will not guess which installer "
                               "to use.");
         else if (platform == "windows")
-            why = QObject::tr("This release has no %1 download, the kind of "
+            why = QCoreApplication::translate("Updater", "This release has no %1 download, the kind of "
                               "install this copy came from. Notepatra will not "
                               "switch it to a different kind of install.")
                       .arg(installKindLabel(kind));
         else
-            why = QObject::tr("No installer matching your platform was found "
+            why = QCoreApplication::translate("Updater", "No installer matching your platform was found "
                               "in this release.");
-        QMessageBox::information(parent, QObject::tr("Update"),
-            QObject::tr("%1 Opening the release page so you can pick a "
+        QMessageBox::information(parent, QCoreApplication::translate("Updater", "Update"),
+            QCoreApplication::translate("Updater", "%1 Opening the release page so you can pick a "
                         "download manually.\n\n"
                         "Your current installation is untouched.").arg(why));
         QDesktopServices::openUrl(QUrl(releaseHtmlUrl));
@@ -477,8 +477,8 @@ bool installReleaseInteractive(QWidget *parent,
     if (sumsUrl.isEmpty()) {
         // No SHA256SUMS file published — refuse to auto-install. We
         // will not execute anything we can't verify.
-        QMessageBox::warning(parent, QObject::tr("Update"),
-            QObject::tr("This release does not publish a SHA256SUMS file, so "
+        QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Update"),
+            QCoreApplication::translate("Updater", "This release does not publish a SHA256SUMS file, so "
                         "we cannot verify the download. Opening the release "
                         "page so you can download + verify manually.\n\n"
                         "Your current installation is untouched."));
@@ -490,8 +490,8 @@ bool installReleaseInteractive(QWidget *parent,
     const QString dlDir = QStandardPaths::writableLocation(
         QStandardPaths::DownloadLocation);
     if (dlDir.isEmpty() || !QDir().mkpath(dlDir)) {
-        QMessageBox::warning(parent, QObject::tr("Update"),
-            QObject::tr("Could not locate a writable Downloads folder. Aborting.\n\n"
+        QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Update"),
+            QCoreApplication::translate("Updater", "Could not locate a writable Downloads folder. Aborting.\n\n"
                         "Your current installation is untouched."));
         return false;
     }
@@ -504,11 +504,11 @@ bool installReleaseInteractive(QWidget *parent,
 
     // ─── Step 4: progress dialog + download ──────────────────────
     QProgressDialog progress(parent);
-    progress.setWindowTitle(QObject::tr("Downloading Notepatra %1").arg(tagName));
-    progress.setLabelText(QObject::tr("Starting download…"));
+    progress.setWindowTitle(QCoreApplication::translate("Updater", "Downloading Notepatra %1").arg(tagName));
+    progress.setLabelText(QCoreApplication::translate("Updater", "Starting download…"));
     progress.setMinimum(0);
     progress.setMaximum(0);       // indeterminate until first progress tick
-    progress.setCancelButtonText(QObject::tr("Cancel"));
+    progress.setCancelButtonText(QCoreApplication::translate("Updater", "Cancel"));
     progress.setAutoClose(false);
     progress.setAutoReset(false);
     progress.setMinimumWidth(460);
@@ -527,23 +527,23 @@ bool installReleaseInteractive(QWidget *parent,
     if (partErr != QNetworkReply::NoError) {
         progress.cancel();
         cleanupPart(partPath);
-        QMessageBox::warning(parent, QObject::tr("Download Failed"),
-            QObject::tr("The download did not complete. Your current "
+        QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Download Failed"),
+            QCoreApplication::translate("Updater", "The download did not complete. Your current "
                         "installation is untouched.\n\nYou can try again "
                         "later."));
         return false;
     }
 
     // Fetch SHA256SUMS separately — fast, no progress UI
-    progress.setLabelText(QObject::tr("Verifying checksum…"));
+    progress.setLabelText(QCoreApplication::translate("Updater", "Verifying checksum…"));
     QApplication::processEvents();
     const auto sumsErr = downloadTo(nam, QUrl(sumsUrl), sumsPath, nullptr, 0);
     if (sumsErr != QNetworkReply::NoError) {
         progress.cancel();
         cleanupPart(partPath);
         QFile(sumsPath).remove();
-        QMessageBox::warning(parent, QObject::tr("Checksum Unreachable"),
-            QObject::tr("Could not download the SHA256SUMS file. Refusing "
+        QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Checksum Unreachable"),
+            QCoreApplication::translate("Updater", "Could not download the SHA256SUMS file. Refusing "
                         "to install an unverified download.\n\nYour current "
                         "installation is untouched."));
         return false;
@@ -560,8 +560,8 @@ bool installReleaseInteractive(QWidget *parent,
     if (expected.isEmpty()) {
         progress.cancel();
         cleanupPart(partPath);
-        QMessageBox::warning(parent, QObject::tr("Checksum Missing"),
-            QObject::tr("The SHA256SUMS file does not list %1. Refusing to "
+        QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Checksum Missing"),
+            QCoreApplication::translate("Updater", "The SHA256SUMS file does not list %1. Refusing to "
                         "install an unverified download.\n\nYour current "
                         "installation is untouched.").arg(picked.name));
         return false;
@@ -570,8 +570,8 @@ bool installReleaseInteractive(QWidget *parent,
     if (actual.compare(expected, Qt::CaseInsensitive) != 0) {
         progress.cancel();
         cleanupPart(partPath);
-        QMessageBox::critical(parent, QObject::tr("Checksum Mismatch"),
-            QObject::tr("The download does not match the expected SHA-256. "
+        QMessageBox::critical(parent, QCoreApplication::translate("Updater", "Checksum Mismatch"),
+            QCoreApplication::translate("Updater", "The download does not match the expected SHA-256. "
                         "It may have been corrupted in transit.\n\n"
                         "Expected: %1\nActual:&nbsp;&nbsp; %2\n\n"
                         "The download has been deleted. Your current "
@@ -608,7 +608,7 @@ bool installReleaseInteractive(QWidget *parent,
             }
         }
         if (!sigUrl.isEmpty() && !pemUrl.isEmpty()) {
-            progress.setLabelText(QObject::tr("Verifying signature…"));
+            progress.setLabelText(QCoreApplication::translate("Updater", "Verifying signature…"));
             QApplication::processEvents();
             const QString sigPath = dlDir + "/" + picked.name + ".sig";
             const QString pemPath = dlDir + "/" + picked.name + ".pem";
@@ -637,8 +637,8 @@ bool installReleaseInteractive(QWidget *parent,
                 if (rc != 0) {
                     progress.cancel();
                     cleanupPart(partPath);
-                    QMessageBox::critical(parent, QObject::tr("Signature Verification Failed"),
-                        QObject::tr("<b>Cosign signature verification failed.</b><br><br>"
+                    QMessageBox::critical(parent, QCoreApplication::translate("Updater", "Signature Verification Failed"),
+                        QCoreApplication::translate("Updater", "<b>Cosign signature verification failed.</b><br><br>"
                                     "The downloaded file (<code>%1</code>) does not appear "
                                     "to be a legitimate signed build of Notepatra %2. "
                                     "Refusing to install.<br><br>"
@@ -675,8 +675,8 @@ bool installReleaseInteractive(QWidget *parent,
         // source handle). `dest` is guaranteed not to pre-exist here.
         if (!(QFile::copy(partPath, dest) && QFile::remove(partPath))) {
             cleanupPart(partPath);
-            QMessageBox::warning(parent, QObject::tr("Rename Failed"),
-                QObject::tr("Could not finalize the download file. Your current "
+            QMessageBox::warning(parent, QCoreApplication::translate("Updater", "Rename Failed"),
+                QCoreApplication::translate("Updater", "Could not finalize the download file. Your current "
                             "installation is untouched."));
             return false;
         }
@@ -692,7 +692,7 @@ bool installReleaseInteractive(QWidget *parent,
     if (platform == "windows" && !runsInstaller) {
         // Portable copy: the verified zip is unpacked by the user over the
         // folder this copy runs from. Nothing is launched and nothing quits.
-        msg = QObject::tr(
+        msg = QCoreApplication::translate("Updater", 
             "<b>Download verified.</b><br><br>"
             "Notepatra %1 has been saved to your Downloads folder:<br>"
             "<code>%2</code><br><br>"
@@ -702,7 +702,7 @@ bool installReleaseInteractive(QWidget *parent,
               .arg(tagName, QDir::toNativeSeparators(dest),
                    QDir::toNativeSeparators(QCoreApplication::applicationDirPath()));
     } else if (platform == "windows") {
-        msg = QObject::tr(
+        msg = QCoreApplication::translate("Updater", 
             "<b>Download verified.</b><br><br>"
             "Notepatra %1 is ready to install.<br><br>"
             "<b>This running copy of Notepatra will close now</b> so the "
@@ -713,7 +713,7 @@ bool installReleaseInteractive(QWidget *parent,
             "permission — accept it to complete the install.")
               .arg(tagName);
     } else if (platform == "macos") {
-        msg = QObject::tr(
+        msg = QCoreApplication::translate("Updater", 
             "<b>Download verified.</b><br><br>"
             "The Notepatra %1 disk image will open in Finder. Drag "
             "Notepatra.app into your Applications folder to replace the "
@@ -732,46 +732,59 @@ bool installReleaseInteractive(QWidget *parent,
         const bool isTarball = lowerName.endsWith(".tar.gz")
                             || lowerName.endsWith(".tgz")
                             || lowerName.endsWith(".tar.xz");
-        QString action;
+        // One whole sentence per download kind, so a translation never has to
+        // fit a clause into a fixed frame.
         if (isAppImage) {
-            action = QObject::tr(
+            msg = QCoreApplication::translate("Updater", 
+                "<b>Download verified.</b><br><br>"
+                "Notepatra %1 has been saved to your Downloads folder:<br>"
+                "<code>%2</code><br><br>"
+                "We'll open the folder so you can "
                 "move the new AppImage into place (e.g. replace your existing "
                 "<code>~/.local/bin/notepatra</code> or wherever you keep it). "
                 "Don't forget <code>chmod +x</code> if your file manager strips "
-                "the executable bit.");
+                "the executable bit. Your current installation "
+                "is untouched.")
+                  .arg(tagName, QDir::toNativeSeparators(dest));
         } else if (isTarball) {
-            action = QObject::tr(
+            //: %1 = version tag, %2 = downloaded file path, %3 = downloaded file name.
+            msg = QCoreApplication::translate("Updater", 
+                "<b>Download verified.</b><br><br>"
+                "Notepatra %1 has been saved to your Downloads folder:<br>"
+                "<code>%2</code><br><br>"
+                "We'll open the folder so you can "
                 "extract the tarball and replace the existing "
                 "<code>notepatra</code> binary "
                 "(typically <code>~/.local/bin/notepatra</code> if you used "
                 "the install script, or <code>/usr/local/bin/notepatra</code> "
                 "for a system-wide install). Example: "
-                "<code>tar xzf %1 &amp;&amp; mv notepatra ~/.local/bin/</code>.")
-                .arg(picked.name);
+                "<code>tar xzf %3 &amp;&amp; mv notepatra ~/.local/bin/</code>. "
+                "Your current installation "
+                "is untouched.")
+                  .arg(tagName, QDir::toNativeSeparators(dest), picked.name);
         } else {
-            action = QObject::tr(
+            msg = QCoreApplication::translate("Updater", 
+                "<b>Download verified.</b><br><br>"
+                "Notepatra %1 has been saved to your Downloads folder:<br>"
+                "<code>%2</code><br><br>"
+                "We'll open the folder so you can "
                 "open the downloaded file and replace your current Notepatra "
-                "installation with its contents.");
+                "installation with its contents. Your current installation "
+                "is untouched.")
+                  .arg(tagName, QDir::toNativeSeparators(dest));
         }
-        msg = QObject::tr(
-            "<b>Download verified.</b><br><br>"
-            "Notepatra %1 has been saved to your Downloads folder:<br>"
-            "<code>%2</code><br><br>"
-            "We'll open the folder so you can %3 Your current installation "
-            "is untouched.")
-              .arg(tagName, QDir::toNativeSeparators(dest), action);
     }
 
     QMessageBox confirm(parent);
-    confirm.setWindowTitle(QObject::tr("Ready to Install"));
+    confirm.setWindowTitle(QCoreApplication::translate("Updater", "Ready to Install"));
     confirm.setIcon(QMessageBox::Information);
     confirm.setTextFormat(Qt::RichText);
     confirm.setText(msg);
     const QString goLabel = (platform == "windows" && runsInstaller)
-        ? QObject::tr("Close Notepatra && Install")
-        : QObject::tr("Continue");
+        ? QCoreApplication::translate("Updater", "Close Notepatra && Install")
+        : QCoreApplication::translate("Updater", "Continue");
     QPushButton *go = confirm.addButton(goLabel, QMessageBox::AcceptRole);
-    confirm.addButton(QObject::tr("Keep file, do it later"),
+    confirm.addButton(QCoreApplication::translate("Updater", "Keep file, do it later"),
                       QMessageBox::RejectRole);
     confirm.setDefaultButton(go);
     confirm.exec();

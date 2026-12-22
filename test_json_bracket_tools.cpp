@@ -24,6 +24,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <cstdio>
 
@@ -43,15 +44,47 @@ static void check(bool ok, const char *what, const QString &detail = QString()) 
     }
 }
 
-static void click(FormatterPanel &p, const QString &label) {
+// A button label as the panel shows it in the active UI language
+// (FormatterTools::add*Buttons translate in the "FormatterTools" context).
+static QString tl(const char *source) {
+    return QCoreApplication::translate("FormatterTools", source);
+}
+
+static void click(FormatterPanel &p, const char *source) {
+    const QString label = tl(source);
     for (QPushButton *b : p.findChildren<QPushButton *>()) {
         if (b->text() == label) {
             b->click();
             return;
         }
     }
-    std::printf("FAIL no button '%s'\n", label.toUtf8().constData());
+    std::printf("FAIL no button '%s'\n", source);
     ++g_failed;
+}
+
+// The panel banner is a FormatterPanel template in the active UI language with
+// %1 the button label and %2 the (English, from the Rust core) message. True
+// when `status` is that template with %2 starting with `rest` (%3.. any text).
+static bool panelStatus(const QString &status, const char *tmpl, const char *source,
+                        const QString &rest) {
+    QString pat = QRegularExpression::escape(QCoreApplication::translate("FormatterPanel", tmpl));
+    pat.replace(QStringLiteral("\\%1"), QRegularExpression::escape(tl(source)));
+    pat.replace(QStringLiteral("\\%2"), QRegularExpression::escape(rest) + "[\\s\\S]*");
+    for (int i = 3; i <= 9; ++i)
+        pat.replace(QStringLiteral("\\%%1").arg(i), QStringLiteral("[\\s\\S]*"));
+    return QRegularExpression("^" + pat + "$").match(status).hasMatch();
+}
+static bool notChanged(const QString &status, const char *source, const QString &rest) {
+    return panelStatus(status, "Not changed: %1 — %2", source, rest);
+}
+static bool done(const QString &status, const char *source, const QString &rest) {
+    return panelStatus(status, "Done: %1 — %2", source, rest);
+}
+// "Done" for a transform that posted no note: the size/line summary.
+static bool doneSummary(const QString &status, const char *source) {
+    return panelStatus(status,
+                       "Done: %1 — %2 chars, %3 lines (%4). Click Show Diff to see changes.",
+                       source, "");
 }
 
 // The banner as the user sees it: the visible label (possibly elided) and
@@ -98,7 +131,7 @@ int main(int argc, char *argv[]) {
         p.setInput("[1,2");
         click(p, "Format");
         check(p.inputText() == "[1,2", "Format leaves truncated JSON untouched", p.inputText());
-        check(p.statusText().startsWith("Not changed: Format — not valid JSON: line 1, column 5:") &&
+        check(notChanged(p.statusText(), "Format", "not valid JSON: line 1, column 5:") &&
                   p.statusIsError(),
               "Format says what and where", p.statusText());
 
@@ -124,7 +157,7 @@ int main(int argc, char *argv[]) {
               "Format keeps number text", f);
         check(f.contains("\"\\u00e9 x  y\""), "Format keeps escapes and inner spaces", f);
         check(f.count("\"a\"") == 2, "Format keeps duplicate keys", f);
-        check(p.statusText().startsWith("Done: Format — ") && !p.statusIsError(),
+        check(doneSummary(p.statusText(), "Format") && !p.statusIsError(),
               "Format reports success", p.statusText());
         click(p, "Minify");
         check(p.inputText() == s, "Minify(Format(x)) == x for minified x", p.inputText());
@@ -142,14 +175,14 @@ int main(int argc, char *argv[]) {
         click(p, "Format");
         check(p.inputText() == deep, "over-cap Format leaves the text untouched");
         check(p.statusIsError() &&
-                  p.statusText().startsWith(
-                      "Not changed: Format — left unchanged: formatted output would exceed 256 MB"),
+                  notChanged(p.statusText(), "Format",
+                             "left unchanged: formatted output would exceed 256 MB"),
               "over-cap Format says why", p.statusText());
         check(!p.statusText().contains("invalid", Qt::CaseInsensitive) &&
                   !p.statusText().contains("not valid"),
               "over-cap Format does not call valid JSON invalid", p.statusText());
         click(p, "Minify");
-        check(p.statusText().startsWith("Done: Minify") && !p.statusIsError(),
+        check(doneSummary(p.statusText(), "Minify") && !p.statusIsError(),
               "Minify still works on it", p.statusText());
     }
 
@@ -169,7 +202,7 @@ int main(int argc, char *argv[]) {
               "Fix + Format output has no report comment", out);
         check(out.contains("\"name\": \"x\"") && out.contains("\"a\": ["),
               "Fix + Format keeps the content", out);
-        check(p.statusText().startsWith("Done: Fix + Format — Repaired ") &&
+        check(done(p.statusText(), "Fix + Format", "Repaired ") &&
                   p.statusText().contains("line 1, column 2: quoted the key 'name'"),
               "banner summarises the repair with a position", p.statusText());
         // Every change is in the details, one positioned line each.
@@ -178,7 +211,9 @@ int main(int argc, char *argv[]) {
         check(d.startsWith("Repaired ") && nChanges >= 3 &&
                   d.startsWith(QString("Repaired %1 issue(s)").arg(nChanges)),
               "details list every change", d);
-        check(d.contains("refer to the text before the fix"),
+        check(d.contains(QCoreApplication::translate(
+                  "RustCore", "Line and column numbers refer to the text before the "
+                              "fix; Show Diff shows both sides.")),
               "details say which text the positions are in", d);
         QLabel *b = banner(p);
         check(b && b->toolTip().contains("quoted the key") &&
@@ -194,7 +229,7 @@ int main(int argc, char *argv[]) {
         check(p.inputText().contains("\"a\": 1") && p.inputText().contains("\"b\": true") &&
                   RustCore::jsonParseError(p.inputText()).isEmpty(),
               "Fix + Format repairs unambiguous faults", p.inputText());
-        check(p.statusText().startsWith("Done: Fix + Format — Repaired 4 issue(s)") &&
+        check(done(p.statusText(), "Fix + Format", "Repaired 4 issue(s)") &&
                   p.statusText().contains("line 1, column 2: quoted the key 'a'"),
               "Fix + Format lists the changes with positions", p.statusText());
 
@@ -203,7 +238,7 @@ int main(int argc, char *argv[]) {
         click(p, "Fix + Format");
         check(p.inputText() == "[1,2", "declined repair leaves truncated JSON untouched",
               p.inputText());
-        check(p.statusIsError() && p.statusText().startsWith("Not changed: Fix + Format — ") &&
+        check(p.statusIsError() && notChanged(p.statusText(), "Fix + Format", "") &&
                   p.statusText().contains("line 1, column 5"),
               "declined repair says why and where", p.statusText());
         check(!p.statusText().contains("No changes made"),
@@ -287,14 +322,14 @@ int main(int argc, char *argv[]) {
               "Minify never joins script lines (a // comment would swallow code)", p.inputText());
 
         const QString bad = "<div>\n  <p><b>x</p>\n</div>";
-        for (const QString &btn : {QString("Format (2 spaces)"), QString("Format (4 spaces)"),
-                                   QString("Minify"), QString("Check + Format")}) {
+        for (const char *btn : {"Format (2 spaces)", "Format (4 spaces)", "Minify",
+                                "Check + Format"}) {
             p.setInput(bad);
             click(p, btn);
-            const QString what = btn + ": mis-nested document left byte-identical";
+            const QString what = QString(btn) + ": mis-nested document left byte-identical";
             check(p.inputText() == bad, what.toUtf8().constData(), p.inputText());
-            const QString why = btn + ": says what and where";
-            check(p.statusIsError() && p.statusText().startsWith("Not changed: " + btn + " — ") &&
+            const QString why = QString(btn) + ": says what and where";
+            check(p.statusIsError() && notChanged(p.statusText(), btn, "") &&
                       p.statusText().contains("line 2, column"),
                   why.toUtf8().constData(), p.statusText());
         }
@@ -306,7 +341,9 @@ int main(int argc, char *argv[]) {
               p.inputText());
         check(!p.inputText().contains("FIX REPORT") && !p.inputText().contains("/*"),
               "Check + Format adds no report comment", p.inputText());
-        check(p.statusText().startsWith("Done: Check + Format — no mis-nested or stray tags found"),
+        check(done(p.statusText(), "Check + Format",
+                   tl("no mis-nested or stray tags found; re-indented with 2 "
+                      "spaces (whitespace only)")),
               "Check + Format says what it checked", p.statusText());
 
         const QString doc = "<!DOCTYPE html>\n<html><body><img alt=\">\"><br></body></html>";
@@ -342,7 +379,7 @@ int main(int argc, char *argv[]) {
         p.setInput(code);
         click(p, "Check");
         check(p.inputText() == code, "Check leaves the text byte-identical", p.inputText());
-        check(p.statusIsError() && p.statusText().startsWith("Check: Found ") &&
+        check(p.statusIsError() && p.statusText().startsWith(tl("Check") + ": Found ") &&
                   p.statusText().contains("line 1, column"),
               "Check shows the issue count and the first issue with line:column",
               p.statusText());
@@ -367,7 +404,7 @@ int main(int argc, char *argv[]) {
         p.setInput("f(a);");
         click(p, "Check");
         check(p.inputText() == "f(a);" && !p.statusIsError() &&
-                  p.statusText() == "Check: All brackets matched. No issues found.",
+                  p.statusText() == tl("Check") + ": All brackets matched. No issues found.",
               "Check on balanced code says so", p.statusText());
     }
 

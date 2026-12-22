@@ -7,8 +7,12 @@
 #include <Qsci/qscilexer.h>
 #include <QString>
 #include <QSet>
+#include <QMap>
+#include <QPoint>
+#include <QVariant>
 
 #include "editor_symbols.h"
+#include "unicode_hex.h"
 
 class QContextMenuEvent;
 class QMenu;
@@ -20,6 +24,9 @@ public:
 
     bool loadFile(const QString &path, QString *errorOut = nullptr);
     bool saveFile(const QString &path = QString());
+    // Both let a pending phonetic word land first (typing_flush.h).
+    void setText(const QString &text) override;
+    void setReadOnly(bool ro) override;
     // Point the buffer at a file already moved on disk; never writes.
     void retargetPath(const QString &newPath);
     void setLanguage(const QString &lang);
@@ -47,7 +54,39 @@ public:
     // adds/removes BOM as appropriate).
     void setEncoding(const QString &name);
     bool reloadWithEncoding(const QString &name, bool force = false);
-    void convertEncoding(const QString &name);
+    // Returns false (and leaves the encoding alone) when the document holds
+    // characters the target encoding cannot store, e.g. Hindi in
+    // Windows-1252: saving would have written them as '?'. *problem gets a
+    // message for the user.
+    // problemLocalized gets the same message in the UI language.
+    bool convertEncoding(const QString &name, QString *problem = nullptr,
+                         QString *problemLocalized = nullptr);
+
+    // Empty when every character of `text` can be written in `encoding`;
+    // otherwise a user-facing message naming the first character that
+    // cannot. Unicode encodings (UTF-8/16/32) always return empty. English
+    // (MCP replies) unless `localized` (dialogs).
+    static QString unencodableReport(const QString &encoding, const QString &text,
+                                     bool localized = false);
+
+    // Edit > Normalize Unicode (NFC): the selection, or the whole document
+    // when nothing is selected, in Unicode NFC, as one undo step. Returns
+    // false when the text was already NFC (nothing changes).
+    bool normalizeToNfc();
+    // Edit > Insert > Unicode Code/Character (Alt+X, as in Word): hex before
+    // each caret (or selected) becomes its character, a character becomes
+    // U+XXXX. One undo step. Returns an error message, or empty on success.
+    QString toggleUnicodeAtCaret(NpUnicodeHex::Known known = nullptr);
+    // The status message for a refused Alt+X (`selection`: it was a selection).
+    static QString unicodeToggleMessage(const NpUnicodeHex::Result &r, bool selection);
+    // After a save refused for unencodable text: switch the document to
+    // UTF-8 and save it to `path` (empty = its own path).
+    bool saveAsUtf8Instead(const QString &path = QString());
+    // Why the last saveFile() returned false, when it refused on purpose
+    // (unencodable characters). Empty after a successful save or a plain
+    // write error. English; the Localized one is for dialogs.
+    QString lastSaveError() const { return m_lastSaveError; }
+    QString lastSaveErrorLocalized() const { return m_lastSaveErrorLocalized; }
 
     // v0.1.42 — EOL mode by name. Updates QsciScintilla's eol mode AND
     // m_eolName so the status bar reflects the change. Optionally
@@ -178,8 +217,31 @@ signals:
     // entries to `menu`. `pos` is the click position in viewport pixels.
     void contextMenuAboutToShow(QMenu *menu, const QPoint &pos);
 
+public:
+    // Completion for a word holding non-ASCII text before the caret (run on
+    // every typed character when `fromTyping`). True when a list is shown.
+    bool showUnicodeWordCompletion(bool fromTyping);
+    // What that completion has cost so far: full word counts, bytes read.
+    struct CompletionStats {
+        int rebuilds = 0;
+        qint64 bytesRead = 0;
+    };
+    CompletionStats completionStats() const { return m_completionStats; }
+    // The counted words (empty until a list was needed once).
+    QMap<QString, int> completionWords() const { return m_unicodeWords; }
+
+public slots:
+    // Word completion for non-ASCII words (Hindi, CJK, accented Latin); see
+    // showUnicodeWordCompletion(). ASCII prefixes go to QScintilla as before.
+    void autoCompleteFromDocument() override;
+    void autoCompleteFromAll() override;
+
 protected:
+    void keyPressEvent(QKeyEvent *event) override;
+    void inputMethodEvent(QInputMethodEvent *event) override;
+    QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
@@ -213,6 +275,21 @@ private:
     QString m_filePath;
     QString m_language = "Plain Text";
     QString m_encoding = "UTF-8";
+    QString m_lastSaveError;
+    QString m_lastSaveErrorLocalized;
+    QByteArray completionBytes(long from, long to);
+    long completionWordStart(long pos);
+    long completionWordEnd(long pos);
+    void countCompletionWords(long from, long to, int delta);
+    bool buildCompletionWords();
+    void trackCompletionWords(int pos, int type, int length);
+    bool handleClusterKey(QKeyEvent *event);
+    bool joinerBridgeAt(long pos) const;
+    void fixDoubleClickSelection(int clickPos);
+    // Selection fixDoubleClickSelection() chose; re-applied on the button
+    // release, where Scintilla may reset a word selection it did not make.
+    long m_dblClickSelStart = -1, m_dblClickSelEnd = -1;
+    QPoint m_dblClickPoint;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the
@@ -227,7 +304,20 @@ private:
     QSet<int> m_savedLines;
     int m_wordCount = -1;
     bool m_wordCountDirty = true;
+    // Document words holding a non-ASCII character and how often each
+    // occurs, for showUnicodeWordCompletion(); counted once, then kept up to
+    // date by trackCompletionWords().
+    QMap<QString, int> m_unicodeWords;
+    bool m_unicodeWordsBuilt = false;
+    long m_wordEditFrom = -1, m_wordEditTo = -1;  // the edit under way
+    CompletionStats m_completionStats;
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
+    // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
+    qint64 m_editStamp = 0;
+    qint64 m_altXStamp = -1;
+    long m_altXPos = -1;
+    long m_altXSelStart = -1;  // the made character is selected from here
+    QString m_altXChar;
 
 public:
     int modifiedLineCount() const { return m_modifiedLines.size(); }

@@ -33,9 +33,12 @@ static void check(const char *what, bool ok, const QString &detail = {}) {
     std::fflush(stdout);
 }
 
-static QPushButton *buttonWithText(QDialog *dlg, const QString &text) {
-    for (QPushButton *b : dlg->findChildren<QPushButton *>())
-        if (b->text().remove(QLatin1Char('&')) == text) return b;
+// The dialog's Import button: the one with the accept role.
+static QPushButton *acceptButton(QDialog *dlg) {
+    auto *bb = dlg->findChild<QDialogButtonBox *>();
+    if (!bb) return nullptr;
+    for (QAbstractButton *b : bb->buttons())
+        if (bb->buttonRole(b) == QDialogButtonBox::AcceptRole) return qobject_cast<QPushButton *>(b);
     return nullptr;
 }
 
@@ -52,7 +55,7 @@ static Outcome runImport(DiagramEditor &de, const QString &mermaid) {
     Outcome o;
     QToolButton *btn = nullptr;
     for (QToolButton *b : de.findChildren<QToolButton *>())
-        if (b->text() == QLatin1String("Import Mermaid")) btn = b;
+        if (b->text() == QCoreApplication::translate("DiagramEditor", "Import Mermaid")) btn = b;
     if (!btn) return o;
 
     bool done = false;
@@ -64,7 +67,7 @@ static Outcome runImport(DiagramEditor &de, const QString &mermaid) {
         done = true;
         o.sawDialog = true;
         if (auto *edit = dlg->findChild<QPlainTextEdit *>()) edit->setPlainText(mermaid);
-        if (QPushButton *imp = buttonWithText(dlg, QStringLiteral("Import"))) imp->click();
+        if (QPushButton *imp = acceptButton(dlg)) imp->click();
         QApplication::processEvents();
         o.stillOpenAfterImport = dlg->isVisible();
         if (auto *err = dlg->findChild<QLabel *>(QStringLiteral("mermaidImportError"))) {
@@ -107,8 +110,13 @@ int main(int argc, char **argv) {
     Outcome o = runImport(de, QStringLiteral("sequenceDiagram\n  Alice->>Bob: Hi\n"));
     check("the Import Mermaid dialog opened", o.sawDialog);
     check("Import on a sequenceDiagram keeps the dialog open", o.stillOpenAfterImport);
-    check("the dialog shows why", o.errorShown && o.errorText.startsWith(
-              QStringLiteral("Mermaid \"sequenceDiagram\" diagrams cannot be imported. Supported: ")),
+    // The dialog speaks the UI language (MermaidImport's source text, translated).
+    auto mi = [](const char *src) { return QCoreApplication::translate("MermaidImport", src); };
+    check("the dialog shows why", o.errorShown &&
+              o.errorText == mi("Mermaid \"%1\" diagrams cannot be imported. %2")
+                                 .arg(QStringLiteral("sequenceDiagram"),
+                                      mi("Supported: Mermaid flowcharts, i.e. text that starts with "
+                                         "\"flowchart\" or \"graph\" (TD, TB, BT, LR or RL).")),
           o.errorText);
     check("the diagram is NOT replaced by an empty one", de.npdText() == original, de.npdText());
 
@@ -116,7 +124,7 @@ int main(int argc, char **argv) {
     o = runImport(de, QStringLiteral("flowchart TD\n"));
     check("an empty flowchart keeps the dialog open with a reason",
           o.stillOpenAfterImport && o.errorShown &&
-              o.errorText == QLatin1String("the Mermaid flowchart has no nodes or edges to import"),
+              o.errorText == mi("the Mermaid flowchart has no nodes or edges to import"),
           o.errorText);
     check("the diagram is still untouched", de.npdText() == original, de.npdText());
 

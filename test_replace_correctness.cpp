@@ -30,7 +30,11 @@ static int g_pass = 0, g_fail = 0;
     do { if (cond) { ++g_pass; std::printf("  [PASS] %s\n", label); } \
          else      { ++g_fail; std::printf("  [FAIL] %s\n", label); } } while (0)
 
-static QPushButton *buttonNamed(QWidget *root, const QString &text) {
+// Match a button by the dialog's own (translated) label, so the lookup works
+// in every UI language. `source` is the exact tr() source in FindReplaceDialog.
+static QPushButton *buttonNamed(QWidget *root, const char *source) {
+    const QString text =
+        QCoreApplication::translate("FindReplaceDialog", source).remove(QLatin1Char('&'));
     for (QPushButton *b : root->findChildren<QPushButton *>())
         if (b->text().remove(QLatin1Char('&')) == text) return b;
     return nullptr;
@@ -80,8 +84,8 @@ int main(int argc, char *argv[]) {
     QComboBox *findInput = combos.value(0);
     QComboBox *replInput = combos.value(1);
 
-    QPushButton *btnReplace    = buttonNamed(replTab, "Replace");
-    QPushButton *btnReplaceAll = buttonNamed(replTab, "Replace All");
+    QPushButton *btnReplace    = buttonNamed(replTab, "&Replace");
+    QPushButton *btnReplaceAll = buttonNamed(replTab, "Replace &All");
     EXPECT("Replace button found",     btnReplace != nullptr);
     EXPECT("Replace All button found", btnReplaceAll != nullptr);
     if (!btnReplace || !btnReplaceAll) return 1;

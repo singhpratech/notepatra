@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QRegularExpression>
+#include "unicode_text.h"
 #include <QTreeWidgetItem>
 
 FunctionList::FunctionList(QWidget *parent) : QWidget(parent) {
@@ -11,7 +12,7 @@ FunctionList::FunctionList(QWidget *parent) : QWidget(parent) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    auto *header = new QLabel("  Function List");
+    auto *header = new QLabel(tr("  Function List"));
     header->setMinimumHeight(28);
     header->setStyleSheet("QLabel { font-weight: 600; padding: 4px 6px; }");
     layout->addWidget(header);
@@ -35,18 +36,18 @@ QVector<FunctionList::Symbol> FunctionList::parseSymbols(const QString &text,
     QVector<Pattern> patterns;
 
     if (language == "Python") {
-        patterns.append({QRegularExpression("^\\s*class\\s+(\\w+)"), "class"});
-        patterns.append({QRegularExpression("^\\s*(?:async\\s+)?def\\s+(\\w+)"), "function"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*class\\s+(\\w+)"), "class"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:async\\s+)?def\\s+(\\w+)"), "function"});
     } else if (language == "JavaScript" || language == "TypeScript") {
-        patterns.append({QRegularExpression("^\\s*class\\s+(\\w+)"), "class"});
-        patterns.append({QRegularExpression("^\\s*(?:async\\s+)?function\\s+(\\w+)"), "function"});
-        patterns.append({QRegularExpression("^\\s*(?:const|let|var)\\s+(\\w+)\\s*=\\s*(?:async\\s+)?\\("), "function"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*class\\s+(\\w+)"), "class"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:async\\s+)?function\\s+(\\w+)"), "function"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:const|let|var)\\s+(\\w+)\\s*=\\s*(?:async\\s+)?\\("), "function"});
     } else if (language == "C" || language == "C++" || language == "C#" || language == "Java") {
-        patterns.append({QRegularExpression("^\\s*(?:public|private|protected)?\\s*class\\s+(\\w+)"), "class"});
-        patterns.append({QRegularExpression("^\\s*(?:\\w+\\s+)+(\\w+)\\s*\\([^)]*\\)\\s*\\{"), "function"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:public|private|protected)?\\s*class\\s+(\\w+)"), "class"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:\\w+\\s+)+(\\w+)\\s*\\([^)]*\\)\\s*\\{"), "function"});
     } else {
-        patterns.append({QRegularExpression("^\\s*(?:class|struct|interface)\\s+(\\w+)"), "class"});
-        patterns.append({QRegularExpression("^\\s*(?:def|function|fn|func|sub)\\s+(\\w+)"), "function"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:class|struct|interface)\\s+(\\w+)"), "class"});
+        patterns.append({UnicodeText::unicodeRegex("^\\s*(?:def|function|fn|func|sub)\\s+(\\w+)"), "function"});
     }
 
     QVector<Symbol> out;
@@ -71,14 +72,14 @@ void FunctionList::updateSymbols(const QString &text, const QString &language) {
         QTreeWidgetItem *parent;
         if (sym.kind == "class") {
             if (!classesNode) {
-                classesNode = new QTreeWidgetItem(m_tree, QStringList("Classes"));
+                classesNode = new QTreeWidgetItem(m_tree, QStringList(tr("Classes")));
                 classesNode->setExpanded(true);
                 QFont bf = classesNode->font(0); bf.setBold(true); classesNode->setFont(0, bf);
             }
             parent = classesNode;
         } else {
             if (!funcsNode) {
-                funcsNode = new QTreeWidgetItem(m_tree, QStringList("Functions"));
+                funcsNode = new QTreeWidgetItem(m_tree, QStringList(tr("Functions")));
                 funcsNode->setExpanded(true);
                 QFont bf = funcsNode->font(0); bf.setBold(true); funcsNode->setFont(0, bf);
             }

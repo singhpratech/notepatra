@@ -154,7 +154,9 @@ int main(int argc, char *argv[]) {
         QString err;
         QWidget *w = ChartRender::renderFromObject(bad, nullptr, &err);
         check(w == nullptr,                       "unsupported type → null widget");
-        check(err.contains("Unsupported"),        "unsupported type → error message");
+        check(err == QCoreApplication::translate("ChartRender", "Unsupported chart type: %1")
+                         .arg(QStringLiteral("candlestick")),
+              "unsupported type → error message");
         if (w) delete w;
     }
 

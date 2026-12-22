@@ -144,8 +144,16 @@ int main(int argc, char *argv[]) {
         while (t.elapsed() < 3000 && boxes.filter("shown.txt").isEmpty())
             QApplication::processEvents(QEventLoop::AllEvents, 20);
         pump(300);
-        check("\"File Changed\" prompt offered for the dirty tab",
-              !boxes.filter("shown.txt").filter("modified by another program").isEmpty());
+        // The prompt's own text (MainWindow's message, in whatever UI
+        // language is installed), not an English fragment of it.
+        const QString prompt =
+            QCoreApplication::translate("MainWindow",
+                                        "The file \"%1\" has been modified by another program.\n\n"
+                                        "Do you want to reload it?\n\n"
+                                        "  Yes = Reload from disk (lose your changes)\n"
+                                        "  No = Keep your version")
+                .arg(QStringLiteral("shown.txt"));
+        check("\"File Changed\" prompt offered for the dirty tab", boxes.contains(prompt));
         check("choosing Keep leaves the user's buffer", shown->text().contains("MINE"));
         check("buffer still modified after Keep", shown->isModified());
     }

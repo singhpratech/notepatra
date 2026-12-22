@@ -16,9 +16,9 @@ build/quality/CodeQL workflows or the release scripts reads it;
 
 | File | What |
 |---|---|
-| `../docs/site-counter.js` | The page script (included once on every `docs/*.html` page) |
+| `../docs/site-counter.js` | The page script (included once on every `docs/*.html` and `docs/<lang>/*.html` page) |
 | `counters.mjs` | The fixed allow-list of counter names (single source of truth) |
-| `generate.mjs`, `assets/` | Generator and the 30 counter files to upload |
+| `generate.mjs`, `assets/` | Generator and the 31 counter files to upload |
 | `release-notes.md` | Body text for the `site-stats` pre-release |
 | `collect.mjs` | Daily collector: deltas, CSV, job summary, dashboard |
 | `../.github/workflows/site-stats.yml` | Runs the collector once a day |
@@ -30,9 +30,10 @@ build/quality/CodeQL workflows or the release scripts reads it;
 Per page view (only on `notepatra.org` itself, only after the page has
 loaded, and only if the page is actually shown, not prerendered):
 
-- **Page**: one of `index`, `docs`, `mcp`, `enterprise`, `notfound` (the 404
-  page). Derived from the path; a test fails if a page is added to `docs/`
-  without a counter.
+- **Page**: one of `index`, `docs`, `mcp`, `enterprise`, `languages`,
+  `notfound` (the 404 page). Derived from the path; the translated copies
+  (`/hi/`, `/hi/languages.html`, ...) count as `index` and `languages`. A test
+  fails if a page is added to `docs/` without a counter.
 - **Referring-site class**: decided in the browser from the host of
   `document.referrer` against a fixed list: `direct` (no referrer),
   `internal` (another notepatra.org page), `search`, `hackernews`, `reddit`,
@@ -194,10 +195,13 @@ The daily workflow makes one API call per day with the built-in token
    run: the summary shows the first reading (every row noted `first`).
 6. **Switch the site on** in one PR:
    - `docs/site-counter.js`: `var BASE = 'https://github.com/singhpratech/notepatra/releases/download/site-stats/';`
-   - every page with a CSP meta tag (`index.html`, `docs.html`, `mcp.html`):
+   - every page with a CSP meta tag (`index.html`, `docs.html`, `mcp.html`,
+     `languages.html` and both pages in every `docs/<lang>/` folder):
      append that same URL to `connect-src`, e.g.
      `connect-src 'self' https://api.github.com https://github.com/singhpratech/notepatra/releases/download/site-stats/;`
-   - replace the two "off" privacy answers with the blocks below.
+   - replace the two "off" privacy answers with the blocks below, and the
+     translated card in each `docs/<lang>/index.html` (same `id`, same
+     `data-site-counter` marker) with a translation of the "on" block.
    - `bash scripts/site-counter-check.sh` must pass (it fails on any of the
      three missing), then `bash scripts/stale-text-check.sh`.
    - Add a CHANGELOG line saying the website now counts visits.
@@ -265,7 +269,7 @@ and not part of this change.
   that day. The raw `delta` column is kept next to `estimate` for exactly
   this reason.
 - **Not** write anything else: the only thing a request can change is one
-  of 30 existing counts. No free text, paths or referrers are stored
+  of 31 existing counts. No free text, paths or referrers are stored
   anywhere, so the data cannot be filled with junk or used to carry
   messages, and there is no endpoint of ours to attack.
 - **Not** reach the repository: the workflow only reads release metadata

@@ -1,0 +1,10 @@
+# Marathi: Hindi rules plus ळ (L, or l as a candidate).
+l	ल	ळ:3
+L	ळ
+# Marathi z is झ in everyday spelling (maza माझा, zala झाला, zop झोप, and
+# English loans: झिरो); ज and the nukta ज़ stay as candidates.
+z	झ	ज:1	ज़:3
+zh	झ
+# English loans: a doubled final s is one letter (class ক্লাস, pass, miss).
+ss$	स	सस:2
+ss	सस
