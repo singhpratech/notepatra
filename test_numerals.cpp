@@ -582,6 +582,10 @@ void testBigDigits(MainWindow *mw) {
     const QPair<int, int> li = inkRows(&latinLabel), ni = inkRows(&nativeLabel);
     const int lh = li.second - li.first + 1, nh = ni.second - ni.first + 1;
     std::printf("     rendered ink: Latin 124578 %d px, native १२४५७८ %d px\n", lh, nh);
+    // No ink at all means no font: Qt's offscreen plugin on Windows draws
+    // empty boxes unless QT_QPA_FONTDIR names a font folder (CMakeLists.txt).
+    EXPECT("rendered: Latin and native digits draw ink (a font is loaded)",
+           li.first >= 0 && ni.first >= 0);
     EXPECT("rendered: native digit ink >= 0.9x Latin digit ink", li.first >= 0 && ni.first >= 0 && nh >= 0.9 * lh);
 
     // The same at 4x the label's size: offscreen hinting rounds every digit
