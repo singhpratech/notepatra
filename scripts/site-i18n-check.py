@@ -36,13 +36,13 @@ SITE = "https://notepatra.org"
 
 # translations/notepatra_<code>.ts -> (site dir, html lang, og locale, switcher code)
 SITE_LANG = {
-    "hi": ("hi", "hi", "hi_IN", "BH"), "ja": ("ja", "ja", "ja_JP", "JA"),
-    "ko": ("ko", "ko", "ko_KR", "KO"), "fr": ("fr", "fr", "fr_FR", "FR"),
+    "hi": ("hi", "hi", "hi_IN", "भा"), "ja": ("ja", "ja", "ja_JP", "日本"),
+    "ko": ("ko", "ko", "ko_KR", "한국"), "fr": ("fr", "fr", "fr_FR", "FR"),
     "es": ("es", "es", "es_ES", "ES"), "de": ("de", "de", "de_DE", "DE"),
-    "pt_BR": ("pt", "pt-BR", "pt_BR", "PT"), "zh_CN": ("zh", "zh-CN", "zh_CN", "ZH"),
-    "ru": ("ru", "ru", "ru_RU", "RU"),
+    "pt_BR": ("pt", "pt-BR", "pt_BR", "PT"), "zh_CN": ("zh", "zh-CN", "zh_CN", "中文"),
+    "ru": ("ru", "ru", "ru_RU", "РУ"),
 }
-SWITCHER_ORDER = ["EN", "BH", "JA", "KO", "FR", "ES", "DE", "PT", "ZH", "RU"]
+SWITCHER_ORDER = ["EN", "भा", "日本", "한국", "FR", "ES", "DE", "PT", "中文", "РУ"]
 TEXT_ATTRS = {"alt", "title", "aria-label", "content", "placeholder"}
 IGNORE_ATTRS = {"aria-current"}
 LOOSE_TAGS = {"strong", "em", "b", "i", "br", "span", "sup", "wbr"}

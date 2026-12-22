@@ -79,6 +79,8 @@ html[lang|="hi"] body *:not(.hero-badge):not(.lang-bar a):not(code):not(pre),
     font-weight: 600;
     letter-spacing: 0.06em;
 }
+/* Labels in their own script (भा, 日本, 한국, 中文): no Latin letter-spacing. */
+.lang-bar a[lang] { letter-spacing: normal; }
 .lang-bar a:hover { color: #141413; background: rgba(204,120,92,0.10); }
 .lang-bar a:focus-visible { outline: 2px solid #CC785C; outline-offset: 1px; }
 .lang-bar a[aria-current] {
