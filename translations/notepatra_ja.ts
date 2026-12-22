@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>接続の管理…</translation>
     </message>
@@ -1025,12 +1025,12 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>送信されませんでした: 質問の待機中に [質問] / [コンポーズ] / [エージェント] の選択が変わりました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>質問の待機中にモデルが変わったため、何も送信されませんでした。質問は入力欄に戻っています。</translation>
     </message>
@@ -1878,7 +1878,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI 設定</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>コンテキスト上限 (トークン):</translation>
     </message>
@@ -1888,9 +1888,8 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>既定 (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>ローカルの Ollama モデルのみ。既定: %1 トークン (通常のチャットの最初のメッセージでは %2。Ollama がこれを単一のプロンプトとして応答するため)。モデル自体の学習済みウィンドウの方が小さい場合はそのサイズ。Modelfile の num_ctx の方が大きい場合はそれも使用されます。値を設定すると、アシスタントはこの上限までモデルのウィンドウを使用できます。ウィンドウが大きいほどモデルが参照できる量が増え、メモリ使用量も増えます。既定値より小さい Modelfile の num_ctx では既定値は下がりません。下げるには、ここで小さい上限を設定してください。クラウドやその他のサーバーでは、サーバーが報告するウィンドウを使用します。</translation>
+        <translation type="vanished">ローカルの Ollama モデルのみ。既定: %1 トークン (通常のチャットの最初のメッセージでは %2。Ollama がこれを単一のプロンプトとして応答するため)。モデル自体の学習済みウィンドウの方が小さい場合はそのサイズ。Modelfile の num_ctx の方が大きい場合はそれも使用されます。値を設定すると、アシスタントはこの上限までモデルのウィンドウを使用できます。ウィンドウが大きいほどモデルが参照できる量が増え、メモリ使用量も増えます。既定値より小さい Modelfile の num_ctx では既定値は下がりません。下げるには、ここで小さい上限を設定してください。クラウドやその他のサーバーでは、サーバーが報告するウィンドウを使用します。</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2018,7 +2017,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
@@ -2063,7 +2062,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>却下</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>ローカルの Ollama モデルのみ。既定: %1 トークン。モデル自体の学習済みウィンドウの方が小さい場合はそのサイズ。Modelfile の num_ctx の方が大きい場合はそれも使用されます。値を設定すると、アシスタントはこの上限までモデルのウィンドウを使用できます。ウィンドウが大きいほどモデルが参照できる量が増え、メモリ使用量も増えます。既定値より小さい Modelfile の num_ctx では既定値は下がりません。下げるには、ここで小さい上限を設定してください。クラウドやその他のサーバーでは、サーバーが報告するウィンドウを使用します。</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>コンポーズの適用: %1 件書き込み、%2 件失敗:</translation>
     </message>
@@ -10313,7 +10317,7 @@ Staged files:
         <translation>OpenAI 互換リクエストを再送信できませんでした</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>ウィンドウは、設定したコンテキスト上限の %1 トークンです。</translation>
     </message>
@@ -10338,7 +10342,7 @@ Staged files:
         <translation>コンテキストウィンドウの大きいモデルを選択してください。</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>チャットモード (コーディングやデータではなく) に切り替えてください。チャットモードではツール定義を送信しません。</translation>
     </message>

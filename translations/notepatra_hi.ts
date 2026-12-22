@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>कोडिंग मोड · जैसे इस फ़ंक्शन को रीफ़ैक्टर करें / टाइप जोड़ें / TypeScript में अनुवाद करें</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>डेटा मोड · जैसे इस CSV का सारांश दें / शीर्ष 10 ग्राहक दिखाएँ / महीने के हिसाब से राजस्व का चार्ट</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>संदेश टाइप करें और भेजने के लिए Enter दबाएँ…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक [लागू करें] बटन से पेस्ट करने में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>कनेक्शन प्रबंधित करें…</translation>
     </message>
@@ -1031,12 +1031,12 @@ GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी पूछें/कंपोज़/एजेंट का चयन बदल गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>आपका प्रश्न प्रतीक्षा में था, तभी मॉडल बदल गया; कुछ भी नहीं भेजा गया। आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
@@ -1886,7 +1886,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI सेटिंग्स</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>संदर्भ सीमा (टोकन):</translation>
     </message>
@@ -1896,9 +1896,8 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>डिफ़ॉल्ट (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>केवल लोकल Ollama मॉडल। डिफ़ॉल्ट: %1 टोकन (साधारण चैट के पहले संदेश के लिए %2, जिसका जवाब Ollama एक ही प्रॉम्प्ट के रूप में देता है), या मॉडल की अपनी प्रशिक्षित विंडो, अगर वह छोटी है; Modelfile में इससे बड़ा num_ctx हो तो वह भी उपयोग होता है। कोई मान सेट करें ताकि सहायक इस सीमा तक मॉडल की विंडो का उपयोग कर सके। बड़ी विंडो से मॉडल ज़्यादा देख पाता है और ज़्यादा मेमोरी लगती है। डिफ़ॉल्ट से छोटा Modelfile num_ctx इसे कम नहीं करता: उसके लिए यहाँ छोटी सीमा सेट करें। क्लाउड और अन्य सर्वर वही विंडो उपयोग करते हैं जो वे बताते हैं।</translation>
+        <translation type="vanished">केवल लोकल Ollama मॉडल। डिफ़ॉल्ट: %1 टोकन (साधारण चैट के पहले संदेश के लिए %2, जिसका जवाब Ollama एक ही प्रॉम्प्ट के रूप में देता है), या मॉडल की अपनी प्रशिक्षित विंडो, अगर वह छोटी है; Modelfile में इससे बड़ा num_ctx हो तो वह भी उपयोग होता है। कोई मान सेट करें ताकि सहायक इस सीमा तक मॉडल की विंडो का उपयोग कर सके। बड़ी विंडो से मॉडल ज़्यादा देख पाता है और ज़्यादा मेमोरी लगती है। डिफ़ॉल्ट से छोटा Modelfile num_ctx इसे कम नहीं करता: उसके लिए यहाँ छोटी सीमा सेट करें। क्लाउड और अन्य सर्वर वही विंडो उपयोग करते हैं जो वे बताते हैं।</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2026,7 +2025,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>यह क्वेरी डेटा बदलती है। चलने से पहले SQL की समीक्षा करें।</translation>
     </message>
@@ -2071,7 +2070,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>अस्वीकार करें</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>केवल लोकल Ollama मॉडल। डिफ़ॉल्ट: %1 टोकन, या मॉडल की अपनी प्रशिक्षित विंडो, अगर वह छोटी है; Modelfile में इससे बड़ा num_ctx हो तो वह भी उपयोग होता है। कोई मान सेट करें ताकि सहायक इस सीमा तक मॉडल की विंडो का उपयोग कर सके। बड़ी विंडो से मॉडल ज़्यादा देख पाता है और ज़्यादा मेमोरी लगती है। डिफ़ॉल्ट से छोटा Modelfile num_ctx इसे कम नहीं करता: उसके लिए यहाँ छोटी सीमा सेट करें। क्लाउड और अन्य सर्वर वही विंडो उपयोग करते हैं जो वे बताते हैं।</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>कंपोज़ लागू: %1 लिखी गईं, %2 विफल:</translation>
     </message>
@@ -10375,7 +10379,7 @@ Staged files:
         <translation>OpenAI-संगत अनुरोध फिर से नहीं भेजा जा सका</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>विंडो आपकी संदर्भ सीमा के अनुसार %1 टोकन की है।</translation>
     </message>
@@ -10400,7 +10404,7 @@ Staged files:
         <translation>बड़ी संदर्भ विंडो वाला मॉडल चुनें।</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>चैट मोड पर जाएँ (कोडिंग या डेटा नहीं), जो कोई टूल परिभाषा नहीं भेजता।</translation>
     </message>

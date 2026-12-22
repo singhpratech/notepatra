@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>코딩 모드 · 예: 이 함수 리팩터링 / 타입 추가 / TypeScript로 변환</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>데이터 모드 · 예: 이 CSV 요약 / 상위 10개 고객 표시 / 월별 매출 차트</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>메시지를 입력하고 Enter 키를 눌러 보내세요…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 [적용] 버튼의 붙여넣기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>연결 관리…</translation>
     </message>
@@ -1025,12 +1025,12 @@ GGUF URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>전송되지 않았습니다: 질문이 대기하는 동안 질문/작성/에이전트 선택이 바뀌었습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>질문이 대기하는 동안 모델이 바뀌어 아무것도 전송되지 않았습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
@@ -1878,7 +1878,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI 설정</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>컨텍스트 한도(토큰):</translation>
     </message>
@@ -1888,9 +1888,8 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>기본값(%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>로컬 Ollama 모델에만 적용됩니다. 기본값: %1토큰(일반 채팅의 첫 메시지는 Ollama가 단일 프롬프트로 응답하므로 %2토큰), 또는 모델 자체의 학습된 창이 더 작으면 그 크기입니다. Modelfile의 num_ctx가 더 크면 그 값도 사용됩니다. 값을 설정하면 어시스턴트가 이 한도까지 모델의 창을 사용할 수 있습니다. 창이 클수록 모델이 더 많이 볼 수 있고 메모리를 더 많이 사용합니다. 기본값보다 작은 Modelfile num_ctx는 기본값을 낮추지 않으므로, 낮추려면 여기서 더 작은 한도를 설정하세요. 클라우드 및 기타 서버는 서버가 보고하는 창을 사용합니다.</translation>
+        <translation type="vanished">로컬 Ollama 모델에만 적용됩니다. 기본값: %1토큰(일반 채팅의 첫 메시지는 Ollama가 단일 프롬프트로 응답하므로 %2토큰), 또는 모델 자체의 학습된 창이 더 작으면 그 크기입니다. Modelfile의 num_ctx가 더 크면 그 값도 사용됩니다. 값을 설정하면 어시스턴트가 이 한도까지 모델의 창을 사용할 수 있습니다. 창이 클수록 모델이 더 많이 볼 수 있고 메모리를 더 많이 사용합니다. 기본값보다 작은 Modelfile num_ctx는 기본값을 낮추지 않으므로, 낮추려면 여기서 더 작은 한도를 설정하세요. 클라우드 및 기타 서버는 서버가 보고하는 창을 사용합니다.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2018,7 +2017,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>이 쿼리는 데이터를 변경합니다. 실행하기 전에 SQL을 검토하세요.</translation>
     </message>
@@ -2063,7 +2062,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>거절</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>로컬 Ollama 모델에만 적용됩니다. 기본값: %1토큰, 또는 모델 자체의 학습된 창이 더 작으면 그 크기입니다. Modelfile의 num_ctx가 더 크면 그 값도 사용됩니다. 값을 설정하면 어시스턴트가 이 한도까지 모델의 창을 사용할 수 있습니다. 창이 클수록 모델이 더 많이 볼 수 있고 메모리를 더 많이 사용합니다. 기본값보다 작은 Modelfile num_ctx는 기본값을 낮추지 않으므로, 낮추려면 여기서 더 작은 한도를 설정하세요. 클라우드 및 기타 서버는 서버가 보고하는 창을 사용합니다.</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>작성 적용: %1개 기록, %2개 실패:</translation>
     </message>
@@ -10313,7 +10317,7 @@ Staged files:
         <translation>OpenAI 호환 요청을 다시 보내지 못했습니다</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>창 크기는 설정한 컨텍스트 한도인 %1토큰입니다.</translation>
     </message>
@@ -10338,7 +10342,7 @@ Staged files:
         <translation>컨텍스트 창이 더 큰 모델을 선택하세요.</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>채팅 모드(코딩이나 데이터가 아님)로 전환하세요. 채팅 모드는 도구 정의를 보내지 않습니다.</translation>
     </message>

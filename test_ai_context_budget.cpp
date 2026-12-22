@@ -224,7 +224,7 @@ int main(int argc, char **argv) {
         check("default: big model keeps today's 8192", ollamaWindow(W(131072, 0), 0, 8192) == 8192);
         check("default: smaller model gets its real window", ollamaWindow(W(4096, 0), 0, 8192) == 4096);
         check("default: unknown -> 8192", ollamaWindow(W(0, 0), 0, 8192) == 8192);
-        check("default: /api/generate keeps 4096", ollamaWindow(W(131072, 0), 0, 4096) == 4096);
+        check("default: a smaller default is used as given", ollamaWindow(W(131072, 0), 0, 4096) == 4096);
         check("default: Modelfile num_ctx 16384 (> 8192) is honoured",
               ollamaWindow(W(32768, 16384), 0, 8192) == 16384);
         check("default: Modelfile num_ctx above the trained length is capped at it",

@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Режим «Код» · например: Отрефакторить эту функцию / Добавить типы / Перевести на TypeScript</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Режим «Данные» · например: кратко описать этот CSV / показать топ-10 клиентов / график выручки по месяцам</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Введите сообщение и нажмите Enter, чтобы отправить…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">Недоступно, пока включён режим «Код» — в нём выводится только код, и блоки рассуждений помешали бы вставке кнопкой [Применить]. Чтобы видеть рассуждения, переключитесь в режим «Чат» или «Данные».</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>Управление подключениями…</translation>
     </message>
@@ -1037,12 +1037,12 @@ URL GGUF: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>Не отправлено: пока вопрос ждал отправки, изменился выбор «Вопрос / Правки / Агент»; вопрос возвращён в поле ввода.</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>Пока вопрос ждал отправки, изменилась модель; ничего не отправлено. Ваш вопрос возвращён в поле ввода.</translation>
     </message>
@@ -1894,7 +1894,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Настройки ИИ</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>Лимит контекста (токены):</translation>
     </message>
@@ -1904,9 +1904,8 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>По умолчанию (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>Только для локальных моделей Ollama. По умолчанию: %1 ток. (%2 ток. для первого сообщения в обычном режиме «Чат», на которое Ollama отвечает как на единый запрос) или меньшее окно, на котором обучена сама модель; больший num_ctx из Modelfile тоже используется. Задайте значение, чтобы помощник мог использовать окно модели вплоть до этого лимита. Чем больше окно, тем больше видит модель и тем больше памяти расходуется. num_ctx из Modelfile, меньший значения по умолчанию, не уменьшает окно: для этого задайте здесь меньший лимит. Облачные и другие серверы используют окно, о котором они сообщают.</translation>
+        <translation type="vanished">Только для локальных моделей Ollama. По умолчанию: %1 ток. (%2 ток. для первого сообщения в обычном режиме «Чат», на которое Ollama отвечает как на единый запрос) или меньшее окно, на котором обучена сама модель; больший num_ctx из Modelfile тоже используется. Задайте значение, чтобы помощник мог использовать окно модели вплоть до этого лимита. Чем больше окно, тем больше видит модель и тем больше памяти расходуется. num_ctx из Modelfile, меньший значения по умолчанию, не уменьшает окно: для этого задайте здесь меньший лимит. Облачные и другие серверы используют окно, о котором они сообщают.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2034,7 +2033,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Этот запрос изменяет данные. Проверьте SQL перед выполнением.</translation>
     </message>
@@ -2079,7 +2078,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Отклонить</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>Только для локальных моделей Ollama. По умолчанию: %1 ток. или меньшее окно, на котором обучена сама модель; больший num_ctx из Modelfile тоже используется. Задайте значение, чтобы помощник мог использовать окно модели вплоть до этого лимита. Чем больше окно, тем больше видит модель и тем больше памяти расходуется. num_ctx из Modelfile, меньший значения по умолчанию, не уменьшает окно: для этого задайте здесь меньший лимит. Облачные и другие серверы используют окно, о котором они сообщают.</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>Применение правок: записано %1, ошибок %2:</translation>
     </message>
@@ -10423,7 +10427,7 @@ Staged files:
         <translation>Не удалось повторно отправить OpenAI-совместимый запрос</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>Окно задано вашим лимитом контекста: %1 ток.</translation>
     </message>
@@ -10448,7 +10452,7 @@ Staged files:
         <translation>Выберите модель с большим контекстным окном.</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>Переключитесь в режим «Чат» (не «Код» и не «Данные»): он не отправляет определения инструментов.</translation>
     </message>

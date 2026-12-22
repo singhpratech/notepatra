@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Programmiermodus · z. B. Diese Funktion refaktorieren / Typen hinzufügen / In TypeScript übersetzen</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Datenmodus · z. B. diese CSV zusammenfassen / die 10 größten Kunden zeigen / Umsatz pro Monat als Diagramm</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Nachricht eingeben und mit Enter senden…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Im Programmiermodus deaktiviert – der Programmiermodus erzwingt reine Code-Ausgabe, daher würden Denkblöcke das Einfügen über die Schaltfläche [Übernehmen] stören. Wechseln Sie zu Chat oder Daten, um den Denkmodus zu nutzen.</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>Verbindungen verwalten…</translation>
     </message>
@@ -1035,12 +1035,12 @@ GGUF-URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>Nicht gesendet: Die Auswahl Fragen/Entwerfen/Agent hat sich geändert, während Ihre Frage wartete; sie steht wieder in der Eingabe.</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>Das Modell hat sich geändert, während Ihre Frage wartete; es wurde nichts gesendet. Ihre Frage steht wieder in der Eingabe.</translation>
     </message>
@@ -1890,7 +1890,7 @@ Kontext: %3 Tokens · Preis: %4</translation>
         <translation>KI-Einstellungen</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>Kontextlimit (Tokens):</translation>
     </message>
@@ -1900,9 +1900,8 @@ Kontext: %3 Tokens · Preis: %4</translation>
         <translation>Standard (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>Nur lokale Ollama-Modelle. Standard: %1 Tokens (%2 für die erste Nachricht eines einfachen Chats, die Ollama als einzelnen Prompt beantwortet) oder das kleinere Trainingsfenster des Modells selbst; ein größeres num_ctx aus der Modelfile wird ebenfalls verwendet. Legen Sie einen Wert fest, damit der Assistent das Fenster des Modells bis zu diesem Limit nutzen kann. Ein größeres Fenster lässt das Modell mehr sehen und braucht mehr Arbeitsspeicher. Ein num_ctx aus der Modelfile, das kleiner als der Standard ist, senkt das Fenster nicht: Legen Sie dafür hier ein kleineres Limit fest. Cloud- und andere Server verwenden das Fenster, das sie melden.</translation>
+        <translation type="vanished">Nur lokale Ollama-Modelle. Standard: %1 Tokens (%2 für die erste Nachricht eines einfachen Chats, die Ollama als einzelnen Prompt beantwortet) oder das kleinere Trainingsfenster des Modells selbst; ein größeres num_ctx aus der Modelfile wird ebenfalls verwendet. Legen Sie einen Wert fest, damit der Assistent das Fenster des Modells bis zu diesem Limit nutzen kann. Ein größeres Fenster lässt das Modell mehr sehen und braucht mehr Arbeitsspeicher. Ein num_ctx aus der Modelfile, das kleiner als der Standard ist, senkt das Fenster nicht: Legen Sie dafür hier ein kleineres Limit fest. Cloud- und andere Server verwenden das Fenster, das sie melden.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2030,7 +2029,7 @@ Kontext: %3 Tokens · Preis: %4</translation>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Diese Abfrage verändert Daten. Prüfen Sie das SQL, bevor es ausgeführt wird.</translation>
     </message>
@@ -2075,7 +2074,12 @@ Kontext: %3 Tokens · Preis: %4</translation>
         <translation>Ablehnen</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>Nur lokale Ollama-Modelle. Standard: %1 Tokens oder das kleinere Trainingsfenster des Modells selbst; ein größeres num_ctx aus der Modelfile wird ebenfalls verwendet. Legen Sie einen Wert fest, damit der Assistent das Fenster des Modells bis zu diesem Limit nutzen kann. Ein größeres Fenster lässt das Modell mehr sehen und braucht mehr Arbeitsspeicher. Ein num_ctx aus der Modelfile, das kleiner als der Standard ist, senkt das Fenster nicht: Legen Sie dafür hier ein kleineres Limit fest. Cloud- und andere Server verwenden das Fenster, das sie melden.</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>Entwurf übernehmen: %1 geschrieben, %2 fehlgeschlagen:</translation>
     </message>
@@ -10408,7 +10412,7 @@ Bereitgestellte Dateien:
         <translation>OpenAI-kompatible Anfrage konnte nicht erneut gesendet werden</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>Das Fenster ist Ihr Kontextlimit von %1 Tokens.</translation>
     </message>
@@ -10433,7 +10437,7 @@ Bereitgestellte Dateien:
         <translation>Wählen Sie ein Modell mit größerem Kontextfenster.</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>Wechseln Sie in den Chat-Modus (nicht Programmieren oder Daten), der keine Tool-Definitionen sendet.</translation>
     </message>

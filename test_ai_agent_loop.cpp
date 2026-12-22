@@ -977,7 +977,7 @@ static void testOpenAiFinalRound(const QString &ws) {
 // D1 — Ollama num_ctx on /api/chat (Agent, Coding, Data, a Chat's later
 // messages): min(trained length, the Context limit or 8192; a larger
 // Modelfile num_ctx counts when no limit is set; the last num_ctx line wins).
-// A plain Chat's first message goes to /api/generate, whose default is 4096
+// A plain Chat's first message goes to /api/generate, with the same default
 // (section J). The settings box steps monotonically and saves on commit only.
 // ═══════════════════════════════════════════════════════════════════════
 static int firstNumCtx(const QString &ws, const QJsonObject &show, int userCap) {
@@ -1040,7 +1040,7 @@ static void testWindowFromBackend(const QString &ws) {
             emit spin->editingFinished();
             check("back to Default", Config::instance().aiContextCap == 0);
             check("the tooltip says a smaller Modelfile num_ctx does not lower the default",
-                  spin->toolTip().contains(trHead("AIPanel", "Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model's own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model's window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.")));
+                  spin->toolTip().contains(trHead("AIPanel", "Local Ollama models only. Default: %1 tokens, or the model's own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model's window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.")));
         }
         delete panel;
     }
@@ -4611,8 +4611,8 @@ static void testCapsFollowServer(const QString &ws) {
 
 // ═══════════════════════════════════════════════════════════════════════
 // J — the first message of a plain chat on Ollama (/api/generate) is
-// checked against that endpoint's window: too large is not sent, with the
-// reason; num_ctx is the endpoint's default, unchanged.
+// checked against the same window as /api/chat (8192 by default): too
+// large is not sent, with the reason.
 // ═══════════════════════════════════════════════════════════════════════
 static void testGenerateEndpointFits(const QString &ws) {
     std::printf("\n=== J: a plain chat's first message is fitted to /api/generate's window ===\n");
@@ -4632,8 +4632,8 @@ static void testGenerateEndpointFits(const QString &ws) {
     for (const auto &r : mock.allRequests())  // the last /api/generate body
         if (r.path == "/api/generate") numCtx = r.body.value("options").toObject().value("num_ctx").toInt();
     check(QStringLiteral("a short first message goes to /api/generate with num_ctx %1 (%2)")
-              .arg(AiContextBudget::kOllamaGenerateDefault).arg(numCtx),
-          gens == 1 && numCtx == AiContextBudget::kOllamaGenerateDefault);
+              .arg(AiContextBudget::kOllamaChatDefault).arg(numCtx),
+          gens == 1 && numCtx == AiContextBudget::kOllamaChatDefault);
     delete panel;
     // A paste far larger than that window: refused before sending.
     MockOllama mock2;
@@ -4670,7 +4670,7 @@ static void testGenerateEndpointFits(const QString &ws) {
     // Callers that build their own client and never ask the server about
     // the model (AI Fix in the JSON/HTML/SQL tools, the SQL formatter and
     // Noter's Extract create it as below; the inline edit dialog creates its
-    // own): a long prompt is sent as before, with num_ctx 4096, not refused.
+    // own): a long prompt is sent with the default num_ctx, not refused.
     QString note;
     while (note.toUtf8().size() < 16 * 1024)
         note += QStringLiteral("Meeting note line about the plan, owners and the next dates.\n");
@@ -4696,7 +4696,7 @@ static void testGenerateEndpointFits(const QString &ws) {
         check(QStringLiteral("own client (AI Fix, SQL formatter, Noter): a 16 KB prompt is sent as before "
                              "(num_ctx %1, num_predict %2, error \"%3\")")
                   .arg(ctxSent).arg(predict).arg(err.left(60)),
-              mock3.count("/api/generate") == 1 && ctxSent == AiContextBudget::kOllamaGenerateDefault
+              mock3.count("/api/generate") == 1 && ctxSent == AiContextBudget::kOllamaChatDefault
                   && predict == AiContextBudget::kMaxReply && err.isEmpty());
         delete client;
     }
@@ -4721,7 +4721,7 @@ static void testGenerateEndpointFits(const QString &ws) {
             for (const auto &r : mock4.allRequests())
                 if (r.path == "/api/generate") ctxSent = r.body.value("options").toObject().value("num_ctx").toInt();
             check(QStringLiteral("inline edit: a 16 KB selection is sent as before (num_ctx %1)").arg(ctxSent),
-                  mock4.count("/api/generate") == 1 && ctxSent == AiContextBudget::kOllamaGenerateDefault);
+                  mock4.count("/api/generate") == 1 && ctxSent == AiContextBudget::kOllamaChatDefault);
         }
     }
 }
@@ -6142,7 +6142,7 @@ static void testChangeBoundToConnection(const QString &ws) {
 // N15 — a request refused before anything was sent (too large for the
 // window) gives its question and file back, once, and its Retry sends it
 // after the Context limit is raised: plain Chat's first message
-// (/api/generate, 4096 by default) and Agent (/api/chat, 8192 by default),
+// (/api/generate) and Agent (/api/chat), both 8192 by default,
 // with and without an attachment; a held question refused on release; and
 // another question sent instead replaces the unsent one.
 // ═══════════════════════════════════════════════════════════════════════

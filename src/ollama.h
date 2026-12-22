@@ -62,7 +62,7 @@ public:
 
     // Context window (tokens) for the current model: see ai_context_budget.h.
     // What a backend reported is kept per backend + base URL + model.
-    int contextWindow(bool generateEndpoint = false) const;
+    int contextWindow() const;
     AiContextBudget::ReportedWindow reportedWindow(const QString &model) const {
         return m_reportedWindows.value(windowKey(model));
     }
@@ -328,7 +328,6 @@ private:
     }
     int m_currentUserIndex = -1;  // index of this turn's user message in m_messages
     int m_sentNumCtx = 0;         // num_ctx sent on the last Ollama request
-    bool m_lastFitGenerate = false;  // the last request fitted was an /api/generate one
     // capsKey(model) -> what the server's reported prompt sizes taught
     // (AiContextBudget::nextEstimateFactor: it only rises, within [1, 3]; a
     // count above the window sent is ignored). Requests with images teach
@@ -352,10 +351,7 @@ private:
     // Trim m_messages to the window before a request; returns num_ctx to
     // send, 0 when the window is unknown, -1 when refused (error emitted).
     // May turn offerTools off (forced final round) when mayForceFinal.
-    // generateEndpoint: Ollama /api/generate (a plain chat's first message),
-    // fitted against that endpoint's own window.
-    int fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal,
-                        bool generateEndpoint = false);
+    int fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal);
     bool toolsInBody(bool offerTools) const;
     QString backendTag() const;  // interaction-log backend name
     void emitOpenAiEnd(const QString &truncatedReason);

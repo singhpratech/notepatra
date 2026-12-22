@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Modo Programação · ex.: Refatore esta função / Adicione tipos / Traduza para TypeScript</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Modo Dados · ex.: resuma este CSV / mostre os 10 maiores clientes / gráfico da receita por mês</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Digite uma mensagem e pressione Enter para enviar…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam a colagem do botão [Apply]. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>Gerenciar conexões…</translation>
     </message>
@@ -1034,12 +1034,12 @@ URL do GGUF: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>Não enviada: o segmento mudou enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>O modelo mudou enquanto sua pergunta aguardava; nada foi enviado. Sua pergunta voltou ao campo de entrada.</translation>
     </message>
@@ -1889,7 +1889,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Configurações de IA</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>Limite de contexto (tokens):</translation>
     </message>
@@ -1899,9 +1899,8 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Padrão (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>Somente modelos locais do Ollama. Padrão: %1 tokens (%2 para a primeira mensagem de um Chat simples, que o Ollama responde como um único prompt), ou a janela de treinamento do próprio modelo, se for menor; um num_ctx maior no Modelfile também é usado. Defina um valor para permitir que o assistente use a janela do modelo até este limite. Uma janela maior permite que o modelo veja mais e usa mais memória. Um num_ctx no Modelfile menor que o padrão não o reduz: para isso, defina aqui um limite menor. Provedores de nuvem e outros servidores usam a janela que informam.</translation>
+        <translation type="vanished">Somente modelos locais do Ollama. Padrão: %1 tokens (%2 para a primeira mensagem de um Chat simples, que o Ollama responde como um único prompt), ou a janela de treinamento do próprio modelo, se for menor; um num_ctx maior no Modelfile também é usado. Defina um valor para permitir que o assistente use a janela do modelo até este limite. Uma janela maior permite que o modelo veja mais e usa mais memória. Um num_ctx no Modelfile menor que o padrão não o reduz: para isso, defina aqui um limite menor. Provedores de nuvem e outros servidores usam a janela que informam.</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2029,7 +2028,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Esta consulta altera dados. Revise o SQL antes de executá-lo.</translation>
     </message>
@@ -2074,7 +2073,12 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Rejeitar</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>Somente modelos locais do Ollama. Padrão: %1 tokens, ou a janela de treinamento do próprio modelo, se for menor; um num_ctx maior no Modelfile também é usado. Defina um valor para permitir que o assistente use a janela do modelo até este limite. Uma janela maior permite que o modelo veja mais e usa mais memória. Um num_ctx no Modelfile menor que o padrão não o reduz: para isso, defina aqui um limite menor. Provedores de nuvem e outros servidores usam a janela que informam.</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>Aplicação do Compor: %1 gravados, %2 falharam:</translation>
     </message>
@@ -10400,7 +10404,7 @@ Arquivos no stage:
         <translation>Falha ao reenviar a requisição compatível com OpenAI</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>A janela é o seu limite de contexto de %1 tokens.</translation>
     </message>
@@ -10425,7 +10429,7 @@ Arquivos no stage:
         <translation>Escolha um modelo com uma janela de contexto maior.</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>Mude para o modo Chat (não Programação nem Dados), que não envia definições de ferramentas.</translation>
     </message>

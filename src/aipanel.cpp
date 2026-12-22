@@ -9292,8 +9292,7 @@ void AIPanel::openAiSettingsDialog() {
 // assistant uses is what the backend reports for the model (Ollama
 // /api/show, OpenAI-compatible /v1/models), never more than this cap.
 namespace {
-// The Context limit box. 0 is "Default (8192)" (the /api/chat default; a plain
-// Chat's first message, sent to /api/generate, defaults to 4096) and sits in the step sequence
+// The Context limit box. 0 is "Default (8192)" and sits in the step sequence
 // where its size belongs (after 4096, before 16384), so one step up from
 // Default never lowers the window. Values 1..2047 are shown as 2048, the
 // value that applies. Steps (arrows, wheel, keys) save at once; typed
@@ -9372,14 +9371,12 @@ QWidget *AIPanel::buildContextCapSection(QWidget *parent) {
     spin->setSpecialValueText(tr("Default (%1)").arg(AiContextBudget::kOllamaChatDefault));
     spin->setValue(qBound(0, Config::instance().aiContextCap, AiContextBudget::kMaxUserCap));
     spin->setToolTip(tr(
-        "Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain "
-        "Chat, which Ollama answers as a single prompt), or the model's own smaller trained "
+        "Local Ollama models only. Default: %1 tokens, or the model's own smaller trained "
         "window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use "
         "the model's window up to this limit. A larger window lets the model see more and "
         "uses more memory. A Modelfile num_ctx smaller than the default does not lower it: "
         "set a smaller limit here for that. Cloud and other servers use the window they "
-        "report.").arg(AiContextBudget::kOllamaChatDefault)
-                       .arg(AiContextBudget::kOllamaGenerateDefault));
+        "report.").arg(AiContextBudget::kOllamaChatDefault));
     connect(spin, &QSpinBox::editingFinished, spin, [spin]() { spin->commit(true); });
     lbl->setBuddy(spin);
     lay->addWidget(lbl);

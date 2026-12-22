@@ -371,13 +371,11 @@ bool OllamaClient::isAvailable() {
 // Context limit or today's default; a larger Modelfile num_ctx counts when no
 // limit is set); unknown until /api/show answers. Other backends: the
 // reported window, or 0 = unknown, in which case nothing is trimmed.
-int OllamaClient::contextWindow(bool generateEndpoint) const {
+int OllamaClient::contextWindow() const {
     const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
     if (m_backend == Ollama)
-        return AiContextBudget::ollamaWindow(
-            reported, Config::instance().aiContextCap,
-            generateEndpoint ? AiContextBudget::kOllamaGenerateDefault
-                             : AiContextBudget::kOllamaChatDefault);
+        return AiContextBudget::ollamaWindow(reported, Config::instance().aiContextCap,
+                                             AiContextBudget::kOllamaChatDefault);
     return AiContextBudget::remoteWindow(reported);
 }
 
@@ -387,7 +385,7 @@ int OllamaClient::contextWindow(bool generateEndpoint) const {
 bool OllamaClient::windowLimitedBySettings() const {
     if (m_backend != Ollama) return false;
     const AiContextBudget::ReportedWindow reported = reportedWindow(m_model);
-    return reported.trained > 0 && reported.trained > contextWindow(m_lastFitGenerate);
+    return reported.trained > 0 && reported.trained > contextWindow();
 }
 
 // Which limit sets `window`, as one sentence: the user's own Context limit,
@@ -482,11 +480,9 @@ QString OllamaClient::backendTag() const {
 // Returns the window (num_ctx) to send, 0 when the window is unknown
 // (nothing trimmed), or -1 when refused: then error() has been emitted and
 // the caller must not send. Sets m_replyTokens.
-int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal,
-                                  bool generateEndpoint) {
+int OllamaClient::fitConversation(bool &offerTools, int insertionCuts, bool mayForceFinal) {
     using namespace AiContextBudget;
-    const int window = contextWindow(generateEndpoint);
-    m_lastFitGenerate = generateEndpoint;
+    const int window = contextWindow();
     m_sentNumCtx = window;
     m_lastElided = 0;
     m_replyTokens = kMaxReply;
@@ -958,8 +954,8 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             body["images"] = imgs;
         }
 
-        // The same essentials check as /api/chat, against this endpoint's
-        // own window (num_ctx below is unchanged). A single prompt has no
+        // The same essentials check as /api/chat, against the same window
+        // (num_ctx below). A single prompt has no
         // history to trim: one that cannot fit is not sent, with the reason.
         // Only when the model's window is known: a client that never asked
         // the server (AI Fix, inline edit, the SQL formatter, Noter) sends as
@@ -973,14 +969,14 @@ void OllamaClient::generate(const QString &prompt, const QString &systemPrompt,
             m_messages = QJsonArray{sys, user};
             m_currentUserIndex = 1;
             bool offer = false;
-            if (fitConversation(offer, 0, /*mayForceFinal=*/false, /*generateEndpoint=*/true) < 0)
+            if (fitConversation(offer, 0, /*mayForceFinal=*/false) < 0)
                 return;  // the user was told
             m_messages = QJsonArray();
             m_currentUserIndex = -1;
         }
         QJsonObject options;
         options["temperature"]    = 0.3;
-        m_sentNumCtx = contextWindow(true);
+        m_sentNumCtx = contextWindow();
         options["num_predict"]    = m_replyTokens;
         options["num_ctx"]        = m_sentNumCtx;
         options["repeat_penalty"] = 1.1;

@@ -12,7 +12,7 @@
 // Window policy
 //   • Local Ollama: num_ctx sizes the KV cache, i.e. local memory. The window
 //     is min(trained context_length when known, the user's Context limit
-//     when set, else 8192 on /api/chat / 4096 on /api/generate). With no
+//     when set, else 8192 on /api/chat and /api/generate). With no
 //     user limit, a Modelfile `PARAMETER num_ctx` larger than that default is
 //     honoured (still capped at the trained length); a smaller one does not
 //     lower the default (the app's Context limit is the knob for that). When
@@ -100,9 +100,8 @@ constexpr int kMaxWindow = 1048576;          // the sane maximum of any window
 constexpr int kMaxUserCap = kMaxWindow;
 // Reported values above this are nonsense (overflow, wrong unit): unknown.
 constexpr qint64 kAbsurdWindow = qint64(64) * 1024 * 1024;
-// Today's fixed Ollama values: the default window.
+// The default local Ollama window, for /api/chat and /api/generate alike.
 constexpr int kOllamaChatDefault = 8192;
-constexpr int kOllamaGenerateDefault = 4096;
 // Reply room: the most kept free / requested, the least reserved, and the
 // least a request is ever sent with.
 constexpr int kMaxReply = 2048;

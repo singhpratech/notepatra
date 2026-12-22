@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8213"/>
+        <location line="+8210"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>编程模式 · 例如 重构此函数 / 添加类型 / 翻译为 TypeScript</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>数据模式 · 例如 汇总此 CSV / 显示前 10 名客户 / 按月绘制收入图表</translation>
     </message>
     <message>
-        <location line="-8212"/>
-        <location line="+8213"/>
+        <location line="-8209"/>
+        <location line="+8210"/>
         <source>Type a message and press Enter to send…</source>
         <translation>输入消息并按 Enter 发送…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">编程模式开启时禁用——编程模式强制只输出代码，推理块会干扰 [应用] 按钮的粘贴。切换到聊天或数据模式以使用思考模式。</translation>
     </message>
     <message>
-        <location line="-7930"/>
+        <location line="-7927"/>
         <source>Manage Connections…</source>
         <translation>管理连接…</translation>
     </message>
@@ -1025,12 +1025,12 @@ GGUF URL：%5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5730"/>
+        <location line="+5727"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>未发送：你的问题等待期间“提问/撰写/智能体”选择已更改；问题已放回输入框。</translation>
     </message>
     <message>
-        <location line="-5550"/>
+        <location line="-5547"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>你的问题等待期间模型已更改；未发送任何内容。你的问题已放回输入框。</translation>
     </message>
@@ -1878,7 +1878,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>AI 设置</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
         <source>Context limit (tokens):</source>
         <translation>上下文限制（token）：</translation>
     </message>
@@ -1888,9 +1888,8 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>默认（%1）</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
-        <translation>仅适用于本地 Ollama 模型。默认值：%1 个 token（普通聊天中的第一条消息为 %2 个，Ollama 将其作为单个提示词回答），或模型自身较小的训练窗口；Modelfile 中更大的 num_ctx 也会被采用。设置一个值，可让助手在此限制内使用模型的窗口。窗口越大，模型能看到的内容越多，占用的内存也越多。小于默认值的 Modelfile num_ctx 不会降低窗口：如需更小的窗口，请在此处设置更小的限制。云端和其他服务器使用它们报告的窗口。</translation>
+        <translation type="vanished">仅适用于本地 Ollama 模型。默认值：%1 个 token（普通聊天中的第一条消息为 %2 个，Ollama 将其作为单个提示词回答），或模型自身较小的训练窗口；Modelfile 中更大的 num_ctx 也会被采用。设置一个值，可让助手在此限制内使用模型的窗口。窗口越大，模型能看到的内容越多，占用的内存也越多。小于默认值的 Modelfile num_ctx 不会降低窗口：如需更小的窗口，请在此处设置更小的限制。云端和其他服务器使用它们报告的窗口。</translation>
     </message>
     <message>
         <location line="+81"/>
@@ -2018,7 +2017,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-2893"/>
+        <location line="-2890"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>此查询会更改数据。请在运行前审阅 SQL。</translation>
     </message>
@@ -2063,7 +2062,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>拒绝</translation>
     </message>
     <message>
-        <location line="+2396"/>
+        <location line="+2149"/>
+        <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
+        <translation>仅适用于本地 Ollama 模型。默认值：%1 个 token，或模型自身较小的训练窗口；Modelfile 中更大的 num_ctx 也会被采用。设置一个值，可让助手在此限制内使用模型的窗口。窗口越大，模型能看到的内容越多，占用的内存也越多。小于默认值的 Modelfile num_ctx 不会降低窗口：如需更小的窗口，请在此处设置更小的限制。云端和其他服务器使用它们报告的窗口。</translation>
+    </message>
+    <message>
+        <location line="+244"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>应用“撰写”更改：已写入 %1 个，失败 %2 个：</translation>
     </message>
@@ -10313,7 +10317,7 @@ Staged files:
         <translation>无法重新发送 OpenAI 兼容请求</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+69"/>
         <source>The window is your Context limit of %1 tokens.</source>
         <translation>窗口为你设置的上下文限制：%1 个 token。</translation>
     </message>
@@ -10338,7 +10342,7 @@ Staged files:
         <translation>请选择上下文窗口更大的模型。</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+91"/>
         <source>Switch to Chat mode (not Coding or Data), which sends no tool definitions.</source>
         <translation>切换到聊天模式（而非编程或数据模式），该模式不发送工具定义。</translation>
     </message>
