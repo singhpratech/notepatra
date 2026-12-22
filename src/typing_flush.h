@@ -17,6 +17,13 @@ inline std::function<void(QObject *)> &hook() {
 inline void before(QObject *widget) {
     if (hook()) hook()(widget);
 }
+// Above zero while the phonetic composer types a word into a widget: an
+// editor's word suggestions wait for the composer's wordPicked signal instead
+// of opening (and closing) on each typed character of the word.
+inline int &committing() {
+    static int depth = 0;
+    return depth;
+}
 // isModified() once a pending word in `e` has landed: use it in front of any reload.
 template <typename E> bool modifiedAfterFlush(E *e) {
     if (!e) return false;
