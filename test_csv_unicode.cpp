@@ -4,6 +4,12 @@
 // viramas (नाम was loaded as न_म, so SELECT "नाम" silently returned the
 // literal string), and Devanagari digits (१२०) are numbers. ASCII data must
 // be typed exactly as before.
+//
+// Everything runs twice: with this system's code page, then with Windows-1252
+// as the system code page, as on a Western-European Windows PC. Qt 5 reads a
+// QTextStream in the system code page, so on Windows every BOM-less UTF-8
+// CSV came back as mojibake ("नाम" as "à¤¨à¤¾à¤®"); Linux and macOS have a
+// UTF-8 code page and never showed it.
 
 #include "csvanalyst.h"
 
@@ -16,6 +22,7 @@
 #include <QStringList>
 #include <QSet>
 #include <QTemporaryDir>
+#include <QTextCodec>
 #include <QVariant>
 
 #include <cstdio>
@@ -189,15 +196,61 @@ static void testSymbolColumnNames(const QTemporaryDir &dir) {
     check("no two column names collide", distinct.size() == cols.split('|').size(), cols);
 }
 
-int main(int argc, char **argv) {
-    QCoreApplication app(argc, argv);
-    setvbuf(stdout, nullptr, _IONBF, 0);
-    QTemporaryDir dir;
+// The file's own encoding wins over the system code page: a BOM, else valid
+// UTF-8, else the code page (an ANSI CSV saved by Excel on Windows).
+static void testEncodings(const QTemporaryDir &dir) {
+    std::printf("== file encoding, not the system code page ==\n");
+    const QString p = writeFile(dir, "preview.csv", u("नाम,शहर\nराम,दिल्ली\n").toUtf8());
+    const QString preview = CsvAnalyst::buildPreviewText(p);
+    check("AI preview keeps the Hindi header", preview.contains(u("नाम")), preview.left(300));
+    check("AI preview keeps the Hindi values", preview.contains(u("दिल्ली")), preview.left(300));
+    // UTF-8 with a BOM, and UTF-16 LE with a BOM.
+    const QString bom8 = writeFile(dir, "bom8.csv", "\xEF\xBB\xBF" + u("नाम\nसीता\n").toUtf8());
+    check("UTF-8 with BOM: header", one(bom8, "SELECT name FROM pragma_table_info('csv')") == u("नाम"),
+          one(bom8, "SELECT name FROM pragma_table_info('csv')"));
+    QByteArray utf16("\xFF\xFE", 2);
+    const QString text16 = u("नाम\nसीता\n");
+    utf16.append(reinterpret_cast<const char *>(text16.utf16()), text16.size() * 2);
+    const QString bom16 = writeFile(dir, "bom16.csv", utf16);
+    check("UTF-16 LE with BOM: value", one(bom16, u("SELECT \"नाम\" FROM csv")) == u("सीता"),
+          one(bom16, u("SELECT \"नाम\" FROM csv")));
+}
+
+// Not UTF-8: read in the system code page, here Windows-1252.
+static void testAnsiFile(const QTemporaryDir &dir) {
+    std::printf("== ANSI (Windows-1252) file ==\n");
+    const QString p = writeFile(dir, "ansi.csv", QByteArray("Caf\xE9,Prix \x80\nCr\xE8me,3\n"));
+    const QString cols = one(p, "SELECT group_concat(name, '|') FROM pragma_table_info('csv')");
+    check("ANSI header decoded with the code page", cols == u("Café|Prix__"), cols);
+    const QString v = one(p, u("SELECT \"Café\" FROM csv"));
+    check("ANSI value decoded with the code page", v == u("Crème"), v);
+}
+
+static void runAll(const QTemporaryDir &dir) {
     testHindiColumns(dir);
     testAsciiUnchanged(dir);
     testIndianGrouping(dir);
     testEmojiColumnNames(dir);
     testSymbolColumnNames(dir);
+    testEncodings(dir);
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    QTemporaryDir dir;
+    QTextCodec *const system = QTextCodec::codecForLocale();
+    std::printf("##### system code page: %s #####\n", system->name().constData());
+    runAll(dir);
+    QTextCodec *const cp1252 = QTextCodec::codecForName("Windows-1252");
+    check("Windows-1252 codec available (setup)", cp1252 != nullptr);
+    if (cp1252) {
+        QTextCodec::setCodecForLocale(cp1252);
+        std::printf("##### system code page: Windows-1252 #####\n");
+        runAll(dir);
+        testAnsiFile(dir);
+        QTextCodec::setCodecForLocale(system);
+    }
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

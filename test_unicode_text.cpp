@@ -54,6 +54,7 @@
 #include <QGlyphRun>
 #include <QRawFont>
 #include <QTextLayout>
+#include <QTextCodec>
 
 #include <algorithm>
 #include <cstdio>
@@ -73,6 +74,17 @@ static int g_pass = 0, g_fail = 0;
     } while (0)
 
 static QString u(const char *s) { return QString::fromUtf8(s); }
+
+// No real font loaded: Qt's offscreen plugin on Windows reads fonts only from
+// QT_QPA_FONTDIR or Qt's lib/fonts, never C:\Windows\Fonts, so on a CI runner
+// it has none and every glyph is an empty box (Linux lists only generic names
+// then). Font family checks cannot hold there; they still run wherever a font
+// is installed.
+static bool noRealFonts() {
+    for (const QString &f : QFontDatabase().families())
+        if (!notepatraIsGenericFamily(f)) return false;
+    return true;
+}
 
 // FindReplaceDialog's status lines in the running UI language.
 static QString FR(const char *source, int n = -1, const char *comment = nullptr) {
@@ -153,6 +165,19 @@ static void writeFile(const QString &path, const QByteArray &bytes) {
     f.open(QIODevice::WriteOnly);
     f.write(bytes);
     f.close();
+}
+
+// Find All in Find in Files, run with Windows-1252 as the system code page, as
+// on a Western-European Windows PC. Qt 5 reads a bare QTextStream in the system
+// code page, so there no UTF-8 Hindi or CJK file ever matched; the UTF-8 code
+// page of Linux and macOS hid it.
+static void findAllInFiles(QWidget *fifTab) {
+    QTextCodec *const was = QTextCodec::codecForLocale();
+    QTextCodec *const cp1252 = QTextCodec::codecForName("Windows-1252");
+    if (cp1252) QTextCodec::setCodecForLocale(cp1252);
+    else EXPECT("Windows-1252 codec available (setup)", false);
+    buttonNamed(fifTab, "Find All")->click();
+    QTextCodec::setCodecForLocale(was);
 }
 
 struct FindUi {
@@ -240,11 +265,11 @@ static void testWholeWordNonAscii(MainWindow &mw, Editor *ed, const QString &dir
     ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
     ui.fifFilter->setCurrentText("fif.txt");
     checkNamed(ui.fifTab, "Whole word")->setChecked(true);
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("whole-word Find in Files on CJK finds 2 hits",
            dialogStatus(&dlg).startsWith(fifText(2, 1)));
     ui.fifFind->setCurrentText(u("कर्म"));
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("whole-word Find in Files on Hindi finds 2 hits",
            dialogStatus(&dlg).startsWith(fifText(2, 1)));
     checkNamed(ui.fifTab, "Whole word")->setChecked(false);
@@ -508,13 +533,13 @@ static void testQtRegexUnicode(MainWindow &mw, const QString &dir) {
     ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
     ui.fifFilter->setCurrentText("fif8.txt");
     checkNamed(ui.fifTab, "Whole word")->setChecked(true);
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("whole-word Find in Files lists exactly the 1 matching line",
            listedLines(mw) == 1);
     checkNamed(ui.fifTab, "Whole word")->setChecked(false);
     checkNamed(ui.fifTab, "Regex")->setChecked(true);
     ui.fifFind->setCurrentText(u("^\\w+$"));
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("regex ^\\w+$ lists the one-word Hindi line and the ASCII line",
            listedLines(mw) == 2);
     checkNamed(ui.fifTab, "Regex")->setChecked(false);
@@ -600,12 +625,19 @@ static void testCodeFontDevanagariFallback() {
     std::printf("-- code font: Devanagari fallback registered\n");
     const QFont code = notepatraCodeFont();
     const QStringList subs = QFont::substitutes(code.family());
-    EXPECT("code family has Noto Sans Devanagari substitution",
-           subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive));
-    EXPECT("code family has Nirmala UI substitution (Windows)", subs.contains("Nirmala UI", Qt::CaseInsensitive));
-    EXPECT("code family has Kohinoor Devanagari substitution (macOS)",
-           subs.contains("Kohinoor Devanagari", Qt::CaseInsensitive));
-    EXPECT("code family has Mangal substitution (older Windows)", subs.contains("Mangal", Qt::CaseInsensitive));
+    if (noRealFonts()) {
+        // Fallbacks are registered only for an installed code family.
+        std::printf("  [SKIP] no fonts in this platform plugin: substitution checks skipped\n");
+    } else {
+        EXPECT("code family has Noto Sans Devanagari substitution",
+               subs.contains("Noto Sans Devanagari", Qt::CaseInsensitive));
+        EXPECT("code family has Nirmala UI substitution (Windows)",
+               subs.contains("Nirmala UI", Qt::CaseInsensitive));
+        EXPECT("code family has Kohinoor Devanagari substitution (macOS)",
+               subs.contains("Kohinoor Devanagari", Qt::CaseInsensitive));
+        EXPECT("code family has Mangal substitution (older Windows)",
+               subs.contains("Mangal", Qt::CaseInsensitive));
+    }
     if (QFontDatabase().families().contains("Noto Sans Devanagari")) {
         const QStringList fams = glyphFamilies(code, u("हिन्दी कर्म"));
         const QString shown = fams.join(",");
@@ -1018,7 +1050,7 @@ static void testCanonicalSearch(MainWindow &mw, Editor *ed, const QString &dir) 
     ui.fifFind->setCurrentText(composed);
     ui.fifDir->setCurrentText(QDir::toNativeSeparators(dir));
     ui.fifFilter->setCurrentText("nukta.txt");
-    buttonNamed(ui.fifTab, "Find All")->click();
+    findAllInFiles(ui.fifTab);
     EXPECT("Find in Files finds both spellings",
            dialogStatus(&dlg).startsWith(fifText(2, 1)));
 
@@ -1270,7 +1302,9 @@ static void testWidgetFontFallbacks(const QString &dir) {
                    .arg(generic, subs.join(",")).toUtf8().constData(),
                !ours);
     }
-    {
+    if (noRealFonts()) {
+        std::printf("  [SKIP] no fonts in this platform plugin: fixed-pitch checks skipped\n");
+    } else {
         const QFontInfo generic(QFont("monospace", 10));
         EXPECT(QString("\"monospace\" is still fixed pitch (%1)").arg(generic.family())
                    .toUtf8().constData(),
@@ -2180,8 +2214,17 @@ int main(int argc, char *argv[]) {
 
     qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
     QApplication app(argc, argv);
+    // Settings, sessions and recent files go to the throwaway folder.
+    const QString appCfg = QDir::cleanPath(QDir::fromNativeSeparators(Config::appConfigDirPath()));
+    EXPECT(QString("the app config dir is in the test's own folder (%1)").arg(appCfg).toUtf8().constData(),
+           appCfg.startsWith(QDir::cleanPath(cfg.path()) + QLatin1Char('/')));
+#ifndef Q_OS_WIN
+    // Not on Windows: Qt 5 takes the home folder from the user's profile
+    // (GetUserProfileDirectory on the process token), never from HOME or
+    // USERPROFILE, so no test can move it there; APPDATA above moves the config.
     EXPECT(QString("the test runs in its own home (%1)").arg(QDir::homePath()).toUtf8().constData(),
            QDir(QDir::homePath()).canonicalPath() == QDir(cfg.path()).canonicalPath());
+#endif
 
     QTemporaryDir wd;
     const QString path = wd.path() + "/sample.txt";

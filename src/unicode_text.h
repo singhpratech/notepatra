@@ -46,6 +46,21 @@ inline QString decodeText(const QByteArray &bytes) {
     return QTextCodec::codecForLocale()->toUnicode(bytes);
 }
 
+// The codec for a file read through a QTextStream, by the rule of
+// decodeText(), judged on `head`, the file's first bytes (QFile::peek).
+// `complete` says whether `head` is the whole file; when it is not, `head`
+// may end inside a character, which is not an error. Qt 5's QTextStream
+// otherwise reads with the system code page, so on Windows a BOM-less UTF-8
+// file (Hindi, ₹, emoji) came back as mojibake.
+inline QTextCodec *streamCodec(const QByteArray &head, bool complete) {
+    if (QTextCodec *bom = QTextCodec::codecForUtfText(head, nullptr)) return bom;
+    QTextCodec *const utf8 = QTextCodec::codecForName("UTF-8");
+    QTextCodec::ConverterState state;
+    utf8->toUnicode(head.constData(), head.size(), &state);
+    if (state.invalidChars == 0 && (state.remainingChars == 0 || !complete)) return utf8;
+    return QTextCodec::codecForLocale();
+}
+
 // ── Cutting text to a size ─────────────────────────────────────────────
 // A cut must not split what the reader sees as one character: a surrogate
 // pair, a letter and its vowel sign, or a conjunct ("क्ष" is क + virama +

@@ -22,7 +22,6 @@
 #include <QFileDialog>
 #include <QDir>
 #include <QDirIterator>
-#include <QTextStream>
 #include <QRegularExpression>
 #include <QSplitter>
 #include <QFrame>
@@ -1171,8 +1170,10 @@ void FindReplaceDialog::doFindInFiles() {
         // Skip binary/huge files
         if (file.size() > 50 * 1024 * 1024) continue;
 
-        QTextStream stream(&file);
-        QString content = stream.readAll();
+        // BOM, else UTF-8 when valid, else the system code page. A bare
+        // QTextStream read every file in the system code page, so on Windows
+        // a UTF-8 Hindi or CJK file never matched.
+        const QString content = NpText::decodeText(file.readAll());
 
         const auto spans = dialogSpans(content, spec);
         const int count = spans.size();

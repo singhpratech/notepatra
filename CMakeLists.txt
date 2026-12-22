@@ -5348,5 +5348,11 @@ if(NOTEPATRA_BUILD_TESTS)
     get_property(_all_tests DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY TESTS)
     if(_all_tests)
         set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "NOTEPATRA_NO_UPDATE_CHECK=1")
+        if(WIN32)
+            # With no console window (CI), QtTest's report and qWarning() go to
+            # OutputDebugString on Windows, so ctest showed a failing QtTest
+            # binary with no output at all.
+            set_property(TEST ${_all_tests} APPEND PROPERTY ENVIRONMENT "QT_FORCE_STDERR_LOGGING=1")
+        endif()
     endif()
 endif()

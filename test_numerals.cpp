@@ -51,6 +51,7 @@
 #include "mcp_bridge.h"
 #include "numerals.h"
 #include "numerals_render.h"
+#include "fonts.h"
 #include "preferences.h"
 #include "projectsearch.h"
 #include "searchresults.h"
@@ -496,6 +497,16 @@ void testSummary(MainWindow *mw, const QString &dir) {
 #endif
 }
 
+// No real font loaded: Qt's offscreen plugin on Windows reads fonts only from
+// QT_QPA_FONTDIR or Qt's lib/fonts, never C:\Windows\Fonts, so on a CI runner
+// it has none and every glyph is an empty box that draws no ink (Linux lists
+// only generic names then). Rendered-ink checks run wherever a font exists.
+bool noRealFonts() {
+    for (const QString &f : QFontDatabase().families())
+        if (!notepatraIsGenericFamily(f)) return false;
+    return true;
+}
+
 // Ink rows of a widget rendered offscreen: first and last row with a dark
 // pixel. -1 when nothing is drawn.
 QPair<int, int> inkRows(QWidget *w) {
@@ -582,7 +593,16 @@ void testBigDigits(MainWindow *mw) {
     const QPair<int, int> li = inkRows(&latinLabel), ni = inkRows(&nativeLabel);
     const int lh = li.second - li.first + 1, nh = ni.second - ni.first + 1;
     std::printf("     rendered ink: Latin 124578 %d px, native १२४५७८ %d px\n", lh, nh);
-    EXPECT("rendered: native digit ink >= 0.9x Latin digit ink", li.first >= 0 && ni.first >= 0 && nh >= 0.9 * lh);
+    const bool fonts = !noRealFonts();
+    if (!fonts) {
+        std::printf("  [SKIP] rendered: digits draw no ink: no fonts in this platform plugin "
+                    "(ink ratio checks skipped)\n");
+    } else {
+        EXPECT("rendered: Latin and native digits draw ink (a font is loaded)",
+               li.first >= 0 && ni.first >= 0);
+        EXPECT("rendered: native digit ink >= 0.9x Latin digit ink",
+               li.first >= 0 && ni.first >= 0 && nh >= 0.9 * lh);
+    }
 
     // The same at 4x the label's size: offscreen hinting rounds every digit
     // of a 9pt font to the same pixel height, the design proportions show at
@@ -604,8 +624,11 @@ void testBigDigits(MainWindow *mw) {
         const QPair<int, int> bl = inkRows(&bigLatin), bn = inkRows(&bigNative);
         const int blh = bl.second - bl.first + 1, bnh = bn.second - bn.first + 1;
         std::printf("     4x rendered ink: Latin %d px, native %d px\n", blh, bnh);
-        EXPECT("4x rendered: native digit ink >= 0.9x Latin digit ink",
-               bl.first >= 0 && bn.first >= 0 && bnh >= 0.9 * blh);
+        if (fonts)
+            EXPECT("4x rendered: native digit ink >= 0.9x Latin digit ink",
+                   bl.first >= 0 && bn.first >= 0 && bnh >= 0.9 * blh);
+        else
+            std::printf("  [SKIP] 4x rendered: no fonts in this platform plugin\n");
     }
 
     // Layout: no height jump, nothing clipped.

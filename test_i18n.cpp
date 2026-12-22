@@ -46,6 +46,7 @@
 #include <memory>
 
 #include "config.h"
+#include "fonts.h"
 #include "preferences.h"
 #include "ui_language.h"
 
@@ -79,6 +80,16 @@ const QHash<QString, Seeded> &seeded() {
                                 "Вступит в силу при следующем запуске Notepatra.", "Отмена"}},
     };
     return s;
+}
+
+// No real font loaded: Qt's offscreen plugin on Windows reads fonts only from
+// QT_QPA_FONTDIR or Qt's lib/fonts, never C:\Windows\Fonts, so on a CI runner
+// it has none and every glyph is an empty box one em wide (Linux lists only
+// generic names then).
+bool noRealFonts() {
+    for (const QString &f : QFontDatabase().families())
+        if (!notepatraIsGenericFamily(f)) return false;
+    return true;
 }
 
 QString tr8(const char *ctx, const char *text) { return QCoreApplication::translate(ctx, text); }
@@ -381,6 +392,9 @@ private slots:
     // language: text past that rect is clipped ("Barra de herramientas" lost
     // its last letter). Default font, and Noto Sans when installed.
     void preferencesGroupTitlesFit() {
+        // Text widths are meaningless without a font: every glyph is a box.
+        if (noRealFonts())
+            QSKIP("no fonts in this platform plugin: group title widths not checked");
         struct Box : QGroupBox {
             using QGroupBox::initStyleOption;
         };
