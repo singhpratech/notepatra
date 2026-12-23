@@ -258,6 +258,7 @@ void runGuarded(QObject *ctx, int timeoutMs, std::function<QJsonObject(QString *
 // MCP git, SQL and REST requests still running answer "cancelled" now, while
 // the bridge that replies and the tabs their success paths touch still exist.
 MainWindow::~MainWindow() {
+    stopTypingCallbacks();
     GitWrite::cancelAsync(this);
     cancelOwedReplies(this);
 }

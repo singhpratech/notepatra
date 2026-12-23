@@ -4052,10 +4052,10 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>o arquivo do banco de dados, no qual %1 está aguardando para gravar</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2451"/>
+        <location filename="../src/mainwindow.cpp" line="+2453"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location filename="../src/mcp_host_control.cpp" line="+904"/>
         <location line="+146"/>
         <source>a query from an MCP client</source>
         <translation>uma consulta de um cliente MCP</translation>
@@ -4145,13 +4145,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+316"/>
+        <location filename="../src/editor.cpp" line="+317"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>x: %1 px, y: %2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+269"/>
+        <location line="+277"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4160,7 +4160,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+629"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>Selecione um código hexadecimal como 1F525, ou um único caractere.</translation>
     </message>
@@ -4205,7 +4205,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>O documento é somente leitura.</translation>
     </message>
     <message>
-        <location line="+503"/>
+        <location line="+514"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot; não foi aberto: %2 GB excede o seu limite de memória de %3 GB. Aumente-o em Preferências → Edição → Arquivos grandes e abra o arquivo novamente.</translation>
     </message>
@@ -4541,7 +4541,7 @@ Abrir mesmo assim?</translation>
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+212"/>
+        <location filename="../src/findreplace.cpp" line="+211"/>
         <source>Find / Replace</source>
         <translation>Localizar / Substituir</translation>
     </message>
@@ -4858,7 +4858,7 @@ Abrir mesmo assim?</translation>
         <translation>Não encontrado em lugar nenhum: &quot;%1&quot;</translation>
     </message>
     <message numerus="yes">
-        <location line="+474"/>
+        <location line="+476"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>As primeiras %1 de %n ocorrência foram marcadas — limitado para desempenho em arquivos grandes</numerusform>
@@ -4878,7 +4878,7 @@ Abrir mesmo assim?</translation>
         <translation type="vanished">Contagem: %1 ocorrência(s) de &quot;%2&quot;</translation>
     </message>
     <message>
-        <location line="-436"/>
+        <location line="-438"/>
         <source>Untitled</source>
         <translation>Sem título</translation>
     </message>
@@ -4898,7 +4898,7 @@ Abrir mesmo assim?</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+291"/>
+        <location line="+293"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n resultado</numerusform>
@@ -4906,9 +4906,9 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-290"/>
+        <location line="-292"/>
         <location line="+198"/>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n arquivo</numerusform>
@@ -4916,7 +4916,7 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
         <translation>Substituir tudo nos abertos: %1 em %2</translation>
@@ -4930,13 +4930,13 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+94"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>Localizar em arquivos: %1 em %2</translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-207"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>1 ocorrência substituída — próxima ocorrência selecionada</translation>
@@ -4997,7 +4997,7 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+133"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>Localizar em arquivos: 0 resultados para &quot;%1&quot;</translation>
     </message>
@@ -5977,7 +5977,7 @@ Abrir mesmo assim?</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1793"/>
+        <location filename="../src/mainwindow.cpp" line="-1794"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6356,7 +6356,7 @@ Abrir mesmo assim?</translation>
         <translation>Abrir arquivo(s)</translation>
     </message>
     <message>
-        <location line="+2378"/>
+        <location line="+2379"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>Falha ao salvar</translation>
@@ -6870,7 +6870,7 @@ Nada foi renomeado.</translation>
         <translation>Carimbo de data/hora ISO 8601</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+77"/>
         <source>&amp;Search</source>
         <translation>Pe&amp;squisar</translation>
     </message>
@@ -7393,7 +7393,7 @@ Modelos: qwen3.5:9b (padrão), llama3.2:3b, codellama:7b,
 Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
     </message>
     <message>
-        <location line="-4436"/>
+        <location line="-4441"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7611,7 +7611,7 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 </translation>
     </message>
     <message>
-        <location line="+2831"/>
+        <location line="+2832"/>
         <source>Save as UTF-8</source>
         <translation>Salvar como UTF-8</translation>
     </message>
@@ -7759,7 +7759,7 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
         <translation>Digitação &amp;fonética</translation>
     </message>
     <message>
-        <location line="+737"/>
+        <location line="+741"/>
         <source>On-Screen Keyboard</source>
         <translation>Teclado virtual</translation>
     </message>
@@ -8093,12 +8093,12 @@ Continuar?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2600"/>
+        <location line="+2602"/>
         <source>Compare</source>
         <translation>Comparar</translation>
     </message>
     <message>
-        <location line="-2600"/>
+        <location line="-2602"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>São necessárias pelo menos 2 abas abertas para comparar.</translation>
     </message>
@@ -8510,7 +8510,7 @@ Reinicie o Notepatra.</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;O primeiro editor criado para a era da IA.&lt;/p&gt;&lt;p&gt;Um editor de código nativo e extremamente rápido para Linux, macOS e Windows.&lt;br&gt;C++ + Rust nativos. Sem Electron.&lt;br&gt;%3 extensões de arquivo · %4 analisadores léxicos de linguagens. Sistema de plugins. Arquivos de 2 GB.&lt;br&gt;6 back-ends de IA — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetria.&lt;/p&gt;&lt;p&gt;Site: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Código-fonte: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Idealizado por &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Criado com o Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2085"/>
+        <location line="+2150"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Digitação: %1</translation>
@@ -8520,7 +8520,7 @@ Reinicie o Notepatra.</translation>
         <translation type="vanished">Macro reproduzida %1 vez(es).</translation>
     </message>
     <message>
-        <location line="-2347"/>
+        <location line="-2412"/>
         <source>&amp;Save Current Macro...</source>
         <translation>&amp;Salvar macro atual...</translation>
     </message>
@@ -9058,7 +9058,7 @@ Para tentar de novo, remova a entrada problemática desse arquivo e renomeie-o d
         <translation>Aba da sessão descartada — o arquivo não existe mais: %1</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+125"/>
         <source>…and %1 more</source>
         <translation>…e mais %1</translation>
     </message>
@@ -10266,7 +10266,7 @@ Arquivos no stage:
         <translation>comprimento : %1   linhas : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4368"/>
+        <location filename="../src/mainwindow.cpp" line="-4374"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -11422,7 +11422,7 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+59"/>
+        <location filename="../src/preferences.cpp" line="+60"/>
         <source>Preferences</source>
         <translation>Preferências</translation>
     </message>
@@ -11471,7 +11471,19 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
         <translation>%1 liga ou desliga a digitação fonética.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+6"/>
+        <source>Turn on typing automatically in text</source>
+        <extracomment>Preferences &gt; General &gt; Language: phonetic typing turns itself on where you write text.</extracomment>
+        <translation>Ligar a digitação fonética automaticamente em texto</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>On in plain text and Markdown, the Find boxes, the AI prompt and Noter; off in code files and in number, path and password fields. %1 still turns it on or off where you are.</source>
+        <extracomment>Tooltip of &quot;Turn on typing automatically in text&quot;; %1 = the key that turns typing on and off.</extracomment>
+        <translation>Ligada em texto simples e Markdown, nas caixas de busca, no prompt da IA e no Noter; desligada em arquivos de código e em campos de número, caminho e senha. %1 continua ligando ou desligando onde você estiver.</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>Toolbar</source>
         <translation>Barra de ferramentas</translation>
     </message>
@@ -13651,7 +13663,7 @@ Enviando…</translation>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+262"/>
+        <location filename="../src/typing_composer.cpp" line="+269"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>Você está digitando:</translation>

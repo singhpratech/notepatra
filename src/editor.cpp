@@ -4,6 +4,7 @@
 #include "typing_flush.h"
 #include <algorithm>
 #include <QPointer>
+#include <QTimer>
 #include <cstring>
 #include "unicode_text.h"
 #include "grapheme.h"
@@ -15,6 +16,7 @@
 #include "fonts.h"
 #include "themes.h"
 #include "config.h"
+#include "hindi_words.h"
 
 // ALL 45 QScintilla lexers
 #include <Qsci/qscilexerpython.h>
@@ -338,7 +340,15 @@ private:
     bool m_visible = false;
 };
 
+// Every Editor alive, for Hindi suggestions from the other open documents.
+static QList<Editor *> &liveEditors() {
+    static QList<Editor *> list;
+    return list;
+}
+
 Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
+    liveEditors().append(this);
+    connect(this, &QObject::destroyed, [self = this]() { liveEditors().removeAll(self); });
     setupEditor();
     setupMargins();
 
@@ -360,8 +370,11 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // we just loaded — guarded by m_loadingFile).
     // Typed-word completion for non-ASCII words (QScintilla's own word scan
     // is byte-based and never sees them). Runs after QScintilla's handler.
-    connect(this, &QsciScintillaBase::SCN_CHARADDED, this,
-            [this](int) { showUnicodeWordCompletion(true); });
+    // Not for the characters of a word the phonetic composer is putting in:
+    // it asks for suggestions itself when a word is picked with Enter or a click.
+    connect(this, &QsciScintillaBase::SCN_CHARADDED, this, [this](int) {
+        if (NpTypingFlush::committing() == 0) showUnicodeWordCompletion(true);
+    });
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
             [this](int pos, int type, const char *, int length) {
                 trackCompletionWords(pos, type, length);
@@ -900,7 +913,7 @@ uint decodeUtf8At(const char *d, long n, long i, int *len) {
 // edit: each change reads only the words it touches (see
 // trackCompletionWords), so a key costs the same in a 10 MB document as in
 // a small one.
-bool Editor::showUnicodeWordCompletion(bool fromTyping) {
+bool Editor::showUnicodeWordCompletion(bool fromTyping, int typedKeys) {
     if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
     if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
     const long caret = SendScintilla(SCI_GETCURRENTPOS);
@@ -938,7 +951,8 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     if (start == wn || !nonAscii) return false;
     if (start == 0 && from > 0) return false;  // a word longer than the window
     const QString prefix = QString::fromUtf8(window.constData() + start, int(wn - start));
-    if (fromTyping && prefix.size() < qMax(1, autoCompletionThreshold())) return false;
+    if (fromTyping && qMax(int(prefix.size()), typedKeys) < qMax(1, autoCompletionThreshold()))
+        return false;
 
     const long docLen = SendScintilla(SCI_GETLENGTH);
     if (docLen > 16L * 1024 * 1024) return false;
@@ -947,24 +961,31 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     // A list already open (QScintilla's, from the ASCII start of "café", or
     // ours from the previous keystroke) is rebuilt for the longer prefix.
     if (SendScintilla(SCI_AUTOCACTIVE)) SendScintilla(SCI_AUTOCCANCEL);
+    // Hindi: a short ranked list in its own order; anything else: the
+    // document's words, sorted.
+    const bool hindi = HindiWords::isDevanagari(prefix) && HindiWords::wanted();
     const bool caseSensitive = autoCompletionCaseSensitivity();
     QStringList words;
-    // Case-sensitive: the words with this prefix sit together in the map.
-    auto it = caseSensitive ? m_unicodeWords.lowerBound(prefix) : m_unicodeWords.cbegin();
-    for (; it != m_unicodeWords.cend() && words.size() < 500; ++it) {
-        const QString &word = it.key();
-        if (word.size() > prefix.size() &&
-            word.startsWith(prefix, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive))
-            words << word;
-        else if (caseSensitive && !word.startsWith(prefix))
-            break;
+    if (hindi) {
+        words = hindiSuggestions(prefix);
+    } else {
+        // Case-sensitive: the words with this prefix sit together in the map.
+        auto it = caseSensitive ? m_unicodeWords.lowerBound(prefix) : m_unicodeWords.cbegin();
+        for (; it != m_unicodeWords.cend() && words.size() < 500; ++it) {
+            const QString &word = it.key();
+            if (word.size() > prefix.size() &&
+                word.startsWith(prefix, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive))
+                words << word;
+            else if (caseSensitive && !word.startsWith(prefix))
+                break;
+        }
     }
     if (words.isEmpty()) return false;
     const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);
     const long oldOrder = SendScintilla(SCI_AUTOCGETORDER);
     const long oldSingle = SendScintilla(SCI_AUTOCGETCHOOSESINGLE);
     SendScintilla(SCI_AUTOCSETSEPARATOR, long(' '));
-    SendScintilla(SCI_AUTOCSETORDER, 1L /* SC_ORDER_PERFORMSORT */);
+    SendScintilla(SCI_AUTOCSETORDER, hindi ? 2L /* SC_ORDER_CUSTOM */ : 1L /* SC_ORDER_PERFORMSORT */);
     // While typing, never insert a lone match by itself.
     SendScintilla(SCI_AUTOCSETCHOOSESINGLE, fromTyping ? 0L : oldSingle);
     const QByteArray list = words.join(QLatin1Char(' ')).toUtf8();
@@ -972,7 +993,52 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping) {
     SendScintilla(SCI_AUTOCSETSEPARATOR, oldSep);
     SendScintilla(SCI_AUTOCSETORDER, oldOrder);
     SendScintilla(SCI_AUTOCSETCHOOSESINGLE, oldSingle);
+    // Scintilla selects the first match in text order (again right after
+    // this handler, for a typed character), not the first row of a custom
+    // order: select the best suggestion once it is done. VCHOME moves only the
+    // list while one is open.
+    const quint64 shownAt = ++m_completionShown;
+    if (hindi)
+        QTimer::singleShot(0, this, [this, shownAt]() {
+            if (shownAt == m_completionShown && SendScintilla(SCI_AUTOCACTIVE)) SendScintilla(SCI_VCHOME);
+        });
+    m_lastCompletion = words;
+    m_suggestEnterIsNewline = typedKeys > 0;
     return SendScintilla(SCI_AUTOCACTIVE) != 0;
+}
+
+// At most 10 Hindi words longer than `prefix` that start with it: this
+// document's words (most used first), then the other open documents', then
+// the bundled list by frequency. The list is read on the first call.
+QStringList Editor::hindiSuggestions(const QString &prefix) {
+    constexpr int kMax = 10;
+    QStringList out;
+    QSet<QString> seen;
+    auto take = [&](const QMap<QString, int> &words) {
+        QVector<QPair<int, QString>> hits;
+        for (auto it = words.lowerBound(prefix); it != words.cend() && it.key().startsWith(prefix); ++it)
+            if (it.key().size() > prefix.size()) hits.append({it.value(), it.key()});
+        std::stable_sort(hits.begin(), hits.end(),
+                         [](const QPair<int, QString> &a, const QPair<int, QString> &b) { return a.first > b.first; });
+        for (const auto &h : qAsConst(hits)) {
+            if (out.size() >= kMax) return;
+            if (!seen.contains(h.second)) { seen.insert(h.second); out << h.second; }
+        }
+    };
+    take(m_unicodeWords);
+    for (Editor *other : liveEditors()) {
+        if (out.size() >= kMax) break;
+        if (other == this) continue;
+        if (!other->m_unicodeWordsBuilt &&
+            (other->SendScintilla(SCI_GETLENGTH) > 16L * 1024 * 1024 || !other->buildCompletionWords()))
+            continue;
+        take(other->m_unicodeWords);
+    }
+    for (const QString &w : HindiWords::complete(prefix, 2 * kMax)) {
+        if (out.size() >= kMax) break;
+        if (!seen.contains(w)) { seen.insert(w); out << w; }
+    }
+    return out;
 }
 
 // Bytes [from, to) of the document, without moving Scintilla's gap.
@@ -1468,6 +1534,16 @@ bool Editor::joinerBridgeAt(long pos) const {
 
 void Editor::keyPressEvent(QKeyEvent *event) {
     const Qt::KeyboardModifiers cmd = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
+    // Suggestions after a word picked from the typing popup with Enter: the
+    // next Enter is still a new line (Tab or a click takes a suggestion, and
+    // Enter does once the list was moved through with the arrows).
+    if (m_suggestEnterIsNewline && SendScintilla(SCI_AUTOCACTIVE)) {
+        const int k = event->key();
+        if ((k == Qt::Key_Return || k == Qt::Key_Enter) && !(event->modifiers() & cmd))
+            SendScintilla(SCI_AUTOCCANCEL);
+        else if (k == Qt::Key_Up || k == Qt::Key_Down || k == Qt::Key_PageUp || k == Qt::Key_PageDown)
+            m_suggestEnterIsNewline = false;
+    }
     if (handleClusterKey(event)) {
         event->accept();
         return;

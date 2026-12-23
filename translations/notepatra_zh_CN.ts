@@ -4026,10 +4026,10 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>数据库文件（%1 正在等待写入）</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2451"/>
+        <location filename="../src/mainwindow.cpp" line="+2453"/>
         <location line="+290"/>
         <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+903"/>
+        <location filename="../src/mcp_host_control.cpp" line="+904"/>
         <location line="+146"/>
         <source>a query from an MCP client</source>
         <translation>MCP 客户端的一个查询</translation>
@@ -4119,13 +4119,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+316"/>
+        <location filename="../src/editor.cpp" line="+317"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 像素，%2 像素</translation>
     </message>
     <message numerus="yes">
-        <location line="+269"/>
+        <location line="+277"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4133,7 +4133,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+586"/>
+        <location line="+629"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>请选择一个十六进制代码（如 1F525）或一个字符。</translation>
     </message>
@@ -4178,7 +4178,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>文档为只读。</translation>
     </message>
     <message>
-        <location line="+503"/>
+        <location line="+514"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>未打开“%1”：%2 GB 超出了 %3 GB 的内存上限。请在“首选项 → 编辑 → 大文件”中提高上限，然后重新打开该文件。</translation>
     </message>
@@ -4513,7 +4513,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+212"/>
+        <location filename="../src/findreplace.cpp" line="+211"/>
         <source>Find / Replace</source>
         <translation>查找 / 替换</translation>
     </message>
@@ -4828,7 +4828,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <translation>任何位置都未找到：“%1”</translation>
     </message>
     <message numerus="yes">
-        <location line="+474"/>
+        <location line="+476"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>已标记 %n 处中的前 %1 处——为保证大文件的性能而设上限</numerusform>
@@ -4846,7 +4846,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <translation type="vanished">计数：“%2”共有 %1 个匹配项</translation>
     </message>
     <message>
-        <location line="-436"/>
+        <location line="-438"/>
         <source>Untitled</source>
         <translation>未命名</translation>
     </message>
@@ -4865,23 +4865,23 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+291"/>
+        <location line="+293"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n 个结果</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-290"/>
+        <location line="-292"/>
         <location line="+198"/>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n 个文件</numerusform>
         </translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
         <translation>在打开的文件中全部替换：%2 中共 %1</translation>
@@ -4894,13 +4894,13 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         </translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+94"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>在文件中查找：%2 中共 %1</translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-207"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>已替换 1 处——已选中下一个匹配项</translation>
@@ -4958,7 +4958,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         </translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+133"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>在文件中查找：“%1”没有结果</translation>
     </message>
@@ -5916,7 +5916,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1793"/>
+        <location filename="../src/mainwindow.cpp" line="-1794"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6295,7 +6295,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="+2378"/>
+        <location line="+2379"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
@@ -6809,7 +6809,7 @@ Nothing was renamed.</source>
         <translation>ISO 8601 时间戳</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+77"/>
         <source>&amp;Search</source>
         <translation>搜索(&amp;S)</translation>
     </message>
@@ -7330,7 +7330,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
-        <location line="-4436"/>
+        <location line="-4441"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7548,7 +7548,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2831"/>
+        <location line="+2832"/>
         <source>Save as UTF-8</source>
         <translation>以 UTF-8 保存</translation>
     </message>
@@ -7696,7 +7696,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>音译输入(&amp;P)</translation>
     </message>
     <message>
-        <location line="+737"/>
+        <location line="+741"/>
         <source>On-Screen Keyboard</source>
         <translation>屏幕键盘</translation>
     </message>
@@ -8029,12 +8029,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2600"/>
+        <location line="+2602"/>
         <source>Compare</source>
         <translation>比较</translation>
     </message>
     <message>
-        <location line="-2600"/>
+        <location line="-2602"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>至少需要打开 2 个标签页才能比较。</translation>
     </message>
@@ -8444,7 +8444,7 @@ Restart Notepatra.</source>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;首款为 AI 时代打造的编辑器。&lt;/p&gt;&lt;p&gt;适用于 Linux、macOS 和 Windows 的极速原生代码编辑器。&lt;br&gt;原生 C++ + Rust。不使用 Electron。&lt;br&gt;%3 种文件扩展名 · %4 种语言词法分析器。插件系统。支持 2 GB 文件。&lt;br&gt;6 种 AI 后端——Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。零遥测。&lt;/p&gt;&lt;p&gt;网站：&lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;源代码：&lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;由 &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt; 构想。使用 Claude 构建。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2085"/>
+        <location line="+2150"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>输入：%1</translation>
@@ -8454,7 +8454,7 @@ Restart Notepatra.</source>
         <translation type="vanished">宏已回放 %1 次。</translation>
     </message>
     <message>
-        <location line="-2347"/>
+        <location line="-2412"/>
         <source>&amp;Save Current Macro...</source>
         <translation>保存当前宏(&amp;S)...</translation>
     </message>
@@ -8990,7 +8990,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>已丢弃会话标签页——文件已不存在：%1</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+125"/>
         <source>…and %1 more</source>
         <translation>…另有 %1 个</translation>
     </message>
@@ -10183,7 +10183,7 @@ Staged files:
         <translation>长度：%1   行数：%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4368"/>
+        <location filename="../src/mainwindow.cpp" line="-4374"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows（CR LF）</translation>
@@ -11333,7 +11333,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+59"/>
+        <location filename="../src/preferences.cpp" line="+60"/>
         <source>Preferences</source>
         <translation>首选项</translation>
     </message>
@@ -11382,7 +11382,19 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>%1 可开启或关闭音译输入。</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+6"/>
+        <source>Turn on typing automatically in text</source>
+        <extracomment>Preferences &gt; General &gt; Language: phonetic typing turns itself on where you write text.</extracomment>
+        <translation>在文本中自动开启音译输入</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>On in plain text and Markdown, the Find boxes, the AI prompt and Noter; off in code files and in number, path and password fields. %1 still turns it on or off where you are.</source>
+        <extracomment>Tooltip of &quot;Turn on typing automatically in text&quot;; %1 = the key that turns typing on and off.</extracomment>
+        <translation>在纯文本和 Markdown、查找框、AI 提示框和 Noter 中开启；在代码文件以及数字、路径和密码字段中关闭。%1 仍可在当前位置开启或关闭。</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>Toolbar</source>
         <translation>工具栏</translation>
     </message>
@@ -13528,7 +13540,7 @@ Sending…</source>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+262"/>
+        <location filename="../src/typing_composer.cpp" line="+269"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>正在输入：</translation>

@@ -7,6 +7,7 @@
 // behaviour so a change to the typing path shows up here.
 
 #include "mainwindow.h"
+#include "config.h"
 #include "editor.h"
 #include "findreplace.h"
 #include "typing_composer.h"
@@ -357,6 +358,9 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
     npSetTypingSchemes({{"ascii", "ASCII", "ASCII", "Latn", "test", false}});
+    // Physical keys type Latin in every UI language: a Hindi interface would
+    // otherwise turn phonetic typing on by itself in text (test_typing_auto).
+    Config::instance().typingAuto = 0;
     QTemporaryDir wd;
     MainWindow mw;
     mw.show();

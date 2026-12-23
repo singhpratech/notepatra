@@ -1309,6 +1309,9 @@ int main(int argc, char *argv[]) {
     Config::instance().aiBaseUrl = QStringLiteral("http://127.0.0.1:9");
     // Hindi in every UI language (unset, French and others would start with their own).
     Config::instance().typingScheme = QStringLiteral("hi");
+    // Manual on/off in every UI language: a Hindi interface would otherwise
+    // turn typing on by itself in text (test_typing_auto covers that).
+    Config::instance().typingAuto = 0;
     QTemporaryDir wd;
     {
         MainWindow mw;

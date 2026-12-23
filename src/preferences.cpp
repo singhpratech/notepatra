@@ -5,6 +5,7 @@
 #include "network_policy.h"
 #include "numerals.h"
 #include "shortcut_hints.h"
+#include "typing_auto.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
 
@@ -141,8 +142,22 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     auto *typingHint = new QLabel(tr("%1 turns phonetic typing on and off.")
                                       .arg(Shortcuts::nativeText(Shortcuts::phoneticTyping())));
     langLay->addWidget(typingHint);
+    // Typing on by itself in text, off in code. Never changed, it follows the
+    // interface language in effect (on for Hindi) and saves nothing.
+    //: Preferences > General > Language: phonetic typing turns itself on where you write text.
+    auto *cbTypingAuto = new QCheckBox(tr("Turn on typing automatically in text"));
+    cbTypingAuto->setObjectName(QStringLiteral("typingAutoCheck"));
+    //: Tooltip of "Turn on typing automatically in text"; %1 = the key that turns typing on and off.
+    cbTypingAuto->setToolTip(tr("On in plain text and Markdown, the Find boxes, the AI prompt and Noter; "
+                                "off in code files and in number, path and password fields. "
+                                "%1 still turns it on or off where you are.")
+                                 .arg(Shortcuts::nativeText(Shortcuts::phoneticTyping())));
+    const bool typingAutoStart = npTypingAutoOn(cfg.typingAuto, UiLanguage::inEffect());
+    cbTypingAuto->setChecked(typingAutoStart);
+    langLay->addWidget(cbTypingAuto);
     typingRow->setVisible(typingCombo->count() > 0);
     typingHint->setVisible(typingCombo->count() > 0);
+    cbTypingAuto->setVisible(typingCombo->count() > 0);
     // Digits for the UI (Hindi interface) and for Hindi typing.
     langLay->addWidget(numeralsRow);
     auto syncNumeralsRow = [numeralsRow, langCombo, typingCombo]() {
@@ -549,6 +564,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         if (typingCombo->count() > 0 &&
             (!cfg2.typingScheme.isEmpty() || typingCombo->currentIndex() != typingComboStart))
             cfg2.typingScheme      = typingCombo->currentData().toString();
+        if (cbTypingAuto->isChecked() != typingAutoStart)
+            cfg2.typingAuto        = cbTypingAuto->isChecked() ? 1 : 0;
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
         cfg2.tabsClosable          = cbTabsClosable->isChecked();

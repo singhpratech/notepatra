@@ -1,0 +1,5 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/hindi">
+    <file alias="hi_words.txt" compress="9" threshold="0">hindi/hi_words.txt</file>
+</qresource>
+</RCC>

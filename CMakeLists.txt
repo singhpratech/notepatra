@@ -247,6 +247,9 @@ list(APPEND SOURCES resources/keyboards.qrc)
 
 # v0.1.139 — Emoji & Symbols table (scripts/gen_emoji_table.py), zlib in the binary.
 list(APPEND SOURCES resources/emoji.qrc)
+# v0.1.140 — Hindi word list for word suggestions (scripts/hindi_words/gen.py),
+# zlib in the binary, read on the first Devanagari suggestion.
+list(APPEND SOURCES resources/hindi.qrc)
 
 set(HEADERS
     src/mainwindow.h
@@ -760,6 +763,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_indent_guide_theme
     add_executable(test_indent_guide_theme
         test_indent_guide_theme.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
         ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
@@ -3667,6 +3671,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit
         test_text_commit.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
         ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
@@ -4526,6 +4531,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
         src/preferences.cpp
         src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
+        src/hindi_words.cpp      # Editor's Hindi word suggestions
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
         src/gitgutter.cpp
         src/git_hunk_apply.cpp
@@ -5278,6 +5284,48 @@ if(NOTEPATRA_BUILD_TESTS)
     notepatra_add_qt_test(test_numerals)
     set_tests_properties(test_numerals PROPERTIES LABELS "integration;i18n;mainwindow" TIMEOUT 180)
     message(STATUS "Regression test enabled — target: test_numerals")
+endif()
+
+# v0.1.140 — phonetic typing on by itself in text under the Hindi interface
+# (src/typing_auto.h, MainWindow typing wiring, Preferences) and Hindi word
+# suggestions (src/hindi_words.*, resources/hindi/hi_words.txt). Real
+# MainWindows with the real engine; links the catalogues to install en, hi.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_auto.cpp")
+    set(TYPING_AUTO_SOURCES ${SOURCES})
+    list(FILTER TYPING_AUTO_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_typing_auto test_typing_auto.cpp ${TYPING_AUTO_SOURCES} ${HEADERS})
+    add_dependencies(test_typing_auto rust_core)
+    target_compile_definitions(test_typing_auto PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_typing_auto PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_typing_auto PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_typing_auto PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_typing_auto PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_typing_auto PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_typing_auto PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_typing_auto PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_typing_auto PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_typing_auto PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_typing_auto PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_typing_auto PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_typing_auto)
+    set_tests_properties(test_typing_auto PROPERTIES
+        LABELS "regression;editor;typing;i18n" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_typing_auto")
 endif()
 
 # v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,
