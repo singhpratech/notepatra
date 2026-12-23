@@ -189,6 +189,32 @@ private slots:
             QVERIFY2(QFile::exists(QStringLiteral(":/i18n/qtbase_%1.qm").arg(l.code)), qPrintable(l.code));
     }
 
+    // A live switch puts a shortcut's key names into the new language, in
+    // both forms Qt shows: "Ctrl+Shift+Space" and macOS's "⇧⌘Space".
+    void liveSwitchKeyNames() {
+        const QString cmdShift = QStringLiteral("\u21E7\u2318");
+        UiLanguage::install(*qApp, UiLanguage::englishCode());
+        const QString space = tr8("QShortcut", "Space");
+        const QString ctrl = tr8("QShortcut", "Ctrl"), shift = tr8("QShortcut", "Shift");
+        QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("zh_CN")), QStringLiteral("zh_CN"));
+        const QString zhSpace = tr8("QShortcut", "Space");
+        QVERIFY(zhSpace != space);  // the check below would prove nothing
+        QString now;
+        QVERIFY(UiLanguage::retranslatedKeys(ctrl + "+" + shift + "+" + space, &now));
+        QCOMPARE(now, tr8("QShortcut", "Ctrl") + "+" + tr8("QShortcut", "Shift") + "+" + zhSpace);
+        now.clear();
+        QVERIFY(UiLanguage::retranslatedKeys(cmdShift + space, &now));
+        QCOMPARE(now, cmdShift + zhSpace);
+        // Not key sequences: left alone.
+        for (const QString &shown : {space, cmdShift, QString(cmdShift + "Q"),
+                                     QString(cmdShift + "Space bar")})
+            QVERIFY2(!UiLanguage::retranslatedKeys(shown, &now), qPrintable(shown));
+        // And back again.
+        QCOMPARE(UiLanguage::install(*qApp, UiLanguage::englishCode()), QStringLiteral("en"));
+        QVERIFY(UiLanguage::retranslatedKeys(cmdShift + zhSpace, &now));
+        QCOMPARE(now, cmdShift + space);
+    }
+
     // The widgets a Hindi user sees, built after install("hi"): Qt creates
     // their texts, so they come from qtbase_hi.qm, not from Notepatra's code.
     void hindiQtWidgets() {

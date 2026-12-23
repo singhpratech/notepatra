@@ -208,9 +208,15 @@ private:
     // "Strg+Umschalt+S" (QKeySequence::NativeText in German): every key name
     // Qt translated (context "QShortcut") put back in the language now in
     // effect. Only text shaped as one key sequence: modifiers Qt named, joined
-    // by '+', then a key Qt named or a short key ("S", "F3", "/").
+    // by '+', then a key Qt named or a short key ("S", "F3", "/"). On macOS
+    // the modifiers are symbols with no '+' ("⇧⌘Space"): only the key name.
     bool keysLocked(const QString &shown, const QString &fromCode, QString *now) const {
-        if (shown.isEmpty() || shown.size() > 60 || !shown.contains(QLatin1Char('+'))) return false;
+        static const QString kMacModifiers = QStringLiteral("\u2303\u2325\u21E7\u2318");
+        int glyphs = 0;
+        while (glyphs < shown.size() && kMacModifiers.contains(shown.at(glyphs))) ++glyphs;
+        const bool mac = glyphs > 0 && glyphs < shown.size() && !shown.contains(QLatin1Char('+'));
+        if (shown.isEmpty() || shown.size() > 60 || (!mac && !shown.contains(QLatin1Char('+'))))
+            return false;
         static const QByteArray kContext("QShortcut");
         static const QList<QByteArray> kModifiers{"Ctrl", "Shift", "Alt", "Meta"};
         // Names as shown in `fromCode`, then any language's, then the sources.
@@ -238,6 +244,15 @@ private:
         for (auto it = caches.cbegin(); it != caches.cend(); ++it) collect(it.value(), true);
         for (auto it = caches.cbegin(); it != caches.cend(); ++it) collect(it.value(), false);
         for (const QString &text : ambiguous) names.remove(text);
+        if (mac) {
+            const QString key = shown.mid(glyphs);
+            const auto it = names.constFind(key);
+            if (it == names.cend()) return false;
+            const QString mapped = cachedLocked(m_code, it.value());
+            if (mapped == key) return false;
+            *now = shown.left(glyphs) + mapped;
+            return true;
+        }
         const QStringList tokens = shown.split(QLatin1Char('+'));
         if (tokens.size() < 2) return false;
         QString out;
