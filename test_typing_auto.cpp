@@ -522,6 +522,28 @@ static void testSuggestions(MainWindow &mw, const QString &dir) {
     EXPECT("a new letter: the typing popup again, the list closed",
            tc->isComposing() && tc->popup()->isVisible() && !listShown(ph));
     QTest::keyClick(ph, Qt::Key_Escape);
+
+    std::printf("-- once the suggestions close, Enter takes an entry of the next list again\n");
+    Editor *mix = freshTab(mw);
+    mix->applyConfig();
+    mix->setText(QStringLiteral("elephant\n"));
+    mix->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    QTest::keyClicks(mix, "nam");
+    QTest::keyClick(mix, Qt::Key_Return);
+    settle();
+    EXPECT("suggestions after the picked word", listShown(mix));
+    QTest::keyClick(mix, Qt::Key_Escape);
+    settle();
+    EXPECT("Esc closes them", !listShown(mix));
+    toggleKey(mix);  // typing off here: Latin goes straight in
+    EXPECT("typing is off in this tab", !mw.typingEnabled());
+    QTest::keyClicks(mix, " ele");
+    settle();
+    EXPECT("QScintilla's own list for \"ele\"", listShown(mix));
+    QTest::keyClick(mix, Qt::Key_Return);
+    settle();
+    EXPECT(shown("Enter takes its entry (no new line)", mix->text()),
+           mix->text().endsWith(QLatin1String(" elephant")) && mix->lines() == 2 && !listShown(mix));
     (void)dir;
 }
 

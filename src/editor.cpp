@@ -375,6 +375,13 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, &QsciScintillaBase::SCN_CHARADDED, this, [this](int) {
         if (NpTypingFlush::committing() == 0) showUnicodeWordCompletion(true);
     });
+    // "Enter is a new line" holds only for the suggestions shown after a
+    // picked word: once any list closes (Esc, Tab, a click, a key that ends
+    // the word), Enter takes an entry of the next list again.
+    connect(this, &QsciScintillaBase::SCN_AUTOCCANCELLED, this,
+            [this]() { m_suggestEnterIsNewline = false; });
+    connect(this, QOverload<const char *, int>::of(&QsciScintillaBase::SCN_AUTOCSELECTION), this,
+            [this](const char *, int) { m_suggestEnterIsNewline = false; });
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
             [this](int pos, int type, const char *, int length) {
                 trackCompletionWords(pos, type, length);
@@ -1199,10 +1206,12 @@ void Editor::trackCompletionWords(int pos, int type, int length) {
 }
 
 void Editor::autoCompleteFromDocument() {
+    m_suggestEnterIsNewline = false;
     if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromDocument();
 }
 
 void Editor::autoCompleteFromAll() {
+    m_suggestEnterIsNewline = false;
     if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromAll();
 }
 
@@ -1537,11 +1546,14 @@ void Editor::keyPressEvent(QKeyEvent *event) {
     // Suggestions after a word picked from the typing popup with Enter: the
     // next Enter is still a new line (Tab or a click takes a suggestion, and
     // Enter does once the list was moved through with the arrows).
-    if (m_suggestEnterIsNewline && SendScintilla(SCI_AUTOCACTIVE)) {
+    // A list closed without a notice (SCI_AUTOCCANCEL) ends it too.
+    if (m_suggestEnterIsNewline && !SendScintilla(SCI_AUTOCACTIVE)) m_suggestEnterIsNewline = false;
+    if (m_suggestEnterIsNewline) {
         const int k = event->key();
-        if ((k == Qt::Key_Return || k == Qt::Key_Enter) && !(event->modifiers() & cmd))
+        if ((k == Qt::Key_Return || k == Qt::Key_Enter) && !(event->modifiers() & cmd)) {
             SendScintilla(SCI_AUTOCCANCEL);
-        else if (k == Qt::Key_Up || k == Qt::Key_Down || k == Qt::Key_PageUp || k == Qt::Key_PageDown)
+            m_suggestEnterIsNewline = false;
+        } else if (k == Qt::Key_Up || k == Qt::Key_Down || k == Qt::Key_PageUp || k == Qt::Key_PageDown)
             m_suggestEnterIsNewline = false;
     }
     if (handleClusterKey(event)) {
