@@ -1709,7 +1709,7 @@ jobs:
             "-DQSCINTILLA_INCLUDE=${{ steps.qscintilla.outputs.QSC_INC }}" `
             "-DQSCINTILLA_LIB=${{ steps.qscintilla.outputs.QSC_LIB }}" 2>&1 | Tee-Object -FilePath ../cmake-configure.log
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::cmake configure failed"; exit 1 }
-          cmake --build . --config Release 2>&1 | Tee-Object -FilePath ../cmake-build.log
+          cmake --build . --config Release --parallel 2 2>&1 | Tee-Object -FilePath ../cmake-build.log
           $buildExit = $LASTEXITCODE
           Write-Host "=== First 100 lines of cmake build output ==="
           Get-Content ../cmake-build.log | Select-Object -First 100 | ForEach-Object { Write-Host $_ }
@@ -2062,7 +2062,7 @@ jobs:
             "-DQSCINTILLA_LIB=${{ steps.qscintilla.outputs.QSC_LIB }}" `
             -DNOTEPATRA_WITH_WEBENGINE=ON 2>&1 | Tee-Object -FilePath ..\cmake-configure-full.log
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::cmake configure (full) failed"; exit 1 }
-          cmake --build . --config Release 2>&1 | Tee-Object -FilePath ..\cmake-build-full.log
+          cmake --build . --config Release --parallel 2 2>&1 | Tee-Object -FilePath ..\cmake-build-full.log
           $buildExit = $LASTEXITCODE
           if ($buildExit -ne 0) { Write-Host "::error::cmake build (full) failed (exit $buildExit)"; exit 1 }
           Write-Host "=== Searching for notepatra.exe in full build ==="
@@ -2364,7 +2364,7 @@ jobs:
             "-DQSCINTILLA_LIB=${{ steps.qscintilla.outputs.QSC_LIB }}" `
             -DBUILD_TESTING=ON
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::cmake reconfigure for test failed"; exit 1 }
-          cmake --build . --config Release --target notepatra_all_tests
+          cmake --build . --config Release --parallel 2 --target notepatra_all_tests
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::regression test build failed"; exit 1 }
 
           # Add Qt + bundled QScintilla DLLs to PATH so CTest can load them.
@@ -2595,7 +2595,7 @@ jobs:
               -DCMAKE_BUILD_TYPE=Release `
               -DNOTEPATRA_NO_CLOUD=ON
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::cmake configure (cloud-free) failed"; exit 1 }
-          cmake --build . --config Release --target notepatra
+          cmake --build . --config Release --parallel 2 --target notepatra
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::cmake build (cloud-free) failed"; exit 1 }
           if (-not (Test-Path "Release\notepatra.exe")) {
               Write-Host "::error::cloud-free notepatra.exe missing"

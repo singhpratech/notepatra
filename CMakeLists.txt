@@ -78,6 +78,9 @@ if(MSVC)
     # Force-include a one-line shim before every TU's Qt headers. The shim is a
     # no-op (#if-guarded out) on every other toolchain. See src/msvc_stdext_shim.h.
     add_compile_options(/FI${CMAKE_CURRENT_SOURCE_DIR}/src/msvc_stdext_shim.h)
+    # Compile a target's sources in parallel (one cl.exe per core); without it
+    # MSBuild compiles one file at a time and the Windows CI job takes ~3 h.
+    add_compile_options(/MP)
 endif()
 
 # ── Platform detection ──
