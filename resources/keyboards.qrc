@@ -18,6 +18,7 @@
     <file alias="pa-inscript.kbd">keyboards/pa-inscript.kbd</file>
     <file alias="pt-br.kbd">keyboards/pt-br.kbd</file>
     <file alias="ru.kbd">keyboards/ru.kbd</file>
+    <file alias="ru-translit.kbd">keyboards/ru-translit.kbd</file>
     <file alias="ta-inscript.kbd">keyboards/ta-inscript.kbd</file>
     <file alias="te-inscript.kbd">keyboards/te-inscript.kbd</file>
     <file alias="zh-pinyin.kbd">keyboards/zh-pinyin.kbd</file>

@@ -10,7 +10,7 @@
 
 // The phonetic typing languages the engine offers, in menu order: Indian
 // languages, then Korean, Japanese, Chinese, then the European accent
-// schemes, then anything else in the engine's order. Filled once by
+// schemes, then Russian, then anything else in the engine's order. Filled once by
 // MainWindow (tests may fill it first); header-only so Preferences links
 // without the engine.
 struct TypingScheme {
@@ -31,7 +31,7 @@ inline QVector<TypingScheme> &store() {
 
 inline int rank(const QString &id) {
     static const char *const kOrder[] = {"hi", "mr", "bn", "ta", "te", "gu", "pa", "kn", "ml",
-                                         "ko", "ja", "zh", "fr", "es", "de", "pt"};
+                                         "ko", "ja", "zh", "fr", "es", "de", "pt", "ru"};
     const QString lang = id.section(QLatin1Char('-'), 0, 0).section(QLatin1Char('_'), 0, 0);
     for (int i = 0; i < int(sizeof(kOrder) / sizeof(kOrder[0])); ++i)
         if (lang == QLatin1String(kOrder[i])) return i;
@@ -58,9 +58,11 @@ inline TypingScheme npTypingScheme(const QString &id) {
 // The typing language an interface language starts with: its own scheme when
 // the engine has one, else Hindi.
 inline QString npDefaultTypingSchemeId(const QString &uiLanguage) {
-    static const char *const kOwn[][2] = {{"hi", "hi"}, {"fr", "fr"},      {"es", "es"},
-                                          {"de", "de"}, {"pt", "pt"},      {"ja", "ja-kana"},
-                                          {"ko", "ko-rr"}, {"zh", "zh-pinyin"}};
+    static const char *const kOwn[][2] = {{"hi", "hi"},       {"fr", "fr"},
+                                          {"es", "es"},       {"de", "de"},
+                                          {"pt", "pt"},       {"ja", "ja-kana"},
+                                          {"ko", "ko-rr"},    {"zh", "zh-pinyin"},
+                                          {"ru", "ru"}};
     const QString lang = uiLanguage.section(QLatin1Char('_'), 0, 0).section(QLatin1Char('-'), 0, 0);
     for (const auto &own : kOwn) {
         if (lang != QLatin1String(own[0])) continue;

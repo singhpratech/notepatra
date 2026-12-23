@@ -203,7 +203,7 @@ static bool physical(QWidget *w, quint32 scan, int key, const QString &text,
 static void testTables() {
     std::printf("-- layout tables\n");
     const QStringList ids = Vk::layoutIds();
-    EXPECT("20 layouts are bundled (" + QByteArray::number(ids.size()) + ")", ids.size() == 20);
+    EXPECT("21 layouts are bundled (" + QByteArray::number(ids.size()) + ")", ids.size() == 21);
     for (const QString &id : ids) {
         QFile f(":/keyboards/" + id + ".kbd");
         EXPECT(q(id + ": the file is bundled"), f.open(QIODevice::ReadOnly));
@@ -526,6 +526,21 @@ static void testClicks(MainWindow &mw, VirtualKeyboard *kb) {
         click(kb, "space");
         settle();
         EXPECT("Pinyin: n i + third tone = nǐ (got \"" + q(ed->text()) + "\")", ed->text() == u("nǐ "));
+    }
+
+    // Russian translit: US letters through the ru composer; ' is ь, Shift+3 (#) is ъ.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("ru-translit");
+        clicks(kb, {"AB07", "AC01", "AD05", "AC11"});  // m a t '
+        EXPECT("Russian translit: the letters go to the composer", kb->composer()->isComposing());
+        click(kb, "space");
+        clicks(kb, {"AD09", "AB05", "shift", "AE03", "AD03", "AC08", "AD05", "space"});  // o b # e k t
+        settle();
+        EXPECT("Russian translit: mat' = мать, ob#ekt = объект (got \"" + q(ed->text()) + "\")",
+               ed->text() == u("мать объект "));
+        EXPECT("Russian translit: the window's own Phonetic Typing switch is untouched",
+               !mw.typingComposer() || !mw.typingComposer()->isEnabled());
     }
 
     // Quick-insert row.

@@ -1279,6 +1279,79 @@ static void testPreferencesLayout(MainWindow &mw) {
 }
 
 
+// Russian translit with the real engine (rust-core/src/translit/russian.rs).
+static void testRussian(MainWindow &mw) {
+    std::printf("-- the real engine: Russian translit\n");
+    // The interface language picks its own typing language when none was chosen.
+    const char *const defaults[][2] = {{"ru", "ru"},    {"ru_RU", "ru"},       {"en", "hi"},
+                                       {"", "hi"},      {"hi", "hi"},          {"fr", "fr"},
+                                       {"es", "es"},    {"de", "de"},          {"pt_BR", "pt"},
+                                       {"ja", "ja-kana"}, {"ko", "ko-rr"},     {"zh_CN", "zh-pinyin"}};
+    for (const auto &d : defaults) {
+        const QString got = npDefaultTypingSchemeId(QLatin1String(d[0]));
+        EXPECT(shown((QByteArray("default typing language for UI '") + d[0] + "' is " + d[1]).constData(), got),
+               got == QLatin1String(d[1]));
+    }
+    EXPECT("unpicked + Russian interface types Russian",
+           npTypingSchemeFor(QString(), QStringLiteral("ru")).id == QLatin1String("ru"));
+    const TypingScheme ru = npTypingScheme(QStringLiteral("ru"));
+    EXPECT(shown("the engine lists Russian by its own name", npTypingSchemeLabel(ru)),
+           ru.id == QLatin1String("ru") && npTypingSchemeLabel(ru) == u("русский (Russian)"));
+    QString comboText;
+    viaPreferences(mw, [&comboText](QDialog *dlg) {
+        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("typingLanguageCombo"));
+        const int i = combo ? combo->findData(QStringLiteral("ru")) : -1;
+        if (i >= 0) comboText = combo->itemText(i);
+    });
+    EXPECT(shown("Preferences > Typing language lists it", comboText), comboText == u("русский (Russian)"));
+
+    useScheme(mw, "ru");
+    EXPECT("the composer follows the language menu", mw.typingComposer()->scheme() == "ru");
+    EXPECT(shown("the status bar shows русский", indicator(mw) ? indicator(mw)->text() : QString()),
+           indicator(mw) && indicator(mw)->text().contains(u("русский")));
+    const struct { const char *keys, *want; } cases[] = {
+        // Every letter, lower case, then upper case.
+        {"a b v g d e yo zh z i j k l m n o p r s t u f h c ch sh shh y e' yu ya ",
+         "а б в г д е ё ж з и й к л м н о п р с т у ф х ц ч ш щ ы э ю я "},
+        {"A B V G D E Yo Zh Z I J K L M N O P R S T U F H C Ch Sh Shh Y E' Yu Ya ",
+         "А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ы Э Ю Я "},
+        {"YO ZH CH SH SHH YU YA ", "Ё Ж Ч Ш Щ Ю Я "},
+        // The multi-letter spellings.
+        {"zh ch sh shh shch sch kh ts ya yu yo ye ja ju jo je ", "ж ч ш щ щ щ х ц я ю ё е я ю ё е "},
+        // Soft and hard signs; in capitals they are capitals.
+        {"mat' den' druz'ya ", "мать день друзья "},
+        {"ob#ekt pod''ezd ob#yasnenie ", "объект подъезд объяснение "},
+        {"MAT' OB#EKT ", "МАТЬ ОБЪЕКТ "},
+        // Words, a sentence, digits and punctuation.
+        {"spasibo zhurnal shhuka schuka shchi ", "спасибо журнал щука щука щи "},
+        {"privet, mir ", "привет, мир "},
+        {"Privet, mir! Kak dela? Spasibo, khorosho. ", "Привет, мир! Как дела? Спасибо, хорошо. "},
+        {"moj novyj zhurnal (2024) ", "мой новый журнал (2024) "},
+        {"novye detskij uchitsya otsyuda tsvet tsar' ", "новые детский учится отсюда цвет царь "},
+        {"e'to poe't ", "это поэт "},
+        {"obyasnenie ", "обяснение "},
+    };
+    for (const auto &c : cases) {
+        Editor *ed = freshTab(mw);
+        type(ed, QString::fromUtf8(c.keys));
+        EXPECT(shown((QByteArray("ru: ") + c.keys).constData(), ed->text()), ed->text() == u(c.want));
+        ed->setModified(false);
+    }
+    // The ambiguous word: the popup offers ь, ъ and ы spellings after the rule reading.
+    Editor *ed = freshTab(mw);
+    type(ed, "obyasnenie");
+    const QStringList cands = mw.typingComposer()->candidates();
+    EXPECT(shown("obyasnenie: обяснение, обьяснение, объяснение offered", cands.join(QLatin1Char('|'))),
+           cands.size() >= 3 && cands.at(0) == u("обяснение") && cands.at(1) == u("обьяснение") &&
+               cands.at(2) == u("объяснение"));
+    key(ed, Qt::Key_Down);
+    key(ed, Qt::Key_Down);
+    type(ed, " ");
+    EXPECT(shown("Down twice + Space picks объяснение", ed->text()), ed->text() == u("объяснение "));
+    ed->setModified(false);
+    useScheme(mw, "hi");
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -1413,12 +1486,13 @@ int main(int argc, char *argv[]) {
         type(ed, "kya 2 ");
         EXPECT(shown("kya and a Hindi digit", ed->text()), ed->text() == u("काम क्या २ "));
         testQuotes(mw4, wd.path());
+        testRussian(mw4);
         const struct { const char *scheme, *keys, *want; } words[] = {
             {"hi", "raam| ", "राम। "},     {"hi", "raam|| ", "राम॥ "},
             {"hi", "kaam, jal ", "काम, जल "},
             {"fr", "e'te' ", "été "},      {"ko-2set", "gksrnrdj ", "한국어 "},
             {"ko-rr", "hangugeo ", "한국어 "}, {"ja-kana", "arigatou ", "ありがとう "},
-            {"zh-pinyin", "zhong1guo2 ", "zhōngguó "},
+            {"zh-pinyin", "zhong1guo2 ", "zhōngguó "}, {"ru", "privet, mir ", "привет, мир "},
         };
         for (const auto &w : words) {
             QAction *pick = nullptr;
