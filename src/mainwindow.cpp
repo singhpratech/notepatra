@@ -1784,6 +1784,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
     buildToolbar();
     setupShortcuts();
 
+    // On-Screen Keyboard from anywhere: Ctrl+Alt+K in any window (dialogs
+    // too), a toggle in the status bar and at the bottom of every dialog.
+    m_vkbHooks = new VkWindowHooks(this, m_vkbAct, [this]() { return ensureOnScreenKeyboard(); });
+    m_vkbHooks->adoptToggle(m_statusBar->keyboardToggle());
+
     // v0.1.42 — propagate Config to every editor + chrome at startup so
     // settings the user persisted in a previous session actually take
     // effect (font, tab width, word wrap, etc.). Pre-v0.1.42 these
@@ -8294,9 +8299,12 @@ void MainWindow::applyThemeToAll(const Theme &t) {
     }
 
     // Status bar
-    if (m_statusBar)
+    if (m_statusBar) {
         m_statusBar->applyColors(t.statusBg.name(), t.statusFg.name(),
                                   t.tabBorder.name());
+        if (QToolButton *kbd = m_statusBar->keyboardToggle())
+            kbd->setIcon(VirtualKeyboard::toggleIcon(t.statusFg, QColor(Qt::white)));
+    }
 
     // Welcome tab doesn't listen for runtime theme changes — its child
     // widgets have baked-in stylesheets from welcomePalette() at
@@ -8582,15 +8590,23 @@ void MainWindow::toggleAiDock() {
     setAiDockVisible(!isAiDockVisible());
 }
 
-void MainWindow::setOnScreenKeyboardVisible(bool show) {
-    if (show && !m_vkb) {
+VirtualKeyboard *MainWindow::ensureOnScreenKeyboard() {
+    if (!m_vkb) {
         m_vkb = new VirtualKeyboard(this);
         m_vkb->setTargetFallback([this]() -> QWidget * { return currentEditor(); });
         connect(this, &MainWindow::themeChanged, m_vkb, &VirtualKeyboard::applyTheme);
         connect(m_vkb, &VirtualKeyboard::openChanged, this, [this](bool open) {
             if (m_vkbAct) m_vkbAct->setChecked(open);
+            if (m_statusBar && m_statusBar->keyboardToggle())
+                m_statusBar->keyboardToggle()->setChecked(open);
+            if (m_vkbHooks) m_vkbHooks->syncToggles(open);
         });
     }
+    return m_vkb;
+}
+
+void MainWindow::setOnScreenKeyboardVisible(bool show) {
+    if (show) ensureOnScreenKeyboard();
     if (!m_vkb) return;
     if (show) m_vkb->open();
     else m_vkb->dismiss();

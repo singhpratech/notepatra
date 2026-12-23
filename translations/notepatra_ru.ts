@@ -14130,6 +14130,12 @@ The download has been deleted. Your current installation is untouched.</source>
         <source>Click a text field first</source>
         <translation>Сначала щёлкните текстовое поле</translation>
     </message>
+    <message>
+        <location line="+383"/>
+        <source>On-Screen Keyboard (%1)</source>
+        <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
+        <translation>Экранная клавиатура (%1)</translation>
+    </message>
 </context>
 <context>
     <name>WelcomeWidget</name>

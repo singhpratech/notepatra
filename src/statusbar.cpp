@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include <QFont>
 #include <QMouseEvent>
+#include <QToolButton>
 #include <QCoreApplication>
 #include <QVariant>
 
@@ -98,6 +99,15 @@ NppStatusBar::NppStatusBar(QWidget *parent) : QWidget(parent) {
     m_changes->setVisible(false);
     lay->addWidget(m_changes);
     lay->addWidget(makeSep());
+
+    m_keyboard = new QToolButton(this);
+    m_keyboard->setObjectName("statusKeyboard");
+    m_keyboard->setCheckable(true);
+    m_keyboard->setAutoRaise(true);
+    m_keyboard->setFocusPolicy(Qt::NoFocus);  // the editor keeps the caret
+    m_keyboard->setIconSize(QSize(16, 16));
+    m_keyboard->setCursor(Qt::PointingHandCursor);
+    lay->addWidget(m_keyboard);
 
     m_typing = makeLabel(QString(), 0, true);
     m_typing->setCursor(Qt::PointingHandCursor);
@@ -262,5 +272,8 @@ void NppStatusBar::applyColors(const QString &bg, const QString &fg, const QStri
         "NppStatusBar QLabel { color: %2; background: transparent; padding: 0 4px; }"
         "NppStatusBar #statusSep { background-color: %3; padding: 0; margin: 4px 2px; }"
         "NppStatusBar #statusTyping { background-color: #CC785C; color: #FFFFFF; padding: 0 8px; }"
+        "NppStatusBar #statusKeyboard { background: transparent; border: none; padding: 0 6px; }"
+        "NppStatusBar #statusKeyboard:hover { background-color: %3; }"
+        "NppStatusBar #statusKeyboard:checked { background-color: #CC785C; }"
     ).arg(bg, fg, sep));
 }
