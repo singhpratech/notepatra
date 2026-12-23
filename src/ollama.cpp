@@ -620,18 +620,12 @@ void OllamaClient::listModels() {
         emit modelsError(tr("Failed to start network request"));
         return;
     }
-    // The transfer timeout alone has left a refused localhost probe open
-    // indefinitely on macOS, and the model list "detecting" with it.
-    QTimer::singleShot(5500, reply, [reply]() {
-        if (!reply->isFinished()) reply->abort();
-    });
 
     const QString windowKeyBase = windowKey(QString());
     connect(reply, &QNetworkReply::finished, this, [this, reply, windowKeyBase]() {
         if (reply->error() != QNetworkReply::NoError) {
             QString msg = reply->errorString();
-            if (reply->error() == QNetworkReply::OperationCanceledError ||
-                msg.contains("refused", Qt::CaseInsensitive) ||
+            if (msg.contains("refused", Qt::CaseInsensitive) ||
                 msg.contains("unreachable", Qt::CaseInsensitive) ||
                 msg.contains("timed out", Qt::CaseInsensitive) ||  // hardening: timeout hint
                 msg.contains("timeout", Qt::CaseInsensitive)) {

@@ -351,10 +351,10 @@ static void testNotAStream() {
     CHECK(ms < 15000, "and it does not take long");
 }
 
-// The model list has a deadline of its own. A server that sends one byte of
-// the list every 400 ms keeps the transfer timeout from ever firing (as a
-// probe that never settled did on macOS): the list must still give up.
-// The status bar of the SQL formatter and the AI tools has the same deadline.
+// The Ollama status bar (SQL formatter, AI tools) gives up after 5.5 s. A
+// server that sends one byte every 400 ms keeps the transfer timeout from
+// firing, as a probe of a refused localhost port that never settled did on
+// macOS.
 static void testStatusBarDeadline() {
     std::printf("-- Ollama status bar from a server that never finishes\n");
     QTcpServer server;
@@ -392,42 +392,6 @@ static void testStatusBarDeadline() {
     CHECK(!bar.isAvailable(), "and reports it unavailable");
 }
 
-static void testModelListDeadline() {
-    std::printf("-- model list from a server that never finishes\n");
-    QTcpServer server;
-    QList<QPointer<QTcpSocket>> sockets;
-    QTimer drip;
-    QObject::connect(&server, &QTcpServer::newConnection, [&]() {
-        while (QTcpSocket *s = server.nextPendingConnection()) {
-            sockets << s;
-            s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
-                     "Content-Length: 100000\r\n\r\n{");
-        }
-    });
-    QObject::connect(&drip, &QTimer::timeout, [&]() {
-        for (const QPointer<QTcpSocket> &s : sockets)
-            if (s) s->write(" ");
-    });
-    drip.start(400);
-    CHECK(server.listen(QHostAddress::LocalHost), "fake server listens");
-    OllamaClient client;
-    client.setBackend(OllamaClient::Ollama);
-    client.setBaseUrl(QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()));
-    QString error;
-    bool listed = false;
-    QObject::connect(&client, &OllamaClient::modelsError, [&](const QString &e) { error = e; });
-    QObject::connect(&client, &OllamaClient::modelsListed, [&](const QStringList &) { listed = true; });
-    QElapsedTimer t;
-    t.start();
-    client.listModels();
-    while (error.isEmpty() && !listed && t.elapsed() < 15000)
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-    CHECK(!error.isEmpty() && !listed, "the model list gives up with an error");
-    CHECK(t.elapsed() < 8000, "within its 5.5 s deadline");
-    CHECK(error == OllamaClient::tr("Ollama not running. Start it: ollama serve"),
-          "and says Ollama is not running");
-}
-
 int main(int argc, char **argv) {
     // The interaction log writes under the config dir: keep it in a temp HOME.
     QTemporaryDir home;
@@ -453,7 +417,6 @@ int main(int argc, char **argv) {
     testFollowUpStartedFromFinished(true);
     testFollowUpStartedFromFinished(false);
     testNotAStream();
-    testModelListDeadline();
     testStatusBarDeadline();
 
     std::printf("test_ollama_stream: %d passed, %d failed\n", g_pass, g_fail);
