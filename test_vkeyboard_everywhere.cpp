@@ -44,6 +44,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QNetworkReply>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
@@ -55,6 +56,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTextEdit>
+#include <QThread>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -115,6 +117,29 @@ static QPointer<QWidget> g_handling;  // ... and checks this one
 
 static void settle(int n = 4) {
     for (int i = 0; i < n; ++i) QApplication::processEvents();
+}
+
+// The AI backend checks have answered: the AI panel's model list and every
+// Ollama status bar (SQL Formatter, Noter). Offline, Linux refuses a local
+// connection at once but Windows only after about 2 s, so an answer could
+// land in the middle of a check and reset a model box being typed into.
+static void waitForAiChecks(const QByteArray &where) {
+    QElapsedTimer t;
+    t.start();
+    bool done = false;
+    while (!done && t.elapsed() < 20000) {
+        done = true;
+        for (AIPanel *p : g_mw->findChildren<AIPanel *>())
+            done = done && !p->detectingModels();
+        for (QNetworkReply *r : g_mw->findChildren<QNetworkReply *>())
+            done = done && !r->isRunning();
+        if (!done) {
+            QApplication::processEvents(QEventLoop::AllEvents, 50);
+            QThread::msleep(10);
+        }
+    }
+    EXPECT(where + ": the AI backend checks answered (" + QByteArray::number(t.elapsed()) + " ms)",
+           done);
 }
 
 static QAction *findAction(QMenu *menu, const QString &shown) {
@@ -520,11 +545,22 @@ static void testMainWindow() {
     trigger("JSON Tools (inbuilt)");
     trigger("HTML Tools (inbuilt)");
     trigger("Bracket Tools (inbuilt)");
+    waitForAiChecks("main window");
     walkTabs("main window");
 
     // The AI panel in each mode and segment (offline: no backend is asked).
+    // A file on disk is open, as Coding mode wants: with none it asks for a
+    // folder in a message box, and any message box crashes the offscreen
+    // platform on Windows.
+    {
+        QFile txt(QDir::home().filePath(QStringLiteral("notes.txt")));
+        if (txt.open(QIODevice::WriteOnly)) txt.write("notes\n");
+        txt.close();
+    }
+    g_mw->openFile(QDir::home().filePath(QStringLiteral("notes.txt")));
     g_mw->setAiDockVisible(true);
     settle();
+    waitForAiChecks("AI panel");
     AIPanel *ai = g_mw->findChild<AIPanel *>();
     EXPECT("the AI panel is there", ai != nullptr);
     if (ai) {
@@ -591,6 +627,7 @@ static void testMainWindow() {
     settle(8);
     walk(g_mw, "Preview pane (CSV)");
     trigger("Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N");
+    waitForAiChecks("Noter");
     walkTabs("main window (Noter open)");
 }
 

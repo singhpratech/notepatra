@@ -2818,6 +2818,10 @@ void AIPanel::setWorkspaceContext(const QString &selectedText,
     refreshContextChips();
 }
 
+bool AIPanel::detectingModels() const {
+    return m_modelCombo && currentPlaceholder(m_modelCombo) == Detecting;
+}
+
 void AIPanel::refreshModels() {
     if (!m_ollama) {  // hardening: guard m_ollama (refreshModels can fire from QTimer::singleShot before ctor wires it up)
         setStatus(tr("AI client not ready"), true);

@@ -60,6 +60,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QNetworkReply>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QProgressBar>
@@ -398,9 +399,27 @@ void settle(int ms = 1200) {
     }
 }
 
+// The AI backend checks have answered (the AI panel's model list, every
+// Ollama status bar, Noter's model list), in a new window as in the old one.
+// Offline, Linux refuses a local connection at once but Windows only after
+// about 2 s: a window compared sooner still says "checking".
+void waitForAiChecks(MainWindow &mw) {
+    QElapsedTimer t;
+    t.start();
+    bool done = false;
+    while (!done && t.elapsed() < 20000) {
+        done = true;
+        for (AIPanel *p : mw.findChildren<AIPanel *>()) done = done && !p->detectingModels();
+        for (QNetworkReply *r : mw.findChildren<QNetworkReply *>()) done = done && !r->isRunning();
+        if (!done) settle(100);
+    }
+    check(done, QStringLiteral("the AI backend checks answered (%1 ms)").arg(t.elapsed()));
+}
+
 // Menus filled on aboutToShow get filled, as when the user opens them.
 void openMenus(MainWindow &mw) {
     settle();
+    waitForAiChecks(mw);
     QSet<QMenu *> seen;
     std::function<void(QMenu *)> visit = [&](QMenu *m) {
         if (!m || seen.contains(m)) return;
