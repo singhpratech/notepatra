@@ -33,6 +33,7 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QKeyEvent>
 #include <QLabel>
@@ -461,7 +462,31 @@ static void testSuggestions(MainWindow &mw, const QString &dir) {
     other->setText(u("नमज़ोरियत\n"));
     Editor *third = freshTab(mw);
     third->applyConfig();
-    typeDeva(third, u("नम"));
+    const int otherCounts = other->completionStats().rebuilds;
+    // The keystrokes alone, without the event loop running after them.
+    for (QChar c : u("नम")) {
+        QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, QString(c));
+        QApplication::sendEvent(third, &ev);
+        QKeyEvent up(QEvent::KeyRelease, 0, Qt::NoModifier, QString(c));
+        QApplication::sendEvent(third, &up);
+    }
+    EXPECT("a keystroke never counts another document's words",
+           other->completionStats().rebuilds == otherCounts && other->completionWords().isEmpty());
+    EXPECT("the list still opens from this document and the word list", listShown(third));
+    {
+        QElapsedTimer t;
+        t.start();
+        while (other->completionWords().isEmpty() && t.elapsed() < 5000) {
+            QApplication::processEvents();
+            QTest::qWait(5);
+        }
+    }
+    EXPECT("soon after, off the keystroke, they are counted",
+           other->completionStats().rebuilds == otherCounts + 1 &&
+               other->completionWords().contains(u("नमज़ोरियत")));
+    QTest::keyClick(third, Qt::Key_Escape);
+    QTest::keyClick(third, Qt::Key_Backspace);
+    typeDeva(third, u("म"));
     settle();
     const QStringList l3 = third->lastCompletionList();
     EXPECT(shown("an open document's word is offered", l3.join(' ')), l3.contains(u("नमज़ोरियत")));

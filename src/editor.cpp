@@ -1015,8 +1015,9 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping, int typedKeys) {
 }
 
 // At most 10 Hindi words longer than `prefix` that start with it: this
-// document's words (most used first), then the other open documents', then
-// the bundled list by frequency. The list is read on the first call.
+// document's words (most used first), then the other open documents' whose
+// words are counted (countOtherDocumentsSoon), then the bundled list by
+// frequency. The list is read on the first call.
 QStringList Editor::hindiSuggestions(const QString &prefix) {
     constexpr int kMax = 10;
     QStringList out;
@@ -1033,19 +1034,47 @@ QStringList Editor::hindiSuggestions(const QString &prefix) {
         }
     };
     take(m_unicodeWords);
+    // Only the other documents whose words are counted already: counting one
+    // (up to 16 MB) never runs on a keystroke, but soon after it.
+    bool uncounted = false;
     for (Editor *other : liveEditors()) {
-        if (out.size() >= kMax) break;
         if (other == this) continue;
-        if (!other->m_unicodeWordsBuilt &&
-            (other->SendScintilla(SCI_GETLENGTH) > 16L * 1024 * 1024 || !other->buildCompletionWords()))
-            continue;
-        take(other->m_unicodeWords);
+        if (!other->m_unicodeWordsBuilt) uncounted = true;
+        else if (out.size() < kMax) take(other->m_unicodeWords);
     }
+    if (uncounted) countOtherDocumentsSoon();
     for (const QString &w : HindiWords::complete(prefix, 2 * kMax)) {
         if (out.size() >= kMax) break;
         if (!seen.contains(w)) { seen.insert(w); out << w; }
     }
     return out;
+}
+
+// Counts the words of the open documents that have none counted, for Hindi
+// suggestions, away from the keystroke that asked: one document per pass of
+// the event loop, a document of at most 16 MB, and while the documents with
+// counted words hold at most 32 MB of text together. A document whose words
+// were dropped after a large edit is counted again the same way.
+void Editor::countOtherDocumentsSoon() {
+    static bool pending = false;
+    if (pending || !qApp) return;
+    pending = true;
+    QTimer::singleShot(0, qApp, []() {
+        pending = false;
+        constexpr long kPerDocument = 16L * 1024 * 1024, kTotal = 32L * 1024 * 1024;
+        long used = 0;
+        for (Editor *e : liveEditors())
+            if (e->m_unicodeWordsBuilt) used += e->SendScintilla(SCI_GETLENGTH);
+        bool counted = false;
+        for (Editor *e : liveEditors()) {
+            if (e->m_unicodeWordsBuilt) continue;
+            const long len = e->SendScintilla(SCI_GETLENGTH);
+            if (len > kPerDocument || used + len > kTotal) continue;
+            if (counted) return countOtherDocumentsSoon();  // the next one, next pass
+            counted = e->buildCompletionWords();
+            if (counted) used += len;
+        }
+    });
 }
 
 // Bytes [from, to) of the document, without moving Scintilla's gap.

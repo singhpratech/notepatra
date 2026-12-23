@@ -290,6 +290,7 @@ private:
     bool buildCompletionWords();
     void trackCompletionWords(int pos, int type, int length);
     QStringList hindiSuggestions(const QString &prefix);
+    static void countOtherDocumentsSoon();
     bool handleClusterKey(QKeyEvent *event);
     bool joinerBridgeAt(long pos) const;
     void fixDoubleClickSelection(int clickPos);
