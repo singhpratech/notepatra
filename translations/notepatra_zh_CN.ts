@@ -4026,7 +4026,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>数据库文件（%1 正在等待写入）</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2460"/>
+        <location filename="../src/mainwindow.cpp" line="+2467"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4125,7 +4125,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 像素，%2 像素</translation>
     </message>
     <message numerus="yes">
-        <location line="+280"/>
+        <location line="+287"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4133,7 +4133,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+670"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>请选择一个十六进制代码（如 1F525）或一个字符。</translation>
     </message>
@@ -4178,7 +4178,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>文档为只读。</translation>
     </message>
     <message>
-        <location line="+524"/>
+        <location line="+527"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>未打开“%1”：%2 GB 超出了 %3 GB 的内存上限。请在“首选项 → 编辑 → 大文件”中提高上限，然后重新打开该文件。</translation>
     </message>
@@ -5916,7 +5916,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1800"/>
+        <location filename="../src/mainwindow.cpp" line="-1807"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6295,7 +6295,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="+2384"/>
+        <location line="+2391"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
@@ -7330,7 +7330,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
-        <location line="-4456"/>
+        <location line="-4463"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7548,7 +7548,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2838"/>
+        <location line="+2845"/>
         <source>Save as UTF-8</source>
         <translation>以 UTF-8 保存</translation>
     </message>
@@ -8444,7 +8444,7 @@ Restart Notepatra.</source>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;首款为 AI 时代打造的编辑器。&lt;/p&gt;&lt;p&gt;适用于 Linux、macOS 和 Windows 的极速原生代码编辑器。&lt;br&gt;原生 C++ + Rust。不使用 Electron。&lt;br&gt;%3 种文件扩展名 · %4 种语言词法分析器。插件系统。支持 2 GB 文件。&lt;br&gt;6 种 AI 后端——Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。零遥测。&lt;/p&gt;&lt;p&gt;网站：&lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;源代码：&lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;由 &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt; 构想。使用 Claude 构建。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2188"/>
+        <location line="+2190"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>输入：%1</translation>
@@ -8454,7 +8454,7 @@ Restart Notepatra.</source>
         <translation type="vanished">宏已回放 %1 次。</translation>
     </message>
     <message>
-        <location line="-2450"/>
+        <location line="-2452"/>
         <source>&amp;Save Current Macro...</source>
         <translation>保存当前宏(&amp;S)...</translation>
     </message>
@@ -9040,30 +9040,30 @@ Do you want to reload it?
     </message>
     <message>
         <location line="+76"/>
-        <location line="+427"/>
+        <location line="+435"/>
         <source>Open file(s)</source>
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="-423"/>
-        <location line="+427"/>
+        <location line="-431"/>
+        <location line="+435"/>
         <source>Open folder</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+427"/>
+        <location line="-424"/>
+        <location line="+435"/>
         <source>Workspace: %1</source>
         <translation>工作区：%1</translation>
     </message>
     <message>
-        <location line="-424"/>
-        <location line="+427"/>
+        <location line="-432"/>
+        <location line="+435"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>工作区已设为 %1——在 AI 停靠面板（%2）中启用编程模式即可浏览。</translation>
     </message>
     <message>
-        <location line="-356"/>
+        <location line="-364"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>标签页 %1：%2</translation>
@@ -9119,7 +9119,7 @@ Do you want to reload it?
         <translation>选择右侧文件</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+286"/>
         <source>Welcome</source>
         <translation>欢迎</translation>
     </message>
@@ -10183,7 +10183,7 @@ Staged files:
         <translation>长度：%1   行数：%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4423"/>
+        <location filename="../src/mainwindow.cpp" line="-4431"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows（CR LF）</translation>
@@ -11333,7 +11333,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+63"/>
+        <location filename="../src/preferences.cpp" line="+78"/>
         <source>Preferences</source>
         <translation>首选项</translation>
     </message>
@@ -11348,7 +11348,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>界面语言：</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>数字：</translation>
@@ -11731,12 +11731,18 @@ Use https:// or leave the Base URL empty.</source>
 请使用 https:// 或将基础 URL 留空。</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="-419"/>
+        <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
+        <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
+        <translation>此基础 URL 使用未加密的 http://：你的 API 密钥和聊天提示词将以明文传输，你与此主机之间网络上的任何人都能读取。</translation>
+    </message>
+    <message>
+        <location line="+496"/>
         <source>Non-vendor Base URL</source>
         <translation>非官方的基础 URL</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-503"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -13902,14 +13908,14 @@ The download has been deleted. Your current installation is untouched.</source>
         <location line="+31"/>
         <location line="+10"/>
         <location line="+112"/>
-        <location line="+898"/>
+        <location line="+899"/>
         <location line="+45"/>
         <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>屏幕键盘</translation>
     </message>
     <message>
-        <location line="-1018"/>
+        <location line="-1019"/>
         <source>Drag to move · resize from the corner</source>
         <translation>拖动以移动 · 拖动角落调整大小</translation>
     </message>
@@ -13986,7 +13992,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>请先点击一个文本字段</translation>
     </message>
     <message>
-        <location line="+383"/>
+        <location line="+384"/>
         <source>On-Screen Keyboard (%1)</source>
         <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
         <translation>屏幕键盘（%1）</translation>

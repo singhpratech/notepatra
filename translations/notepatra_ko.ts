@@ -4026,7 +4026,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1이(가) 쓰려고 기다리는 데이터베이스 파일</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2460"/>
+        <location filename="../src/mainwindow.cpp" line="+2467"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4125,7 +4125,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1px, %2px</translation>
     </message>
     <message numerus="yes">
-        <location line="+280"/>
+        <location line="+287"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4133,7 +4133,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+670"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>1F525 같은 16진수 코드나 문자 하나를 선택하세요.</translation>
     </message>
@@ -4178,7 +4178,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>문서가 읽기 전용입니다.</translation>
     </message>
     <message>
-        <location line="+524"/>
+        <location line="+527"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot;을(를) 열지 않았습니다: %2 GB가 메모리 한도 %3 GB를 초과합니다. 환경 설정 → 편집 → 대용량 파일에서 한도를 높인 다음 파일을 다시 여세요.</translation>
     </message>
@@ -5916,7 +5916,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1800"/>
+        <location filename="../src/mainwindow.cpp" line="-1807"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6295,7 +6295,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location line="+2384"/>
+        <location line="+2391"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>저장 실패</translation>
@@ -7330,7 +7330,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 모든 처리는 로컬에서 이루어집니다. 컴퓨터 밖으로 아무것도 나가지 않습니다.</translation>
     </message>
     <message>
-        <location line="-4456"/>
+        <location line="-4463"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7548,7 +7548,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2838"/>
+        <location line="+2845"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8로 저장</translation>
     </message>
@@ -8444,7 +8444,7 @@ Notepatra를 다시 시작하세요.</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 시대를 위해 만든 최초의 편집기.&lt;/p&gt;&lt;p&gt;Linux, macOS, Windows용 초고속 네이티브 코드 편집기.&lt;br&gt;네이티브 C++ + Rust. Electron 없음.&lt;br&gt;파일 확장자 %3개 · 언어 렉서 %4개. 플러그인 시스템. 2 GB 파일.&lt;br&gt;AI 백엔드 6개 — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. 원격 분석 없음.&lt;/p&gt;&lt;p&gt;웹사이트: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;소스: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;구상: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Claude로 제작.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2188"/>
+        <location line="+2190"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>음역 입력: %1</translation>
@@ -8454,7 +8454,7 @@ Notepatra를 다시 시작하세요.</translation>
         <translation type="vanished">매크로를 %1회 재생했습니다.</translation>
     </message>
     <message>
-        <location line="-2450"/>
+        <location line="-2452"/>
         <source>&amp;Save Current Macro...</source>
         <translation>현재 매크로 저장(&amp;S)...</translation>
     </message>
@@ -9040,30 +9040,30 @@ Do you want to reload it?
     </message>
     <message>
         <location line="+76"/>
-        <location line="+427"/>
+        <location line="+435"/>
         <source>Open file(s)</source>
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location line="-423"/>
-        <location line="+427"/>
+        <location line="-431"/>
+        <location line="+435"/>
         <source>Open folder</source>
         <translation>폴더 열기</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+427"/>
+        <location line="-424"/>
+        <location line="+435"/>
         <source>Workspace: %1</source>
         <translation>작업 영역: %1</translation>
     </message>
     <message>
-        <location line="-424"/>
-        <location line="+427"/>
+        <location line="-432"/>
+        <location line="+435"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>작업 영역을 %1(으)로 설정했습니다 — 찾아보려면 AI 도크(%2)에서 코딩 모드를 켜세요.</translation>
     </message>
     <message>
-        <location line="-356"/>
+        <location line="-364"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>탭 %1: %2</translation>
@@ -9119,7 +9119,7 @@ Do you want to reload it?
         <translation>오른쪽 파일 선택</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+286"/>
         <source>Welcome</source>
         <translation>시작 화면</translation>
     </message>
@@ -10183,7 +10183,7 @@ Staged files:
         <translation>길이 : %1   줄 : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4423"/>
+        <location filename="../src/mainwindow.cpp" line="-4431"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows 형식 (CR LF)</translation>
@@ -11333,7 +11333,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+63"/>
+        <location filename="../src/preferences.cpp" line="+78"/>
         <source>Preferences</source>
         <translation>환경 설정</translation>
     </message>
@@ -11348,7 +11348,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>인터페이스 언어:</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>숫자:</translation>
@@ -11731,12 +11731,18 @@ Use https:// or leave the Base URL empty.</source>
 https://를 사용하거나 기본 URL을 비워 두세요.</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="-419"/>
+        <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
+        <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
+        <translation>이 기본 URL은 암호화되지 않은 http://를 사용합니다. API 키와 채팅 프롬프트가 암호화되지 않은 채 전송되어, 사용자와 이 호스트 사이 네트워크의 누구나 읽을 수 있습니다.</translation>
+    </message>
+    <message>
+        <location line="+496"/>
         <source>Non-vendor Base URL</source>
         <translation>공급업체가 아닌 기본 URL</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-503"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -13906,14 +13912,14 @@ The download has been deleted. Your current installation is untouched.</source>
         <location line="+31"/>
         <location line="+10"/>
         <location line="+112"/>
-        <location line="+898"/>
+        <location line="+899"/>
         <location line="+45"/>
         <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>화상 키보드</translation>
     </message>
     <message>
-        <location line="-1018"/>
+        <location line="-1019"/>
         <source>Drag to move · resize from the corner</source>
         <translation>끌어서 이동 · 모서리에서 크기 조정</translation>
     </message>
@@ -13990,7 +13996,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>먼저 텍스트 필드를 클릭하세요</translation>
     </message>
     <message>
-        <location line="+383"/>
+        <location line="+384"/>
         <source>On-Screen Keyboard (%1)</source>
         <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
         <translation>화상 키보드 (%1)</translation>

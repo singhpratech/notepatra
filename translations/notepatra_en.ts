@@ -139,7 +139,7 @@
 <context>
     <name>Editor</name>
     <message numerus="yes">
-        <location filename="../src/editor.cpp" line="+598"/>
+        <location filename="../src/editor.cpp" line="+605"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -347,7 +347,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6778"/>
+        <location filename="../src/mainwindow.cpp" line="+6785"/>
         <source>Macro played %n time(s).</source>
         <translation>
             <numerusform>Macro played %n time.</numerusform>

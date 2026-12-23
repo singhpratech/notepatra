@@ -8,7 +8,9 @@
 //    public IPv6 refused; the strict isPrivateNetworkHost (cloud-free gates,
 //    font pack) does NOT take those names;
 //  - checkAiBaseUrl: an empty or unchanged value is accepted unchecked, a
-//    changed one is Invalid / InsecureHttp / ConfirmNonVendor / Accept;
+//    changed one is Invalid / InsecureHttp / ConfirmNonVendor / Accept; the
+//    cloud-free build's rule (PrivateOnly) refuses home names over http;
+//  - the non-vendor question says plainly when the key would go over http;
 //  - the dialog: a stored http:// public Base URL no longer blocks OK/Apply
 //    (the language change is saved, no message box opens) and shows a note
 //    under the field; typing a NEW one is still refused (Linux only: any
@@ -35,6 +37,8 @@
 #include "preferences.h"
 
 using NotepatraNetworkPolicy::AiBaseUrlVerdict;
+using NotepatraNetworkPolicy::AiHttpHosts;
+using NotepatraNetworkPolicy::aiHttpHostsForBuild;
 using NotepatraNetworkPolicy::checkAiBaseUrl;
 using NotepatraNetworkPolicy::isHomeNetworkHost;
 using NotepatraNetworkPolicy::isPrivateNetworkHost;
@@ -48,6 +52,7 @@ const QString kPublicHttp = QStringLiteral("http://203.0.113.5:11434/v1");
 // Closes every message box that opens while it runs and remembers its title.
 struct ModalWatchdog {
     QStringList seen;
+    QStringList texts;
     QTimer timer;
     ModalWatchdog() {
         timer.setInterval(20);
@@ -56,6 +61,7 @@ struct ModalWatchdog {
                 auto *box = qobject_cast<QMessageBox *>(w);
                 if (!box || !box->isVisible()) continue;
                 seen << box->windowTitle();
+                texts << box->text();
                 box->done(QMessageBox::No);
             }
         });
@@ -82,7 +88,6 @@ private slots:
         // Home-network names.
         QTest::newRow("single label") << "gaming-pc" << true;
         QTest::newRow("windows name") << "DESKTOP-AB12CD" << true;
-        QTest::newRow("single label, trailing dot") << "gaming-pc." << true;
         QTest::newRow("underscore") << "my_box" << true;
         QTest::newRow("home.arpa") << "nas.home.arpa" << true;
         QTest::newRow("home.arpa upper, trailing dot") << "NAS.Home.ARPA." << true;
@@ -98,6 +103,9 @@ private slots:
         QTest::newRow("ipv6 ula bracketed") << "[fd12:3456::1]" << true;
         QTest::newRow(".lan") << "box.lan" << true;
         // Refused.
+        QTest::newRow("single label, trailing dot") << "gaming-pc." << false;  // absolute: public DNS
+        QTest::newRow("tld-like, trailing dot") << "ai." << false;
+        QTest::newRow("upper, trailing dot") << "DESKTOP-AB12CD." << false;
         QTest::newRow("empty") << "" << false;
         QTest::newRow("dot only") << "." << false;
         QTest::newRow("two dots") << ".." << false;
@@ -151,6 +159,9 @@ private slots:
         QVERIFY(!isHomeNetworkHost(QUrl(QStringLiteral("http://evil.ts.net.attacker.com/"))));
         QVERIFY(!isHomeNetworkHost(QUrl(QStringLiteral("http://[2001:db8::1]:11434/"))));
         QVERIFY(!isHomeNetworkHost(QUrl(QStringLiteral("http:///v1"))));
+        QVERIFY(!isHomeNetworkHost(QUrl(QStringLiteral("http://ai./v1"))));
+        QVERIFY(!isHomeNetworkHost(QUrl::fromUserInput(QStringLiteral("http://ai./v1"))));
+        QVERIFY(isHomeNetworkHost(QUrl(QStringLiteral("http://nas.home.arpa./v1"))));
     }
 
     void verdicts_data() {
@@ -176,6 +187,8 @@ private slots:
                                            << AiBaseUrlVerdict::InsecureHttp;
         QTest::newRow("decimal ip") << "http://3405803781/" << none
                                     << AiBaseUrlVerdict::InsecureHttp;
+        QTest::newRow("absolute single label") << "http://ai./v1" << none
+                                               << AiBaseUrlVerdict::InsecureHttp;
         QTest::newRow("invalid scheme") << "ftp://example.com" << none << AiBaseUrlVerdict::Invalid;
         QTest::newRow("no host") << "http://" << none << AiBaseUrlVerdict::Invalid;
         QTest::newRow("private http") << "http://192.168.1.20:11434" << none
@@ -199,7 +212,57 @@ private slots:
         QFETCH(QString, proposed);
         QFETCH(QString, stored);
         QFETCH(AiBaseUrlVerdict, verdict);
-        QCOMPARE(int(checkAiBaseUrl(proposed, stored)), int(verdict));
+        QCOMPARE(int(checkAiBaseUrl(proposed, stored, AiHttpHosts::Home)), int(verdict));
+    }
+
+    // The cloud-free build: its gates take only private hosts, so plain http
+    // to a home name is refused here too, never saved to be refused later.
+    void verdictsCloudFree_data() {
+        QTest::addColumn<QString>("proposed");
+        QTest::addColumn<AiBaseUrlVerdict>("verdict");
+        QTest::newRow("home name http") << "http://gaming-pc:11434" << AiBaseUrlVerdict::InsecureHttp;
+        QTest::newRow("home.arpa http") << "http://nas.home.arpa/v1" << AiBaseUrlVerdict::InsecureHttp;
+        QTest::newRow("ts.net http") << "http://pc.tail1234.ts.net:11434" << AiBaseUrlVerdict::InsecureHttp;
+        QTest::newRow("public http") << kPublicHttp << AiBaseUrlVerdict::InsecureHttp;
+        QTest::newRow("private http") << "http://192.168.1.20:11434" << AiBaseUrlVerdict::Accept;
+        QTest::newRow("localhost http") << "http://localhost:8080/v1" << AiBaseUrlVerdict::Accept;
+        QTest::newRow(".lan http") << "http://box.lan:11434" << AiBaseUrlVerdict::Accept;
+        QTest::newRow("unchanged") << "" << AiBaseUrlVerdict::Accept;
+    }
+    void verdictsCloudFree() {
+        QFETCH(QString, proposed);
+        QFETCH(AiBaseUrlVerdict, verdict);
+        QCOMPARE(int(checkAiBaseUrl(proposed, QString(), AiHttpHosts::PrivateOnly)), int(verdict));
+    }
+
+    // Preferences asks with the rule of the build it is in.
+    void buildRule() {
+#ifdef NOTEPATRA_NO_CLOUD
+        const AiHttpHosts want = AiHttpHosts::PrivateOnly;
+#else
+        const AiHttpHosts want = AiHttpHosts::Home;
+#endif
+        QCOMPARE(int(aiHttpHostsForBuild()), int(want));
+        for (const char *u : {"http://gaming-pc:11434", "http://192.168.1.20", "https://example.com/v1",
+                              "http://203.0.113.5/v1", "http://ai./v1"}) {
+            const QString url = QString::fromLatin1(u);
+            QCOMPARE(int(checkAiBaseUrl(url, QString())), int(checkAiBaseUrl(url, QString(), want)));
+        }
+    }
+
+    // The question before a non-vendor Base URL: plain http gets one more
+    // sentence, saying the key and prompts would travel unencrypted.
+    void nonVendorQuestion() {
+        const QString http = PreferencesDialog::nonVendorBaseUrlQuestion(QStringLiteral(" http://gaming-pc:11434 "));
+        const QString https = PreferencesDialog::nonVendorBaseUrlQuestion(QStringLiteral("https://example.com/v1"));
+        QVERIFY2(http.contains(QLatin1String("plain http://")) && http.contains(QLatin1String("unencrypted")),
+                 qPrintable(http));
+        QVERIFY2(http.contains(QLatin1String("gaming-pc")), qPrintable(http));
+        QVERIFY2(!https.contains(QLatin1String("unencrypted")) && !https.contains(QLatin1String("http://")),
+                 qPrintable(https));
+        QVERIFY2(https.contains(QLatin1String("example.com")), qPrintable(https));
+        // The rest of the question is the same.
+        QVERIFY(http.endsWith(https.section(QLatin1String("example.com"), 1)));
     }
 
     // The reported bug: a stored http:// public Base URL made OK/Apply refuse
@@ -282,6 +345,8 @@ private slots:
         QApplication::processEvents();
         QCOMPARE(watchdog.seen.size(), 2);
         QCOMPARE(watchdog.seen.last(), QStringLiteral("Non-vendor Base URL"));
+        QVERIFY2(watchdog.texts.last().contains(QLatin1String("unencrypted")),
+                 qPrintable(watchdog.texts.last()));
         QVERIFY(cfg.aiBaseUrl.isEmpty());
 #endif
     }

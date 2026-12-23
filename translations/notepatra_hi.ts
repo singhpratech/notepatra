@@ -4042,7 +4042,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>डेटाबेस फ़ाइल (%1 इसमें लिखने की प्रतीक्षा में है)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2460"/>
+        <location filename="../src/mainwindow.cpp" line="+2467"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4141,7 +4141,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 पिक्सेल, %2 पिक्सेल</translation>
     </message>
     <message numerus="yes">
-        <location line="+280"/>
+        <location line="+287"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4150,7 +4150,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+670"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>1F525 जैसा कोई हेक्स कोड या एक वर्ण चुनें।</translation>
     </message>
@@ -4195,7 +4195,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>दस्तावेज़ केवल-पठन है।</translation>
     </message>
     <message>
-        <location line="+524"/>
+        <location line="+527"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot; नहीं खोली गई: %2 GB आपकी %3 GB मेमोरी सीमा से ज़्यादा है। प्रेफ़रेंसेज़ → संपादन → बड़ी फ़ाइलें में सीमा बढ़ाएँ, फिर फ़ाइल दोबारा खोलें।</translation>
     </message>
@@ -5955,7 +5955,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1800"/>
+        <location filename="../src/mainwindow.cpp" line="-1807"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6334,7 +6334,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>फ़ाइलें खोलें</translation>
     </message>
     <message>
-        <location line="+2384"/>
+        <location line="+2391"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>संचित करना विफल</translation>
@@ -7370,7 +7370,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 सारी प्रोसेसिंग लोकल है। कुछ भी आपकी मशीन से बाहर नहीं जाता।</translation>
     </message>
     <message>
-        <location line="-4456"/>
+        <location line="-4463"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7588,7 +7588,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2838"/>
+        <location line="+2845"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8 के रूप में संचित करें</translation>
     </message>
@@ -8485,7 +8485,7 @@ Notepatra को फिर से शुरू करें।</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI युग के लिए बना पहला एडिटर।&lt;/p&gt;&lt;p&gt;Linux, macOS और Windows के लिए बेहद तेज़ नेटिव कोड एडिटर।&lt;br&gt;नेटिव C++ + Rust। कोई Electron नहीं।&lt;br&gt;%3 फ़ाइल एक्सटेंशन · %4 भाषा लेक्सर। प्लगइन सिस्टम। 2 GB फ़ाइलें।&lt;br&gt;6 AI बैकएंड — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI। शून्य टेलीमेट्री।&lt;/p&gt;&lt;p&gt;वेबसाइट: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;सोर्स: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;परिकल्पना: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;। Claude के साथ बनाया गया।&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2188"/>
+        <location line="+2190"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>टाइपिंग: %1</translation>
@@ -8495,7 +8495,7 @@ Notepatra को फिर से शुरू करें।</translation>
         <translation type="vanished">मैक्रो %1 बार चलाया गया।</translation>
     </message>
     <message>
-        <location line="-2450"/>
+        <location line="-2452"/>
         <source>&amp;Save Current Macro...</source>
         <translation>वर्तमान मैक्रो संचित करें (&amp;S)...</translation>
     </message>
@@ -9082,30 +9082,30 @@ Do you want to reload it?
     </message>
     <message>
         <location line="+76"/>
-        <location line="+427"/>
+        <location line="+435"/>
         <source>Open file(s)</source>
         <translation>फ़ाइलें खोलें</translation>
     </message>
     <message>
-        <location line="-423"/>
-        <location line="+427"/>
+        <location line="-431"/>
+        <location line="+435"/>
         <source>Open folder</source>
         <translation>फ़ोल्डर खोलें</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+427"/>
+        <location line="-424"/>
+        <location line="+435"/>
         <source>Workspace: %1</source>
         <translation>वर्कस्पेस: %1</translation>
     </message>
     <message>
-        <location line="-424"/>
-        <location line="+427"/>
+        <location line="-432"/>
+        <location line="+435"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>वर्कस्पेस %1 पर सेट किया गया — इसे ब्राउज़ करने के लिए AI डॉक (%2) में कोडिंग मोड चालू करें।</translation>
     </message>
     <message>
-        <location line="-356"/>
+        <location line="-364"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>टैब %1: %2</translation>
@@ -9161,7 +9161,7 @@ Do you want to reload it?
         <translation>दाईं फ़ाइल चुनें</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+286"/>
         <source>Welcome</source>
         <translation>स्वागत</translation>
     </message>
@@ -10240,7 +10240,7 @@ Staged files:
         <translation>लंबाई : %1   पंक्तियाँ : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4423"/>
+        <location filename="../src/mainwindow.cpp" line="-4431"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -11400,7 +11400,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+63"/>
+        <location filename="../src/preferences.cpp" line="+78"/>
         <source>Preferences</source>
         <translation>प्रेफ़रेंसेज़</translation>
     </message>
@@ -11415,7 +11415,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>इंटरफ़ेस भाषा:</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>अंक:</translation>
@@ -11802,12 +11802,18 @@ Use https:// or leave the Base URL empty.</source>
 https:// इस्तेमाल करें या बेस URL खाली छोड़ें।</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="-419"/>
+        <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
+        <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
+        <translation>यह बेस URL सादा http:// इस्तेमाल करता है: आपकी API कुंजी और चैट प्रॉम्प्ट बिना एन्क्रिप्शन के जाएँगे, और आपके और इस होस्ट के बीच नेटवर्क पर कोई भी उन्हें पढ़ सकेगा।</translation>
+    </message>
+    <message>
+        <location line="+496"/>
         <source>Non-vendor Base URL</source>
         <translation>गैर-आधिकारिक बेस URL</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-503"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -14003,14 +14009,14 @@ The download has been deleted. Your current installation is untouched.</source>
         <location line="+31"/>
         <location line="+10"/>
         <location line="+112"/>
-        <location line="+898"/>
+        <location line="+899"/>
         <location line="+45"/>
         <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>ऑन-स्क्रीन कीबोर्ड</translation>
     </message>
     <message>
-        <location line="-1018"/>
+        <location line="-1019"/>
         <source>Drag to move · resize from the corner</source>
         <translation>खिसकाने के लिए खींचें · कोने से आकार बदलें</translation>
     </message>
@@ -14087,7 +14093,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>पहले किसी टेक्स्ट फ़ील्ड पर क्लिक करें</translation>
     </message>
     <message>
-        <location line="+383"/>
+        <location line="+384"/>
         <source>On-Screen Keyboard (%1)</source>
         <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
         <translation>ऑन-स्क्रीन कीबोर्ड (%1)</translation>

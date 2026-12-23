@@ -4052,7 +4052,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>o arquivo do banco de dados, no qual %1 está aguardando para gravar</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2460"/>
+        <location filename="../src/mainwindow.cpp" line="+2467"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4151,7 +4151,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>x: %1 px, y: %2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+280"/>
+        <location line="+287"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4160,7 +4160,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+670"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>Selecione um código hexadecimal como 1F525, ou um único caractere.</translation>
     </message>
@@ -4205,7 +4205,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>O documento é somente leitura.</translation>
     </message>
     <message>
-        <location line="+524"/>
+        <location line="+527"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot; não foi aberto: %2 GB excede o seu limite de memória de %3 GB. Aumente-o em Preferências → Edição → Arquivos grandes e abra o arquivo novamente.</translation>
     </message>
@@ -5977,7 +5977,7 @@ Abrir mesmo assim?</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1800"/>
+        <location filename="../src/mainwindow.cpp" line="-1807"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6356,7 +6356,7 @@ Abrir mesmo assim?</translation>
         <translation>Abrir arquivo(s)</translation>
     </message>
     <message>
-        <location line="+2384"/>
+        <location line="+2391"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>Falha ao salvar</translation>
@@ -7393,7 +7393,7 @@ Modelos: qwen3.5:9b (padrão), llama3.2:3b, codellama:7b,
 Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
     </message>
     <message>
-        <location line="-4456"/>
+        <location line="-4463"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7611,7 +7611,7 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 </translation>
     </message>
     <message>
-        <location line="+2838"/>
+        <location line="+2845"/>
         <source>Save as UTF-8</source>
         <translation>Salvar como UTF-8</translation>
     </message>
@@ -8510,7 +8510,7 @@ Reinicie o Notepatra.</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;O primeiro editor criado para a era da IA.&lt;/p&gt;&lt;p&gt;Um editor de código nativo e extremamente rápido para Linux, macOS e Windows.&lt;br&gt;C++ + Rust nativos. Sem Electron.&lt;br&gt;%3 extensões de arquivo · %4 analisadores léxicos de linguagens. Sistema de plugins. Arquivos de 2 GB.&lt;br&gt;6 back-ends de IA — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetria.&lt;/p&gt;&lt;p&gt;Site: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Código-fonte: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Idealizado por &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Criado com o Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2188"/>
+        <location line="+2190"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Digitação: %1</translation>
@@ -8520,7 +8520,7 @@ Reinicie o Notepatra.</translation>
         <translation type="vanished">Macro reproduzida %1 vez(es).</translation>
     </message>
     <message>
-        <location line="-2450"/>
+        <location line="-2452"/>
         <source>&amp;Save Current Macro...</source>
         <translation>&amp;Salvar macro atual...</translation>
     </message>
@@ -9108,30 +9108,30 @@ Deseja recarregá-lo?
     </message>
     <message>
         <location line="+76"/>
-        <location line="+427"/>
+        <location line="+435"/>
         <source>Open file(s)</source>
         <translation>Abrir arquivo(s)</translation>
     </message>
     <message>
-        <location line="-423"/>
-        <location line="+427"/>
+        <location line="-431"/>
+        <location line="+435"/>
         <source>Open folder</source>
         <translation>Abrir pasta</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+427"/>
+        <location line="-424"/>
+        <location line="+435"/>
         <source>Workspace: %1</source>
         <translation>Espaço de trabalho: %1</translation>
     </message>
     <message>
-        <location line="-424"/>
-        <location line="+427"/>
+        <location line="-432"/>
+        <location line="+435"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>Espaço de trabalho definido como %1 — ative o modo Programação no painel da IA (%2) para navegar nele.</translation>
     </message>
     <message>
-        <location line="-356"/>
+        <location line="-364"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>Aba %1: %2</translation>
@@ -9187,7 +9187,7 @@ Deseja recarregá-lo?
         <translation>Selecionar o arquivo da DIREITA</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+286"/>
         <source>Welcome</source>
         <translation>Boas-vindas</translation>
     </message>
@@ -10266,7 +10266,7 @@ Arquivos no stage:
         <translation>comprimento : %1   linhas : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4423"/>
+        <location filename="../src/mainwindow.cpp" line="-4431"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -11422,7 +11422,7 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+63"/>
+        <location filename="../src/preferences.cpp" line="+78"/>
         <source>Preferences</source>
         <translation>Preferências</translation>
     </message>
@@ -11437,7 +11437,7 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
         <translation>Idioma da interface:</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>Algarismos:</translation>
@@ -11822,12 +11822,18 @@ Use https:// or leave the Base URL empty.</source>
 Use https:// ou deixe a URL base vazia.</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="-419"/>
+        <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
+        <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
+        <translation>Esta URL base usa http:// sem criptografia: sua chave de API e seus prompts de chat trafegariam sem criptografia, legíveis por qualquer um na rede entre você e este host.</translation>
+    </message>
+    <message>
+        <location line="+496"/>
         <source>Non-vendor Base URL</source>
         <translation>URL base de terceiros</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-503"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -14028,14 +14034,14 @@ O download foi excluído. Sua instalação atual não foi alterada.</translation
         <location line="+31"/>
         <location line="+10"/>
         <location line="+112"/>
-        <location line="+898"/>
+        <location line="+899"/>
         <location line="+45"/>
         <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>Teclado virtual</translation>
     </message>
     <message>
-        <location line="-1018"/>
+        <location line="-1019"/>
         <source>Drag to move · resize from the corner</source>
         <translation>Arraste para mover · redimensione pelo canto</translation>
     </message>
@@ -14113,7 +14119,7 @@ O download foi excluído. Sua instalação atual não foi alterada.</translation
         <translation>Clique primeiro em um campo de texto</translation>
     </message>
     <message>
-        <location line="+383"/>
+        <location line="+384"/>
         <source>On-Screen Keyboard (%1)</source>
         <extracomment>Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.</extracomment>
         <translation>Teclado virtual (%1)</translation>

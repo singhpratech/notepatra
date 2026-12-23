@@ -55,6 +55,21 @@ public:
 };
 }  // namespace
 
+QString PreferencesDialog::nonVendorBaseUrlQuestion(const QString &baseUrl) {
+    const QUrl url = QUrl::fromUserInput(baseUrl.trimmed());
+    const QString question =
+        tr("You are about to send your API key and chat prompts to a "
+           "non-vendor host:\n\n    %1\n\n"
+           "Only continue if you explicitly trust this host. A malicious "
+           "\"faster mirror\" URL is a known way to harvest API keys.\n\n"
+           "Continue?").arg(url.host().toLower());
+    if (url.scheme() != QLatin1String("http")) return question;
+    //: Before "You are about to send your API key...", for a Base URL starting with http://.
+    return tr("This Base URL uses plain http://: your API key and chat prompts would travel "
+              "unencrypted, readable by anyone on the network between you and this host.") +
+           QStringLiteral("\n\n") + question;
+}
+
 // v0.1.42 rewrite — every control on every tab is wired to Config.
 // Init reads from Config, OK/Apply writes back. Settings-applied signal
 // lets MainWindow propagate the change to every open Editor.
@@ -545,14 +560,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             QMessageBox::warning(this, tr("Insecure Base URL"), insecureBaseUrlText);
             return false;
         case AiBaseUrlVerdict::ConfirmNonVendor: {
-            const QString host = QUrl::fromUserInput(urlEdit->text().trimmed()).host().toLower();
             const auto reply = QMessageBox::question(
-                this, tr("Non-vendor Base URL"),
-                tr("You are about to send your API key and chat prompts to a "
-                   "non-vendor host:\n\n    %1\n\n"
-                   "Only continue if you explicitly trust this host. A malicious "
-                   "\"faster mirror\" URL is a known way to harvest API keys.\n\n"
-                   "Continue?").arg(host),
+                this, tr("Non-vendor Base URL"), nonVendorBaseUrlQuestion(urlEdit->text()),
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No);
             if (reply != QMessageBox::Yes) return false;

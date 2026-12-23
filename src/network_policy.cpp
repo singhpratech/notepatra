@@ -98,9 +98,13 @@ static bool isNumericLabel(const QString &label) {
 
 static bool hostMatchesHomeName(const QString &host) {
     QString h = host.toLower();
-    if (h.endsWith(QLatin1Char('.'))) h.chop(1);  // one FQDN trailing dot
+    const bool absolute = h.endsWith(QLatin1Char('.'));
+    if (absolute) h.chop(1);  // one FQDN trailing dot
     if (h.isEmpty()) return false;
     const QStringList labels = h.split(QLatin1Char('.'));
+    // "ai." is the absolute name "ai": a top-level domain in public DNS,
+    // never looked up through the local search suffix.
+    if (absolute && labels.size() == 1) return false;
     for (const QString &label : labels) {
         if (label.isEmpty() || label.size() > 63) return false;
         for (const QChar c : label) {
@@ -129,7 +133,19 @@ bool isHomeNetworkHost(const QUrl &url) {
     return isPrivateNetworkHost(url) || isHomeNetworkHost(url.host());
 }
 
-AiBaseUrlVerdict checkAiBaseUrl(const QString &proposedText, const QString &stored) {
+AiHttpHosts aiHttpHostsForBuild() {
+#ifdef NOTEPATRA_NO_CLOUD
+    return AiHttpHosts::PrivateOnly;
+#else
+    return AiHttpHosts::Home;
+#endif
+}
+
+AiBaseUrlVerdict checkAiBaseUrl(const QString &proposed, const QString &stored) {
+    return checkAiBaseUrl(proposed, stored, aiHttpHostsForBuild());
+}
+
+AiBaseUrlVerdict checkAiBaseUrl(const QString &proposedText, const QString &stored, AiHttpHosts http) {
     const QString proposed = proposedText.trimmed();
     if (proposed.isEmpty() || proposed == stored.trimmed()) return AiBaseUrlVerdict::Accept;
 
@@ -137,7 +153,8 @@ AiBaseUrlVerdict checkAiBaseUrl(const QString &proposedText, const QString &stor
     if (!probe.isValid() || probe.host().isEmpty() ||
         (probe.scheme() != QLatin1String("http") && probe.scheme() != QLatin1String("https")))
         return AiBaseUrlVerdict::Invalid;
-    if (probe.scheme() == QLatin1String("http") && !isHomeNetworkHost(probe))
+    if (probe.scheme() == QLatin1String("http") &&
+        !(http == AiHttpHosts::Home ? isHomeNetworkHost(probe) : isPrivateNetworkHost(probe)))
         return AiBaseUrlVerdict::InsecureHttp;
 
     static const char *const kVendorSuffixes[] = {
