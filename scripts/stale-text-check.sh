@@ -1019,7 +1019,7 @@ else
     fi
     FAIL=$((FAIL + 1))
 fi
-todo_review=$(grep -o 'TODO-REVIEW' docs/*.html docs/*/*.html 2>/dev/null | wc -l)
+todo_review=$( { grep -o 'TODO-REVIEW' docs/*.html docs/*/*.html 2>/dev/null || true; } | wc -l)
 if (( todo_review > 0 )); then
     echo "  ⓘ $todo_review TODO-REVIEW marker(s) in docs/ (text about features still in review; resolve before release)"
 fi
