@@ -5243,6 +5243,50 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_i18n_ui_audit")
 endif()
 
+# v0.1.140 — the interface language switches live (Preferences OK / Apply):
+# one window switched through every language and back must show exactly
+# the texts of a fresh window in that language, with the user's tabs, edits,
+# AI prompt, Find text, terminal and keyboard intact (test_i18n_live_switch.cpp).
+if(NOTEPATRA_BUILD_TESTS)
+    set(I18N_LIVE_SOURCES ${SOURCES})
+    list(FILTER I18N_LIVE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_i18n_live_switch test_i18n_live_switch.cpp ${I18N_LIVE_SOURCES} ${HEADERS})
+    add_dependencies(test_i18n_live_switch rust_core)
+    target_compile_definitions(test_i18n_live_switch PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_i18n_live_switch PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_i18n_live_switch PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_i18n_live_switch PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_i18n_live_switch PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_i18n_live_switch PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_i18n_live_switch PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_i18n_live_switch PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_i18n_live_switch PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_i18n_live_switch PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_i18n_live_switch PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_i18n_live_switch PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_i18n_live_switch COMMAND $<TARGET_FILE:test_i18n_live_switch>)
+    set_tests_properties(test_i18n_live_switch PROPERTIES
+        LABELS "integration;i18n;mainwindow"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_i18n_live_switch")
+endif()
+
 # v0.1.139 — Numbers setting (src/numerals.h): Devanagari digits in the
 # numbers the app reports under the Hindi UI (status bar with ASCII label
 # properties, Find counts, Search Results), ASCII under Hindi + latin and

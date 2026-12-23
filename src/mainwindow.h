@@ -172,6 +172,10 @@ public:
     int updateChecksStartedForTest() const { return m_updateChecksStarted; }
     void setUpdateCheckDryRunForTest(bool on) { m_updateCheckDryRunForTest = on; }
 
+    // Puts an interface language (and the Numbers choice in Config) in
+    // effect now, in every window: Preferences OK / Apply.
+    void applyUiLanguage(const QString &code);
+
     // Tools > On-Screen Keyboard (created on first use).
     void setOnScreenKeyboardVisible(bool show);
     VirtualKeyboard *onScreenKeyboard() const { return m_vkb; }
@@ -445,6 +449,9 @@ private:
     QAction *m_vkbAct = nullptr;
     VkWindowHooks *m_vkbHooks = nullptr;  // shortcut + toggles in every window
     VirtualKeyboard *ensureOnScreenKeyboard();
+
+    QString m_uiLanguageShown;  // the interface language this window last showed
+    void retranslateComputedTexts();
 };
 
 #endif

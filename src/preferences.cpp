@@ -24,11 +24,14 @@
 #include <QProxyStyle>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStyleOptionGroupBox>
 #include <QTabWidget>
 #include <QUrl>
 #include <QVBoxLayout>
+
+#include <memory>
 
 namespace {
 // Fusion sizes a group box title from its ink bounds and clips the text it
@@ -88,13 +91,21 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         langCombo->addItem(UiLanguage::displayName(l), l.code);
     // NOTEPATRA_UI_LANGUAGE overrides the stored choice for this run: show
     // the language in effect, and save only a choice the user makes here.
-    const bool envLanguage = UiLanguage::startupCode(cfg.uiLanguage) != cfg.uiLanguage &&
-                             !UiLanguage::inEffect().isEmpty();
+    // The language choices as the dialog opened (or as the last Apply left
+    // them): what counts as "changed" when saving.
+    struct LanguageStart {
+        bool env = false;     // NOTEPATRA_UI_LANGUAGE in effect, not yet overridden here
+        int language = 0;     // langCombo index
+        int typing = 0;       // typingCombo index
+    };
+    auto start = std::make_shared<LanguageStart>();
+    start->env = UiLanguage::startupCode(cfg.uiLanguage) != cfg.uiLanguage &&
+                 !UiLanguage::inEffect().isEmpty();
     {
-        const int idx = langCombo->findData(envLanguage ? UiLanguage::inEffect() : cfg.uiLanguage);
+        const int idx = langCombo->findData(start->env ? UiLanguage::inEffect() : cfg.uiLanguage);
         langCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
-    const int langComboStart = langCombo->currentIndex();
+    start->language = langCombo->currentIndex();
     langLabel->setBuddy(langCombo);
     langRow->addWidget(langLabel);
     langRow->addWidget(langCombo, 1);
@@ -118,7 +129,6 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     numeralsLay->addWidget(rbNumeralsNative);
     numeralsLay->addWidget(rbNumeralsLatin);
     numeralsLay->addStretch(1);
-    langLay->addWidget(new QLabel(tr("Takes effect the next time Notepatra starts.")));
     // Phonetic typing language (global; turned on per window with the key).
     auto *typingRow = new QWidget;
     typingRow->setObjectName(QStringLiteral("typingLanguageRow"));
@@ -133,7 +143,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             typingCombo->findData(npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect()).id);
         typingCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
-    const int typingComboStart = typingCombo->currentIndex();
+    start->typing = typingCombo->currentIndex();
     typingLabel->setBuddy(typingCombo);
     typingLay->addWidget(typingLabel);
     typingLay->addWidget(typingCombo, 1);
@@ -555,15 +565,31 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
 
         auto &cfg2 = Config::instance();
 
-        // General
-        if (!envLanguage || langCombo->currentIndex() != langComboStart)
+        // General. The interface language applies at once (MainWindow, on
+        // uiLanguageChosen); with NOTEPATRA_UI_LANGUAGE set, only a choice
+        // made here replaces it.
+        const bool languagePicked = langCombo->currentIndex() != start->language;
+        const QString language = !start->env || languagePicked ? langCombo->currentData().toString()
+                                                                : UiLanguage::inEffect();
+        if (!start->env || languagePicked)
             cfg2.uiLanguage        = langCombo->currentData().toString();
         cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
                                                                   : npNumeralsNative();
-        // Stored only once chosen: until then it follows the interface language.
-        if (typingCombo->count() > 0 &&
-            (!cfg2.typingScheme.isEmpty() || typingCombo->currentIndex() != typingComboStart))
+        const bool typingPicked = typingCombo->currentIndex() != start->typing;
+        const bool languageChanges = language != UiLanguage::inEffect();
+        if (languageChanges && !typingPicked) {
+            // A new interface language brings its own typing language and
+            // keyboard layout, whatever was picked before; a typing language
+            // picked here in the same go wins.
+            cfg2.typingScheme.clear();
+            cfg2.vkbLayout.clear();
+        } else if (languageChanges) {
             cfg2.typingScheme      = typingCombo->currentData().toString();
+            cfg2.vkbLayout.clear();
+        } else if (typingCombo->count() > 0 && (!cfg2.typingScheme.isEmpty() || typingPicked)) {
+            // Stored only once chosen: until then it follows the interface language.
+            cfg2.typingScheme      = typingCombo->currentData().toString();
+        }
         if (cbTypingAuto->isChecked() != typingAutoStart)
             cfg2.typingAuto        = cbTypingAuto->isChecked() ? 1 : 0;
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
@@ -612,7 +638,19 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         cfg2.aiApiKey  = keyEdit->text();
 
         cfg2.save();
+        emit uiLanguageChosen(language);
         emit settingsApplied();
+        // Apply keeps the dialog open: what it shows is now the starting point.
+        if (languagePicked) start->env = false;
+        {
+            const QSignalBlocker block(typingCombo);
+            const int idx = typingCombo->findData(
+                npTypingSchemeFor(cfg2.typingScheme, UiLanguage::inEffect()).id);
+            if (idx >= 0) typingCombo->setCurrentIndex(idx);
+        }
+        syncNumeralsRow();
+        start->language = langCombo->currentIndex();
+        start->typing = typingCombo->currentIndex();
         return true;
     };
 

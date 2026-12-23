@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "fmtpanel.h"
+#include "ui_language.h"
+#include "ui_retranslate.h"
+
+#include <memory>
 #include "editor_symbols.h"
 #include "npp_palette.h"
 #include "theme_detect.h"   // npIsDarkTheme / npResolvedThemeName
@@ -109,6 +113,14 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
     const FmtPalette fp = fmtPalette();
 
     m_titleLabel = new QLabel("  " + title);
+    // The title is a translation the caller made: written again in a new
+    // interface language.
+    UiRetranslate::onSwitch(m_titleLabel, [label = m_titleLabel, shown = std::make_shared<QString>(title)]() {
+        QString now;
+        if (!UiLanguage::retranslated(*shown, &now)) return;
+        *shown = now;
+        label->setText("  " + now);
+    });
     // 24 px was tight on Windows where bold-font ascenders+descenders
     // clipped against the row below. minimumHeight lets it grow.
     m_titleLabel->setMinimumHeight(28);

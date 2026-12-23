@@ -1253,9 +1253,10 @@ static void testTextBeforeCaret() {
            scanned > 100 && offenders.isEmpty());
 }
 
-// The language-change note sits right under the interface language only.
+// The interface language applies at once: no "next start" note, and the
+// typing language sits right under the interface language.
 static void testPreferencesLayout(MainWindow &mw) {
-    std::printf("-- Preferences: the restart note belongs to the interface language\n");
+    std::printf("-- Preferences: no restart note; typing language under the interface language\n");
     bool checked = false;
     QTimer::singleShot(0, [&checked]() {
         for (QWidget *w : QApplication::topLevelWidgets()) {
@@ -1263,22 +1264,17 @@ static void testPreferencesLayout(MainWindow &mw) {
             if (!dlg) continue;
             auto *ui = dlg->findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
             auto *typing = dlg->findChild<QWidget *>(QStringLiteral("typingLanguageRow"));
-            QLabel *note = nullptr;
+            bool note = false;
             for (QLabel *l : dlg->findChildren<QLabel *>())
-                if (l->text() == QCoreApplication::translate(
-                                     "PreferencesDialog", "Takes effect the next time Notepatra starts."))
-                    note = l;
-            if (ui && typing && note) {
-                const int uiY = ui->mapTo(dlg, QPoint()).y(), noteY = note->mapTo(dlg, QPoint()).y(),
-                          typingY = typing->mapTo(dlg, QPoint()).y();
-                checked = uiY < noteY && noteY < typingY;
-            }
+                note = note || l->text().contains(QLatin1String("next time Notepatra starts"));
+            if (ui && typing)
+                checked = !note && ui->mapTo(dlg, QPoint()).y() < typing->mapTo(dlg, QPoint()).y();
             dlg->reject();
         }
     });
     actionNamed(mw, "&Preferences...")->trigger();
     settle();
-    EXPECT("the restart note is between the interface and typing languages", checked);
+    EXPECT("no restart note, and the typing language follows the interface language", checked);
     QApplication::setActiveWindow(&mw);
 }
 

@@ -52,6 +52,9 @@ public:
 
     void setLayoutId(const QString &id);
     QString layoutId() const { return m_layoutId; }
+    // The default layout of an interface language: a new interface language
+    // replaces any layout picked before (MainWindow, on a live switch).
+    void setLayoutForLanguage(const QString &uiLanguage) { setLayoutId(Vk::defaultLayoutFor(uiLanguage)); }
     void setMode(Mode m);
     Mode mode() const { return m_mode; }
     void setDocked(bool on);

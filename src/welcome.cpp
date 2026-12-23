@@ -22,6 +22,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QStyle>
 #include <QVBoxLayout>
 #include <functional>
@@ -145,11 +146,16 @@ WelcomeWidget::WelcomeWidget(QWidget *parent) : QWidget(parent) {
     outer->setContentsMargins(0, 0, 0, 0);
     outer->setSpacing(0);
 
-    auto *scroll = new QScrollArea;
-    scroll->setWidgetResizable(true);
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setStyleSheet(QString("QScrollArea { background: %1; border: none; }").arg(p.bg));
+    m_scroll = new QScrollArea;
+    m_scroll->setWidgetResizable(true);
+    m_scroll->setFrameShape(QFrame::NoFrame);
+    m_scroll->setStyleSheet(QString("QScrollArea { background: %1; border: none; }").arg(p.bg));
+    m_scroll->setWidget(buildContent());
+    outer->addWidget(m_scroll);
+}
 
+QWidget *WelcomeWidget::buildContent() {
+    const auto p = welcomePalette();
     auto *content = new QWidget;
     content->setStyleSheet(QString("background: %1;").arg(p.bg));
     auto *layout = new QVBoxLayout(content);
@@ -163,9 +169,20 @@ WelcomeWidget::WelcomeWidget(QWidget *parent) : QWidget(parent) {
     buildShortcutsSection(layout);
     buildFooter(layout);
     layout->addStretch();
+    return content;
+}
 
-    scroll->setWidget(content);
-    outer->addWidget(scroll);
+// The page is put together from translations, key names and the recent
+// files: built again in the new interface language, at the same scroll
+// position.
+void WelcomeWidget::changeEvent(QEvent *event) {
+    QWidget::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange || !m_scroll) return;
+    const int at = m_scroll->verticalScrollBar()->value();
+    QWidget *old = m_scroll->takeWidget();
+    m_scroll->setWidget(buildContent());
+    if (old) old->deleteLater();
+    m_scroll->verticalScrollBar()->setValue(at);
 }
 
 static QPixmap loadWelcomeLogo(int size) {

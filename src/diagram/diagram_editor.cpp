@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "diagram_editor.h"
+#include "ui_retranslate.h"
 #include "../fonts.h"
 
 #include "diagram_ai_dialog.h"
@@ -155,6 +156,9 @@ DiagramEditor::DiagramEditor(QWidget *parent) : QWidget(parent) {
     setNpdText(QString::fromUtf8(kFlowTemplate));
     m_dirty = false;
     emitTitle();
+    // The status line counts nodes and edges: written again in a new
+    // interface language.
+    UiRetranslate::onSwitch(this, [this]() { renderNow(); });
 }
 
 QToolButton *DiagramEditor::makeMenuButton(const QString &text, const QString &tip) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "aipanel.h"
+#include "ui_retranslate.h"
 #include "theme_detect.h"
 #include "ai_mention.h"
 #include "unicode_text.h"
@@ -2734,6 +2735,15 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // disabled. The currentTextChanged connect installed earlier will
     // re-fire and enable it once a real model name lands.
     updateInputAvailability();
+
+    // A new interface language: the header, the context chips and the chat
+    // cards are put together in code, so they are rebuilt as on a theme
+    // change (the conversation, the typed prompt and any approval wait).
+    UiRetranslate::onSwitch(this, [this]() {
+        refreshModeHeader();
+        refreshContextChips();
+        renderTranscript();
+    });
 }
 
 bool AIPanel::isCodingMode() const {
