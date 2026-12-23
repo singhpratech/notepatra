@@ -3929,12 +3929,13 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama_stream.cpp"
     add_executable(test_ollama_stream
         test_ollama_stream.cpp
         src/ollama.cpp
+        src/ollamastatus.h
         src/ai_interaction_log.cpp
         src/credscrub.cpp
         src/network_policy.cpp
     )
     target_include_directories(test_ollama_stream PRIVATE ${CMAKE_SOURCE_DIR}/src)
-    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql)
+    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql Qt5::Widgets)
     notepatra_add_qt_test(test_ollama_stream)
     set_tests_properties(test_ollama_stream PROPERTIES LABELS "unit;ollama;unicode" TIMEOUT 120)
 endif()

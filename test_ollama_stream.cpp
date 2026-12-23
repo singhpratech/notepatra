@@ -10,8 +10,11 @@
 // between the writes so the client sees each piece as its own read.
 
 #include "ollama.h"
+#include "ollamastatus.h"
 
+#include <QApplication>
 #include <QCoreApplication>
+#include <QLabel>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QJsonDocument>
@@ -351,6 +354,44 @@ static void testNotAStream() {
 // The model list has a deadline of its own. A server that sends one byte of
 // the list every 400 ms keeps the transfer timeout from ever firing (as a
 // probe that never settled did on macOS): the list must still give up.
+// The status bar of the SQL formatter and the AI tools has the same deadline.
+static void testStatusBarDeadline() {
+    std::printf("-- Ollama status bar from a server that never finishes\n");
+    QTcpServer server;
+    QList<QPointer<QTcpSocket>> sockets;
+    QTimer drip;
+    QObject::connect(&server, &QTcpServer::newConnection, [&]() {
+        while (QTcpSocket *s = server.nextPendingConnection()) {
+            sockets << s;
+            s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                     "Content-Length: 100000\r\n\r\n{");
+        }
+    });
+    QObject::connect(&drip, &QTimer::timeout, [&]() {
+        for (const QPointer<QTcpSocket> &s : sockets)
+            if (s) s->write(" ");
+    });
+    drip.start(400);
+    CHECK(server.listen(QHostAddress::LocalHost), "fake server listens");
+    OllamaStatus bar;
+    QElapsedTimer t;
+    t.start();
+    bar.checkStatus(QUrl(QStringLiteral("http://127.0.0.1:%1/api/tags").arg(server.serverPort())));
+    while (sockets.isEmpty() && t.elapsed() < 5000)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    CHECK(!sockets.isEmpty(), "the status check reached the fake server");
+    // The bar gives up by closing the connection the server keeps alive.
+    while (t.elapsed() < 15000 && !sockets.isEmpty() && sockets.first() &&
+           sockets.first()->state() == QAbstractSocket::ConnectedState)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    CHECK(t.elapsed() < 8000, "the status check gives up within its 5.5 s deadline");
+    QString shown;
+    for (QLabel *l : bar.findChildren<QLabel *>())
+        if (l->text() == OllamaStatus::tr("Ollama not running")) shown = l->text();
+    CHECK(!shown.isEmpty(), "and the bar says Ollama is not running");
+    CHECK(!bar.isAvailable(), "and reports it unavailable");
+}
+
 static void testModelListDeadline() {
     std::printf("-- model list from a server that never finishes\n");
     QTcpServer server;
@@ -401,7 +442,7 @@ int main(int argc, char **argv) {
 #endif
     qputenv("NO_PROXY", "127.0.0.1,localhost");
     qputenv("no_proxy", "127.0.0.1,localhost");
-    QCoreApplication app(argc, argv);
+    QApplication app(argc, argv);
 
     testSplitMidUtf8AndMidJson(false);
     testSplitMidUtf8AndMidJson(true);
@@ -413,6 +454,7 @@ int main(int argc, char **argv) {
     testFollowUpStartedFromFinished(false);
     testNotAStream();
     testModelListDeadline();
+    testStatusBarDeadline();
 
     std::printf("test_ollama_stream: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
