@@ -641,7 +641,8 @@ jobs:
 
       - name: Build and run regression suite
         # ctest's blanket TIMEOUT 600 is per-TEST, not per-step: a systemic wedge across ~48 tests still runs for hours without this.
-        timeout-minutes: 75
+        # Compiling the test binaries alone took 59-75 min by v0.1.139; 75 was cut off mid-compile in v0.1.140.
+        timeout-minutes: 120
         run: |
           # Reuse the same Qt5/QScintilla discovery the main build did by
           # reconfiguring the existing build tree with -DBUILD_TESTING=ON.
