@@ -926,6 +926,16 @@ int main(int argc, char *argv[]) {
 #ifdef Q_OS_WIN
     qputenv("APPDATA", cfg.path().toUtf8());
     qputenv("USERPROFILE", cfg.path().toUtf8());
+    // Qt's offscreen plugin on Windows reads fonts only from QT_QPA_FONTDIR
+    // (or Qt's lib/fonts, which Qt no longer ships). With no font at all,
+    // every font lookup reloads the empty font database and logs a warning,
+    // and the keyboard looks a font up for each key it paints: under ctest,
+    // where warnings go to a pipe, the run took over 300 s instead of 20.
+    if (!qEnvironmentVariableIsSet("QT_QPA_FONTDIR")) {
+        const QDir fonts(qEnvironmentVariable("WINDIR", QStringLiteral("C:\\Windows")) +
+                         QStringLiteral("\\Fonts"));
+        if (fonts.exists()) qputenv("QT_QPA_FONTDIR", fonts.absolutePath().toUtf8());
+    }
 #else
     qputenv("SHELL", "/bin/sh");  // the terminal runs only `echo`, with no profile
 #endif
