@@ -1770,6 +1770,13 @@ MainWindow::MainWindow(bool standaloneNoSession)
     // Status bar
     m_statusBar = new NppStatusBar;
     centralLayout->addWidget(m_statusBar);
+    // A tool tab's name in the status bar (and an untitled tab's in the title)
+    // is the tab bar's text, which a language switch re-translates after
+    // LanguageChange: shown again once it has.
+    UiRetranslate::afterSwitch(this, [this]() {
+        updateStatusBar();
+        updateTitle();
+    });
 
     // D3 — debounced word-count recompute; one linear pass, per-editor cache.
     m_wordCountTimer = new QTimer(this);

@@ -35,6 +35,7 @@
 #include "mainwindow.h"
 #include "numerals.h"
 #include "preferences.h"
+#include "tabmanager.h"
 #include "terminal.h"
 #include "typing_composer.h"
 #include "typing_schemes.h"
@@ -593,6 +594,42 @@ int main(int argc, char *argv[]) {
             check(npNativeDigitsActive() == npNativeDigitsWanted(code, Config::instance().uiNumerals),
                   QStringLiteral("[%1] digits follow the language").arg(code));
             previous = code;
+        }
+
+        // A tool tab's name in the status bar follows the switch (the tab bar
+        // is re-translated by the walk, after LanguageChange).
+        if (TabManager *tm = mw.findChild<TabManager *>()) {
+            auto *statusLang = mw.findChild<QLabel *>(QStringLiteral("statusLang"));
+            int tool = -1;
+            for (int i = 0; i < tm->count() && tool < 0; ++i)
+                if (!qobject_cast<Editor *>(tm->widget(i))) tool = i;
+            check(statusLang && tool >= 0, QStringLiteral("a tool tab and the status bar's tab label"));
+            if (statusLang && tool >= 0) {
+                tm->setCurrentIndex(tool);
+                pump();
+                const QString english = tm->tabText(tool);
+                check(statusLang->text() == QLatin1Char(' ') + english,
+                      QStringLiteral("the status bar names the tool tab (%1)").arg(statusLang->text()));
+                for (const QString &code : {QStringLiteral("ja"), UiLanguage::englishCode()}) {
+                    if (!codes.contains(code) && code != UiLanguage::englishCode()) continue;
+                    withPreferences(mw, [&](PreferencesDialog *dlg) {
+                        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
+                        QPushButton *ok = dialogButton(dlg, QDialogButtonBox::Ok);
+                        if (!combo || !ok) return;
+                        combo->setCurrentIndex(combo->findData(code));
+                        ok->click();
+                    });
+                    const QString name = tm->tabText(tool);
+                    check(code == UiLanguage::englishCode() ? name == english : name != english,
+                          QStringLiteral("[%1] the tool tab's name is translated (%2)").arg(code, name));
+                    check(statusLang->text() == QLatin1Char(' ') + name,
+                          QStringLiteral("[%1] the status bar shows the tool tab's name in the language "
+                                         "(shows \"%2\", tab \"%3\")")
+                              .arg(code, statusLang->text(), name));
+                }
+                tm->setCurrentWidget(s.editor);
+                pump();
+            }
         }
 
         // A typing language picked in the same go as a new interface

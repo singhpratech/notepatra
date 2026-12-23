@@ -297,6 +297,9 @@ QString switchTo(const QString &code, const QString &numerals) {
     for (const Detail::Refresher &r : list)
         if (r.owner) r.fn();
     all();
+    const QList<Detail::Refresher> after = Detail::afterWalk();
+    for (const Detail::Refresher &r : after)
+        if (r.owner) r.fn();
     return got;
 }
 

@@ -49,6 +49,17 @@ inline QList<Refresher> &refreshers() {
     static QList<Refresher> list;
     return list;
 }
+inline QList<Refresher> &afterWalk() {
+    static QList<Refresher> list;
+    return list;
+}
+inline void add(QList<Refresher> &list, QObject *owner, std::function<void()> refresh) {
+    if (!owner || !refresh) return;
+    list.erase(std::remove_if(list.begin(), list.end(),
+                              [](const Refresher &r) { return r.owner.isNull(); }),
+               list.end());
+    list.append({owner, std::move(refresh)});
+}
 }  // namespace Detail
 
 // For a text put together in code that no rule above can trace (a key
@@ -56,12 +67,13 @@ inline QList<Refresher> &refreshers() {
 // the language now in effect, on every switch while `owner` lives. Inline,
 // so a test target compiling a single panel links without this header's .cpp.
 inline void onSwitch(QObject *owner, std::function<void()> refresh) {
-    if (!owner || !refresh) return;
-    QList<Detail::Refresher> &list = Detail::refreshers();
-    list.erase(std::remove_if(list.begin(), list.end(),
-                              [](const Detail::Refresher &r) { return r.owner.isNull(); }),
-               list.end());
-    list.append({owner, std::move(refresh)});
+    Detail::add(Detail::refreshers(), owner, std::move(refresh));
+}
+
+// Like onSwitch, but run once the walk is done: for a text copied from one
+// the walk re-translates (a tab's name shown in the status bar).
+inline void afterSwitch(QObject *owner, std::function<void()> refresh) {
+    Detail::add(Detail::afterWalk(), owner, std::move(refresh));
 }
 
 // The walk over one object only (a widget, with its own actions, tab bar
