@@ -123,6 +123,17 @@ static void settle(int n = 4) {
 // Ollama status bar (SQL Formatter, Noter). Offline, Linux refuses a local
 // connection at once but Windows only after about 2 s, so an answer could
 // land in the middle of a check and reset a model box being typed into.
+// What a wait that ran out was still waiting for.
+static void printPendingAiChecks(QObject *root) {
+    for (AIPanel *p : root->findChildren<AIPanel *>())
+        if (p->detectingModels())
+            std::printf("    still detecting models: AI panel (visible %d)\n", int(p->isVisible()));
+    for (QNetworkReply *r : root->findChildren<QNetworkReply *>())
+        if (r->isRunning())
+            std::printf("    still running: %s\n",
+                        qPrintable(r->url().toString(QUrl::RemoveUserInfo | QUrl::RemoveQuery)));
+}
+
 static void waitForAiChecks(const QByteArray &where) {
     QElapsedTimer t;
     t.start();
@@ -140,6 +151,7 @@ static void waitForAiChecks(const QByteArray &where) {
     }
     EXPECT(where + ": the AI backend checks answered (" + QByteArray::number(t.elapsed()) + " ms)",
            done);
+    if (!done) printPendingAiChecks(g_mw);
 }
 
 static QAction *findAction(QMenu *menu, const QString &shown) {

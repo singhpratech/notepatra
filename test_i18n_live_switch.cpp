@@ -403,6 +403,17 @@ void settle(int ms = 1200) {
 // Ollama status bar, Noter's model list), in a new window as in the old one.
 // Offline, Linux refuses a local connection at once but Windows only after
 // about 2 s: a window compared sooner still says "checking".
+// What a wait that ran out was still waiting for.
+void printPendingAiChecks(QObject *root) {
+    for (AIPanel *p : root->findChildren<AIPanel *>())
+        if (p->detectingModels())
+            std::printf("    still detecting models: AI panel (visible %d)\n", int(p->isVisible()));
+    for (QNetworkReply *r : root->findChildren<QNetworkReply *>())
+        if (r->isRunning())
+            std::printf("    still running: %s\n",
+                        qPrintable(r->url().toString(QUrl::RemoveUserInfo | QUrl::RemoveQuery)));
+}
+
 void waitForAiChecks(MainWindow &mw) {
     QElapsedTimer t;
     t.start();
@@ -414,6 +425,7 @@ void waitForAiChecks(MainWindow &mw) {
         if (!done) settle(100);
     }
     check(done, QStringLiteral("the AI backend checks answered (%1 ms)").arg(t.elapsed()));
+    if (!done) printPendingAiChecks(&mw);
 }
 
 // Menus filled on aboutToShow get filled, as when the user opens them.
