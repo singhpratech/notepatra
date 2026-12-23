@@ -212,7 +212,7 @@ static void testEnglish(const QString &dir) {
            py->text().contains(QLatin1String("print")) && !hasDevanagari(py->text()));
     showTab(mw, txt);
     QTest::keyClicks(txt, "namaste");
-    EXPECT("in the new tab the letters compose", mw.typingComposer()->isComposing());
+    EXPECT("in the new tab the letters compose", mw.typingComposer() && mw.typingComposer()->isComposing());
     QTest::keyClick(txt, Qt::Key_Escape);  // keeps the Latin: the Hindi list stays unread
     EXPECT(shown("Esc keeps Latin", txt->text()), txt->text() == QLatin1String("namaste"));
 
@@ -373,6 +373,8 @@ static void testHindiRules(MainWindow &mw, const QString &dir) {
 static void testSuggestions(MainWindow &mw, const QString &dir) {
     std::printf("-- Hindi word suggestions\n");
     TypingComposer *tc = mw.typingComposer();
+    EXPECT("the composer exists for the suggestion checks", tc != nullptr);
+    if (!tc) return;
     Config::instance().autoCompleteThreshold = 2;
     Editor *ed = freshTab(mw);
     ed->applyConfig();
