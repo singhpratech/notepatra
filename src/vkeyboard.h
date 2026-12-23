@@ -111,6 +111,8 @@ public slots:
 
 signals:
     void openChanged(bool open);
+    // The composer's TypingComposer::wordPicked (Enter or a click on a word).
+    void wordPicked(QWidget *target, const QString &word, const QString &typed);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *ev) override;

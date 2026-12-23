@@ -553,6 +553,45 @@ static void testClicks(MainWindow &mw, VirtualKeyboard *kb) {
     }
 }
 
+// A word picked with Enter on a compose layout gets the suggestions a word
+// picked from the window's own typing popup gets (its characters, put in by
+// the composer, ask for none themselves).
+static void testComposeSuggestions(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- a word picked on a compose layout gets word suggestions\n");
+    kb->setMode(VirtualKeyboard::ClickMode);
+    Config::instance().autoComplete = true;
+    Config::instance().autoCompleteThreshold = 3;
+    const auto listShown = [](Editor *ed) { return ed->SendScintilla(QsciScintillaBase::SCI_AUTOCACTIVE) != 0; };
+    {
+        Editor *ed = freshTab(mw);
+        ed->applyConfig();
+        kb->setLayoutId("hi-phonetic");
+        clicks(kb, {"AB06", "AC01", "AB07"});  // n a m
+        EXPECT("Hindi phonetic: composing", kb->composer()->isComposing());
+        click(kb, "enter");
+        settle();
+        EXPECT("Hindi phonetic: Enter puts the word in (" + q(ed->text()) + ")",
+               !ed->text().isEmpty() && ed->text().at(0).unicode() >= 0x0900 &&
+                   ed->text().at(0).unicode() <= 0x097F && !kb->composer()->isComposing());
+        EXPECT("Hindi phonetic: Hindi suggestions for it (" + q(ed->lastCompletionList().join(' ')) + ")",
+               listShown(ed) && !ed->lastCompletionList().isEmpty());
+        QTest::keyClick(ed, Qt::Key_Escape);
+    }
+    {
+        Editor *ed = freshTab(mw);
+        ed->applyConfig();
+        ed->setText(u("привет\n"));
+        ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+        kb->setLayoutId("ru-translit");
+        clicks(kb, {"AD10", "AD04", "AD08"});  // p r i
+        click(kb, "enter");
+        settle();
+        EXPECT("Russian translit: the document's привет is offered (" + q(ed->lastCompletionList().join(' ')) + ")",
+               listShown(ed) && ed->lastCompletionList().contains(u("привет")));
+        QTest::keyClick(ed, Qt::Key_Escape);
+    }
+}
+
 static void testNumerals(MainWindow &mw, VirtualKeyboard *kb) {
     std::printf("-- Hindi digits follow Preferences > Numbers\n");
     Config &cfg = Config::instance();
@@ -1200,6 +1239,7 @@ int main(int argc, char *argv[]) {
 
     testTheme(kb);
     testClicks(mw, kb);
+    testComposeSuggestions(mw, kb);
     testNumerals(mw, kb);
     testFocus(mw, kb);
     testPhysical(mw, kb);

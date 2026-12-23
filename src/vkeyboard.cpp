@@ -1215,6 +1215,7 @@ TypingComposer *VirtualKeyboard::composer() {
                 return RustCore::translitConvert(scheme, input, nativeDigits);
             },
             this);
+        connect(m_composer, &TypingComposer::wordPicked, this, &VirtualKeyboard::wordPicked);
     }
     return m_composer;
 }

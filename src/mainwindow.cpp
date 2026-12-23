@@ -8638,11 +8638,19 @@ void MainWindow::toggleAiDock() {
     setAiDockVisible(!isAiDockVisible());
 }
 
+// A word picked from a typing popup (Enter, a click), the window's or the
+// on-screen keyboard's: Hindi suggestions for it, counting the keys it took
+// toward the completion threshold. (The word's own characters ask for none.)
+static void suggestAfterPickedWord(QWidget *target, const QString &, const QString &typed) {
+    if (auto *ed = qobject_cast<Editor *>(target)) ed->showUnicodeWordCompletion(true, int(typed.size()));
+}
+
 VirtualKeyboard *MainWindow::ensureOnScreenKeyboard() {
     if (!m_vkb) {
         m_vkb = new VirtualKeyboard(this);
         m_vkb->setTargetFallback([this]() -> QWidget * { return currentEditor(); });
         connect(this, &MainWindow::themeChanged, m_vkb, &VirtualKeyboard::applyTheme);
+        connect(m_vkb, &VirtualKeyboard::wordPicked, this, &suggestAfterPickedWord);
         connect(m_vkb, &VirtualKeyboard::openChanged, this, [this](bool open) {
             if (m_vkbAct) m_vkbAct->setChecked(open);
             if (m_statusBar && m_statusBar->keyboardToggle())
@@ -9159,13 +9167,7 @@ void MainWindow::ensureTypingComposer() {
     // The indicator follows the focused field.
     m_typingFocusConn =
         connect(qApp, &QApplication::focusChanged, this, [this]() { updateTypingIndicator(); });
-    // A word picked from the typing popup (Enter, a click): Hindi suggestions
-    // for it, counting the keys it took toward the completion threshold.
-    connect(m_typing, &TypingComposer::wordPicked, this,
-            [](QWidget *target, const QString &, const QString &typed) {
-                if (auto *ed = qobject_cast<Editor *>(target))
-                    ed->showUnicodeWordCompletion(true, int(typed.size()));
-            });
+    connect(m_typing, &TypingComposer::wordPicked, this, &suggestAfterPickedWord);
     applyTypingSettings();
 }
 
