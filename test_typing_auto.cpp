@@ -30,6 +30,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
@@ -224,6 +225,52 @@ static void testEnglish(const QString &dir) {
     EXPECT("typing is off again everywhere", !mw.typingEnabled() && !indicatorOn(mw));
     Config::instance().typingAuto = -1;
     Config::instance().save();
+
+    std::printf("-- Apply: what the dialog shows is the new starting point\n");
+    int afterTick = -2, afterUntick = -2, afterRetick = -2;
+    withPreferences(mw, [&](QDialog *dlg) {
+        auto *cb = dlg->findChild<QCheckBox *>(QStringLiteral("typingAutoCheck"));
+        auto *box = dlg->findChild<QDialogButtonBox *>();
+        QPushButton *apply = box ? box->button(QDialogButtonBox::Apply) : nullptr;
+        if (!cb || !apply) return;
+        cb->setChecked(true);
+        apply->click();
+        afterTick = Config::instance().typingAuto;
+        cb->setChecked(false);
+        apply->click();
+        afterUntick = Config::instance().typingAuto;
+        cb->setChecked(true);
+        apply->click();
+        afterRetick = Config::instance().typingAuto;
+    });
+    EXPECT("tick, Apply: stores on", afterTick == 1);
+    EXPECT("untick, Apply: stores off", afterUntick == 0);
+    EXPECT("tick again, Apply: stores on", afterRetick == 1);
+    EXPECT("OK after that keeps on", Config::instance().typingAuto == 1);
+    Config::instance().typingAuto = -1;
+    Config::instance().save();
+
+    std::printf("-- a language switched with Apply: the box shows that language's default\n");
+    bool tickedForHindi = false, untickedForEnglish = false;
+    withPreferences(mw, [&](QDialog *dlg) {
+        auto *cb = dlg->findChild<QCheckBox *>(QStringLiteral("typingAutoCheck"));
+        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("uiLanguageCombo"));
+        auto *box = dlg->findChild<QDialogButtonBox *>();
+        QPushButton *apply = box ? box->button(QDialogButtonBox::Apply) : nullptr;
+        if (!cb || !combo || !apply || combo->findData(QStringLiteral("hi")) < 0) return;
+        combo->setCurrentIndex(combo->findData(QStringLiteral("hi")));
+        apply->click();
+        settle();
+        tickedForHindi = UiLanguage::inEffect() == QLatin1String("hi") && cb->isChecked();
+        combo->setCurrentIndex(combo->findData(QStringLiteral("en")));
+        apply->click();
+        settle();
+        untickedForEnglish = UiLanguage::inEffect() == QLatin1String("en") && !cb->isChecked();
+    });
+    EXPECT("Hindi applied: the box shows ticked", tickedForHindi);
+    EXPECT("English applied again: the box shows unticked", untickedForEnglish);
+    EXPECT("nothing stored: it still follows the language", Config::instance().typingAuto == -1);
+    EXPECT("the Hindi word list is still unread", !HindiWords::isLoaded());
     mw.close();
 }
 

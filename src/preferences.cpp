@@ -97,6 +97,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         bool env = false;     // NOTEPATRA_UI_LANGUAGE in effect, not yet overridden here
         int language = 0;     // langCombo index
         int typing = 0;       // typingCombo index
+        bool typingAuto = false;  // "Turn on typing automatically in text" as shown
     };
     auto start = std::make_shared<LanguageStart>();
     start->env = UiLanguage::startupCode(cfg.uiLanguage) != cfg.uiLanguage &&
@@ -162,8 +163,8 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
                                 "off in code files and in number, path and password fields. "
                                 "%1 still turns it on or off where you are.")
                                  .arg(Shortcuts::nativeText(Shortcuts::phoneticTyping())));
-    const bool typingAutoStart = npTypingAutoOn(cfg.typingAuto, UiLanguage::inEffect());
-    cbTypingAuto->setChecked(typingAutoStart);
+    start->typingAuto = npTypingAutoOn(cfg.typingAuto, UiLanguage::inEffect());
+    cbTypingAuto->setChecked(start->typingAuto);
     langLay->addWidget(cbTypingAuto);
     typingRow->setVisible(typingCombo->count() > 0);
     typingHint->setVisible(typingCombo->count() > 0);
@@ -586,7 +587,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             // Stored only once chosen: until then it follows the interface language.
             cfg2.typingScheme      = typingCombo->currentData().toString();
         }
-        if (cbTypingAuto->isChecked() != typingAutoStart)
+        if (cbTypingAuto->isChecked() != start->typingAuto)
             cfg2.typingAuto        = cbTypingAuto->isChecked() ? 1 : 0;
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
@@ -645,8 +646,14 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             if (idx >= 0) typingCombo->setCurrentIndex(idx);
         }
         syncNumeralsRow();
+        // Never changed, the box follows the interface language now in effect.
+        if (languageChanges) {
+            const QSignalBlocker block(cbTypingAuto);
+            cbTypingAuto->setChecked(npTypingAutoOn(cfg2.typingAuto, UiLanguage::inEffect()));
+        }
         start->language = langCombo->currentIndex();
         start->typing = typingCombo->currentIndex();
+        start->typingAuto = cbTypingAuto->isChecked();
         return true;
     };
 
