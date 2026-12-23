@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li>Open <strong>Settings › Preferences…</strong></li>
             <li>On the <strong>General</strong> tab, under <strong>Language</strong>, pick your language from <strong>Interface language</strong>.</li>
-            <li>Click <strong>OK</strong>. The new language takes effect the next time Notepatra starts.</li>
+            <li>Click <strong>OK</strong>. The new language takes effect at once, without a restart.</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>Switch any time</h3>
-                <p>Change it in <strong>Settings › Preferences › General › Language</strong>. The change takes effect the next time Notepatra starts, and English is always in the list.</p>
+                <p>Change it in <strong>Settings › Preferences › General › Language</strong>. The change takes effect as soon as you click OK or Apply, without a restart, and English is always in the list.</p>
             </div>
             <div class="feature-card">
                 <h3>AI and MCP stay in English</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>One switch back to 0–9</h3>
-                <p>With Hindi selected, Preferences › General › Language shows <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Pick <span lang="hi">अंग्रेज़ी (123)</span> for everyday digits; like the language, it takes effect at the next start.</p>
+                <p>With Hindi selected, Preferences › General › Language shows <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Pick <span lang="hi">अंग्रेज़ी (123)</span> for everyday digits; like the language, it takes effect at once.</p>
             </div>
             <div class="feature-card">
                 <h3>Devanagari at full size</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>Qt's buttons in Hindi</h3>
                 <p>Qt ships no Hindi translation of its own buttons, so Notepatra brings one: standard dialogs say <span lang="hi">ठीक है</span> and <span lang="hi">रद्द करें</span>, not OK and Cancel.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Typing that turns on by itself</h3>
+                <p>With Hindi selected, phonetic typing turns on by itself where you write text: plain text and Markdown files, new tabs, Noter and the AI prompt. It stays off in code files and in number, URL and password fields. <kbd>Ctrl+Shift+Space</kbd> still turns it on or off where you are, and <strong>Turn on typing automatically in text</strong> in Preferences › General › Language turns this on or off.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Hindi word suggestions</h3>
+                <p>As you type a Hindi word in the editor, a short list offers ways to finish it: words from the file you are writing first, then from your other open files, then from a list of 50,000 common Hindi words built into Notepatra.</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">Every other language uses everyday 0–9 digits.</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch <span class="note">German</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">umlauts, ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">Portuguese (Brazil)</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">accents</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span> <span class="note">Simplified Chinese</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">pinyin tones</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">Russian</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">Russian</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">translit</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">Phonetic typing also covers Marathi, Bengali, Tamil, Telugu, Gujarati, Punjabi, Kannada and Malayalam, although the interface is not translated into those languages yet.</p>
@@ -203,11 +211,12 @@
                     <li>Hindi first, then Marathi, Bengali, Tamil, Telugu, Gujarati, Punjabi, Kannada and Malayalam.</li>
                     <li>Korean Hangul, Japanese kana and Chinese pinyin with tone marks.</li>
                     <li>Accents for French, Spanish, German and Portuguese: <code>e'</code> → é, <code>u"</code> → ü.</li>
+                    <li>Russian in Cyrillic from translit: <span lang="ru">privet → привет</span>.</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>Virtual keyboard</h3>
-                <p>A floating keyboard for every supported language; open it with <kbd>Ctrl+Alt+K</kbd>. Click the keys with the mouse, or type on your own keyboard: each key types what the layout you picked has in its place, and lights up. Move it, resize it, make it see-through, or dock it at the bottom of the window. Handy when your keyboard has no key for the letter you need.</p>
+                <p>A floating keyboard for every supported language; open it with <kbd>Ctrl+Alt+K</kbd>. Click the keys with the mouse, or type on your own keyboard: each key types what the layout you picked has in its place, and lights up. Move it, resize it, make it see-through, or dock it at the bottom of the window. Handy when your keyboard has no key for the letter you need. It has 21 layouts and types into every text field, dialog and the terminal's command line; a keyboard button in the status bar and in each dialog opens it.</p>
             </div>
             <div class="feature-card">
                 <h3>Emoji &amp; Symbols</h3>

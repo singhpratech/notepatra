@@ -40,6 +40,9 @@ MCP_TOOL_COUNT=119
 # surface quotes it yet, so a new docs mention gets an assert_contains next to
 # the derive-gate.
 UI_LANGUAGE_COUNT=10
+# On-Screen Keyboard layouts: one per id in resources/keyboards/index.txt
+# (v0.1.140: 21, ru-translit added). Derived below; docs.html and llms.txt state it.
+VKB_LAYOUT_COUNT=21
 BACKEND_LIST="Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI"
 # BARE_BIN_MB removed v0.1.86 — verify-download-sizes.sh now downloads the
 # actual artifact and asserts byte count + stripped-vs-not, which is strictly
@@ -154,6 +157,22 @@ else
            "$derived_ui_language_count" "$UI_LANGUAGE_COUNT"
     FAIL=$((FAIL + 1))
 fi
+
+echo
+echo "── On-Screen Keyboard layout count derived from resources/keyboards/index.txt ──"
+derived_vkb_layout_count=$(grep -cvE '^[[:space:]]*(#|$)' resources/keyboards/index.txt 2>/dev/null || true)
+if [[ "$derived_vkb_layout_count" == "$VKB_LAYOUT_COUNT" ]]; then
+    printf "  ✓ resources/keyboards/index.txt lists %s layouts (matches VKB_LAYOUT_COUNT)\n" "$derived_vkb_layout_count"
+    PASS=$((PASS + 1))
+else
+    printf "  ✗ resources/keyboards/index.txt lists %s layouts but VKB_LAYOUT_COUNT=%s\n      bump VKB_LAYOUT_COUNT and every docs surface to match\n" \
+           "${derived_vkb_layout_count:-0}" "$VKB_LAYOUT_COUNT"
+    FAIL=$((FAIL + 1))
+fi
+assert_contains "docs.html shortcuts: $VKB_LAYOUT_COUNT keyboard layouts" \
+    docs/docs.html "On-Screen Keyboard (Tools menu, or the keyboard button in the status bar and in dialogs): $VKB_LAYOUT_COUNT layouts"
+assert_contains "llms.txt: $VKB_LAYOUT_COUNT keyboard layouts" \
+    docs/llms.txt "$VKB_LAYOUT_COUNT layouts"
 
 echo
 echo "── README.md ──"

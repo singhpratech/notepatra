@@ -30,8 +30,9 @@ Key facts:
 
 ## Languages (since v0.1.139)
 
-- The interface is available in 10 languages: English, Hindi, Japanese, Korean, French, Spanish, German, Brazilian Portuguese, Simplified Chinese and Russian. Choose one in Settings > Preferences > General > Language; it takes effect at the next start. Noter stays in English for now.
+- The interface is available in 10 languages: English, Hindi, Japanese, Korean, French, Spanish, German, Brazilian Portuguese, Simplified Chinese and Russian. Choose one in Settings > Preferences > General > Language; it takes effect at once, without a restart (since v0.1.140). Noter stays in English for now.
 - Hindi also shows the numbers the app reports (status bar, search counts) in Devanagari digits, with a Preferences switch back to 0-9, and translates Qt's own dialog buttons. Documents, the line-number margin and copied text keep 0-9.
+- Phonetic typing (Ctrl+Shift+Space) writes Hindi and eight more Indian languages, Korean, Japanese kana, Chinese pinyin with tone marks, French/Spanish/German/Portuguese accents and Russian (translit) from Latin letters. With the Hindi interface it turns on by itself in plain text, Markdown, Noter and the AI prompt (off in code), and Hindi words get suggestions from open documents and a bundled 50,000-word list. The On-Screen Keyboard (Ctrl+Alt+K, 21 layouts) types into every text field, dialog and the terminal's command line.
 - Text sent to AI models and everything on the MCP connection stay in English in every language, so models and MCP clients behave the same.
 - [Languages page](https://notepatra.org/languages.html); the home and Languages pages are translated: https://notepatra.org/hi/ /ja/ /ko/ /fr/ /es/ /de/ /pt/ /zh/ /ru/.
 
