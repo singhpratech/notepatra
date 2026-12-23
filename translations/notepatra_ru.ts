@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+391"/>
+        <location filename="../src/aipanel.cpp" line="+392"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Копировать код&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8210"/>
+        <location line="+8219"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Режим «Код» · например: Отрефакторить эту функцию / Добавить типы / Перевести на TypeScript</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Режим «Данные» · например: кратко описать этот CSV / показать топ-10 клиентов / график выручки по месяцам</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Введите сообщение и нажмите Enter, чтобы отправить…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">Недоступно, пока включён режим «Код» — в нём выводится только код, и блоки рассуждений помешали бы вставке кнопкой [Применить]. Чтобы видеть рассуждения, переключитесь в режим «Чат» или «Данные».</translation>
     </message>
     <message>
-        <location line="-7927"/>
+        <location line="-7936"/>
         <source>Manage Connections…</source>
         <translation>Управление подключениями…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1488"/>
+        <location line="+1497"/>
         <source>none sent</source>
         <translation>не отправлен</translation>
     </message>
     <message>
-        <location line="-1463"/>
+        <location line="-1472"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>Прикрепить изображение, PDF, DOCX, PPTX, код или любой текстовый файл как контекст</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2767"/>
+        <location line="+2776"/>
         <source>AI request failed.</source>
         <translation>Ошибка запроса к ИИ.</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2742"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Загружена: %1</translation>
@@ -552,7 +552,7 @@ URL GGUF: %5</translation>
         <translation>Выполните `ollama serve` (или запустите приложение Ollama), затем нажмите ↻, чтобы обновить</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+151"/>
         <source>AI client not ready</source>
         <translation>ИИ-клиент не готов</translation>
     </message>
@@ -988,7 +988,7 @@ URL GGUF: %5</translation>
         <translation>%1 %2 (%3 КБ) — будет добавлен как контекст. Нажмите на значок, чтобы удалить.</translation>
     </message>
     <message>
-        <location line="-7446"/>
+        <location line="-7455"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(поиск…)</translation>
@@ -1004,7 +1004,7 @@ URL GGUF: %5</translation>
         <translation>Настройки ИИ: лимит контекста</translation>
     </message>
     <message>
-        <location line="+2442"/>
+        <location line="+2451"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>Не отправлено: вы нажали «Остановить», пока вопрос ждал ответа сервера; ваш вопрос возвращён в поле ввода.</translation>
     </message>
@@ -2038,12 +2038,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>Этот запрос изменяет данные. Проверьте SQL перед выполнением.</translation>
     </message>
     <message>
-        <location line="-5941"/>
+        <location line="-5950"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Недоступно, пока включён режим «Код» — в нём выводится только код, и блоки рассуждений помешали бы командам «Вставить в позицию курсора» / «Заменить выделенное». Чтобы видеть рассуждения, переключитесь в режим «Чат» или «Данные».</translation>
     </message>
     <message>
-        <location line="+2199"/>
+        <location line="+2208"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>Ничего не добавляется — «Прикреплять открытый файл» выключено, или это сообщение не требует контекста рабочей области.</translation>
     </message>
@@ -3576,7 +3576,7 @@ No differences found.</source>
 <context>
     <name>DiagramEditor</name>
     <message>
-        <location filename="../src/diagram/diagram_editor.cpp" line="+48"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+49"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
         <translation>Создать</translation>
@@ -3634,12 +3634,12 @@ No differences found.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+219"/>
+        <location line="+222"/>
         <source>Import Mermaid</source>
         <translation>Импорт Mermaid</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-220"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
         <translation>Вставьте блок-схему Mermaid и преобразуйте её в .npd</translation>
     </message>
@@ -3694,7 +3694,7 @@ node b [Process]
 a -&gt; b : go</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+73"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
         <translation>%1 · %2 · разобрано без ошибок</translation>
@@ -4056,7 +4056,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>файл базы данных, запись в который ожидает %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2453"/>
+        <location filename="../src/mainwindow.cpp" line="+2460"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4070,7 +4070,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>изменение, одобренное для MCP-клиента</translation>
     </message>
     <message>
-        <location filename="../src/sql_notebook.cpp" line="+582"/>
+        <location filename="../src/sql_notebook.cpp" line="+587"/>
         <source>the SQL notebook</source>
         <translation>SQL-блокнот</translation>
     </message>
@@ -4149,13 +4149,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+317"/>
+        <location filename="../src/editor.cpp" line="+318"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 пкс, %2 пкс</translation>
     </message>
     <message numerus="yes">
-        <location line="+277"/>
+        <location line="+280"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4165,7 +4165,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+629"/>
+        <location line="+639"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>Выделите шестнадцатеричный код, например 1F525, или один символ.</translation>
     </message>
@@ -4210,7 +4210,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>Документ доступен только для чтения.</translation>
     </message>
     <message>
-        <location line="+514"/>
+        <location line="+524"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>«%1» не открыт: %2 ГБ превышает ваш лимит памяти %3 ГБ. Увеличьте его в разделе «Параметры → Правка → Большие файлы» и откройте файл снова.</translation>
     </message>
@@ -5205,7 +5205,7 @@ Notepatra может его открыть, но для загрузки нуж�
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+132"/>
+        <location filename="../src/fmtpanel.cpp" line="+144"/>
         <source>Show Diff</source>
         <translation>Показать различия</translation>
     </message>
@@ -5454,7 +5454,7 @@ Notepatra может его открыть, но для загрузки нуж�
 <context>
     <name>GitPanel</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+110"/>
+        <location filename="../src/gitpanel.cpp" line="+111"/>
         <source>SOURCE CONTROL</source>
         <translation>СИСТЕМА КОНТРОЛЯ ВЕРСИЙ</translation>
     </message>
@@ -5465,12 +5465,12 @@ Notepatra может его открыть, но для загрузки нуж�
     </message>
     <message>
         <location line="+12"/>
-        <location line="+665"/>
+        <location line="+668"/>
         <source>⎇  no repo</source>
         <translation>⎇  нет репозитория</translation>
     </message>
     <message>
-        <location line="-662"/>
+        <location line="-665"/>
         <source>Fetch</source>
         <translation>Получить</translation>
     </message>
@@ -5506,34 +5506,34 @@ Notepatra может его открыть, но для загрузки нуж�
     </message>
     <message>
         <location line="+46"/>
-        <location line="+570"/>
+        <location line="+573"/>
         <source>↓ Pull</source>
         <translation>↓ Извлечь</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-567"/>
+        <location line="+568"/>
         <source>↑ Push</source>
         <translation>↑ Отправить</translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-560"/>
         <source>Stash ▾</source>
         <translation>Спрятать ▾</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+723"/>
+        <location line="+726"/>
         <source>▸  HISTORY</source>
         <translation>▸  ИСТОРИЯ</translation>
     </message>
     <message>
-        <location line="-703"/>
+        <location line="-706"/>
         <source>Load 20 more</source>
         <translation>Загрузить ещё 20</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+165"/>
         <source>git command timed out</source>
         <translation>истекло время ожидания команды git</translation>
     </message>
@@ -5992,7 +5992,7 @@ Notepatra может его открыть, но для загрузки нуж�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1794"/>
+        <location filename="../src/mainwindow.cpp" line="-1800"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6316,7 +6316,7 @@ Notepatra может его открыть, но для загрузки нуж�
 </translation>
     </message>
     <message>
-        <location line="+264"/>
+        <location line="+265"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
         <translation>Показать или скрыть проводник файлов · отображается внутри панели ИИ, когда включён (Ctrl+Shift+E)</translation>
     </message>
@@ -6371,7 +6371,7 @@ Notepatra может его открыть, но для загрузки нуж�
         <translation>Открыть файлы</translation>
     </message>
     <message>
-        <location line="+2379"/>
+        <location line="+2384"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>Не удалось сохранить</translation>
@@ -6985,7 +6985,7 @@ Nothing was renamed.</source>
         <translation>Выполнить SQL-ячейку и перейти к следующей</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Show Symbol</source>
         <translation>Отображение символов</translation>
     </message>
@@ -7156,7 +7156,7 @@ EOL: %6</source>
         <translation>&amp;Инструменты</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>AI</source>
         <translation>ИИ</translation>
     </message>
@@ -7406,7 +7406,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 Вся обработка ЛОКАЛЬНАЯ. Ничего не покидает ваш компьютер.</translation>
     </message>
     <message>
-        <location line="-4441"/>
+        <location line="-4456"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7624,7 +7624,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2832"/>
+        <location line="+2838"/>
         <source>Save as UTF-8</source>
         <translation>Сохранить в UTF-8</translation>
     </message>
@@ -7772,7 +7772,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>&amp;Фонетический ввод</translation>
     </message>
     <message>
-        <location line="+741"/>
+        <location line="+750"/>
         <source>On-Screen Keyboard</source>
         <translation>Экранная клавиатура</translation>
     </message>
@@ -7975,7 +7975,7 @@ Continue?</source>
         <translation>&amp;Параметры...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Manage &amp;Fonts...</source>
         <translation>Управление &amp;шрифтами...</translation>
     </message>
@@ -8105,12 +8105,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2602"/>
+        <location line="+2632"/>
         <source>Compare</source>
         <translation>Сравнить</translation>
     </message>
     <message>
-        <location line="-2602"/>
+        <location line="-2632"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>Для сравнения нужны как минимум 2 открытые вкладки.</translation>
     </message>
@@ -8522,7 +8522,7 @@ Restart Notepatra.</source>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;Первый редактор, созданный для эпохи ИИ.&lt;/p&gt;&lt;p&gt;Молниеносный нативный редактор кода для Linux, macOS и Windows.&lt;br&gt;Нативный C++ + Rust. Без Electron.&lt;br&gt;Расширений файлов: %3 · лексеров языков: %4. Система плагинов. Файлы до 2 ГБ.&lt;br&gt;6 ИИ-бэкендов — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Никакой телеметрии.&lt;/p&gt;&lt;p&gt;Сайт: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Исходный код: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Идея — &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Создано с помощью Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2150"/>
+        <location line="+2188"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Ввод: %1</translation>
@@ -8532,7 +8532,7 @@ Restart Notepatra.</source>
         <translation type="vanished">Макрос воспроизведён раз: %1.</translation>
     </message>
     <message>
-        <location line="-2412"/>
+        <location line="-2450"/>
         <source>&amp;Save Current Macro...</source>
         <translation>&amp;Сохранить текущий макрос...</translation>
     </message>
@@ -9080,7 +9080,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra — уведомления при запуске</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+180"/>
         <source>File Deleted</source>
         <translation>Файл удалён</translation>
     </message>
@@ -9119,31 +9119,31 @@ Do you want to reload it?
         <translation>Очистить недавние файлы</translation>
     </message>
     <message>
-        <location line="+73"/>
-        <location line="+419"/>
+        <location line="+76"/>
+        <location line="+427"/>
         <source>Open file(s)</source>
         <translation>Открыть файлы</translation>
     </message>
     <message>
-        <location line="-415"/>
-        <location line="+419"/>
+        <location line="-423"/>
+        <location line="+427"/>
         <source>Open folder</source>
         <translation>Открыть папку</translation>
     </message>
     <message>
-        <location line="-408"/>
-        <location line="+419"/>
+        <location line="-416"/>
+        <location line="+427"/>
         <source>Workspace: %1</source>
         <translation>Рабочая область: %1</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+419"/>
+        <location line="-424"/>
+        <location line="+427"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>Рабочая область: %1 — включите режим «Код» на панели ИИ (%2), чтобы просматривать её.</translation>
     </message>
     <message>
-        <location line="-348"/>
+        <location line="-356"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>Вкладка %1: %2</translation>
@@ -9199,7 +9199,7 @@ Do you want to reload it?
         <translation>Выберите ПРАВЫЙ файл</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+278"/>
         <source>Welcome</source>
         <translation>Добро пожаловать</translation>
     </message>
@@ -10281,7 +10281,7 @@ Staged files:
 <context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+43"/>
+        <location filename="../src/statusbar.cpp" line="+44"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>длина : %1   строк : %2   слов : %3</translation>
@@ -10293,7 +10293,7 @@ Staged files:
         <translation>длина : %1   строк : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4374"/>
+        <location filename="../src/mainwindow.cpp" line="-4423"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>CR LF (Windows)</translation>
@@ -10323,17 +10323,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+92"/>
+        <location line="+101"/>
         <source>Click to change language</source>
         <translation>Нажмите, чтобы сменить синтаксис</translation>
     </message>
     <message>
-        <location line="-73"/>
+        <location line="-82"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
         <translation>Изменённые (несохранённые) строки · строки, сохранённые за сеанс</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>Phonetic typing is on. Click to change the language or turn it off</source>
         <translation>Фонетический ввод включён. Щёлкните, чтобы сменить язык или выключить его</translation>
     </message>
@@ -10709,7 +10709,7 @@ Staged files:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+188"/>
+        <location filename="../src/passwordgen.cpp" line="+189"/>
         <source>Press Generate.</source>
         <translation>Нажмите «Сгенерировать».</translation>
     </message>
@@ -10771,12 +10771,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+786"/>
+        <location line="+791"/>
         <source>Insert into editor</source>
         <translation>Вставить в редактор</translation>
     </message>
     <message>
-        <location line="-785"/>
+        <location line="-790"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10786,12 +10786,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+785"/>
+        <location line="+790"/>
         <source>Open in new tab</source>
         <translation>Открыть в новой вкладке</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-789"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10800,7 +10800,7 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 Попав в буфер редактора, значение больше не защищено гарантиями этой панели — несохранённый буфер записывается в файл сеанса, а его содержимое попадает в контекст ИИ.</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Password</source>
         <translation>Пароль</translation>
     </message>
@@ -11445,7 +11445,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+60"/>
+        <location filename="../src/preferences.cpp" line="+63"/>
         <source>Preferences</source>
         <translation>Параметры</translation>
     </message>
@@ -11460,7 +11460,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>Язык интерфейса:</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+35"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>Цифры:</translation>
@@ -11478,12 +11478,11 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>Арабские (123)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Takes effect the next time Notepatra starts.</source>
-        <translation>Вступит в силу при следующем запуске Notepatra.</translation>
+        <translation type="vanished">Вступит в силу при следующем запуске Notepatra.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+11"/>
         <source>Typing language:</source>
         <translation>Язык ввода:</translation>
     </message>
@@ -11794,7 +11793,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>Оставьте пустым, чтобы использовать адрес по умолчанию для выбранного бэкенда</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+22"/>
         <source>API Key:</source>
         <translation>API-ключ:</translation>
     </message>
@@ -11814,7 +11813,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>ИИ</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+24"/>
         <source>Invalid Base URL</source>
         <translation>Недопустимый базовый URL</translation>
     </message>
@@ -11830,12 +11829,12 @@ Or leave empty to use the default for the chosen backend.</source>
 Или оставьте поле пустым, чтобы использовать адрес по умолчанию для выбранного бэкенда.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+5"/>
         <source>Insecure Base URL</source>
         <translation>Небезопасный базовый URL</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-73"/>
         <source>The Base URL uses http:// to a public host. Your API key would be sent in plaintext and visible to anyone on the network path.
 
 Use https:// or leave the Base URL empty.</source>
@@ -11844,7 +11843,7 @@ Use https:// or leave the Base URL empty.</source>
 Используйте https:// или оставьте базовый URL пустым.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+78"/>
         <source>Non-vendor Base URL</source>
         <translation>Базовый URL не от поставщика</translation>
     </message>
@@ -13281,7 +13280,7 @@ Sending…</source>
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="-533"/>
+        <location filename="../src/sql_notebook.cpp" line="-537"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -13321,12 +13320,12 @@ Sending…</source>
         <translation>Совет: добавьте строки -- %%, чтобы разбить этот файл на ячейки</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
         <translation>Без строк -- %% сочетание %1 выполняет инструкцию под курсором.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
         <translation>Ячеек SQL пока нет. Разбейте файл на ячейки строками, содержащими -- %%</translation>
     </message>
@@ -14013,7 +14012,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>VirtualKeyboard</name>
     <message>
-        <location filename="../src/vkeyboard.cpp" line="+239"/>
+        <location filename="../src/vkeyboard.cpp" line="+258"/>
         <source>Keys</source>
         <translation>Клавиши</translation>
     </message>
@@ -14061,12 +14060,15 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+31"/>
         <location line="+10"/>
-        <location line="+94"/>
+        <location line="+112"/>
+        <location line="+898"/>
+        <location line="+45"/>
+        <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>Экранная клавиатура</translation>
     </message>
     <message>
-        <location line="-32"/>
+        <location line="-1018"/>
         <source>Drag to move · resize from the corner</source>
         <translation>Перетащите, чтобы переместить · потяните за угол, чтобы изменить размер</translation>
     </message>
@@ -14113,7 +14115,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>Закрыть клавиатуру</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+247"/>
         <source>Float</source>
         <translation>Открепить</translation>
     </message>
@@ -14133,7 +14135,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>Закрепить клавиатуру внизу окна</translation>
     </message>
     <message>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>Key pressed: %1</source>
         <translation>Нажата клавиша: %1</translation>
     </message>
@@ -14152,7 +14154,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+221"/>
+        <location filename="../src/welcome.cpp" line="+238"/>
         <source>Welcome to Notepatra</source>
         <translation>Добро пожаловать в Notepatra</translation>
     </message>

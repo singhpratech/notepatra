@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+391"/>
+        <location filename="../src/aipanel.cpp" line="+392"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ 코드 복사&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8210"/>
+        <location line="+8219"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>코딩 모드 · 예: 이 함수 리팩터링 / 타입 추가 / TypeScript로 변환</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>데이터 모드 · 예: 이 CSV 요약 / 상위 10개 고객 표시 / 월별 매출 차트</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Type a message and press Enter to send…</source>
         <translation>메시지를 입력하고 Enter 키를 눌러 보내세요…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 [적용] 버튼의 붙여넣기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="-7927"/>
+        <location line="-7936"/>
         <source>Manage Connections…</source>
         <translation>연결 관리…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1488"/>
+        <location line="+1497"/>
         <source>none sent</source>
         <translation>보낸 내용 없음</translation>
     </message>
     <message>
-        <location line="-1463"/>
+        <location line="-1472"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>이미지, PDF, DOCX, PPTX, 코드 또는 모든 텍스트 파일을 컨텍스트로 첨부</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2767"/>
+        <location line="+2776"/>
         <source>AI request failed.</source>
         <translation>AI 요청에 실패했습니다.</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2742"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 불러옴: %1</translation>
@@ -550,7 +550,7 @@ GGUF URL: %5</translation>
         <translation>`ollama serve`를 실행(또는 Ollama 앱 시작)한 다음 ↻을 클릭하여 새로 고치세요</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+151"/>
         <source>AI client not ready</source>
         <translation>AI 클라이언트가 준비되지 않았습니다</translation>
     </message>
@@ -976,7 +976,7 @@ GGUF URL: %5</translation>
         <translation>%1 %2 (%3 KB) — 컨텍스트로 포함됩니다. 제거하려면 칩을 클릭하세요.</translation>
     </message>
     <message>
-        <location line="-7446"/>
+        <location line="-7455"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(감지 중…)</translation>
@@ -992,7 +992,7 @@ GGUF URL: %5</translation>
         <translation>AI 설정: 컨텍스트 한도</translation>
     </message>
     <message>
-        <location line="+2442"/>
+        <location line="+2451"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>전송되지 않았습니다: 서버를 기다리는 동안 중지했습니다. 질문이 입력란으로 돌아왔습니다.</translation>
     </message>
@@ -2022,12 +2022,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>이 쿼리는 데이터를 변경합니다. 실행하기 전에 SQL을 검토하세요.</translation>
     </message>
     <message>
-        <location line="-5941"/>
+        <location line="-5950"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>코딩 모드에서는 사용할 수 없습니다 — 코딩 모드는 코드만 출력하므로 추론 블록이 커서 위치에 삽입 / 선택 영역 바꾸기를 방해합니다. 생각 모드를 사용하려면 채팅 또는 데이터로 전환하세요.</translation>
     </message>
     <message>
-        <location line="+2199"/>
+        <location line="+2208"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>추가되는 내용이 없습니다 — 열린 파일 자동 첨부가 꺼져 있거나 이 메시지는 작업 영역 컨텍스트를 사용하지 않습니다.</translation>
     </message>
@@ -3552,7 +3552,7 @@ No differences found.</source>
 <context>
     <name>DiagramEditor</name>
     <message>
-        <location filename="../src/diagram/diagram_editor.cpp" line="+48"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+49"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
         <translation>새로 만들기</translation>
@@ -3610,12 +3610,12 @@ No differences found.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+219"/>
+        <location line="+222"/>
         <source>Import Mermaid</source>
         <translation>Mermaid 가져오기</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-220"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
         <translation>Mermaid 순서도를 붙여넣어 .npd로 변환</translation>
     </message>
@@ -3670,7 +3670,7 @@ node b [Process]
 a -&gt; b : go</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+73"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
         <translation>%1 · %2 · 구문 분석 오류 없음</translation>
@@ -4026,7 +4026,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1이(가) 쓰려고 기다리는 데이터베이스 파일</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2453"/>
+        <location filename="../src/mainwindow.cpp" line="+2460"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4040,7 +4040,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>MCP 클라이언트를 위해 승인된 변경</translation>
     </message>
     <message>
-        <location filename="../src/sql_notebook.cpp" line="+582"/>
+        <location filename="../src/sql_notebook.cpp" line="+587"/>
         <source>the SQL notebook</source>
         <translation>SQL 노트북</translation>
     </message>
@@ -4119,13 +4119,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+317"/>
+        <location filename="../src/editor.cpp" line="+318"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1px, %2px</translation>
     </message>
     <message numerus="yes">
-        <location line="+277"/>
+        <location line="+280"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4133,7 +4133,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+629"/>
+        <location line="+639"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>1F525 같은 16진수 코드나 문자 하나를 선택하세요.</translation>
     </message>
@@ -4178,7 +4178,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>문서가 읽기 전용입니다.</translation>
     </message>
     <message>
-        <location line="+514"/>
+        <location line="+524"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot;을(를) 열지 않았습니다: %2 GB가 메모리 한도 %3 GB를 초과합니다. 환경 설정 → 편집 → 대용량 파일에서 한도를 높인 다음 파일을 다시 여세요.</translation>
     </message>
@@ -5151,7 +5151,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+132"/>
+        <location filename="../src/fmtpanel.cpp" line="+144"/>
         <source>Show Diff</source>
         <translation>차이 보기</translation>
     </message>
@@ -5388,7 +5388,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
 <context>
     <name>GitPanel</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+110"/>
+        <location filename="../src/gitpanel.cpp" line="+111"/>
         <source>SOURCE CONTROL</source>
         <translation>소스 제어</translation>
     </message>
@@ -5399,12 +5399,12 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
     </message>
     <message>
         <location line="+12"/>
-        <location line="+665"/>
+        <location line="+668"/>
         <source>⎇  no repo</source>
         <translation>⎇  저장소 없음</translation>
     </message>
     <message>
-        <location line="-662"/>
+        <location line="-665"/>
         <source>Fetch</source>
         <translation>페치</translation>
     </message>
@@ -5440,34 +5440,34 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
     </message>
     <message>
         <location line="+46"/>
-        <location line="+570"/>
+        <location line="+573"/>
         <source>↓ Pull</source>
         <translation>↓ 풀</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-567"/>
+        <location line="+568"/>
         <source>↑ Push</source>
         <translation>↑ 푸시</translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-560"/>
         <source>Stash ▾</source>
         <translation>스태시 ▾</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+723"/>
+        <location line="+726"/>
         <source>▸  HISTORY</source>
         <translation>▸  기록</translation>
     </message>
     <message>
-        <location line="-703"/>
+        <location line="-706"/>
         <source>Load 20 more</source>
         <translation>20개 더 불러오기</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+165"/>
         <source>git command timed out</source>
         <translation>git 명령 시간이 초과되었습니다</translation>
     </message>
@@ -5916,7 +5916,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1794"/>
+        <location filename="../src/mainwindow.cpp" line="-1800"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6240,7 +6240,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
 </translation>
     </message>
     <message>
-        <location line="+264"/>
+        <location line="+265"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
         <translation>파일 탐색기 전환 · 켜면 AI 도크 안에 표시됨 (Ctrl+Shift+E)</translation>
     </message>
@@ -6295,7 +6295,7 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location line="+2379"/>
+        <location line="+2384"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>저장 실패</translation>
@@ -6909,7 +6909,7 @@ Nothing was renamed.</source>
         <translation>SQL 셀 실행 후 다음으로 이동</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Show Symbol</source>
         <translation>기호 표시</translation>
     </message>
@@ -7080,7 +7080,7 @@ EOL: %6</translation>
         <translation>도구(&amp;T)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>AI</source>
         <translation>AI</translation>
     </message>
@@ -7330,7 +7330,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 모든 처리는 로컬에서 이루어집니다. 컴퓨터 밖으로 아무것도 나가지 않습니다.</translation>
     </message>
     <message>
-        <location line="-4441"/>
+        <location line="-4456"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7548,7 +7548,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2832"/>
+        <location line="+2838"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8로 저장</translation>
     </message>
@@ -7696,7 +7696,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>음역 입력(&amp;P)</translation>
     </message>
     <message>
-        <location line="+741"/>
+        <location line="+750"/>
         <source>On-Screen Keyboard</source>
         <translation>화상 키보드</translation>
     </message>
@@ -7899,7 +7899,7 @@ Continue?</source>
         <translation>환경 설정(&amp;P)...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Manage &amp;Fonts...</source>
         <translation>글꼴 관리(&amp;F)...</translation>
     </message>
@@ -8029,12 +8029,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2602"/>
+        <location line="+2632"/>
         <source>Compare</source>
         <translation>비교</translation>
     </message>
     <message>
-        <location line="-2602"/>
+        <location line="-2632"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>비교하려면 탭이 2개 이상 열려 있어야 합니다.</translation>
     </message>
@@ -8444,7 +8444,7 @@ Notepatra를 다시 시작하세요.</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 시대를 위해 만든 최초의 편집기.&lt;/p&gt;&lt;p&gt;Linux, macOS, Windows용 초고속 네이티브 코드 편집기.&lt;br&gt;네이티브 C++ + Rust. Electron 없음.&lt;br&gt;파일 확장자 %3개 · 언어 렉서 %4개. 플러그인 시스템. 2 GB 파일.&lt;br&gt;AI 백엔드 6개 — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. 원격 분석 없음.&lt;/p&gt;&lt;p&gt;웹사이트: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;소스: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;구상: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Claude로 제작.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2150"/>
+        <location line="+2188"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>음역 입력: %1</translation>
@@ -8454,7 +8454,7 @@ Notepatra를 다시 시작하세요.</translation>
         <translation type="vanished">매크로를 %1회 재생했습니다.</translation>
     </message>
     <message>
-        <location line="-2412"/>
+        <location line="-2450"/>
         <source>&amp;Save Current Macro...</source>
         <translation>현재 매크로 저장(&amp;S)...</translation>
     </message>
@@ -9000,7 +9000,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra — 시작 알림</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+180"/>
         <source>File Deleted</source>
         <translation>파일 삭제됨</translation>
     </message>
@@ -9039,31 +9039,31 @@ Do you want to reload it?
         <translation>최근 파일 목록 지우기</translation>
     </message>
     <message>
-        <location line="+73"/>
-        <location line="+419"/>
+        <location line="+76"/>
+        <location line="+427"/>
         <source>Open file(s)</source>
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location line="-415"/>
-        <location line="+419"/>
+        <location line="-423"/>
+        <location line="+427"/>
         <source>Open folder</source>
         <translation>폴더 열기</translation>
     </message>
     <message>
-        <location line="-408"/>
-        <location line="+419"/>
+        <location line="-416"/>
+        <location line="+427"/>
         <source>Workspace: %1</source>
         <translation>작업 영역: %1</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+419"/>
+        <location line="-424"/>
+        <location line="+427"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>작업 영역을 %1(으)로 설정했습니다 — 찾아보려면 AI 도크(%2)에서 코딩 모드를 켜세요.</translation>
     </message>
     <message>
-        <location line="-348"/>
+        <location line="-356"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>탭 %1: %2</translation>
@@ -9119,7 +9119,7 @@ Do you want to reload it?
         <translation>오른쪽 파일 선택</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+278"/>
         <source>Welcome</source>
         <translation>시작 화면</translation>
     </message>
@@ -10171,7 +10171,7 @@ Staged files:
 <context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+43"/>
+        <location filename="../src/statusbar.cpp" line="+44"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>길이 : %1   줄 : %2   단어 : %3</translation>
@@ -10183,7 +10183,7 @@ Staged files:
         <translation>길이 : %1   줄 : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4374"/>
+        <location filename="../src/mainwindow.cpp" line="-4423"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows 형식 (CR LF)</translation>
@@ -10213,17 +10213,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+92"/>
+        <location line="+101"/>
         <source>Click to change language</source>
         <translation>클릭하여 언어 변경</translation>
     </message>
     <message>
-        <location line="-73"/>
+        <location line="-82"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
         <translation>수정된(저장되지 않은) 줄 · 이번 세션에서 저장된 줄</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>Phonetic typing is on. Click to change the language or turn it off</source>
         <translation>음역 입력이 켜져 있습니다. 언어를 바꾸거나 끄려면 클릭하세요</translation>
     </message>
@@ -10597,7 +10597,7 @@ Staged files:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+188"/>
+        <location filename="../src/passwordgen.cpp" line="+189"/>
         <source>Press Generate.</source>
         <translation>생성을 누르세요.</translation>
     </message>
@@ -10659,12 +10659,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+786"/>
+        <location line="+791"/>
         <source>Insert into editor</source>
         <translation>편집기에 삽입</translation>
     </message>
     <message>
-        <location line="-785"/>
+        <location line="-790"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10674,12 +10674,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+785"/>
+        <location line="+790"/>
         <source>Open in new tab</source>
         <translation>새 탭에서 열기</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-789"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10688,7 +10688,7 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 편집기 버퍼에 들어가면 더 이상 이 패널의 보장이 적용되지 않습니다 — 저장되지 않은 버퍼는 세션 파일에 기록되며 그 내용이 AI 컨텍스트에 포함됩니다.</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Password</source>
         <translation>비밀번호</translation>
     </message>
@@ -11333,7 +11333,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+60"/>
+        <location filename="../src/preferences.cpp" line="+63"/>
         <source>Preferences</source>
         <translation>환경 설정</translation>
     </message>
@@ -11348,7 +11348,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>인터페이스 언어:</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+35"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>숫자:</translation>
@@ -11366,12 +11366,11 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>영어(123)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Takes effect the next time Notepatra starts.</source>
-        <translation>Notepatra를 다음에 시작할 때 적용됩니다.</translation>
+        <translation type="vanished">Notepatra를 다음에 시작할 때 적용됩니다.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+11"/>
         <source>Typing language:</source>
         <translation>음역 입력 언어:</translation>
     </message>
@@ -11682,7 +11681,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>선택한 백엔드의 기본값을 사용하려면 비워 두세요</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+22"/>
         <source>API Key:</source>
         <translation>API 키:</translation>
     </message>
@@ -11702,7 +11701,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>AI</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+24"/>
         <source>Invalid Base URL</source>
         <translation>잘못된 기본 URL</translation>
     </message>
@@ -11718,12 +11717,12 @@ Or leave empty to use the default for the chosen backend.</source>
 또는 선택한 백엔드의 기본값을 사용하려면 비워 두세요.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+5"/>
         <source>Insecure Base URL</source>
         <translation>안전하지 않은 기본 URL</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-73"/>
         <source>The Base URL uses http:// to a public host. Your API key would be sent in plaintext and visible to anyone on the network path.
 
 Use https:// or leave the Base URL empty.</source>
@@ -11732,7 +11731,7 @@ Use https:// or leave the Base URL empty.</source>
 https://를 사용하거나 기본 URL을 비워 두세요.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+78"/>
         <source>Non-vendor Base URL</source>
         <translation>공급업체가 아닌 기본 URL</translation>
     </message>
@@ -13131,7 +13130,7 @@ Sending…</source>
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="-533"/>
+        <location filename="../src/sql_notebook.cpp" line="-537"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -13169,12 +13168,12 @@ Sending…</source>
         <translation>팁: -- %% 줄을 추가하여 이 파일을 셀로 나누세요</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
         <translation>-- %% 줄이 없으면 %1은(는) 커서 위치의 문을 실행합니다.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
         <translation>아직 SQL 셀이 없습니다. -- %%가 포함된 줄로 파일을 셀로 나누세요</translation>
     </message>
@@ -13857,7 +13856,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>VirtualKeyboard</name>
     <message>
-        <location filename="../src/vkeyboard.cpp" line="+239"/>
+        <location filename="../src/vkeyboard.cpp" line="+258"/>
         <source>Keys</source>
         <translation>키</translation>
     </message>
@@ -13906,12 +13905,15 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+31"/>
         <location line="+10"/>
-        <location line="+94"/>
+        <location line="+112"/>
+        <location line="+898"/>
+        <location line="+45"/>
+        <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>화상 키보드</translation>
     </message>
     <message>
-        <location line="-32"/>
+        <location line="-1018"/>
         <source>Drag to move · resize from the corner</source>
         <translation>끌어서 이동 · 모서리에서 크기 조정</translation>
     </message>
@@ -13958,7 +13960,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>키보드 닫기</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+247"/>
         <source>Float</source>
         <translation>띄우기</translation>
     </message>
@@ -13978,7 +13980,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>키보드를 창 아래쪽에 도킹</translation>
     </message>
     <message>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>Key pressed: %1</source>
         <translation>누른 키: %1</translation>
     </message>
@@ -13997,7 +13999,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+221"/>
+        <location filename="../src/welcome.cpp" line="+238"/>
         <source>Welcome to Notepatra</source>
         <translation>Notepatra에 오신 것을 환영합니다</translation>
     </message>

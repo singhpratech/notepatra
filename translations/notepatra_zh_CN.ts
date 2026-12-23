@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+391"/>
+        <location filename="../src/aipanel.cpp" line="+392"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ 复制代码&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8210"/>
+        <location line="+8219"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>编程模式 · 例如 重构此函数 / 添加类型 / 翻译为 TypeScript</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>数据模式 · 例如 汇总此 CSV / 显示前 10 名客户 / 按月绘制收入图表</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Type a message and press Enter to send…</source>
         <translation>输入消息并按 Enter 发送…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">编程模式开启时禁用——编程模式强制只输出代码，推理块会干扰 [应用] 按钮的粘贴。切换到聊天或数据模式以使用思考模式。</translation>
     </message>
     <message>
-        <location line="-7927"/>
+        <location line="-7936"/>
         <source>Manage Connections…</source>
         <translation>管理连接…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1488"/>
+        <location line="+1497"/>
         <source>none sent</source>
         <translation>未发送</translation>
     </message>
     <message>
-        <location line="-1463"/>
+        <location line="-1472"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>附加图像、PDF、DOCX、PPTX、代码或任意文本文件作为上下文</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2767"/>
+        <location line="+2776"/>
         <source>AI request failed.</source>
         <translation>AI 请求失败。</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2742"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 已加载：%1</translation>
@@ -550,7 +550,7 @@ GGUF URL：%5</translation>
         <translation>运行 `ollama serve`（或启动 Ollama 应用）；然后点击 ↻ 刷新</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+151"/>
         <source>AI client not ready</source>
         <translation>AI 客户端未就绪</translation>
     </message>
@@ -976,7 +976,7 @@ GGUF URL：%5</translation>
         <translation>%1 %2（%3 KB）——将作为上下文包含在内。点击标签可移除。</translation>
     </message>
     <message>
-        <location line="-7446"/>
+        <location line="-7455"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>（正在检测…）</translation>
@@ -992,7 +992,7 @@ GGUF URL：%5</translation>
         <translation>AI 设置：上下文限制</translation>
     </message>
     <message>
-        <location line="+2442"/>
+        <location line="+2451"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>未发送：在等待服务器期间你点击了“停止”；你的问题已放回输入框。</translation>
     </message>
@@ -2022,12 +2022,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>此查询会更改数据。请在运行前审阅 SQL。</translation>
     </message>
     <message>
-        <location line="-5941"/>
+        <location line="-5950"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>编程模式开启时禁用——编程模式强制只输出代码，推理块会干扰“在光标处插入”/“替换选区”。切换到聊天或数据模式以使用思考模式。</translation>
     </message>
     <message>
-        <location line="+2199"/>
+        <location line="+2208"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>不会前置任何内容——“自动附加打开的文件”已关闭，或此消息不会触发工作区上下文。</translation>
     </message>
@@ -3552,7 +3552,7 @@ No differences found.</source>
 <context>
     <name>DiagramEditor</name>
     <message>
-        <location filename="../src/diagram/diagram_editor.cpp" line="+48"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+49"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
         <translation>新建</translation>
@@ -3610,12 +3610,12 @@ No differences found.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+219"/>
+        <location line="+222"/>
         <source>Import Mermaid</source>
         <translation>导入 Mermaid</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-220"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
         <translation>粘贴 Mermaid 流程图并将其转换为 .npd</translation>
     </message>
@@ -3670,7 +3670,7 @@ node b [Process]
 a -&gt; b : go</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+73"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
         <translation>%1 · %2 · 解析无误</translation>
@@ -4026,7 +4026,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>数据库文件（%1 正在等待写入）</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2453"/>
+        <location filename="../src/mainwindow.cpp" line="+2460"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+904"/>
@@ -4040,7 +4040,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>为 MCP 客户端批准的一项更改</translation>
     </message>
     <message>
-        <location filename="../src/sql_notebook.cpp" line="+582"/>
+        <location filename="../src/sql_notebook.cpp" line="+587"/>
         <source>the SQL notebook</source>
         <translation>SQL 笔记本</translation>
     </message>
@@ -4119,13 +4119,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+317"/>
+        <location filename="../src/editor.cpp" line="+318"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 像素，%2 像素</translation>
     </message>
     <message numerus="yes">
-        <location line="+277"/>
+        <location line="+280"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4133,7 +4133,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+629"/>
+        <location line="+639"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>请选择一个十六进制代码（如 1F525）或一个字符。</translation>
     </message>
@@ -4178,7 +4178,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>文档为只读。</translation>
     </message>
     <message>
-        <location line="+514"/>
+        <location line="+524"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>未打开“%1”：%2 GB 超出了 %3 GB 的内存上限。请在“首选项 → 编辑 → 大文件”中提高上限，然后重新打开该文件。</translation>
     </message>
@@ -5151,7 +5151,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+132"/>
+        <location filename="../src/fmtpanel.cpp" line="+144"/>
         <source>Show Diff</source>
         <translation>显示差异</translation>
     </message>
@@ -5388,7 +5388,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>GitPanel</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+110"/>
+        <location filename="../src/gitpanel.cpp" line="+111"/>
         <source>SOURCE CONTROL</source>
         <translation>源代码管理</translation>
     </message>
@@ -5399,12 +5399,12 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     </message>
     <message>
         <location line="+12"/>
-        <location line="+665"/>
+        <location line="+668"/>
         <source>⎇  no repo</source>
         <translation>⎇  无仓库</translation>
     </message>
     <message>
-        <location line="-662"/>
+        <location line="-665"/>
         <source>Fetch</source>
         <translation>抓取</translation>
     </message>
@@ -5440,34 +5440,34 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
     </message>
     <message>
         <location line="+46"/>
-        <location line="+570"/>
+        <location line="+573"/>
         <source>↓ Pull</source>
         <translation>↓ 拉取</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-567"/>
+        <location line="+568"/>
         <source>↑ Push</source>
         <translation>↑ 推送</translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-560"/>
         <source>Stash ▾</source>
         <translation>储藏 ▾</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+723"/>
+        <location line="+726"/>
         <source>▸  HISTORY</source>
         <translation>▸  历史记录</translation>
     </message>
     <message>
-        <location line="-703"/>
+        <location line="-706"/>
         <source>Load 20 more</source>
         <translation>再加载 20 条</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+165"/>
         <source>git command timed out</source>
         <translation>git 命令超时</translation>
     </message>
@@ -5916,7 +5916,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1794"/>
+        <location filename="../src/mainwindow.cpp" line="-1800"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6240,7 +6240,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
 </translation>
     </message>
     <message>
-        <location line="+264"/>
+        <location line="+265"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
         <translation>切换文件资源管理器 · 开启时显示在 AI 停靠面板内（Ctrl+Shift+E）</translation>
     </message>
@@ -6295,7 +6295,7 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="+2379"/>
+        <location line="+2384"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
@@ -6909,7 +6909,7 @@ Nothing was renamed.</source>
         <translation>运行 SQL 单元格并前进</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Show Symbol</source>
         <translation>显示符号</translation>
     </message>
@@ -7080,7 +7080,7 @@ EOL: %6</source>
         <translation>工具(&amp;T)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>AI</source>
         <translation>AI</translation>
     </message>
@@ -7330,7 +7330,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
-        <location line="-4441"/>
+        <location line="-4456"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7548,7 +7548,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2832"/>
+        <location line="+2838"/>
         <source>Save as UTF-8</source>
         <translation>以 UTF-8 保存</translation>
     </message>
@@ -7696,7 +7696,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>音译输入(&amp;P)</translation>
     </message>
     <message>
-        <location line="+741"/>
+        <location line="+750"/>
         <source>On-Screen Keyboard</source>
         <translation>屏幕键盘</translation>
     </message>
@@ -7899,7 +7899,7 @@ Continue?</source>
         <translation>首选项(&amp;P)...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Manage &amp;Fonts...</source>
         <translation>管理字体(&amp;F)...</translation>
     </message>
@@ -8029,12 +8029,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2602"/>
+        <location line="+2632"/>
         <source>Compare</source>
         <translation>比较</translation>
     </message>
     <message>
-        <location line="-2602"/>
+        <location line="-2632"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>至少需要打开 2 个标签页才能比较。</translation>
     </message>
@@ -8444,7 +8444,7 @@ Restart Notepatra.</source>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;首款为 AI 时代打造的编辑器。&lt;/p&gt;&lt;p&gt;适用于 Linux、macOS 和 Windows 的极速原生代码编辑器。&lt;br&gt;原生 C++ + Rust。不使用 Electron。&lt;br&gt;%3 种文件扩展名 · %4 种语言词法分析器。插件系统。支持 2 GB 文件。&lt;br&gt;6 种 AI 后端——Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。零遥测。&lt;/p&gt;&lt;p&gt;网站：&lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;源代码：&lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;由 &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt; 构想。使用 Claude 构建。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2150"/>
+        <location line="+2188"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>输入：%1</translation>
@@ -8454,7 +8454,7 @@ Restart Notepatra.</source>
         <translation type="vanished">宏已回放 %1 次。</translation>
     </message>
     <message>
-        <location line="-2412"/>
+        <location line="-2450"/>
         <source>&amp;Save Current Macro...</source>
         <translation>保存当前宏(&amp;S)...</translation>
     </message>
@@ -9000,7 +9000,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra——启动通知</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+180"/>
         <source>File Deleted</source>
         <translation>文件已删除</translation>
     </message>
@@ -9039,31 +9039,31 @@ Do you want to reload it?
         <translation>清除最近的文件</translation>
     </message>
     <message>
-        <location line="+73"/>
-        <location line="+419"/>
+        <location line="+76"/>
+        <location line="+427"/>
         <source>Open file(s)</source>
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="-415"/>
-        <location line="+419"/>
+        <location line="-423"/>
+        <location line="+427"/>
         <source>Open folder</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <location line="-408"/>
-        <location line="+419"/>
+        <location line="-416"/>
+        <location line="+427"/>
         <source>Workspace: %1</source>
         <translation>工作区：%1</translation>
     </message>
     <message>
-        <location line="-416"/>
-        <location line="+419"/>
+        <location line="-424"/>
+        <location line="+427"/>
         <source>Workspace set to %1 — enable Coding mode in the AI dock (%2) to browse it.</source>
         <translation>工作区已设为 %1——在 AI 停靠面板（%2）中启用编程模式即可浏览。</translation>
     </message>
     <message>
-        <location line="-348"/>
+        <location line="-356"/>
         <source>Tab %1: %2</source>
         <extracomment>Compare picker entry: %1 = tab number, %2 = tab or file name.</extracomment>
         <translation>标签页 %1：%2</translation>
@@ -9119,7 +9119,7 @@ Do you want to reload it?
         <translation>选择右侧文件</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+278"/>
         <source>Welcome</source>
         <translation>欢迎</translation>
     </message>
@@ -10171,7 +10171,7 @@ Staged files:
 <context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+43"/>
+        <location filename="../src/statusbar.cpp" line="+44"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>长度：%1   行数：%2   字数：%3</translation>
@@ -10183,7 +10183,7 @@ Staged files:
         <translation>长度：%1   行数：%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4374"/>
+        <location filename="../src/mainwindow.cpp" line="-4423"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows（CR LF）</translation>
@@ -10213,17 +10213,17 @@ Staged files:
     </message>
     <message>
         <location line="+3"/>
-        <location line="+92"/>
+        <location line="+101"/>
         <source>Click to change language</source>
         <translation>点击以更改语言</translation>
     </message>
     <message>
-        <location line="-73"/>
+        <location line="-82"/>
         <source>Modified (unsaved) lines · saved-this-session lines</source>
         <translation>已修改（未保存）的行 · 本次会话已保存的行</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>Phonetic typing is on. Click to change the language or turn it off</source>
         <translation>音译输入已开启。单击可更改语言或将其关闭</translation>
     </message>
@@ -10597,7 +10597,7 @@ Staged files:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+188"/>
+        <location filename="../src/passwordgen.cpp" line="+189"/>
         <source>Press Generate.</source>
         <translation>请按“生成”。</translation>
     </message>
@@ -10659,12 +10659,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+786"/>
+        <location line="+791"/>
         <source>Insert into editor</source>
         <translation>插入到编辑器</translation>
     </message>
     <message>
-        <location line="-785"/>
+        <location line="-790"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10674,12 +10674,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+785"/>
+        <location line="+790"/>
         <source>Open in new tab</source>
         <translation>在新标签页中打开</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-789"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10688,7 +10688,7 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 一旦进入编辑器缓冲区，它就不再受此面板的保证约束——未保存的缓冲区会写入会话文件，其内容也会进入 AI 上下文。</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Password</source>
         <translation>密码</translation>
     </message>
@@ -11333,7 +11333,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+60"/>
+        <location filename="../src/preferences.cpp" line="+63"/>
         <source>Preferences</source>
         <translation>首选项</translation>
     </message>
@@ -11348,7 +11348,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>界面语言：</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+35"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>数字：</translation>
@@ -11366,12 +11366,11 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>阿拉伯数字 (123)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Takes effect the next time Notepatra starts.</source>
-        <translation>下次启动 Notepatra 时生效。</translation>
+        <translation type="vanished">下次启动 Notepatra 时生效。</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+11"/>
         <source>Typing language:</source>
         <translation>输入语言：</translation>
     </message>
@@ -11682,7 +11681,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>留空则使用所选后端的默认值</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+22"/>
         <source>API Key:</source>
         <translation>API 密钥：</translation>
     </message>
@@ -11702,7 +11701,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>AI</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+24"/>
         <source>Invalid Base URL</source>
         <translation>无效的基础 URL</translation>
     </message>
@@ -11718,12 +11717,12 @@ Or leave empty to use the default for the chosen backend.</source>
 或留空以使用所选后端的默认值。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+5"/>
         <source>Insecure Base URL</source>
         <translation>不安全的基础 URL</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-73"/>
         <source>The Base URL uses http:// to a public host. Your API key would be sent in plaintext and visible to anyone on the network path.
 
 Use https:// or leave the Base URL empty.</source>
@@ -11732,7 +11731,7 @@ Use https:// or leave the Base URL empty.</source>
 请使用 https:// 或将基础 URL 留空。</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+78"/>
         <source>Non-vendor Base URL</source>
         <translation>非官方的基础 URL</translation>
     </message>
@@ -13131,7 +13130,7 @@ Sending…</source>
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="-533"/>
+        <location filename="../src/sql_notebook.cpp" line="-537"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -13169,12 +13168,12 @@ Sending…</source>
         <translation>提示：添加 -- %% 行可将此文件拆分为单元格</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
         <translation>没有 -- %% 行时，%1 会运行光标所在的语句。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
         <translation>尚无 SQL 单元格。使用包含 -- %% 的行将文件拆分为单元格</translation>
     </message>
@@ -13857,7 +13856,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>VirtualKeyboard</name>
     <message>
-        <location filename="../src/vkeyboard.cpp" line="+239"/>
+        <location filename="../src/vkeyboard.cpp" line="+258"/>
         <source>Keys</source>
         <translation>按键</translation>
     </message>
@@ -13902,12 +13901,15 @@ The download has been deleted. Your current installation is untouched.</source>
     <message>
         <location line="+31"/>
         <location line="+10"/>
-        <location line="+94"/>
+        <location line="+112"/>
+        <location line="+898"/>
+        <location line="+45"/>
+        <location line="+43"/>
         <source>On-Screen Keyboard</source>
         <translation>屏幕键盘</translation>
     </message>
     <message>
-        <location line="-32"/>
+        <location line="-1018"/>
         <source>Drag to move · resize from the corner</source>
         <translation>拖动以移动 · 拖动角落调整大小</translation>
     </message>
@@ -13954,7 +13956,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>关闭键盘</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+247"/>
         <source>Float</source>
         <translation>浮动</translation>
     </message>
@@ -13974,7 +13976,7 @@ The download has been deleted. Your current installation is untouched.</source>
         <translation>将键盘停靠在窗口底部</translation>
     </message>
     <message>
-        <location line="+155"/>
+        <location line="+161"/>
         <source>Key pressed: %1</source>
         <translation>按下的键：%1</translation>
     </message>
@@ -13993,7 +13995,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+221"/>
+        <location filename="../src/welcome.cpp" line="+238"/>
         <source>Welcome to Notepatra</source>
         <translation>欢迎使用 Notepatra</translation>
     </message>
