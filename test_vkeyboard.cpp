@@ -10,6 +10,7 @@
 // that fit their keys.
 
 #include "mainwindow.h"
+#include "config.h"
 #include "aipanel.h"
 #include "dbconnections.h"
 #include "findreplace.h"
@@ -1163,6 +1164,9 @@ int main(int argc, char *argv[]) {
     testEngine();
     testScanCodes();
 
+    // Physical keys type Latin in every UI language: a Hindi interface would
+    // otherwise turn phonetic typing on by itself in text (test_typing_auto).
+    Config::instance().typingAuto = 0;
     MainWindow mw;
     mw.resize(1200, 800);
     mw.show();
