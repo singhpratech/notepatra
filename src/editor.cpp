@@ -1061,14 +1061,15 @@ void Editor::countOtherDocumentsSoon() {
     pending = true;
     QTimer::singleShot(0, qApp, []() {
         pending = false;
-        constexpr long kPerDocument = 16L * 1024 * 1024, kTotal = 32L * 1024 * 1024;
-        long used = 0;
+        // 64-bit sums: long is 32 bits on Windows and documents grow once counted.
+        constexpr qint64 kPerDocument = 16LL * 1024 * 1024, kTotal = 32LL * 1024 * 1024;
+        qint64 used = 0;
         for (Editor *e : liveEditors())
-            if (e->m_unicodeWordsBuilt) used += e->SendScintilla(SCI_GETLENGTH);
+            if (e->m_unicodeWordsBuilt) used += qint64(e->SendScintilla(SCI_GETLENGTH));
         bool counted = false;
         for (Editor *e : liveEditors()) {
             if (e->m_unicodeWordsBuilt) continue;
-            const long len = e->SendScintilla(SCI_GETLENGTH);
+            const qint64 len = qint64(e->SendScintilla(SCI_GETLENGTH));
             if (len > kPerDocument || used + len > kTotal) continue;
             if (counted) return countOtherDocumentsSoon();  // the next one, next pass
             counted = e->buildCompletionWords();
