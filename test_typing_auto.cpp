@@ -502,6 +502,10 @@ int main(int argc, char *argv[]) {
     EXPECT("English installed", UiLanguage::install(app, QStringLiteral("en")) == QStringLiteral("en"));
     testEnglish(wd.path());
 
+    // As after choosing Hindi in Preferences: saved and in effect. (Preferences
+    // shows the saved language, and OK now applies it at once.)
+    Config::instance().uiLanguage = QStringLiteral("hi");
+    Config::instance().save();
     const QString hi = UiLanguage::install(app, QStringLiteral("hi"));
     EXPECT(shown("Hindi installed", hi), hi == QLatin1String("hi"));
     {
