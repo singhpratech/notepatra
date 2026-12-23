@@ -5197,6 +5197,22 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression tests enabled — targets: test_i18n, test_i18n_render, test_i18n_plurals")
 endif()
 
+# v0.1.140 — Preferences > AI Base URL: a stored http:// public URL no longer
+# blocks OK/Apply, a new one is still refused; home-network names
+# (single label, .home.arpa, .ts.net) pass the http check but not the strict
+# cloud-free rule (test_preferences_base_url.cpp).
+if(NOTEPATRA_BUILD_TESTS)
+    add_executable(test_preferences_base_url test_preferences_base_url.cpp src/ui_language.cpp
+        src/preferences.cpp src/network_policy.cpp src/preferences.h)
+    target_include_directories(test_preferences_base_url PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_preferences_base_url PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::Network Qt5::Test)
+    notepatra_add_qt_test(test_preferences_base_url)
+    set_tests_properties(test_preferences_base_url PROPERTIES
+        LABELS "unit;security;network-policy;preferences" TIMEOUT 60)
+    message(STATUS "Regression test enabled — target: test_preferences_base_url")
+endif()
+
 # v0.1.139 — every bundled language (and the pseudo-locale) on the real UI:
 # missing glyphs and duplicate top-level mnemonics fail; clipping, menu-bar
 # overflow and in-menu mnemonic clashes are reported (test_i18n_ui_audit.cpp).
