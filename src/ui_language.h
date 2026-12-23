@@ -60,6 +60,27 @@ QString install(QCoreApplication &app, const QString &code);
 // The code the last install() put in effect; "" before the first call.
 QString inEffect();
 
+// Switching live (ui_retranslate.h walks the widgets with these). install()
+// answers every tr() through one translator that hands out the same QString
+// for a message each time, so a string on screen that shares that data is
+// known to be that message.
+//
+// The language in effect before the last install() that changed it.
+QString previous();
+// When `shown` is a string tr() returned in this process (the same data,
+// not only the same text), the same message in the language now in effect.
+bool retranslated(const QString &shown, QString *now);
+// When `shown` reads as a template translated in previous() with its %1..%99
+// filled in (tr("Tab Width: %1").arg(4)), the same template in the language
+// now in effect with the same arguments. Only templates of the classes in
+// `contexts` (tr() contexts, innermost first) that have words of their own;
+// none when two of them match with different results.
+bool retranslatedTemplate(const QString &shown, const QStringList &contexts, QString *now);
+// When `shown` is a key sequence as QKeySequence::NativeText wrote it in
+// previous() ("Strg+Umschalt+S"), the same keys in the language now in
+// effect ("Ctrl+Shift+S"). Also applied to the arguments of a template.
+bool retranslatedKeys(const QString &shown, QString *now);
+
 }  // namespace UiLanguage
 
 #endif

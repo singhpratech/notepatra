@@ -333,6 +333,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "typing_flush.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
+#include "ui_retranslate.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
 // is File | Edit | Search | View | Tools | Format | Settings | Window | Help:
@@ -1255,6 +1256,7 @@ static QVector<TypingScheme> engineTypingSchemes() {
 
 MainWindow::MainWindow(bool standaloneNoSession)
     : m_standaloneNoSession(standaloneNoSession) {
+    m_uiLanguageShown = UiLanguage::inEffect();
     setWindowTitle("new 1 - " NOTEPATRA_FLAVOR_NAME);
     setMinimumSize(640, 480);
     setAcceptDrops(true);  // Enable drag-and-drop
@@ -4850,8 +4852,14 @@ void MainWindow::buildMenus() {
         keyAct->setShortcut(d.key);
         keyAct->setShortcutContext(Qt::WidgetWithChildrenShortcut);
         m_tabs->addAction(keyAct);
-        auto *menuAct = view->addAction(QStringLiteral("%1    %2").arg(tr(d.text),
-                                        d.key.toString(QKeySequence::NativeText)));
+        auto *menuAct = view->addAction(QString());
+        const char *source = d.text;
+        const QKeySequence key = d.key;
+        auto label = [menuAct, source, key]() {
+            menuAct->setText(QStringLiteral("%1    %2").arg(tr(source), key.toString(QKeySequence::NativeText)));
+        };
+        label();
+        UiRetranslate::onSwitch(menuAct, label);
         const bool advance = d.advance;
         for (QAction *a : {keyAct, menuAct}) {
             a->setEnabled(false);
@@ -5099,15 +5107,18 @@ void MainWindow::buildMenus() {
     // horizontal lines so the groups visually separate.
     auto *feat = mb->addMenu(tr("&Tools"));
 
-    auto sectionHeader = [feat](const QString &title) {
-        auto *s = feat->addAction("── " + title + " ──────");
+    auto sectionHeader = [feat](const char *title) {
+        auto *s = feat->addAction(QString());
+        auto label = [s, title]() { s->setText("── " + tr(title) + " ──────"); };
+        label();
+        UiRetranslate::onSwitch(s, label);
         s->setEnabled(false);
         QFont f = s->font(); f.setWeight(QFont::DemiBold); f.setPointSize(f.pointSize() - 1);
         s->setFont(f);
         return s;
     };
 
-    sectionHeader(tr("AI"));
+    sectionHeader(QT_TR_NOOP("AI"));
 
     // --- Dock AI on the right (Cursor-style 3-column layout) ---
     auto *aiDockAct = feat->addAction(tr("Dock AI Assistant on Right    Ctrl+Alt+A"));
@@ -5149,7 +5160,7 @@ void MainWindow::buildMenus() {
     });
 
     feat->addSeparator();
-    sectionHeader(tr("Search"));
+    sectionHeader(QT_TR_NOOP("Search"));
 
     // --- Project Search — fast folder-wide file-name + content search ---
     auto *projectSearchAct = feat->addAction(tr("Project Search      Ctrl+Shift+G"));
@@ -5203,7 +5214,7 @@ void MainWindow::buildMenus() {
     });
 
     feat->addSeparator();
-    sectionHeader(tr("Workflow"));
+    sectionHeader(QT_TR_NOOP("Workflow"));
 
     // --- Terminal ---
     // Not checkable — every trigger opens a NEW terminal tab, so a
@@ -5633,6 +5644,8 @@ void MainWindow::buildMenus() {
         // to every editor + chrome (toolbar, tab bar, etc.). Pre-v0.1.42
         // the dialog wrote nothing to Config and nothing reapplied even
         // if it had — full theatre.
+        QObject::connect(&dlg, &PreferencesDialog::uiLanguageChosen,
+                         this, &MainWindow::applyUiLanguage);
         QObject::connect(&dlg, &PreferencesDialog::settingsApplied,
                          this, &MainWindow::applyConfigEverywhere);
         dlg.exec();
@@ -5836,7 +5849,7 @@ void MainWindow::buildMenus() {
     // dedicated Plugins menu that hosts user-installable .so/.dll/.dylib
     // extensions and the "How to write a plugin" documentation entry.
     feat->addSeparator();
-    sectionHeader(tr("Formatters"));
+    sectionHeader(QT_TR_NOOP("Formatters"));
     // v0.1.96 — platform-conventional config dir.
     QString pluginDir = Config::appConfigDir() + QStringLiteral("/plugins");
     m_pluginManager.loadPlugins(pluginDir);
@@ -7973,9 +7986,36 @@ void MainWindow::followSystemTheme(bool force) {
     watcher->setFuture(QtConcurrent::run(probe));
 }
 
+void MainWindow::applyUiLanguage(const QString &code) {
+    const QString wanted = code.isEmpty() ? UiLanguage::englishCode() : code;
+    const QString numerals = Config::instance().uiNumerals;
+    if (wanted == UiLanguage::inEffect() &&
+        npNativeDigitsWanted(wanted, numerals) == npNativeDigitsActive())
+        return;
+    UiRetranslate::switchTo(wanted, numerals);
+}
+
+// The texts this window computes from its state, rebuilt in the language now
+// in effect (QEvent::LanguageChange; every fixed tr() text is replaced by
+// UiRetranslate). A new interface language also brings its keyboard layout
+// and typing language, unless one was chosen since (Preferences clears them).
+void MainWindow::retranslateComputedTexts() {
+    const QString language = UiLanguage::inEffect();
+    const bool languageChanged = language != m_uiLanguageShown;
+    m_uiLanguageShown = language;
+    if (languageChanged && m_vkb && Config::instance().vkbLayout.isEmpty())
+        m_vkb->setLayoutForLanguage(language);
+    applyTypingSettings();  // the typing language follows the interface language
+    updateStatusBar();
+    updateTitle();
+}
+
 void MainWindow::changeEvent(QEvent *event) {
     QMainWindow::changeEvent(event);
     switch (event->type()) {
+    case QEvent::LanguageChange:
+        retranslateComputedTexts();
+        return;
     case QEvent::ThemeChange:
         followSystemTheme(true);
         return;

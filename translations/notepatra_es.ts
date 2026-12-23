@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+391"/>
+        <location filename="../src/aipanel.cpp" line="+392"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copiar código&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8210"/>
+        <location line="+8219"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Modo Código · p. ej., Refactoriza esta función / Añade tipos / Traduce a TypeScript</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Modo Datos · p. ej., resume este CSV / muestra los 10 mejores clientes / grafica los ingresos por mes</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Escribe un mensaje y pulsa Intro para enviarlo…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Deshabilitado mientras el modo Código está activo: el modo Código fuerza una salida solo de código, por lo que los bloques de razonamiento interferirían al pegar con el botón [Aplicar]. Cambia a Chat o Datos para usar el modo de razonamiento.</translation>
     </message>
     <message>
-        <location line="-7927"/>
+        <location line="-7936"/>
         <source>Manage Connections…</source>
         <translation>Administrar conexiones…</translation>
     </message>
@@ -312,12 +312,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1488"/>
+        <location line="+1497"/>
         <source>none sent</source>
         <translation>no se envió nada</translation>
     </message>
     <message>
-        <location line="-1463"/>
+        <location line="-1472"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>Adjuntar una imagen, PDF, DOCX, PPTX, código o cualquier archivo de texto como contexto</translation>
     </message>
@@ -381,12 +381,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2767"/>
+        <location line="+2776"/>
         <source>AI request failed.</source>
         <translation>La solicitud a la IA falló.</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2742"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Cargado: %1</translation>
@@ -552,7 +552,7 @@ URL del GGUF: %5</translation>
         <translation>Ejecuta `ollama serve` (o inicia la aplicación Ollama); luego haz clic en ↻ para actualizar</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+151"/>
         <source>AI client not ready</source>
         <translation>El cliente de IA no está listo</translation>
     </message>
@@ -987,7 +987,7 @@ URL del GGUF: %5</translation>
         <translation>%1 %2 (%3 KB): se incluirá como contexto. Haz clic en la etiqueta para quitarlo.</translation>
     </message>
     <message>
-        <location line="-7446"/>
+        <location line="-7455"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(detectando…)</translation>
@@ -1003,7 +1003,7 @@ URL del GGUF: %5</translation>
         <translation>Configuración de IA: el límite de contexto</translation>
     </message>
     <message>
-        <location line="+2442"/>
+        <location line="+2451"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>No enviada: la detuviste mientras esperaba al servidor; tu pregunta vuelve a estar en el cuadro de entrada.</translation>
     </message>
@@ -2035,12 +2035,12 @@ Contexto: %3 tokens · Precio: %4</translation>
         <translation>Esta consulta modifica datos. Revisa el SQL antes de que se ejecute.</translation>
     </message>
     <message>
-        <location line="-5941"/>
+        <location line="-5950"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Deshabilitado mientras el modo Código está activo: el modo Código fuerza una salida solo de código, por lo que los bloques de razonamiento interferirían con Insertar en el cursor / Reemplazar selección. Cambia a Chat o Datos para usar el modo de razonamiento.</translation>
     </message>
     <message>
-        <location line="+2199"/>
+        <location line="+2208"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>No se antepone nada: la opción Adjuntar automáticamente el archivo abierto está desactivada o este mensaje no activa el contexto del espacio de trabajo.</translation>
     </message>
@@ -3579,7 +3579,7 @@ No se encontraron diferencias.</translation>
 <context>
     <name>DiagramEditor</name>
     <message>
-        <location filename="../src/diagram/diagram_editor.cpp" line="+48"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+49"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
         <translation>Nuevo</translation>
@@ -3637,12 +3637,12 @@ No se encontraron diferencias.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+219"/>
+        <location line="+222"/>
         <source>Import Mermaid</source>
         <translation>Importar Mermaid</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-220"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
         <translation>Pega un diagrama de flujo de Mermaid y conviértelo a .npd</translation>
     </message>
@@ -3697,7 +3697,7 @@ node b [Process]
 a -&gt; b : go</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+73"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
         <translation>%1 · %2 · análisis correcto</translation>
@@ -4056,7 +4056,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>el archivo de base de datos, en el que %1 espera escribir</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2451"/>
+        <location filename="../src/mainwindow.cpp" line="+2453"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+903"/>
@@ -4070,7 +4070,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>un cambio aprobado para un cliente MCP</translation>
     </message>
     <message>
-        <location filename="../src/sql_notebook.cpp" line="+582"/>
+        <location filename="../src/sql_notebook.cpp" line="+587"/>
         <source>the SQL notebook</source>
         <translation>el cuaderno SQL</translation>
     </message>
@@ -4210,7 +4210,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>El documento es de solo lectura.</translation>
     </message>
     <message>
-        <location line="+503"/>
+        <location line="+514"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>No se abrió &quot;%1&quot;: %2 GB supera tu límite de memoria de %3 GB. Auméntalo en Preferencias → Edición → Archivos grandes y vuelve a abrir el archivo.</translation>
     </message>
@@ -4547,7 +4547,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+212"/>
+        <location filename="../src/findreplace.cpp" line="+211"/>
         <source>Find / Replace</source>
         <translation>Buscar / Reemplazar</translation>
     </message>
@@ -4865,7 +4865,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
         <translation>No se encontró en ninguna parte: &quot;%1&quot;</translation>
     </message>
     <message numerus="yes">
-        <location line="+474"/>
+        <location line="+476"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>Se marcaron las primeras %1 de %n aparición; limitado por rendimiento en archivos grandes</numerusform>
@@ -4885,7 +4885,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
         <translation type="vanished">Contar: %1 coincidencia(s) de &quot;%2&quot;</translation>
     </message>
     <message>
-        <location line="-436"/>
+        <location line="-438"/>
         <source>Untitled</source>
         <translation>Sin título</translation>
     </message>
@@ -4905,7 +4905,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+291"/>
+        <location line="+293"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n resultado</numerusform>
@@ -4913,9 +4913,9 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-290"/>
+        <location line="-292"/>
         <location line="+198"/>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n archivo</numerusform>
@@ -4923,7 +4923,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
         </translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
         <translation>Reemplazar todo en los documentos abiertos: %1 en %2</translation>
@@ -4937,13 +4937,13 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
         </translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+94"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>Buscar en archivos: %1 en %2</translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-207"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>Se reemplazó 1 aparición; siguiente coincidencia seleccionada</translation>
@@ -5004,7 +5004,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
         </translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+133"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>Buscar en archivos: 0 resultados para &quot;%1&quot;</translation>
     </message>
@@ -5200,7 +5200,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+132"/>
+        <location filename="../src/fmtpanel.cpp" line="+144"/>
         <source>Show Diff</source>
         <translation>Mostrar diferencias</translation>
     </message>
@@ -5443,7 +5443,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
 <context>
     <name>GitPanel</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+110"/>
+        <location filename="../src/gitpanel.cpp" line="+111"/>
         <source>SOURCE CONTROL</source>
         <translation>CONTROL DE CÓDIGO FUENTE</translation>
     </message>
@@ -5454,12 +5454,12 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
     </message>
     <message>
         <location line="+12"/>
-        <location line="+665"/>
+        <location line="+668"/>
         <source>⎇  no repo</source>
         <translation>⎇  sin repositorio</translation>
     </message>
     <message>
-        <location line="-662"/>
+        <location line="-665"/>
         <source>Fetch</source>
         <translation>Obtener</translation>
     </message>
@@ -5495,34 +5495,34 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
     </message>
     <message>
         <location line="+46"/>
-        <location line="+570"/>
+        <location line="+573"/>
         <source>↓ Pull</source>
         <translation>↓ Extraer</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-567"/>
+        <location line="+568"/>
         <source>↑ Push</source>
         <translation>↑ Enviar</translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-560"/>
         <source>Stash ▾</source>
         <translation>Apartar ▾</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+723"/>
+        <location line="+726"/>
         <source>▸  HISTORY</source>
         <translation>▸  HISTORIAL</translation>
     </message>
     <message>
-        <location line="-703"/>
+        <location line="-706"/>
         <source>Load 20 more</source>
         <translation>Cargar 20 más</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+165"/>
         <source>git command timed out</source>
         <translation>Se agotó el tiempo de espera del comando git</translation>
     </message>
@@ -5976,7 +5976,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1793"/>
+        <location filename="../src/mainwindow.cpp" line="-1794"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6300,7 +6300,7 @@ Notepatra puede abrirlo, pero la carga necesita aproximadamente esa cantidad de 
 </translation>
     </message>
     <message>
-        <location line="+264"/>
+        <location line="+265"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
         <translation>Mostrar u ocultar el explorador de archivos · visible dentro del panel de IA cuando está activado (Ctrl+Shift+E)</translation>
     </message>
@@ -6969,7 +6969,7 @@ No se cambió el nombre.</translation>
         <translation>Ejecutar celda SQL y avanzar</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Show Symbol</source>
         <translation>Mostrar símbolos</translation>
     </message>
@@ -7141,7 +7141,7 @@ EOL: %6</translation>
         <translation>&amp;Herramientas</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>AI</source>
         <translation>IA</translation>
     </message>
@@ -7392,7 +7392,7 @@ Modelos: qwen3.5:9b (predeterminado), llama3.2:3b, codellama:7b,
 Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     </message>
     <message>
-        <location line="-4436"/>
+        <location line="-4446"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7610,7 +7610,7 @@ Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
 </translation>
     </message>
     <message>
-        <location line="+2831"/>
+        <location line="+2832"/>
         <source>Save as UTF-8</source>
         <translation>Guardar como UTF-8</translation>
     </message>
@@ -7758,7 +7758,7 @@ Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
         <translation>Escritura &amp;fonética</translation>
     </message>
     <message>
-        <location line="+737"/>
+        <location line="+746"/>
         <source>On-Screen Keyboard</source>
         <translation>Teclado en pantalla</translation>
     </message>
@@ -7961,7 +7961,7 @@ Continue?</source>
         <translation>&amp;Preferencias...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Manage &amp;Fonts...</source>
         <translation>Administrar &amp;fuentes...</translation>
     </message>
@@ -8092,12 +8092,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2600"/>
+        <location line="+2627"/>
         <source>Compare</source>
         <translation>Comparar</translation>
     </message>
     <message>
-        <location line="-2600"/>
+        <location line="-2627"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>Se necesitan al menos 2 pestañas abiertas para comparar.</translation>
     </message>
@@ -8509,7 +8509,7 @@ Reinicia Notepatra.</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;El primer editor creado para la era de la IA.&lt;/p&gt;&lt;p&gt;Un editor de código nativo ultrarrápido para Linux, macOS y Windows.&lt;br&gt;C++ nativo + Rust. Sin Electron.&lt;br&gt;%3 extensiones de archivo · %4 analizadores léxicos. Sistema de complementos. Archivos de 2 GB.&lt;br&gt;6 backends de IA: Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Cero telemetría.&lt;/p&gt;&lt;p&gt;Sitio web: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Código fuente: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Concebido por &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Creado con Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2085"/>
+        <location line="+2112"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Escritura: %1</translation>
@@ -8519,7 +8519,7 @@ Reinicia Notepatra.</translation>
         <translation type="vanished">Veces que se reprodujo la macro: %1.</translation>
     </message>
     <message>
-        <location line="-2347"/>
+        <location line="-2374"/>
         <source>&amp;Save Current Macro...</source>
         <translation>&amp;Guardar la macro actual...</translation>
     </message>
@@ -9067,7 +9067,7 @@ Para reintentarlo, quita la entrada problemática de ese archivo y luego cámbia
         <translation>Notepatra — avisos de inicio</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+180"/>
         <source>File Deleted</source>
         <translation>Archivo eliminado</translation>
     </message>
@@ -10265,7 +10265,7 @@ Archivos preparados:
         <translation>longitud : %1   líneas : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4368"/>
+        <location filename="../src/mainwindow.cpp" line="-4406"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -10683,7 +10683,7 @@ Archivos preparados:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+188"/>
+        <location filename="../src/passwordgen.cpp" line="+189"/>
         <source>Press Generate.</source>
         <translation>Pulsa Generar.</translation>
     </message>
@@ -10745,12 +10745,12 @@ Cambiar cualquier ajuste también lo regenera automáticamente, así que lo que 
     </message>
     <message>
         <location line="+3"/>
-        <location line="+786"/>
+        <location line="+791"/>
         <source>Insert into editor</source>
         <translation>Insertar en el editor</translation>
     </message>
     <message>
-        <location line="-785"/>
+        <location line="-790"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10760,12 +10760,12 @@ Una vez en un búfer del editor, ya no está cubierto por las garantías de este
     </message>
     <message>
         <location line="+4"/>
-        <location line="+785"/>
+        <location line="+790"/>
         <source>Open in new tab</source>
         <translation>Abrir en una pestaña nueva</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-789"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10774,7 +10774,7 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 Una vez en un búfer del editor, ya no está cubierto por las garantías de este panel: un búfer sin guardar se escribe en el archivo de sesión y su contenido llega al contexto de la IA.</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Password</source>
         <translation>Contraseña</translation>
     </message>
@@ -11424,7 +11424,7 @@ Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+59"/>
+        <location filename="../src/preferences.cpp" line="+62"/>
         <source>Preferences</source>
         <translation>Preferencias</translation>
     </message>
@@ -11439,7 +11439,7 @@ Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
         <translation>Idioma de la interfaz:</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+35"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>Dígitos:</translation>
@@ -11458,12 +11458,11 @@ Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
         <translation>Occidentales (123)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Takes effect the next time Notepatra starts.</source>
-        <translation>Se aplicará la próxima vez que se inicie Notepatra.</translation>
+        <translation type="vanished">Se aplicará la próxima vez que se inicie Notepatra.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+11"/>
         <source>Typing language:</source>
         <translation>Idioma de escritura:</translation>
     </message>
@@ -13242,7 +13241,7 @@ Enviando…</translation>
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="-533"/>
+        <location filename="../src/sql_notebook.cpp" line="-537"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -13281,12 +13280,12 @@ Enviando…</translation>
         <translation>Consejo: añade líneas -- %% para dividir este archivo en celdas</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
         <translation>Sin líneas -- %%, %1 ejecuta la instrucción que está bajo el cursor.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
         <translation>Todavía no hay celdas SQL. Divide el archivo en celdas con líneas que contengan -- %%</translation>
     </message>
@@ -13661,7 +13660,7 @@ Enviando…</translation>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+262"/>
+        <location filename="../src/typing_composer.cpp" line="+269"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>Estás escribiendo:</translation>
@@ -14107,7 +14106,7 @@ La descarga se eliminó. Tu instalación actual no se modifica.</translation>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+221"/>
+        <location filename="../src/welcome.cpp" line="+241"/>
         <source>Welcome to Notepatra</source>
         <translation>Te damos la bienvenida a Notepatra</translation>
     </message>

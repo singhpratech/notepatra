@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "passwordgen.h"
+#include "ui_retranslate.h"
 #include "config.h"
 #include "themes.h"
 #include "fonts.h"
@@ -362,6 +363,11 @@ PasswordGenPanel::PasswordGenPanel(QWidget *parent) : QWidget(parent) {
     applyTheme();
     syncEnabledState();
     regenerate();
+    // The strength and status lines are put together from the settings:
+    // written again in a new interface language (the password stays).
+    UiRetranslate::onSwitch(this, [this]() {
+        if (currentPage() != PageSsh) refreshReadout();
+    });
 }
 
 // ── Rail ───────────────────────────────────────────────────────────────

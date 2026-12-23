@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+391"/>
+        <location filename="../src/aipanel.cpp" line="+392"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ कोड कॉपी करें&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8210"/>
+        <location line="+8219"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>कोडिंग मोड · जैसे इस फ़ंक्शन को रीफ़ैक्टर करें / टाइप जोड़ें / TypeScript में अनुवाद करें</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>डेटा मोड · जैसे इस CSV का सारांश दें / शीर्ष 10 ग्राहक दिखाएँ / महीने के हिसाब से राजस्व का चार्ट</translation>
     </message>
     <message>
-        <location line="-8209"/>
-        <location line="+8210"/>
+        <location line="-8218"/>
+        <location line="+8219"/>
         <source>Type a message and press Enter to send…</source>
         <translation>संदेश टाइप करें और भेजने के लिए Enter दबाएँ…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक [लागू करें] बटन से पेस्ट करने में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="-7927"/>
+        <location line="-7936"/>
         <source>Manage Connections…</source>
         <translation>कनेक्शन प्रबंधित करें…</translation>
     </message>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1488"/>
+        <location line="+1497"/>
         <source>none sent</source>
         <translation>कुछ नहीं भेजा गया</translation>
     </message>
     <message>
-        <location line="-1463"/>
+        <location line="-1472"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>छवि, PDF, DOCX, PPTX, कोड या कोई भी टेक्स्ट फ़ाइल संदर्भ के रूप में संलग्न करें</translation>
     </message>
@@ -380,12 +380,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2767"/>
+        <location line="+2776"/>
         <source>AI request failed.</source>
         <translation>AI अनुरोध विफल रहा।</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2742"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● लोड किया गया: %1</translation>
@@ -551,7 +551,7 @@ GGUF का URL: %5</translation>
         <translation>`ollama serve` चलाएँ (या Ollama ऐप शुरू करें); फिर रीफ़्रेश करने के लिए ↻ पर क्लिक करें</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+151"/>
         <source>AI client not ready</source>
         <translation>AI क्लाइंट तैयार नहीं है</translation>
     </message>
@@ -982,7 +982,7 @@ GGUF का URL: %5</translation>
         <translation>%1 %2 (%3 KB) — संदर्भ के रूप में शामिल किया जाएगा। हटाने के लिए चिप पर क्लिक करें।</translation>
     </message>
     <message>
-        <location line="-7446"/>
+        <location line="-7455"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(खोजा जा रहा है…)</translation>
@@ -998,7 +998,7 @@ GGUF का URL: %5</translation>
         <translation>AI सेटिंग्स: संदर्भ सीमा</translation>
     </message>
     <message>
-        <location line="+2442"/>
+        <location line="+2451"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>नहीं भेजा गया: सर्वर की प्रतीक्षा के दौरान आपने इसे रोक दिया; आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
@@ -2030,12 +2030,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>यह क्वेरी डेटा बदलती है। चलने से पहले SQL की समीक्षा करें।</translation>
     </message>
     <message>
-        <location line="-5941"/>
+        <location line="-5950"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक &quot;कर्सर पर डालें&quot; / &quot;चयन बदलें&quot; में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="+2199"/>
+        <location line="+2208"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>कुछ भी पहले नहीं जोड़ा जाता — &quot;खुली फ़ाइल अपने-आप संलग्न करें&quot; बंद है, या यह संदेश वर्कस्पेस संदर्भ को ट्रिगर नहीं करता।</translation>
     </message>
@@ -3565,7 +3565,7 @@ No differences found.</source>
 <context>
     <name>DiagramEditor</name>
     <message>
-        <location filename="../src/diagram/diagram_editor.cpp" line="+48"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+49"/>
         <source>New</source>
         <comment>menu button: new diagram from a template</comment>
         <translation>नया</translation>
@@ -3623,12 +3623,12 @@ No differences found.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+219"/>
+        <location line="+222"/>
         <source>Import Mermaid</source>
         <translation>Mermaid आयात करें</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-220"/>
         <source>Paste a Mermaid flowchart and convert it to .npd</source>
         <translation>Mermaid फ़्लोचार्ट पेस्ट करें और उसे .npd में बदलें</translation>
     </message>
@@ -3683,7 +3683,7 @@ node b [Process]
 a -&gt; b : go</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+73"/>
         <source>%1 · %2 · parsed clean</source>
         <extracomment>%1 = &quot;N node(s)&quot;, %2 = &quot;N edge(s)&quot;</extracomment>
         <translation>%1 · %2 · बिना त्रुटि पार्स हुआ</translation>
@@ -4042,7 +4042,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>डेटाबेस फ़ाइल (%1 इसमें लिखने की प्रतीक्षा में है)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2451"/>
+        <location filename="../src/mainwindow.cpp" line="+2453"/>
         <location line="+290"/>
         <location line="+51"/>
         <location filename="../src/mcp_host_control.cpp" line="+903"/>
@@ -4056,7 +4056,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>किसी MCP क्लाइंट के लिए स्वीकृत बदलाव</translation>
     </message>
     <message>
-        <location filename="../src/sql_notebook.cpp" line="+582"/>
+        <location filename="../src/sql_notebook.cpp" line="+587"/>
         <source>the SQL notebook</source>
         <translation>SQL नोटबुक</translation>
     </message>
@@ -4195,7 +4195,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>दस्तावेज़ केवल-पठन है।</translation>
     </message>
     <message>
-        <location line="+503"/>
+        <location line="+514"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot; नहीं खोली गई: %2 GB आपकी %3 GB मेमोरी सीमा से ज़्यादा है। प्रेफ़रेंसेज़ → संपादन → बड़ी फ़ाइलें में सीमा बढ़ाएँ, फिर फ़ाइल दोबारा खोलें।</translation>
     </message>
@@ -4530,7 +4530,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+212"/>
+        <location filename="../src/findreplace.cpp" line="+211"/>
         <source>Find / Replace</source>
         <translation>ढूँढें / बदलें</translation>
     </message>
@@ -4845,7 +4845,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>कहीं नहीं मिला: &quot;%1&quot;</translation>
     </message>
     <message numerus="yes">
-        <location line="+474"/>
+        <location line="+476"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>%n में से पहली %1 जगहें चिह्नित की गईं — बड़ी फ़ाइलों पर प्रदर्शन के लिए सीमित</numerusform>
@@ -4865,7 +4865,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation type="vanished">गिनती: &quot;%2&quot; के %1 मिलान</translation>
     </message>
     <message>
-        <location line="-436"/>
+        <location line="-438"/>
         <source>Untitled</source>
         <translation>बिना शीर्षक</translation>
     </message>
@@ -4885,7 +4885,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+291"/>
+        <location line="+293"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n मिलान</numerusform>
@@ -4893,9 +4893,9 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-290"/>
+        <location line="-292"/>
         <location line="+198"/>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n फ़ाइल</numerusform>
@@ -4903,7 +4903,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-97"/>
         <source>Replace All in Opened: %1 across %2</source>
         <comment>%1 = N occurrence(s), %2 = M file(s)</comment>
         <translation>खुली फ़ाइलों में सभी बदलें: %2 में %1</translation>
@@ -4917,13 +4917,13 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+94"/>
         <source>Find in Files: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>फ़ाइलों में ढूँढें: %2 में %1</translation>
     </message>
     <message>
-        <location line="-205"/>
+        <location line="-207"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>1 जगह बदला गया — अगला मिलान चुना गया</translation>
@@ -4983,7 +4983,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+133"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>फ़ाइलों में ढूँढें: &quot;%1&quot; के लिए 0 मिलान</translation>
     </message>
@@ -5179,7 +5179,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+132"/>
+        <location filename="../src/fmtpanel.cpp" line="+144"/>
         <source>Show Diff</source>
         <translation>डिफ़ दिखाएँ</translation>
     </message>
@@ -5422,7 +5422,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>GitPanel</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+110"/>
+        <location filename="../src/gitpanel.cpp" line="+111"/>
         <source>SOURCE CONTROL</source>
         <translation>सोर्स कंट्रोल</translation>
     </message>
@@ -5433,12 +5433,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
     </message>
     <message>
         <location line="+12"/>
-        <location line="+665"/>
+        <location line="+668"/>
         <source>⎇  no repo</source>
         <translation>⎇  कोई रिपॉज़िटरी नहीं</translation>
     </message>
     <message>
-        <location line="-662"/>
+        <location line="-665"/>
         <source>Fetch</source>
         <translation>फ़ेच करें</translation>
     </message>
@@ -5474,34 +5474,34 @@ Notepatra इसे खोल सकता है, पर लोड करने
     </message>
     <message>
         <location line="+46"/>
-        <location line="+570"/>
+        <location line="+573"/>
         <source>↓ Pull</source>
         <translation>↓ पुल करें</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-567"/>
+        <location line="+568"/>
         <source>↑ Push</source>
         <translation>↑ पुश करें</translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-560"/>
         <source>Stash ▾</source>
         <translation>स्टैश ▾</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+723"/>
+        <location line="+726"/>
         <source>▸  HISTORY</source>
         <translation>▸  इतिहास</translation>
     </message>
     <message>
-        <location line="-703"/>
+        <location line="-706"/>
         <source>Load 20 more</source>
         <translation>20 और लोड करें</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+165"/>
         <source>git command timed out</source>
         <translation>git कमांड का समय समाप्त हो गया</translation>
     </message>
@@ -5955,7 +5955,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1793"/>
+        <location filename="../src/mainwindow.cpp" line="-1794"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6279,7 +6279,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 </translation>
     </message>
     <message>
-        <location line="+264"/>
+        <location line="+265"/>
         <source>Toggle File Explorer · visible inside the AI dock when on (Ctrl+Shift+E)</source>
         <translation>फ़ाइल एक्सप्लोरर टॉगल करें · चालू होने पर AI डॉक के अंदर दिखता है (Ctrl+Shift+E)</translation>
     </message>
@@ -6948,7 +6948,7 @@ Nothing was renamed.</source>
         <translation>SQL सेल चलाएँ और आगे बढ़ें</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+47"/>
         <source>Show Symbol</source>
         <translation>चिह्न दिखाएँ</translation>
     </message>
@@ -7119,7 +7119,7 @@ EOL: %6</translation>
         <translation>टूल्स (&amp;T)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>AI</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>AI</translation>
@@ -7370,7 +7370,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 सारी प्रोसेसिंग लोकल है। कुछ भी आपकी मशीन से बाहर नहीं जाता।</translation>
     </message>
     <message>
-        <location line="-4436"/>
+        <location line="-4446"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7588,7 +7588,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2831"/>
+        <location line="+2832"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8 के रूप में संचित करें</translation>
     </message>
@@ -7736,7 +7736,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>फ़ोनेटिक टाइपिंग (&amp;P)</translation>
     </message>
     <message>
-        <location line="+737"/>
+        <location line="+746"/>
         <source>On-Screen Keyboard</source>
         <translation>ऑन-स्क्रीन कीबोर्ड</translation>
     </message>
@@ -7939,7 +7939,7 @@ Continue?</source>
         <translation>प्रेफ़रेंसेज़ (&amp;P)...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Manage &amp;Fonts...</source>
         <translation>फ़ॉन्ट प्रबंधित करें (&amp;F)...</translation>
     </message>
@@ -8069,12 +8069,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2600"/>
+        <location line="+2627"/>
         <source>Compare</source>
         <translation>तुलना करें</translation>
     </message>
     <message>
-        <location line="-2600"/>
+        <location line="-2627"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>तुलना के लिए कम से कम 2 खुले टैब चाहिए।</translation>
     </message>
@@ -8485,7 +8485,7 @@ Notepatra को फिर से शुरू करें।</translation>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI युग के लिए बना पहला एडिटर।&lt;/p&gt;&lt;p&gt;Linux, macOS और Windows के लिए बेहद तेज़ नेटिव कोड एडिटर।&lt;br&gt;नेटिव C++ + Rust। कोई Electron नहीं।&lt;br&gt;%3 फ़ाइल एक्सटेंशन · %4 भाषा लेक्सर। प्लगइन सिस्टम। 2 GB फ़ाइलें।&lt;br&gt;6 AI बैकएंड — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI। शून्य टेलीमेट्री।&lt;/p&gt;&lt;p&gt;वेबसाइट: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;सोर्स: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;परिकल्पना: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;। Claude के साथ बनाया गया।&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2085"/>
+        <location line="+2112"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>टाइपिंग: %1</translation>
@@ -8495,7 +8495,7 @@ Notepatra को फिर से शुरू करें।</translation>
         <translation type="vanished">मैक्रो %1 बार चलाया गया।</translation>
     </message>
     <message>
-        <location line="-2347"/>
+        <location line="-2374"/>
         <source>&amp;Save Current Macro...</source>
         <translation>वर्तमान मैक्रो संचित करें (&amp;S)...</translation>
     </message>
@@ -9042,7 +9042,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra — शुरुआत की सूचनाएँ</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+180"/>
         <source>File Deleted</source>
         <translation>फ़ाइल हटाई गई</translation>
     </message>
@@ -10240,7 +10240,7 @@ Staged files:
         <translation>लंबाई : %1   पंक्तियाँ : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4368"/>
+        <location filename="../src/mainwindow.cpp" line="-4406"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -10660,7 +10660,7 @@ Staged files:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+188"/>
+        <location filename="../src/passwordgen.cpp" line="+189"/>
         <source>Press Generate.</source>
         <translation>&quot;जनरेट करें&quot; दबाएँ।</translation>
     </message>
@@ -10722,12 +10722,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+786"/>
+        <location line="+791"/>
         <source>Insert into editor</source>
         <translation>एडिटर में डालें</translation>
     </message>
     <message>
-        <location line="-785"/>
+        <location line="-790"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10737,12 +10737,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+785"/>
+        <location line="+790"/>
         <source>Open in new tab</source>
         <translation>नए टैब में खोलें</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-789"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10751,7 +10751,7 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
 एडिटर बफ़र में पहुँचने के बाद इस पर इस पैनल की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है, और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Password</source>
         <translation>पासवर्ड</translation>
     </message>
@@ -11400,7 +11400,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+59"/>
+        <location filename="../src/preferences.cpp" line="+62"/>
         <source>Preferences</source>
         <translation>प्रेफ़रेंसेज़</translation>
     </message>
@@ -11415,7 +11415,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>इंटरफ़ेस भाषा:</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+35"/>
         <source>Numbers:</source>
         <extracomment>Preferences &gt; General &gt; Language: which digits numbers are shown with.</extracomment>
         <translation>अंक:</translation>
@@ -11433,12 +11433,11 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>अंग्रेज़ी (123)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Takes effect the next time Notepatra starts.</source>
-        <translation>Notepatra के अगली बार शुरू होने पर लागू होगा।</translation>
+        <translation type="vanished">Notepatra के अगली बार शुरू होने पर लागू होगा।</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+11"/>
         <source>Typing language:</source>
         <translation>टाइपिंग भाषा:</translation>
     </message>
@@ -13212,7 +13211,7 @@ Sending…</source>
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="-533"/>
+        <location filename="../src/sql_notebook.cpp" line="-537"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -13251,12 +13250,12 @@ Sending…</source>
         <translation>सुझाव: इस फ़ाइल को सेल में बाँटने के लिए -- %% पंक्तियाँ जोड़ें</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Without -- %% lines, %1 runs the statement under the cursor.</source>
         <translation>-- %% पंक्तियों के बिना, %1 कर्सर के नीचे वाला स्टेटमेंट चलाता है।</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>No SQL cells yet. Split the file into cells with lines containing -- %%</source>
         <translation>अभी कोई SQL सेल नहीं है। -- %% वाली पंक्तियों से फ़ाइल को सेल में बाँटें</translation>
     </message>
@@ -13625,7 +13624,7 @@ Sending…</source>
 <context>
     <name>TypingComposer</name>
     <message>
-        <location filename="../src/typing_composer.cpp" line="+262"/>
+        <location filename="../src/typing_composer.cpp" line="+269"/>
         <source>You are typing:</source>
         <extracomment>Typing popup header, followed by the Latin letters typed so far.</extracomment>
         <translation>आप टाइप कर रहे हैं:</translation>
@@ -14076,7 +14075,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+221"/>
+        <location filename="../src/welcome.cpp" line="+241"/>
         <source>Welcome to Notepatra</source>
         <translation>Notepatra में आपका स्वागत है</translation>
     </message>

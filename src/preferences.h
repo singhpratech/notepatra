@@ -15,6 +15,10 @@ signals:
     // listens and re-applies Config to every open editor + propagates
     // to chrome (toolbar visibility, tab bar settings, etc.).
     void settingsApplied();
+    // Emitted on OK or Apply, just before settingsApplied(), with the
+    // interface language to put in effect now (the one in effect when
+    // nothing changed). MainWindow switches the whole UI live.
+    void uiLanguageChosen(const QString &code);
 };
 
 #endif

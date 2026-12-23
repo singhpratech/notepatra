@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sql_notebook.h"
+#include "ui_retranslate.h"
 
 #include "crashflag.h"
 #include "fonts.h"
@@ -180,8 +181,12 @@ SqlNotebookWidget::SqlNotebookWidget(QWidget *parent) : QWidget(parent) {
     m_hint = new QLabel(tr("Tip: add -- %% lines to split this file into cells"));
     m_hint->setObjectName(QStringLiteral("sqlNotebookHint"));
     m_hint->setWordWrap(true);
-    m_hint->setToolTip(tr("Without -- %% lines, %1 runs the statement under the cursor.")
-                           .arg(Shortcuts::nativeText(QKeySequence(QStringLiteral("Ctrl+Return")))));
+    auto hintTip = [hint = m_hint]() {
+        hint->setToolTip(tr("Without -- %% lines, %1 runs the statement under the cursor.")
+                             .arg(Shortcuts::nativeText(QKeySequence(QStringLiteral("Ctrl+Return")))));
+    };
+    hintTip();
+    UiRetranslate::onSwitch(m_hint, hintTip);
     m_hint->hide();
     root->addWidget(m_hint);
 
