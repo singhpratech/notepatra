@@ -84,7 +84,7 @@
       "operatingSystem": ["Linux", "Windows", "macOS"],
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
-      "description": "Native Qt5 + QScintilla code editor with an original C++17/Rust core, built for the AI era. Bare executable is ~18 MB across platforms (18.3 MB on Linux x64); Lite downloads are 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS DMG with bundled Qt), 45.5 MB (Windows MSI with bundled Qt DLLs). 238 file types. 82 language lexers. JSON / HTML / SQL fixers. AI dock dropdown ships six backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; the llama.cpp entry also accepts a user-configured URL so it can reach any OpenAI-compatible server. Free forever. Linux, Windows, macOS.",
+      "description": "Native Qt5 + QScintilla code editor with an original C++17/Rust core, built for the AI era. Bare executable is ~18 MB across platforms (18.3 MB on Linux x64); Lite downloads are 7.7 MB (Linux x64 tar.gz), 31.1 MB (macOS DMG with bundled Qt), 50.5 MB (Windows MSI with bundled Qt DLLs). 238 file types. 82 language lexers. JSON / HTML / SQL fixers. AI dock dropdown ships six backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; the llama.cpp entry also accepts a user-configured URL so it can reach any OpenAI-compatible server. Free forever. Linux, Windows, macOS.",
       "softwareVersion": "0.1.140",
       "fileSize": "18.3 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
@@ -173,7 +173,7 @@
           "name": "How big is the Notepatra binary?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The bare Notepatra executable is ~18 MB across every platform (18.3 MB on Linux x64). Latest v0.1.140 download sizes: 5.3 MB Linux x64 tar.gz, 5.0 MB Linux ARM64 tar.gz, 28.8 MB macOS DMG (with bundled Qt), 45.5 MB Windows MSI / 33.5 MB NSIS / 38.3 MB portable zip (with bundled Qt + QScintilla DLLs). After Windows install the on-disk footprint is ~75-85 MB because the MSI extracts the bundled Qt5 DLLs and QScintilla DLL out of the compressed payload — that's normal for any Qt app installer. Linux installs stay tiny (~18.3 MB on disk / bare) because Qt5 comes from your distro repo. Notepatra installs at ~18.3–85 MB depending on platform."
+            "text": "The bare Notepatra executable is ~18 MB across every platform (18.3 MB on Linux x64). Latest v0.1.140 download sizes: 7.7 MB Linux x64 tar.gz, 7.4 MB Linux ARM64 tar.gz, 31.1 MB macOS DMG (with bundled Qt), 50.5 MB Windows MSI / 35.6 MB NSIS / 40.5 MB portable zip (with bundled Qt + QScintilla DLLs). After Windows install the on-disk footprint is ~75-85 MB because the MSI extracts the bundled Qt5 DLLs and QScintilla DLL out of the compressed payload — that's normal for any Qt app installer. Linux installs stay tiny (~18.3 MB on disk / bare) because Qt5 comes from your distro repo. Notepatra installs at ~18.3–85 MB depending on platform."
           }
         },
         {
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.140 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>The code editor built for the AI era</h1>
-        <p>Tiny native binary (~18 MB bare, ~5.3 MB compressed on Linux). C++ and Rust. 238 file types · 82 language lexers. JSON / HTML / SQL formatters; JSON and bracket repairs only where the fix is unambiguous, local AI as fallback. <strong>Local AI by default; cloud LLMs opt-in.</strong> Or pick the <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI build</a> for a binary that physically refuses to talk to public AI endpoints. <strong>New in v0.1.140:</strong> the interface language switches at once, without a restart; Russian phonetic typing; an on-screen keyboard that reaches every field and dialog; and Hindi typing that turns on by itself, with Hindi word suggestions. <strong>MCP:</strong> the 119 tools of the <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP server</a> (editing, tabs, Git, SQL, Noter, REST; every write approved by you) connect Claude, Codex, or any MCP client straight to your editor.</p>
+        <p>Tiny native binary (~18 MB bare, ~7.7 MB compressed on Linux). C++ and Rust. 238 file types · 82 language lexers. JSON / HTML / SQL formatters; JSON and bracket repairs only where the fix is unambiguous, local AI as fallback. <strong>Local AI by default; cloud LLMs opt-in.</strong> Or pick the <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI build</a> for a binary that physically refuses to talk to public AI endpoints. <strong>New in v0.1.140:</strong> the interface language switches at once, without a restart; Russian phonetic typing; an on-screen keyboard that reaches every field and dialog; and Hindi typing that turns on by itself, with Hindi word suggestions. <strong>MCP:</strong> the 119 tools of the <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP server</a> (editing, tabs, Git, SQL, Noter, REST; every write approved by you) connect Claude, Codex, or any MCP client straight to your editor.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Install command by operating system">
@@ -519,26 +519,26 @@
             <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux x64</h4>
-                <p>Binary · 5.3 MB .tar.gz</p>
+                <p>Binary · 7.7 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux ARM64</h4>
-                <p>aarch64 · Raspberry Pi 5 · 5.0 MB .tar.gz</p>
+                <p>aarch64 · Raspberry Pi 5 · 7.4 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🍎</div>
                 <h4>macOS Apple Silicon</h4>
-                <p>M1 / M2 / M3 / M4 · 28.8 MB .dmg</p>
+                <p>M1 / M2 / M3 / M4 · 31.1 MB .dmg</p>
                 <p class="download-note">Not notarized yet. First launch: open it once, then System Settings › Privacy &amp; Security › Open Anyway (macOS 15+); right-click › Open on macOS 14 and earlier.</p>
                 <span class="download-btn">.dmg</span>
             </a>
             <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🪟</div>
                 <h4>Windows x64</h4>
-                <p>38.3 MB zip · 45.5 MB MSI · 33.5 MB setup.exe</p>
+                <p>40.5 MB zip · 50.5 MB MSI · 35.6 MB setup.exe</p>
                 <p class="download-note">Not Authenticode-signed yet. If SmartScreen warns: More info › Run anyway.</p>
                 <span class="download-btn">.zip / .msi / .exe</span>
             </a>
@@ -1144,7 +1144,7 @@
             </div>
             <div class="feature-card">
                 <h3>How big is the binary?</h3>
-                <p>The bare executable is <strong>~18 MB</strong> (18.3 MB on Linux x64) across every platform. v0.1.140 download sizes: <strong>5.3 MB</strong> Linux x64 tar.gz · <strong>5.0 MB</strong> Linux ARM64 tar.gz · <strong>28.8 MB</strong> macOS DMG · <strong>45.5 MB</strong> Windows MSI / <strong>33.5 MB</strong> NSIS / <strong>38.3 MB</strong> portable zip. <strong>Installed on Windows</strong> the on-disk footprint grows to ~75-85 MB because the MSI extracts bundled Qt5 + QScintilla DLLs out of the compressed payload — normal for every Qt-based installer. Linux stays tiny (~18 MB on disk) because Qt is a system package; macOS and Windows bundle Qt + QScintilla DLLs for portability.</p>
+                <p>The bare executable is <strong>~18 MB</strong> (18.3 MB on Linux x64) across every platform. v0.1.140 download sizes: <strong>7.7 MB</strong> Linux x64 tar.gz · <strong>7.4 MB</strong> Linux ARM64 tar.gz · <strong>31.1 MB</strong> macOS DMG · <strong>50.5 MB</strong> Windows MSI / <strong>35.6 MB</strong> NSIS / <strong>40.5 MB</strong> portable zip. <strong>Installed on Windows</strong> the on-disk footprint grows to ~75-85 MB because the MSI extracts bundled Qt5 + QScintilla DLLs out of the compressed payload — normal for every Qt-based installer. Linux stays tiny (~18 MB on disk) because Qt is a system package; macOS and Windows bundle Qt + QScintilla DLLs for portability.</p>
             </div>
             <div class="feature-card">
                 <h3>Does my code go to the cloud?</h3>
