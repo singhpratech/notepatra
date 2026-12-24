@@ -4173,6 +4173,23 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_teardown.
     set_tests_properties(test_gitpanel_teardown PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
 endif()
 
+# Git tool engine (v0.1.141): every action and its Undo, the activity log,
+# history rewrite, against temp repos and a bare "server". No network.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
+    add_executable(test_git_engine
+        test_git_engine.cpp
+        src/git_engine.cpp
+        src/git_engine_undo.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine)
+    set_tests_properties(test_git_engine PROPERTIES LABELS "unit;git;engine" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_git_engine")
+endif()
+
 # ── MCP bridge protocol test (v0.1.118) ──
 # Offscreen-safe: fake editor host + real QLocalServer round-trip. Links
 # Widgets because the write tier's human-approval card is a real QFrame the
