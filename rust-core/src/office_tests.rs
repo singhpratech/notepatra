@@ -206,7 +206,7 @@ fn docx_paras(paras: &[&str]) -> Vec<u8> {
     docx(&paras.iter().map(|p| wp(p)).collect::<String>())
 }
 
-const ODF_NS: &str = "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\"";
+const ODF_NS: &str = "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\"";
 
 fn odf(mime: &str, body: &str, manifest_extra: &str) -> Vec<u8> {
     let mut m = entry("mimetype", mime);
@@ -1443,4 +1443,32 @@ fn output_is_bounded_by_bytes() {
     let v = parse_out(&raw);
     assert_eq!(v["truncated"], true);
     assert_eq!(v["added"], 1000);
+}
+
+/// LibreOffice writes a formula's error result as an empty string value
+/// plus calcext:value-type="error"; the error text is the cell's paragraph.
+#[test]
+fn ods_error_results_read_as_the_error() {
+    let sheet = |a1: &str, err: &str| {
+        ods(&format!(
+            r#"<table:table table:name="S"><table:table-row><table:table-cell office:value-type="float" office:value="{a1}" calcext:value-type="float"><text:p>{a1}</text:p></table:table-cell><table:table-cell table:formula="of:=1/[.A1]" office:value-type="string" office:string-value="" calcext:value-type="error"><text:p>{err}</text:p></table:table-cell><table:table-cell table:formula="of:=&quot;&quot;" office:value-type="string" office:string-value="" calcext:value-type="string"><text:p/></table:table-cell></table:table-row></table:table>"#
+        ))
+    };
+    let a = sheet("0", "#DIV/0!");
+    let v = read(&a);
+    ok(&v);
+    let cells = cells_of(&v, 0);
+    assert_eq!(cell(&cells, "B1").unwrap().1, "#DIV/0!", "{v}");
+    // A formula returning "" stays an empty string.
+    assert_eq!(cell(&cells, "C1").unwrap().1, "");
+
+    // Only the error changes (same formula): the change must be reported.
+    let b = sheet("0", "#VALUE!");
+    let d = diff(&a, &b);
+    ok(&d);
+    assert_eq!(d["change_count"], 1, "{d}");
+    let ch = &d["sheets"][0]["changes"][0];
+    assert_eq!(ch["ref"], "B1");
+    assert_eq!(ch["old"], "#DIV/0!");
+    assert_eq!(ch["new"], "#VALUE!");
 }

@@ -650,6 +650,22 @@ fn attr(e: &BytesStart<'_>, local: &str) -> Option<String> {
     attr_cow(e, local).map(Cow::into_owned)
 }
 
+/// Attribute value by its full qualified name ("calcext:value-type"), for
+/// the few places where two namespaces use the same local name.
+fn attr_q(e: &BytesStart<'_>, qname: &str) -> Option<String> {
+    let mut it = e.attributes();
+    it.with_checks(false);
+    for a in it.flatten() {
+        if a.key.as_ref() == qname {
+            return a
+                .normalized_value(XmlVersion::Implicit1_0)
+                .ok()
+                .map(Cow::into_owned);
+        }
+    }
+    None
+}
+
 /// Local name when the element is in the `prefix` namespace by its usual
 /// prefix (or unprefixed). DrawingML's a:p / a:t must not read as w:p / w:t.
 fn local_if<'n>(qname: &'n str, prefix: &str) -> Option<&'n str> {
@@ -2106,6 +2122,9 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
 struct BytesStartAttrs {
     repeat: u64,
     value_type: Option<String>,
+    /// LibreOffice's calcext:value-type: "error" for an error result,
+    /// which office:value-type gives as an empty string.
+    calc_type: Option<String>,
     value: Option<String>,
     date: Option<String>,
     time: Option<String>,
@@ -2119,6 +2138,7 @@ impl BytesStartAttrs {
         BytesStartAttrs {
             repeat: ods_repeat(e, "number-columns-repeated"),
             value_type: attr(e, "value-type"),
+            calc_type: attr_q(e, "calcext:value-type"),
             value: attr(e, "value"),
             date: attr(e, "date-value"),
             time: attr(e, "time-value"),
@@ -2137,6 +2157,7 @@ fn finish_ods_cell(
 ) {
     let text = paras.join("\n");
     let value = match a.value_type.as_deref() {
+        _ if a.calc_type.as_deref() == Some("error") => text,
         Some("float" | "percentage" | "currency") => a.value.unwrap_or(text),
         Some("date") => a.date.unwrap_or(text),
         Some("time") => a.time.unwrap_or(text),
