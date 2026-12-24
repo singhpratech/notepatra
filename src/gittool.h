@@ -194,6 +194,9 @@ class GitToolWidget : public QWidget {
     QStringList selectedOids() const;
     QString currentRemote() const;
     void applyTheme();
+    void applyIdentity(const GitIdentity &id);
+    // The helper engine for work outside a repository, made on first use.
+    GitEngine *helperEngine();
 
     // State
     QPointer<GitEngine> m_engine;

@@ -510,13 +510,20 @@ QWidget *GitToolWidget::buildGuide() {
     er->addWidget(m_idSave);
     s1->addLayout(er);
     connect(m_idSave, &QPushButton::clicked, this, [this]() {
-        if (!m_engine && !m_helperEngine)
-            return;
-        GitEngine *e = m_engine ? m_engine.data() : m_helperEngine.data();
+        // The name and email are global: a folder without versions can set them too.
+        QPointer<GitEngine> e = m_engine ? m_engine.data() : helperEngine();
         const QString n = m_idName->text().trimmed(), em = m_idEmail->text().trimmed();
         run([e, n, em](bool, GitEngine::Done d) {
-            e->setIdentity(n, em, true, GitSource::Button, d);
-        });
+            if (e)
+                e->setIdentity(n, em, true, GitSource::Button, d);
+        },
+            [this](const GitOutcome &o) {
+                // With a repository open, refreshRefs reads the identity back.
+                if (o.ok && !m_engine) {
+                    m_hasIdentity = true;
+                    updateGuide();
+                }
+            });
     });
     // 2. Connect a host
     QVBoxLayout *s2 = step(1, tr("Connect a host"),
@@ -554,6 +561,10 @@ QWidget *GitToolWidget::buildGuide() {
     s3->addWidget(goCommit);
     s3->addStretch();
     connect(goCommit, &QPushButton::clicked, this, [this]() {
+        if (!m_engine) {
+            setMessage(tr("Turn on versions for this folder first."), QStringLiteral("warn"));
+            return;
+        }
         setMode(Full);
         m_commitMsg->setFocus();
     });
@@ -1340,6 +1351,11 @@ void GitToolWidget::openFolder(const QString &dirIn) {
             return;
         if (!e) {
             self->showNotRepo(err);
+            // The guide's first step still applies: read the global name and email.
+            self->helperEngine()->identity([self, dir](const GitIdentity &id, const QString &) {
+                if (self && self->m_dir == dir && !self->m_engine)
+                    self->applyIdentity(id);
+            });
             return;
         }
         self->attach(e);
@@ -1530,15 +1546,25 @@ void GitToolWidget::refreshRefs() {
     m_engine->identity([self, doneOne, maybeDone](const GitIdentity &id, const QString &) {
         if (!doneOne())
             return;
-        self->m_identity = id;
-        self->m_hasIdentity = !id.name.isEmpty() && !id.email.isEmpty();
-        if (!self->m_idName->hasFocus() && self->m_idName->text().isEmpty())
-            self->m_idName->setText(id.name);
-        if (!self->m_idEmail->hasFocus() && self->m_idEmail->text().isEmpty())
-            self->m_idEmail->setText(id.email);
-        self->updateGuide();
+        self->applyIdentity(id);
         maybeDone();
     });
+}
+
+void GitToolWidget::applyIdentity(const GitIdentity &id) {
+    m_identity = id;
+    m_hasIdentity = !id.name.isEmpty() && !id.email.isEmpty();
+    if (!m_idName->hasFocus() && m_idName->text().isEmpty())
+        m_idName->setText(id.name);
+    if (!m_idEmail->hasFocus() && m_idEmail->text().isEmpty())
+        m_idEmail->setText(id.email);
+    updateGuide();
+}
+
+GitEngine *GitToolWidget::helperEngine() {
+    if (!m_helperEngine)
+        m_helperEngine = new GitEngine(m_dir.isEmpty() ? QDir::homePath() : m_dir, this);
+    return m_helperEngine;
 }
 
 void GitToolWidget::reloadHistory() {
@@ -2244,8 +2270,10 @@ void GitToolWidget::pull() {
 
 void GitToolWidget::push() {
     QPointer<GitEngine> e = m_engine;
-    if (!e)
+    if (!e) {
+        setMessage(tr("Turn on versions for this folder first."), QStringLiteral("warn"));
         return;
+    }
     if (m_remotes.isEmpty()) {
         setMessage(tr("Connect a server first: Add remote, then Push."), QStringLiteral("warn"));
         showConnectDialog();

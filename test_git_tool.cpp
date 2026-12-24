@@ -26,12 +26,14 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
 #include <QMenu>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QProcess>
 #include <QPushButton>
 #include <QRadioButton>
@@ -843,6 +845,48 @@ int main(int argc, char **argv) {
     check("and opens it in Simple mode",
           waitFor([]() { return g_tool->engine() != nullptr; }, 10000) &&
               g_tool->mode() == GitToolWidget::Simple);
+    settle();
+
+    // ---- section: guide-plain-folder ----
+    std::printf("== the guide on a folder without versions ==\n");
+    const QString plain2 = base + "/plain two";
+    QDir().mkpath(plain2);
+    put(plain2, "notes.txt", "hello\n");
+    mw.openFile(plain2 + "/notes.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    auto *g2 = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+    check("a second folder gets its own Git tab", g2 && g2 != g_tool);
+    if (!g2)
+        return 1;
+    auto g2Done = std::make_shared<int>(0);
+    QObject::connect(g2, &GitToolWidget::actionCompleted, g2,
+                     [g2Done](const GitOutcome &) { ++*g2Done; });
+    auto *turnOn2 = g2->findChild<QPushButton *>("turnOnVersions");
+    check("it offers Turn on versions",
+          waitFor([turnOn2]() { return turnOn2->isVisible(); }, 10000));
+    g2->setGuideVisible(true);
+    check("step 1 shows the identity git already has",
+          waitFor([g2]() { return g2->guideStepsDone().contains("1"); }, 8000),
+          g2->guideStepsDone().join(','));
+    g2->findChild<QLineEdit *>("identityName")->setText("Plain User");
+    g2->findChild<QLineEdit *>("identityEmail")->setText("plain@example.invalid");
+    g2->findChild<QPushButton *>("identitySave")->click();
+    waitFor([g2Done]() { return *g2Done >= 1; }, 15000);
+    check("Save on the guide sets the identity there too",
+          git(base, {"config", "--global", "user.name"}).out == "Plain User",
+          git(base, {"config", "--global", "user.name"}).out + " / " + g2->lastMessage());
+    auto *g2Msg = g2->findChild<QLabel *>("messageLabel");
+    g2Msg->clear();
+    g2->findChild<QPushButton *>("guideGoCommit")->click();
+    pump(50);
+    check("Go to changes says what to do first", !g2Msg->text().isEmpty());
+    g2Msg->clear();
+    g2->findChild<QPushButton *>("guidePush")->click();
+    pump(50);
+    check("Push on the guide says what to do first", !g2Msg->text().isEmpty());
+    // ---- end section ----
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
