@@ -345,6 +345,18 @@ class GitEngine : public QObject {
     void undo(const QString &entryId, const QString &option, bool confirm, GitSource src,
               Done done);
 
+    // ── More actions (git_engine_extra.cpp) ────────────────────────────
+    // `git stash apply`: like stashPop, but the stash stays in the list.
+    void stashApply(int index, GitSource src, Done done);
+    // `git pull --ff-only`: refuses (Refused, data.diverged) instead of
+    // making a merge commit when the branches have both moved on.
+    void pullFastForwardOnly(const QString &remote, const QString &branch, GitSource src,
+                             Done done);
+    // What rewrite(steps) would do, without doing it (not logged). Fails
+    // with the same refusals rewrite gives; data.plan describes the new
+    // history (oldest first), data.pushed how many commits the server has.
+    void rewritePlan(const QVector<GitRewriteStep> &steps, Done done);
+
     // ── Commands run outside the engine (terminal, other tools) ────────
     // Records an entry from two ref snapshots taken around the command.
     // Undo moves changed local refs back; returns the entry id.
