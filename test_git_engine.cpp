@@ -11,6 +11,7 @@
 // GIT_CONFIG_GLOBAL + GIT_CONFIG_NOSYSTEM, HOME is a temp folder.
 
 #include "src/git_engine.h"
+#include "src/git_engine_registry.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -1016,6 +1017,40 @@ int main(int argc, char **argv) {
         }
         check("teardown with 20 queued jobs is quick", t.elapsed() < 20000,
               QString::number(t.elapsed()));
+    }
+
+    std::printf("== one shared engine per repository ==\n");
+    {
+        GitEngineRegistry *reg = GitEngineRegistry::instance();
+        const QString sub = repo + "/sub folder";
+        QDir().mkpath(sub);
+        GitEngine *a = nullptr, *b = nullptr, *c = nullptr;
+        QString errNone;
+        bool gotA = false, gotB = false, gotNone = false;
+        // Two folders of the same repository asked for at once.
+        reg->engineFor(repo, [&](GitEngine *e, const QString &) { a = e; gotA = true; });
+        reg->engineFor(sub, [&](GitEngine *e, const QString &) { b = e; gotB = true; });
+        waitFor([&] { return gotA && gotB; });
+        check("registry opens the repository", a != nullptr);
+        check("both folders of one repository share one engine", a && a == b);
+        bool gotC = false;
+        reg->engineFor(sub, [&](GitEngine *e, const QString &) { c = e; gotC = true; });
+        check("an open repository is answered at once", gotC && c == a);
+        check("findOpen finds it by a path inside", reg->findOpen(sub + "/x.txt") == a);
+        const QString outside = base + "/not a repo";
+        QDir().mkpath(outside);
+        GitEngine *none = reinterpret_cast<GitEngine *>(1);
+        reg->engineFor(outside, [&](GitEngine *e, const QString &err) {
+            none = e;
+            errNone = err;
+            gotNone = true;
+        });
+        waitFor([&] { return gotNone; });
+        check("a folder outside any repository gets no engine and a reason",
+              none == nullptr && !errNone.isEmpty(), errNone);
+        check("findOpen is null outside", reg->findOpen(outside) == nullptr);
+        reg->closeAll();
+        check("closeAll forgets every engine", reg->findOpen(sub) == nullptr);
     }
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

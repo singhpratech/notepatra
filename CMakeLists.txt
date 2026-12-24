@@ -4180,6 +4180,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
         test_git_engine.cpp
         src/git_engine.cpp
         src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
         src/git_activity.cpp
         src/atomic_write.cpp
     )
