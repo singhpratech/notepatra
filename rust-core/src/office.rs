@@ -676,6 +676,37 @@ fn local_if<'n>(qname: &'n str, prefix: &str) -> Option<&'n str> {
     }
 }
 
+/// WordprocessingML namespaces (transitional and strict).
+const W_NAMESPACES: [&str; 2] = [
+    "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+    "http://purl.oclc.org/ooxml/wordprocessingml/main",
+];
+
+/// The prefix the root element binds to WordprocessingML: "w" as Word
+/// writes it, "ns0" from ElementTree, "" for a default namespace. Falls
+/// back to "w" when the root declares neither.
+fn w_prefix(root: &BytesStart<'_>) -> String {
+    let mut it = root.attributes();
+    it.with_checks(false);
+    for a in it.flatten() {
+        let key: &str = a.key.as_ref();
+        let ns = a.normalized_value(XmlVersion::Implicit1_0);
+        let is_w = ns
+            .as_deref()
+            .is_ok_and(|v| W_NAMESPACES.contains(&v.trim()));
+        if !is_w {
+            continue;
+        }
+        if key == "xmlns" {
+            return String::new();
+        }
+        if let Some(p) = key.strip_prefix("xmlns:") {
+            return p.to_string();
+        }
+    }
+    "w".to_string()
+}
+
 fn split_local(qname: &str) -> &str {
     qname.rsplit_once(':').map_or(qname, |(_, l)| l)
 }
@@ -1431,12 +1462,14 @@ fn shift_cell_token(tok: &str, dr: i64, dc: i64) -> Option<String> {
 fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<HashMap<String, u8>, OfficeError> {
     let mut map = HashMap::new();
     let mut cur: Option<(String, Option<u8>, Option<u8>)> = None;
+    let mut wp: Option<String> = None;
     loop {
         let (ev, _) = x.next()?;
         match ev {
             Event::Start(ref e) | Event::Empty(ref e) => {
+                let w = wp.get_or_insert_with(|| w_prefix(e));
                 let qn = e.name();
-                let Some(n) = local_if(qn.as_ref(), "w") else {
+                let Some(n) = local_if(qn.as_ref(), w) else {
                     continue;
                 };
                 match n {
@@ -1457,7 +1490,7 @@ fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<HashMap<String, u8>, OfficeErr
                 }
             }
             Event::End(ref e) => {
-                if local_if(e.name().as_ref(), "w") == Some("style") {
+                if local_if(e.name().as_ref(), wp.as_deref().unwrap_or("w")) == Some("style") {
                     if let Some((id, by_name, by_outline)) = cur.take() {
                         if let Some(l) = by_outline.or(by_name) {
                             map.insert(id, l);
@@ -1682,6 +1715,7 @@ fn parse_docx_body(
     // the anchor paragraph) start with no open run of their own.
     let mut outer_runs: Vec<usize> = Vec::new();
     let mut skip: Option<usize> = None;
+    let mut wp: Option<String> = None;
     loop {
         let (ev, d) = x.next()?;
         if let Some(sd) = skip {
@@ -1696,6 +1730,7 @@ fn parse_docx_body(
         match ev {
             Event::Start(ref e) | Event::Empty(ref e) => {
                 let empty = matches!(ev, Event::Empty(_));
+                let w = wp.get_or_insert_with(|| w_prefix(e));
                 let qn = e.name();
                 let qn = qn.as_ref();
                 // Alternate-content fallbacks repeat the Choice; deleted and
@@ -1706,7 +1741,7 @@ fn parse_docx_body(
                     }
                     continue;
                 }
-                let Some(n) = local_if(qn, "w") else {
+                let Some(n) = local_if(qn, w) else {
                     continue;
                 };
                 match n {
@@ -1773,7 +1808,7 @@ fn parse_docx_body(
             }
             Event::End(ref e) => {
                 let qn = e.name();
-                let Some(n) = local_if(qn.as_ref(), "w") else {
+                let Some(n) = local_if(qn.as_ref(), wp.as_deref().unwrap_or("w")) else {
                     continue;
                 };
                 match n {

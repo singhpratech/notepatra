@@ -1628,3 +1628,51 @@ fn docx_text_box_tab_stops_are_not_tabs() {
     ok(&d);
     assert_eq!(d["change_count"], 0, "{d}");
 }
+
+/// The WordprocessingML prefix is whatever the root binds to its
+/// namespace: tools built on ElementTree write ns0:, others a default
+/// namespace. The document must read the same as with w:.
+#[test]
+fn docx_any_namespace_prefix_reads_the_same() {
+    let body = format!(
+        r#"<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>Title</w:t></w:r></w:p>{}<w:tbl><w:tr><w:tc>{}</w:tc><w:tc>{}</w:tc></w:tr></w:tbl><w:p><w:del><w:r><w:delText>gone</w:delText></w:r></w:del><w:r><w:t>kept</w:t></w:r></w:p>"#,
+        wp("Body text"),
+        wp("x"),
+        wp("y")
+    );
+    let with_prefix = |prefix: &str| {
+        let decl = if prefix.is_empty() {
+            format!("xmlns=\"{NS_W}\"")
+        } else {
+            format!("xmlns:{prefix}=\"{NS_W}\"")
+        };
+        let p = if prefix.is_empty() {
+            String::new()
+        } else {
+            format!("{prefix}:")
+        };
+        let doc = format!(
+            "<?xml version=\"1.0\"?><{p}document {decl}><{p}body>{}<{p}sectPr/></{p}body></{p}document>",
+            body.replace("w:", &p)
+        );
+        let styles = format!(
+            "<?xml version=\"1.0\"?><{p}styles {decl}>{}</{p}styles>",
+            HEADING_STYLES.replace("w:", &p)
+        );
+        zip_of(&[
+            entry("_rels/.rels", package_rels("word/document.xml")),
+            entry("word/document.xml", doc),
+            entry("word/styles.xml", styles),
+        ])
+    };
+    let reference = read(&with_prefix("w"));
+    ok(&reference);
+    assert_eq!(reference["item_count"], 4, "{reference}");
+    for prefix in ["ns0", ""] {
+        let v = read(&with_prefix(prefix));
+        ok(&v);
+        assert_eq!(v["items"], reference["items"], "prefix {prefix:?}: {v}");
+        let d = diff(&with_prefix("w"), &with_prefix(prefix));
+        assert_eq!(d["change_count"], 0, "prefix {prefix:?}: {d}");
+    }
+}
