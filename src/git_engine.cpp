@@ -2666,6 +2666,17 @@ void GitEngine::resolveConflict(const QString &path, const QString &side, GitSou
                 fail(o, QLatin1String(GitErrorKind::NotFound), tr("%1 has no conflict.").arg(path));
                 return;
             }
+            // The file as it is now (markers, or a half-done hand edit), so
+            // Undo can put it back.
+            QString snapErr;
+            const GitWorkSnapshot snap =
+                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {path}, &snapErr, true);
+            if (snap.isNull() && !snapErr.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Failed),
+                     tr("Couldn't save a safety copy of %1 first, so nothing changed: %2")
+                         .arg(path, snapErr));
+                return;
+            }
             GitRunOptions lit;
             lit.literal = true;
             GitRunResult r = ctx.act({QStringLiteral("checkout"), QStringLiteral("--") + side,
@@ -2688,7 +2699,9 @@ void GitEngine::resolveConflict(const QString &path, const QString &side, GitSou
             o.entry.undoKind = QStringLiteral("unresolve");
             o.entry.undoData = QJsonObject{
                 {QStringLiteral("paths"), QJsonArray{path}},
-                {QStringLiteral("describe"), tr("Put the conflict back in %1.").arg(path)}};
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("describe"),
+                 tr("Put the conflict back in %1, with the file as it was.").arg(path)}};
         },
         done);
 }
@@ -2712,9 +2725,11 @@ void GitEngine::markResolved(const QStringList &paths, GitSource src, Done done)
             o.entry.explanation = tr("Marked %n file(s) as resolved with their current content.",
                                      nullptr, paths.size());
             o.entry.undoKind = QStringLiteral("unresolve");
-            o.entry.undoData =
-                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
-                            {QStringLiteral("describe"), tr("Mark them as conflicted again.")}};
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                {QStringLiteral("keep_files"), true},
+                {QStringLiteral("describe"),
+                 tr("Mark them as conflicted again; their content stays as it is.")}};
         },
         done);
 }

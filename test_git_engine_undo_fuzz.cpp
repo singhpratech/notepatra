@@ -1352,6 +1352,20 @@ static void runRegressions(const QString &base) {
         check("R1 undo marks the file conflicted again", L.conflicted().contains("f.txt"));
     }
     {
+        Lab L(base, "R1b after the merge is committed, mark-resolved can't be undone");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        put(L.repo, "f.txt", "resolved\n");
+        const GitOutcome mr = run([&](GitEngine::Done d) { e.markResolved({"f.txt"}, GitSource::Button, d); });
+        const GitOutcome c = run([&](GitEngine::Done d) { e.continueOperation(GitSource::Button, d); });
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(mr);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R1b the undo is refused and the index stays clean", c.ok && !u.ok && d.isEmpty(),
+              describe(u) + "\n" + d.join("\n"));
+    }
+    {
         Lab L(base, "R2 undo of keep-theirs brings the hand edits back");
         L.conflictSetup();
         GitEngine &e = L.open();

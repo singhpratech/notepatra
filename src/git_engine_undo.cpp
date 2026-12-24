@@ -21,6 +21,14 @@ QStringList toStrings(const QJsonValue &v) {
     return out;
 }
 
+QStringList nulSplit(const QByteArray &b) {
+    QStringList out;
+    for (const QByteArray &part : b.split('\0'))
+        if (!part.isEmpty())
+            out << QString::fromUtf8(part);
+    return out;
+}
+
 QStringList outLines(const GitRunResult &r) {
     return r.outText().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
 }
@@ -494,23 +502,65 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 }
                 o.entry.explanation = tr("The stash is back (at the top of the list).");
             } else if (kind == QLatin1String("unresolve")) {
+                // Conflict stages only exist while the operation is open; after
+                // it was committed or aborted they would come back orphaned.
+                if (ctx.state().isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Refused),
+                         tr("The merge (or rebase, cherry-pick, revert) is finished, so the "
+                            "conflict can't come back."));
+                    return;
+                }
                 GitRunOptions lit;
                 lit.literal = true;
                 const QStringList paths = toStrings(d.value(QLatin1String("paths")));
-                GitRunResult r =
-                    ctx.act(QStringList{QStringLiteral("update-index"),
-                                        QStringLiteral("--unresolve"), QStringLiteral("--")} +
-                            paths);
-                if (r.ok)
+                const GitWorkSnapshot snap =
+                    GitWorkSnapshot::fromJson(d.value(QLatin1String("snapshot")).toObject());
+                const bool keepFiles = d.value(QLatin1String("keep_files")).toBool();
+                if (!keepFiles) {
+                    const GitWorkSnapshot now =
+                        ctx.snapshot(o.entry.id, QStringLiteral("safety"), paths);
+                    if (!now.isNull())
+                        o.data[QStringLiteral("safety_snapshot")] = now.commit;
+                }
+                GitRunResult r = ctx.act(QStringList{QStringLiteral("update-index"),
+                                                     QStringLiteral("--unresolve"),
+                                                     QStringLiteral("--")} +
+                                             paths,
+                                         lit);
+                if (r.ok && !keepFiles && !snap.isNull()) {
+                    // The file as it was before "keep ours/theirs" (worktree only:
+                    // the index keeps the conflict stages).
+                    const QStringList had = nulSplit(
+                        ctx.git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"),
+                                            QStringLiteral("-z"), QStringLiteral("--name-only"),
+                                            QStringLiteral("--full-tree"), snap.commit,
+                                            QStringLiteral("--")} +
+                                    paths,
+                                lit)
+                            .out);
+                    if (!had.isEmpty())
+                        r = ctx.act(QStringList{QStringLiteral("restore"),
+                                                QStringLiteral("--source=") + snap.commit,
+                                                QStringLiteral("--worktree"),
+                                                QStringLiteral("--")} +
+                                        had,
+                                    lit);
+                    for (const QString &p : paths)
+                        if (!had.contains(p))
+                            QFile::remove(QDir(ctx.root()).filePath(p));
+                } else if (r.ok && !keepFiles) {
                     r = ctx.act(QStringList{QStringLiteral("checkout"), QStringLiteral("-m"),
                                             QStringLiteral("--")} +
                                     paths,
                                 lit);
+                }
                 if (!r.ok) {
                     classify(r, tr("Putting the conflict back"), o);
                     return;
                 }
-                o.entry.explanation = tr("The conflict markers are back; resolve again.");
+                o.entry.explanation =
+                    keepFiles ? tr("Marked as conflicted again; the files are as you left them.")
+                              : tr("The conflict is back, with the file as it was before.");
             } else if (kind == QLatin1String("tag_create")) {
                 const QString name = s("name");
                 if (ctx.revParse(QStringLiteral("refs/tags/") + name) != s("oid")) {
