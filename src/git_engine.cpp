@@ -1,0 +1,2995 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "git_engine.h"
+#include "git_engine_p.h"
+#include "atomic_write.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QRunnable>
+#include <QSet>
+#include <QStandardPaths>
+#include <QThreadPool>
+
+using namespace GitEngineDetail;
+
+namespace {
+
+constexpr int kOutputTail = 4000;
+constexpr int kNetIdleMs = 120000;
+constexpr qint64 kSnapshotMaxFile = 64LL * 1024 * 1024;
+
+class FnRunnable : public QRunnable {
+  public:
+    explicit FnRunnable(std::function<void()> fn) : m_fn(std::move(fn)) {
+        setAutoDelete(true);
+    }
+    void run() override {
+        m_fn();
+    }
+
+  private:
+    std::function<void()> m_fn;
+};
+
+QStringList nulSplit(const QByteArray &b) {
+    QStringList out;
+    for (const QByteArray &part : b.split('\0'))
+        if (!part.isEmpty())
+            out << QString::fromUtf8(part);
+    return out;
+}
+
+QStringList lines(const QByteArray &b) {
+    return QString::fromUtf8(b).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+}
+
+// Progress output rewrites one line with \r; keep each line's final state.
+QString cleanOutput(const QByteArray &bytes) {
+    QStringList out;
+    for (const QString &line : QString::fromUtf8(bytes).split(QLatin1Char('\n'))) {
+        const int cr = line.lastIndexOf(QLatin1Char('\r'),
+                                        line.endsWith(QLatin1Char('\r')) ? line.size() - 2 : -1);
+        QString l = cr >= 0 ? line.mid(cr + 1) : line;
+        l.remove(QLatin1Char('\r'));
+        out << l;
+    }
+    return out.join(QLatin1Char('\n')).trimmed();
+}
+
+// Bytes after the n-th space (porcelain v2 records end with the path).
+QByteArray afterSpaces(const QByteArray &r, int n) {
+    int pos = -1;
+    for (int i = 0; i < n; ++i) {
+        pos = r.indexOf(' ', pos + 1);
+        if (pos < 0)
+            return QByteArray();
+    }
+    return r.mid(pos + 1);
+}
+
+bool safeArg(const QString &s) {
+    return !s.trimmed().isEmpty() && !s.startsWith(QLatin1Char('-'));
+}
+
+QDateTime fromUnix(const QString &s) {
+    return QDateTime::fromSecsSinceEpoch(s.toLongLong(), Qt::UTC);
+}
+
+} // namespace
+
+// ── Detail helpers ─────────────────────────────────────────────────────
+
+QString GitEngineDetail::shortOid(const QString &oid) {
+    return oid.left(7);
+}
+
+void GitEngineDetail::fail(GitOutcome &o, const QString &kind, const QString &message) {
+    o.ok = false;
+    o.errorKind = kind;
+    o.message = message;
+}
+
+QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
+    const QString t = text.toLower();
+    auto has = [&](const char *s) { return t.contains(QLatin1String(s)); };
+    QString kind = QLatin1String(GitErrorKind::Failed);
+    QString msg;
+    if (has("terminal prompts disabled") || has("could not read username") ||
+        has("could not read password") || has("authentication failed") ||
+        has("permission denied (publickey") || has("invalid username or password") ||
+        has("access denied") || has("returned error: 401") || has("returned error: 403") ||
+        has("password authentication was removed") || has("host key verification failed") ||
+        has("no supported authentication methods")) {
+        kind = QLatin1String(GitErrorKind::NeedsSignIn);
+        msg = has("host key verification failed")
+                  ? tr("The server's SSH key isn't trusted on this computer yet. Connect once "
+                       "from the terminal (ssh -T) to accept it, then try again.")
+                  : tr("The server needs you to sign in. Set up an SSH key, or turn on "
+                       "\"Remember me\" so git's credential manager can ask you once, then try "
+                       "again.");
+    } else if (has("could not resolve host") || has("connection refused") ||
+               has("connection timed out") || has("network is unreachable") ||
+               has("failed to connect") || has("operation timed out") || has("could not connect") ||
+               has("connection reset")) {
+        kind = QLatin1String(GitErrorKind::Network);
+        msg = tr("Couldn't reach the server. Check the address and your connection, then try "
+                 "again.");
+    } else if (has("repository not found") || has("does not appear to be a git repository") ||
+               has("not found") || has("does not exist")) {
+        kind = QLatin1String(GitErrorKind::NotFound);
+        msg = tr("Git couldn't find that repository, branch or file. Check the name or "
+                 "address.");
+    } else if (has("conflict")) {
+        kind = QLatin1String(GitErrorKind::Conflict);
+        msg = tr("Some files have conflicts. Pick a side for each file (or edit it), mark it "
+                 "resolved, then Continue. Or Abort to go back.");
+    } else if (has("would be overwritten") || has("please commit your changes or stash") ||
+               has("your local changes")) {
+        kind = QLatin1String(GitErrorKind::Refused);
+        msg = tr("Your unsaved changes to some files would be overwritten. Commit (Save "
+                 "version), stash or discard them first.");
+    } else if (has("[rejected]") || has("non-fast-forward") || has("fetch first") ||
+               has("updates were rejected")) {
+        kind = QLatin1String(GitErrorKind::Refused);
+        msg = tr("The server has newer commits than you. Pull (Get latest) first, then push "
+                 "again.");
+    } else if (has("stale info")) {
+        kind = QLatin1String(GitErrorKind::Refused);
+        msg = tr("The server branch changed since Notepatra last looked, so nothing was "
+                 "changed there. Fetch, check what changed, then decide again.");
+    }
+    if (plain)
+        *plain = msg;
+    return kind;
+}
+
+void GitEngineDetail::classify(const GitRunResult &r, const QString &what, GitOutcome &o) {
+    o.ok = false;
+    if (!r.started) {
+        fail(o, QLatin1String(GitErrorKind::GitMissing),
+             GitEngine::tr("Git isn't installed or isn't on the PATH. Install git, then restart "
+                           "Notepatra."));
+        return;
+    }
+    if (r.cancelled) {
+        fail(o, QLatin1String(GitErrorKind::Cancelled),
+             GitEngine::tr("%1 was cancelled.").arg(what));
+        return;
+    }
+    if (r.timedOut) {
+        fail(o, QLatin1String(GitErrorKind::Timeout),
+             GitEngine::tr("%1 took too long and was stopped.").arg(what));
+        return;
+    }
+    const QString text = r.text();
+    QString plain;
+    o.errorKind = GitEngine::errorKindForOutput(text, &plain);
+    const QString gitSays = text.left(1500);
+    o.message = plain.isEmpty()
+                    ? GitEngine::tr("%1 failed: %2").arg(what, gitSays)
+                    : plain + QLatin1String("\n\n") + GitEngine::tr("Git said: %1").arg(gitSays);
+}
+
+QString GitRunResult::text() const {
+    const QString e = cleanOutput(err);
+    return e.isEmpty() ? cleanOutput(out) : e;
+}
+
+QJsonObject GitWorkSnapshot::toJson() const {
+    return QJsonObject{{QStringLiteral("commit"), commit},
+                       {QStringLiteral("index_tree"), indexTree},
+                       {QStringLiteral("head"), head}};
+}
+
+GitWorkSnapshot GitWorkSnapshot::fromJson(const QJsonObject &o) {
+    GitWorkSnapshot s;
+    s.commit = o.value(QLatin1String("commit")).toString();
+    s.indexTree = o.value(QLatin1String("index_tree")).toString();
+    s.head = o.value(QLatin1String("head")).toString();
+    return s;
+}
+
+// ── Job context (worker thread) ────────────────────────────────────────
+
+GitJobContext::GitJobContext(GitEngine *engine, std::shared_ptr<GitEngineCore> core)
+    : m_engine(engine), m_core(std::move(core)) {}
+
+QProcessEnvironment GitJobContext::baseEnv(const GitRunOptions &o) {
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    // Never prompt: a missing credential is an error, not a hang.
+    env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
+    env.insert(QStringLiteral("GCM_INTERACTIVE"), QStringLiteral("never"));
+    // Parseable English output whatever the user's locale.
+    env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+    // No editor ever opens from here: messages come from files.
+    env.insert(QStringLiteral("GIT_EDITOR"), QStringLiteral(":"));
+    env.insert(QStringLiteral("GIT_MERGE_AUTOEDIT"), QStringLiteral("no"));
+    env.remove(QStringLiteral("GIT_SEQUENCE_EDITOR"));
+    if (o.literal)
+        env.insert(QStringLiteral("GIT_LITERAL_PATHSPECS"), QStringLiteral("1"));
+    if (o.network && !env.contains(QStringLiteral("GIT_SSH_COMMAND")) &&
+        !env.contains(QStringLiteral("GIT_SSH"))) {
+        // ssh must fail, not ask for a passphrase or a host key on a tty.
+        QString ssh = configGet(QStringLiteral("core.sshCommand"));
+        if (ssh.isEmpty())
+            ssh = QStringLiteral("ssh");
+        env.insert(QStringLiteral("GIT_SSH_COMMAND"), ssh + QStringLiteral(" -o BatchMode=yes"));
+    }
+    for (const auto &kv : o.env)
+        env.insert(kv.first, kv.second);
+    return env;
+}
+
+GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o) {
+    GitRunResult r;
+    QElapsedTimer clock;
+    clock.start();
+    auto record = [&]() {
+        if (!o.record)
+            return;
+        GitCommandRecord c;
+        c.args = args;
+        c.exitCode = r.started ? r.exitCode : -1;
+        QString text = cleanOutput(r.out);
+        const QString e = cleanOutput(r.err);
+        if (!e.isEmpty())
+            text += (text.isEmpty() ? QString() : QStringLiteral("\n")) + e;
+        if (!r.started)
+            text = GitEngine::tr("git could not be started");
+        if (r.timedOut)
+            text += QStringLiteral("\n") + GitEngine::tr("(stopped: took too long)");
+        if (r.cancelled)
+            text += QStringLiteral("\n") + GitEngine::tr("(cancelled)");
+        c.output = text.size() > kOutputTail ? text.right(kOutputTail) : text;
+        c.ms = clock.elapsed();
+        commands.append(c);
+    };
+    if (cancelled()) {
+        r.started = true;
+        r.cancelled = true;
+        record();
+        return r;
+    }
+    QProcess p;
+    QString cwd = o.cwd;
+    if (cwd.isEmpty())
+        cwd = m_core->root.isEmpty() ? m_core->dir : m_core->root;
+    p.setWorkingDirectory(cwd);
+    p.setProcessEnvironment(baseEnv(o));
+    p.start(QStringLiteral("git"),
+            QStringList{QStringLiteral("-c"), QStringLiteral("core.quotePath=false")} + args);
+    if (!p.waitForStarted(10000)) {
+        record();
+        return r;
+    }
+    r.started = true;
+    if (!o.input.isEmpty()) {
+        p.write(o.input);
+        p.waitForBytesWritten(10000);
+    }
+    p.closeWriteChannel();
+    QElapsedTimer idle;
+    idle.start();
+    QElapsedTimer lastEmit;
+    lastEmit.start();
+    QString lastLine;
+    for (;;) {
+        if (p.waitForFinished(50) || p.state() == QProcess::NotRunning)
+            break;
+        if (cancelled()) {
+            p.kill();
+            p.waitForFinished(3000);
+            r.cancelled = true;
+            break;
+        }
+        if (o.progress) {
+            const QByteArray chunk = p.readAllStandardError();
+            if (!chunk.isEmpty()) {
+                idle.restart();
+                r.err += chunk;
+                const QString tail = QString::fromUtf8(r.err.right(400));
+                const QStringList parts =
+                    tail.split(QRegularExpression(QStringLiteral("[\r\n]")), Qt::SkipEmptyParts);
+                const QString line = parts.isEmpty() ? QString() : parts.last().trimmed();
+                if (!line.isEmpty() && line != lastLine &&
+                    (lastLine.isEmpty() || lastEmit.elapsed() > 100)) {
+                    lastLine = line;
+                    lastEmit.restart();
+                    const QRegularExpressionMatch m =
+                        QRegularExpression(QStringLiteral("(\\d{1,3})%")).match(line);
+                    progress(line, m.hasMatch() ? m.captured(1).toInt() : -1);
+                }
+            }
+        }
+        if (idle.elapsed() > o.timeoutMs) {
+            p.kill();
+            p.waitForFinished(3000);
+            r.timedOut = true;
+            break;
+        }
+    }
+    r.out += p.readAllStandardOutput();
+    r.err += p.readAllStandardError();
+    if (o.progress && lastLine.isEmpty()) {
+        // Finished before the first poll: report the final state once.
+        const QStringList parts =
+            QString::fromUtf8(r.err.right(400))
+                .split(QRegularExpression(QStringLiteral("[\r\n]")), Qt::SkipEmptyParts);
+        if (!parts.isEmpty()) {
+            const QString line = parts.last().trimmed();
+            const QRegularExpressionMatch m =
+                QRegularExpression(QStringLiteral("(\\d{1,3})%")).match(line);
+            progress(line, m.hasMatch() ? m.captured(1).toInt() : -1);
+        }
+    }
+    r.exitCode = p.exitCode();
+    r.ok = !r.timedOut && !r.cancelled && p.exitStatus() == QProcess::NormalExit && r.exitCode == 0;
+    record();
+    return r;
+}
+
+GitRunResult GitJobContext::act(const QStringList &args, GitRunOptions o) {
+    o.record = true;
+    return git(args, o);
+}
+
+QString GitJobContext::revParse(const QString &rev) {
+    if (rev.isEmpty())
+        return QString();
+    const GitRunResult r =
+        git({QStringLiteral("rev-parse"), QStringLiteral("-q"), QStringLiteral("--verify"),
+             QStringLiteral("--end-of-options"), rev});
+    return r.ok ? r.outText().trimmed() : QString();
+}
+
+QString GitJobContext::headBranch() {
+    const GitRunResult r =
+        git({QStringLiteral("symbolic-ref"), QStringLiteral("-q"), QStringLiteral("HEAD")});
+    const QString ref = r.ok ? r.outText().trimmed() : QString();
+    return ref.startsWith(QLatin1String("refs/heads/")) ? ref.mid(11) : QString();
+}
+
+GitRefSnapshot GitJobContext::refs() {
+    GitRefSnapshot s;
+    const GitRunResult r =
+        git({QStringLiteral("for-each-ref"), QStringLiteral("--format=%(objectname) %(refname)")});
+    if (!r.ok)
+        return s;
+    s.valid = true;
+    for (const QString &line : lines(r.out)) {
+        const int sp = line.indexOf(QLatin1Char(' '));
+        if (sp <= 0)
+            continue;
+        const QString name = line.mid(sp + 1);
+        if (name.startsWith(QLatin1String("refs/notepatra/")))
+            continue;
+        s.refs.insert(name, line.left(sp));
+    }
+    const GitRunResult h =
+        git({QStringLiteral("symbolic-ref"), QStringLiteral("-q"), QStringLiteral("HEAD")});
+    s.head.ref = h.ok ? h.outText().trimmed() : QString();
+    s.head.oid = revParse(QStringLiteral("HEAD"));
+    return s;
+}
+
+QString GitJobContext::state() {
+    const QDir g(gitDir());
+    if (g.exists(QStringLiteral("rebase-merge")) || g.exists(QStringLiteral("rebase-apply")))
+        return QStringLiteral("rebasing");
+    if (QFileInfo::exists(g.filePath(QStringLiteral("MERGE_HEAD"))))
+        return QStringLiteral("merging");
+    if (QFileInfo::exists(g.filePath(QStringLiteral("CHERRY_PICK_HEAD"))))
+        return QStringLiteral("cherry-picking");
+    if (QFileInfo::exists(g.filePath(QStringLiteral("REVERT_HEAD"))))
+        return QStringLiteral("reverting");
+    return QString();
+}
+
+GitStatus GitJobContext::status() {
+    GitRunOptions o;
+    o.env << qMakePair(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0"));
+    const GitRunResult r =
+        git({QStringLiteral("status"), QStringLiteral("--porcelain=v2"), QStringLiteral("--branch"),
+             QStringLiteral("-z"), QStringLiteral("--untracked-files=all")},
+            o);
+    if (!r.ok) {
+        GitStatus s;
+        s.error = r.text();
+        return s;
+    }
+    GitStatus s = GitStatus::parsePorcelainV2(r.out);
+    s.state = state();
+    const GitRunResult st =
+        git({QStringLiteral("stash"), QStringLiteral("list"), QStringLiteral("--format=%H")});
+    s.stashCount = lines(st.out).size();
+    return s;
+}
+
+bool GitJobContext::hasLocalChanges() {
+    const GitStatus s = status();
+    for (const GitStatusEntry &e : s.entries)
+        if (!e.ignored)
+            return true;
+    return false;
+}
+
+QString GitJobContext::configGet(const QString &key, bool global) {
+    QStringList args{QStringLiteral("config")};
+    if (global)
+        args << QStringLiteral("--global");
+    args << QStringLiteral("--get") << key;
+    const GitRunResult r = git(args);
+    return r.ok ? r.outText().trimmed() : QString();
+}
+
+QStringList GitJobContext::configGetAll(const QString &key, bool global) {
+    QStringList args{QStringLiteral("config")};
+    args << (global ? QStringLiteral("--global") : QStringLiteral("--local"));
+    args << QStringLiteral("-z") << QStringLiteral("--get-all") << key;
+    const GitRunResult r = git(args);
+    return r.ok ? nulSplit(r.out) : QStringList();
+}
+
+int GitJobContext::pushedCount(const QString &base, const QString &tip) {
+    QStringList range{tip};
+    if (!base.isEmpty())
+        range << QLatin1Char('^') + base;
+    const GitRunResult all =
+        git(QStringList{QStringLiteral("rev-list"), QStringLiteral("--count")} + range);
+    const GitRunResult local =
+        git(QStringList{QStringLiteral("rev-list"), QStringLiteral("--count")} + range +
+            QStringList{QStringLiteral("--not"), QStringLiteral("--remotes")});
+    if (!all.ok || !local.ok)
+        return 0;
+    return all.outText().trimmed().toInt() - local.outText().trimmed().toInt();
+}
+
+bool GitJobContext::isPushed(const QString &oid) {
+    const GitRunResult r = git({QStringLiteral("for-each-ref"), QStringLiteral("--count=1"),
+                                QStringLiteral("--format=%(refname)"), QStringLiteral("--contains"),
+                                oid, QStringLiteral("refs/remotes/")});
+    return r.ok && !r.outText().trimmed().isEmpty();
+}
+
+bool GitJobContext::protect(const QString &id, const QString &name, const QString &oid) {
+    if (oid.isEmpty())
+        return false;
+    return git({QStringLiteral("update-ref"), QStringLiteral("-m"),
+                QStringLiteral("notepatra undo"),
+                QStringLiteral("refs/notepatra/undo/%1/%2").arg(id, name), oid})
+        .ok;
+}
+
+QJsonArray GitJobContext::indexEntries(const QStringList &paths) {
+    QJsonArray out;
+    GitRunOptions o;
+    o.literal = true;
+    const GitRunResult r = git(QStringList{QStringLiteral("ls-files"), QStringLiteral("-s"),
+                                           QStringLiteral("-z"), QStringLiteral("--")} +
+                                   paths,
+                               o);
+    for (const QString &rec : nulSplit(r.out))
+        out.append(rec);
+    return out;
+}
+
+bool GitJobContext::restoreIndexEntries(const QStringList &paths, const QJsonArray &entries,
+                                        QString *err) {
+    // "mode oid stage\tpath": drop every path first (mode 0), then put back
+    // what the index had, unmerged stages included.
+    QString zero = revParse(QStringLiteral("HEAD"));
+    zero = QString(zero.isEmpty() ? 40 : zero.size(), QLatin1Char('0'));
+    QByteArray in;
+    QSet<QString> seen;
+    QStringList all = paths;
+    for (const QJsonValue &v : entries) {
+        const QString rec = v.toString();
+        all << rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+    }
+    for (const QString &p : all) {
+        if (seen.contains(p))
+            continue;
+        seen.insert(p);
+        in += QStringLiteral("0 %1\t%2").arg(zero, p).toUtf8();
+        in += '\0';
+    }
+    for (const QJsonValue &v : entries) {
+        in += v.toString().toUtf8();
+        in += '\0';
+    }
+    GitRunOptions o;
+    o.input = in;
+    const GitRunResult r = act(
+        {QStringLiteral("update-index"), QStringLiteral("-z"), QStringLiteral("--index-info")}, o);
+    if (!r.ok && err)
+        *err = r.text();
+    return r.ok;
+}
+
+QString GitJobContext::writeTempFile(const QString &name, const QString &text, QString *err) {
+    const QString dir = QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp"));
+    QDir().mkpath(dir);
+    const QString path = QDir(dir).filePath(name);
+    if (!NpAtomic::writeFileNoFollow(path, text.toUtf8(), err))
+        return QString();
+    return path;
+}
+
+GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
+                                        const QStringList &paths, QString *err) {
+    GitWorkSnapshot s;
+    s.head = revParse(QStringLiteral("HEAD"));
+    // The index as a tree; with unmerged entries write-tree fails, so the
+    // snapshot keeps HEAD's tree for the index side.
+    GitRunResult wt = git({QStringLiteral("write-tree")});
+    if (wt.ok) {
+        s.indexTree = wt.outText().trimmed();
+    } else {
+        const GitRunResult e =
+            git({QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
+                 QStringLiteral("-w"), QStringLiteral("--stdin")});
+        s.indexTree =
+            s.head.isEmpty() ? e.outText().trimmed() : revParse(s.head + QStringLiteral("^{tree}"));
+    }
+    // The files: a private copy of the index, then add every change.
+    const QString tmpIndex =
+        QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp/index-%1").arg(id));
+    QDir().mkpath(QFileInfo(tmpIndex).absolutePath());
+    QFile::remove(tmpIndex);
+    const QString realIndex = QDir(gitDir()).filePath(QStringLiteral("index"));
+    if (QFileInfo::exists(realIndex))
+        QFile::copy(realIndex, tmpIndex);
+    GitRunOptions o;
+    o.literal = !paths.isEmpty();
+    o.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), tmpIndex);
+    QStringList addArgs{QStringLiteral("add"), QStringLiteral("-u")};
+    if (!paths.isEmpty())
+        addArgs << QStringLiteral("--") << paths;
+    git(addArgs, o);
+    // Untracked files (not ignored), skipping huge ones.
+    QStringList lsArgs{QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("-o"),
+                       QStringLiteral("--exclude-standard")};
+    if (!paths.isEmpty())
+        lsArgs << QStringLiteral("--") << paths;
+    const GitRunResult ls = git(lsArgs, o);
+    QByteArray in;
+    for (const QString &f : nulSplit(ls.out)) {
+        const QFileInfo fi(QDir(root()).filePath(f));
+        if (fi.isFile() && fi.size() > kSnapshotMaxFile)
+            continue;
+        in += f.toUtf8();
+        in += '\0';
+    }
+    if (!in.isEmpty()) {
+        GitRunOptions u = o;
+        u.literal = false;
+        u.input = in;
+        git({QStringLiteral("update-index"), QStringLiteral("--add"), QStringLiteral("-z"),
+             QStringLiteral("--stdin")},
+            u);
+    }
+    const GitRunResult w = git({QStringLiteral("write-tree")}, o);
+    QFile::remove(tmpIndex);
+    if (!w.ok) {
+        if (err)
+            *err = w.text();
+        return GitWorkSnapshot();
+    }
+    const QString wTree = w.outText().trimmed();
+    if (!s.head.isEmpty() && wTree == revParse(s.head + QStringLiteral("^{tree}")) &&
+        s.indexTree == wTree)
+        return GitWorkSnapshot(); // nothing to save
+    QStringList ci{QStringLiteral("commit-tree"), s.indexTree, QStringLiteral("-m"),
+                   QStringLiteral("notepatra index %1").arg(id)};
+    if (!s.head.isEmpty())
+        ci << QStringLiteral("-p") << s.head;
+    GitRunOptions idOpts;
+    idOpts.env << qMakePair(QStringLiteral("GIT_AUTHOR_NAME"), QStringLiteral("Notepatra"))
+               << qMakePair(QStringLiteral("GIT_AUTHOR_EMAIL"),
+                            QStringLiteral("notepatra@localhost"))
+               << qMakePair(QStringLiteral("GIT_COMMITTER_NAME"), QStringLiteral("Notepatra"))
+               << qMakePair(QStringLiteral("GIT_COMMITTER_EMAIL"),
+                            QStringLiteral("notepatra@localhost"));
+    const GitRunResult ic = git(ci, idOpts);
+    QStringList cw{QStringLiteral("commit-tree"), wTree, QStringLiteral("-m"),
+                   QStringLiteral("Notepatra safety snapshot %1").arg(id)};
+    if (!s.head.isEmpty())
+        cw << QStringLiteral("-p") << s.head;
+    if (ic.ok)
+        cw << QStringLiteral("-p") << ic.outText().trimmed();
+    const GitRunResult wc = git(cw, idOpts);
+    if (!wc.ok) {
+        if (err)
+            *err = wc.text();
+        return GitWorkSnapshot();
+    }
+    s.commit = wc.outText().trimmed();
+    protect(id, name, s.commit);
+    return s;
+}
+
+bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths,
+                                    QString *err) {
+    if (s.isNull())
+        return true;
+    const QString wTree = s.commit + QStringLiteral("^{tree}");
+    GitRunOptions lit;
+    lit.literal = true;
+    // Which of the paths the snapshot has.
+    QStringList inSnap;
+    {
+        QStringList args{QStringLiteral("ls-tree"),     QStringLiteral("-r"),
+                         QStringLiteral("-z"),          QStringLiteral("--name-only"),
+                         QStringLiteral("--full-tree"), wTree};
+        if (!paths.isEmpty())
+            args << QStringLiteral("--") << paths;
+        inSnap = nulSplit(git(args, lit).out);
+    }
+    const QSet<QString> snapSet(inSnap.begin(), inSnap.end());
+    // Files: write the snapshot's version.
+    if (!inSnap.isEmpty()) {
+        QStringList args{QStringLiteral("restore"), QStringLiteral("--source=") + s.commit,
+                         QStringLiteral("--worktree"), QStringLiteral("--")};
+        args += paths.isEmpty() ? QStringList{QStringLiteral(".")} : inSnap;
+        const GitRunResult r = act(args, lit);
+        if (!r.ok) {
+            if (err)
+                *err = r.text();
+            return false;
+        }
+    }
+    // Files the snapshot didn't have go (they were created after it).
+    QStringList extra;
+    if (paths.isEmpty()) {
+        const GitRunResult ls = git({QStringLiteral("ls-files"), QStringLiteral("-z"),
+                                     QStringLiteral("-o"), QStringLiteral("--exclude-standard")});
+        for (const QString &f : nulSplit(ls.out))
+            if (!snapSet.contains(f))
+                extra << f;
+    } else {
+        for (const QString &p : paths)
+            if (!snapSet.contains(p))
+                extra << p;
+    }
+    for (const QString &f : extra) {
+        const QString abs = QDir(root()).filePath(f);
+        if (QFileInfo(abs).isFile() || QFileInfo(abs).isSymLink())
+            QFile::remove(abs);
+    }
+    // Index: exactly as it was.
+    if (paths.isEmpty()) {
+        const GitRunResult r = act({QStringLiteral("read-tree"), s.indexTree});
+        if (!r.ok) {
+            if (err)
+                *err = r.text();
+            return false;
+        }
+    } else {
+        const GitRunResult ls =
+            git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
+                            QStringLiteral("--full-tree"), s.indexTree, QStringLiteral("--")} +
+                    paths,
+                lit);
+        QJsonArray entries;
+        for (const QString &rec : nulSplit(ls.out)) {
+            // ls-tree: "mode type oid\tpath" -> index-info "mode oid 0\tpath"
+            const int tab = rec.indexOf(QLatin1Char('\t'));
+            const QStringList f = rec.left(tab).split(QLatin1Char(' '));
+            if (f.size() < 3)
+                continue;
+            entries.append(QStringLiteral("%1 %2 0\t%3").arg(f.at(0), f.at(2), rec.mid(tab + 1)));
+        }
+        if (!restoreIndexEntries(paths, entries, err))
+            return false;
+    }
+    return true;
+}
+
+void GitJobContext::progress(const QString &text, int percent) {
+    GitEngine *e = m_engine;
+    QMetaObject::invokeMethod(
+        e, [e, text, percent]() { emit e->progress(text, percent); }, Qt::QueuedConnection);
+}
+
+void GitJobContext::started(const QString &title) {
+    GitEngine *e = m_engine;
+    QMetaObject::invokeMethod(
+        e, [e, title]() { emit e->actionStarted(title); }, Qt::QueuedConnection);
+}
+
+// ── Value types ────────────────────────────────────────────────────────
+
+QJsonObject GitOutcome::toJson() const {
+    QJsonObject o{{QStringLiteral("ok"), ok}, {QStringLiteral("message"), message}};
+    if (!errorKind.isEmpty())
+        o[QStringLiteral("error_kind")] = errorKind;
+    if (!entryId.isEmpty())
+        o[QStringLiteral("activity_id")] = entryId;
+    if (!data.isEmpty())
+        o[QStringLiteral("data")] = data;
+    if (!entry.id.isEmpty()) {
+        o[QStringLiteral("can_undo")] = entry.canUndo();
+        if (!entry.undoUnavailable.isEmpty())
+            o[QStringLiteral("undo_unavailable")] = entry.undoUnavailable;
+    }
+    return o;
+}
+
+QString GitStatusEntry::conflictKind() const {
+    if (!conflicted)
+        return QString();
+    const QString xy = QString(x) + y;
+    if (xy == QLatin1String("DD"))
+        return GitEngine::tr("both deleted");
+    if (xy == QLatin1String("AU"))
+        return GitEngine::tr("added by us");
+    if (xy == QLatin1String("UD"))
+        return GitEngine::tr("deleted by them");
+    if (xy == QLatin1String("UA"))
+        return GitEngine::tr("added by them");
+    if (xy == QLatin1String("DU"))
+        return GitEngine::tr("deleted by us");
+    if (xy == QLatin1String("AA"))
+        return GitEngine::tr("both added");
+    return GitEngine::tr("both modified");
+}
+
+QJsonObject GitStatusEntry::toJson() const {
+    QJsonObject o{{QStringLiteral("path"), path},
+                  {QStringLiteral("x"), QString(x)},
+                  {QStringLiteral("y"), QString(y)},
+                  {QStringLiteral("staged"), staged()},
+                  {QStringLiteral("unstaged"), unstaged()}};
+    if (!origPath.isEmpty())
+        o[QStringLiteral("orig_path")] = origPath;
+    if (untracked)
+        o[QStringLiteral("untracked")] = true;
+    if (conflicted) {
+        o[QStringLiteral("conflicted")] = true;
+        o[QStringLiteral("conflict")] = conflictKind();
+    }
+    return o;
+}
+
+QVector<GitStatusEntry> GitStatus::conflicts() const {
+    QVector<GitStatusEntry> out;
+    for (const GitStatusEntry &e : entries)
+        if (e.conflicted)
+            out << e;
+    return out;
+}
+
+bool GitStatus::isClean() const {
+    for (const GitStatusEntry &e : entries)
+        if (!e.ignored)
+            return false;
+    return true;
+}
+
+QJsonObject GitStatus::toJson() const {
+    QJsonArray es;
+    for (const GitStatusEntry &e : entries)
+        es.append(e.toJson());
+    QJsonObject o{{QStringLiteral("ok"), ok},         {QStringLiteral("branch"), branch},
+                  {QStringLiteral("head"), headOid},  {QStringLiteral("detached"), detached},
+                  {QStringLiteral("unborn"), unborn}, {QStringLiteral("upstream"), upstream},
+                  {QStringLiteral("ahead"), ahead},   {QStringLiteral("behind"), behind},
+                  {QStringLiteral("state"), state},   {QStringLiteral("stash_count"), stashCount},
+                  {QStringLiteral("entries"), es}};
+    if (!error.isEmpty())
+        o[QStringLiteral("error")] = error;
+    return o;
+}
+
+GitStatus GitStatus::parsePorcelainV2(const QByteArray &out) {
+    GitStatus s;
+    s.ok = true;
+    const QList<QByteArray> recs = out.split('\0');
+    for (int i = 0; i < recs.size(); ++i) {
+        const QByteArray &r = recs.at(i);
+        if (r.size() < 2)
+            continue;
+        if (r.startsWith("# ")) {
+            const QString v = QString::fromUtf8(r.mid(r.indexOf(' ', 2) + 1));
+            if (r.startsWith("# branch.oid ")) {
+                if (v == QLatin1String("(initial)"))
+                    s.unborn = true;
+                else
+                    s.headOid = v;
+            } else if (r.startsWith("# branch.head ")) {
+                if (v == QLatin1String("(detached)"))
+                    s.detached = true;
+                else
+                    s.branch = v;
+            } else if (r.startsWith("# branch.upstream ")) {
+                s.upstream = v;
+            } else if (r.startsWith("# branch.ab ")) {
+                const QStringList ab = v.split(QLatin1Char(' '));
+                if (ab.size() == 2) {
+                    s.ahead = ab.at(0).mid(1).toInt();
+                    s.behind = ab.at(1).mid(1).toInt();
+                }
+            }
+            continue;
+        }
+        GitStatusEntry e;
+        const char kind = r.at(0);
+        if (kind == '?' || kind == '!') {
+            e.path = QString::fromUtf8(r.mid(2));
+            e.untracked = kind == '?';
+            e.ignored = kind == '!';
+            e.x = e.y = QLatin1Char(kind);
+        } else if (r.size() >= 4 && (kind == '1' || kind == '2' || kind == 'u')) {
+            e.x = QLatin1Char(r.at(2));
+            e.y = QLatin1Char(r.at(3));
+            const int fields = kind == '1' ? 8 : kind == '2' ? 9 : 10;
+            e.path = QString::fromUtf8(afterSpaces(r, fields));
+            if (kind == '2' && i + 1 < recs.size())
+                e.origPath = QString::fromUtf8(recs.at(++i));
+            e.conflicted = kind == 'u';
+        } else {
+            continue;
+        }
+        s.entries.append(e);
+    }
+    return s;
+}
+
+QJsonObject GitCommitInfo::toJson() const {
+    return QJsonObject{{QStringLiteral("oid"), oid},
+                       {QStringLiteral("parents"), QJsonArray::fromStringList(parents)},
+                       {QStringLiteral("author"), authorName},
+                       {QStringLiteral("email"), authorEmail},
+                       {QStringLiteral("time"), authorTime.toString(Qt::ISODate)},
+                       {QStringLiteral("refs"), QJsonArray::fromStringList(refs)},
+                       {QStringLiteral("subject"), subject}};
+}
+
+QJsonObject GitBranchInfo::toJson() const {
+    QJsonObject o{{QStringLiteral("name"), name},
+                  {QStringLiteral("oid"), oid},
+                  {QStringLiteral("remote_branch"), isRemote},
+                  {QStringLiteral("current"), isHead},
+                  {QStringLiteral("subject"), subject}};
+    if (isRemote)
+        o[QStringLiteral("remote")] = remote;
+    if (!upstream.isEmpty()) {
+        o[QStringLiteral("upstream")] = upstream;
+        o[QStringLiteral("upstream_gone")] = upstreamGone;
+        o[QStringLiteral("ahead")] = ahead;
+        o[QStringLiteral("behind")] = behind;
+    }
+    return o;
+}
+
+QJsonObject GitRemoteInfo::toJson() const {
+    return QJsonObject{{QStringLiteral("name"), name},
+                       {QStringLiteral("fetch_url"), fetchUrl},
+                       {QStringLiteral("push_url"), pushUrl}};
+}
+
+QJsonObject GitStashInfo::toJson() const {
+    return QJsonObject{{QStringLiteral("index"), index},
+                       {QStringLiteral("oid"), oid},
+                       {QStringLiteral("message"), message}};
+}
+
+QJsonObject GitTagInfo::toJson() const {
+    return QJsonObject{{QStringLiteral("name"), name},
+                       {QStringLiteral("oid"), oid},
+                       {QStringLiteral("target"), target},
+                       {QStringLiteral("annotated"), annotated},
+                       {QStringLiteral("subject"), subject}};
+}
+
+QJsonObject GitIdentity::toJson() const {
+    return QJsonObject{{QStringLiteral("name"), name},
+                       {QStringLiteral("email"), email},
+                       {QStringLiteral("scope"), scope}};
+}
+
+// ── Engine plumbing ────────────────────────────────────────────────────
+
+GitEngine::GitEngine(const QString &dir, QObject *parent)
+    : QObject(parent), m_core(std::make_shared<GitEngineCore>()), m_pool(new QThreadPool) {
+    m_pool->setMaxThreadCount(1); // one git at a time, in call order
+    m_core->dir = dir;
+    auto core = m_core;
+    enqueue([this, core]() {
+        GitJobContext ctx(this, core);
+        QString err;
+        QString root, gitDir;
+        if (core->dir.isEmpty() || !QFileInfo(core->dir).isDir()) {
+            err = tr("The folder doesn't exist.");
+        } else {
+            const GitRunResult r =
+                ctx.git({QStringLiteral("rev-parse"), QStringLiteral("--show-toplevel"),
+                         QStringLiteral("--absolute-git-dir")});
+            const QStringList out = lines(r.out);
+            if (!r.started) {
+                err = tr("Git isn't installed or isn't on the PATH.");
+            } else if (!r.ok || out.size() < 2) {
+                err = tr("This folder isn't a git repository.");
+            } else {
+                root = QDir::fromNativeSeparators(out.at(0).trimmed());
+                const QString canon = QFileInfo(root).canonicalFilePath();
+                if (!canon.isEmpty())
+                    root = canon;
+                gitDir = QDir::fromNativeSeparators(out.at(1).trimmed());
+            }
+        }
+        QVector<GitActivityEntry> entries;
+        int corrupt = 0, nlines = 0;
+        GitRefSnapshot snap;
+        if (err.isEmpty()) {
+            core->root = root;
+            core->gitDir = gitDir;
+            core->open = true;
+            QFile f(GitActivityLog::pathForGitDir(gitDir));
+            if (f.open(QIODevice::ReadOnly))
+                entries = GitActivityLog::parse(f.readAll(), &corrupt, &nlines);
+            snap = ctx.refs();
+        }
+        QMetaObject::invokeMethod(
+            this,
+            [this, err, root, gitDir, entries, corrupt, nlines, snap]() {
+                m_openDone = true;
+                m_open = err.isEmpty();
+                m_openError = err;
+                m_root = root;
+                m_gitDir = gitDir;
+                if (m_open) {
+                    m_log.setFile(GitActivityLog::pathForGitDir(gitDir));
+                    m_log.setEntries(entries, corrupt, nlines);
+                    m_lastRefs = snap;
+                }
+                emit opened(m_open, err);
+                const auto waiters = m_openWaiters;
+                m_openWaiters.clear();
+                for (const auto &w : waiters)
+                    w(m_open, err);
+            },
+            Qt::QueuedConnection);
+    });
+}
+
+GitEngine::~GitEngine() {
+    m_core->cancelled.storeRelease(1);
+    m_pool->clear();
+    m_pool->waitForDone();
+    delete m_pool;
+}
+
+void GitEngine::whenOpen(std::function<void(bool, const QString &)> done) {
+    if (m_openDone) {
+        done(m_open, m_openError);
+        return;
+    }
+    m_openWaiters.append(std::move(done));
+}
+
+void GitEngine::enqueue(std::function<void()> job) {
+    m_pending.ref();
+    m_pool->start(new FnRunnable([this, job]() {
+        job();
+        m_pending.deref();
+    }));
+}
+
+template <typename T>
+void GitEngine::runQuery(std::function<T(GitJobContext &)> work,
+                         std::function<void(const T &)> done) {
+    auto core = m_core;
+    enqueue([this, core, work, done]() {
+        GitJobContext ctx(this, core);
+        const T value = work(ctx);
+        QMetaObject::invokeMethod(
+            this,
+            [value, done]() {
+                if (done)
+                    done(value);
+            },
+            Qt::QueuedConnection);
+    });
+}
+
+void GitEngine::runAction(const QString &action, const QString &title, GitSource src, Body body,
+                          Done done, bool needsRepo) {
+    auto core = m_core;
+    enqueue([this, core, action, title, src, body, done, needsRepo]() {
+        GitJobContext ctx(this, core);
+        GitOutcome o;
+        o.entry.id = GitActivityLog::newId();
+        o.entry.time = QDateTime::currentDateTimeUtc();
+        o.entry.action = action;
+        o.entry.title = title;
+        o.entry.source = src;
+        GitRefSnapshot after;
+        if (needsRepo && !core->open) {
+            fail(o, QLatin1String(GitErrorKind::NotARepo),
+                 tr("This folder isn't a git repository."));
+        } else {
+            ctx.started(title);
+            if (needsRepo)
+                ctx.before = ctx.refs();
+            o.ok = true;
+            body(ctx, o);
+            if (o.entry.data.isEmpty())
+                o.entry.data = o.data;
+            if (needsRepo)
+                after = ctx.refs();
+        }
+        o.entry.ok = o.ok;
+        o.entry.error = o.ok ? QString() : o.message;
+        o.entry.errorKind = o.errorKind;
+        o.entry.commands = ctx.commands;
+        if (needsRepo && ctx.before.valid && after.valid) {
+            o.entry.headBefore = ctx.before.head;
+            o.entry.headAfter = after.head;
+            o.entry.refChanges = ctx.before.diff(after);
+        }
+        if (o.entry.undoKind.isEmpty() && o.entry.undoUnavailable.isEmpty())
+            o.entry.undoUnavailable = o.ok ? tr("Nothing changed, so there is nothing to undo.")
+                                           : tr("The action failed, so there is nothing to undo.");
+        if (o.ok && o.message.isEmpty())
+            o.message = o.entry.explanation;
+        const QString undoes = o.entry.undoes;
+        QMetaObject::invokeMethod(
+            this, [this, o, after, done, undoes]() { finishAction(o, after, done, undoes); },
+            Qt::QueuedConnection);
+    });
+}
+
+void GitEngine::finishAction(GitOutcome o, const GitRefSnapshot &after, Done done,
+                             const QString &undoneId) {
+    // Logged when it ran a command; validation refusals are not.
+    if (!o.entry.commands.isEmpty()) {
+        o.entryId = o.entry.id;
+        if (o.entry.action == QLatin1String("clone")) {
+            if (o.ok) {
+                GitActivityLog other(GitActivityLog::pathForGitDir(
+                    o.data.value(QLatin1String("git_dir")).toString()));
+                other.load();
+                other.append(o.entry);
+            }
+        } else {
+            m_log.append(o.entry);
+            if (o.ok && !undoneId.isEmpty())
+                m_log.markUndone(undoneId, o.entry.id);
+            const QStringList dropped = m_log.takeDroppedIds();
+            if (!dropped.isEmpty()) {
+                auto core = m_core;
+                enqueue([this, core, dropped]() {
+                    GitJobContext ctx(this, core);
+                    for (const QString &id : dropped) {
+                        const GitRunResult r = ctx.git(
+                            {QStringLiteral("for-each-ref"), QStringLiteral("--format=%(refname)"),
+                             QStringLiteral("refs/notepatra/undo/%1/").arg(id)});
+                        for (const QString &ref : lines(r.out))
+                            ctx.git({QStringLiteral("update-ref"), QStringLiteral("-d"), ref});
+                    }
+                });
+            }
+        }
+        emit activityChanged();
+    } else {
+        o.entry = GitActivityEntry();
+    }
+    if (after.valid) {
+        const bool moved =
+            !m_lastRefs.valid || m_lastRefs.head != after.head || !m_lastRefs.diff(after).isEmpty();
+        m_lastRefs = after;
+        if (moved)
+            emit refsChanged();
+    }
+    emit actionFinished(o);
+    if (done)
+        done(o);
+}
+
+QString GitEngine::describeUndo(const QString &entryId) const {
+    const GitActivityEntry *e = m_log.find(entryId);
+    if (!e)
+        return tr("That activity entry no longer exists.");
+    if (e->undone)
+        return tr("This was already undone.");
+    if (e->undoKind.isEmpty())
+        return e->undoUnavailable;
+    return e->undoData.value(QLatin1String("describe")).toString();
+}
+
+// ── Queries ────────────────────────────────────────────────────────────
+
+void GitEngine::status(std::function<void(const GitStatus &)> done) {
+    runQuery<GitStatus>(
+        [](GitJobContext &ctx) {
+            if (ctx.root().isEmpty()) {
+                GitStatus s;
+                s.error = tr("This folder isn't a git repository.");
+                return s;
+            }
+            return ctx.status();
+        },
+        done);
+}
+
+void GitEngine::log(const GitLogQuery &q, std::function<void(const GitLogPage &)> done) {
+    runQuery<GitLogPage>(
+        [q](GitJobContext &ctx) {
+            GitLogPage page;
+            if (ctx.root().isEmpty()) {
+                page.error = tr("This folder isn't a git repository.");
+                return page;
+            }
+            if (ctx.revParse(QStringLiteral("HEAD")).isEmpty() && !q.allRefs)
+                return page;
+            QStringList args{QStringLiteral("log"),
+                             QStringLiteral("--topo-order"),
+                             QStringLiteral("--decorate-refs-exclude=refs/notepatra/*"),
+                             QStringLiteral("--decorate-refs-exclude=refs/stash"),
+                             QStringLiteral("--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%D"
+                                            "%x1f%s%x1e"),
+                             QStringLiteral("--skip=%1").arg(qMax(0, q.skip)),
+                             QStringLiteral("--max-count=%1").arg(qMax(1, q.limit) + 1)};
+            if (q.allRefs) {
+                args << QStringLiteral("--branches") << QStringLiteral("--tags")
+                     << QStringLiteral("--remotes");
+                if (!ctx.revParse(QStringLiteral("HEAD")).isEmpty())
+                    args << QStringLiteral("HEAD");
+            } else {
+                args << QStringLiteral("--end-of-options")
+                     << (q.ref.isEmpty() ? QStringLiteral("HEAD") : q.ref);
+            }
+            GitRunOptions o;
+            o.literal = true;
+            if (!q.path.isEmpty())
+                args << QStringLiteral("--") << q.path;
+            const GitRunResult r = ctx.git(args, o);
+            if (!r.ok) {
+                // A repository with no commits has no history yet.
+                if (!r.text().contains(QLatin1String("does not have any commits")))
+                    page.error = r.text();
+                return page;
+            }
+            for (const QByteArray &rec : r.out.split('\x1e')) {
+                const QString t = QString::fromUtf8(rec).trimmed();
+                if (t.isEmpty())
+                    continue;
+                const QStringList f = t.split(QChar(0x1f));
+                if (f.size() < 8)
+                    continue;
+                GitCommitInfo c;
+                c.oid = f.at(0);
+                c.parents = f.at(1).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+                c.authorName = f.at(2);
+                c.authorEmail = f.at(3);
+                c.authorTime = fromUnix(f.at(4));
+                c.commitTime = fromUnix(f.at(5));
+                c.refs = f.at(6).split(QStringLiteral(", "), Qt::SkipEmptyParts);
+                c.subject = f.mid(7).join(QChar(0x1f));
+                page.commits.append(c);
+            }
+            if (page.commits.size() > qMax(1, q.limit)) {
+                page.hasMore = true;
+                page.commits.resize(qMax(1, q.limit));
+            }
+            return page;
+        },
+        done);
+}
+
+void GitEngine::branches(
+    std::function<void(const QVector<GitBranchInfo> &, const QString &)> done) {
+    using R = QPair<QVector<GitBranchInfo>, QString>;
+    runQuery<R>(
+        [](GitJobContext &ctx) {
+            R res;
+            const GitRunResult r =
+                ctx.git({QStringLiteral("for-each-ref"),
+                         QStringLiteral("--format=%(refname)%1f%(objectname)%1f%(HEAD)%1f"
+                                        "%(upstream:short)%1f%(upstream:track,nobracket)%1f"
+                                        "%(committerdate:unix)%1f%(contents:subject)"),
+                         QStringLiteral("refs/heads/"), QStringLiteral("refs/remotes/")});
+            if (!r.ok) {
+                res.second = r.text();
+                return res;
+            }
+            for (const QString &line : lines(r.out)) {
+                const QStringList f = line.split(QChar(0x1f));
+                if (f.size() < 7)
+                    continue;
+                GitBranchInfo b;
+                b.fullRef = f.at(0);
+                if (b.fullRef.endsWith(QLatin1String("/HEAD")))
+                    continue;
+                b.isRemote = b.fullRef.startsWith(QLatin1String("refs/remotes/"));
+                b.name = b.fullRef.mid(b.isRemote ? 13 : 11);
+                if (b.isRemote)
+                    b.remote = b.name.section(QLatin1Char('/'), 0, 0);
+                b.oid = f.at(1);
+                b.isHead = f.at(2) == QLatin1String("*");
+                b.upstream = f.at(3);
+                const QString track = f.at(4);
+                b.upstreamGone = track == QLatin1String("gone");
+                const QRegularExpressionMatch a =
+                    QRegularExpression(QStringLiteral("ahead (\\d+)")).match(track);
+                const QRegularExpressionMatch bh =
+                    QRegularExpression(QStringLiteral("behind (\\d+)")).match(track);
+                if (a.hasMatch())
+                    b.ahead = a.captured(1).toInt();
+                if (bh.hasMatch())
+                    b.behind = bh.captured(1).toInt();
+                b.date = fromUnix(f.at(5));
+                b.subject = f.mid(6).join(QChar(0x1f));
+                res.first.append(b);
+            }
+            return res;
+        },
+        [done](const R &r) { done(r.first, r.second); });
+}
+
+void GitEngine::remotes(std::function<void(const QVector<GitRemoteInfo> &, const QString &)> done) {
+    using R = QPair<QVector<GitRemoteInfo>, QString>;
+    runQuery<R>(
+        [](GitJobContext &ctx) {
+            R res;
+            const GitRunResult r = ctx.git({QStringLiteral("remote"), QStringLiteral("-v")});
+            if (!r.ok) {
+                res.second = r.text();
+                return res;
+            }
+            QMap<QString, GitRemoteInfo> byName;
+            QStringList order;
+            for (const QString &line : lines(r.out)) {
+                const int tab = line.indexOf(QLatin1Char('\t'));
+                if (tab <= 0)
+                    continue;
+                const QString name = line.left(tab);
+                QString rest = line.mid(tab + 1);
+                const bool isPush = rest.endsWith(QLatin1String(" (push)"));
+                rest = rest.left(rest.lastIndexOf(QLatin1Char(' ')));
+                if (!byName.contains(name))
+                    order << name;
+                GitRemoteInfo &info = byName[name];
+                info.name = name;
+                (isPush ? info.pushUrl : info.fetchUrl) = rest;
+            }
+            for (const QString &n : order)
+                res.first.append(byName.value(n));
+            return res;
+        },
+        [done](const R &r) { done(r.first, r.second); });
+}
+
+void GitEngine::stashes(std::function<void(const QVector<GitStashInfo> &, const QString &)> done) {
+    using R = QPair<QVector<GitStashInfo>, QString>;
+    runQuery<R>(
+        [](GitJobContext &ctx) {
+            R res;
+            const GitRunResult r = ctx.git({QStringLiteral("stash"), QStringLiteral("list"),
+                                            QStringLiteral("--format=%H%x1f%gs")});
+            if (!r.ok) {
+                res.second = r.text();
+                return res;
+            }
+            int i = 0;
+            for (const QString &line : lines(r.out)) {
+                const QStringList f = line.split(QChar(0x1f));
+                res.first.append(GitStashInfo{i++, f.value(0), f.mid(1).join(QChar(0x1f))});
+            }
+            return res;
+        },
+        [done](const R &r) { done(r.first, r.second); });
+}
+
+void GitEngine::tags(std::function<void(const QVector<GitTagInfo> &, const QString &)> done) {
+    using R = QPair<QVector<GitTagInfo>, QString>;
+    runQuery<R>(
+        [](GitJobContext &ctx) {
+            R res;
+            const GitRunResult r = ctx.git(
+                {QStringLiteral("for-each-ref"),
+                 QStringLiteral("--format=%(refname:strip=2)%1f%(objectname)%1f%(objecttype)%1f"
+                                "%(*objectname)%1f%(contents:subject)"),
+                 QStringLiteral("refs/tags/")});
+            if (!r.ok) {
+                res.second = r.text();
+                return res;
+            }
+            for (const QString &line : lines(r.out)) {
+                const QStringList f = line.split(QChar(0x1f));
+                if (f.size() < 5)
+                    continue;
+                GitTagInfo t;
+                t.name = f.at(0);
+                t.oid = f.at(1);
+                t.annotated = f.at(2) == QLatin1String("tag");
+                t.target = t.annotated ? f.at(3) : f.at(1);
+                t.subject = f.mid(4).join(QChar(0x1f));
+                res.first.append(t);
+            }
+            return res;
+        },
+        [done](const R &r) { done(r.first, r.second); });
+}
+
+void GitEngine::identity(std::function<void(const GitIdentity &, const QString &)> done) {
+    using R = QPair<GitIdentity, QString>;
+    runQuery<R>(
+        [](GitJobContext &ctx) {
+            R res;
+            if (!ctx.root().isEmpty()) {
+                const QStringList n = ctx.configGetAll(QStringLiteral("user.name"), false);
+                const QStringList e = ctx.configGetAll(QStringLiteral("user.email"), false);
+                if (!n.isEmpty() || !e.isEmpty()) {
+                    res.first = GitIdentity{n.value(0), e.value(0), QStringLiteral("local")};
+                    return res;
+                }
+            }
+            res.first.name = ctx.configGet(QStringLiteral("user.name"), true);
+            res.first.email = ctx.configGet(QStringLiteral("user.email"), true);
+            res.first.scope = QStringLiteral("global");
+            return res;
+        },
+        [done](const R &r) { done(r.first, r.second); });
+}
+
+void GitEngine::snapshotRefs(std::function<void(const GitRefSnapshot &)> done) {
+    runQuery<GitRefSnapshot>([](GitJobContext &ctx) { return ctx.refs(); }, done);
+}
+
+void GitEngine::testRemote(const QString &urlOrRemote, Done done) {
+    runQuery<GitOutcome>(
+        [urlOrRemote](GitJobContext &ctx) {
+            GitOutcome o;
+            if (!safeArg(urlOrRemote)) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Enter a server address."));
+                return o;
+            }
+            GitRunOptions opt;
+            opt.network = true;
+            const GitRunResult r =
+                ctx.git({QStringLiteral("ls-remote"), QStringLiteral("--heads"), urlOrRemote}, opt);
+            if (!r.ok) {
+                classify(r, tr("Connection test"), o);
+                return o;
+            }
+            o.ok = true;
+            o.data[QStringLiteral("branches")] = lines(r.out).size();
+            o.message =
+                tr("Connected. The server has %n branch(es).", nullptr, lines(r.out).size());
+            return o;
+        },
+        done);
+}
+
+// ── Branches ───────────────────────────────────────────────────────────
+
+void GitEngine::checkout(const QString &target, bool discardLocalChanges, GitSource src,
+                         Done done) {
+    runAction(
+        QStringLiteral("checkout"), tr("Switch to %1 (checkout)").arg(target), src,
+        [target, discardLocalChanges](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(target) || ctx.revParse(target + QStringLiteral("^{commit}")).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no branch, tag or commit named \"%1\".").arg(target));
+                return;
+            }
+            const bool isBranch = !ctx.revParse(QStringLiteral("refs/heads/") + target).isEmpty();
+            GitWorkSnapshot snap;
+            if (discardLocalChanges && ctx.hasLocalChanges())
+                snap = ctx.snapshot(o.entry.id, QStringLiteral("snapshot"));
+            QStringList args{QStringLiteral("checkout"), QStringLiteral("-q")};
+            if (discardLocalChanges)
+                args << QStringLiteral("-f");
+            if (!isBranch)
+                args << QStringLiteral("--detach");
+            args << target << QStringLiteral("--");
+            const GitRunResult r = ctx.act(args);
+            if (!r.ok) {
+                classify(r, tr("Switching to %1").arg(target), o);
+                return;
+            }
+            o.entry.explanation =
+                isBranch ? tr("You're now on branch %1. Your files show that branch's version.")
+                               .arg(target)
+                         : tr("You're now looking at %1 directly (no branch). Create a branch "
+                              "here if you want to keep new commits.")
+                               .arg(target);
+            const GitHeadState prev = ctx.before.head;
+            o.entry.undoKind = QStringLiteral("checkout");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("to_ref"), prev.ref},
+                {QStringLiteral("to_oid"), prev.oid},
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("describe"),
+                 tr("Switch back to %1.")
+                     .arg(prev.branch().isEmpty() ? shortOid(prev.oid) : prev.branch())}};
+        },
+        done);
+}
+
+void GitEngine::createBranch(const QString &name, const QString &startPoint, bool switchTo,
+                             GitSource src, Done done) {
+    runAction(
+        QStringLiteral("branch_create"), tr("Create branch %1").arg(name), src,
+        [name, startPoint, switchTo](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(name) ||
+                !ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("--branch"), name})
+                     .ok) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("\"%1\" can't be a branch name. Use letters, numbers, - and /, "
+                        "without spaces.")
+                         .arg(name));
+                return;
+            }
+            if (!ctx.revParse(QStringLiteral("refs/heads/") + name).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("A branch named %1 already exists.").arg(name));
+                return;
+            }
+            if (!startPoint.isEmpty() && !safeArg(startPoint)) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown starting point."));
+                return;
+            }
+            QStringList args = switchTo
+                                   ? QStringList{QStringLiteral("checkout"), QStringLiteral("-q"),
+                                                 QStringLiteral("-b"), name}
+                                   : QStringList{QStringLiteral("branch"), name};
+            if (!startPoint.isEmpty())
+                args << startPoint;
+            const GitRunResult r = ctx.act(args);
+            if (!r.ok) {
+                classify(r, tr("Creating branch %1").arg(name), o);
+                return;
+            }
+            const QString oid = ctx.revParse(QStringLiteral("refs/heads/") + name);
+            o.data[QStringLiteral("oid")] = oid;
+            o.entry.explanation =
+                switchTo
+                    ? tr("Made a new branch %1 and switched to it. New commits go there.").arg(name)
+                    : tr("Made a new branch %1 at %2.").arg(name, shortOid(oid));
+            o.entry.undoKind = QStringLiteral("branch_create");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("name"), name},
+                            {QStringLiteral("oid"), oid},
+                            {QStringLiteral("switched"), switchTo},
+                            {QStringLiteral("prev_ref"), ctx.before.head.ref},
+                            {QStringLiteral("prev_oid"), ctx.before.head.oid},
+                            {QStringLiteral("describe"), tr("Delete branch %1 again.").arg(name)}};
+        },
+        done);
+}
+
+void GitEngine::renameBranch(const QString &from, const QString &to, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("branch_rename"), tr("Rename branch %1 to %2").arg(from, to), src,
+        [from, to](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(from) || !safeArg(to) ||
+                !ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("--branch"), to}).ok) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("\"%1\" can't be a branch name.").arg(to));
+                return;
+            }
+            const GitRunResult r =
+                ctx.act({QStringLiteral("branch"), QStringLiteral("-m"), from, to});
+            if (!r.ok) {
+                classify(r, tr("Renaming branch %1").arg(from), o);
+                return;
+            }
+            o.entry.explanation = tr("Branch %1 is now called %2.").arg(from, to);
+            o.entry.undoKind = QStringLiteral("branch_rename");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("from"), from},
+                {QStringLiteral("to"), to},
+                {QStringLiteral("describe"), tr("Rename %1 back to %2.").arg(to, from)}};
+        },
+        done);
+}
+
+void GitEngine::deleteBranch(const QString &name, bool force, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("branch_delete"), tr("Delete branch %1").arg(name), src,
+        [name, force](GitJobContext &ctx, GitOutcome &o) {
+            const QString oid =
+                safeArg(name) ? ctx.revParse(QStringLiteral("refs/heads/") + name) : QString();
+            if (oid.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no local branch named %1.").arg(name));
+                return;
+            }
+            const QString remote = ctx.configGet(QStringLiteral("branch.%1.remote").arg(name));
+            const QString merge = ctx.configGet(QStringLiteral("branch.%1.merge").arg(name));
+            ctx.protect(o.entry.id, QStringLiteral("branch"), oid);
+            const GitRunResult r =
+                ctx.act({QStringLiteral("branch"),
+                         force ? QStringLiteral("-D") : QStringLiteral("-d"), name});
+            if (!r.ok) {
+                if (r.text().contains(QLatin1String("not fully merged"))) {
+                    fail(o, QLatin1String(GitErrorKind::NeedsConfirm),
+                         tr("Branch %1 has commits that no other branch has. Delete it anyway? "
+                            "(Undo can bring it back.)")
+                             .arg(name));
+                    return;
+                }
+                classify(r, tr("Deleting branch %1").arg(name), o);
+                return;
+            }
+            o.entry.explanation =
+                tr("Deleted branch %1 (it was at %2). Its commits are kept for Undo.")
+                    .arg(name, shortOid(oid));
+            o.entry.undoKind = QStringLiteral("branch_delete");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("name"), name},
+                            {QStringLiteral("oid"), oid},
+                            {QStringLiteral("remote"), remote},
+                            {QStringLiteral("merge"), merge},
+                            {QStringLiteral("describe"),
+                             tr("Bring branch %1 back at %2.").arg(name, shortOid(oid))}};
+        },
+        done);
+}
+
+void GitEngine::trackRemoteBranch(const QString &remoteBranch, const QString &localName,
+                                  bool switchTo, GitSource src, Done done) {
+    const QString local =
+        localName.isEmpty() ? remoteBranch.section(QLatin1Char('/'), 1) : localName;
+    runAction(
+        QStringLiteral("branch_track"), tr("Track %1 as %2").arg(remoteBranch, local), src,
+        [remoteBranch, local, switchTo](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(remoteBranch) ||
+                ctx.revParse(QStringLiteral("refs/remotes/") + remoteBranch).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no server branch %1. Fetch first.").arg(remoteBranch));
+                return;
+            }
+            if (!safeArg(local) ||
+                !ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("--branch"), local})
+                     .ok ||
+                !ctx.revParse(QStringLiteral("refs/heads/") + local).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Can't use %1 as the local branch name (it is taken or invalid).")
+                         .arg(local));
+                return;
+            }
+            const QStringList args =
+                switchTo ? QStringList{QStringLiteral("checkout"),
+                                       QStringLiteral("-q"),
+                                       QStringLiteral("--track"),
+                                       QStringLiteral("-b"),
+                                       local,
+                                       QStringLiteral("refs/remotes/") + remoteBranch}
+                         : QStringList{QStringLiteral("branch"), QStringLiteral("--track"), local,
+                                       QStringLiteral("refs/remotes/") + remoteBranch};
+            const GitRunResult r = ctx.act(args);
+            if (!r.ok) {
+                classify(r, tr("Tracking %1").arg(remoteBranch), o);
+                return;
+            }
+            const QString oid = ctx.revParse(QStringLiteral("refs/heads/") + local);
+            o.entry.explanation =
+                tr("Made local branch %1 that follows %2 on the server.").arg(local, remoteBranch);
+            o.entry.undoKind = QStringLiteral("branch_create");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("name"), local},
+                {QStringLiteral("oid"), oid},
+                {QStringLiteral("switched"), switchTo},
+                {QStringLiteral("prev_ref"), ctx.before.head.ref},
+                {QStringLiteral("prev_oid"), ctx.before.head.oid},
+                {QStringLiteral("describe"), tr("Delete local branch %1 again.").arg(local)}};
+        },
+        done);
+}
+
+namespace {
+// Undo data that restores config keys to what they were.
+QJsonObject configRestore(GitJobContext &ctx, const QStringList &keys, bool global) {
+    QJsonArray items;
+    for (const QString &k : keys)
+        items.append(QJsonObject{
+            {QStringLiteral("key"), k},
+            {QStringLiteral("values"), QJsonArray::fromStringList(ctx.configGetAll(k, global))}});
+    return QJsonObject{{QStringLiteral("global"), global}, {QStringLiteral("items"), items}};
+}
+} // namespace
+
+void GitEngine::setUpstream(const QString &branch, const QString &upstream, GitSource src,
+                            Done done) {
+    runAction(
+        QStringLiteral("set_upstream"), tr("Link %1 to %2").arg(branch, upstream), src,
+        [branch, upstream](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(branch) ||
+                ctx.revParse(QStringLiteral("refs/heads/") + branch).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no local branch named %1.").arg(branch));
+                return;
+            }
+            QJsonObject undo = configRestore(ctx,
+                                             {QStringLiteral("branch.%1.remote").arg(branch),
+                                              QStringLiteral("branch.%1.merge").arg(branch)},
+                                             false);
+            const GitRunResult r =
+                upstream.isEmpty()
+                    ? ctx.act(
+                          {QStringLiteral("branch"), QStringLiteral("--unset-upstream"), branch})
+                    : ctx.act({QStringLiteral("branch"),
+                               QStringLiteral("--set-upstream-to=") + upstream, branch});
+            if (!r.ok) {
+                classify(r, tr("Linking %1").arg(branch), o);
+                return;
+            }
+            o.entry.explanation =
+                upstream.isEmpty()
+                    ? tr("%1 no longer follows a server branch.").arg(branch)
+                    : tr("%1 now follows %2: Pull and Push use it.").arg(branch, upstream);
+            undo[QStringLiteral("describe")] = tr("Put back %1's previous link.").arg(branch);
+            o.entry.undoKind = QStringLiteral("config_restore");
+            o.entry.undoData = undo;
+        },
+        done);
+}
+
+// ── Working tree ───────────────────────────────────────────────────────
+
+namespace {
+QStringList changedPaths(const GitStatus &s, bool stagedOnly) {
+    QStringList out;
+    for (const GitStatusEntry &e : s.entries) {
+        if (e.ignored)
+            continue;
+        if (stagedOnly && !e.staged() && !e.conflicted)
+            continue;
+        out << e.path;
+        if (!e.origPath.isEmpty())
+            out << e.origPath;
+    }
+    return out;
+}
+} // namespace
+
+void GitEngine::stage(const QStringList &paths, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("stage"),
+        paths.size() == 1 ? tr("Stage %1").arg(paths.first())
+                          : tr("Stage %n file(s)", nullptr, paths.size()),
+        src,
+        [paths](GitJobContext &ctx, GitOutcome &o) {
+            if (paths.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("No files were chosen."));
+                return;
+            }
+            const QJsonArray before = ctx.indexEntries(paths);
+            GitRunOptions lit;
+            lit.literal = true;
+            const GitRunResult r = ctx.act(
+                QStringList{QStringLiteral("add"), QStringLiteral("-A"), QStringLiteral("--")} +
+                    paths,
+                lit);
+            if (!r.ok) {
+                classify(r, tr("Staging"), o);
+                return;
+            }
+            o.entry.explanation =
+                tr("Marked %n file(s) to go into the next commit.", nullptr, paths.size());
+            o.entry.undoKind = QStringLiteral("index_restore");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                            {QStringLiteral("entries"), before},
+                            {QStringLiteral("describe"), tr("Unstage them again.")}};
+        },
+        done);
+}
+
+void GitEngine::stageAll(GitSource src, Done done) {
+    runAction(
+        QStringLiteral("stage_all"), tr("Stage all changes"), src,
+        [](GitJobContext &ctx, GitOutcome &o) {
+            const QStringList paths = changedPaths(ctx.status(), false);
+            if (paths.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("There are no changes to stage."));
+                return;
+            }
+            const QJsonArray before = ctx.indexEntries(paths);
+            const GitRunResult r = ctx.act({QStringLiteral("add"), QStringLiteral("-A")});
+            if (!r.ok) {
+                classify(r, tr("Staging"), o);
+                return;
+            }
+            o.entry.explanation = tr("Marked all changes (%n file(s)) to go into the next commit.",
+                                     nullptr, paths.size());
+            o.entry.undoKind = QStringLiteral("index_restore");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                            {QStringLiteral("entries"), before},
+                            {QStringLiteral("describe"), tr("Unstage them again.")}};
+        },
+        done);
+}
+
+void GitEngine::unstage(const QStringList &paths, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("unstage"),
+        paths.size() == 1 ? tr("Unstage %1").arg(paths.first())
+                          : tr("Unstage %n file(s)", nullptr, paths.size()),
+        src,
+        [paths](GitJobContext &ctx, GitOutcome &o) {
+            if (paths.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("No files were chosen."));
+                return;
+            }
+            const QJsonArray before = ctx.indexEntries(paths);
+            GitRunOptions lit;
+            lit.literal = true;
+            const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
+            const QStringList args =
+                hasHead ? QStringList{QStringLiteral("reset"), QStringLiteral("-q"),
+                                      QStringLiteral("HEAD"), QStringLiteral("--")}
+                        : QStringList{QStringLiteral("rm"),
+                                      QStringLiteral("--cached"),
+                                      QStringLiteral("-r"),
+                                      QStringLiteral("-q"),
+                                      QStringLiteral("--ignore-unmatch"),
+                                      QStringLiteral("--")};
+            const GitRunResult r = ctx.act(args + paths, lit);
+            if (!r.ok) {
+                classify(r, tr("Unstaging"), o);
+                return;
+            }
+            o.entry.explanation = tr("Took %n file(s) out of the next commit. The files keep "
+                                     "your changes.",
+                                     nullptr, paths.size());
+            o.entry.undoKind = QStringLiteral("index_restore");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                            {QStringLiteral("entries"), before},
+                            {QStringLiteral("describe"), tr("Stage them again.")}};
+        },
+        done);
+}
+
+void GitEngine::unstageAll(GitSource src, Done done) {
+    runAction(
+        QStringLiteral("unstage_all"), tr("Unstage everything"), src,
+        [](GitJobContext &ctx, GitOutcome &o) {
+            const QStringList paths = changedPaths(ctx.status(), true);
+            if (paths.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Nothing is staged."));
+                return;
+            }
+            const QJsonArray before = ctx.indexEntries(paths);
+            const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
+            const GitRunResult r = hasHead
+                                       ? ctx.act({QStringLiteral("reset"), QStringLiteral("-q")})
+                                       : ctx.act({
+                                             QStringLiteral("rm"),
+                                             QStringLiteral("--cached"),
+                                             QStringLiteral("-r"),
+                                             QStringLiteral("-q"),
+                                             QStringLiteral("."),
+                                         });
+            if (!r.ok) {
+                classify(r, tr("Unstaging"), o);
+                return;
+            }
+            o.entry.explanation = tr("Nothing is staged now. The files keep your changes.");
+            o.entry.undoKind = QStringLiteral("index_restore");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                            {QStringLiteral("entries"), before},
+                            {QStringLiteral("describe"), tr("Stage them again.")}};
+        },
+        done);
+}
+
+void GitEngine::discard(const QStringList &paths, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("discard"),
+        paths.size() == 1 ? tr("Discard changes to %1").arg(paths.first())
+                          : tr("Discard changes to %n file(s)", nullptr, paths.size()),
+        src,
+        [paths](GitJobContext &ctx, GitOutcome &o) {
+            if (paths.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("No files were chosen."));
+                return;
+            }
+            // A rename discards both of its names.
+            QStringList all = paths;
+            const GitStatus st = ctx.status();
+            for (const GitStatusEntry &e : st.entries)
+                if (paths.contains(e.path) && !e.origPath.isEmpty() && !all.contains(e.origPath))
+                    all << e.origPath;
+            QString err;
+            const GitWorkSnapshot snap =
+                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), all, &err);
+            if (snap.isNull() && !err.isEmpty()) {
+                fail(
+                    o, QLatin1String(GitErrorKind::Failed),
+                    tr("Couldn't save a safety copy first, so nothing was discarded: %1").arg(err));
+                return;
+            }
+            GitRunOptions lit;
+            lit.literal = true;
+            QStringList inHead;
+            if (!st.unborn)
+                inHead = nulSplit(
+                    ctx.git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"),
+                                        QStringLiteral("-z"), QStringLiteral("--name-only"),
+                                        QStringLiteral("--full-tree"), QStringLiteral("HEAD"),
+                                        QStringLiteral("--")} +
+                                all,
+                            lit)
+                        .out);
+            QStringList fresh;
+            for (const QString &p : all)
+                if (!inHead.contains(p))
+                    fresh << p;
+            if (!inHead.isEmpty()) {
+                const GitRunResult r =
+                    ctx.act(QStringList{QStringLiteral("restore"), QStringLiteral("--source=HEAD"),
+                                        QStringLiteral("--staged"), QStringLiteral("--worktree"),
+                                        QStringLiteral("--")} +
+                                inHead,
+                            lit);
+                if (!r.ok) {
+                    classify(r, tr("Discarding"), o);
+                    return;
+                }
+            }
+            if (!fresh.isEmpty()) {
+                // New files: out of the index, then off the disk.
+                ctx.act(QStringList{QStringLiteral("rm"), QStringLiteral("--cached"),
+                                    QStringLiteral("-q"), QStringLiteral("-r"),
+                                    QStringLiteral("--ignore-unmatch"), QStringLiteral("--")} +
+                            fresh,
+                        lit);
+                const GitRunResult r =
+                    ctx.act(QStringList{QStringLiteral("clean"), QStringLiteral("-f"),
+                                        QStringLiteral("-q"), QStringLiteral("--")} +
+                                fresh,
+                            lit);
+                if (!r.ok) {
+                    classify(r, tr("Deleting new files"), o);
+                    return;
+                }
+            }
+            o.entry.explanation =
+                tr("Threw away the changes to %n file(s); they match the last commit again. "
+                   "A safety copy is kept, so Undo brings the changes back.",
+                   nullptr, all.size());
+            if (snap.isNull()) {
+                o.entry.undoUnavailable = tr("There were no changes to keep a copy of.");
+                return;
+            }
+            o.entry.undoKind = QStringLiteral("snapshot_paths");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("paths"), QJsonArray::fromStringList(all)},
+                {QStringLiteral("describe"), tr("Bring the discarded changes back from the safety "
+                                                "copy.")}};
+        },
+        done);
+}
+
+void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("discard_all"), tr("Discard all changes"), src,
+        [includeUntracked](GitJobContext &ctx, GitOutcome &o) {
+            QString err;
+            const GitWorkSnapshot snap =
+                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err);
+            if (snap.isNull()) {
+                if (!err.isEmpty())
+                    fail(o, QLatin1String(GitErrorKind::Failed),
+                         tr("Couldn't save a safety copy first, so nothing was discarded: %1")
+                             .arg(err));
+                else
+                    fail(o, QLatin1String(GitErrorKind::Refused),
+                         tr("There are no changes to discard."));
+                return;
+            }
+            const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
+            GitRunResult r =
+                hasHead ? ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
+                                   QStringLiteral("--hard")})
+                        : ctx.act({QStringLiteral("read-tree"), QStringLiteral("--empty")});
+            if (r.ok && includeUntracked)
+                r = ctx.act({QStringLiteral("clean"), QStringLiteral("-f"), QStringLiteral("-d"),
+                             QStringLiteral("-q")});
+            if (!r.ok) {
+                classify(r, tr("Discarding"), o);
+                return;
+            }
+            o.entry.explanation = includeUntracked
+                                      ? tr("Threw away every change, new files too. A safety copy "
+                                           "is kept, so Undo brings it all back.")
+                                      : tr("Threw away every change to tracked files. A safety "
+                                           "copy is kept, so Undo brings it all back.");
+            o.entry.undoKind = QStringLiteral("snapshot_all");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("describe"), tr("Bring every discarded change back from the safety "
+                                                "copy.")}};
+        },
+        done);
+}
+
+void GitEngine::resetTo(const QString &target, const QString &mode, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("reset"), tr("Reset to %1 (%2)").arg(target, mode), src,
+        [target, mode](GitJobContext &ctx, GitOutcome &o) {
+            if (mode != QLatin1String("soft") && mode != QLatin1String("mixed") &&
+                mode != QLatin1String("hard")) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Unknown reset mode %1.").arg(mode));
+                return;
+            }
+            const QString to =
+                safeArg(target) ? ctx.revParse(target + QStringLiteral("^{commit}")) : QString();
+            const QString prev = ctx.revParse(QStringLiteral("HEAD"));
+            if (to.isEmpty() || prev.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("Unknown commit %1.").arg(target));
+                return;
+            }
+            const GitRunResult it = ctx.git({QStringLiteral("write-tree")});
+            GitWorkSnapshot snap;
+            if (mode == QLatin1String("hard")) {
+                QString err;
+                snap = ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err);
+                if (snap.isNull() && !err.isEmpty()) {
+                    fail(
+                        o, QLatin1String(GitErrorKind::Failed),
+                        tr("Couldn't save a safety copy first, so nothing was reset: %1").arg(err));
+                    return;
+                }
+            }
+            ctx.protect(o.entry.id, QStringLiteral("tip"), prev);
+            const GitRunResult r = ctx.act(
+                {QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--") + mode, to});
+            if (!r.ok) {
+                classify(r, tr("Reset"), o);
+                return;
+            }
+            o.entry.explanation =
+                tr("Moved the branch back to %1. Undo moves it forward again.").arg(shortOid(to));
+            o.entry.undoKind = QStringLiteral("reset");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("mode"), mode},
+                {QStringLiteral("prev"), prev},
+                {QStringLiteral("after"), to},
+                {QStringLiteral("index_tree"), it.ok ? it.outText().trimmed() : QString()},
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("describe"),
+                 tr("Move the branch back to %1.").arg(shortOid(prev))}};
+        },
+        done);
+}
+
+void GitEngine::commit(const QString &message, bool amend, GitSource src, Done done) {
+    runAction(
+        amend ? QStringLiteral("amend") : QStringLiteral("commit"),
+        amend ? tr("Amend the last commit") : tr("Commit (Save version)"), src,
+        [message, amend](GitJobContext &ctx, GitOutcome &o) {
+            if (message.trimmed().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Write a short note saying what changed."));
+                return;
+            }
+            const QString prev = ctx.revParse(QStringLiteral("HEAD"));
+            if (amend && prev.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("There is no commit to amend yet."));
+                return;
+            }
+            const QString branch = ctx.headBranch();
+            QString err;
+            const QString msgFile =
+                ctx.writeTempFile(QStringLiteral("msg-%1.txt").arg(o.entry.id), message, &err);
+            if (msgFile.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Failed),
+                     tr("Couldn't write the commit message: %1").arg(err));
+                return;
+            }
+            QStringList args{QStringLiteral("commit"), QStringLiteral("-q"), QStringLiteral("-F"),
+                             msgFile};
+            if (amend)
+                args << QStringLiteral("--amend");
+            const GitRunResult r = ctx.act(args, GitRunOptions{120000});
+            QFile::remove(msgFile);
+            if (!r.ok) {
+                const QString t = r.text();
+                if (t.contains(QLatin1String("nothing to commit")) ||
+                    t.contains(QLatin1String("no changes added to commit")) ||
+                    t.contains(QLatin1String("nothing added to commit"))) {
+                    fail(o, QLatin1String(GitErrorKind::Refused),
+                         tr("Nothing is staged. Stage the files to save first."));
+                    return;
+                }
+                if (t.contains(QLatin1String("Please tell me who you are")) ||
+                    t.contains(QLatin1String("empty ident"))) {
+                    fail(o, QLatin1String(GitErrorKind::Refused),
+                         tr("Git needs your name and email before the first commit. Set them in "
+                            "the Identity step."));
+                    return;
+                }
+                classify(r, tr("Commit"), o);
+                return;
+            }
+            const QString oid = ctx.revParse(QStringLiteral("HEAD"));
+            if (amend)
+                ctx.protect(o.entry.id, QStringLiteral("tip"), prev);
+            o.data[QStringLiteral("oid")] = oid;
+            o.data[QStringLiteral("branch")] = branch;
+            o.entry.data = o.data;
+            o.entry.explanation =
+                amend ? tr("Replaced the last commit with %1 (new note and staged files).")
+                            .arg(shortOid(oid))
+                      : tr("Saved a version %1 on %2 with your note. It is only on this computer "
+                           "until you Push.")
+                            .arg(shortOid(oid), branch.isEmpty() ? tr("(no branch)") : branch);
+            o.entry.undoKind = QStringLiteral("commit");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("oid"), oid},
+                {QStringLiteral("parent"), prev},
+                {QStringLiteral("branch"), branch},
+                {QStringLiteral("amend"), amend},
+                {QStringLiteral("describe"),
+                 amend ? tr("Put the commit back as it was before the amend; the amended "
+                            "changes stay staged.")
+                       : tr("Take the commit back; its changes stay staged, nothing is lost.")}};
+        },
+        done);
+}
+
+// ── Stash ──────────────────────────────────────────────────────────────
+
+void GitEngine::stashPush(const QString &message, bool includeUntracked, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("stash_push"), tr("Stash changes (put aside)"), src,
+        [message, includeUntracked](GitJobContext &ctx, GitOutcome &o) {
+            QStringList args{QStringLiteral("stash"), QStringLiteral("push"), QStringLiteral("-q")};
+            if (includeUntracked)
+                args << QStringLiteral("-u");
+            if (!message.isEmpty())
+                args << QStringLiteral("-m") << message;
+            const QString before = ctx.revParse(QStringLiteral("refs/stash"));
+            const GitRunResult r = ctx.act(args);
+            const QString oid = ctx.revParse(QStringLiteral("refs/stash"));
+            if (!r.ok || oid == before) {
+                if (r.ok || r.text().contains(QLatin1String("No local changes")))
+                    fail(o, QLatin1String(GitErrorKind::Refused),
+                         tr("There are no changes to stash."));
+                else
+                    classify(r, tr("Stash"), o);
+                return;
+            }
+            o.data[QStringLiteral("oid")] = oid;
+            o.entry.explanation = tr("Put your changes aside; your files match the last commit "
+                                     "now. Pop the stash to bring them back.");
+            o.entry.undoKind = QStringLiteral("stash_push");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("oid"), oid},
+                {QStringLiteral("describe"), tr("Bring the stashed changes back (pop).")}};
+        },
+        done);
+}
+
+void GitEngine::stashPop(int index, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("stash_pop"), tr("Pop stash %1 (bring back)").arg(index), src,
+        [index](GitJobContext &ctx, GitOutcome &o) {
+            const QString ref = QStringLiteral("stash@{%1}").arg(index);
+            const QString oid = ctx.revParse(ref);
+            if (index < 0 || oid.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no stash %1.").arg(index));
+                return;
+            }
+            const QString msg = ctx.git({QStringLiteral("log"), QStringLiteral("-1"),
+                                         QStringLiteral("--format=%gs"), QStringLiteral("-g"), ref})
+                                    .outText()
+                                    .trimmed();
+            QString err;
+            const GitWorkSnapshot snap =
+                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err);
+            ctx.protect(o.entry.id, QStringLiteral("stash"), oid);
+            const GitRunResult r = ctx.act({QStringLiteral("stash"), QStringLiteral("pop"), ref});
+            const bool dropped = !ctx.git({QStringLiteral("stash"), QStringLiteral("list"),
+                                           QStringLiteral("--format=%H")})
+                                      .outText()
+                                      .contains(oid);
+            if (!r.ok && !dropped) {
+                classify(r, tr("Pop stash"), o);
+                if (!ctx.status().conflicts().isEmpty()) {
+                    o.message = tr("The stash conflicts with your files. It is still kept. Fix "
+                                   "the conflicts or Undo to go back.");
+                    o.entry.undoKind = QStringLiteral("stash_pop");
+                    o.entry.undoData = QJsonObject{
+                        {QStringLiteral("oid"), oid},
+                        {QStringLiteral("message"), msg},
+                        {QStringLiteral("dropped"), false},
+                        {QStringLiteral("snapshot"), snap.toJson()},
+                        {QStringLiteral("head"), ctx.before.head.oid},
+                        {QStringLiteral("describe"), tr("Put your files back as before the pop.")}};
+                }
+                return;
+            }
+            o.entry.explanation = tr("Brought the stashed changes back into your files and "
+                                     "removed the stash.");
+            o.entry.undoKind = QStringLiteral("stash_pop");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("oid"), oid},
+                {QStringLiteral("message"), msg},
+                {QStringLiteral("dropped"), dropped},
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("head"), ctx.before.head.oid},
+                {QStringLiteral("describe"), tr("Put the changes back into the stash.")}};
+        },
+        done);
+}
+
+void GitEngine::stashDrop(int index, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("stash_drop"), tr("Delete stash %1").arg(index), src,
+        [index](GitJobContext &ctx, GitOutcome &o) {
+            const QString ref = QStringLiteral("stash@{%1}").arg(index);
+            const QString oid = ctx.revParse(ref);
+            if (index < 0 || oid.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no stash %1.").arg(index));
+                return;
+            }
+            const QString msg = ctx.git({QStringLiteral("log"), QStringLiteral("-1"),
+                                         QStringLiteral("--format=%gs"), QStringLiteral("-g"), ref})
+                                    .outText()
+                                    .trimmed();
+            ctx.protect(o.entry.id, QStringLiteral("stash"), oid);
+            const GitRunResult r = ctx.act(
+                {QStringLiteral("stash"), QStringLiteral("drop"), QStringLiteral("-q"), ref});
+            if (!r.ok) {
+                classify(r, tr("Delete stash"), o);
+                return;
+            }
+            o.entry.explanation = tr("Deleted the stash \"%1\". A copy is kept for Undo.").arg(msg);
+            o.entry.undoKind = QStringLiteral("stash_drop");
+            o.entry.undoData = QJsonObject{{QStringLiteral("oid"), oid},
+                                           {QStringLiteral("message"), msg},
+                                           {QStringLiteral("describe"), tr("Put the stash back.")}};
+        },
+        done);
+}
+
+// ── Merge, revert, cherry-pick ─────────────────────────────────────────
+
+namespace {
+// Undo data shared by everything that moves the branch forward locally.
+QJsonObject resetKeepData(const QString &to, const QString &expect, const QString &branch,
+                          const QString &describe) {
+    return QJsonObject{{QStringLiteral("to"), to},
+                       {QStringLiteral("expect"), expect},
+                       {QStringLiteral("branch"), branch},
+                       {QStringLiteral("describe"), describe}};
+}
+
+void finishForward(GitJobContext &ctx, GitOutcome &o, const GitRunResult &r, const QString &what,
+                   const QString &stateWord, const QString &doneText) {
+    const QString before = ctx.before.head.oid;
+    const QString after = ctx.revParse(QStringLiteral("HEAD"));
+    const QString branch = ctx.headBranch();
+    const QString state = ctx.state();
+    if (!r.ok) {
+        classify(r, what, o);
+        if (state == stateWord) {
+            o.errorKind = QLatin1String(GitErrorKind::Conflict);
+            const int n = ctx.status().conflicts().size();
+            o.message = GitEngine::tr("%n file(s) have conflicts. Pick a side for each (or edit "
+                                      "it), mark it resolved, then Continue. Or Abort, or Undo.",
+                                      nullptr, n);
+            o.entry.leftState = state;
+            o.entry.undoKind = QStringLiteral("reset_keep");
+            o.entry.undoData = resetKeepData(before, before, branch,
+                                             GitEngine::tr("Abort and go back to how things "
+                                                           "were before."));
+            o.entry.undoData[QStringLiteral("abort")] = state;
+        }
+        return;
+    }
+    if (after == before) {
+        o.entry.explanation = GitEngine::tr("Already up to date; nothing changed.");
+        return;
+    }
+    ctx.protect(o.entry.id, QStringLiteral("tip"), before);
+    o.data[QStringLiteral("oid")] = after;
+    o.entry.explanation = doneText;
+    o.entry.undoKind = QStringLiteral("reset_keep");
+    o.entry.undoData = resetKeepData(
+        before, after, branch,
+        GitEngine::tr("Move %1 back to %2 (your uncommitted work is "
+                      "kept).")
+            .arg(branch.isEmpty() ? QStringLiteral("HEAD") : branch, shortOid(before)));
+}
+
+bool isMergeCommit(GitJobContext &ctx, const QString &oid) {
+    return !ctx.revParse(oid + QStringLiteral("^2")).isEmpty();
+}
+} // namespace
+
+void GitEngine::merge(const QString &ref, bool noFastForward, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("merge"), tr("Merge %1 into the current branch").arg(ref), src,
+        [ref, noFastForward](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(ref) || ctx.revParse(ref + QStringLiteral("^{commit}")).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("Unknown branch or commit %1.").arg(ref));
+                return;
+            }
+            QStringList args{QStringLiteral("merge"), QStringLiteral("--no-edit")};
+            if (noFastForward)
+                args << QStringLiteral("--no-ff");
+            args << ref;
+            const GitRunResult r = ctx.act(args, GitRunOptions{120000});
+            finishForward(ctx, o, r, tr("Merge"), QStringLiteral("merging"),
+                          tr("Brought the changes from %1 into this branch.").arg(ref));
+        },
+        done);
+}
+
+void GitEngine::revert(const QString &oid, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("revert"), tr("Revert %1 (undo it with a new commit)").arg(shortOid(oid)),
+        src,
+        [oid](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(oid) || ctx.revParse(oid + QStringLiteral("^{commit}")).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown commit %1.").arg(oid));
+                return;
+            }
+            QStringList args{QStringLiteral("revert"), QStringLiteral("--no-edit")};
+            if (isMergeCommit(ctx, oid))
+                args << QStringLiteral("-m") << QStringLiteral("1");
+            args << oid;
+            const GitRunResult r = ctx.act(args, GitRunOptions{120000});
+            finishForward(ctx, o, r, tr("Revert"), QStringLiteral("reverting"),
+                          tr("Made a new commit that undoes %1. History is kept, so this is safe "
+                             "even after a push.")
+                              .arg(shortOid(oid)));
+        },
+        done);
+}
+
+void GitEngine::cherryPick(const QString &oid, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("cherry_pick"), tr("Copy commit %1 here (cherry-pick)").arg(shortOid(oid)),
+        src,
+        [oid](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(oid) || ctx.revParse(oid + QStringLiteral("^{commit}")).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown commit %1.").arg(oid));
+                return;
+            }
+            QStringList args{QStringLiteral("cherry-pick")};
+            if (isMergeCommit(ctx, oid))
+                args << QStringLiteral("-m") << QStringLiteral("1");
+            args << oid;
+            const GitRunResult r = ctx.act(args, GitRunOptions{120000});
+            finishForward(ctx, o, r, tr("Cherry-pick"), QStringLiteral("cherry-picking"),
+                          tr("Copied the changes of %1 onto this branch as a new commit.")
+                              .arg(shortOid(oid)));
+        },
+        done);
+}
+
+void GitEngine::resolveConflict(const QString &path, const QString &side, GitSource src,
+                                Done done) {
+    runAction(
+        QStringLiteral("resolve"), tr("Resolve %1 (keep %2)").arg(path, side), src,
+        [path, side](GitJobContext &ctx, GitOutcome &o) {
+            if (side != QLatin1String("ours") && side != QLatin1String("theirs")) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Choose ours or theirs."));
+                return;
+            }
+            bool found = false;
+            for (const GitStatusEntry &e : ctx.status().conflicts())
+                if (e.path == path)
+                    found = true;
+            if (!found) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("%1 has no conflict.").arg(path));
+                return;
+            }
+            GitRunOptions lit;
+            lit.literal = true;
+            GitRunResult r = ctx.act({QStringLiteral("checkout"), QStringLiteral("--") + side,
+                                      QStringLiteral("--"), path},
+                                     lit);
+            // That side deleted the file: resolving to it means deleting.
+            if (!r.ok && r.text().contains(QLatin1String("does not have")))
+                r = ctx.act(
+                    {QStringLiteral("rm"), QStringLiteral("-q"), QStringLiteral("--"), path}, lit);
+            else if (r.ok)
+                r = ctx.act({QStringLiteral("add"), QStringLiteral("--"), path}, lit);
+            if (!r.ok) {
+                classify(r, tr("Resolving %1").arg(path), o);
+                return;
+            }
+            o.entry.explanation =
+                side == QLatin1String("ours")
+                    ? tr("Kept your version of %1 and marked it resolved.").arg(path)
+                    : tr("Took the incoming version of %1 and marked it resolved.").arg(path);
+            o.entry.undoKind = QStringLiteral("unresolve");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("paths"), QJsonArray{path}},
+                {QStringLiteral("describe"), tr("Put the conflict back in %1.").arg(path)}};
+        },
+        done);
+}
+
+void GitEngine::markResolved(const QStringList &paths, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("mark_resolved"), tr("Mark %n file(s) resolved", nullptr, paths.size()), src,
+        [paths](GitJobContext &ctx, GitOutcome &o) {
+            if (paths.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("No files were chosen."));
+                return;
+            }
+            GitRunOptions lit;
+            lit.literal = true;
+            const GitRunResult r =
+                ctx.act(QStringList{QStringLiteral("add"), QStringLiteral("--")} + paths, lit);
+            if (!r.ok) {
+                classify(r, tr("Marking resolved"), o);
+                return;
+            }
+            o.entry.explanation = tr("Marked %n file(s) as resolved with their current content.",
+                                     nullptr, paths.size());
+            o.entry.undoKind = QStringLiteral("unresolve");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                            {QStringLiteral("describe"), tr("Mark them as conflicted again.")}};
+        },
+        done);
+}
+
+// ── Tags ───────────────────────────────────────────────────────────────
+
+void GitEngine::tagCreate(const QString &name, const QString &target, const QString &message,
+                          GitSource src, Done done) {
+    runAction(
+        QStringLiteral("tag_create"), tr("Create tag %1").arg(name), src,
+        [name, target, message](GitJobContext &ctx, GitOutcome &o) {
+            if (!safeArg(name) ||
+                !ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("refs/tags/") + name})
+                     .ok) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("\"%1\" can't be a tag name.").arg(name));
+                return;
+            }
+            if (!ctx.revParse(QStringLiteral("refs/tags/") + name).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Tag %1 already exists.").arg(name));
+                return;
+            }
+            const QString at = target.isEmpty() ? QStringLiteral("HEAD") : target;
+            if (!safeArg(at) || ctx.revParse(at).isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown commit %1.").arg(at));
+                return;
+            }
+            QStringList args{QStringLiteral("tag")};
+            QString msgFile;
+            if (!message.isEmpty()) {
+                QString err;
+                msgFile =
+                    ctx.writeTempFile(QStringLiteral("tag-%1.txt").arg(o.entry.id), message, &err);
+                if (msgFile.isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Failed), err);
+                    return;
+                }
+                args << QStringLiteral("-a") << QStringLiteral("-F") << msgFile;
+            }
+            args << name << at;
+            const GitRunResult r = ctx.act(args);
+            if (!msgFile.isEmpty())
+                QFile::remove(msgFile);
+            if (!r.ok) {
+                classify(r, tr("Creating tag %1").arg(name), o);
+                return;
+            }
+            const QString oid = ctx.revParse(QStringLiteral("refs/tags/") + name);
+            o.entry.explanation = tr("Labelled %1 as %2.").arg(shortOid(ctx.revParse(at)), name);
+            o.entry.undoKind = QStringLiteral("tag_create");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("name"), name},
+                            {QStringLiteral("oid"), oid},
+                            {QStringLiteral("describe"), tr("Delete tag %1 again.").arg(name)}};
+        },
+        done);
+}
+
+void GitEngine::tagDelete(const QString &name, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("tag_delete"), tr("Delete tag %1").arg(name), src,
+        [name](GitJobContext &ctx, GitOutcome &o) {
+            const QString oid =
+                safeArg(name) ? ctx.revParse(QStringLiteral("refs/tags/") + name) : QString();
+            if (oid.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("There is no tag %1.").arg(name));
+                return;
+            }
+            ctx.protect(o.entry.id, QStringLiteral("tag"), oid);
+            const GitRunResult r = ctx.act({QStringLiteral("tag"), QStringLiteral("-d"), name});
+            if (!r.ok) {
+                classify(r, tr("Deleting tag %1").arg(name), o);
+                return;
+            }
+            o.entry.explanation = tr("Deleted tag %1 on this computer.").arg(name);
+            o.entry.undoKind = QStringLiteral("tag_delete");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("name"), name},
+                            {QStringLiteral("oid"), oid},
+                            {QStringLiteral("describe"), tr("Bring tag %1 back.").arg(name)}};
+        },
+        done);
+}
+
+void GitEngine::tagPush(const QString &remote, const QString &name, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("tag_push"), tr("Push tag %1 to %2").arg(name, remote), src,
+        [remote, name](GitJobContext &ctx, GitOutcome &o) {
+            const QString oid =
+                safeArg(name) ? ctx.revParse(QStringLiteral("refs/tags/") + name) : QString();
+            if (!safeArg(remote) || oid.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown remote or tag."));
+                return;
+            }
+            GitRunOptions net;
+            net.network = true;
+            net.progress = true;
+            net.timeoutMs = kNetIdleMs;
+            const QString spec = QStringLiteral("refs/tags/%1:refs/tags/%1").arg(name);
+            const GitRunResult r = ctx.act({QStringLiteral("push"), QStringLiteral("--porcelain"),
+                                            QStringLiteral("--progress"), remote, spec},
+                                           net);
+            if (!r.ok) {
+                classify(r, tr("Pushing tag %1").arg(name), o);
+                return;
+            }
+            o.entry.explanation = tr("Uploaded tag %1 to %2.").arg(name, remote);
+            o.entry.undoKind = QStringLiteral("tag_push");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("remote"), remote},
+                {QStringLiteral("name"), name},
+                {QStringLiteral("oid"), oid},
+                {QStringLiteral("describe"), tr("Delete tag %1 from %2.").arg(name, remote)}};
+            o.entry.undoOptions.append(
+                GitUndoOption{QStringLiteral("delete_remote"), tr("Delete the tag from the server"),
+                              tr("Others may already have downloaded it."), true, true});
+        },
+        done);
+}
+
+// ── Remotes ────────────────────────────────────────────────────────────
+
+namespace {
+bool validRemoteName(const QString &n) {
+    static const QRegularExpression re(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]*$"));
+    return re.match(n).hasMatch();
+}
+} // namespace
+
+void GitEngine::remoteAdd(const QString &name, const QString &url, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("remote_add"), tr("Add server %1").arg(name), src,
+        [name, url](GitJobContext &ctx, GitOutcome &o) {
+            if (!validRemoteName(name) || !safeArg(url)) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Use a simple name (like origin) and the repository's address."));
+                return;
+            }
+            const GitRunResult r =
+                ctx.act({QStringLiteral("remote"), QStringLiteral("add"), name, url});
+            if (!r.ok) {
+                classify(r, tr("Adding server %1").arg(name), o);
+                if (r.text().contains(QLatin1String("already exists")))
+                    o.message = tr("A server named %1 already exists.").arg(name);
+                return;
+            }
+            o.entry.explanation = tr("This repository now knows the server %1 as \"%2\". Fetch "
+                                     "or Push to use it.")
+                                      .arg(url, name);
+            o.entry.undoKind = QStringLiteral("remote_add");
+            o.entry.undoData =
+                QJsonObject{{QStringLiteral("name"), name},
+                            {QStringLiteral("describe"), tr("Remove server %1 again.").arg(name)}};
+        },
+        done);
+}
+
+void GitEngine::remoteRemove(const QString &name, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("remote_remove"), tr("Remove server %1").arg(name), src,
+        [name](GitJobContext &ctx, GitOutcome &o) {
+            if (!validRemoteName(name)) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Unknown server %1.").arg(name));
+                return;
+            }
+            // Everything `remote remove` deletes: its config, its
+            // remote-tracking refs and the branches' links to it.
+            const QString esc = QRegularExpression::escape(name);
+            const GitRunResult cfg = ctx.git({QStringLiteral("config"), QStringLiteral("--local"),
+                                              QStringLiteral("-z"), QStringLiteral("--get-regexp"),
+                                              QStringLiteral("^remote\\.%1\\.").arg(esc)});
+            if (!cfg.ok) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no server named %1.").arg(name));
+                return;
+            }
+            QJsonArray config;
+            for (const QString &rec : nulSplit(cfg.out)) {
+                const int nl = rec.indexOf(QLatin1Char('\n'));
+                config.append(
+                    QJsonObject{{QStringLiteral("key"), rec.left(nl)},
+                                {QStringLiteral("value"), nl < 0 ? QString() : rec.mid(nl + 1)}});
+            }
+            const GitRunResult br = ctx.git({QStringLiteral("config"), QStringLiteral("--local"),
+                                             QStringLiteral("-z"), QStringLiteral("--get-regexp"),
+                                             QStringLiteral("^branch\\..*\\.(remote|merge)$")});
+            QMap<QString, QString> remoteOf, mergeOf;
+            for (const QString &rec : nulSplit(br.out)) {
+                const int nl = rec.indexOf(QLatin1Char('\n'));
+                const QString key = rec.left(nl), value = rec.mid(nl + 1);
+                const QString b = key.mid(7, key.lastIndexOf(QLatin1Char('.')) - 7);
+                (key.endsWith(QLatin1String(".remote")) ? remoteOf : mergeOf)[b] = value;
+            }
+            QJsonArray links;
+            for (auto it = remoteOf.constBegin(); it != remoteOf.constEnd(); ++it)
+                if (it.value() == name)
+                    links.append(QJsonObject{{QStringLiteral("branch"), it.key()},
+                                             {QStringLiteral("merge"), mergeOf.value(it.key())}});
+            QJsonArray tracking;
+            int i = 0;
+            for (auto it = ctx.before.refs.constBegin(); it != ctx.before.refs.constEnd(); ++it) {
+                if (!it.key().startsWith(QStringLiteral("refs/remotes/%1/").arg(name)))
+                    continue;
+                tracking.append(QJsonObject{{QStringLiteral("ref"), it.key()},
+                                            {QStringLiteral("oid"), it.value()}});
+                if (i < 500)
+                    ctx.protect(o.entry.id, QStringLiteral("r%1").arg(i++), it.value());
+            }
+            const GitRunResult r =
+                ctx.act({QStringLiteral("remote"), QStringLiteral("remove"), name});
+            if (!r.ok) {
+                classify(r, tr("Removing server %1").arg(name), o);
+                return;
+            }
+            o.entry.explanation = tr("This repository no longer knows the server %1. Nothing on "
+                                     "the server changed.")
+                                      .arg(name);
+            o.entry.undoKind = QStringLiteral("remote_remove");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("name"), name},
+                {QStringLiteral("config"), config},
+                {QStringLiteral("links"), links},
+                {QStringLiteral("tracking"), tracking},
+                {QStringLiteral("describe"), tr("Add server %1 back as it was.").arg(name)}};
+        },
+        done);
+}
+
+void GitEngine::remoteRename(const QString &from, const QString &to, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("remote_rename"), tr("Rename server %1 to %2").arg(from, to), src,
+        [from, to](GitJobContext &ctx, GitOutcome &o) {
+            if (!validRemoteName(from) || !validRemoteName(to)) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Use a simple name like origin."));
+                return;
+            }
+            const GitRunResult r =
+                ctx.act({QStringLiteral("remote"), QStringLiteral("rename"), from, to});
+            if (!r.ok) {
+                classify(r, tr("Renaming server %1").arg(from), o);
+                return;
+            }
+            o.entry.explanation = tr("Server %1 is now called %2.").arg(from, to);
+            o.entry.undoKind = QStringLiteral("remote_rename");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("from"), from},
+                {QStringLiteral("to"), to},
+                {QStringLiteral("describe"), tr("Rename server %1 back to %2.").arg(to, from)}};
+        },
+        done);
+}
+
+void GitEngine::remoteSetUrl(const QString &name, const QString &url, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("remote_set_url"), tr("Change the address of %1").arg(name), src,
+        [name, url](GitJobContext &ctx, GitOutcome &o) {
+            if (!validRemoteName(name) || !safeArg(url)) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Enter the repository's address."));
+                return;
+            }
+            const QString prev =
+                ctx.git({QStringLiteral("remote"), QStringLiteral("get-url"), name})
+                    .outText()
+                    .trimmed();
+            const GitRunResult r =
+                ctx.act({QStringLiteral("remote"), QStringLiteral("set-url"), name, url});
+            if (!r.ok) {
+                classify(r, tr("Changing the address of %1").arg(name), o);
+                return;
+            }
+            o.entry.explanation = tr("%1 now points to %2.").arg(name, url);
+            o.entry.undoKind = QStringLiteral("remote_set_url");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("name"), name},
+                {QStringLiteral("url"), prev},
+                {QStringLiteral("describe"), tr("Point %1 back to %2.").arg(name, prev)}};
+        },
+        done);
+}
+
+void GitEngine::fetchAll(GitSource src, Done done) {
+    runAction(
+        QStringLiteral("fetch"), tr("Fetch (Check the server for news)"), src,
+        [](GitJobContext &ctx, GitOutcome &o) {
+            GitRunOptions net;
+            net.network = true;
+            net.progress = true;
+            net.timeoutMs = kNetIdleMs;
+            const GitRunResult r =
+                ctx.act({QStringLiteral("fetch"), QStringLiteral("--all"),
+                         QStringLiteral("--prune"), QStringLiteral("--progress")},
+                        net);
+            if (!r.ok) {
+                classify(r, tr("Fetch"), o);
+                return;
+            }
+            o.entry.explanation = tr("Downloaded what's new on the servers. Your files and "
+                                     "branches didn't change; Pull to bring changes in.");
+            o.entry.undoUnavailable = tr("Fetch only downloads; nothing of yours changed.");
+        },
+        done);
+}
+
+void GitEngine::pull(const QString &remote, const QString &branch, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("pull"), tr("Pull (Get latest)"), src,
+        [remote, branch](GitJobContext &ctx, GitOutcome &o) {
+            if ((!remote.isEmpty() && !validRemoteName(remote)) ||
+                (!branch.isEmpty() && !safeArg(branch)) ||
+                (remote.isEmpty() && !branch.isEmpty())) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Unknown server or branch."));
+                return;
+            }
+            if (ctx.headBranch().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("You're not on a branch. Switch to a branch first."));
+                return;
+            }
+            GitRunOptions net;
+            net.network = true;
+            net.progress = true;
+            net.timeoutMs = kNetIdleMs;
+            QStringList args{QStringLiteral("pull"), QStringLiteral("--no-rebase"),
+                             QStringLiteral("--progress")};
+            if (!remote.isEmpty())
+                args << remote;
+            if (!branch.isEmpty())
+                args << branch;
+            const GitRunResult r = ctx.act(args, net);
+            if (!r.ok && r.text().contains(QLatin1String("no tracking information"))) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("This branch isn't linked to a server branch yet. Push it with \"link "
+                        "to server\" first, or choose the server and branch to pull."));
+                return;
+            }
+            finishForward(ctx, o, r, tr("Pull"), QStringLiteral("merging"),
+                          tr("Got the latest changes from the server and merged them into your "
+                             "branch."));
+        },
+        done);
+}
+
+namespace {
+QString defaultRemote(GitJobContext &ctx, const QString &branch) {
+    const QString up = ctx.configGet(QStringLiteral("branch.%1.remote").arg(branch));
+    if (!up.isEmpty() && up != QLatin1String("."))
+        return up;
+    const QStringList all = lines(ctx.git({QStringLiteral("remote")}).out);
+    if (all.contains(QStringLiteral("origin")))
+        return QStringLiteral("origin");
+    return all.size() == 1 ? all.first() : QString();
+}
+} // namespace
+
+void GitEngine::push(const QString &remoteIn, const QString &branchIn, bool setUpstream,
+                     GitSource src, Done done) {
+    runAction(
+        QStringLiteral("push"), tr("Push (Upload)"), src,
+        [remoteIn, branchIn, setUpstream](GitJobContext &ctx, GitOutcome &o) {
+            const QString branch = branchIn.isEmpty() ? ctx.headBranch() : branchIn;
+            if (branch.isEmpty() || !safeArg(branch)) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("You're not on a branch. Switch to a branch first."));
+                return;
+            }
+            const QString local = ctx.revParse(QStringLiteral("refs/heads/") + branch);
+            if (local.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound),
+                     tr("There is no local branch %1 (make a commit first).").arg(branch));
+                return;
+            }
+            const QString remote = remoteIn.isEmpty() ? defaultRemote(ctx, branch) : remoteIn;
+            if (remote.isEmpty() || !validRemoteName(remote)) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Add a server first (Connect a host), then push."));
+                return;
+            }
+            QString rbranch = branch;
+            const QString merge = ctx.configGet(QStringLiteral("branch.%1.merge").arg(branch));
+            if (ctx.configGet(QStringLiteral("branch.%1.remote").arg(branch)) == remote &&
+                merge.startsWith(QLatin1String("refs/heads/")))
+                rbranch = merge.mid(11);
+            const QString trackingRef = QStringLiteral("refs/remotes/%1/%2").arg(remote, rbranch);
+            const QString trackingBefore = ctx.revParse(trackingRef);
+            GitRunOptions net;
+            net.network = true;
+            net.progress = true;
+            net.timeoutMs = kNetIdleMs;
+            QStringList args{QStringLiteral("push"), QStringLiteral("--porcelain"),
+                             QStringLiteral("--progress")};
+            if (setUpstream)
+                args << QStringLiteral("-u");
+            const QString dst = QStringLiteral("refs/heads/") + rbranch;
+            args << remote << QStringLiteral("refs/heads/%1:%2").arg(branch, dst);
+            const GitRunResult r = ctx.act(args, net);
+            // Porcelain: "<flag>\t<from>:<to>\t<summary>"
+            QChar flag;
+            QString summary;
+            for (const QString &line : lines(r.out)) {
+                const QStringList f = line.split(QLatin1Char('\t'));
+                if (f.size() >= 3 && f.at(1).endsWith(QLatin1Char(':') + dst)) {
+                    flag = f.at(0).isEmpty() ? QLatin1Char(' ') : f.at(0).at(0);
+                    summary = f.at(2);
+                }
+            }
+            if (!r.ok) {
+                classify(r, tr("Push"), o);
+                return;
+            }
+            o.data[QStringLiteral("remote")] = remote;
+            o.data[QStringLiteral("remote_branch")] = rbranch;
+            if (flag == QLatin1Char('=')) {
+                o.entry.explanation = tr("The server already had everything; nothing was "
+                                         "uploaded.");
+                return;
+            }
+            QString old;
+            if (flag != QLatin1Char('*')) {
+                const QString prefix = summary.section(QStringLiteral(".."), 0, 0)
+                                           .section(QLatin1Char('.'), 0, 0)
+                                           .trimmed();
+                old = !prefix.isEmpty() && trackingBefore.startsWith(prefix)
+                          ? trackingBefore
+                          : ctx.revParse(prefix + QStringLiteral("^{commit}"));
+            }
+            if (!old.isEmpty())
+                ctx.protect(o.entry.id, QStringLiteral("old"), old);
+            o.data[QStringLiteral("old")] = old;
+            o.data[QStringLiteral("new")] = local;
+            o.entry.data = o.data;
+            o.entry.explanation =
+                old.isEmpty()
+                    ? tr("Uploaded branch %1 to %2 as a new branch there.").arg(branch, remote)
+                    : tr("Uploaded your new commits on %1 to %2 (%3 to %4).")
+                          .arg(branch, remote, shortOid(old), shortOid(local));
+            o.entry.undoKind = QStringLiteral("push");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("remote"), remote},
+                {QStringLiteral("remote_branch"), rbranch},
+                {QStringLiteral("branch"), branch},
+                {QStringLiteral("old"), old},
+                {QStringLiteral("new"), local},
+                {QStringLiteral("describe"), tr("A push can't be taken back silently. Choose "
+                                                "Revert and push (safe), or move the server "
+                                                "back.")}};
+            if (!old.isEmpty())
+                o.entry.undoOptions.append(GitUndoOption{
+                    QStringLiteral("revert"), tr("Revert and push (safe)"),
+                    tr("Makes new commits that undo the uploaded ones and uploads them. History "
+                       "is kept, so nobody's copy breaks."),
+                    false, false});
+            o.entry.undoOptions.append(GitUndoOption{
+                QStringLiteral("force_back"),
+                old.isEmpty() ? tr("Delete the branch from the server")
+                              : tr("Move the server back"),
+                old.isEmpty()
+                    ? tr("Deletes %1 on %2. Anyone who already downloaded it keeps a copy.")
+                          .arg(rbranch, remote)
+                    : tr("Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already "
+                         "downloaded the new commits will have problems; use only if nobody "
+                         "else uses this branch.")
+                          .arg(rbranch, remote, shortOid(old)),
+                true, true});
+        },
+        done);
+}
+
+void GitEngine::deleteRemoteBranch(const QString &remote, const QString &branch, GitSource src,
+                                   Done done) {
+    runAction(
+        QStringLiteral("remote_branch_delete"), tr("Delete %1 from server %2").arg(branch, remote),
+        src,
+        [remote, branch](GitJobContext &ctx, GitOutcome &o) {
+            if (!validRemoteName(remote) || !safeArg(branch)) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Unknown server or branch."));
+                return;
+            }
+            const QString oid =
+                ctx.revParse(QStringLiteral("refs/remotes/%1/%2").arg(remote, branch));
+            if (!oid.isEmpty())
+                ctx.protect(o.entry.id, QStringLiteral("branch"), oid);
+            GitRunOptions net;
+            net.network = true;
+            net.timeoutMs = kNetIdleMs;
+            const GitRunResult r = ctx.act({QStringLiteral("push"), QStringLiteral("--porcelain"),
+                                            remote, QStringLiteral(":refs/heads/") + branch},
+                                           net);
+            if (!r.ok) {
+                classify(r, tr("Deleting %1 from the server").arg(branch), o);
+                return;
+            }
+            o.entry.explanation = tr("Deleted branch %1 on %2.").arg(branch, remote);
+            if (oid.isEmpty()) {
+                o.entry.undoUnavailable = tr("Notepatra had no copy of that branch (fetch first "
+                                             "next time), so it can't be put back.");
+                return;
+            }
+            o.entry.undoKind = QStringLiteral("remote_branch_delete");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("remote"), remote},
+                {QStringLiteral("branch"), branch},
+                {QStringLiteral("oid"), oid},
+                {QStringLiteral("describe"),
+                 tr("Upload branch %1 to %2 again at %3.").arg(branch, remote, shortOid(oid))}};
+        },
+        done);
+}
+
+void GitEngine::clone(const QString &url, const QString &targetDir, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("clone"), tr("Clone %1").arg(url), src,
+        [url, targetDir](GitJobContext &ctx, GitOutcome &o) {
+            const QFileInfo fi(targetDir);
+            if (!safeArg(url) || targetDir.isEmpty() ||
+                (fi.exists() &&
+                 (!fi.isDir() || !QDir(targetDir).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot |
+                                                          QDir::Hidden)))) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Choose a repository address and an empty or new folder."));
+                return;
+            }
+            const QString parent = fi.absolutePath();
+            QDir().mkpath(parent);
+            GitRunOptions net;
+            net.network = true;
+            net.progress = true;
+            net.timeoutMs = kNetIdleMs;
+            net.cwd = parent;
+            const GitRunResult r = ctx.act({QStringLiteral("clone"), QStringLiteral("--progress"),
+                                            QStringLiteral("--"), url, fi.absoluteFilePath()},
+                                           net);
+            if (!r.ok) {
+                classify(r, tr("Clone"), o);
+                return;
+            }
+            GitRunOptions at;
+            at.cwd = fi.absoluteFilePath();
+            const QStringList out =
+                lines(ctx.git({QStringLiteral("rev-parse"), QStringLiteral("--show-toplevel"),
+                               QStringLiteral("--absolute-git-dir")},
+                              at)
+                          .out);
+            o.data[QStringLiteral("root")] = QDir::fromNativeSeparators(out.value(0));
+            o.data[QStringLiteral("git_dir")] = QDir::fromNativeSeparators(out.value(1));
+            o.entry.data = o.data;
+            o.entry.explanation =
+                tr("Downloaded the repository into %1.").arg(fi.absoluteFilePath());
+            o.entry.undoUnavailable =
+                tr("To undo a clone, delete the folder %1.").arg(fi.absoluteFilePath());
+        },
+        done, false);
+}
+
+// ── Identity and sign-in ───────────────────────────────────────────────
+
+void GitEngine::setIdentity(const QString &name, const QString &email, bool global, GitSource src,
+                            Done done) {
+    runAction(
+        QStringLiteral("identity"), tr("Set your name and email"), src,
+        [name, email, global](GitJobContext &ctx, GitOutcome &o) {
+            if (name.trimmed().isEmpty() || !email.contains(QLatin1Char('@'))) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Enter your name and an email address."));
+                return;
+            }
+            if (!global && ctx.root().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotARepo),
+                     tr("This folder isn't a git repository."));
+                return;
+            }
+            QJsonObject undo = configRestore(
+                ctx, {QStringLiteral("user.name"), QStringLiteral("user.email")}, global);
+            const QString scope = global ? QStringLiteral("--global") : QStringLiteral("--local");
+            GitRunResult r =
+                ctx.act({QStringLiteral("config"), scope, QStringLiteral("--replace-all"),
+                         QStringLiteral("user.name"), name.trimmed()});
+            if (r.ok)
+                r = ctx.act({QStringLiteral("config"), scope, QStringLiteral("--replace-all"),
+                             QStringLiteral("user.email"), email.trimmed()});
+            if (!r.ok) {
+                classify(r, tr("Setting your identity"), o);
+                return;
+            }
+            o.entry.explanation = tr("Your commits will be signed as %1 <%2>.").arg(name, email);
+            undo[QStringLiteral("describe")] = tr("Put back the previous name and email.");
+            o.entry.undoKind = QStringLiteral("config_restore");
+            o.entry.undoData = undo;
+        },
+        done, false);
+}
+
+QString GitEngine::platformCredentialHelper() {
+#if defined(Q_OS_WIN)
+    return QStringLiteral("manager");
+#elif defined(Q_OS_MACOS)
+    return QStringLiteral("osxkeychain");
+#else
+    if (!QStandardPaths::findExecutable(QStringLiteral("git-credential-manager")).isEmpty())
+        return QStringLiteral("manager");
+    QProcess p;
+    p.start(QStringLiteral("git"), {QStringLiteral("--exec-path")});
+    if (p.waitForFinished(5000)) {
+        const QString exec = QString::fromUtf8(p.readAllStandardOutput()).trimmed();
+        if (QFileInfo(QDir(exec).filePath(QStringLiteral("git-credential-libsecret")))
+                .isExecutable())
+            return QStringLiteral("libsecret");
+    }
+    if (!QStandardPaths::findExecutable(QStringLiteral("git-credential-libsecret")).isEmpty())
+        return QStringLiteral("libsecret");
+    // Memory only: remembered for an hour, never written to disk.
+    return QStringLiteral("cache --timeout=3600");
+#endif
+}
+
+void GitEngine::setupCredentialHelper(GitSource src, Done done) {
+    runAction(
+        QStringLiteral("credential_helper"), tr("Remember me (sign-in)"), src,
+        [](GitJobContext &ctx, GitOutcome &o) {
+            const QString helper = platformCredentialHelper();
+            QJsonObject undo = configRestore(ctx, {QStringLiteral("credential.helper")}, true);
+            const GitRunResult r = ctx.act({QStringLiteral("config"), QStringLiteral("--global"),
+                                            QStringLiteral("--replace-all"),
+                                            QStringLiteral("credential.helper"), helper});
+            if (!r.ok) {
+                classify(r, tr("Setting up sign-in"), o);
+                return;
+            }
+            o.data[QStringLiteral("helper")] = helper;
+            o.entry.explanation =
+                helper.startsWith(QLatin1String("cache"))
+                    ? tr("Git will remember your sign-in in memory for an hour. No keychain "
+                         "helper was found on this computer; nothing is written to disk.")
+                    : tr("Git will remember your sign-in in this computer's keychain (%1). "
+                         "Notepatra never stores passwords or tokens itself.")
+                          .arg(helper);
+            undo[QStringLiteral("describe")] = tr("Put back the previous sign-in setting.");
+            o.entry.undoKind = QStringLiteral("config_restore");
+            o.entry.undoData = undo;
+        },
+        done, false);
+}

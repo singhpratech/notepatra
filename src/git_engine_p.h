@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef NOTEPATRA_GIT_ENGINE_P_H
+#define NOTEPATRA_GIT_ENGINE_P_H
+
+// Private to git_engine*.cpp: the worker-thread side of GitEngine.
+
+#include "git_engine.h"
+
+#include <QAtomicInt>
+#include <QByteArray>
+#include <QList>
+#include <QPair>
+#include <QProcessEnvironment>
+
+struct GitEngineCore {
+    QString dir;  // as given to the engine
+    QString root; // set by the open job; read only by jobs after it
+    QString gitDir;
+    bool open = false;
+    QAtomicInt cancelled{0};
+};
+
+struct GitRunOptions {
+    int timeoutMs = 60000; // total; with progress, time without output
+    bool literal = false;  // GIT_LITERAL_PATHSPECS=1 (client paths after "--")
+    bool record = false;   // add to the activity entry's commands
+    bool progress = false; // stream stderr progress lines to the UI
+    bool network = false;  // ssh BatchMode
+    QByteArray input;      // stdin
+    QList<QPair<QString, QString>> env;
+    QString cwd; // default: the repository root
+};
+
+struct GitRunResult {
+    bool started = false;
+    bool ok = false;
+    bool timedOut = false;
+    bool cancelled = false;
+    int exitCode = -1;
+    QByteArray out;
+    QByteArray err;
+    QString outText() const {
+        return QString::fromUtf8(out);
+    }
+    QString errText() const {
+        return QString::fromUtf8(err);
+    }
+    // git's own words: stderr, else stdout.
+    QString text() const;
+};
+
+// Snapshot of uncommitted work saved as a commit (see GitJobContext::snapshot).
+struct GitWorkSnapshot {
+    QString commit;    // tree = files incl. untracked; protected by a ref
+    QString indexTree; // the index as it was
+    QString head;      // HEAD at the time ("" unborn)
+    bool isNull() const {
+        return commit.isEmpty();
+    }
+    QJsonObject toJson() const;
+    static GitWorkSnapshot fromJson(const QJsonObject &o);
+};
+
+class GitJobContext {
+  public:
+    GitJobContext(GitEngine *engine, std::shared_ptr<GitEngineCore> core);
+
+    GitRunResult git(const QStringList &args, const GitRunOptions &o = GitRunOptions());
+    // Same, recorded in the activity entry.
+    GitRunResult act(const QStringList &args, GitRunOptions o = GitRunOptions());
+
+    QString root() const {
+        return m_core->root;
+    }
+    QString gitDir() const {
+        return m_core->gitDir;
+    }
+    bool cancelled() const {
+        return m_core->cancelled.loadAcquire() != 0;
+    }
+
+    QString revParse(const QString &rev); // full oid, or "" when it doesn't resolve
+    QString headBranch();                 // "main", "" when detached
+    GitRefSnapshot refs();
+    GitStatus status();
+    QString state(); // "", "merging", "rebasing", "cherry-picking", "reverting"
+    bool hasLocalChanges();
+    QString configGet(const QString &key, bool global = false);
+    QStringList configGetAll(const QString &key, bool global);
+
+    // Commits in `tip` not in `base` that a remote-tracking ref already has.
+    int pushedCount(const QString &base, const QString &tip);
+    bool isPushed(const QString &oid);
+
+    // refs/notepatra/undo/<id>/<name> -> oid, keeping it from gc.
+    bool protect(const QString &id, const QString &name, const QString &oid);
+    // Saves the working tree (untracked files too, minus big ones) and the
+    // index as a commit under refs/notepatra/undo/<id>/<name>. Empty paths =
+    // everything. Returns a null snapshot when there is nothing to save.
+    GitWorkSnapshot snapshot(const QString &id, const QString &name,
+                             const QStringList &paths = QStringList(), QString *err = nullptr);
+    // Puts files and index back as the snapshot had them. Empty paths =
+    // everything (untracked files the snapshot didn't have are deleted).
+    bool restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths, QString *err);
+    // Index entries ("mode oid stage\tpath") for paths, for an exact restore.
+    QJsonArray indexEntries(const QStringList &paths);
+    bool restoreIndexEntries(const QStringList &paths, const QJsonArray &entries, QString *err);
+
+    QString writeTempFile(const QString &name, const QString &text, QString *err);
+
+    void progress(const QString &text, int percent);
+    void started(const QString &title);
+
+    QVector<GitCommandRecord> commands;
+    GitRefSnapshot before;
+
+  private:
+    QProcessEnvironment baseEnv(const GitRunOptions &o);
+    GitEngine *m_engine;
+    std::shared_ptr<GitEngineCore> m_core;
+};
+
+namespace GitEngineDetail {
+// Classifies git's failure text: sets kind + a plain message.
+void classify(const GitRunResult &r, const QString &what, GitOutcome &o);
+void fail(GitOutcome &o, const QString &kind, const QString &message);
+QString shortOid(const QString &oid);
+} // namespace GitEngineDetail
+
+#endif
