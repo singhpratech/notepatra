@@ -3,7 +3,11 @@
 #include "editor.h"
 #include "typing_flush.h"
 #include <algorithm>
+#include <QFutureInterface>
+#include <QFutureWatcher>
 #include <QPointer>
+#include <QRunnable>
+#include <QThreadPool>
 #include <QTimer>
 #include <cstring>
 #include "unicode_text.h"
@@ -1050,30 +1054,50 @@ QStringList Editor::hindiSuggestions(const QString &prefix) {
     return out;
 }
 
+// One worker, so the other documents are counted one after another on a
+// spare core and never compete with each other (or the GUI thread) for it.
+// Owned by the application: its destructor waits for a count under way
+// (16 MB at most), so no worker outlives the objects it uses.
+static QThreadPool *wordCountPool() {
+    static QPointer<QThreadPool> pool;
+    if (!pool && qApp) {
+        pool = new QThreadPool(qApp);
+        pool->setMaxThreadCount(1);
+    }
+    return pool;
+}
+
+// The count running on the worker (its watcher; null when none is).
+static QPointer<QObject> &backgroundCount() {
+    static QPointer<QObject> watcher;
+    return watcher;
+}
+
 // Counts the words of the open documents that have none counted, for Hindi
-// suggestions, away from the keystroke that asked: one document per pass of
-// the event loop, a document of at most 16 MB, and while the documents with
-// counted words hold at most 32 MB of text together. A document whose words
-// were dropped after a large edit is counted again the same way.
+// suggestions, away from the keystroke that asked and off the GUI thread:
+// one document at a time on a worker (countWordsInBackground), a document
+// of at most 16 MB, and while the documents with counted words hold at most
+// 32 MB of text together. A document whose words were dropped after a large
+// edit is counted again the same way. Counting them here, one per pass of
+// the event loop, stalled the typing once per document for as long as it
+// took (5 MB of Hindi: about 100 ms).
 void Editor::countOtherDocumentsSoon() {
     static bool pending = false;
     if (pending || !qApp) return;
     pending = true;
     QTimer::singleShot(0, qApp, []() {
         pending = false;
+        if (backgroundCount()) return;  // it asks again when it is done
         // 64-bit sums: long is 32 bits on Windows and documents grow once counted.
         constexpr qint64 kPerDocument = 16LL * 1024 * 1024, kTotal = 32LL * 1024 * 1024;
         qint64 used = 0;
         for (Editor *e : liveEditors())
             if (e->m_unicodeWordsBuilt) used += qint64(e->SendScintilla(SCI_GETLENGTH));
-        bool counted = false;
         for (Editor *e : liveEditors()) {
             if (e->m_unicodeWordsBuilt) continue;
             const qint64 len = qint64(e->SendScintilla(SCI_GETLENGTH));
             if (len > kPerDocument || used + len > kTotal) continue;
-            if (counted) return countOtherDocumentsSoon();  // the next one, next pass
-            counted = e->buildCompletionWords();
-            if (counted) used += len;
+            if (e->countWordsInBackground()) return;  // the next one when it is done
         }
     });
 }
@@ -1165,14 +1189,12 @@ void Editor::countCompletionWords(long from, long to, int delta) {
     }
 }
 
-// The document's non-ASCII words, counted from its bytes in place.
-bool Editor::buildCompletionWords() {
-    m_unicodeWords.clear();
-    const long docLen = SendScintilla(SCI_GETLENGTH);
-    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
-    if (!d) return false;
-    ++m_completionStats.rebuilds;
-    m_completionStats.bytesRead += docLen;
+// The words holding a non-ASCII character in `d` and how often each occurs.
+// A function of the bytes alone, so the same count runs on the GUI thread
+// (this document, the first time a list is needed) and on a worker (another
+// open document's copy, see countWordsInBackground).
+static QMap<QString, int> countNonAsciiWords(const char *d, long docLen) {
+    QMap<QString, int> words;
     long i = 0;
     while (i < docLen) {
         // Skip to the next non-ASCII byte, eight bytes at a time.
@@ -1201,10 +1223,71 @@ bool Editor::buildCompletionWords() {
             if (!isCompletionWordCp(decodeUtf8At(d, docLen, b, &l))) break;
             b += l;
         }
-        m_unicodeWords[QString::fromUtf8(d + a, int(b - a))] += 1;
+        words[QString::fromUtf8(d + a, int(b - a))] += 1;
         i = b;
     }
+    return words;
+}
+
+// The document's non-ASCII words, counted from its bytes in place.
+bool Editor::buildCompletionWords() {
+    m_unicodeWords.clear();
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+    if (!d) return false;
+    ++m_completionStats.rebuilds;
+    m_completionStats.bytesRead += docLen;
+    m_unicodeWords = countNonAsciiWords(d, docLen);
     m_unicodeWordsBuilt = true;
+    return true;
+}
+
+// Counts this document's words on the worker, from a copy of its bytes (a
+// memcpy on the GUI thread; the count itself, about 20 ms a megabyte of
+// Hindi, is what may not run there). The words are taken only if the
+// document is still the text that was copied and nothing counted them in
+// the meantime, so they are exactly what buildCompletionWords() would count.
+bool Editor::countWordsInBackground() {
+    if (m_unicodeWordsBuilt || backgroundCount()) return false;
+    QThreadPool *pool = wordCountPool();
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+    if (!pool || !d) return false;
+    const QByteArray copy(d, int(docLen));
+    const qint64 stamp = m_editStamp;
+    const void *docPointer = SendScintillaPtrResult(SCI_GETDOCPOINTER);
+    auto *watcher = new QFutureWatcher<QMap<QString, int>>(this);
+    backgroundCount() = watcher;
+    connect(watcher, &QFutureWatcherBase::finished, this,
+            [this, watcher, stamp, docLen, docPointer]() {
+                watcher->deleteLater();
+                backgroundCount() = nullptr;
+                // Counted here meanwhile, or edited: counted again when next asked.
+                if (m_unicodeWordsBuilt || stamp != m_editStamp ||
+                    docLen != SendScintilla(SCI_GETLENGTH) ||
+                    docPointer != SendScintillaPtrResult(SCI_GETDOCPOINTER))
+                    return;
+                m_unicodeWords = watcher->result();
+                m_unicodeWordsBuilt = true;
+                ++m_completionStats.rebuilds;
+                m_completionStats.bytesCountedOffThread += docLen;
+                countOtherDocumentsSoon();  // the next document, if one is waiting
+            });
+    // QtCore only (no QtConcurrent): the light test targets that build
+    // editor.cpp link Qt5::Widgets alone.
+    struct CountTask : QRunnable {
+        QByteArray bytes;
+        QFutureInterface<QMap<QString, int>> result;
+        void run() override {
+            result.reportResult(countNonAsciiWords(bytes.constData(), long(bytes.size())));
+            result.reportFinished();
+        }
+    };
+    auto *task = new CountTask;
+    task->bytes = copy;
+    task->result.reportStarted();
+    watcher->setFuture(task->result.future());
+    pool->start(task);
     return true;
 }
 
