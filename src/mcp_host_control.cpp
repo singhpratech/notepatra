@@ -53,7 +53,6 @@
 
 namespace {
 
-constexpr int kNetGitTimeoutMs = 60 * 1000;
 constexpr int kDbTimeoutMs = 20 * 1000;
 constexpr int kSqlTimeoutMs = 60 * 1000;
 constexpr int kRestBodyCap = 256 * 1024;
@@ -271,6 +270,11 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
     };
     host.gitOp = [this, refreshGit](const QString &op, const QJsonObject &a,
                                     QString *err) -> QJsonObject {
+        // After a git change made through the GitEngine (mcp_bridge_git.cpp).
+        if (op == QLatin1String("refresh")) {
+            refreshGit();
+            return QJsonObject();
+        }
         const QString root = GitWrite::repoRoot(workspaceFolder(), err);
         if (root.isEmpty()) return QJsonObject();
         if (op == QLatin1String("context")) return GitWrite::context(root, err);
@@ -284,77 +288,11 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
                                   "was changed");
             return QJsonObject();
         }
-        // Client paths (git_stage / git_unstage / git_discard) are literal.
-        const bool clientPaths = a.contains(QLatin1String("paths"));
-        auto git = [&](const QStringList &args, const QString &what, int ms = 15000) {
-            const GitWrite::Result r = GitWrite::run(root, args, ms, clientPaths);
-            if (!r.ok) *err = r.message(what);
-            return r;
-        };
-        const QStringList paths = strings(a.value(QLatin1String("paths")));
         const QString rel = a.value(QLatin1String("path")).toString();
         const QString abs = root + QLatin1Char('/') + rel;
         QJsonObject out;
-        if (op == QLatin1String("git_stage")) {
-            if (!git(QStringList{QStringLiteral("add"), QStringLiteral("--")} + paths,
-                     QStringLiteral("git add")).ok)
-                return out;
-            out[QStringLiteral("staged")] = QJsonArray::fromStringList(paths);
-        } else if (op == QLatin1String("git_unstage")) {
-            const bool hasHead = GitWrite::run(root, {QStringLiteral("rev-parse"),
-                                                      QStringLiteral("--verify"),
-                                                      QStringLiteral("-q"),
-                                                      QStringLiteral("HEAD")}).ok;
-            const QStringList args =
-                hasHead ? QStringList{QStringLiteral("reset"), QStringLiteral("-q"),
-                                      QStringLiteral("HEAD"), QStringLiteral("--")}
-                        : QStringList{QStringLiteral("rm"), QStringLiteral("--cached"),
-                                      QStringLiteral("-q"), QStringLiteral("--")};
-            if (!git(args + paths, QStringLiteral("git reset")).ok) return out;
-            out[QStringLiteral("unstaged")] = QJsonArray::fromStringList(paths);
-        } else if (op == QLatin1String("git_discard")) {
-            if (!git(QStringList{QStringLiteral("checkout"), QStringLiteral("--")} + paths,
-                     QStringLiteral("git checkout --")).ok)
-                return out;
-            out[QStringLiteral("discarded")] = QJsonArray::fromStringList(paths);
-        } else if (op == QLatin1String("git_branch_create")) {
-            const QString name = a.value(QLatin1String("name")).toString();
-            if (!git({QStringLiteral("check-ref-format"), QStringLiteral("--branch"), name},
-                     QStringLiteral("branch name check")).ok)
-                return out;
-            const bool sw = a.value(QLatin1String("switch")).toBool();
-            if (!git(sw ? QStringList{QStringLiteral("checkout"), QStringLiteral("-b"), name}
-                        : QStringList{QStringLiteral("branch"), name},
-                     QStringLiteral("git branch")).ok)
-                return out;
-            out[QStringLiteral("branch")] = name;
-            out[QStringLiteral("switched")] = sw;
-        } else if (op == QLatin1String("git_checkout")) {
-            const QString name = a.value(QLatin1String("name")).toString();
-            if (!git({QStringLiteral("show-ref"), QStringLiteral("--verify"), QStringLiteral("-q"),
-                      QStringLiteral("refs/heads/") + name},
-                     QStringLiteral("branch lookup")).ok) {
-                *err = QStringLiteral("no local branch named '%1'").arg(name);
-                return out;
-            }
-            // No --force: git refuses when local changes would be overwritten.
-            if (!git({QStringLiteral("checkout"), name, QStringLiteral("--")},
-                     QStringLiteral("git checkout"), 60000).ok)
-                return out;
-            out[QStringLiteral("branch")] = name;
-        } else if (op == QLatin1String("git_stash")) {
-            const QString action = a.value(QLatin1String("action")).toString();
-            QStringList args{QStringLiteral("stash"), action};
-            if (action == QLatin1String("push")) {
-                args << QStringLiteral("-u");
-                if (a.contains(QLatin1String("message")))
-                    args << QStringLiteral("-m") << a.value(QLatin1String("message")).toString();
-            }
-            const GitWrite::Result r = git(args, QStringLiteral("git stash ") + action, 60000);
-            if (!r.ok) return out;
-            out[QStringLiteral("action")] = action;
-            out[QStringLiteral("output")] = (r.out + r.err).trimmed().left(4000);
-        } else if (op == QLatin1String("list_hunks")) {
+        // git_stage ... git_push go through the GitEngine (mcp_bridge_git.cpp).
+        if (op == QLatin1String("list_hunks")) {
             out[QStringLiteral("path")] = rel;
             out[QStringLiteral("hunks")] = hunksJson(GitGutter::hunksForFile(abs));
             return out;
@@ -461,98 +399,6 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
         refreshGit();
         return out;
     };
-    host.gitAsync = [this, refreshGit](const QString &op, const QJsonObject &a,
-                                       McpEditorHost::Done done) {
-        QString err;
-        const QString root = GitWrite::repoRoot(workspaceFolder(), &err);
-        const QJsonObject ctx = root.isEmpty() ? QJsonObject() : GitWrite::context(root, &err);
-        if (!err.isEmpty()) {
-            done(QJsonObject(), err);
-            return;
-        }
-        if (a.value(QLatin1String("expect_root")).toString() != root) {
-            done(QJsonObject(), QStringLiteral("the workspace changed while the card was "
-                                               "waiting; nothing was changed"));
-            return;
-        }
-        if (op == QLatin1String("git_commit")) {
-            // The files on the card are the files committed, or nothing is.
-            QStringList now = strings(ctx.value(QLatin1String("staged")));
-            QStringList want = strings(a.value(QLatin1String("expect_staged")));
-            now.sort();
-            want.sort();
-            if (now != want) {
-                done(QJsonObject(), QStringLiteral("the staged files changed after the approval "
-                                                   "card was shown; nothing was committed"));
-                return;
-            }
-            const QString branch = ctx.value(QLatin1String("branch")).toString();
-            // Hooks run normally; their failure text comes back as the error.
-            GitWrite::runAsync(this, root,
-                               {QStringLiteral("commit"), QStringLiteral("-m"),
-                                a.value(QLatin1String("message")).toString()},
-                               120000, [done, root, branch, want, refreshGit](const GitWrite::Result &r) {
-                                   if (!r.ok) {
-                                       done(QJsonObject(), r.message(QStringLiteral("git commit")));
-                                       return;
-                                   }
-                                   const GitWrite::Result h = GitWrite::run(
-                                       root, {QStringLiteral("rev-parse"), QStringLiteral("--short"),
-                                              QStringLiteral("HEAD")});
-                                   refreshGit();
-                                   done(QJsonObject{{QStringLiteral("commit"), h.out.trimmed()},
-                                                    {QStringLiteral("branch"), branch},
-                                                    {QStringLiteral("files"),
-                                                     QJsonArray::fromStringList(want)}},
-                                        QString());
-                               });
-            return;
-        }
-        // The card named a branch and its upstream; both must still hold.
-        const QString branch = ctx.value(QLatin1String("branch")).toString();
-        const QString remote = ctx.value(QLatin1String("upstream_remote")).toString();
-        const QString merge = ctx.value(QLatin1String("upstream_merge")).toString();
-        if (branch != a.value(QLatin1String("branch")).toString() ||
-            ctx.value(QLatin1String("upstream")).toString() !=
-                a.value(QLatin1String("upstream")).toString() ||
-            remote.isEmpty() || remote.startsWith(QLatin1Char('-')) ||
-            !merge.startsWith(QLatin1String("refs/heads/"))) {
-            done(QJsonObject(), QStringLiteral("the branch or its upstream changed after the "
-                                               "approval card was shown; nothing was sent"));
-            return;
-        }
-        QStringList args;
-        QString what;
-        if (op == QLatin1String("git_fetch")) {
-            args = QStringList{QStringLiteral("fetch"), QStringLiteral("--"), remote};
-            what = QStringLiteral("git fetch");
-        } else if (op == QLatin1String("git_pull")) {
-            args = QStringList{QStringLiteral("pull"), QStringLiteral("--ff-only"), QStringLiteral("--no-rebase"),
-                    QStringLiteral("--"), remote, merge};
-            what = QStringLiteral("git pull --ff-only");
-        } else {
-            // Current branch to its upstream branch only, never forced.
-            args = QStringList{QStringLiteral("push"), QStringLiteral("--"), remote,
-                    QStringLiteral("HEAD:") + merge};
-            what = QStringLiteral("git push");
-        }
-        GitWrite::runAsync(this, root, args, kNetGitTimeoutMs,
-                           [done, what, op, branch, refreshGit](const GitWrite::Result &r) {
-                               if (!r.ok) {
-                                   done(QJsonObject(), r.timedOut
-                                                           ? QStringLiteral("%1 timed out after 60 s").arg(what)
-                                                           : r.message(what));
-                                   return;
-                               }
-                               refreshGit();
-                               done(QJsonObject{{QStringLiteral("ok"), true},
-                                                {QStringLiteral("branch"), branch},
-                                                {QStringLiteral("output"),
-                                                 (r.out + r.err).trimmed().left(8000)}},
-                                    QString());
-                           });
-    };
-
     // ── Noter ───────────────────────────────────────────────────────────
     host.noterOp = [this](const QString &op, const QJsonObject &a, QString *err) -> QJsonObject {
         const QString root = NotesPanel::defaultNotesFolder();

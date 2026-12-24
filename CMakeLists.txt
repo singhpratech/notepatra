@@ -3108,6 +3108,17 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_host_tools.cpp
     message(STATUS "Regression test enabled — target: test_mcp_host_tools")
 endif()
 
+# v0.1.141: mcp_bridge.cpp hands the git verbs to mcp_bridge_git.cpp, which
+# runs them through the shared GitEngine. Every target that compiles the
+# bridge lists these too.
+set(NOTEPATRA_MCP_GIT_SOURCES
+    src/mcp_bridge_git.cpp
+    src/git_engine.cpp
+    src/git_engine_extra.cpp
+    src/git_engine_undo.cpp
+    src/git_engine_registry.cpp
+    src/git_activity.cpp)
+
 # v0.1.133 Phase 3 MCP tools (git writes, Noter, settings, data, REST): the
 # bridge against a fake host, and the real MainWindow host against a temp
 # git repo, an isolated Noter folder and config, in-memory SQLite and a
@@ -3116,6 +3127,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge_control
     add_executable(test_mcp_bridge_control
         test_mcp_bridge_control.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         src/notes_storage.cpp
@@ -3133,6 +3145,31 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge_control
     set_tests_properties(test_mcp_bridge_control PROPERTIES
         LABELS "unit;mcp;ipc" TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_mcp_bridge_control")
+endif()
+# v0.1.141: the MCP git verbs through the real bridge and GitEngine against
+# temp repositories and a bare "server" (isolated git config, no network).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_git_engine.cpp")
+    add_executable(test_mcp_git_engine
+        test_mcp_git_engine.cpp
+        src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
+        src/path_denylist.cpp
+        src/singleinstance.cpp
+        src/notes_storage.cpp
+        src/atomic_write.cpp
+        src/notes_template.cpp
+        src/diagram/npd_parser.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_mcp_git_engine PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_compile_definitions(test_mcp_git_engine PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_link_libraries(test_mcp_git_engine PRIVATE
+        Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Network Qt5::Concurrent Qt5::Sql)
+    notepatra_add_qt_test(test_mcp_git_engine)
+    set_tests_properties(test_mcp_git_engine PROPERTIES
+        LABELS "unit;mcp;git;engine" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_mcp_git_engine")
 endif()
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_host_control.cpp")
     set(MCP_HOST_CONTROL_SOURCES ${SOURCES})
@@ -4179,6 +4216,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
     add_executable(test_git_engine
         test_git_engine.cpp
         src/git_engine.cpp
+        src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
         src/git_activity.cpp
@@ -4200,6 +4238,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge.cpp")
     add_executable(test_mcp_bridge
         test_mcp_bridge.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         # v0.1.118 — list_notes/read_note go through the real NotesStorage
@@ -4238,6 +4277,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_chart_gate.cpp
     add_executable(test_mcp_chart_gate
         test_mcp_chart_gate.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         src/notes_storage.cpp
@@ -5027,6 +5067,7 @@ if(NOTEPATRA_BUILD_TESTS)
     add_executable(test_mcp_search_symlink
         test_mcp_search_symlink.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         src/notes_storage.cpp

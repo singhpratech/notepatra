@@ -1140,20 +1140,20 @@ int main(int argc, char *argv[]) {
             const QString realGit = QStandardPaths::findExecutable("git");
             QFile wrapper(bin.path() + "/git");
             wrapper.open(QIODevice::WriteOnly);
+            const QString marker = bin.path() + "/fetch-started";
             wrapper.write(QStringLiteral("#!/bin/sh\n"
-                                         "for a in \"$@\"; do [ \"$a\" = fetch ] && exec sleep 30; done\n"
-                                         "exec '%1' \"$@\"\n").arg(realGit).toUtf8());
+                                         "for a in \"$@\"; do [ \"$a\" = fetch ] && { : > '%2'; exec sleep 30; }; done\n"
+                                         "exec '%1' \"$@\"\n").arg(realGit, marker).toUtf8());
             wrapper.close();
             wrapper.setPermissions(wrapper.permissions() | QFileDevice::ExeOwner);
             qputenv("PATH", bin.path().toUtf8() + ":" + oldPath);
             if (approveNext("git_fetch", {})) {
                 QElapsedTimer w;
                 w.start();
+                // The fetch runs on the GitEngine's worker thread.
                 while (!gitRunning && w.elapsed() < 5000) {
                     pump(20);
-                    for (QProcess *p : g_mw->findChildren<QProcess *>())
-                        if (p->state() == QProcess::Running && p->arguments().contains("fetch"))
-                            gitRunning = true;
+                    gitRunning = QFileInfo::exists(marker);
                 }
             }
             EXPECT("an approved git_fetch is running when the window is deleted", gitRunning);
@@ -1194,7 +1194,7 @@ int main(int argc, char *argv[]) {
         const QString all = answers.join(QStringLiteral(" | "));
         if (gitRunning)
             EXPECT("the pending git_fetch is told Notepatra is closing",
-                   answers.contains("git fetch cancelled: Notepatra is closing"));
+                   answers.contains("git_fetch cancelled: Notepatra is closing"));
         EXPECT(qPrintable("the pending execute_sql is told Notepatra is closing (" + all + ")"),
                all.contains("execute_sql cancelled: Notepatra is closing"));
         EXPECT("the pending rest_request is told Notepatra is closing",
