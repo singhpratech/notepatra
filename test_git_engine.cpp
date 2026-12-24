@@ -1197,6 +1197,25 @@ int main(int argc, char **argv) {
         check("a folder outside any repository gets no engine and a reason",
               none == nullptr && !errNone.isEmpty(), errNone);
         check("findOpen is null outside", reg->findOpen(outside) == nullptr);
+        // A repository nested in the open one is a repository of its own.
+        const QString nested = repo + "/nested repo";
+        QDir().mkpath(nested);
+        git(nested, {"init", "-q"});
+        check("findOpen doesn't answer a nested repository's path with the outer engine",
+              reg->findOpen(nested + "/n.txt") == nullptr);
+        GitEngine *n = nullptr;
+        bool gotN = false;
+        reg->engineFor(nested, [&](GitEngine *e, const QString &) {
+            n = e;
+            gotN = true;
+        });
+        waitFor([&] { return gotN; });
+        check("a nested repository gets its own engine",
+              n && n != a &&
+                  QFileInfo(n->root()).canonicalFilePath() ==
+                      QFileInfo(nested).canonicalFilePath(),
+              n ? n->root() : QString("no engine"));
+        check("... which findOpen then answers", n && reg->findOpen(nested + "/n.txt") == n);
         reg->closeAll();
         check("closeAll forgets every engine", reg->findOpen(sub) == nullptr);
     }
