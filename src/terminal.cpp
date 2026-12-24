@@ -344,13 +344,15 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     updatePrompt();
     m_stopBtn = new QPushButton(tr("Stop"));
     m_stopBtn->setFixedHeight(26);
-    m_stopBtn->setFixedWidth(50);
+    // A minimum, not a fixed width: the style sheet's margin and padding,
+    // and longer translations, need more than the bare text.
+    m_stopBtn->setMinimumWidth(50);
     m_stopBtn->setEnabled(false);
     m_stopBtn->setToolTip(tr("Terminate the running command"));
     inputRow->addWidget(m_stopBtn);
     m_copyBtn = new QPushButton(tr("Copy Output"));
     m_copyBtn->setFixedHeight(26);
-    m_copyBtn->setFixedWidth(90);
+    m_copyBtn->setMinimumWidth(90);
     inputRow->addWidget(m_copyBtn);
     layout->addLayout(inputRow);
 

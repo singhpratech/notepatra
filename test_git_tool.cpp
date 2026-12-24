@@ -1148,6 +1148,24 @@ int main(int argc, char **argv) {
     }
     // ---- end section ----
 
+    // ---- section: terminal-buttons ----
+    std::printf("== the tool's terminal buttons show their whole text ==\n");
+    if (term) {
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setTerminalVisible(true);
+        pump(50);
+        QStringList clipped;
+        for (QPushButton *b : term->findChildren<QPushButton *>())
+            if (b->isVisible() && b->width() < b->sizeHint().width())
+                clipped << QString("%1 (%2 < %3)")
+                               .arg(b->text())
+                               .arg(b->width())
+                               .arg(b->sizeHint().width());
+        check("no terminal button is narrower than its text", clipped.isEmpty(),
+              clipped.join(", "));
+    }
+    // ---- end section ----
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
     return g_fail == 0 ? 0 : 1;
