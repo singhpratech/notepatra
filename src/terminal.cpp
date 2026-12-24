@@ -388,6 +388,7 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
         m_output->setTextCursor(cur);
         if (!remaining.isEmpty()) {
             m_output->insertHtml(ansiToHtml(remaining));
+            noteOutput(remaining);
         }
         m_output->insertHtml(tr("<br><span style='color:#808080;'>[exit %1]</span><br>").arg(code));
         m_output->verticalScrollBar()->setValue(m_output->verticalScrollBar()->maximum());
@@ -400,6 +401,9 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
         }
         m_input->setEnabled(true);
         m_input->setFocus();
+        const QString cmd = m_runningCmd;
+        m_runningCmd.clear();
+        if (!cmd.isEmpty()) emit commandFinished(cmd, code, m_cmdOutput);
     });
 
     connect(m_input, &QLineEdit::returnPressed, this, &TerminalWidget::onCommandEntered);
@@ -584,6 +588,8 @@ void TerminalWidget::runCommand(const QString &cmd) {
         // discards the typescript file we don't need.
         m_process->start(scriptBin, {"-q", "-c", cmd, "/dev/null"});
 #endif
+        m_runningCmd = cmd;
+        m_cmdOutput.clear();
         m_interactive = true;
         m_interactiveCmdName = cmd.section(' ', 0, 0);
         // Keep input enabled so stdin can be fed — change the prompt to
@@ -631,7 +637,14 @@ void TerminalWidget::runCommand(const QString &cmd) {
     m_process->setProcessEnvironment(env);
 
     m_stream.reset();
+    m_runningCmd = cmd;
+    m_cmdOutput.clear();
     m_process->start(si.path, {si.flag, cmd});
+}
+
+void TerminalWidget::noteOutput(const QString &text) {
+    m_cmdOutput += text;
+    if (m_cmdOutput.size() > 8000) m_cmdOutput = m_cmdOutput.right(8000);
 }
 
 void TerminalWidget::updatePrompt() {
@@ -654,6 +667,7 @@ void TerminalWidget::onReadyRead() {
     if (data.isEmpty()) return;
     const QString text = m_stream.feed(data);
     if (text.isEmpty()) return;
+    noteOutput(text);
     // Parse ANSI escape sequences so ls / grep / git / cargo output
     // renders in colour rather than showing "\033[32m" gibberish.
     const QString html = ansiToHtml(text);

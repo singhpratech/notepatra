@@ -21,6 +21,12 @@ public:
     void runCommand(const QString &cmd);
     // The command line: the On-Screen Keyboard types here (Enter runs it).
     QLineEdit *inputField() const { return m_input; }
+    QString workingDirectory() const { return m_cwd; }
+
+signals:
+    // A command the user ran has ended (the Git tool follows git commands).
+    // output is the decoded text, ANSI codes included, last 8000 characters.
+    void commandFinished(const QString &command, int exitCode, const QString &output);
 
 public slots:
     // Re-apply theme-aware chrome (header strip, prompt pill, input bar,
@@ -51,6 +57,9 @@ private:
     // feeds stdin instead of starting a new shell -c invocation on Enter.
     bool m_interactive = false;
     QString m_interactiveCmdName;
+    QString m_runningCmd;
+    QString m_cmdOutput;
+    void noteOutput(const QString &text);
     void updatePrompt();
 };
 
