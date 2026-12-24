@@ -17,6 +17,7 @@ mod html_fmt;
 mod json_fmt;
 mod json_repair;
 mod keygen;
+mod office;
 mod search;
 mod sql_fmt;
 mod text_ops;
@@ -703,6 +704,59 @@ pub unsafe extern "C" fn npc_translit_load_pack(
         .to_string_lossy()
         .into_owned();
     std::panic::catch_unwind(|| translit::load_pack(&scheme, &path)).unwrap_or(0)
+}
+
+// ═══════════════════════════════════════════════════════════
+// Word / Excel / OpenDocument compare (office.rs)
+// ═══════════════════════════════════════════════════════════
+
+/// Bytes from a (ptr, len) pair; NULL or 0 is the empty slice.
+unsafe fn bytes_or_empty<'a>(ptr: *const c_char, len: size_t) -> &'a [u8] {
+    if ptr.is_null() || len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(ptr as *const u8, len) }
+    }
+}
+
+/// Run an office job, turning a panic into an error object so it never
+/// crosses the C boundary.
+fn office_guard(f: impl FnOnce() -> String) -> TextResult {
+    let json = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|_| {
+        office::error_json("internal", "internal error while reading the file")
+    });
+    text_to_result(json)
+}
+
+/// Compare two versions of a .xlsx/.ods or .docx/.odt file (JSON, see
+/// notepad_core.h). Either side may be empty (file added / deleted).
+/// kind: 0 = detect, 1 = spreadsheet expected, 2 = document expected.
+/// Free with npc_free_text_result.
+#[no_mangle]
+pub unsafe extern "C" fn npc_office_diff(
+    old_data: *const c_char,
+    old_len: size_t,
+    new_data: *const c_char,
+    new_len: size_t,
+    kind: c_int,
+) -> TextResult {
+    let old = unsafe { bytes_or_empty(old_data, old_len) };
+    let new = unsafe { bytes_or_empty(new_data, new_len) };
+    office_guard(|| office::diff_json(old, new, kind, &office::Limits::default()))
+}
+
+/// Read one version: every sheet with its cells, or every paragraph (JSON,
+/// see notepad_core.h). max_items caps the cells/items listed (0 = 200000).
+/// Free with npc_free_text_result.
+#[no_mangle]
+pub unsafe extern "C" fn npc_office_read(
+    data: *const c_char,
+    len: size_t,
+    kind: c_int,
+    max_items: size_t,
+) -> TextResult {
+    let bytes = unsafe { bytes_or_empty(data, len) };
+    office_guard(|| office::read_json(bytes, kind, max_items, &office::Limits::default()))
 }
 
 // ═══════════════════════════════════════════════════════════
