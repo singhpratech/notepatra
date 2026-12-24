@@ -5,6 +5,9 @@ use crate::transport::{EditorTransport, TabRef, TabSelector};
 
 mod control;
 mod editing;
+mod git;
+
+pub use git::{default_next_step, ERROR_KINDS as GIT_ERROR_KINDS};
 
 const DEFAULT_MAX_RESULTS: usize = 50;
 /// Server-side cap mirrored from the C++ bridge: search_project never
@@ -66,6 +69,10 @@ pub const READ_TOOLS: &[&str] = &[
     "curl_to_request",
     "request_to_curl",
     "hex_dump",
+    // v0.1.141: the Git engine's activity log, structured history and state
+    "git_activity",
+    "git_history",
+    "git_repo_info",
 ];
 pub const ACT_TOOLS: &[&str] = &[
     "open_file",
@@ -151,6 +158,21 @@ pub const WRITE_TOOLS: &[&str] = &[
     "delete_connection",
     "rest_request",
     "clear_recent_files",
+    // v0.1.141: through the Git engine (activity log, git_undo)
+    "git_undo",
+    "git_rewrite_history",
+    "git_merge",
+    "git_conflict",
+    "git_revert",
+    "git_cherry_pick",
+    "git_tag",
+    "git_remote",
+    "git_remote_branch",
+    "git_branch_manage",
+    "git_reset",
+    "git_set_identity",
+    "git_clone",
+    "git_init",
 ];
 
 /// Writes that leave the editor (a database, the network, a git remote).
@@ -161,6 +183,13 @@ pub const EXTERNAL_WRITE_TOOLS: &[&str] = &[
     "git_fetch",
     "git_pull",
     "git_push",
+    // v0.1.141: reach a git server (git_tag push, git_remote test, undoing
+    // a push), or download from one (git_clone).
+    "git_clone",
+    "git_remote",
+    "git_remote_branch",
+    "git_tag",
+    "git_undo",
 ];
 
 /// Mandatory sentence on every write tool's description: these tools are
@@ -231,6 +260,7 @@ pub fn definitions() -> Value {
     if let Value::Array(list) = &mut all {
         list.extend(editing::definitions());
         list.extend(control::definitions());
+        list.extend(git::definitions());
     }
     all
 }
@@ -866,11 +896,11 @@ pub fn call(
         "save_tab" => save_tab(transport, args),
         // v0.1.119
         "list_reminders" => no_arg_json(args, || transport.list_reminders()),
-        "git_status" => no_arg_json(args, || transport.git_status()),
-        "git_diff" => git_diff(transport, args),
-        "git_log" => git_log(transport, args),
-        "git_show" => git_show(transport, args),
-        "git_branch" => no_arg_json(args, || transport.git_branch()),
+        "git_status" => git::wrap_legacy(name, no_arg_json(args, || transport.git_status())),
+        "git_diff" => git::wrap_legacy(name, git_diff(transport, args)),
+        "git_log" => git::wrap_legacy(name, git_log(transport, args)),
+        "git_show" => git::wrap_legacy(name, git_show(transport, args)),
+        "git_branch" => git::wrap_legacy(name, no_arg_json(args, || transport.git_branch())),
         "validate_npd" => validate_npd(transport, args),
         "run_sql" => run_sql(transport, args),
         "open_note" => open_note(transport, args),
@@ -926,20 +956,38 @@ pub fn call(
         "list_symbols" => editing::list_symbols(transport, args),
         "generate_password" => editing::generate_password(transport, args),
         // v0.1.133 phase 3
-        "list_hunks" => control::call(transport, "list_hunks", args),
-        "list_conflicts" => control::call(transport, "list_conflicts", args),
-        "git_stage" => control::call(transport, "git_stage", args),
-        "git_unstage" => control::call(transport, "git_unstage", args),
-        "git_commit" => control::call(transport, "git_commit", args),
-        "git_branch_create" => control::call(transport, "git_branch_create", args),
-        "git_checkout" => control::call(transport, "git_checkout", args),
-        "git_stash" => control::call(transport, "git_stash", args),
-        "git_discard" => control::call(transport, "git_discard", args),
-        "git_fetch" => control::call(transport, "git_fetch", args),
-        "git_pull" => control::call(transport, "git_pull", args),
-        "git_push" => control::call(transport, "git_push", args),
-        "git_hunk" => control::call(transport, "git_hunk", args),
-        "resolve_conflict" => control::call(transport, "resolve_conflict", args),
+        "list_hunks" => git::wrap_legacy(name, control::call(transport, name, args)),
+        "list_conflicts" => git::wrap_legacy(name, control::call(transport, name, args)),
+        "git_hunk" => git::wrap_legacy(name, control::call(transport, name, args)),
+        "resolve_conflict" => git::wrap_legacy(name, control::call(transport, name, args)),
+        // v0.1.141: the Git engine (activity log, undo, structured errors)
+        "git_stage" => git::call(transport, name, args),
+        "git_unstage" => git::call(transport, name, args),
+        "git_commit" => git::call(transport, name, args),
+        "git_branch_create" => git::call(transport, name, args),
+        "git_checkout" => git::call(transport, name, args),
+        "git_stash" => git::call(transport, name, args),
+        "git_discard" => git::call(transport, name, args),
+        "git_fetch" => git::call(transport, name, args),
+        "git_pull" => git::call(transport, name, args),
+        "git_push" => git::call(transport, name, args),
+        "git_activity" => git::call(transport, name, args),
+        "git_history" => git::call(transport, name, args),
+        "git_repo_info" => git::call(transport, name, args),
+        "git_undo" => git::call(transport, name, args),
+        "git_rewrite_history" => git::call(transport, name, args),
+        "git_merge" => git::call(transport, name, args),
+        "git_conflict" => git::call(transport, name, args),
+        "git_revert" => git::call(transport, name, args),
+        "git_cherry_pick" => git::call(transport, name, args),
+        "git_tag" => git::call(transport, name, args),
+        "git_remote" => git::call(transport, name, args),
+        "git_remote_branch" => git::call(transport, name, args),
+        "git_branch_manage" => git::call(transport, name, args),
+        "git_reset" => git::call(transport, name, args),
+        "git_set_identity" => git::call(transport, name, args),
+        "git_clone" => git::call(transport, name, args),
+        "git_init" => git::call(transport, name, args),
         "search_notes" => control::call(transport, "search_notes", args),
         "rename_note" => control::call(transport, "rename_note", args),
         "trash_note" => control::call(transport, "trash_note", args),
