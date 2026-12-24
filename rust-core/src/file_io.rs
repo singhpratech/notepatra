@@ -1069,7 +1069,8 @@ mod tests {
         v[7] = b'\n';
         v[8] = b'\r';
         v[16] = b'\n';
-        assert_eq!(longest_line(&v), 20); // bytes 17..37
+        // The longest run is bytes 17..37.
+        assert_eq!(longest_line(&v), 20);
         // Multi-byte UTF-8 counts bytes, not characters.
         assert_eq!(longest_line("\u{0928}\u{092e}\nab".as_bytes()), 6);
     }

@@ -548,7 +548,10 @@ pub unsafe extern "C" fn npc_format_json_capped(
     // The editor's bytes are checked here, not assumed: a document can hold
     // bytes that are not UTF-8.
     let (done, out) = match std::str::from_utf8(bytes) {
-        Err(e) => (0, format!("not valid JSON: byte {} is not UTF-8", e.valid_up_to())),
+        Err(e) => (
+            0,
+            format!("not valid JSON: byte {} is not UTF-8", e.valid_up_to()),
+        ),
         Ok(input) => match json_fmt::pretty_capped(input, indent.clamp(0, 16) as usize, cap) {
             Ok(s) => (1, s),
             Err(e) if e.msg.starts_with("left unchanged") => (0, e.msg),
@@ -948,16 +951,31 @@ mod tests {
         let mut ok: c_int = -1;
         let input = b"{\"a\":[1,2]}";
         let r = unsafe {
-            npc_format_json_capped(input.as_ptr() as *const c_char, input.len(), 2, u64::MAX, &mut ok)
+            npc_format_json_capped(
+                input.as_ptr() as *const c_char,
+                input.len(),
+                2,
+                u64::MAX,
+                &mut ok,
+            )
         };
         let out = unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec();
         unsafe { npc_free_text_result(r) };
         assert_eq!(ok, 1);
-        assert_eq!(String::from_utf8(out).unwrap(), "{\n  \"a\": [\n    1,\n    2\n  ]\n}");
+        assert_eq!(
+            String::from_utf8(out).unwrap(),
+            "{\n  \"a\": [\n    1,\n    2\n  ]\n}"
+        );
 
         let bad = b"{\"a\":}";
         let r = unsafe {
-            npc_format_json_capped(bad.as_ptr() as *const c_char, bad.len(), 2, u64::MAX, &mut ok)
+            npc_format_json_capped(
+                bad.as_ptr() as *const c_char,
+                bad.len(),
+                2,
+                u64::MAX,
+                &mut ok,
+            )
         };
         let msg = String::from_utf8(
             unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec(),
@@ -969,7 +987,13 @@ mod tests {
 
         let not_utf8 = b"[\"\xff\"]";
         let r = unsafe {
-            npc_format_json_capped(not_utf8.as_ptr() as *const c_char, not_utf8.len(), 2, u64::MAX, &mut ok)
+            npc_format_json_capped(
+                not_utf8.as_ptr() as *const c_char,
+                not_utf8.len(),
+                2,
+                u64::MAX,
+                &mut ok,
+            )
         };
         unsafe { npc_free_text_result(r) };
         assert_eq!(ok, 0);

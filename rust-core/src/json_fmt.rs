@@ -784,7 +784,10 @@ pub fn pretty_capped(input: &str, indent: usize, max_out: usize) -> Result<Strin
     // Pass 1: validate and measure.
     let (size, deepest) = pretty_size(input, indent)?;
     if size > max_out {
-        return Err(JsonError::new(0, output_too_large_cap(size, deepest, max_out)));
+        return Err(JsonError::new(
+            0,
+            output_too_large_cap(size, deepest, max_out),
+        ));
     }
 
     // Pass 2: write.
@@ -1212,7 +1215,10 @@ mod tests {
     #[test]
     fn pretty_capped_has_no_input_limit_and_honours_its_cap() {
         let one_line = "[{\"a\":1,\"b\":[1,2]},{\"a\":2}]";
-        assert_eq!(pretty_capped(one_line, 4, usize::MAX).unwrap(), pretty(one_line, 4).unwrap());
+        assert_eq!(
+            pretty_capped(one_line, 4, usize::MAX).unwrap(),
+            pretty(one_line, 4).unwrap()
+        );
         // Past the 50 MB input limit of `pretty`.
         let mut big = String::from("[");
         while big.len() <= MAX_INPUT_BYTES {
@@ -1225,7 +1231,12 @@ mod tests {
         assert!(out.ends_with("  0\n]"));
         // The output cap refuses before writing anything.
         let e = pretty_capped(one_line, 4, 10).unwrap_err();
-        assert!(e.msg.starts_with("left unchanged: formatted output would exceed"), "{}", e.msg);
+        assert!(
+            e.msg
+                .starts_with("left unchanged: formatted output would exceed"),
+            "{}",
+            e.msg
+        );
         // Invalid input is reported, not repaired.
         assert!(pretty_capped("[1,", 4, usize::MAX).is_err());
     }
