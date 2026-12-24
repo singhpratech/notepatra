@@ -6,12 +6,20 @@
 #include "fonts.h"
 #include "numerals.h"
 #include "rustbridge.h"
+#include "terminal.h"
 #include "text_commit.h"
 #include "themes.h"
 #include "typing_composer.h"
 
+#include <QAbstractButton>
 #include <QAbstractScrollArea>
 #include <QAbstractSpinBox>
+#include <QAction>
+#include <QKeySequenceEdit>
+#include <QLayout>
+#include <QMessageBox>
+#include <QStackedWidget>
+#include <QWindow>
 #include <QApplication>
 #include <QComboBox>
 #include <QDockWidget>
@@ -85,11 +93,21 @@ void resolveColors() {
 }
 
 // The editable widget `w` is, or is inside (an editor, a text field, the
-// field of an editable combo box such as Find).
+// field of an editable combo box such as Find, the field of a spin box).
+// The terminal takes typed text in its command line, whichever part of it
+// has focus (the output, the prompt); a click on one of its buttons types
+// nothing, as on the real keyboard.
 QWidget *editableTarget(QWidget *w) {
+    if (w && !qobject_cast<QAbstractButton *>(w)) {
+        for (QWidget *p = w; p; p = p->parentWidget()) {
+            if (auto *term = qobject_cast<TerminalWidget *>(p)) return term->inputField();
+            if (p->isWindow()) break;
+        }
+    }
     for (QWidget *p = w; p; p = p->parentWidget()) {
         if (auto *cb = qobject_cast<QComboBox *>(p))
             return cb->isEditable() ? cb->lineEdit() : nullptr;
+        if (qobject_cast<QAbstractSpinBox *>(p)) return p->findChild<QLineEdit *>();
         if (qobject_cast<QsciScintilla *>(p) || qobject_cast<QLineEdit *>(p) ||
             qobject_cast<QPlainTextEdit *>(p) || qobject_cast<QTextEdit *>(p))
             return p;
@@ -146,6 +164,7 @@ bool isModifierOnly(int key) {
 }
 
 bool isReadOnly(QWidget *t) {
+    if (!t || !t->isEnabled()) return true;  // e.g. the terminal's line while a command runs
     if (auto *s = qobject_cast<QsciScintilla *>(t)) return s->isReadOnly();
     if (auto *l = qobject_cast<QLineEdit *>(t)) return l->isReadOnly();
     if (auto *p = qobject_cast<QPlainTextEdit *>(t)) return p->isReadOnly();
@@ -520,12 +539,30 @@ VirtualKeyboard::VirtualKeyboard(QMainWindow *mainWindow) : QWidget(nullptr), m_
         if (t && !isSensitive(t) && belongsHere(t) && !isAncestorOf(t)) m_target = t;
         updateImBypass();
     });
+    // Another window in use (a dialog opened or closed): the keyboard may
+    // have to move onto it or back (rehome); after the change has settled.
+    m_rehomeTimer = new QTimer(this);
+    m_rehomeTimer->setSingleShot(true);
+    m_rehomeTimer->setInterval(0);
+    connect(m_rehomeTimer, &QTimer::timeout, this, [this]() { rehome(); });
+    connect(qApp, &QGuiApplication::focusWindowChanged, this, [this](QWindow *w) {
+        // The keyboard never takes focus; where showing it activated it
+        // anyway (it is re-shown on each move), the window in use gets it back.
+        if (w && w == m_shell->windowHandle()) {
+            if (m_lastFocusWindow && m_lastFocusWindow != w && m_lastFocusWindow->isVisible())
+                m_lastFocusWindow->requestActivate();
+            return;
+        }
+        if (w) m_lastFocusWindow = w;
+        if (m_open) m_rehomeTimer->start();
+    });
     applyTheme();
 }
 
 VirtualKeyboard::~VirtualKeyboard() {
     if (m_filterInstalled) qApp->removeEventFilter(this);
     if (m_imTarget) m_imTarget->setAttribute(Qt::WA_InputMethodEnabled, m_imWasEnabled);
+    if (m_host) m_host->removeEventFilter(this);
 }
 
 void VirtualKeyboard::buildUi() {
@@ -719,9 +756,29 @@ void VirtualKeyboard::place() {
         clampToScreens(m_floatRect, screens, prim ? prim->availableGeometry() : QRect()));
 }
 
-void VirtualKeyboard::open() {
+void VirtualKeyboard::open() { openFor(nullptr); }
+
+void VirtualKeyboard::openFor(QWidget *window) {
     m_open = true;
-    if (m_docked) {
+    setHost(wantedHost(window ? window->window() : nullptr));
+    showInPlace();
+    applyTheme();  // re-polish after the move; a first float kept the default look
+    applyOpacity();
+    syncHeader();
+    updateFilter();
+    updateImBypass();
+    emit openChanged(true);
+}
+
+// Docked at the bottom of the main window, or floating: on the main window,
+// or on the window it serves now (host()).
+void VirtualKeyboard::showInPlace() {
+    QWidget *owner = m_host ? m_host.data() : m_mw;
+    if (m_shell->parentWidget() != owner) {
+        m_shell->hide();
+        m_shell->setParent(owner, m_shell->windowFlags());
+    }
+    if (!floatsNow()) {
         m_shell->hide();
         m_dock->setWidget(this);
         m_dock->show();
@@ -736,12 +793,44 @@ void VirtualKeyboard::open() {
         m_shell->raise();
     }
     show();
-    applyTheme();  // re-polish after the move; a first float kept the default look
+}
+
+void VirtualKeyboard::setHost(QWidget *w) {
+    if (w == m_host) return;
+    if (m_host) m_host->removeEventFilter(this);
+    m_host = w;
+    if (w) w->installEventFilter(this);  // its Hide: back before it can take the keyboard with it
+}
+
+// The window the keyboard must float on to be usable, or null for its own
+// place. A modal dialog blocks every other window, so it is the one. A
+// docked keyboard serves the window in use (`preferred`, else the active
+// one) when that is a separate window of the app; while the app has no
+// active window (another app is in front) it stays where it is.
+QWidget *VirtualKeyboard::wantedHost(QWidget *preferred) const {
+    const auto usable = [this](QWidget *w) {
+        if (!w || !w->isWindow() || w == m_mw || w == m_shell || !w->isVisible() ||
+            w->testAttribute(Qt::WA_DontShowOnScreen) || !belongsHere(w))
+            return false;
+        const Qt::WindowType t = w->windowType();
+        return t == Qt::Dialog || t == Qt::Window || t == Qt::Sheet;
+    };
+    if (QWidget *modal = QApplication::activeModalWidget()) return usable(modal) ? modal : nullptr;
+    if (!m_docked) return nullptr;
+    if (usable(preferred)) return preferred;
+    QWidget *active = QApplication::activeWindow();
+    if (!active || active == m_shell) return usable(m_host) ? m_host.data() : nullptr;
+    return usable(active) ? active : nullptr;
+}
+
+void VirtualKeyboard::rehome(QWidget *preferred) {
+    if (!m_open) return;
+    QWidget *want = wantedHost(preferred);
+    if (want == m_host) return;
+    setHost(want);
+    showInPlace();
     applyOpacity();
     syncHeader();
-    updateFilter();
-    updateImBypass();
-    emit openChanged(true);
 }
 
 void VirtualKeyboard::dismiss() {
@@ -751,6 +840,9 @@ void VirtualKeyboard::dismiss() {
     stopComposer();
     m_shell->hide();
     m_dock->hide();
+    // Never left inside a dialog that may be deleted.
+    setHost(nullptr);
+    if (m_shell->parentWidget() != m_mw) m_shell->setParent(m_mw, m_shell->windowFlags());
     m_engine.clearDead();
     m_shift = m_altgr = m_physShift = m_physAltGr = false;
     m_physDown.clear();
@@ -810,7 +902,7 @@ void VirtualKeyboard::setOpacityPercent(int percent) {
 }
 
 void VirtualKeyboard::applyOpacity() {
-    m_shell->setWindowOpacity(m_transparent && !m_docked ? m_opacity / 100.0 : 1.0);
+    m_shell->setWindowOpacity(m_transparent && floatsNow() ? m_opacity / 100.0 : 1.0);
 }
 
 void VirtualKeyboard::syncHeader() {
@@ -820,19 +912,21 @@ void VirtualKeyboard::syncHeader() {
     m_dockBtn->setText(m_docked ? tr("Float") : tr("Dock at bottom"));
     m_dockBtn->setToolTip(m_docked ? tr("Undock into a window you can move")
                                    : tr("Dock the keyboard at the bottom of the window"));
-    // Docked: no drag bar; Float sits next to Close.
-    QHBoxLayout *home = m_docked ? m_headLay : m_barLay;
+    // Docked: no drag bar; Float sits next to Close. On a dialog it floats
+    // whatever the setting, and docking is for the main window only.
+    const bool docked = !floatsNow();
+    QHBoxLayout *home = docked ? m_headLay : m_barLay;
     if (home->indexOf(m_dockBtn) < 0) {
         m_barLay->removeWidget(m_dockBtn);
         m_headLay->removeWidget(m_dockBtn);
-        home->insertWidget(home->indexOf(m_docked ? static_cast<QWidget *>(m_closeBtn) : m_transBtn),
+        home->insertWidget(home->indexOf(docked ? static_cast<QWidget *>(m_closeBtn) : m_transBtn),
                            m_dockBtn);
-        m_dockBtn->show();
     }
-    m_dragBar->setVisible(!m_docked);
-    m_transBtn->setVisible(!m_docked);
+    m_dockBtn->setVisible(!m_host);
+    m_dragBar->setVisible(!docked);
+    m_transBtn->setVisible(!docked);
     m_transBtn->setChecked(m_transparent);
-    m_opacitySlider->setVisible(!m_docked && m_transparent);
+    m_opacitySlider->setVisible(!docked && m_transparent);
     m_opacitySlider->setValue(m_opacity);
     fitHeader();
 }
@@ -847,10 +941,10 @@ void VirtualKeyboard::fitHeader() {
         return w;
     };
     const int fixed = need({m_layoutCombo, m_clickBtn, m_physBtn, m_closeBtn}) +
-                      (m_docked ? need({m_dockBtn}) : 0);
+                      (!floatsNow() ? need({m_dockBtn}) : 0);
     m_title->setVisible(fixed + need({m_title}) <= avail);
     m_pressed->setVisible(fixed + need({m_title, m_pressed}) <= avail);
-    if (!m_docked) {
+    if (floatsNow()) {
         const int bar = need({m_grip, m_dockBtn, m_transBtn}) + (m_transparent ? 120 : 0) + 20;
         m_hint->setVisible(bar + need({m_hint}) <= width());
     }
@@ -898,10 +992,14 @@ void VirtualKeyboard::updateFilter() {
     m_filterInstalled = want;
 }
 
+// A window of this main window, or a window of no main window (a dialog or
+// panel opened without a parent); not another main window's.
 bool VirtualKeyboard::belongsHere(QWidget *w) const {
-    for (QWidget *p = w ? w->window() : nullptr; p; p = p->parentWidget() ? p->parentWidget()->window() : nullptr)
+    for (QWidget *p = w ? w->window() : nullptr; p; p = p->parentWidget() ? p->parentWidget()->window() : nullptr) {
         if (p == m_mw) return true;
-    return false;
+        if (p->inherits("MainWindow")) return false;
+    }
+    return w != nullptr;
 }
 
 // The focused field; nothing when focus is on something else (a button, a
@@ -1117,6 +1215,7 @@ TypingComposer *VirtualKeyboard::composer() {
                 return RustCore::translitConvert(scheme, input, nativeDigits);
             },
             this);
+        connect(m_composer, &TypingComposer::wordPicked, this, &VirtualKeyboard::wordPicked);
     }
     return m_composer;
 }
@@ -1216,6 +1315,24 @@ bool VirtualKeyboard::eventFilter(QObject *obj, QEvent *ev) {
         }
         return false;
     }
+    if (obj == m_host && obj->isWidgetType()) {
+        // The window the keyboard floats on closes: back to its place now,
+        // inside this event (a deleted dialog would delete its children).
+        if (ev->type() == QEvent::Hide && !static_cast<QWidget *>(obj)->isVisible()) {
+            setHost(nullptr);
+            if (m_open) {
+                rehome();
+                if (!m_host) {
+                    showInPlace();
+                    applyOpacity();
+                    syncHeader();
+                }
+            } else if (m_shell->parentWidget() != m_mw) {
+                m_shell->setParent(m_mw, m_shell->windowFlags());
+            }
+        }
+        return false;
+    }
     if (obj == m_dock) {
         if (ev->type() == QEvent::Resize && m_docked && m_dock->isVisible()) {
             m_dockHeight = m_dock->height();
@@ -1228,7 +1345,7 @@ bool VirtualKeyboard::eventFilter(QObject *obj, QEvent *ev) {
         m_physShift = m_physAltGr = false;
         m_physDown.clear();
     }
-    if (obj == m_dragBar && !m_docked) {
+    if (obj == m_dragBar && floatsNow()) {
         switch (ev->type()) {
         case QEvent::MouseButtonPress: {
             auto *me = static_cast<QMouseEvent *>(ev);
@@ -1316,4 +1433,216 @@ bool VirtualKeyboard::physicalKey(QObject *obj, QEvent *ev) {
     m_shift = m_altgr = false;
     light(pos);
     return true;
+}
+
+// ── The one-click toggle ────────────────────────────────────────────────────
+
+QIcon VirtualKeyboard::toggleIcon(const QColor &color, const QColor &checked) {
+    QIcon icon;
+    for (const int px : {16, 24, 32}) {
+        for (const bool on : {false, true}) {
+            QPixmap pm(px, px);
+            pm.fill(Qt::transparent);
+            QPainter p(&pm);
+            p.setRenderHint(QPainter::Antialiasing, true);
+            const qreal k = px / 16.0;
+            const QColor c = on ? checked : color;
+            p.setPen(QPen(c, 1.2 * k));
+            p.setBrush(Qt::NoBrush);
+            p.drawRoundedRect(QRectF(1.1 * k, 3.6 * k, 13.8 * k, 9.0 * k), 1.6 * k, 1.6 * k);
+            p.setPen(Qt::NoPen);
+            p.setBrush(c);
+            for (int i = 0; i < 5; ++i) p.drawRect(QRectF((3.1 + i * 2.2) * k, 5.5 * k, 1.4 * k, 1.4 * k));
+            for (int i = 0; i < 4; ++i) p.drawRect(QRectF((4.2 + i * 2.2) * k, 7.7 * k, 1.4 * k, 1.4 * k));
+            p.drawRect(QRectF(4.6 * k, 10.0 * k, 6.8 * k, 1.3 * k));
+            p.end();
+            icon.addPixmap(pm, QIcon::Normal, on ? QIcon::On : QIcon::Off);
+        }
+    }
+    return icon;
+}
+
+QString VirtualKeyboard::toggleToolTip(const QKeySequence &shortcut) {
+    //: Tooltip of the keyboard button in the status bar and in dialogs; %1 = its shortcut.
+    return tr("On-Screen Keyboard (%1)").arg(shortcut.toString(QKeySequence::NativeText));
+}
+
+namespace {
+
+// A toggle in its own strip under a window's content (the window's layout
+// gets the room), at the bottom left, so it covers nothing.
+class VkWindowToggle : public QToolButton {
+public:
+    VkWindowToggle(QWidget *window, VkWindowHooks *hooks, const QKeySequence &shortcut)
+        : QToolButton(window), m_window(window), m_shortcut(shortcut) {
+        setObjectName(QStringLiteral("vkbWindowToggle"));
+        setFocusPolicy(Qt::NoFocus);  // the field keeps the caret
+        setAutoRaise(true);
+        setCheckable(true);
+        setIconSize(QSize(16, 16));
+        setFixedSize(30, 22);
+        retranslate();
+        refreshIcon();
+        connect(this, &QToolButton::clicked, hooks, [hooks, window]() { hooks->toggleFor(window); });
+        const int room = height() + 4;
+        if (QLayout *l = window->layout()) {
+            QMargins m = l->contentsMargins();
+            m.setBottom(m.bottom() + room);
+            l->setContentsMargins(m);
+            if (l->sizeConstraint() != QLayout::SetFixedSize &&
+                window->minimumHeight() == window->maximumHeight())
+                window->setFixedHeight(window->height() + room);
+        }
+        window->installEventFilter(this);
+        place();
+        show();
+    }
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *ev) override {
+        if (obj == m_window && (ev->type() == QEvent::Resize || ev->type() == QEvent::Show))
+            place();
+        return false;
+    }
+    void changeEvent(QEvent *ev) override {
+        if (ev->type() == QEvent::PaletteChange || ev->type() == QEvent::StyleChange) refreshIcon();
+        if (ev->type() == QEvent::LanguageChange) retranslate();
+        QToolButton::changeEvent(ev);
+    }
+
+private:
+    void place() {
+        const int x = m_window->layout() ? qMax(4, m_window->layout()->contentsMargins().left()) : 6;
+        move(x, m_window->height() - height() - 3);
+        raise();
+    }
+    void refreshIcon() {
+        const QColor c = palette().color(QPalette::ButtonText);
+        setIcon(VirtualKeyboard::toggleIcon(c, c));
+    }
+    void retranslate() {
+        setToolTip(VirtualKeyboard::toggleToolTip(m_shortcut));
+        setAccessibleName(VirtualKeyboard::tr("On-Screen Keyboard"));
+    }
+    QWidget *m_window;
+    QKeySequence m_shortcut;
+};
+
+bool explicitlyHidden(QWidget *w, QWidget *window) {
+    for (QWidget *p = w; p && p != window; p = p->parentWidget())
+        if (p->isHidden() && p->testAttribute(Qt::WA_WState_ExplicitShowHide) &&
+            !qobject_cast<QStackedWidget *>(p->parentWidget()))  // a page not shown yet
+            return true;
+    return false;
+}
+
+}  // namespace
+
+VkWindowHooks::VkWindowHooks(QMainWindow *mainWindow, QAction *toggleAction,
+                             std::function<VirtualKeyboard *()> keyboard)
+    : QObject(mainWindow), m_mw(mainWindow), m_action(toggleAction), m_keyboard(std::move(keyboard)) {
+    qApp->installEventFilter(this);
+}
+
+VkWindowHooks::~VkWindowHooks() { qApp->removeEventFilter(this); }
+
+void VkWindowHooks::toggleFor(QWidget *window) {
+    VirtualKeyboard *kb = m_keyboard ? m_keyboard() : nullptr;
+    if (!kb) return;
+    if (kb->isOpen()) kb->dismiss();
+    else kb->openFor(window);
+}
+
+void VkWindowHooks::syncToggles(bool open) {
+    m_open = open;
+    for (QWidget *top : QApplication::topLevelWidgets())
+        for (QToolButton *b : top->findChildren<QToolButton *>(QStringLiteral("vkbWindowToggle"),
+                                                               Qt::FindDirectChildrenOnly))
+            b->setChecked(open);
+}
+
+void VkWindowHooks::adoptToggle(QToolButton *button) {
+    if (!button) return;
+    m_adopted = button;
+    button->setCheckable(true);
+    button->setFocusPolicy(Qt::NoFocus);
+    button->setToolTip(VirtualKeyboard::toggleToolTip(m_action ? m_action->shortcut() : QKeySequence()));
+    button->setAccessibleName(VirtualKeyboard::tr("On-Screen Keyboard"));
+    connect(button, &QToolButton::clicked, this, [this, button]() { toggleFor(button->window()); });
+}
+
+bool VkWindowHooks::isTypingField(QWidget *w) {
+    if (!w || !w->isEnabled()) return false;
+    if (auto *term = qobject_cast<TerminalWidget *>(w)) return term->inputField() != nullptr;
+    if (!qobject_cast<QAbstractSpinBox *>(w) && !qobject_cast<QsciScintilla *>(w) &&
+        !qobject_cast<QLineEdit *>(w) && !qobject_cast<QPlainTextEdit *>(w) &&
+        !qobject_cast<QTextEdit *>(w))
+        return false;
+    QWidget *t = editableTarget(w);
+    return t && !isSensitive(t) && !isReadOnly(t);
+}
+
+bool VkWindowHooks::wantsToggle(QWidget *w) {
+    if (!w || !w->isWindow() || w->testAttribute(Qt::WA_DontShowOnScreen)) return false;
+    const Qt::WindowType type = w->windowType();
+    if (type != Qt::Dialog && type != Qt::Window && type != Qt::Sheet) return false;
+    // The main window has its own (status bar); a message box has no field.
+    if (w->inherits("MainWindow") || qobject_cast<QMessageBox *>(w) ||
+        w->objectName() == QLatin1String("onScreenKeyboardWindow"))
+        return false;
+    for (QWidget *c : w->findChildren<QWidget *>())
+        if (c->window() == w && isTypingField(c) && !explicitlyHidden(c, w)) return true;
+    return false;
+}
+
+void VkWindowHooks::addToggle(QWidget *window) {
+    for (QObject *c : window->children())
+        if (c->objectName() == QLatin1String("vkbWindowToggle")) return;
+    if (!wantsToggle(window)) return;
+    // Never on a window of another main window.
+    for (QWidget *p = window->parentWidget(); p; p = p->parentWidget())
+        if (p->inherits("MainWindow") && p != m_mw) return;
+    const QKeySequence seq = m_action ? m_action->shortcut() : QKeySequence();
+    auto *b = new VkWindowToggle(window, this, seq);
+    b->setChecked(m_open);
+}
+
+bool VkWindowHooks::eventFilter(QObject *obj, QEvent *ev) {
+    if (ev->type() == QEvent::LanguageChange && obj == m_adopted) {
+        m_adopted->setToolTip(VirtualKeyboard::toggleToolTip(m_action ? m_action->shortcut() : QKeySequence()));
+        m_adopted->setAccessibleName(VirtualKeyboard::tr("On-Screen Keyboard"));
+        return false;
+    }
+    if (ev->type() == QEvent::Show && obj->isWidgetType()) {
+        auto *w = static_cast<QWidget *>(obj);
+        if (w->isWindow() && w != m_mw) addToggle(w);
+        return false;
+    }
+    // A field made after the window was shown (a table cell being edited).
+    if (ev->type() == QEvent::FocusIn && obj->isWidgetType()) {
+        auto *w = static_cast<QWidget *>(obj);
+        QWidget *win = w->window();
+        if (win != m_mw && editableTarget(w) && isTypingField(editableTarget(w))) addToggle(win);
+        return false;
+    }
+    // The keyboard's shortcut, where the main window's action cannot fire: a
+    // modal dialog blocks the main window, and another window is not the
+    // action's window. Where it can fire, it takes the key first and the key
+    // press never comes here.
+    if (ev->type() == QEvent::KeyPress && obj->isWidgetType() && m_action && m_action->isEnabled()) {
+        auto *ke = static_cast<QKeyEvent *>(ev);
+        if (ke->isAutoRepeat() || isModifierOnly(ke->key())) return false;
+        const QKeySequence pressed(int(ke->modifiers() & ~Qt::KeypadModifier) | ke->key());
+        bool match = false;
+        for (const QKeySequence &s : m_action->shortcuts())
+            if (!s.isEmpty() && s.matches(pressed) == QKeySequence::ExactMatch) match = true;
+        if (!match) return false;
+        auto *w = static_cast<QWidget *>(obj);
+        for (QWidget *p = w; p; p = p->parentWidget())
+            if (qobject_cast<QKeySequenceEdit *>(p)) return false;  // recording a shortcut
+        if (w->window()->objectName() == QLatin1String("onScreenKeyboardWindow")) return false;
+        toggleFor(w->window());
+        return true;
+    }
+    return false;
 }

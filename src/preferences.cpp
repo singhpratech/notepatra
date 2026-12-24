@@ -5,6 +5,7 @@
 #include "network_policy.h"
 #include "numerals.h"
 #include "shortcut_hints.h"
+#include "typing_auto.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
 
@@ -23,11 +24,14 @@
 #include <QProxyStyle>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStyleOptionGroupBox>
 #include <QTabWidget>
 #include <QUrl>
 #include <QVBoxLayout>
+
+#include <memory>
 
 namespace {
 // Fusion sizes a group box title from its ink bounds and clips the text it
@@ -50,6 +54,21 @@ public:
     }
 };
 }  // namespace
+
+QString PreferencesDialog::nonVendorBaseUrlQuestion(const QString &baseUrl) {
+    const QUrl url = QUrl::fromUserInput(baseUrl.trimmed());
+    const QString question =
+        tr("You are about to send your API key and chat prompts to a "
+           "non-vendor host:\n\n    %1\n\n"
+           "Only continue if you explicitly trust this host. A malicious "
+           "\"faster mirror\" URL is a known way to harvest API keys.\n\n"
+           "Continue?").arg(url.host().toLower());
+    if (url.scheme() != QLatin1String("http")) return question;
+    //: Before "You are about to send your API key...", for a Base URL starting with http://.
+    return tr("This Base URL uses plain http://: your API key and chat prompts would travel "
+              "unencrypted, readable by anyone on the network between you and this host.") +
+           QStringLiteral("\n\n") + question;
+}
 
 // v0.1.42 rewrite — every control on every tab is wired to Config.
 // Init reads from Config, OK/Apply writes back. Settings-applied signal
@@ -87,13 +106,22 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         langCombo->addItem(UiLanguage::displayName(l), l.code);
     // NOTEPATRA_UI_LANGUAGE overrides the stored choice for this run: show
     // the language in effect, and save only a choice the user makes here.
-    const bool envLanguage = UiLanguage::startupCode(cfg.uiLanguage) != cfg.uiLanguage &&
-                             !UiLanguage::inEffect().isEmpty();
+    // The language choices as the dialog opened (or as the last Apply left
+    // them): what counts as "changed" when saving.
+    struct LanguageStart {
+        bool env = false;     // NOTEPATRA_UI_LANGUAGE in effect, not yet overridden here
+        int language = 0;     // langCombo index
+        int typing = 0;       // typingCombo index
+        bool typingAuto = false;  // "Turn on typing automatically in text" as shown
+    };
+    auto start = std::make_shared<LanguageStart>();
+    start->env = UiLanguage::startupCode(cfg.uiLanguage) != cfg.uiLanguage &&
+                 !UiLanguage::inEffect().isEmpty();
     {
-        const int idx = langCombo->findData(envLanguage ? UiLanguage::inEffect() : cfg.uiLanguage);
+        const int idx = langCombo->findData(start->env ? UiLanguage::inEffect() : cfg.uiLanguage);
         langCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
-    const int langComboStart = langCombo->currentIndex();
+    start->language = langCombo->currentIndex();
     langLabel->setBuddy(langCombo);
     langRow->addWidget(langLabel);
     langRow->addWidget(langCombo, 1);
@@ -117,7 +145,6 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     numeralsLay->addWidget(rbNumeralsNative);
     numeralsLay->addWidget(rbNumeralsLatin);
     numeralsLay->addStretch(1);
-    langLay->addWidget(new QLabel(tr("Takes effect the next time Notepatra starts.")));
     // Phonetic typing language (global; turned on per window with the key).
     auto *typingRow = new QWidget;
     typingRow->setObjectName(QStringLiteral("typingLanguageRow"));
@@ -132,7 +159,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
             typingCombo->findData(npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect()).id);
         typingCombo->setCurrentIndex(idx < 0 ? 0 : idx);
     }
-    const int typingComboStart = typingCombo->currentIndex();
+    start->typing = typingCombo->currentIndex();
     typingLabel->setBuddy(typingCombo);
     typingLay->addWidget(typingLabel);
     typingLay->addWidget(typingCombo, 1);
@@ -141,8 +168,22 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     auto *typingHint = new QLabel(tr("%1 turns phonetic typing on and off.")
                                       .arg(Shortcuts::nativeText(Shortcuts::phoneticTyping())));
     langLay->addWidget(typingHint);
+    // Typing on by itself in text, off in code. Never changed, it follows the
+    // interface language in effect (on for Hindi) and saves nothing.
+    //: Preferences > General > Language: phonetic typing turns itself on where you write text.
+    auto *cbTypingAuto = new QCheckBox(tr("Turn on typing automatically in text"));
+    cbTypingAuto->setObjectName(QStringLiteral("typingAutoCheck"));
+    //: Tooltip of "Turn on typing automatically in text"; %1 = the key that turns typing on and off.
+    cbTypingAuto->setToolTip(tr("On in plain text and Markdown, the Find boxes, the AI prompt and Noter; "
+                                "off in code files and in number, path and password fields. "
+                                "%1 still turns it on or off where you are.")
+                                 .arg(Shortcuts::nativeText(Shortcuts::phoneticTyping())));
+    start->typingAuto = npTypingAutoOn(cfg.typingAuto, UiLanguage::inEffect());
+    cbTypingAuto->setChecked(start->typingAuto);
+    langLay->addWidget(cbTypingAuto);
     typingRow->setVisible(typingCombo->count() > 0);
     typingHint->setVisible(typingCombo->count() > 0);
+    cbTypingAuto->setVisible(typingCombo->count() > 0);
     // Digits for the UI (Hindi interface) and for Hindi typing.
     langLay->addWidget(numeralsRow);
     auto syncNumeralsRow = [numeralsRow, langCombo, typingCombo]() {
@@ -439,6 +480,23 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     urlEdit->setPlaceholderText(tr("Leave empty to use the default for the chosen backend"));
     urlRow->addWidget(urlEdit, 1);
     aiLay->addLayout(urlRow);
+    // http:// to a public host: refused when typed here (save below). A value
+    // stored earlier is kept, so it does not block the other settings, and this
+    // note under the field says what is wrong with it.
+    const QString insecureBaseUrlText =
+        tr("The Base URL uses http:// to a public host. Your API key would "
+           "be sent in plaintext and visible to anyone on the network path.\n\n"
+           "Use https:// or leave the Base URL empty.");
+    auto *insecureUrlNote = new QLabel(insecureBaseUrlText);
+    insecureUrlNote->setObjectName(QStringLiteral("insecureBaseUrlNote"));
+    insecureUrlNote->setWordWrap(true);
+    aiLay->addWidget(insecureUrlNote);
+    auto showInsecureNote = [insecureUrlNote](const QString &text) {
+        insecureUrlNote->setVisible(NotepatraNetworkPolicy::checkAiBaseUrl(text, QString()) ==
+                                    NotepatraNetworkPolicy::AiBaseUrlVerdict::InsecureHttp);
+    };
+    showInsecureNote(urlEdit->text());
+    connect(urlEdit, &QLineEdit::textChanged, insecureUrlNote, showInsecureNote);
 
     auto *keyRow = new QHBoxLayout;
     keyRow->addWidget(new QLabel(tr("API Key:")));
@@ -485,70 +543,61 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         // Free-form URL that the AI client sends the API key + prompts to.
         // Hard-reject malformed input and plain-http public hosts; warn-and-confirm
         // for any host outside the vendor allowlist (an attacker-controlled "faster mirror"
-        // would otherwise harvest API keys silently).
-        const QString proposedBaseUrl = urlEdit->text().trimmed();
-        if (!proposedBaseUrl.isEmpty()) {
-            const QUrl probe = QUrl::fromUserInput(proposedBaseUrl);
-            if (!probe.isValid() || probe.host().isEmpty() ||
-                (probe.scheme() != "http" && probe.scheme() != "https")) {
-                QMessageBox::warning(this, tr("Invalid Base URL"),
-                    tr("The Base URL does not look like a valid http(s) URL.\n\n"
-                       "Example: https://api.openai.com/v1\n"
-                       "Or leave empty to use the default for the chosen backend."));
-                return false;
-            }
-            if (probe.scheme().compare("http", Qt::CaseInsensitive) == 0 &&
-                !NotepatraNetworkPolicy::isPrivateNetworkHost(probe)) {
-                QMessageBox::warning(this, tr("Insecure Base URL"),
-                    tr("The Base URL uses http:// to a public host. Your API key would "
-                       "be sent in plaintext and visible to anyone on the network path.\n\n"
-                       "Use https:// or leave the Base URL empty."));
-                return false;
-            }
-            static const QStringList kVendorSuffixes = {
-                QStringLiteral("openai.com"),
-                QStringLiteral("openai.azure.com"),
-                QStringLiteral("openrouter.ai"),
-                QStringLiteral("anthropic.com"),
-                QStringLiteral("googleapis.com"),
-                QStringLiteral("ollama.com"),
-                QStringLiteral("mistral.ai"),
-                QStringLiteral("groq.com"),
-                QStringLiteral("cohere.ai"),
-            };
-            const QString host = probe.host().toLower();
-            bool isVendor = false;
-            for (const QString &suffix : kVendorSuffixes) {
-                if (host == suffix || host.endsWith(QStringLiteral(".") + suffix)) {
-                    isVendor = true;
-                    break;
-                }
-            }
-            if (!isVendor && !NotepatraNetworkPolicy::isPrivateNetworkHost(probe)) {
-                const auto reply = QMessageBox::question(
-                    this, tr("Non-vendor Base URL"),
-                    tr("You are about to send your API key and chat prompts to a "
-                       "non-vendor host:\n\n    %1\n\n"
-                       "Only continue if you explicitly trust this host. A malicious "
-                       "\"faster mirror\" URL is a known way to harvest API keys.\n\n"
-                       "Continue?").arg(host),
-                    QMessageBox::Yes | QMessageBox::No,
-                    QMessageBox::No);
-                if (reply != QMessageBox::Yes) return false;
-            }
+        // would otherwise harvest API keys silently). Only a value changed in this
+        // dialog is checked: a stored one must not block saving anything else.
+        using NotepatraNetworkPolicy::AiBaseUrlVerdict;
+        switch (NotepatraNetworkPolicy::checkAiBaseUrl(urlEdit->text(),
+                                                       Config::instance().aiBaseUrl)) {
+        case AiBaseUrlVerdict::Accept:
+            break;
+        case AiBaseUrlVerdict::Invalid:
+            QMessageBox::warning(this, tr("Invalid Base URL"),
+                tr("The Base URL does not look like a valid http(s) URL.\n\n"
+                   "Example: https://api.openai.com/v1\n"
+                   "Or leave empty to use the default for the chosen backend."));
+            return false;
+        case AiBaseUrlVerdict::InsecureHttp:
+            QMessageBox::warning(this, tr("Insecure Base URL"), insecureBaseUrlText);
+            return false;
+        case AiBaseUrlVerdict::ConfirmNonVendor: {
+            const auto reply = QMessageBox::question(
+                this, tr("Non-vendor Base URL"), nonVendorBaseUrlQuestion(urlEdit->text()),
+                QMessageBox::Yes | QMessageBox::No,
+                QMessageBox::No);
+            if (reply != QMessageBox::Yes) return false;
+            break;
+        }
         }
 
         auto &cfg2 = Config::instance();
 
-        // General
-        if (!envLanguage || langCombo->currentIndex() != langComboStart)
+        // General. The interface language applies at once (MainWindow, on
+        // uiLanguageChosen); with NOTEPATRA_UI_LANGUAGE set, only a choice
+        // made here replaces it.
+        const bool languagePicked = langCombo->currentIndex() != start->language;
+        const QString language = !start->env || languagePicked ? langCombo->currentData().toString()
+                                                                : UiLanguage::inEffect();
+        if (!start->env || languagePicked)
             cfg2.uiLanguage        = langCombo->currentData().toString();
         cfg2.uiNumerals            = rbNumeralsLatin->isChecked() ? npNumeralsLatin()
                                                                   : npNumeralsNative();
-        // Stored only once chosen: until then it follows the interface language.
-        if (typingCombo->count() > 0 &&
-            (!cfg2.typingScheme.isEmpty() || typingCombo->currentIndex() != typingComboStart))
+        const bool typingPicked = typingCombo->currentIndex() != start->typing;
+        const bool languageChanges = language != UiLanguage::inEffect();
+        if (languageChanges && !typingPicked) {
+            // A new interface language brings its own typing language and
+            // keyboard layout, whatever was picked before; a typing language
+            // picked here in the same go wins.
+            cfg2.typingScheme.clear();
+            cfg2.vkbLayout.clear();
+        } else if (languageChanges) {
             cfg2.typingScheme      = typingCombo->currentData().toString();
+            cfg2.vkbLayout.clear();
+        } else if (typingCombo->count() > 0 && (!cfg2.typingScheme.isEmpty() || typingPicked)) {
+            // Stored only once chosen: until then it follows the interface language.
+            cfg2.typingScheme      = typingCombo->currentData().toString();
+        }
+        if (cbTypingAuto->isChecked() != start->typingAuto)
+            cfg2.typingAuto        = cbTypingAuto->isChecked() ? 1 : 0;
         cfg2.hideToolbar           = cbHideToolbar->isChecked();
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
         cfg2.tabsClosable          = cbTabsClosable->isChecked();
@@ -595,7 +644,25 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         cfg2.aiApiKey  = keyEdit->text();
 
         cfg2.save();
+        emit uiLanguageChosen(language);
         emit settingsApplied();
+        // Apply keeps the dialog open: what it shows is now the starting point.
+        if (languagePicked) start->env = false;
+        {
+            const QSignalBlocker block(typingCombo);
+            const int idx = typingCombo->findData(
+                npTypingSchemeFor(cfg2.typingScheme, UiLanguage::inEffect()).id);
+            if (idx >= 0) typingCombo->setCurrentIndex(idx);
+        }
+        syncNumeralsRow();
+        // Never changed, the box follows the interface language now in effect.
+        if (languageChanges) {
+            const QSignalBlocker block(cbTypingAuto);
+            cbTypingAuto->setChecked(npTypingAutoOn(cfg2.typingAuto, UiLanguage::inEffect()));
+        }
+        start->language = langCombo->currentIndex();
+        start->typing = typingCombo->currentIndex();
+        start->typingAuto = cbTypingAuto->isChecked();
         return true;
     };
 

@@ -220,7 +220,11 @@ signals:
 public:
     // Completion for a word holding non-ASCII text before the caret (run on
     // every typed character when `fromTyping`). True when a list is shown.
-    bool showUnicodeWordCompletion(bool fromTyping);
+    // `typedKeys`: the keys the word took (a phonetic word just picked from
+    // the typing popup), counted toward the threshold instead of its length
+    // when larger; Enter then still starts a new line (Tab takes a word). A Devanagari word gets Hindi suggestions: this document's
+    // words, then other open documents', then the bundled list (hindi_words.h).
+    bool showUnicodeWordCompletion(bool fromTyping, int typedKeys = 0);
     // What that completion has cost so far: full word counts, bytes read.
     struct CompletionStats {
         int rebuilds = 0;
@@ -229,6 +233,8 @@ public:
     CompletionStats completionStats() const { return m_completionStats; }
     // The counted words (empty until a list was needed once).
     QMap<QString, int> completionWords() const { return m_unicodeWords; }
+    // The words of the last list showUnicodeWordCompletion() showed, in its order.
+    QStringList lastCompletionList() const { return m_lastCompletion; }
 
 public slots:
     // Word completion for non-ASCII words (Hindi, CJK, accented Latin); see
@@ -283,6 +289,8 @@ private:
     void countCompletionWords(long from, long to, int delta);
     bool buildCompletionWords();
     void trackCompletionWords(int pos, int type, int length);
+    QStringList hindiSuggestions(const QString &prefix);
+    static void countOtherDocumentsSoon();
     bool handleClusterKey(QKeyEvent *event);
     bool joinerBridgeAt(long pos) const;
     void fixDoubleClickSelection(int clickPos);
@@ -311,6 +319,9 @@ private:
     bool m_unicodeWordsBuilt = false;
     long m_wordEditFrom = -1, m_wordEditTo = -1;  // the edit under way
     CompletionStats m_completionStats;
+    QStringList m_lastCompletion;
+    bool m_suggestEnterIsNewline = false;
+    quint64 m_completionShown = 0;  // lists shown so far
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
     // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
     qint64 m_editStamp = 0;

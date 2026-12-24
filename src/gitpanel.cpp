@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "gitpanel.h"
+#include "ui_retranslate.h"
 #include "git_write.h"
 #include "unicode_text.h"
 #include "fonts.h"
@@ -364,6 +365,9 @@ GitPanel::GitPanel(QWidget *parent) : QWidget(parent) {
 
     detectGitAvailable();
     updateCommitHint();
+    // The staged count is a sentence with a number: written again in a new
+    // interface language.
+    UiRetranslate::onSwitch(this, [this]() { updateCommitHint(); });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

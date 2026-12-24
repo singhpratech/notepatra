@@ -12,6 +12,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QTimer>
 
 /**
  * Ollama status bar widget — shows green/red dot, model name, model selector.
@@ -53,9 +54,15 @@ public:
     QString selectedModel() const { return m_modelCombo->currentText(); }
     bool isAvailable() const { return m_available; }
 
-    void checkStatus() {
-        QNetworkRequest req(QUrl("http://localhost:11434/api/tags"));
+    void checkStatus(const QUrl &url = QUrl(QStringLiteral("http://localhost:11434/api/tags"))) {
+        QNetworkRequest req(url);
+        req.setTransferTimeout(5000);
         auto *reply = m_nam->get(req);
+        // A probe of a refused localhost port has stayed open on macOS past
+        // the transfer timeout, leaving "Checking Ollama..." up for good.
+        QTimer::singleShot(5500, reply, [reply]() {
+            if (!reply->isFinished()) reply->abort();
+        });
         connect(reply, &QNetworkReply::finished, this, [this, reply]() {
             if (reply->error() == QNetworkReply::NoError) {
                 QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());

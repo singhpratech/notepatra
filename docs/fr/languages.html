@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li>Ouvrez <strong>Paramètres › Préférences…</strong></li>
             <li>Dans l’onglet <strong>Général</strong>, sous <strong>Langue</strong>, choisissez votre langue dans <strong>Langue de l’interface</strong>.</li>
-            <li>Cliquez sur <strong>OK</strong>. La nouvelle langue prend effet au prochain démarrage de Notepatra.</li>
+            <li>Cliquez sur <strong>OK</strong>. La nouvelle langue prend effet immédiatement, sans redémarrage.</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>Changez quand vous voulez</h3>
-                <p>Modifiez-la dans <strong>Paramètres › Préférences › Général › Langue</strong>. Le changement prend effet au prochain démarrage de Notepatra, et l’anglais figure toujours dans la liste.</p>
+                <p>Modifiez-la dans <strong>Paramètres › Préférences › Général › Langue</strong>. Le changement prend effet dès que vous cliquez sur OK ou Appliquer, sans redémarrage, et l’anglais figure toujours dans la liste.</p>
             </div>
             <div class="feature-card">
                 <h3>L’IA et MCP restent en anglais</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>Une seule option pour revenir à 0–9</h3>
-                <p>Quand le hindi est sélectionné, Préférences › Général › Langue affiche <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Choisissez <span lang="hi">अंग्रेज़ी (123)</span> pour les chiffres habituels ; comme la langue, ce réglage prend effet au prochain démarrage.</p>
+                <p>Quand le hindi est sélectionné, Préférences › Général › Langue affiche <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Choisissez <span lang="hi">अंग्रेज़ी (123)</span> pour les chiffres habituels ; comme la langue, ce réglage prend effet immédiatement.</p>
             </div>
             <div class="feature-card">
                 <h3>Le devanagari en taille réelle</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>Les boutons de Qt en hindi</h3>
                 <p>Qt ne fournit aucune traduction hindi de ses propres boutons ; Notepatra en apporte donc une : les boîtes de dialogue standard affichent <span lang="hi">ठीक है</span> et <span lang="hi">रद्द करें</span>, et non OK et Annuler.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Une saisie qui s’active toute seule</h3>
+                <p>Avec le hindi, la saisie phonétique s’active toute seule là où vous écrivez du texte : fichiers texte brut et Markdown, nouveaux onglets, Noter et la zone de saisie de l’IA. Elle reste désactivée dans les fichiers de code et dans les champs de nombre, d’URL et de mot de passe. <kbd>Ctrl+Shift+Space</kbd> l’active ou la désactive toujours là où vous êtes, et <strong>Activer automatiquement la saisie phonétique dans le texte</strong>, dans Préférences › Général › Langue, active ou désactive ce comportement.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Suggestions de mots en hindi</h3>
+                <p>Quand vous tapez un mot hindi dans l’éditeur, une courte liste propose de quoi le terminer : d’abord les mots du fichier que vous écrivez, puis ceux de vos autres fichiers ouverts, puis une liste de 50 000 mots hindis courants intégrée à Notepatra.</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">Toutes les autres langues utilisent les chiffres habituels 0–9.</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch <span class="note">allemand</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">trémas, ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">portugais (Brésil)</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">accents</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span> <span class="note">chinois simplifié</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">tons du pinyin</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">russe</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">russe</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">translittération</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">La saisie phonétique couvre aussi le marathi, le bengali, le tamoul, le télougou, le gujarati, le pendjabi, le kannada et le malayalam, même si l’interface n’est pas encore traduite dans ces langues.</p>
@@ -203,11 +211,12 @@
                     <li>Le hindi d’abord, puis le marathi, le bengali, le tamoul, le télougou, le gujarati, le pendjabi, le kannada et le malayalam.</li>
                     <li>Le hangeul coréen, les kana japonais et le pinyin chinois avec les marques de ton.</li>
                     <li>Les accents pour le français, l’espagnol, l’allemand et le portugais : <code>e'</code> → é, <code>u"</code> → ü.</li>
+                    <li>Le russe en cyrillique à partir de la translittération : <span lang="ru">privet → привет</span>.</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>Clavier virtuel</h3>
-                <p>Un clavier flottant pour chaque langue prise en charge, qui s’ouvre avec <kbd>Ctrl+Alt+K</kbd>. Cliquez sur les touches avec la souris, ou tapez sur votre propre clavier : chaque touche écrit ce que la disposition choisie place au même endroit, et s’allume. Déplacez-le, redimensionnez-le, rendez-le transparent ou ancrez-le en bas de la fenêtre. Pratique quand votre clavier n’a pas de touche pour la lettre dont vous avez besoin.</p>
+                <p>Un clavier flottant pour chaque langue prise en charge, qui s’ouvre avec <kbd>Ctrl+Alt+K</kbd>. Cliquez sur les touches avec la souris, ou tapez sur votre propre clavier : chaque touche écrit ce que la disposition choisie place au même endroit, et s’allume. Déplacez-le, redimensionnez-le, rendez-le transparent ou ancrez-le en bas de la fenêtre. Pratique quand votre clavier n’a pas de touche pour la lettre dont vous avez besoin. Il propose 21 dispositions et écrit dans chaque champ de texte, chaque boîte de dialogue et la ligne de commande du terminal ; un bouton clavier dans la barre d’état et dans chaque boîte de dialogue l’ouvre.</p>
             </div>
             <div class="feature-card">
                 <h3>Émojis et symboles</h3>

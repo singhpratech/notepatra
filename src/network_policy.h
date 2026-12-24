@@ -33,4 +33,35 @@ namespace NotepatraNetworkPolicy {
 bool isPrivateNetworkHost(const QUrl &url);
 bool isPrivateNetworkHost(const QString &host);
 
+// Wider than isPrivateNetworkHost, for the Preferences http:// warning ONLY:
+// also accepts home-network names that are never a public DNS name of their
+// own: a single label ("gaming-pc", "DESKTOP-AB12CD"; not all-digits or
+// 0x-hex, which resolvers read as an IPv4 address, and not with a trailing
+// dot: "ai." is an absolute, public name), "<name>.home.arpa"
+// (RFC 8375) and "<name>.ts.net" (Tailscale MagicDNS, tailnet traffic is
+// WireGuard-encrypted). Never use it for the cloud-free gates: a single
+// label can resolve through a DNS search suffix, and a .ts.net name can be
+// a public Tailscale Funnel endpoint.
+bool isHomeNetworkHost(const QUrl &url);
+bool isHomeNetworkHost(const QString &host);
+
+// The Preferences "Base URL" decision, free of any dialog so it can be
+// tested. `proposed` is the field's text; `stored` the value saved now.
+// An empty or unchanged (trimmed) value is accepted unchecked: a value that
+// is already stored must not block saving the other settings.
+enum class AiBaseUrlVerdict {
+    Accept,            // save it
+    Invalid,           // not an http(s) URL with a host
+    InsecureHttp,      // http:// to a host that is neither private nor home
+    ConfirmNonVendor,  // https (or private http) outside the vendor list: ask first
+};
+// Which hosts plain http:// may go to: Home (isHomeNetworkHost), or
+// PrivateOnly (isPrivateNetworkHost) in the cloud-free build, whose gates
+// refuse every other host, so Preferences never saves one they would refuse.
+enum class AiHttpHosts { Home, PrivateOnly };
+AiHttpHosts aiHttpHostsForBuild();
+AiBaseUrlVerdict checkAiBaseUrl(const QString &proposed, const QString &stored, AiHttpHosts http);
+// With this build's rule (aiHttpHostsForBuild).
+AiBaseUrlVerdict checkAiBaseUrl(const QString &proposed, const QString &stored);
+
 }  // namespace NotepatraNetworkPolicy

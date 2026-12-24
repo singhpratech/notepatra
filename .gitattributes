@@ -7,3 +7,4 @@ scripts/translit/**/*.tsv text eol=lf
 resources/emoji/*.txt text eol=lf
 resources/keyboards/*.kbd text eol=lf
 resources/keyboards/index.txt text eol=lf
+resources/hindi/*.txt text eol=lf

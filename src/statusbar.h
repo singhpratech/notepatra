@@ -6,6 +6,8 @@
 #include <QWidget>
 #include <QLabel>
 
+class QToolButton;
+
 class NppStatusBar : public QWidget {
     Q_OBJECT
 public:
@@ -34,6 +36,9 @@ public:
     void showNonEditor(const QString &tabName);
     void showEditor();
     bool showsEditor() const { return m_editorMode; }
+    // The On-Screen Keyboard toggle next to the typing indicator, shown on
+    // every tab; MainWindow sets its icon, tooltip and checked state.
+    QToolButton *keyboardToggle() const { return m_keyboard; }
     void applyColors(const QString &bg, const QString &fg, const QString &sep);
 
 signals:
@@ -51,6 +56,7 @@ protected:
 
 private:
     QLabel *m_lang, *m_size, *m_pos, *m_changes, *m_eol, *m_enc, *m_ins, *m_typing;
+    QToolButton *m_keyboard = nullptr;
     QList<QWidget *> m_editorOnly;  // shown only for an editor tab (not m_changes)
     bool m_editorMode = true;
 };

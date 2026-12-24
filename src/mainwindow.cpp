@@ -331,8 +331,10 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "shortcut_hints.h"
 #include "typing_composer.h"
 #include "typing_flush.h"
+#include "typing_auto.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
+#include "ui_retranslate.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
 // is File | Edit | Search | View | Tools | Format | Settings | Window | Help:
@@ -1255,6 +1257,7 @@ static QVector<TypingScheme> engineTypingSchemes() {
 
 MainWindow::MainWindow(bool standaloneNoSession)
     : m_standaloneNoSession(standaloneNoSession) {
+    m_uiLanguageShown = UiLanguage::inEffect();
     setWindowTitle("new 1 - " NOTEPATRA_FLAVOR_NAME);
     setMinimumSize(640, 480);
     setAcceptDrops(true);  // Enable drag-and-drop
@@ -1692,7 +1695,8 @@ MainWindow::MainWindow(bool standaloneNoSession)
     connect(m_tabs, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTab);
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int) {
         if (Editor *ed = m_tabs->currentEditor()) m_lastEditor = ed;
-        if (m_typing) m_typing->attach(m_tabs->currentEditor());
+        if (m_typing) attachTypingTargets();  // also a Noter tab's body
+        updateTypingIndicator();
         if (m_macroRecording && m_macro) {
             m_macro->endRecording();
             m_savedMacro = m_macro->save();
@@ -1766,6 +1770,13 @@ MainWindow::MainWindow(bool standaloneNoSession)
     // Status bar
     m_statusBar = new NppStatusBar;
     centralLayout->addWidget(m_statusBar);
+    // A tool tab's name in the status bar (and an untitled tab's in the title)
+    // is the tab bar's text, which a language switch re-translates after
+    // LanguageChange: shown again once it has.
+    UiRetranslate::afterSwitch(this, [this]() {
+        updateStatusBar();
+        updateTitle();
+    });
 
     // D3 — debounced word-count recompute; one linear pass, per-editor cache.
     m_wordCountTimer = new QTimer(this);
@@ -1783,6 +1794,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
     buildMenus();
     buildToolbar();
     setupShortcuts();
+
+    // On-Screen Keyboard from anywhere: Ctrl+Alt+K in any window (dialogs
+    // too), a toggle in the status bar and at the bottom of every dialog.
+    m_vkbHooks = new VkWindowHooks(this, m_vkbAct, [this]() { return ensureOnScreenKeyboard(); });
+    m_vkbHooks->adoptToggle(m_statusBar->keyboardToggle());
 
     // v0.1.42 — propagate Config to every editor + chrome at startup so
     // settings the user persisted in a previous session actually take
@@ -4712,7 +4728,11 @@ void MainWindow::buildMenus() {
     m_typingAct->setCheckable(true);
     m_typingAct->setShortcut(Shortcuts::phoneticTyping());
     m_typingAct->setEnabled(!npTypingSchemes().isEmpty());
-    connect(m_typingAct, &QAction::triggered, this, [this](bool on) { setTypingEnabled(on); });
+    connect(m_typingAct, &QAction::triggered, this, [this](bool on) {
+        // In automatic mode the key flips the focused field, whatever the action showed.
+        if (m_typing && typingAutoActive()) on = !typingEnabled();
+        setTypingEnabled(on);
+    });
     m_typingMenu->addSeparator();
     m_typingLangGroup = new QActionGroup(this);
     m_typingLangGroup->setExclusive(true);
@@ -4850,8 +4870,14 @@ void MainWindow::buildMenus() {
         keyAct->setShortcut(d.key);
         keyAct->setShortcutContext(Qt::WidgetWithChildrenShortcut);
         m_tabs->addAction(keyAct);
-        auto *menuAct = view->addAction(QStringLiteral("%1    %2").arg(tr(d.text),
-                                        d.key.toString(QKeySequence::NativeText)));
+        auto *menuAct = view->addAction(QString());
+        const char *source = d.text;
+        const QKeySequence key = d.key;
+        auto label = [menuAct, source, key]() {
+            menuAct->setText(QStringLiteral("%1    %2").arg(tr(source), key.toString(QKeySequence::NativeText)));
+        };
+        label();
+        UiRetranslate::onSwitch(menuAct, label);
         const bool advance = d.advance;
         for (QAction *a : {keyAct, menuAct}) {
             a->setEnabled(false);
@@ -5099,15 +5125,18 @@ void MainWindow::buildMenus() {
     // horizontal lines so the groups visually separate.
     auto *feat = mb->addMenu(tr("&Tools"));
 
-    auto sectionHeader = [feat](const QString &title) {
-        auto *s = feat->addAction("── " + title + " ──────");
+    auto sectionHeader = [feat](const char *title) {
+        auto *s = feat->addAction(QString());
+        auto label = [s, title]() { s->setText("── " + tr(title) + " ──────"); };
+        label();
+        UiRetranslate::onSwitch(s, label);
         s->setEnabled(false);
         QFont f = s->font(); f.setWeight(QFont::DemiBold); f.setPointSize(f.pointSize() - 1);
         s->setFont(f);
         return s;
     };
 
-    sectionHeader(tr("AI"));
+    sectionHeader(QT_TR_NOOP("AI"));
 
     // --- Dock AI on the right (Cursor-style 3-column layout) ---
     auto *aiDockAct = feat->addAction(tr("Dock AI Assistant on Right    Ctrl+Alt+A"));
@@ -5149,7 +5178,7 @@ void MainWindow::buildMenus() {
     });
 
     feat->addSeparator();
-    sectionHeader(tr("Search"));
+    sectionHeader(QT_TR_NOOP("Search"));
 
     // --- Project Search — fast folder-wide file-name + content search ---
     auto *projectSearchAct = feat->addAction(tr("Project Search      Ctrl+Shift+G"));
@@ -5203,7 +5232,7 @@ void MainWindow::buildMenus() {
     });
 
     feat->addSeparator();
-    sectionHeader(tr("Workflow"));
+    sectionHeader(QT_TR_NOOP("Workflow"));
 
     // --- Terminal ---
     // Not checkable — every trigger opens a NEW terminal tab, so a
@@ -5633,6 +5662,8 @@ void MainWindow::buildMenus() {
         // to every editor + chrome (toolbar, tab bar, etc.). Pre-v0.1.42
         // the dialog wrote nothing to Config and nothing reapplied even
         // if it had — full theatre.
+        QObject::connect(&dlg, &PreferencesDialog::uiLanguageChosen,
+                         this, &MainWindow::applyUiLanguage);
         QObject::connect(&dlg, &PreferencesDialog::settingsApplied,
                          this, &MainWindow::applyConfigEverywhere);
         dlg.exec();
@@ -5836,7 +5867,7 @@ void MainWindow::buildMenus() {
     // dedicated Plugins menu that hosts user-installable .so/.dll/.dylib
     // extensions and the "How to write a plugin" documentation entry.
     feat->addSeparator();
-    sectionHeader(tr("Formatters"));
+    sectionHeader(QT_TR_NOOP("Formatters"));
     // v0.1.96 — platform-conventional config dir.
     QString pluginDir = Config::appConfigDir() + QStringLiteral("/plugins");
     m_pluginManager.loadPlugins(pluginDir);
@@ -7857,8 +7888,10 @@ void MainWindow::runStartupNow() {
     m_startupDone = true;
     scheduleRemoteOpenFlush();
 
-    // Phonetic typing comes back on only if it was on at the last quit.
-    if (!m_standaloneNoSession && Config::instance().typingOn) setTypingEnabled(true);
+    // Phonetic typing comes back on only if it was on at the last quit
+    // (window-wide mode; in automatic mode each field starts by its rule).
+    if (!m_standaloneNoSession && !typingAutoActive() && Config::instance().typingOn)
+        setTypingEnabled(true);
 
     // Clears BOTH marker stages (restoreSession's "<pid> <ms>" and the
     // "cliopen" overwrite above). Standalone windows and live-owner skips
@@ -7973,9 +8006,36 @@ void MainWindow::followSystemTheme(bool force) {
     watcher->setFuture(QtConcurrent::run(probe));
 }
 
+void MainWindow::applyUiLanguage(const QString &code) {
+    const QString wanted = code.isEmpty() ? UiLanguage::englishCode() : code;
+    const QString numerals = Config::instance().uiNumerals;
+    if (wanted == UiLanguage::inEffect() &&
+        npNativeDigitsWanted(wanted, numerals) == npNativeDigitsActive())
+        return;
+    UiRetranslate::switchTo(wanted, numerals);
+}
+
+// The texts this window computes from its state, rebuilt in the language now
+// in effect (QEvent::LanguageChange; every fixed tr() text is replaced by
+// UiRetranslate). A new interface language also brings its keyboard layout
+// and typing language, unless one was chosen since (Preferences clears them).
+void MainWindow::retranslateComputedTexts() {
+    const QString language = UiLanguage::inEffect();
+    const bool languageChanged = language != m_uiLanguageShown;
+    m_uiLanguageShown = language;
+    if (languageChanged && m_vkb && Config::instance().vkbLayout.isEmpty())
+        m_vkb->setLayoutForLanguage(language);
+    applyTypingSettings();  // the typing language follows the interface language
+    updateStatusBar();
+    updateTitle();
+}
+
 void MainWindow::changeEvent(QEvent *event) {
     QMainWindow::changeEvent(event);
     switch (event->type()) {
+    case QEvent::LanguageChange:
+        retranslateComputedTexts();
+        return;
     case QEvent::ThemeChange:
         followSystemTheme(true);
         return;
@@ -8184,7 +8244,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     if (m_vkb && m_vkb->isOpen()) m_vkb->saveState();
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();
-        Config::instance().typingOn = typingEnabled();
+        if (!typingAutoActive()) Config::instance().typingOn = typingEnabled();
         Config::instance().save();
     }
 
@@ -8294,9 +8354,12 @@ void MainWindow::applyThemeToAll(const Theme &t) {
     }
 
     // Status bar
-    if (m_statusBar)
+    if (m_statusBar) {
         m_statusBar->applyColors(t.statusBg.name(), t.statusFg.name(),
                                   t.tabBorder.name());
+        if (QToolButton *kbd = m_statusBar->keyboardToggle())
+            kbd->setIcon(VirtualKeyboard::toggleIcon(t.statusFg, QColor(Qt::white)));
+    }
 
     // Welcome tab doesn't listen for runtime theme changes — its child
     // widgets have baked-in stylesheets from welcomePalette() at
@@ -8582,15 +8645,31 @@ void MainWindow::toggleAiDock() {
     setAiDockVisible(!isAiDockVisible());
 }
 
-void MainWindow::setOnScreenKeyboardVisible(bool show) {
-    if (show && !m_vkb) {
+// A word picked from a typing popup (Enter, a click), the window's or the
+// on-screen keyboard's: Hindi suggestions for it, counting the keys it took
+// toward the completion threshold. (The word's own characters ask for none.)
+static void suggestAfterPickedWord(QWidget *target, const QString &, const QString &typed) {
+    if (auto *ed = qobject_cast<Editor *>(target)) ed->showUnicodeWordCompletion(true, int(typed.size()));
+}
+
+VirtualKeyboard *MainWindow::ensureOnScreenKeyboard() {
+    if (!m_vkb) {
         m_vkb = new VirtualKeyboard(this);
         m_vkb->setTargetFallback([this]() -> QWidget * { return currentEditor(); });
         connect(this, &MainWindow::themeChanged, m_vkb, &VirtualKeyboard::applyTheme);
+        connect(m_vkb, &VirtualKeyboard::wordPicked, this, &suggestAfterPickedWord);
         connect(m_vkb, &VirtualKeyboard::openChanged, this, [this](bool open) {
             if (m_vkbAct) m_vkbAct->setChecked(open);
+            if (m_statusBar && m_statusBar->keyboardToggle())
+                m_statusBar->keyboardToggle()->setChecked(open);
+            if (m_vkbHooks) m_vkbHooks->syncToggles(open);
         });
     }
+    return m_vkb;
+}
+
+void MainWindow::setOnScreenKeyboardVisible(bool show) {
+    if (show) ensureOnScreenKeyboard();
     if (!m_vkb) return;
     if (show) m_vkb->open();
     else m_vkb->dismiss();
@@ -9053,36 +9132,83 @@ void MainWindow::applyConfigEverywhere() {
     applyTypingSettings();
 }
 
-bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabled(); }
+bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabledFor(typingTarget()); }
+
+// Automatic typing is on when the preference says so, or (never changed) for
+// a Hindi interface. Read each time: the interface language may change.
+bool MainWindow::typingAutoActive() const {
+    return !npTypingSchemes().isEmpty() &&
+           npTypingAutoOn(Config::instance().typingAuto, UiLanguage::inEffect());
+}
+
+// The field or editor typing acts on: the focused one when the composer
+// filters it, else the current editor tab.
+QWidget *MainWindow::typingTarget() const {
+    if (m_typing)
+        if (QWidget *w = m_typing->attachedOwner(QApplication::focusWidget())) return w;
+    return m_tabs ? m_tabs->currentEditor() : nullptr;
+}
+
+// Whether typing starts on in `w` in automatic mode (nullopt: not automatic).
+// Editors: plain text and Markdown on, every other language off. The Find
+// dialog's search fields follow the current document (so "print" stays Latin
+// over a Python file), Go To and other number fields are off. The AI prompt and
+// a Noter note body are text.
+std::optional<bool> MainWindow::typingAutoFor(QWidget *w) const {
+    if (!w || !typingAutoActive()) return std::nullopt;
+    if (auto *ed = qobject_cast<Editor *>(w)) return npTypingAutoLanguage(ed->language());
+    if (!npTypingAutoField(w)) return false;
+    if (m_findDialog && m_findDialog->typingFields().contains(w)) {
+        Editor *doc = m_tabs ? m_tabs->currentEditor() : nullptr;
+        return !doc || npTypingAutoLanguage(doc->language());
+    }
+    return true;
+}
 
 void MainWindow::ensureTypingComposer() {
     if (m_typing) return;
     m_typing = new TypingComposer(&typingConvert, this);
+    m_typing->setAutoPolicy([this](QWidget *w) { return typingAutoFor(w); });
     attachTypingTargets();
-    connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) {
-        if (m_typingAct) m_typingAct->setChecked(typingEnabled());
-        updateTypingIndicator();
-    });
+    connect(m_typing, &TypingComposer::enabledChanged, this, [this](bool) { updateTypingIndicator(); });
+    // The indicator follows the focused field.
+    m_typingFocusConn =
+        connect(qApp, &QApplication::focusChanged, this, [this]() { updateTypingIndicator(); });
+    connect(m_typing, &TypingComposer::wordPicked, this, &suggestAfterPickedWord);
     applyTypingSettings();
 }
 
-// Every editor tab, the Find dialog's text fields and the AI prompt box.
+// Every editor tab, a Noter tab's note body, the Find dialog's text fields and
+// the AI prompt box.
 void MainWindow::attachTypingTargets() {
     if (!m_typing) return;
-    for (int i = 0; i < m_tabs->count(); ++i)
-        if (Editor *e = m_tabs->editorAt(i)) m_typing->attach(e);
+    for (int i = 0; i < m_tabs->count(); ++i) {
+        if (Editor *e = m_tabs->editorAt(i)) {
+            m_typing->attach(e);
+            // A language change can turn automatic typing on or off there.
+            connect(e, &Editor::documentIdentityChanged, this, &MainWindow::updateTypingIndicator,
+                    Qt::UniqueConnection);
+        } else if (auto *noter = qobject_cast<NotesPanel *>(m_tabs->widget(i))) {
+            if (noter->bodyEditor()) m_typing->attach(noter->bodyEditor());
+        }
+    }
     if (m_findDialog)
         for (QWidget *w : m_findDialog->typingFields()) m_typing->attach(w);
     if (m_aiDockPanel) m_typing->attach(m_aiDockPanel->promptInput());
+}
+
+// Widgets destroyed after ~MainWindow's body still send focus and hide events.
+void MainWindow::stopTypingCallbacks() {
+    disconnect(m_typingFocusConn);
+    if (m_typing) m_typing->setAutoPolicy({});
 }
 
 void MainWindow::setTypingEnabled(bool on) {
     if (on && npTypingSchemes().isEmpty()) on = false;
     if (on || m_typing) {
         ensureTypingComposer();
-        m_typing->setEnabled(on);
+        m_typing->setEnabledFor(typingTarget(), on);  // window-wide unless automatic there
     }
-    if (m_typingAct) m_typingAct->setChecked(typingEnabled());
     updateTypingIndicator();
 }
 
@@ -9091,6 +9217,14 @@ void MainWindow::applyTypingSettings() {
     const TypingScheme sc = npTypingSchemeFor(cfg.typingScheme, UiLanguage::inEffect());
     if (m_typingLangGroup)
         for (QAction *a : m_typingLangGroup->actions()) a->setChecked(a->data().toString() == sc.id);
+    // Automatic typing needs the composer from the start; switching the mode
+    // forgets the per-field choices of the last one.
+    const bool automatic = typingAutoActive();
+    if (automatic) ensureTypingComposer();  // re-enters once, with m_typing set
+    if (automatic != m_typingAutoWas) {
+        m_typingAutoWas = automatic;
+        if (m_typing) m_typing->clearUserChoices();
+    }
     if (m_typing) {
         m_typing->setScheme(sc.id);
         m_typing->setNativeDigits(sc.nativeDigits && cfg.uiNumerals != npNumeralsLatin());
@@ -9099,7 +9233,9 @@ void MainWindow::applyTypingSettings() {
     updateTypingIndicator();
 }
 
+// The indicator and the menu check show the state of the focused field or editor.
 void MainWindow::updateTypingIndicator() {
+    if (m_typingAct) m_typingAct->setChecked(typingEnabled());
     if (!m_statusBar) return;
     if (!typingEnabled()) {
         m_statusBar->updateTyping(QString());

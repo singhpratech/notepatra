@@ -10,6 +10,7 @@
 // that fit their keys.
 
 #include "mainwindow.h"
+#include "config.h"
 #include "aipanel.h"
 #include "dbconnections.h"
 #include "findreplace.h"
@@ -202,7 +203,7 @@ static bool physical(QWidget *w, quint32 scan, int key, const QString &text,
 static void testTables() {
     std::printf("-- layout tables\n");
     const QStringList ids = Vk::layoutIds();
-    EXPECT("20 layouts are bundled (" + QByteArray::number(ids.size()) + ")", ids.size() == 20);
+    EXPECT("21 layouts are bundled (" + QByteArray::number(ids.size()) + ")", ids.size() == 21);
     for (const QString &id : ids) {
         QFile f(":/keyboards/" + id + ".kbd");
         EXPECT(q(id + ": the file is bundled"), f.open(QIODevice::ReadOnly));
@@ -527,6 +528,21 @@ static void testClicks(MainWindow &mw, VirtualKeyboard *kb) {
         EXPECT("Pinyin: n i + third tone = nǐ (got \"" + q(ed->text()) + "\")", ed->text() == u("nǐ "));
     }
 
+    // Russian translit: US letters through the ru composer; ' is ь, Shift+3 (#) is ъ.
+    {
+        Editor *ed = freshTab(mw);
+        kb->setLayoutId("ru-translit");
+        clicks(kb, {"AB07", "AC01", "AD05", "AC11"});  // m a t '
+        EXPECT("Russian translit: the letters go to the composer", kb->composer()->isComposing());
+        click(kb, "space");
+        clicks(kb, {"AD09", "AB05", "shift", "AE03", "AD03", "AC08", "AD05", "space"});  // o b # e k t
+        settle();
+        EXPECT("Russian translit: mat' = мать, ob#ekt = объект (got \"" + q(ed->text()) + "\")",
+               ed->text() == u("мать объект "));
+        EXPECT("Russian translit: the window's own Phonetic Typing switch is untouched",
+               !mw.typingComposer() || !mw.typingComposer()->isEnabled());
+    }
+
     // Quick-insert row.
     {
         Editor *ed = freshTab(mw);
@@ -534,6 +550,45 @@ static void testClicks(MainWindow &mw, VirtualKeyboard *kb) {
         click(kb, "quick:0");
         click(kb, "quick:4");
         EXPECT("quick insert: क्षॐ (got \"" + q(ed->text()) + "\")", ed->text() == u("क्षॐ"));
+    }
+}
+
+// A word picked with Enter on a compose layout gets the suggestions a word
+// picked from the window's own typing popup gets (its characters, put in by
+// the composer, ask for none themselves).
+static void testComposeSuggestions(MainWindow &mw, VirtualKeyboard *kb) {
+    std::printf("-- a word picked on a compose layout gets word suggestions\n");
+    kb->setMode(VirtualKeyboard::ClickMode);
+    Config::instance().autoComplete = true;
+    Config::instance().autoCompleteThreshold = 3;
+    const auto listShown = [](Editor *ed) { return ed->SendScintilla(QsciScintillaBase::SCI_AUTOCACTIVE) != 0; };
+    {
+        Editor *ed = freshTab(mw);
+        ed->applyConfig();
+        kb->setLayoutId("hi-phonetic");
+        clicks(kb, {"AB06", "AC01", "AB07"});  // n a m
+        EXPECT("Hindi phonetic: composing", kb->composer()->isComposing());
+        click(kb, "enter");
+        settle();
+        EXPECT("Hindi phonetic: Enter puts the word in (" + q(ed->text()) + ")",
+               !ed->text().isEmpty() && ed->text().at(0).unicode() >= 0x0900 &&
+                   ed->text().at(0).unicode() <= 0x097F && !kb->composer()->isComposing());
+        EXPECT("Hindi phonetic: Hindi suggestions for it (" + q(ed->lastCompletionList().join(' ')) + ")",
+               listShown(ed) && !ed->lastCompletionList().isEmpty());
+        QTest::keyClick(ed, Qt::Key_Escape);
+    }
+    {
+        Editor *ed = freshTab(mw);
+        ed->applyConfig();
+        ed->setText(u("привет\n"));
+        ed->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+        kb->setLayoutId("ru-translit");
+        clicks(kb, {"AD10", "AD04", "AD08"});  // p r i
+        click(kb, "enter");
+        settle();
+        EXPECT("Russian translit: the document's привет is offered (" + q(ed->lastCompletionList().join(' ')) + ")",
+               listShown(ed) && ed->lastCompletionList().contains(u("привет")));
+        QTest::keyClick(ed, Qt::Key_Escape);
     }
 }
 
@@ -1163,6 +1218,9 @@ int main(int argc, char *argv[]) {
     testEngine();
     testScanCodes();
 
+    // Physical keys type Latin in every UI language: a Hindi interface would
+    // otherwise turn phonetic typing on by itself in text (test_typing_auto).
+    Config::instance().typingAuto = 0;
     MainWindow mw;
     mw.resize(1200, 800);
     mw.show();
@@ -1181,6 +1239,7 @@ int main(int argc, char *argv[]) {
 
     testTheme(kb);
     testClicks(mw, kb);
+    testComposeSuggestions(mw, kb);
     testNumerals(mw, kb);
     testFocus(mw, kb);
     testPhysical(mw, kb);

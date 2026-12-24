@@ -1,0 +1,174 @@
+# Russian translit (rust-core/src/translit/russian.rs has the table and the rules)
+# Every letter, lower case
+a	а
+b	б
+v	в
+w	в
+g	г
+d	д
+e	е
+yo	ё
+jo	ё
+zh	ж
+z	з
+i	и
+j	й
+k	к
+q	к
+l	л
+m	м
+n	н
+o	о
+p	п
+r	р
+s	с
+t	т
+u	у
+f	ф
+h	х
+kh	х
+c	ц
+ts	ц
+ch	ч
+sh	ш
+shh	щ
+shch	щ
+sch	щ
+a#	аъ
+a''	аъ
+y	ы
+a'	аь
+e'	э
+yu	ю
+ju	ю
+ya	я
+ja	я
+ye	е
+je	е
+x	кс
+x	х	in
+# Every letter, upper case
+A	А
+B	Б
+V	В
+G	Г
+D	Д
+E	Е
+Yo	Ё
+YO	Ё
+Zh	Ж
+ZH	Ж
+Z	З
+I	И
+J	Й
+K	К
+L	Л
+M	М
+N	Н
+O	О
+P	П
+R	Р
+S	С
+T	Т
+U	У
+F	Ф
+H	Х
+Kh	Х
+C	Ц
+Ts	Ц
+Ch	Ч
+CH	Ч
+Sh	Ш
+SH	Ш
+Shh	Щ
+SHCH	Щ
+AB#	АБЪ
+MAT'	МАТЬ
+Y	Ы
+E'	Э
+Yu	Ю
+YU	Ю
+Ya	Я
+YA	Я
+# Signs: soft, hard, and at the start of a word (kept as typed)
+mat'	мать
+den'	день
+druz'ya	друзья
+pod#ezd	подъезд
+pod''ezd	подъезд
+ob#yasnenie	объяснение
+ob''yasnenie	объяснение
+'	'
+#	#
+''	''
+# Ambiguity: y + vowel after a consonant
+obyasnenie	обяснение
+obyasnenie	обьяснение	in
+obyasnenie	объяснение	in
+pyat'	пять
+novye	новые
+novye	новье	in
+statya	статья	in
+yolka	ёлка
+ljod	лёд
+moya	моя
+moyo	моё
+yesli	если
+# y as ы and й
+my	мы
+moy	мой
+novyj	новый
+novyy	новый
+krasnyj	красный
+Dmitriy	Дмитрий
+dajte	дайте
+dayte	дайте
+# ts, sch, sh, x, e
+tsar'	царь
+otets	отец
+tsvet	цвет
+stantsiya	станция
+detskij	детский
+detskij	децкий	in
+detstvo	детство
+uchitsya	учится
+kazhetsya	кажется
+otsyuda	отсюда
+otsyuda	оцюда	in
+schuka	щука
+schitat'	считать	in
+shema	схема	in
+taksi	такси
+eto	ето
+eto	это	in
+e'to	это
+poe't	поэт
+tak	так
+# Words and case
+privet	привет
+Privet	Привет
+PRIVET	ПРИВЕТ
+mir	мир
+spasibo	спасибо
+zhurnal	журнал
+Zhurnal	Журнал
+shhuka	щука
+shchuka	щука
+khorosho	хорошо
+horosho	хорошо
+chelovek	человек
+Moskva	Москва
+zdravstvujte	здравствуйте
+segodnya	сегодня
+yazyk	язык
+russkij	русский
+vyuga	вьюга	in
+schast'ye	счастье	in
+zhizn'	жизнь
+pochemu	почему
+shchi	щи
+ehat'	ехать
+# Digits and other text pass through
+2024	2024
+kniga2	книга2
+café	цафé

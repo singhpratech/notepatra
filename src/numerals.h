@@ -19,10 +19,11 @@
 // the search history file get from a result row, MCP/AI/wire text, logs and
 // files.
 //
-// Set once at startup (main.cpp, from the UI language actually installed and
-// Config::uiNumerals); a change in Preferences takes effect at the next start,
-// like the language. Header-only so every test target that compiles a file
-// using it links without listing another source.
+// Set at startup (main.cpp, from the UI language actually installed and
+// Config::uiNumerals) and again when Preferences changes either, at once,
+// like the language (UiRetranslate::switchTo; the texts showing numbers are
+// rebuilt on QEvent::LanguageChange). Header-only so every test target that
+// compiles a file using it links without listing another source.
 //
 // Apply these where a number is formatted for display, never to a whole
 // translated sentence (it may carry a file name, a query or a path whose

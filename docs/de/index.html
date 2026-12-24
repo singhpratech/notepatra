@@ -84,8 +84,8 @@
       "operatingSystem": ["Linux", "Windows", "macOS"],
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
-      "description": "Nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust, gebaut für das KI-Zeitalter. Das reine Programm ist auf allen Plattformen ~18 MB groß (18.3 MB unter Linux x64); die Lite-Downloads sind 5.3 MB (Linux x64 tar.gz), 28.8 MB (macOS-DMG mit mitgeliefertem Qt) und 45.5 MB (Windows-MSI mit mitgelieferten Qt-DLLs) groß. 238 Dateitypen. 82 Sprach-Lexer. Reparatur für JSON / HTML / SQL. Die Auswahlliste der KI-Seitenleiste bietet sechs Backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte URL und erreicht so jeden OpenAI-kompatiblen Server. Für immer kostenlos. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.139",
+      "description": "Nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust, gebaut für das KI-Zeitalter. Das reine Programm ist auf allen Plattformen ~18 MB groß (18.3 MB unter Linux x64); die Lite-Downloads sind 7.7 MB (Linux x64 tar.gz), 31.1 MB (macOS-DMG mit mitgeliefertem Qt) und 50.5 MB (Windows-MSI mit mitgelieferten Qt-DLLs) groß. 238 Dateitypen. 82 Sprach-Lexer. Reparatur für JSON / HTML / SQL. Die Auswahlliste der KI-Seitenleiste bietet sechs Backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte URL und erreicht so jeden OpenAI-kompatiblen Server. Für immer kostenlos. Linux, Windows, macOS.",
+      "softwareVersion": "0.1.140",
       "fileSize": "18.3 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Wie groß ist das Notepatra-Programm?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Das reine Notepatra-Programm ist auf allen Plattformen ~18 MB groß (18.3 MB unter Linux x64). Download-Größen der aktuellen v0.1.139: 5.3 MB Linux x64 tar.gz, 5.0 MB Linux ARM64 tar.gz, 28.8 MB macOS-DMG (mit mitgeliefertem Qt), 45.5 MB Windows-MSI / 33.5 MB NSIS / 38.3 MB portables ZIP (mit mitgelieferten Qt- und QScintilla-DLLs). Nach der Installation unter Windows belegt Notepatra ~75-85 MB auf dem Datenträger, weil das MSI die mitgelieferten Qt5-DLLs und die QScintilla-DLL aus dem komprimierten Paket entpackt — das ist bei jedem Installer einer Qt-App normal. Unter Linux bleibt die Installation winzig (~18.3 MB auf dem Datenträger, nur das Programm), weil Qt5 aus den Paketquellen Ihrer Distribution kommt. Je nach Plattform belegt Notepatra ~18.3–85 MB."
+            "text": "Das reine Notepatra-Programm ist auf allen Plattformen ~18 MB groß (18.3 MB unter Linux x64). Download-Größen der aktuellen v0.1.140: 7.7 MB Linux x64 tar.gz, 7.4 MB Linux ARM64 tar.gz, 31.1 MB macOS-DMG (mit mitgeliefertem Qt), 50.5 MB Windows-MSI / 35.6 MB NSIS / 40.5 MB portables ZIP (mit mitgelieferten Qt- und QScintilla-DLLs). Nach der Installation unter Windows belegt Notepatra ~75-85 MB auf dem Datenträger, weil das MSI die mitgelieferten Qt5-DLLs und die QScintilla-DLL aus dem komprimierten Paket entpackt — das ist bei jedem Installer einer Qt-App normal. Unter Linux bleibt die Installation winzig (~18.3 MB auf dem Datenträger, nur das Programm), weil Qt5 aus den Paketquellen Ihrer Distribution kommt. Je nach Plattform belegt Notepatra ~18.3–85 MB."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Welche Sprachen und Dateitypen unterstützt Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Stand v0.1.139 unterstützt Notepatra 238 Dateitypen mit 82 Sprach-Lexern: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore und viele mehr."
+            "text": "Stand v0.1.140 unterstützt Notepatra 238 Dateitypen mit 82 Sprach-Lexern: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore und viele mehr."
           }
         },
         {
@@ -230,8 +230,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Notepatra v0.1.139 herunterladen">
-        v0.1.139 herunterladen ↓
+    <a id="sticky-cta" href="#download" aria-label="Notepatra v0.1.140 herunterladen">
+        v0.1.140 herunterladen ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -276,9 +276,9 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.139 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.140 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Der Code-Editor für das KI-Zeitalter</h1>
-        <p>Kleines natives Programm (~18 MB ohne Beigaben, ~5.3 MB komprimiert unter Linux). C++ und Rust. 238 Dateitypen · 82 Sprach-Lexer. Formatierer für JSON / HTML / SQL; JSON und Klammern werden nur dort repariert, wo die Korrektur eindeutig ist, sonst hilft die lokale KI. <strong>Standardmäßig lokale KI; Cloud-LLMs nur, wenn Sie sie einschalten.</strong> Oder wählen Sie die <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Version „Local AI“</a>, die Verbindungen zu öffentlichen KI-Diensten schon technisch verweigert. <strong>Neu in v0.1.139:</strong> die Oberfläche in zehn Sprachen, phonetische Eingabe, eine Bildschirmtastatur, eine Auswahl für Emojis und Symbole, und Durchläufe des KI-Assistenten, die im Kontextfenster des Modells bleiben. <strong>MCP:</strong> Die 119 Tools des <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-Servers</a> (Bearbeiten, Tabs, Git, SQL, Noter, REST; jeden Schreibzugriff genehmigen Sie) verbinden Claude, Codex oder jeden anderen MCP-Client direkt mit Ihrem Editor.</p>
+        <p>Kleines natives Programm (~18 MB ohne Beigaben, ~7.7 MB komprimiert unter Linux). C++ und Rust. 238 Dateitypen · 82 Sprach-Lexer. Formatierer für JSON / HTML / SQL; JSON und Klammern werden nur dort repariert, wo die Korrektur eindeutig ist, sonst hilft die lokale KI. <strong>Standardmäßig lokale KI; Cloud-LLMs nur, wenn Sie sie einschalten.</strong> Oder wählen Sie die <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Version „Local AI“</a>, die Verbindungen zu öffentlichen KI-Diensten schon technisch verweigert. <strong>Neu in v0.1.140:</strong> die Oberflächensprache wechselt sofort, ohne Neustart; phonetische Eingabe für Russisch; eine Bildschirmtastatur, die jedes Feld und jeden Dialog erreicht; und Hindi-Eingabe, die sich selbst einschaltet, mit Wortvorschlägen auf Hindi. <strong>MCP:</strong> Die 119 Tools des <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-Servers</a> (Bearbeiten, Tabs, Git, SQL, Noter, REST; jeden Schreibzugriff genehmigen Sie) verbinden Claude, Codex oder jeden anderen MCP-Client direkt mit Ihrem Editor.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Installationsbefehl nach Betriebssystem">
@@ -311,7 +311,7 @@
             <div>
                 <div class="section-label">10 Sprachen</div>
                 <h2 id="speaks-title">Notepatra spricht Ihre Sprache</h2>
-                <p>Menüs, Dialoge, der KI-Bereich und die Einstellungen, auf Englisch und in neun weiteren Sprachen. Wählen Sie Ihre unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>; die Änderung wird beim nächsten Start von Notepatra wirksam.</p>
+                <p>Menüs, Dialoge, der KI-Bereich und die Einstellungen, auf Englisch und in neun weiteren Sprachen. Wählen Sie Ihre unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>; die Änderung wird sofort wirksam, ohne Neustart.</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -388,13 +388,13 @@
         <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">Dateitypen</div></div>
         <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">Sprach-Lexer</div></div>
         <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">Grenze für vollständiges Laden</div></div>
-        <div class="stat"><div class="stat-number"><span>149</span></div><div class="stat-label">Regressionstest-Suiten</div></div>
+        <div class="stat"><div class="stat-number"><span>153</span></div><div class="stat-label">Regressionstest-Suiten</div></div>
         <div class="stat"><div class="stat-number"><span>0</span></div><div class="stat-label">Electron</div></div>
     </div>
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Download v0.1.139</div>
+        <div class="section-label">Download v0.1.140</div>
         <div class="section-title">Mit einem Befehl installieren oder direkt herunterladen</div>
         <div class="section-desc">Installationsskripte, die Ihr System selbst erkennen, oder Sie wählen Ihre Plattform unter GitHub Releases. Die App hat keine Telemetrie und kein Tracking. Einfach ein Programm.</div>
 
@@ -462,7 +462,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Notepatra v0.1.139 holen →
+                Notepatra v0.1.140 holen →
               </a>
             </div>
 
@@ -505,7 +505,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #a87bc4; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Notepatra Local AI v0.1.139 holen →
+                Notepatra Local AI v0.1.140 holen →
               </a>
             </div>
           </div>
@@ -520,26 +520,26 @@
             <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux x64</h4>
-                <p>Programm · 5.3 MB .tar.gz</p>
+                <p>Programm · 7.7 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux ARM64</h4>
-                <p>aarch64 · Raspberry Pi 5 · 5.0 MB .tar.gz</p>
+                <p>aarch64 · Raspberry Pi 5 · 7.4 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🍎</div>
                 <h4>macOS Apple Silicon</h4>
-                <p>M1 / M2 / M3 / M4 · 28.8 MB .dmg</p>
+                <p>M1 / M2 / M3 / M4 · 31.1 MB .dmg</p>
                 <p class="download-note">Noch nicht notarisiert. Beim ersten Start: einmal öffnen, dann Systemeinstellungen › Datenschutz &amp; Sicherheit › Trotzdem öffnen (macOS 15+); unter macOS 14 und älter Rechtsklick › Öffnen.</p>
                 <span class="download-btn">.dmg</span>
             </a>
             <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🪟</div>
                 <h4>Windows x64</h4>
-                <p>38.3 MB zip · 45.5 MB MSI · 33.5 MB setup.exe</p>
+                <p>40.5 MB zip · 50.5 MB MSI · 35.6 MB setup.exe</p>
                 <p class="download-note">Noch nicht mit Authenticode signiert. Wenn SmartScreen warnt: Weitere Informationen › Trotzdem ausführen.</p>
                 <span class="download-btn">.zip / .msi / .exe</span>
             </a>
@@ -675,7 +675,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — Ihr Editor, lesbar für Ihre KI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 TOOLS · v0.1.139</span></h3>
+                <h3>MCP — Ihr Editor, lesbar für Ihre KI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 TOOLS · v0.1.140</span></h3>
                 <p>Ein eingebauter <strong>Model-Context-Protocol-Server</strong> (<code>notepatra-mcp</code>) verbindet die Assistenten, die Sie ohnehin nutzen — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> und jeden MCP-Client — mit dem laufenden Editor. <strong>119 Tools in drei Stufen</strong>: Lesen (Tabs, Suche, Noter, Git, SQL, gespeicherte Verbindungen, reine Text-Tools), Handeln (Öffnen, Navigieren, Steuerung von Tabs und Ansicht, Diagramme, Charts) und Schreiben (Bearbeiten, Speichern, Noter, git commit und push, SQL-Änderungen, REST-Anfragen). <em>Jeder</em> Schreibzugriff zeigt eine <strong>Karte „Genehmigen / Ablehnen“ im Editor</strong> und tut nichts, bis Sie auf „Genehmigen“ klicken. Standardmäßig lokal: Der Server baut selbst keine Netzwerkverbindungen auf; Tools, die eine gespeicherte Datenbankverbindung nutzen, sprechen mit dieser Datenbank. <a href="/mcp.html" style="color: var(--c-accent);">Zur MCP-Dokumentation (Englisch) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -924,73 +924,63 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.139 <span class="latest-pill">AKTUELL</span></div>
+                    <div class="version-tag">v0.1.140 <span class="latest-pill">AKTUELL</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-23</span>
+                        <span>· <strong>Die Oberflächensprache ohne Neustart wechseln, phonetische Eingabe für Russisch, eine Bildschirmtastatur, die jedes Feld und jeden Dialog erreicht, und Hindi-Eingabe, die sich selbst einschaltet, mit Wortvorschlägen auf Hindi.</strong></span>
+                        <span>· Lite (Standard, ohne Beigaben) + Full · Linux · macOS (inkl. Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h5>Neu — die Sprache wechselt sofort</h5>
+                        <ul>
+                            <li>OK oder Anwenden unter Einstellungen › Optionen › Allgemein › Sprache wechselt die Oberflächensprache sofort in allen Fenstern. Ohne Neustart: Ihre Tabs, Änderungen, der Rückgängig-Verlauf und das Gespräch mit der KI bleiben, wie sie sind.</li>
+                            <li>Die Ziffern-Einstellung für Hindi wirkt ebenfalls sofort, und eine neue Oberflächensprache bringt ihre eigene Eingabesprache und ihr Layout der Bildschirmtastatur mit.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Neu — in Ihrer Sprache schreiben</h5>
+                        <ul>
+                            <li>Phonetische Eingabe für Russisch aus lateinischen Buchstaben (Translit): <code>privet</code> → привет. Die Bildschirmtastatur bekommt ein russisches Translit-Layout, insgesamt 21 Layouts.</li>
+                            <li>Die Bildschirmtastatur schreibt in jedes Textfeld, jeden Dialog und die Befehlszeile des Terminals, mit einer Tastatur-Schaltfläche in der Statusleiste und in Dialogen; <code>Ctrl+Alt+K</code> funktioniert auch bei offenem Dialog.</li>
+                            <li>Mit der Hindi-Oberfläche schaltet sich die phonetische Eingabe in reinem Text, Markdown, Noter und im KI-Eingabefeld selbst ein und bleibt im Code aus; eine Option in den Optionen steuert das. Hindi-Wörter bekommen Vorschläge aus Ihren Dokumenten und aus einer eingebauten Liste mit 50.000 Wörtern.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Behoben</h5>
+                        <ul>
+                            <li>Die Optionen ließen sich gar nicht mehr speichern, wenn eine früher gespeicherte KI-Base-URL <code>http://</code> zu einem Host außerhalb Ihres Netzwerks verwendete. Die Base URL wird jetzt nur geprüft, wenn Sie sie ändern, Namen im Heimnetz gelten als lokal, und die Warnung sagt klar, wann Ihr Schlüssel unverschlüsselt übertragen würde.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h5>Was Ihnen auffallen kann</h5>
+                        <ul>
+                            <li>Mit der Hindi-Oberfläche werden lateinische Buchstaben in einem Tab mit reinem Text zu Devanagari; <code>Ctrl+Shift+Space</code> schaltet die Eingabe dort aus.</li>
+                            <li>Die Tastatur erreicht die Dateidialoge des Systems und die Auswahl für Emojis und Symbole nicht; dort funktionieren Ihre echten Tasten weiterhin.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.140">Release-Seite</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Vollständiges Changelog</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.140">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.139</div>
                     <div class="version-meta">
                         <span>2026-12-23</span>
                         <span>· <strong>Die Oberfläche in zehn Sprachen, phonetische Eingabe, eine Bildschirmtastatur, eine Auswahl für Emojis und Symbole, und Durchläufe des KI-Assistenten, die im Kontextfenster des Modells bleiben.</strong></span>
                         <span>· Lite (Standard, ohne Beigaben) + Full · Linux · macOS (inkl. Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h5>Neu — die Oberfläche in zehn Sprachen</h5>
-                        <ul>
-                            <li>English, <span lang="zh-CN">简体中文</span>, <span lang="ja">日本語</span>, <span lang="ko">한국어</span>, हिन्दी, français, español, Deutsch, português (Brasil) und русский. Wählen Sie Ihre unter Einstellungen › Optionen › Allgemein › Sprache; die Änderung wird beim nächsten Start von Notepatra wirksam. Vereinfachtes Chinesisch wurde in Issue #59 gewünscht.</li>
-                            <li>Auf Hindi zeigt Notepatra seine Zahlen mit Devanagari-Ziffern; Optionen › Allgemein › Sprache › Ziffern stellt 0–9 wieder her.</li>
-                            <li>Noter bleibt auf Englisch. Was MCP-Clients und KI-Modelle erhalten, bleibt auf Englisch.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Neu — in Ihrer Sprache schreiben</h5>
-                        <ul>
-                            <li>Phonetische Eingabe (<code>Ctrl+Shift+Space</code>, standardmäßig aus): Hindi und acht weitere indische Sprachen, Koreanisch, japanische Kana, chinesisches Pinyin mit Tonzeichen sowie Akzente für Französisch, Spanisch, Deutsch und Portugiesisch.</li>
-                            <li>Bildschirmtastatur (<code>Ctrl+Alt+K</code>): 20 Layouts, mit der Maus oder Ihrer eigenen Tastatur, schwebend oder angedockt, auf Wunsch durchscheinend.</li>
-                            <li>Emojis &amp; Symbole (<code>Ctrl+Shift+;</code>) und <code>Alt+X</code>, das einen Hex-Code in sein Zeichen umwandelt und zurück.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>KI-Assistent und MCP</h5>
-                        <ul>
-                            <li>Lange Durchläufe bleiben im Kontextfenster des Modells, und ein Hinweis sagt, was gekürzt wurde. Eine Anfrage, die zum Senden zu groß ist, wird mit einem Hinweis zur Abhilfe abgelehnt; Ihre Frage und Ihre Datei kommen mit „Erneut versuchen“ zurück.</li>
-                            <li>Eine genehmigte SQL-Änderung läuft nur auf der Verbindung, für die sie genehmigt wurde, ebenso MCP <code>execute_sql</code>. Ein möglicher Absturz im Data-Modus ist behoben.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Behoben</h5>
-                        <ul>
-                            <li>Git-Bereich: „Verwerfen“ (Discard) auf einer nicht verfolgten Datei mit <code>?</code> oder <code>*</code> im Namen konnte andere Dateien löschen.</li>
-                            <li>Eine Taste, die mehrere Zeichen auf einmal eingibt, beendet die App nicht mehr. Beim Speichern von Text, den eine Kodierung nicht aufnehmen kann, wird „Als UTF-8 speichern“ angeboten, statt Fragezeichen zu schreiben.</li>
-                            <li>Der SQL-Formatierer behält Nicht-ASCII-Text, Namen in Anführungszeichen und Kommentare bei und gibt die Eingabe lieber unverändert zurück, als ihre Bedeutung zu ändern.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h5>Was Ihnen auffallen kann</h5>
-                        <ul>
-                            <li>In der englischen Oberfläche öffnet sich das Menü Settings mit <code>Alt+G</code>.</li>
-                            <li>Das Lite-Binary für Linux x64 ist jetzt etwa 18 MB groß, weil die Sprachen und die Eingabedaten eingebaut sind.</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.139">Release-Seite</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Vollständiges Changelog</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.139">Commits</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.138</div>
-                    <div class="version-meta">
-                        <span>2026-12-20</span>
-                        <span>· <strong>Datenbanknamen werden immer in Anführungszeichen gesetzt, und die Prüfung von SQL aus dem KI-Assistenten und aus MCP-Clients ist strenger.</strong></span>
-                        <span>· Lite (Standard, ohne Beigaben) + Full · Linux · macOS (inkl. Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.138">Release-Seite</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Vollständiges Changelog</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.138">Commits</a>
                 </div>
             </div>
 
@@ -1034,7 +1024,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Was ist Notepatra?</h3>
-                <p>Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust für die leistungskritischen Pfade (E/A per Memory-Mapping, Suche mit Aho-Corasick, Myers-Diff, Formatierer). Läuft unter Linux x64 / ARM64, macOS auf Apple Silicon und Windows x64, alles aus einer einzigen Codebasis. Reines Programm ~18 MB, keine Electron-Laufzeit, keine Telemetrie, kein Konto erforderlich. Lokale KI ist eingebaut: Wählen Sie Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI oder Ollama Cloud. Stand v0.1.139: 238 Dateitypen · 82 Sprach-Lexer, ein Datenanalyse-Modus, der sofort mit CSV-Dateien und einer SQLite-Engine im Arbeitsspeicher funktioniert (der Full-Download bringt auf jeder Plattform die DuckDB-Engine v1.1.3 mit), ein agentischer Programmiermodus mit den Tools read / list / search / write / apply_diff, „Entwerfen“ (Composer) für mehrere Dateien + Inline-Bearbeitung mit Ctrl+I, mehrere Cursor, KI-gesteuerte Git-Tools (nur lesend: status / diff / log / branch / show).</p>
+                <p>Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust für die leistungskritischen Pfade (E/A per Memory-Mapping, Suche mit Aho-Corasick, Myers-Diff, Formatierer). Läuft unter Linux x64 / ARM64, macOS auf Apple Silicon und Windows x64, alles aus einer einzigen Codebasis. Reines Programm ~18 MB, keine Electron-Laufzeit, keine Telemetrie, kein Konto erforderlich. Lokale KI ist eingebaut: Wählen Sie Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI oder Ollama Cloud. Stand v0.1.140: 238 Dateitypen · 82 Sprach-Lexer, ein Datenanalyse-Modus, der sofort mit CSV-Dateien und einer SQLite-Engine im Arbeitsspeicher funktioniert (der Full-Download bringt auf jeder Plattform die DuckDB-Engine v1.1.3 mit), ein agentischer Programmiermodus mit den Tools read / list / search / write / apply_diff, „Entwerfen“ (Composer) für mehrere Dateien + Inline-Bearbeitung mit Ctrl+I, mehrere Cursor, KI-gesteuerte Git-Tools (nur lesend: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card">
                 <h3>Ist das wirklich kostenlos? Wo ist der Haken?</h3>
@@ -1050,7 +1040,7 @@
             </div>
             <div class="feature-card">
                 <h3>Wie groß ist das Programm?</h3>
-                <p>Das reine Programm ist auf allen Plattformen <strong>~18 MB</strong> groß (18.3 MB unter Linux x64). Download-Größen von v0.1.139: <strong>5.3 MB</strong> Linux x64 tar.gz · <strong>5.0 MB</strong> Linux ARM64 tar.gz · <strong>28.8 MB</strong> macOS-DMG · <strong>45.5 MB</strong> Windows-MSI / <strong>33.5 MB</strong> NSIS / <strong>38.3 MB</strong> portables ZIP. <strong>Nach der Installation unter Windows</strong> wächst der Platzbedarf auf ~75-85 MB, weil das MSI die mitgelieferten Qt5- und QScintilla-DLLs aus dem komprimierten Paket entpackt — normal für jeden Installer auf Qt-Basis. Unter Linux bleibt es winzig (~18 MB auf dem Datenträger), weil Qt ein Systempaket ist; macOS und Windows bringen Qt- und QScintilla-DLLs mit, damit das Programm überall läuft.</p>
+                <p>Das reine Programm ist auf allen Plattformen <strong>~18 MB</strong> groß (18.3 MB unter Linux x64). Download-Größen von v0.1.140: <strong>7.7 MB</strong> Linux x64 tar.gz · <strong>7.4 MB</strong> Linux ARM64 tar.gz · <strong>31.1 MB</strong> macOS-DMG · <strong>50.5 MB</strong> Windows-MSI / <strong>35.6 MB</strong> NSIS / <strong>40.5 MB</strong> portables ZIP. <strong>Nach der Installation unter Windows</strong> wächst der Platzbedarf auf ~75-85 MB, weil das MSI die mitgelieferten Qt5- und QScintilla-DLLs aus dem komprimierten Paket entpackt — normal für jeden Installer auf Qt-Basis. Unter Linux bleibt es winzig (~18 MB auf dem Datenträger), weil Qt ein Systempaket ist; macOS und Windows bringen Qt- und QScintilla-DLLs mit, damit das Programm überall läuft.</p>
             </div>
             <div class="feature-card">
                 <h3>Landet mein Code in der Cloud?</h3>
@@ -1058,7 +1048,7 @@
             </div>
             <div class="feature-card">
                 <h3>Für welche Sprachen bietet Notepatra Syntaxhervorhebung?</h3>
-                <p>238 Dateitypen über <strong>82 Sprach-Lexer</strong>, Stand v0.1.139 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile und mehr. Jeder Lexer kennt die Syntax zum Kommentieren / Auskommentieren / Blockkommentieren (Ctrl+/ für Zeilen, Ctrl+Shift+Q für Blöcke) und wird über die Dateiendung korrekt zugeordnet.</p>
+                <p>238 Dateitypen über <strong>82 Sprach-Lexer</strong>, Stand v0.1.140 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL (6 Dialekt-Voreinstellungen), JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile und mehr. Jeder Lexer kennt die Syntax zum Kommentieren / Auskommentieren / Blockkommentieren (Ctrl+/ für Zeilen, Ctrl+Shift+Q für Blöcke) und wird über die Dateiendung korrekt zugeordnet.</p>
             </div>
             <div class="feature-card">
                 <h3>Welche Zeichenkodierungen werden unterstützt?</h3>

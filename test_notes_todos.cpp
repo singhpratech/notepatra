@@ -19,6 +19,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QTextStream>
 
 #include <cstdio>
@@ -180,6 +181,10 @@ static void test_due_groups(const QString &workDir) {
     NotesTodos n(workDir + "/groups.db");
     EXPECT("open()", n.open(nullptr));
 
+    // "Today" needs a due time after now on the same date; in the last
+    // two minutes before midnight none exists, so wait for the new day.
+    while (QDateTime::currentDateTime().addSecs(120).date() != QDate::currentDate())
+        QThread::sleep(5);
     const QDateTime now = QDateTime::currentDateTime();
     auto isoLocal = [](const QDateTime &dt) {
         return dt.toString("yyyy-MM-ddTHH:mm");

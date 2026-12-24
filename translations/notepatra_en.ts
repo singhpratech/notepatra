@@ -4,7 +4,7 @@
 <context>
     <name>AIPanel</name>
     <message numerus="yes">
-        <location filename="../src/aipanel.cpp" line="+2560"/>
+        <location filename="../src/aipanel.cpp" line="+2561"/>
         <source>Ollama: %n model(s) detected · using %1</source>
         <extracomment>%n = number of models, %1 = selected model</extracomment>
         <translation>
@@ -13,7 +13,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+802"/>
+        <location line="+811"/>
         <source>%n tab(s)</source>
         <translation>
             <numerusform>%n tab</numerusform>
@@ -111,7 +111,7 @@
 <context>
     <name>DiagramEditor</name>
     <message numerus="yes">
-        <location filename="../src/diagram/diagram_editor.cpp" line="+200"/>
+        <location filename="../src/diagram/diagram_editor.cpp" line="+204"/>
         <source>%n node(s)</source>
         <translation>
             <numerusform>%n node</numerusform>
@@ -139,7 +139,7 @@
 <context>
     <name>Editor</name>
     <message numerus="yes">
-        <location filename="../src/editor.cpp" line="+585"/>
+        <location filename="../src/editor.cpp" line="+605"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -151,7 +151,7 @@
 <context>
     <name>FindReplaceDialog</name>
     <message numerus="yes">
-        <location filename="../src/findreplace.cpp" line="+812"/>
+        <location filename="../src/findreplace.cpp" line="+811"/>
         <source>Count: %n match(es) for &quot;%1&quot;</source>
         <translation>
             <numerusform>Count: %n match for &quot;%1&quot;</numerusform>
@@ -168,7 +168,7 @@
     </message>
     <message numerus="yes">
         <location line="+55"/>
-        <location line="+291"/>
+        <location line="+293"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n hit</numerusform>
@@ -176,9 +176,9 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-290"/>
+        <location line="-292"/>
         <location line="+198"/>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n file</numerusform>
@@ -186,7 +186,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-135"/>
+        <location line="-137"/>
         <source>Replace All: %n occurrence(s) replaced</source>
         <translation>
             <numerusform>Replace All: %n occurrence replaced</numerusform>
@@ -202,7 +202,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+147"/>
+        <location line="+149"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>Marked first %1 of %n occurrence — capped for performance on large files</numerusform>
@@ -248,7 +248,7 @@
 <context>
     <name>FormatterPanel</name>
     <message numerus="yes">
-        <location filename="../src/fmtpanel.cpp" line="+473"/>
+        <location filename="../src/fmtpanel.cpp" line="+485"/>
         <source>%n comma(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
         <translation>
@@ -304,7 +304,7 @@
 <context>
     <name>GitPanel</name>
     <message numerus="yes">
-        <location filename="../src/gitpanel.cpp" line="+1104"/>
+        <location filename="../src/gitpanel.cpp" line="+1108"/>
         <source>… and %n more</source>
         <translation>
             <numerusform>… and %n more</numerusform>
@@ -347,7 +347,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6754"/>
+        <location filename="../src/mainwindow.cpp" line="+6785"/>
         <source>Macro played %n time(s).</source>
         <translation>
             <numerusform>Macro played %n time.</numerusform>
@@ -680,7 +680,7 @@
 <context>
     <name>SqlNotebookWidget</name>
     <message numerus="yes">
-        <location filename="../src/sql_notebook.cpp" line="+49"/>
+        <location filename="../src/sql_notebook.cpp" line="+50"/>
         <source>... (%n more lines)</source>
         <extracomment>Shown under a cut-off SQL cell preview; %n is the number of hidden lines.</extracomment>
         <translation>
@@ -689,7 +689,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+590"/>
+        <location line="+594"/>
         <source>%n row(s) in %1 ms (truncated: showing the first %2 rows)</source>
         <translation>
             <numerusform>%n row in %1 ms (truncated: showing the first %2 rows)</numerusform>

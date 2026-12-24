@@ -13,6 +13,7 @@
 #include <QSet>
 #include <QVector>
 #include <functional>
+#include <optional>
 #include "tabmanager.h"
 #include "statusbar.h"
 #include "fileexplorer.h"
@@ -42,6 +43,7 @@ class NotesPanel;
 class NotesReminderEngine;
 class PreviewPane;
 class VirtualKeyboard;
+class VkWindowHooks;
 class TypingComposer;
 class QActionGroup;
 class EmojiPicker;
@@ -58,10 +60,15 @@ public:
     Editor *currentEditor();
 
     // Phonetic typing in this window (the language is global, in Config).
-    // The composer exists only once typing was first turned on.
+    // The composer exists only once typing was first turned on, or from the
+    // start when it turns on by itself in text (typingAutoActive()).
+    // typingEnabled()/setTypingEnabled() act on the focused text field or
+    // editor (typingTarget()): per field in automatic mode, else window-wide.
     TypingComposer *typingComposer() const { return m_typing; }
     bool typingEnabled() const;
     void setTypingEnabled(bool on);
+    bool typingAutoActive() const;
+    QWidget *typingTarget() const;
 
     // ── Workspace roots ──────────────────────────────────────────────────
     //
@@ -164,6 +171,10 @@ public:
     // and a dry run that returns right after counting, before any network.
     int updateChecksStartedForTest() const { return m_updateChecksStarted; }
     void setUpdateCheckDryRunForTest(bool on) { m_updateCheckDryRunForTest = on; }
+
+    // Puts an interface language (and the Numbers choice in Config) in
+    // effect now, in every window: Preferences OK / Apply.
+    void applyUiLanguage(const QString &code);
 
     // Tools > On-Screen Keyboard (created on first use).
     void setOnScreenKeyboardVisible(bool show);
@@ -293,10 +304,15 @@ private:
     QMenu *m_typingMenu = nullptr;
     QAction *m_typingAct = nullptr;
     QActionGroup *m_typingLangGroup = nullptr;
+    bool m_typingAutoWas = false;
+    QMetaObject::Connection m_typingFocusConn;
+    // From the destructor: the composer and qApp stop calling into this window.
+    void stopTypingCallbacks();
     void ensureTypingComposer();
     void attachTypingTargets();
     void applyTypingSettings();
     void updateTypingIndicator();
+    std::optional<bool> typingAutoFor(QWidget *w) const;
     PluginManager m_pluginManager;
     QTimer *m_autoSaveTimer = nullptr;
     QTimer *m_wordCountTimer = nullptr;
@@ -431,6 +447,11 @@ private:
 
     VirtualKeyboard *m_vkb = nullptr;
     QAction *m_vkbAct = nullptr;
+    VkWindowHooks *m_vkbHooks = nullptr;  // shortcut + toggles in every window
+    VirtualKeyboard *ensureOnScreenKeyboard();
+
+    QString m_uiLanguageShown;  // the interface language this window last showed
+    void retranslateComputedTexts();
 };
 
 #endif

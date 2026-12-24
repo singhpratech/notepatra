@@ -208,6 +208,8 @@ public:
     bool isCodingMode() const;
     // The prompt box (phonetic typing composes into it).
     QPlainTextEdit *promptInput() const { return m_customInput; }
+    // The model list has not answered yet (the box still shows "detecting").
+    bool detectingModels() const;
 
     // v0.1.110 — the model the user currently has selected (empty if none /
     // not ready). Lets other surfaces (e.g. the Ctrl+I inline-edit dialog)

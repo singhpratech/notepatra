@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li>Abra <strong>Configurações › Preferências…</strong></li>
             <li>Na aba <strong>Geral</strong>, em <strong>Idioma</strong>, escolha o seu idioma em <strong>Idioma da interface</strong>.</li>
-            <li>Clique em <strong>OK</strong>. O novo idioma entra em vigor na próxima vez que o Notepatra for iniciado.</li>
+            <li>Clique em <strong>OK</strong>. O novo idioma entra em vigor na hora, sem reiniciar.</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>Troque quando quiser</h3>
-                <p>Altere em <strong>Configurações › Preferências › Geral › Idioma</strong>. A mudança entra em vigor na próxima vez que o Notepatra for iniciado, e o inglês está sempre na lista.</p>
+                <p>Altere em <strong>Configurações › Preferências › Geral › Idioma</strong>. A mudança entra em vigor assim que você clica em OK ou Aplicar, sem reiniciar, e o inglês está sempre na lista.</p>
             </div>
             <div class="feature-card">
                 <h3>A IA e o MCP continuam em inglês</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>Uma opção para voltar ao 0–9</h3>
-                <p>Com o híndi selecionado, Preferências › Geral › Idioma mostra <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Escolha <span lang="hi">अंग्रेज़ी (123)</span> para os algarismos do dia a dia; assim como o idioma, a mudança vale a partir da próxima inicialização.</p>
+                <p>Com o híndi selecionado, Preferências › Geral › Idioma mostra <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Escolha <span lang="hi">अंग्रेज़ी (123)</span> para os algarismos do dia a dia; assim como o idioma, a mudança vale na hora.</p>
             </div>
             <div class="feature-card">
                 <h3>Devanágari em tamanho normal</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>Os botões do Qt em híndi</h3>
                 <p>O Qt não traz tradução para o híndi dos próprios botões, então o Notepatra traz a sua: as caixas de diálogo padrão dizem <span lang="hi">ठीक है</span> e <span lang="hi">रद्द करें</span>, e não OK e Cancel.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Digitação que liga sozinha</h3>
+                <p>Com o híndi selecionado, a digitação fonética liga sozinha onde você escreve texto: arquivos de texto simples e Markdown, abas novas, Noter e a caixa de mensagem da IA. Ela fica desligada em arquivos de código e em campos de número, URL e senha. <kbd>Ctrl+Shift+Space</kbd> continua ligando ou desligando onde você está, e <strong>Ligar a digitação fonética automaticamente em texto</strong>, em Preferências › Geral › Idioma, liga ou desliga esse comportamento.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Sugestões de palavras em híndi</h3>
+                <p>Ao digitar uma palavra em híndi no editor, uma lista curta sugere como terminá-la: primeiro palavras do arquivo que você está escrevendo, depois dos seus outros arquivos abertos, depois de uma lista de 50.000 palavras comuns do híndi incluída no Notepatra.</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">Todos os outros idiomas usam os algarismos 0–9 do dia a dia.</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch <span class="note">alemão</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">tremas, ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">português (Brasil)</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">acentos</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span> <span class="note">chinês simplificado</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">tons do pinyin</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">russo</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">russo</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">transliteração</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">A digitação fonética também cobre marati, bengali, tâmil, télugo, guzerate, punjabi, canarês e malaiala, embora a interface ainda não esteja traduzida para esses idiomas.</p>
@@ -203,11 +211,12 @@
                     <li>Primeiro o híndi, depois marati, bengali, tâmil, télugo, guzerate, punjabi, canarês e malaiala.</li>
                     <li>Hangul coreano, kana japonês e pinyin chinês com marcas de tom.</li>
                     <li>Acentos para francês, espanhol, alemão e português: <code>e'</code> → é, <code>u"</code> → ü.</li>
+                    <li>Russo em cirílico a partir da transliteração: <span lang="ru">privet → привет</span>.</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>Teclado virtual</h3>
-                <p>Um teclado flutuante para cada idioma suportado, que abre com <kbd>Ctrl+Alt+K</kbd>. Clique nas teclas com o mouse, ou digite no seu próprio teclado: cada tecla escreve o que o layout que você escolheu tem no mesmo lugar, e acende. Você pode movê-lo, redimensioná-lo, deixá-lo transparente ou encaixá-lo na parte de baixo da janela. Útil quando o seu teclado não tem a tecla da letra de que você precisa.</p>
+                <p>Um teclado flutuante para cada idioma suportado, que abre com <kbd>Ctrl+Alt+K</kbd>. Clique nas teclas com o mouse, ou digite no seu próprio teclado: cada tecla escreve o que o layout que você escolheu tem no mesmo lugar, e acende. Você pode movê-lo, redimensioná-lo, deixá-lo transparente ou encaixá-lo na parte de baixo da janela. Útil quando o seu teclado não tem a tecla da letra de que você precisa. Ele tem 21 layouts e digita em qualquer campo de texto, caixa de diálogo e na linha de comando do terminal; um botão de teclado na barra de status e em cada caixa de diálogo o abre.</p>
             </div>
             <div class="feature-card">
                 <h3>Emoji e símbolos</h3>

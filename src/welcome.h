@@ -44,7 +44,12 @@ signals:
     void actionOpenMenu(const QString &menuName);  // e.g. "AIAssistant", "Terminal"
     void actionDismissForever();
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
+    QScrollArea *m_scroll = nullptr;
+    QWidget *buildContent();
     void buildHeroSection(QVBoxLayout *parent);
     void buildQuickActions(QVBoxLayout *parent);
     void buildRecentFiles(QVBoxLayout *parent);

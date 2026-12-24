@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li><strong>設定 › 環境設定…</strong>を開きます。</li>
             <li><strong>全般</strong>タブの<strong>言語</strong>で、<strong>インターフェイス言語</strong>から使いたい言語を選びます。</li>
-            <li><strong>OK</strong>をクリックします。新しい言語はNotepatraの次回起動時に反映されます。</li>
+            <li><strong>OK</strong>をクリックします。新しい言語はすぐに反映されます。再起動は不要です。</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>いつでも切り替え可能</h3>
-                <p><strong>設定 › 環境設定 › 全般 › 言語</strong>で変更できます。変更はNotepatraの次回起動時に反映されます。英語はいつでも一覧から選べます。</p>
+                <p><strong>設定 › 環境設定 › 全般 › 言語</strong>で変更できます。変更は［OK］か［適用］をクリックするとすぐに反映され、再起動は不要です。英語はいつでも一覧から選べます。</p>
             </div>
             <div class="feature-card">
                 <h3>AIとMCPは英語のまま</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>スイッチひとつで0–9に</h3>
-                <p>ヒンディー語を選ぶと、環境設定 › 全般 › 言語に<span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>が表示されます。普段使いの数字にするには<span lang="hi">अंग्रेज़ी (123)</span>を選びます。言語と同じく、次回の起動時に反映されます。</p>
+                <p>ヒンディー語を選ぶと、環境設定 › 全般 › 言語に<span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>が表示されます。普段使いの数字にするには<span lang="hi">अंग्रेज़ी (123)</span>を選びます。言語と同じく、すぐに反映されます。</p>
             </div>
             <div class="feature-card">
                 <h3>デーヴァナーガリーを本来の大きさで</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>Qtのボタンもヒンディー語で</h3>
                 <p>Qtには自身のボタンのヒンディー語訳が含まれていないため、Notepatraが独自に用意しています。標準ダイアログには、OKとCancelではなく<span lang="hi">ठीक है</span>と<span lang="hi">रद्द करें</span>が表示されます。</p>
+            </div>
+            <div class="feature-card">
+                <h3>自動でオンになる入力</h3>
+                <p>ヒンディー語を選ぶと、文章を書く場所では音訳入力が自動でオンになります。プレーンテキストとMarkdownのファイル、新しいタブ、Noter、AIプロンプトです。コードのファイルや、数値・URL・パスワードの入力欄ではオフのままです。<kbd>Ctrl+Shift+Space</kbd>で今いる場所のオン・オフを切り替えられ、環境設定 › 全般 › 言語の<strong>テキストでは音訳入力を自動でオンにする</strong>でこの動作をオン・オフできます。</p>
+            </div>
+            <div class="feature-card">
+                <h3>ヒンディー語の単語候補</h3>
+                <p>エディターでヒンディー語の単語を入力すると、続きの候補が短い一覧で表示されます。まず書いているファイルの単語、次にほかの開いているファイルの単語、最後にNotepatraに組み込まれたよく使われるヒンディー語50,000語の一覧から候補が出ます。</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">ほかの言語ではすべて、普段使いの0–9の数字を使います。</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch <span class="note">ドイツ語</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">ウムラウト、ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">ポルトガル語（ブラジル）</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">アクセント記号</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span> <span class="note">簡体字中国語</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">ピンインの声調</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">ロシア語</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">ロシア語</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">翻字</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">フォネティック入力は、マラーティー語、ベンガル語、タミル語、テルグ語、グジャラート語、パンジャーブ語、カンナダ語、マラヤーラム語にも対応しています。ただし、これらの言語へのインターフェイスの翻訳はまだありません。</p>
@@ -203,11 +211,12 @@
                     <li>まずヒンディー語、そしてマラーティー語、ベンガル語、タミル語、テルグ語、グジャラート語、パンジャーブ語、カンナダ語、マラヤーラム語。</li>
                     <li>韓国語のハングル、日本語のかな、声調記号付きの中国語ピンイン。</li>
                     <li>フランス語、スペイン語、ドイツ語、ポルトガル語のアクセント記号：<code>e'</code> → é、<code>u"</code> → ü。</li>
+                    <li>翻字（ラテン文字）からキリル文字のロシア語：<span lang="ru">privet → привет</span>。</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>仮想キーボード</h3>
-                <p>対応するすべての言語で使える、フローティング表示のキーボードです。<kbd>Ctrl+Alt+K</kbd>で開きます。マウスでキーをクリックすることも、手元のキーボードで入力することもできます。手元のキーを押すと、選んだ配列で同じ位置にある文字が入力され、そのキーが光ります。移動、サイズ変更、半透明表示ができ、ウィンドウ下部にドッキングすることもできます。必要な文字のキーが手元のキーボードにないときに便利です。</p>
+                <p>対応するすべての言語で使える、フローティング表示のキーボードです。<kbd>Ctrl+Alt+K</kbd>で開きます。マウスでキーをクリックすることも、手元のキーボードで入力することもできます。手元のキーを押すと、選んだ配列で同じ位置にある文字が入力され、そのキーが光ります。移動、サイズ変更、半透明表示ができ、ウィンドウ下部にドッキングすることもできます。必要な文字のキーが手元のキーボードにないときに便利です。21種類の配列があり、すべてのテキスト欄、ダイアログ、ターミナルのコマンドラインに入力できます。ステータスバーと各ダイアログのキーボードボタンから開けます。</p>
             </div>
             <div class="feature-card">
                 <h3>絵文字と記号</h3>

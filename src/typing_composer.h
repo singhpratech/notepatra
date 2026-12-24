@@ -3,6 +3,7 @@
 #ifndef NOTEPATRA_TYPING_COMPOSER_H
 #define NOTEPATRA_TYPING_COMPOSER_H
 
+#include <QHash>
 #include <QObject>
 #include <QPointer>
 #include <QRect>
@@ -10,6 +11,7 @@
 #include <QStringList>
 
 #include <functional>
+#include <optional>
 
 class QKeyEvent;
 class QsciLexer;
@@ -39,8 +41,25 @@ public:
     bool isAttached(QWidget *w) const;
 
     // Turning typing off (or changing the scheme) commits a pending word first.
+    // The switch for every widget, as long as no automatic policy answers.
     void setEnabled(bool on);
     bool isEnabled() const { return m_enabled; }
+
+    // Automatic typing: `policy` says per widget whether typing is on there by
+    // default (std::nullopt: not automatic, setEnabled() decides as before). A
+    // widget the user flipped with setEnabledFor() keeps that choice.
+    using AutoPolicy = std::function<std::optional<bool>(QWidget *)>;
+    void setAutoPolicy(AutoPolicy policy) { m_autoPolicy = std::move(policy); }
+    bool isAutomaticFor(QWidget *w) const;
+    // Whether typing is on in `w` (null: the window-wide switch).
+    bool isEnabledFor(QWidget *w) const;
+    // Turns typing on or off in `w` and remembers it as the user's choice
+    // (without a policy answer for `w`: the window-wide switch).
+    void setEnabledFor(QWidget *w, bool on);
+    bool hasUserChoice(QWidget *w) const { return m_userChoice.contains(w); }
+    void clearUserChoices() { m_userChoice.clear(); }
+    // The attached widget `obj` belongs to (an editor for its viewport), or null.
+    QWidget *attachedOwner(QObject *obj) const { return ownerOf(obj); }
     void setConverter(Converter convert) { m_convert = std::move(convert); }
     void setScheme(const QString &scheme);
     QString scheme() const { return m_scheme; }
@@ -72,6 +91,9 @@ public:
 
 signals:
     void enabledChanged(bool on);
+    // A word was picked with Enter or a click (not Space or punctuation): it is
+    // in `target` with the caret right after it. `typed` is the Latin input.
+    void wordPicked(QWidget *target, const QString &word, const QString &typed);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *ev) override;
@@ -86,7 +108,7 @@ private:
     void startOrAppend(QWidget *w, const QString &text);
     void watchTarget(QWidget *w);
     void refresh();
-    void commit(QString word, QKeyEvent *trailing);
+    void commit(QString word, QKeyEvent *trailing, bool picked = false);
     void cancel();
     void select(int index);
     void placePopup();
@@ -105,6 +127,8 @@ private:
     QList<QMetaObject::Connection> m_watch;
     QString m_snapshot;
     QSet<QWidget *> m_attached;
+    AutoPolicy m_autoPolicy;
+    QHash<QWidget *, bool> m_userChoice;
     TypingPopup *m_popup = nullptr;
 };
 

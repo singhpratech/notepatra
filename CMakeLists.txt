@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Notepatra VERSION 0.1.139 LANGUAGES CXX)
+project(Notepatra VERSION 0.1.140 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -78,6 +78,9 @@ if(MSVC)
     # Force-include a one-line shim before every TU's Qt headers. The shim is a
     # no-op (#if-guarded out) on every other toolchain. See src/msvc_stdext_shim.h.
     add_compile_options(/FI${CMAKE_CURRENT_SOURCE_DIR}/src/msvc_stdext_shim.h)
+    # Compile a target's sources in parallel (one cl.exe per core); without it
+    # MSBuild compiles one file at a time and the Windows CI job takes ~3 h.
+    add_compile_options(/MP)
 endif()
 
 # ── Platform detection ──
@@ -247,6 +250,9 @@ list(APPEND SOURCES resources/keyboards.qrc)
 
 # v0.1.139 — Emoji & Symbols table (scripts/gen_emoji_table.py), zlib in the binary.
 list(APPEND SOURCES resources/emoji.qrc)
+# v0.1.140 — Hindi word list for word suggestions (scripts/hindi_words/gen.py),
+# zlib in the binary, read on the first Devanagari suggestion.
+list(APPEND SOURCES resources/hindi.qrc)
 
 set(HEADERS
     src/mainwindow.h
@@ -760,6 +766,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_indent_guide_theme
     add_executable(test_indent_guide_theme
         test_indent_guide_theme.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
         ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
@@ -3622,11 +3629,52 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard.cpp")
     message(STATUS "Regression test enabled — target: test_vkeyboard")
 endif()
 
+# ── On-Screen Keyboard everywhere: every field, dialog, the terminal, modal dialogs ──
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_vkeyboard_everywhere.cpp")
+    set(VKEYBOARD_EVERYWHERE_SOURCES ${SOURCES})
+    list(FILTER VKEYBOARD_EVERYWHERE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_vkeyboard_everywhere test_vkeyboard_everywhere.cpp
+        ${VKEYBOARD_EVERYWHERE_SOURCES} ${HEADERS})
+    add_dependencies(test_vkeyboard_everywhere rust_core)
+    target_compile_definitions(test_vkeyboard_everywhere PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_vkeyboard_everywhere PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_vkeyboard_everywhere PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_vkeyboard_everywhere PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_vkeyboard_everywhere PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_vkeyboard_everywhere PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_vkeyboard_everywhere PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_vkeyboard_everywhere PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_vkeyboard_everywhere)
+    set_tests_properties(test_vkeyboard_everywhere PROPERTIES
+        LABELS "integration;keyboard;mainwindow" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_vkeyboard_everywhere")
+endif()
+
 # ── Text commit helper: typed text through the keyboard path (text_commit.h) ──
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit
         test_text_commit.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
         ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
@@ -3881,12 +3929,13 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ollama_stream.cpp"
     add_executable(test_ollama_stream
         test_ollama_stream.cpp
         src/ollama.cpp
+        src/ollamastatus.h
         src/ai_interaction_log.cpp
         src/credscrub.cpp
         src/network_policy.cpp
     )
     target_include_directories(test_ollama_stream PRIVATE ${CMAKE_SOURCE_DIR}/src)
-    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql)
+    target_link_libraries(test_ollama_stream PRIVATE Qt5::Core Qt5::Network Qt5::Sql Qt5::Widgets)
     notepatra_add_qt_test(test_ollama_stream)
     set_tests_properties(test_ollama_stream PROPERTIES LABELS "unit;ollama;unicode" TIMEOUT 120)
 endif()
@@ -4486,6 +4535,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
         src/preferences.cpp
         src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
+        src/hindi_words.cpp      # Editor's Hindi word suggestions
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
         src/gitgutter.cpp
         src/git_hunk_apply.cpp
@@ -5151,6 +5201,22 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression tests enabled — targets: test_i18n, test_i18n_render, test_i18n_plurals")
 endif()
 
+# v0.1.140 — Preferences > AI Base URL: a stored http:// public URL no longer
+# blocks OK/Apply, a new one is still refused; home-network names
+# (single label, .home.arpa, .ts.net) pass the http check but not the strict
+# cloud-free rule (test_preferences_base_url.cpp).
+if(NOTEPATRA_BUILD_TESTS)
+    add_executable(test_preferences_base_url test_preferences_base_url.cpp src/ui_language.cpp
+        src/preferences.cpp src/network_policy.cpp src/preferences.h)
+    target_include_directories(test_preferences_base_url PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_preferences_base_url PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::Network Qt5::Test)
+    notepatra_add_qt_test(test_preferences_base_url)
+    set_tests_properties(test_preferences_base_url PROPERTIES
+        LABELS "unit;security;network-policy;preferences" TIMEOUT 60)
+    message(STATUS "Regression test enabled — target: test_preferences_base_url")
+endif()
+
 # v0.1.139 — every bundled language (and the pseudo-locale) on the real UI:
 # missing glyphs and duplicate top-level mnemonics fail; clipping, menu-bar
 # overflow and in-menu mnemonic clashes are reported (test_i18n_ui_audit.cpp).
@@ -5197,6 +5263,50 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_i18n_ui_audit")
 endif()
 
+# v0.1.140 — the interface language switches live (Preferences OK / Apply):
+# one window switched through every language and back must show exactly
+# the texts of a fresh window in that language, with the user's tabs, edits,
+# AI prompt, Find text, terminal and keyboard intact (test_i18n_live_switch.cpp).
+if(NOTEPATRA_BUILD_TESTS)
+    set(I18N_LIVE_SOURCES ${SOURCES})
+    list(FILTER I18N_LIVE_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_i18n_live_switch test_i18n_live_switch.cpp ${I18N_LIVE_SOURCES} ${HEADERS})
+    add_dependencies(test_i18n_live_switch rust_core)
+    target_compile_definitions(test_i18n_live_switch PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_i18n_live_switch PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_i18n_live_switch PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_i18n_live_switch PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_i18n_live_switch PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_i18n_live_switch PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_i18n_live_switch PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_i18n_live_switch PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_i18n_live_switch PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_i18n_live_switch PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_i18n_live_switch PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_i18n_live_switch PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_i18n_live_switch COMMAND $<TARGET_FILE:test_i18n_live_switch>)
+    set_tests_properties(test_i18n_live_switch PROPERTIES
+        LABELS "integration;i18n;mainwindow"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_i18n_live_switch")
+endif()
+
 # v0.1.139 — Numbers setting (src/numerals.h): Devanagari digits in the
 # numbers the app reports under the Hindi UI (status bar with ASCII label
 # properties, Find counts, Search Results), ASCII under Hindi + latin and
@@ -5238,6 +5348,48 @@ if(NOTEPATRA_BUILD_TESTS)
     notepatra_add_qt_test(test_numerals)
     set_tests_properties(test_numerals PROPERTIES LABELS "integration;i18n;mainwindow" TIMEOUT 180)
     message(STATUS "Regression test enabled — target: test_numerals")
+endif()
+
+# v0.1.140 — phonetic typing on by itself in text under the Hindi interface
+# (src/typing_auto.h, MainWindow typing wiring, Preferences) and Hindi word
+# suggestions (src/hindi_words.*, resources/hindi/hi_words.txt). Real
+# MainWindows with the real engine; links the catalogues to install en, hi.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_auto.cpp")
+    set(TYPING_AUTO_SOURCES ${SOURCES})
+    list(FILTER TYPING_AUTO_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_typing_auto test_typing_auto.cpp ${TYPING_AUTO_SOURCES} ${HEADERS})
+    add_dependencies(test_typing_auto rust_core)
+    target_compile_definitions(test_typing_auto PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_typing_auto PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_typing_auto PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_typing_auto PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_typing_auto PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_typing_auto PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_typing_auto PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_typing_auto PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_typing_auto PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_typing_auto PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_typing_auto PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_typing_auto PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_typing_auto)
+    set_tests_properties(test_typing_auto PROPERTIES
+        LABELS "regression;editor;typing;i18n" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_typing_auto")
 endif()
 
 # v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,

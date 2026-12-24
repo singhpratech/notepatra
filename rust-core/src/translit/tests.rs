@@ -91,6 +91,7 @@ corpus_test!(corpus_ko_2set, "ko-2set", "ko-2set.tsv", 40);
 corpus_test!(corpus_ko_rr, "ko-rr", "ko-rr.tsv", 40);
 corpus_test!(corpus_ja, "ja-kana", "ja-kana.tsv", 80);
 corpus_test!(corpus_zh, "zh-pinyin", "zh-pinyin.tsv", 60);
+corpus_test!(corpus_ru, "ru", "ru.tsv", 150);
 
 #[test]
 fn debug_dump() {

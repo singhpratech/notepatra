@@ -4,6 +4,7 @@
 
 #include <QAbstractSocket>
 #include <QHostAddress>
+#include <QStringList>
 
 namespace NotepatraNetworkPolicy {
 
@@ -77,6 +78,99 @@ bool isPrivateNetworkHost(const QUrl &url) {
         return true;
     }
     return isPrivateNetworkHost(url.host());
+}
+
+// A label resolvers (inet_aton) read as a number: "3405803781", "0xCB007105".
+static bool isNumericLabel(const QString &label) {
+    QString digits = label;
+    bool hex = false;
+    if (digits.startsWith(QLatin1String("0x"))) {
+        digits = digits.mid(2);
+        hex = true;
+    }
+    for (const QChar c : digits) {
+        const bool ok = (c >= QLatin1Char('0') && c <= QLatin1Char('9')) ||
+                        (hex && c >= QLatin1Char('a') && c <= QLatin1Char('f'));
+        if (!ok) return false;
+    }
+    return true;
+}
+
+static bool hostMatchesHomeName(const QString &host) {
+    QString h = host.toLower();
+    const bool absolute = h.endsWith(QLatin1Char('.'));
+    if (absolute) h.chop(1);  // one FQDN trailing dot
+    if (h.isEmpty()) return false;
+    const QStringList labels = h.split(QLatin1Char('.'));
+    // "ai." is the absolute name "ai": a top-level domain in public DNS,
+    // never looked up through the local search suffix.
+    if (absolute && labels.size() == 1) return false;
+    for (const QString &label : labels) {
+        if (label.isEmpty() || label.size() > 63) return false;
+        for (const QChar c : label) {
+            const bool ok = (c >= QLatin1Char('a') && c <= QLatin1Char('z')) ||
+                            (c >= QLatin1Char('0') && c <= QLatin1Char('9')) ||
+                            c == QLatin1Char('-') || c == QLatin1Char('_');
+            if (!ok) return false;
+        }
+    }
+    if (labels.size() == 1) return !isNumericLabel(labels.first());
+    // At least one label in front of the suffix: "home.arpa" / "ts.net" alone are not.
+    if (labels.size() >= 3 && h.endsWith(QLatin1String(".home.arpa"))) return true;
+    if (labels.size() >= 3 && h.endsWith(QLatin1String(".ts.net"))) return true;
+    return false;
+}
+
+bool isHomeNetworkHost(const QString &host) {
+    if (host.isEmpty()) return false;
+    if (isPrivateNetworkHost(host)) return true;
+    // An IP literal (bracketed or not) counts only through the private ranges.
+    if (host.startsWith(QLatin1Char('[')) || !QHostAddress(host).isNull()) return false;
+    return hostMatchesHomeName(host);
+}
+
+bool isHomeNetworkHost(const QUrl &url) {
+    return isPrivateNetworkHost(url) || isHomeNetworkHost(url.host());
+}
+
+AiHttpHosts aiHttpHostsForBuild() {
+#ifdef NOTEPATRA_NO_CLOUD
+    return AiHttpHosts::PrivateOnly;
+#else
+    return AiHttpHosts::Home;
+#endif
+}
+
+AiBaseUrlVerdict checkAiBaseUrl(const QString &proposed, const QString &stored) {
+    return checkAiBaseUrl(proposed, stored, aiHttpHostsForBuild());
+}
+
+AiBaseUrlVerdict checkAiBaseUrl(const QString &proposedText, const QString &stored, AiHttpHosts http) {
+    const QString proposed = proposedText.trimmed();
+    if (proposed.isEmpty() || proposed == stored.trimmed()) return AiBaseUrlVerdict::Accept;
+
+    const QUrl probe = QUrl::fromUserInput(proposed);
+    if (!probe.isValid() || probe.host().isEmpty() ||
+        (probe.scheme() != QLatin1String("http") && probe.scheme() != QLatin1String("https")))
+        return AiBaseUrlVerdict::Invalid;
+    if (probe.scheme() == QLatin1String("http") &&
+        !(http == AiHttpHosts::Home ? isHomeNetworkHost(probe) : isPrivateNetworkHost(probe)))
+        return AiBaseUrlVerdict::InsecureHttp;
+
+    static const char *const kVendorSuffixes[] = {
+        "openai.com", "openai.azure.com", "openrouter.ai", "anthropic.com", "googleapis.com",
+        "ollama.com", "mistral.ai",       "groq.com",      "cohere.ai",
+    };
+    const QString host = probe.host().toLower();
+    for (const char *suffix : kVendorSuffixes) {
+        const QLatin1String s(suffix);
+        if (host == s || host.endsWith(QLatin1Char('.') + QString(s)))
+            return AiBaseUrlVerdict::Accept;
+    }
+    // The strict rule here: a home name is fine for plain http, but it is
+    // still a host DNS chooses, so a key goes there only after a Yes.
+    if (!isPrivateNetworkHost(probe)) return AiBaseUrlVerdict::ConfirmNonVendor;
+    return AiBaseUrlVerdict::Accept;
 }
 
 }  // namespace NotepatraNetworkPolicy

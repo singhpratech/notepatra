@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li>Öffnen Sie <strong>Einstellungen › Optionen…</strong></li>
             <li>Wählen Sie auf der Registerkarte <strong>Allgemein</strong> im Bereich <strong>Sprache</strong> Ihre Sprache unter <strong>Sprache der Benutzeroberfläche</strong>.</li>
-            <li>Klicken Sie auf <strong>OK</strong>. Die neue Sprache wird beim nächsten Start von Notepatra wirksam.</li>
+            <li>Klicken Sie auf <strong>OK</strong>. Die neue Sprache wird sofort wirksam, ohne Neustart.</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>Jederzeit umschalten</h3>
-                <p>Ändern Sie sie unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>. Die Änderung wird beim nächsten Start von Notepatra wirksam, und Englisch steht immer in der Liste.</p>
+                <p>Ändern Sie sie unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>. Die Änderung wird wirksam, sobald Sie auf OK oder Anwenden klicken, ohne Neustart, und Englisch steht immer in der Liste.</p>
             </div>
             <div class="feature-card">
                 <h3>KI und MCP bleiben auf Englisch</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>Ein Schalter zurück zu 0–9</h3>
-                <p>Ist Hindi ausgewählt, zeigt Optionen › Allgemein › Sprache den Schalter <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Wählen Sie <span lang="hi">अंग्रेज़ी (123)</span> für die gewohnten Ziffern; wie die Sprache wird auch diese Einstellung beim nächsten Start wirksam.</p>
+                <p>Ist Hindi ausgewählt, zeigt Optionen › Allgemein › Sprache den Schalter <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>. Wählen Sie <span lang="hi">अंग्रेज़ी (123)</span> für die gewohnten Ziffern; wie die Sprache wird auch diese Einstellung sofort wirksam.</p>
             </div>
             <div class="feature-card">
                 <h3>Devanagari in voller Größe</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>Die Schaltflächen von Qt auf Hindi</h3>
                 <p>Qt liefert für seine eigenen Schaltflächen keine Hindi-Übersetzung mit, also bringt Notepatra eine mit: Standarddialoge zeigen <span lang="hi">ठीक है</span> und <span lang="hi">रद्द करें</span> statt OK und Cancel.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Eingabe, die sich selbst einschaltet</h3>
+                <p>Ist Hindi ausgewählt, schaltet sich die phonetische Eingabe dort selbst ein, wo Sie Text schreiben: in Text- und Markdown-Dateien, neuen Tabs, Noter und im KI-Eingabefeld. In Code-Dateien sowie in Zahlen-, URL- und Passwortfeldern bleibt sie aus. <kbd>Ctrl+Shift+Space</kbd> schaltet sie weiterhin dort ein oder aus, wo Sie gerade sind, und <strong>Phonetische Eingabe in Text automatisch einschalten</strong> unter Optionen › Allgemein › Sprache schaltet dieses Verhalten ein oder aus.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Wortvorschläge auf Hindi</h3>
+                <p>Wenn Sie im Editor ein Hindi-Wort tippen, schlägt eine kurze Liste vor, wie es weitergeht: zuerst Wörter aus der Datei, in der Sie schreiben, dann aus Ihren anderen geöffneten Dateien, dann aus einer in Notepatra eingebauten Liste von 50.000 häufigen Hindi-Wörtern.</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">Alle anderen Sprachen verwenden die gewohnten Ziffern 0–9.</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch</td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">Umlaute, ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">Portugiesisch (Brasilien)</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">Akzente</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span> <span class="note">Vereinfachtes Chinesisch</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">Pinyin-Töne</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">Russisch</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">Russisch</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">Translit</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">Die phonetische Eingabe umfasst außerdem Marathi, Bengalisch, Tamil, Telugu, Gujarati, Punjabi, Kannada und Malayalam, auch wenn die Oberfläche noch nicht in diese Sprachen übersetzt ist.</p>
@@ -203,11 +211,12 @@
                     <li>Zuerst Hindi, dann Marathi, Bengalisch, Tamil, Telugu, Gujarati, Punjabi, Kannada und Malayalam.</li>
                     <li>Koreanisches Hangul, japanisches Kana und chinesisches Pinyin mit Tonzeichen.</li>
                     <li>Akzente für Französisch, Spanisch, Deutsch und Portugiesisch: <code>e'</code> → é, <code>u"</code> → ü.</li>
+                    <li>Russisch in kyrillischer Schrift aus Translit: <span lang="ru">privet → привет</span>.</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>Bildschirmtastatur</h3>
-                <p>Eine schwebende Tastatur für jede unterstützte Sprache, die sich mit <kbd>Ctrl+Alt+K</kbd> öffnet. Klicken Sie die Tasten mit der Maus an oder tippen Sie auf Ihrer eigenen Tastatur: Jede Taste schreibt, was im gewählten Layout an derselben Stelle liegt, und leuchtet auf. Sie lässt sich verschieben, in der Größe ändern, durchsichtig machen oder unten im Fenster andocken. Praktisch, wenn Ihre Tastatur keine Taste für den benötigten Buchstaben hat.</p>
+                <p>Eine schwebende Tastatur für jede unterstützte Sprache, die sich mit <kbd>Ctrl+Alt+K</kbd> öffnet. Klicken Sie die Tasten mit der Maus an oder tippen Sie auf Ihrer eigenen Tastatur: Jede Taste schreibt, was im gewählten Layout an derselben Stelle liegt, und leuchtet auf. Sie lässt sich verschieben, in der Größe ändern, durchsichtig machen oder unten im Fenster andocken. Praktisch, wenn Ihre Tastatur keine Taste für den benötigten Buchstaben hat. Sie hat 21 Layouts und schreibt in jedes Textfeld, jeden Dialog und die Befehlszeile des Terminals; eine Tastatur-Schaltfläche in der Statusleiste und in jedem Dialog öffnet sie.</p>
             </div>
             <div class="feature-card">
                 <h3>Emoji &amp; Symbole</h3>

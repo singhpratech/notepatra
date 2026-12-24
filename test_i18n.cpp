@@ -55,29 +55,29 @@ namespace {
 // The strings seeded in translations/*.ts for the Language group, and Qt's
 // own "Cancel" from the vendored qtbase catalogue.
 struct Seeded {
-    const char *title, *language, *label, *note, *qtCancel;
+    const char *title, *language, *label, *typing, *qtCancel;
 };
 const QHash<QString, Seeded> &seeded() {
     static const QHash<QString, Seeded> s = {
-        {QStringLiteral("zh_CN"), {"首选项", "语言", "界面语言：", "下次启动 Notepatra 时生效。", "取消"}},
+        {QStringLiteral("zh_CN"), {"首选项", "语言", "界面语言：", "输入语言：", "取消"}},
         {QStringLiteral("ja"), {"環境設定", "言語", "インターフェイス言語:",
-                                "Notepatra の次回起動時に反映されます。", "キャンセル"}},
+                                "音訳入力の言語:", "キャンセル"}},
         {QStringLiteral("ko"), {"환경 설정", "언어", "인터페이스 언어:",
-                                "Notepatra를 다음에 시작할 때 적용됩니다.", "취소"}},
+                                "음역 입력 언어:", "취소"}},
         // Qt 5.15 ships no Hindi qtbase catalogue; Notepatra's own
         // translations/qt/qtbase_hi.ts covers Qt's buttons.
         {QStringLiteral("hi"), {"प्रेफ़रेंसेज़", "भाषा", "इंटरफ़ेस भाषा:",
-                                "Notepatra के अगली बार शुरू होने पर लागू होगा।", "रद्द करें"}},
+                                "टाइपिंग भाषा:", "रद्द करें"}},
         {QStringLiteral("fr"), {"Préférences", "Langue", "Langue de l'interface\u00a0:",
-                                "Prend effet au prochain démarrage de Notepatra.", "Annuler"}},
+                                "Langue de saisie\u00a0:", "Annuler"}},
         {QStringLiteral("es"), {"Preferencias", "Idioma", "Idioma de la interfaz:",
-                                "Se aplicará la próxima vez que se inicie Notepatra.", "Cancelar"}},
+                                "Idioma de escritura:", "Cancelar"}},
         {QStringLiteral("de"), {"Einstellungen", "Sprache", "Sprache der Benutzeroberfläche:",
-                                "Wird beim nächsten Start von Notepatra wirksam.", "Abbrechen"}},
+                                "Eingabesprache:", "Abbrechen"}},
         {QStringLiteral("pt_BR"), {"Preferências", "Idioma", "Idioma da interface:",
-                                   "Entra em vigor na próxima vez que o Notepatra for iniciado.", "Cancelar"}},
+                                   "Idioma de digitação:", "Cancelar"}},
         {QStringLiteral("ru"), {"Параметры", "Язык", "Язык интерфейса:",
-                                "Вступит в силу при следующем запуске Notepatra.", "Отмена"}},
+                                "Язык ввода:", "Отмена"}},
     };
     return s;
 }
@@ -151,8 +151,7 @@ private slots:
                 QCOMPARE(lang, QString::fromUtf8(s.language));
                 QCOMPARE(tr8("PreferencesDialog", "Preferences"), QString::fromUtf8(s.title));
                 QCOMPARE(tr8("PreferencesDialog", "Interface language:"), QString::fromUtf8(s.label));
-                QCOMPARE(tr8("PreferencesDialog", "Takes effect the next time Notepatra starts."),
-                         QString::fromUtf8(s.note));
+                QCOMPARE(tr8("PreferencesDialog", "Typing language:"), QString::fromUtf8(s.typing));
             }
             // Whatever the catalogue does not hold stays English: a message it
             // has no entry for, and a translated message asked for in a context
@@ -188,6 +187,32 @@ private slots:
         // and qtbase_hi is not a UI language of its own.
         for (const UiLanguage::Language &l : UiLanguage::availableLanguages())
             QVERIFY2(QFile::exists(QStringLiteral(":/i18n/qtbase_%1.qm").arg(l.code)), qPrintable(l.code));
+    }
+
+    // A live switch puts a shortcut's key names into the new language, in
+    // both forms Qt shows: "Ctrl+Shift+Space" and macOS's "⇧⌘Space".
+    void liveSwitchKeyNames() {
+        const QString cmdShift = QStringLiteral("\u21E7\u2318");
+        UiLanguage::install(*qApp, UiLanguage::englishCode());
+        const QString space = tr8("QShortcut", "Space");
+        const QString ctrl = tr8("QShortcut", "Ctrl"), shift = tr8("QShortcut", "Shift");
+        QCOMPARE(UiLanguage::install(*qApp, QStringLiteral("zh_CN")), QStringLiteral("zh_CN"));
+        const QString zhSpace = tr8("QShortcut", "Space");
+        QVERIFY(zhSpace != space);  // the check below would prove nothing
+        QString now;
+        QVERIFY(UiLanguage::retranslatedKeys(ctrl + "+" + shift + "+" + space, &now));
+        QCOMPARE(now, tr8("QShortcut", "Ctrl") + "+" + tr8("QShortcut", "Shift") + "+" + zhSpace);
+        now.clear();
+        QVERIFY(UiLanguage::retranslatedKeys(cmdShift + space, &now));
+        QCOMPARE(now, cmdShift + zhSpace);
+        // Not key sequences: left alone.
+        for (const QString &shown : {space, cmdShift, QString(cmdShift + "Q"),
+                                     QString(cmdShift + "Space bar")})
+            QVERIFY2(!UiLanguage::retranslatedKeys(shown, &now), qPrintable(shown));
+        // And back again.
+        QCOMPARE(UiLanguage::install(*qApp, UiLanguage::englishCode()), QStringLiteral("en"));
+        QVERIFY(UiLanguage::retranslatedKeys(cmdShift + zhSpace, &now));
+        QCOMPARE(now, cmdShift + space);
     }
 
     // The widgets a Hindi user sees, built after install("hi"): Qt creates
@@ -286,10 +311,11 @@ private slots:
         auto *next = qobject_cast<QGroupBox *>(general->itemAt(1)->widget());
         QVERIFY(next);
         QCOMPARE(next->title(), QStringLiteral("Toolbar"));
+        // The language applies at once (OK / Apply): no "next start" note.
         bool noteFound = false;
         for (QLabel *l : group->findChildren<QLabel *>())
-            noteFound = noteFound || l->text() == QLatin1String("Takes effect the next time Notepatra starts.");
-        QVERIFY(noteFound);
+            noteFound = noteFound || l->text().contains(QLatin1String("next time Notepatra starts"));
+        QVERIFY(!noteFound);
 
         const QList<UiLanguage::Language> langs = UiLanguage::availableLanguages();
         QCOMPARE(combo->count(), langs.size() + 1);

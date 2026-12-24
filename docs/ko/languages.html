@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li><strong>설정 › 환경 설정…</strong>을 엽니다.</li>
             <li><strong>일반</strong> 탭의 <strong>언어</strong> 아래에 있는 <strong>인터페이스 언어</strong>에서 원하는 언어를 고릅니다.</li>
-            <li><strong>확인</strong>을 클릭합니다. 새 언어는 Notepatra를 다음에 시작할 때 적용됩니다.</li>
+            <li><strong>확인</strong>을 클릭합니다. 새 언어가 바로 적용되며, 다시 시작할 필요가 없습니다.</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>언제든 바꾸기</h3>
-                <p><strong>설정 › 환경 설정 › 일반 › 언어</strong>에서 바꿀 수 있습니다. 변경 사항은 Notepatra를 다음에 시작할 때 적용되며, 목록에는 항상 영어가 있습니다.</p>
+                <p><strong>설정 › 환경 설정 › 일반 › 언어</strong>에서 바꿀 수 있습니다. 변경 사항은 확인이나 적용을 누르는 즉시 다시 시작하지 않아도 적용되며, 목록에는 항상 영어가 있습니다.</p>
             </div>
             <div class="feature-card">
                 <h3>AI와 MCP는 영어로 유지</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>스위치 하나로 0–9로 되돌리기</h3>
-                <p>힌디어를 선택하면 환경 설정 › 일반 › 언어에 <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>가 나타납니다. 평소 쓰는 숫자를 원하면 <span lang="hi">अंग्रेज़ी (123)</span>를 고르세요. 언어와 마찬가지로 다음에 시작할 때 적용됩니다.</p>
+                <p>힌디어를 선택하면 환경 설정 › 일반 › 언어에 <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>가 나타납니다. 평소 쓰는 숫자를 원하면 <span lang="hi">अंग्रेज़ी (123)</span>를 고르세요. 언어와 마찬가지로 바로 적용됩니다.</p>
             </div>
             <div class="feature-card">
                 <h3>제 크기로 표시되는 데바나가리</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>힌디어로 된 Qt 버튼</h3>
                 <p>Qt는 자체 버튼의 힌디어 번역을 제공하지 않기 때문에 Notepatra가 직접 넣었습니다. 표준 대화 상자에는 OK와 Cancel 대신 <span lang="hi">ठीक है</span>와 <span lang="hi">रद्द करें</span>가 표시됩니다.</p>
+            </div>
+            <div class="feature-card">
+                <h3>저절로 켜지는 입력</h3>
+                <p>힌디어를 선택하면 글을 쓰는 곳에서 발음 입력이 저절로 켜집니다: 일반 텍스트와 Markdown 파일, 새 탭, Noter, AI 프롬프트. 코드 파일과 숫자·URL·비밀번호 입력란에서는 꺼져 있습니다. <kbd>Ctrl+Shift+Space</kbd>로 지금 있는 곳에서 켜거나 끌 수 있고, 환경 설정 › 일반 › 언어의 <strong>텍스트에서 음역 입력 자동으로 켜기</strong>로 이 동작을 켜고 끌 수 있습니다.</p>
+            </div>
+            <div class="feature-card">
+                <h3>힌디어 단어 추천</h3>
+                <p>편집기에서 힌디어 단어를 입력하면 짧은 목록이 단어를 완성할 후보를 보여 줍니다. 먼저 지금 쓰고 있는 파일의 단어, 그다음 열려 있는 다른 파일의 단어, 마지막으로 Notepatra에 내장된 자주 쓰는 힌디어 단어 50,000개 목록에서 가져옵니다.</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">그 밖의 모든 언어는 평소 쓰는 0–9 숫자를 사용합니다.</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch <span class="note">독일어</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">움라우트, ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">포르투갈어(브라질)</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">악센트</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span> <span class="note">중국어 간체</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">병음 성조</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">러시아어</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">러시아어</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">음역</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">발음 입력은 마라티어, 벵골어, 타밀어, 텔루구어, 구자라트어, 펀자브어, 칸나다어, 말라얄람어도 지원하지만, 아직 이 언어들로 인터페이스가 번역되어 있지는 않습니다.</p>
@@ -203,11 +211,12 @@
                     <li>힌디어를 시작으로 마라티어, 벵골어, 타밀어, 텔루구어, 구자라트어, 펀자브어, 칸나다어, 말라얄람어.</li>
                     <li>한국어 한글, 일본어 가나, 성조 부호가 붙은 중국어 병음.</li>
                     <li>프랑스어, 스페인어, 독일어, 포르투갈어의 악센트: <code>e'</code> → é, <code>u"</code> → ü.</li>
+                    <li>음역으로 입력하는 키릴 문자 러시아어: <span lang="ru">privet → привет</span>.</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>가상 키보드</h3>
-                <p>지원하는 모든 언어에 대해 화면에 떠 있는 키보드를 제공하며, <kbd>Ctrl+Alt+K</kbd>로 엽니다. 마우스로 키를 클릭하거나 내 키보드로 입력할 수 있습니다. 내 키보드의 키를 누르면 선택한 자판 배열에서 같은 자리에 있는 글자가 입력되고 그 키가 켜집니다. 위치와 크기를 바꾸거나 반투명하게 만들 수 있고, 창 아래쪽에 도킹할 수도 있습니다. 필요한 글자의 키가 키보드에 없을 때 편리합니다.</p>
+                <p>지원하는 모든 언어에 대해 화면에 떠 있는 키보드를 제공하며, <kbd>Ctrl+Alt+K</kbd>로 엽니다. 마우스로 키를 클릭하거나 내 키보드로 입력할 수 있습니다. 내 키보드의 키를 누르면 선택한 자판 배열에서 같은 자리에 있는 글자가 입력되고 그 키가 켜집니다. 위치와 크기를 바꾸거나 반투명하게 만들 수 있고, 창 아래쪽에 도킹할 수도 있습니다. 필요한 글자의 키가 키보드에 없을 때 편리합니다. 자판 배열은 21가지이며, 모든 텍스트 입력란, 대화 상자, 터미널 명령줄에 입력할 수 있습니다. 상태 표시줄과 각 대화 상자의 키보드 버튼으로 열 수 있습니다.</p>
             </div>
             <div class="feature-card">
                 <h3>이모지 및 기호</h3>

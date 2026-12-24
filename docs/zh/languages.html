@@ -108,7 +108,7 @@
         <ol class="lp-steps">
             <li>打开<strong>设置 › 首选项…</strong></li>
             <li>在<strong>常规</strong>标签页的<strong>语言</strong>下，从<strong>界面语言</strong>中选择你的语言。</li>
-            <li>点击<strong>确定</strong>。新语言将在下次启动 Notepatra 时生效。</li>
+            <li>点击<strong>确定</strong>。新语言立即生效，无需重启。</li>
         </ol>
     </div>
 
@@ -126,7 +126,7 @@
             </div>
             <div class="feature-card">
                 <h3>随时切换</h3>
-                <p>在<strong>设置 › 首选项 › 常规 › 语言</strong>中更改。更改将在下次启动 Notepatra 时生效，列表中始终保留英语。</p>
+                <p>在<strong>设置 › 首选项 › 常规 › 语言</strong>中更改。点击“确定”或“应用”后更改立即生效，无需重启，列表中始终保留英语。</p>
             </div>
             <div class="feature-card">
                 <h3>AI 和 MCP 保持英文</h3>
@@ -147,7 +147,7 @@
             </div>
             <div class="feature-card">
                 <h3>一个开关，切回 0–9</h3>
-                <p>选择印地语后，“首选项 › 常规 › 语言”中会显示 <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>。选择 <span lang="hi">अंग्रेज़ी (123)</span> 即可使用常用的 0–9 数字；与语言设置一样，下次启动时生效。</p>
+                <p>选择印地语后，“首选项 › 常规 › 语言”中会显示 <span lang="hi" class="lp-big">अंक: देवनागरी (१२३) / अंग्रेज़ी (123)</span>。选择 <span lang="hi">अंग्रेज़ी (123)</span> 即可使用常用的 0–9 数字；与语言设置一样，立即生效。</p>
             </div>
             <div class="feature-card">
                 <h3>天城文按正常大小显示</h3>
@@ -156,6 +156,14 @@
             <div class="feature-card">
                 <h3>印地语的 Qt 按钮</h3>
                 <p>Qt 本身没有为自带按钮提供印地语翻译，所以 Notepatra 自己补上了：标准对话框中显示的是 <span lang="hi">ठीक है</span> 和 <span lang="hi">रद्द करें</span>，而不是 OK 和 Cancel。</p>
+            </div>
+            <div class="feature-card">
+                <h3>自动开启的输入</h3>
+                <p>选择印地语后，在写文字的地方音译输入会自动开启：纯文本和 Markdown 文件、新标签页、Noter 以及 AI 输入框。在代码文件以及数字、URL 和密码输入框中保持关闭。<kbd>Ctrl+Shift+Space</kbd> 仍可在当前位置开启或关闭；“首选项 › 常规 › 语言”中的<strong>在文本中自动开启音译输入</strong>可开启或关闭这一行为。</p>
+            </div>
+            <div class="feature-card">
+                <h3>印地语词语建议</h3>
+                <p>在编辑器中输入印地语单词时，会弹出一个简短列表，提供补全方式：先是你正在写的文件中的词，然后是其他已打开文件中的词，最后是 Notepatra 内置的 50,000 个常用印地语词的词表。</p>
             </div>
         </div>
         <p style="margin-top: 20px; color: var(--text-dim); font-size: 15px;">其他所有语言都使用常用的 0–9 数字。</p>
@@ -186,7 +194,7 @@
                 <tr><td>Deutsch <span class="note">德语</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">变音字母、ß</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td>Português <span class="note">葡萄牙语（巴西）</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">重音符号</span></td><td class="check">✓</td><td class="check">✓</td></tr>
                 <tr><td><span lang="zh-CN">简体中文</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">拼音声调</span></td><td class="check">✓</td><td class="check">✓</td></tr>
-                <tr><td><span lang="ru">Русский</span> <span class="note">俄语</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td>—</td><td class="check">✓</td><td class="check">✓</td></tr>
+                <tr><td><span lang="ru">Русский</span> <span class="note">俄语</span></td><td class="check">✓</td><td class="check">✓</td><td>0–9</td><td class="check">✓ <span class="note">转写</span></td><td class="check">✓</td><td class="check">✓</td></tr>
             </tbody>
         </table></div>
         <p style="margin-top: 14px; font-size: 14px; color: var(--text-dim);">音译输入还支持马拉地语、孟加拉语、泰米尔语、泰卢固语、古吉拉特语、旁遮普语、卡纳达语和马拉雅拉姆语，不过界面目前尚未翻译成这些语言。</p>
@@ -203,11 +211,12 @@
                     <li>首先支持印地语，其次是马拉地语、孟加拉语、泰米尔语、泰卢固语、古吉拉特语、旁遮普语、卡纳达语和马拉雅拉姆语。</li>
                     <li>韩文字母、日文假名，以及带声调符号的汉语拼音。</li>
                     <li>法语、西班牙语、德语和葡萄牙语的重音符号：<code>e'</code> → é，<code>u"</code> → ü。</li>
+                    <li>用拉丁字母转写输入西里尔字母的俄语：<span lang="ru">privet → привет</span>。</li>
                 </ul>
             </div>
             <div class="feature-card">
                 <h3>虚拟键盘</h3>
-                <p>为每种支持的语言提供一个浮动键盘，按 <kbd>Ctrl+Alt+K</kbd> 打开。可以用鼠标点击按键，也可以用自己的键盘输入：每个键都会输入你选择的布局中同一位置上的字符，并且该键会亮起。键盘可以移动、调整大小、设为半透明，也可以停靠在窗口底部。当你的键盘上没有所需字母的按键时，它就派上用场了。</p>
+                <p>为每种支持的语言提供一个浮动键盘，按 <kbd>Ctrl+Alt+K</kbd> 打开。可以用鼠标点击按键，也可以用自己的键盘输入：每个键都会输入你选择的布局中同一位置上的字符，并且该键会亮起。键盘可以移动、调整大小、设为半透明，也可以停靠在窗口底部。当你的键盘上没有所需字母的按键时，它就派上用场了。共有 21 种布局，可以在每个文本框、对话框和终端的命令行中输入；状态栏和每个对话框中的键盘按钮可以打开它。</p>
             </div>
             <div class="feature-card">
                 <h3>表情与符号</h3>

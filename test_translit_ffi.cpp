@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
               hi.wordChars);
     }
     for (const char *id : {"hi", "mr", "bn", "gu", "pa", "ta", "te", "kn", "ml", "fr", "es", "de",
-                           "pt", "ko-2set", "ko-rr", "ja-kana", "zh-pinyin"}) {
+                           "pt", "ko-2set", "ko-rr", "ja-kana", "zh-pinyin", "ru"}) {
         bool found = false;
         for (const auto &s : schemes) found |= s.id == QLatin1String(id);
         check(id, found);
@@ -60,7 +60,7 @@ int main(int argc, char **argv) {
         for (const auto &e : schemes)
             list.push_back({e.id, e.name, e.native, e.script, e.kind, e.nativeDigits, e.wordChars});
         npSetTypingSchemes(list);
-        const char *const want[][2] = {{"en", "hi"},    {"ru", "hi"},    {"", "hi"},
+        const char *const want[][2] = {{"en", "hi"},    {"ru", "ru"},    {"", "hi"},
                                        {"hi", "hi"},    {"fr", "fr"},    {"es", "es"},
                                        {"de", "de"},    {"pt_BR", "pt"}, {"ja", "ja-kana"},
                                        {"ko", "ko-rr"}, {"zh_CN", "zh-pinyin"}};
@@ -124,6 +124,16 @@ int main(int argc, char **argv) {
     check("fr qu'il stays", !c.isEmpty() && c.first() == QStringLiteral("qu'il"), show(c));
     c = RustCore::translitConvert(QStringLiteral("zh-pinyin"), QStringLiteral("lv4"), false);
     check("zh-pinyin lv4 -> lǜ", !c.isEmpty() && c.first() == QStringLiteral("lǜ"), show(c));
+
+    // Russian translit: the rule reading first, the other spellings after it.
+    c = RustCore::translitConvert(QStringLiteral("ru"), QStringLiteral("Privet"), false, &exact);
+    check("ru Privet -> Привет", !c.isEmpty() && c.first() == QStringLiteral("Привет") &&
+                                     exact == QStringLiteral("Привет"), show(c));
+    c = RustCore::translitConvert(QStringLiteral("ru"), QStringLiteral("obyasnenie"), false);
+    check("ru obyasnenie -> обяснение first, объяснение offered",
+          !c.isEmpty() && c.first() == QStringLiteral("обяснение") &&
+              c.contains(QStringLiteral("объяснение")),
+          show(c));
 
     // Digits flag.
     c = RustCore::translitConvert(QStringLiteral("hi"), QStringLiteral("2024"), true);
