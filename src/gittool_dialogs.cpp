@@ -256,6 +256,14 @@ void repolish(QWidget *w) {
     w->style()->polish(w);
 }
 
+// Enter presses `primary`; a button that has focus (Cancel too) takes Enter
+// itself instead of passing it on to `primary`.
+void enterPresses(QDialog *d, QPushButton *primary) {
+    for (QPushButton *b : d->findChildren<QPushButton *>())
+        b->setAutoDefault(true);
+    primary->setDefault(true);
+}
+
 } // namespace
 
 // ── Confirm ────────────────────────────────────────────────────────────
@@ -294,6 +302,7 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     connect(ok, &QPushButton::clicked, this, &QDialog::accept);
     cancel->setFocus();
+    enterPresses(this, dangerous ? cancel : ok);
 }
 
 // ── One line of text ───────────────────────────────────────────────────
@@ -326,6 +335,7 @@ GitTextDialog::GitTextDialog(QWidget *parent, const QString &title, const QStrin
             accept();
     });
     m_edit->selectAll();
+    enterPresses(this, ok);
 }
 
 QString GitTextDialog::value() const {
@@ -539,6 +549,7 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     m_https = info.protocol != GitHost::Protocol::Ssh;
     updateDetection();
     m_url->setFocus();
+    enterPresses(this, m_okBtn);
 }
 
 QString GitConnectDialog::remoteName() const {
@@ -704,6 +715,7 @@ GitMergeDialog::GitMergeDialog(QWidget *parent, const QString &current,
     };
     connect(ok, &QPushButton::clicked, this, go);
     connect(m_list, &QListWidget::itemDoubleClicked, this, go);
+    enterPresses(this, ok);
 }
 
 // ── Rewrite history ────────────────────────────────────────────────────
@@ -1181,6 +1193,7 @@ GitResetDialog::GitResetDialog(QWidget *parent, const QString &shortOid, const Q
         emit resetRequested(mode());
         accept();
     });
+    enterPresses(this, ok);
 }
 
 QString GitResetDialog::mode() const {
@@ -1234,6 +1247,7 @@ GitTagDialog::GitTagDialog(QWidget *parent, const QString &shortOid) : QDialog(p
         emit tagRequested(n, m_message->text().trimmed());
         accept();
     });
+    enterPresses(this, ok);
 }
 
 // ── Undo with a choice ─────────────────────────────────────────────────
@@ -1298,6 +1312,7 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     if (auto *b = m_group->button(first))
         b->setChecked(true);
     sync();
+    enterPresses(this, m_ok);
 }
 
 void GitUndoDialog::choose(const QString &optionId) {

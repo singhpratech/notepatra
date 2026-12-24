@@ -1082,6 +1082,72 @@ int main(int argc, char **argv) {
     }
     // ---- end section ----
 
+    // ---- section: dialog-enter ----
+    std::printf("== dialogs: Enter runs the main button, a focused Cancel cancels ==\n");
+    auto pressEnter = [](QWidget *w) {
+        QKeyEvent ev(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+        QApplication::sendEvent(w, &ev);
+        pump(30);
+    };
+    {
+        QPointer<GitTagDialog> td = new GitTagDialog(g_tool, "abc1234");
+        QSignalSpy spy(td.data(), &GitTagDialog::tagRequested);
+        td->show();
+        pump(30);
+        auto *name = td->findChild<QLineEdit *>("tagName");
+        name->setText("enter-tag");
+        name->setFocus();
+        pressEnter(name);
+        check("Enter in the tag name creates the tag", spy.count() == 1);
+        if (td)
+            td->reject();
+    }
+    {
+        QPointer<GitMergeDialog> md = new GitMergeDialog(g_tool, "main", {"feature"});
+        QSignalSpy spy(md.data(), &GitMergeDialog::mergeRequested);
+        md->show();
+        pump(30);
+        auto *list = md->findChild<QListWidget *>("mergeBranches");
+        list->setFocus();
+        pressEnter(list);
+        check("Enter in the merge dialog merges the chosen branch", spy.count() == 1);
+        if (md)
+            md->reject();
+    }
+    {
+        QPointer<GitTextDialog> xd = new GitTextDialog(g_tool, "Rename", "Name:", "x");
+        QSignalSpy accepted(xd.data(), &QDialog::accepted);
+        QSignalSpy rejected(xd.data(), &QDialog::rejected);
+        xd->show();
+        pump(30);
+        QPushButton *cancel = nullptr;
+        for (QPushButton *b : xd->findChildren<QPushButton *>())
+            if (b->objectName() != "textOk")
+                cancel = b;
+        cancel->setFocus();
+        pressEnter(cancel);
+        check("Enter on a focused Cancel cancels instead of pressing OK",
+              rejected.count() == 1 && accepted.count() == 0);
+        if (xd)
+            xd->reject();
+    }
+    {
+        QPointer<GitResetDialog> rd2 = new GitResetDialog(g_tool, "abc1234", "main");
+        QSignalSpy spy(rd2.data(), &GitResetDialog::resetRequested);
+        rd2->show();
+        pump(30);
+        QPushButton *cancel = nullptr;
+        for (QPushButton *b : rd2->findChildren<QPushButton *>())
+            if (b->objectName() != "resetOk")
+                cancel = b;
+        cancel->setFocus();
+        pressEnter(cancel);
+        check("Enter on Reset's focused Cancel doesn't reset", spy.count() == 0);
+        if (rd2)
+            rd2->reject();
+    }
+    // ---- end section ----
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
     return g_fail == 0 ? 0 : 1;
