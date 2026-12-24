@@ -7,6 +7,9 @@
 #include <Qsci/qscilexer.h>
 #include <QString>
 #include <QSet>
+#include <QVector>
+#include <QElapsedTimer>
+#include <limits>
 #include <QMap>
 #include <QPoint>
 #include <QVariant>
@@ -92,6 +95,66 @@ public:
     // m_eolName so the status bar reflects the change. Optionally
     // converts existing line endings via convertEols().
     void setEolModeByName(const QString &name, bool convertExisting);
+
+    // Replaces the whole text with `len` UTF-8 bytes in one step, the way a
+    // big document must be loaded (large_doc.h): the size limits and the
+    // lexer for `language` (empty: keep the current one) are set first, on
+    // an empty document, so nothing is wrapped or styled eagerly; the bytes
+    // go in without an undo copy and without per-insert notifications (one
+    // textChanged() at the end); the caret ends at the top. NUL bytes are
+    // kept. The undo history is cleared. `markModified`: the buffer counts
+    // as unsaved afterwards (a restored unsaved buffer); otherwise the
+    // modified flag is as the caller leaves it.
+    void bulkLoad(const char *utf8, qint64 len, const QString &language = QString(),
+                  bool markModified = false);
+    // bulkLoad(), but as loadFile() shows a file: in long-line view when a
+    // line is over NpLargeDoc::kLongLineBytes (an unsaved buffer restored
+    // from the session).
+    void loadText(const char *utf8, qint64 len, const QString &language = QString(),
+                  bool markModified = false);
+    // A file-backed buffer whose text comes from elsewhere (an unsaved
+    // buffer restored from the session): `path` with the encoding and line
+    // endings it had, `utf8` as its text, counted as modified. The file is
+    // not read.
+    void adoptFile(const QString &path, const QString &encoding, const QString &eolName,
+                   const char *utf8, qint64 len);
+    // Counts inserts and deletes (undo, redo and bulkLoad too): equal
+    // stamps mean the same text.
+    qint64 editStamp() const { return m_editStamp; }
+    // Milliseconds since the last insert or delete; the largest qint64 when
+    // there has been none.
+    qint64 msSinceEdit() const {
+        return m_lastEdit.isValid() ? m_lastEdit.elapsed() : std::numeric_limits<qint64>::max();
+    }
+    // Size class of the text now: 0 small, 1 over kWrapMaxBytes / the
+    // completion limit, 2 over kLargeDocBytes (see large_doc.h).
+    int sizeClass() const { return m_sizeClass; }
+    // Word wrap, word completion, indent guides, the edge line and brace
+    // matching as Config asks, within the size limits. Part of applyConfig();
+    // also run when an edit moves the document across a limit.
+    void applySizeLimits();
+    // True when Config wants word wrap but this document is too big for it.
+    bool wrapHeldOff() const;
+
+    // Long-line view. Scintilla lays out a whole line to draw any part of
+    // it, so a file with a line over NpLargeDoc::kLongLineBytes (a 200 MB
+    // one-line JSON took over a minute per key) opens read-only with its
+    // long lines cut into pieces of about kLongLinePieceBytes, under a
+    // banner offering Format JSON and Edit anyway. The cuts exist on screen
+    // only: saving, copying and documentBytes() give the text without them.
+    bool isLongLineView() const { return !m_viewCuts.isEmpty(); }
+    // The longest line of the text last loaded from a file, in bytes.
+    qint64 longestLine() const { return m_longestLine; }
+    // The document's UTF-8 bytes from `from` to `to` (-1: the end), in
+    // Scintilla positions; in the long-line view without the cuts.
+    QByteArray documentBytes(qint64 from = 0, qint64 to = -1) const;
+    // The banner's buttons. Edit anyway: the text whole and editable.
+    // Format JSON: pretty-printed on a worker thread, then loaded as an
+    // unsaved change; formatJsonFinished(ok) follows.
+    void editLongLineAnyway();
+    void formatLongLineJson();
+    bool isFormattingJson() const { return m_formattingJson; }
+    void copy() override;
 
     // v0.1.42 — zoom helpers that actually persist.
     void zoomInPersistent();
@@ -252,6 +315,9 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
 
+signals:
+    void formatJsonFinished(bool ok);
+
 private slots:
     void onCursorMoved(int line, int col);
     void onMarginClicked(int margin, int line, Qt::KeyboardModifiers state);
@@ -300,6 +366,31 @@ private:
     QPoint m_dblClickPoint;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
+    int m_sizeClass = 0;  // see sizeClass()
+    int m_heldCompletion = -1;  // completion source applySizeLimitsFor() held back
+    static int sizeClassFor(qint64 bytes);
+    void applySizeLimitsFor(qint64 bytes);
+    // bulkLoad() in steps: beginBulk() empties the document and sets the
+    // limits and lexer for `len` bytes, the caller appends, endBulk() puts
+    // back what beginBulk() turned off.
+    struct BulkState {
+        bool prevLoading = false;
+        long prevMask = 0;
+        bool prevUndo = true;
+        bool readOnly = false;
+    };
+    BulkState beginBulk(qint64 len, const QString &language);
+    void endBulk(const BulkState &st, bool markModified);
+    void loadLongLineView(const char *utf8, qint64 len, const QString &language,
+                          bool markModified);
+    void syncLongLineBanner();
+    void styleLongLineBanner();  // colours from the editor theme
+    QVector<qint64> m_viewCuts;  // positions of the '\n' the view added, ascending
+    qint64 m_longestLine = 0;
+    bool m_viewMadeReadOnly = false;
+    bool m_formattingJson = false;
+    QString m_formatJsonError;  // why the last Format JSON left the text as it was
+    QWidget *m_longLineBanner = nullptr;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the
     // wholesale setText() during loadFile() doesn't mark every line orange.
     bool m_loadingFile = false;
@@ -325,6 +416,7 @@ private:
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
     // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
     qint64 m_editStamp = 0;
+    QElapsedTimer m_lastEdit;  // restarted with each m_editStamp step
     qint64 m_altXStamp = -1;
     long m_altXPos = -1;
     long m_altXSelStart = -1;  // the made character is selected from here

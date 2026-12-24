@@ -766,6 +766,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_indent_guide_theme
     add_executable(test_indent_guide_theme
         test_indent_guide_theme.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
@@ -3065,6 +3066,61 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_session_autosave_g
     message(STATUS "Regression test enabled — target: test_session_autosave_guard")
 endif()
 
+# v0.1.141 big documents in the main window: View > Word Wrap / Zoom keep a big
+# tab light, autosave keeps big buffers out of session.json (snapshot files),
+# crash + restore brings them back byte for byte without reading the file,
+# and idle ticks write neither config.json nor session.json.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_session.cpp")
+    set(LARGE_SESSION_SOURCES ${SOURCES})
+    list(FILTER LARGE_SESSION_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_large_session
+        test_large_session.cpp
+        ${LARGE_SESSION_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_large_session rust_core)
+    target_compile_definitions(test_large_session PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_large_session PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_large_session PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_large_session PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_large_session PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_large_session PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_large_session PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_large_session PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_large_session PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_large_session PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_large_session PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_large_session PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_large_session COMMAND $<TARGET_FILE:test_large_session>)
+    set_tests_properties(test_large_session PROPERTIES
+        LABELS "integration;mainwindow;session;perf;large-file"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NOTEPATRA_NO_UPDATE_CHECK=1"
+        RUN_SERIAL TRUE
+        TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_large_session")
+endif()
+
 # Rename must refuse to overwrite an existing file (tab menu + File > Rename).
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_rename_tab_file.cpp")
     set(RENAME_TAB_SOURCES ${SOURCES})
@@ -3771,6 +3827,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit
         test_text_commit.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
@@ -3811,6 +3868,56 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     set_tests_properties(test_text_commit PROPERTIES
         LABELS "regression;editor;typing" TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_text_commit")
+endif()
+
+# ─── v0.1.141 big documents: limits, bulk load, typing cost, memory ────────
+# Editor's link closure only (as test_text_commit). Generates 3-64 MB files at
+# runtime; RUN_SERIAL because it times opens and keys and reads peak memory.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_doc.cpp")
+    add_executable(test_large_doc
+        test_large_doc.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
+        ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
+        ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_csv.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_extras.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_go.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_kotlin.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_plaintext.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_powershell.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_rust.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_swift.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_typescript.cpp
+        ${CMAKE_SOURCE_DIR}/src/rustbridge.cpp
+        ${CMAKE_SOURCE_DIR}/src/gitgutter.cpp
+        ${CMAKE_SOURCE_DIR}/src/git_hunk_apply.cpp
+        ${CMAKE_SOURCE_DIR}/src/path_denylist.cpp
+        ${CMAKE_SOURCE_DIR}/src/gutter_hunk_popup.cpp
+        ${CMAKE_SOURCE_DIR}/src/diff_view.cpp)
+    add_dependencies(test_large_doc rust_core)
+    target_include_directories(test_large_doc PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_large_doc PRIVATE
+        Qt5::Widgets Qt5::Test ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(WIN32)
+        target_compile_definitions(test_large_doc PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_large_doc PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32)
+    elseif(APPLE)
+        target_link_libraries(test_large_doc PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_large_doc PRIVATE pthread dl m)
+    endif()
+    notepatra_add_qt_test(test_large_doc)
+    set_tests_properties(test_large_doc PROPERTIES
+        LABELS "regression;editor;perf;large-file" TIMEOUT 300 RUN_SERIAL TRUE)
+    message(STATUS "Regression test enabled — target: test_large_doc")
 endif()
 
 # ─── v0.1.92 Find→Replace carry-forward regression ──────────────────────
@@ -4706,6 +4813,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
         src/preferences.cpp
         src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
+        src/large_doc.cpp        # Editor size limits
         src/hindi_words.cpp      # Editor's Hindi word suggestions
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
         src/gitgutter.cpp

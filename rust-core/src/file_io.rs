@@ -584,6 +584,7 @@ fn make_result_bytes(
     status: c_int,
     truncated: c_int,
 ) -> FileLoadResult {
+    let max_line_len = longest_line(&text);
     let text_bytes = text.into_boxed_slice();
     let text_len = text_bytes.len();
     let text_ptr = Box::into_raw(text_bytes) as *mut c_char;
@@ -596,7 +597,49 @@ fn make_result_bytes(
         status,
         error_msg: ptr::null_mut(),
         truncated,
+        max_line_len,
     }
+}
+
+/// Length of the longest line in `text`, in bytes. `\n`, `\r\n` and a lone
+/// `\r` end a line and are not counted. Eight bytes are checked at a time,
+/// so a typical text file (a break every few hundred bytes) costs little
+/// more than reading it.
+pub fn longest_line(text: &[u8]) -> u64 {
+    const ONES: u64 = 0x0101_0101_0101_0101;
+    const HIGHS: u64 = 0x8080_8080_8080_8080;
+    // Nonzero when some byte of `v` equals `b` (the classic zero-byte test).
+    let has = |v: u64, b: u8| {
+        let x = v ^ (ONES * u64::from(b));
+        x.wrapping_sub(ONES) & !x & HIGHS
+    };
+    let mut longest = 0usize;
+    let mut start = 0usize;
+    let mut i = 0usize;
+    let n = text.len();
+    while i < n {
+        if i + 8 <= n {
+            let mut w = [0u8; 8];
+            w.copy_from_slice(&text[i..i + 8]);
+            let v = u64::from_le_bytes(w);
+            if has(v, b'\n') == 0 && has(v, b'\r') == 0 {
+                i += 8;
+                continue;
+            }
+        }
+        let b = text[i];
+        if b == b'\n' || b == b'\r' {
+            longest = longest.max(i - start);
+            // A CR LF pair is one break.
+            if b == b'\r' && i + 1 < n && text[i + 1] == b'\n' {
+                i += 1;
+            }
+            start = i + 1;
+        }
+        i += 1;
+    }
+    longest = longest.max(n - start);
+    longest as u64
 }
 
 fn error(status: c_int, msg: &str) -> FileLoadResult {
@@ -609,6 +652,7 @@ fn error(status: c_int, msg: &str) -> FileLoadResult {
         status,
         error_msg: CString::new(msg).unwrap_or_default().into_raw(),
         truncated: 0,
+        max_line_len: 0,
     }
 }
 
@@ -1010,5 +1054,42 @@ mod tests {
             }
         }
         assert_eq!(label_of(&bytes), "UTF-16 LE");
+    }
+
+    #[test]
+    fn longest_line_counts_bytes_between_breaks() {
+        assert_eq!(longest_line(b""), 0);
+        assert_eq!(longest_line(b"abc"), 3);
+        assert_eq!(longest_line(b"ab\ncdef\ng"), 4);
+        // CR LF is one break, a lone CR is a break too.
+        assert_eq!(longest_line(b"abcde\r\nxy\rz"), 5);
+        assert_eq!(longest_line(b"\r\n\r\n"), 0);
+        // Breaks on both sides of an 8-byte block boundary.
+        let mut v = vec![b'x'; 37];
+        v[7] = b'\n';
+        v[8] = b'\r';
+        v[16] = b'\n';
+        // The longest run is bytes 17..37.
+        assert_eq!(longest_line(&v), 20);
+        // Multi-byte UTF-8 counts bytes, not characters.
+        assert_eq!(longest_line("\u{0928}\u{092e}\nab".as_bytes()), 6);
+    }
+
+    #[test]
+    fn load_reports_the_longest_line() {
+        let mut big = "short\n".to_string();
+        big.push_str(&"j".repeat(3 * 1024 * 1024));
+        big.push_str("\r\nend");
+        let f = write_tmp(big.as_bytes());
+        let r = load_file(f.path().to_str().unwrap());
+        assert_eq!(r.status, 0);
+        assert_eq!(r.max_line_len, 3 * 1024 * 1024);
+        unsafe { crate::npc_free_file_text(r.text, r.text_len) };
+        // Non-UTF-8 input is measured on the decoded text.
+        let f = write_tmp(b"caf\xe9\ncr\xe8me br\xfbl\xe9e\n");
+        let r = load_file(f.path().to_str().unwrap());
+        assert_eq!(r.status, 0);
+        assert_eq!(r.max_line_len, "crème brûlée".len() as u64);
+        unsafe { crate::npc_free_file_text(r.text, r.text_len) };
     }
 }

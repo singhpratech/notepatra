@@ -4343,6 +4343,46 @@ Abrir mesmo assim?</translation>
         <source>Un&amp;comment Block</source>
         <translation type="vanished">Remover com&amp;entário do bloco</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>Abrir &quot;%1&quot; exige cerca de %2 de memória, e há %3 livres agora. O sistema pode ficar lento ou fechar outros programas.
+
+Abrir mesmo assim?</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>Formatar JSON</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>Formata o JSON em linhas curtas e editáveis. O arquivo só muda quando você salvar.</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>Editar mesmo assim</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>Mostra as linhas longas inteiras e permite editar. O editor pode parar de responder por muito tempo.</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>Formatando o JSON...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>O JSON não foi formatado: %1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>Este arquivo tem uma linha de %1. Editá-la seria muito lento, então ela é mostrada somente leitura, dividida em linhas curtas.</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>Os cortes existem só na tela: salvar e copiar mantêm o texto original do arquivo. A busca não encontra texto que atravesse um corte.</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9276,6 +9316,14 @@ Notepatra v%1</translation>
         <location line="+1"/>
         <source>Later</source>
         <translation>Mais tarde</translation>
+    </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>A quebra de linha automática fica desligada em arquivos acima de %1 MB: quebrá-los congelaria o editor.</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>Não foi possível restaurar o texto não salvo da aba &quot;%1&quot;: o arquivo de recuperação está faltando.</translation>
     </message>
 </context>
 <context>

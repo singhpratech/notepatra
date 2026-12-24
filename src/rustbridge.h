@@ -24,9 +24,42 @@ struct LoadResult {
     int status;        // 0=ok, 1=binary, 2=too_large, 3=error
     QString errorMsg;
     bool truncated;
+    quint64 maxLineLen = 0;  // longest line, in bytes
 };
 
 LoadResult loadFile(const QString &path);
+
+// A loaded file whose UTF-8 text stays in the core's buffer: no QString is
+// made, so a large file goes to the editor as bytes in one copy. The
+// buffer is freed with this object (or by release()).
+class FileBytes {
+public:
+    explicit FileBytes(const QString &path);
+    ~FileBytes();
+    FileBytes(const FileBytes &) = delete;
+    FileBytes &operator=(const FileBytes &) = delete;
+
+    const char *data() const { return m_r.text; }
+    qint64 size() const { return m_r.text ? qint64(m_r.text_len) : 0; }
+    void release();  // free the text early (the other fields stay)
+
+    QString encoding;
+    int eolMode = 0;      // 0=LF, 1=CRLF, 2=CR
+    quint64 fileSize = 0;
+    int status = 3;       // 0=ok, 1=binary, 2=too_large, 3=error, 4=out of memory
+    QString errorMsg;
+    bool truncated = false;
+    quint64 maxLineLen = 0;
+
+private:
+    FileLoadResult m_r;
+};
+
+// Pretty-print JSON bytes with no input limit and `maxOut` bytes of output
+// at most (the long-line view's Format JSON; run it off the GUI thread).
+// True with the formatted bytes in *out, or false with the reason in *why.
+bool formatJsonCapped(const QByteArray &json, int indent, quint64 maxOut, QByteArray *out,
+                      QString *why);
 bool saveFile(const QString &path, const QString &text, const QString &encoding);
 
 // Text operations
