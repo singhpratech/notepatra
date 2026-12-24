@@ -4,6 +4,7 @@
 #include "unicode_text.h"
 #include "save_report.h"
 #include "editor.h"
+#include "large_doc.h"
 #include "emoji_data.h"
 #include "emoji_picker.h"
 #include "text_field.h"
@@ -5061,10 +5062,21 @@ void MainWindow::buildMenus() {
         auto &cfg = Config::instance();
         cfg.wordWrap = on;
         cfg.save();
+        // Within each tab's size limits: wrapping a big file lays out every
+        // line and froze the window for seconds to minutes.
+        int heldOff = 0;
         for (int i = 0; i < m_tabs->count(); ++i) {
-            if (auto *e = m_tabs->editorAt(i))
-                e->setWrapMode(on ? QsciScintilla::WrapWord : QsciScintilla::WrapNone);
+            if (auto *e = m_tabs->editorAt(i)) {
+                e->applySizeLimits();
+                if (e->wrapHeldOff()) ++heldOff;
+            }
         }
+        if (heldOff > 0)
+            statusBar()->showMessage(
+                tr("Word wrap stays off for files over %1 MB: wrapping them would make the "
+                   "editor freeze.")
+                    .arg(NpLargeDoc::kWrapMaxBytes / NpLargeDoc::kMiB),
+                8000);
     });
     view->addSeparator();
 

@@ -93,6 +93,27 @@ public:
     // converts existing line endings via convertEols().
     void setEolModeByName(const QString &name, bool convertExisting);
 
+    // Replaces the whole text with `len` UTF-8 bytes in one step, the way a
+    // big document must be loaded (large_doc.h): the size limits and the
+    // lexer for `language` (empty: keep the current one) are set first, on
+    // an empty document, so nothing is wrapped or styled eagerly; the bytes
+    // go in without an undo copy and without per-insert notifications (one
+    // textChanged() at the end); the caret ends at the top. NUL bytes are
+    // kept. The undo history is cleared. `markModified`: the buffer counts
+    // as unsaved afterwards (a restored unsaved buffer); otherwise the
+    // modified flag is as the caller leaves it.
+    void bulkLoad(const char *utf8, qint64 len, const QString &language = QString(),
+                  bool markModified = false);
+    // Size class of the text now: 0 small, 1 over kWrapMaxBytes / the
+    // completion limit, 2 over kLargeDocBytes (see large_doc.h).
+    int sizeClass() const { return m_sizeClass; }
+    // Word wrap, word completion, indent guides, the edge line and brace
+    // matching as Config asks, within the size limits. Part of applyConfig();
+    // also run when an edit moves the document across a limit.
+    void applySizeLimits();
+    // True when Config wants word wrap but this document is too big for it.
+    bool wrapHeldOff() const;
+
     // v0.1.42 — zoom helpers that actually persist.
     void zoomInPersistent();
     void zoomOutPersistent();
@@ -300,6 +321,9 @@ private:
     QPoint m_dblClickPoint;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
+    int m_sizeClass = 0;  // see sizeClass()
+    static int sizeClassFor(qint64 bytes);
+    void applySizeLimitsFor(qint64 bytes);
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the
     // wholesale setText() during loadFile() doesn't mark every line orange.
     bool m_loadingFile = false;
