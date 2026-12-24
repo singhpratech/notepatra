@@ -1757,6 +1757,66 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_agent_loop.cpp"
         TIMEOUT 900)  # slowest measured under load: 276 s (Full); 2x that, x1.5 for Windows = 828
 endif()
 
+# Agent project commands (run_project_command): the tool, its argument
+# checks, the risk warnings, the output pipeline, the process-tree kill and
+# the AI panel's approval card, driven against a local mock Ollama server.
+# Nothing runs without the card's Run; no real model or cloud.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_agent_run_command.cpp")
+    set(AGENT_RUN_COMMAND_SOURCES ${SOURCES})
+    list(FILTER AGENT_RUN_COMMAND_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_agent_run_command
+        test_agent_run_command.cpp
+        ${AGENT_RUN_COMMAND_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_agent_run_command rust_core)
+    target_compile_definitions(test_agent_run_command PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_agent_run_command PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_agent_run_command PRIVATE
+        Qt5::Widgets
+        Qt5::PrintSupport
+        Qt5::Network
+        Qt5::Concurrent
+        Qt5::Sql
+        Qt5::Charts
+        ${QSCINTILLA_LIB}
+        ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_agent_run_command PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_agent_run_command PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_agent_run_command PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_agent_run_command PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_agent_run_command PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_agent_run_command PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_agent_run_command PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_agent_run_command PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_agent_run_command PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_agent_run_command COMMAND $<TARGET_FILE:test_agent_run_command>)
+    set_tests_properties(test_agent_run_command PROPERTIES
+        LABELS "integration;ai;agent-loop"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 600)
+endif()
+
 # v0.1.68 — integration test for AI dock auto-exit-fullscreen on tab
 # switching. Drives a real MainWindow under offscreen Qt and verifies
 # the four user-facing scenarios: openFile, programmatic setCurrentIndex
