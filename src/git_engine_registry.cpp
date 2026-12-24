@@ -28,6 +28,15 @@ QString GitEngineRegistry::normalized(const QString &path) {
     return p;
 }
 
+// A folder between `path` and `root` (root excluded) with its own .git: the
+// path is in a nested repository, which may not be open yet.
+static bool inNestedRepository(QString path, const QString &root) {
+    for (; path.size() > root.size(); path = QFileInfo(path).path())
+        if (QFileInfo::exists(path + QStringLiteral("/.git")))
+            return true;
+    return false;
+}
+
 GitEngine *GitEngineRegistry::findOpen(const QString &path) const {
     const QString p = normalized(path);
     GitEngine *best = nullptr;
@@ -37,8 +46,9 @@ GitEngine *GitEngineRegistry::findOpen(const QString &path) const {
         const bool inside = p == root || p.startsWith(root.endsWith(QLatin1Char('/'))
                                                           ? root
                                                           : root + QLatin1Char('/'));
-        // The deepest root wins, so a nested repository gets its own engine.
-        if (inside && root.size() > bestLen) {
+        // The deepest root wins, so a nested repository gets its own engine,
+        // also before it is open.
+        if (inside && root.size() > bestLen && !inNestedRepository(p, root)) {
             best = it.value();
             bestLen = root.size();
         }
