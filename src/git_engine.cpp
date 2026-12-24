@@ -393,6 +393,17 @@ GitRefSnapshot GitJobContext::refs() {
     return s;
 }
 
+QString GitJobContext::operationHead() {
+    const QDir g(gitDir());
+    for (const char *f : {"rebase-merge/orig-head", "rebase-apply/orig-head", "MERGE_HEAD",
+                          "CHERRY_PICK_HEAD", "REVERT_HEAD"}) {
+        QFile file(g.filePath(QLatin1String(f)));
+        if (file.open(QIODevice::ReadOnly))
+            return QString::fromUtf8(file.readLine()).trimmed();
+    }
+    return QString();
+}
+
 QString GitJobContext::state() {
     const QDir g(gitDir());
     if (g.exists(QStringLiteral("rebase-merge")) || g.exists(QStringLiteral("rebase-apply")))
@@ -2561,6 +2572,8 @@ void finishForward(GitJobContext &ctx, GitOutcome &o, const GitRunResult &r, con
                                              GitEngine::tr("Abort and go back to how things "
                                                            "were before."));
             o.entry.undoData[QStringLiteral("abort")] = state;
+            // Which operation this is, so Undo never aborts a newer one.
+            o.entry.undoData[QStringLiteral("op_head")] = ctx.operationHead();
         }
         return;
     }

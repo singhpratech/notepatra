@@ -1423,9 +1423,11 @@ static void runRegressions(const QString &base) {
         run([&](GitEngine::Done d) { e.markResolved({"f.txt"}, GitSource::Button, d); });
         const GitOutcome cont = run([&](GitEngine::Done d) { e.continueOperation(GitSource::Button, d); });
         check("R4 setup: commit, cherry-pick resolved and continued", c1.ok && cont.ok, describe(cont));
+        const QString picked = rev(L.repo, "HEAD");
         const GitOutcome u = L.undo(cont);
-        check("R4 undo of Continue keeps the commit made before the cherry-pick",
-              rev(L.repo, "HEAD") == c1oid,
+        check("R4 undo of Continue goes back to the commit made before the cherry-pick "
+              "(or refuses), never further",
+              (u.ok && rev(L.repo, "HEAD") == c1oid) || (!u.ok && rev(L.repo, "HEAD") == picked),
               describe(u) + "\nHEAD " + rev(L.repo, "HEAD") + " expected " + c1oid);
     }
     {

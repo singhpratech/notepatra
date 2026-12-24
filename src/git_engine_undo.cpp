@@ -282,6 +282,15 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
             } else if (kind == QLatin1String("reset_keep")) {
                 const QString abort = s("abort");
                 if (!abort.isEmpty() && ctx.state() == abort) {
+                    if (!s("op_head").isEmpty() && ctx.operationHead() != s("op_head")) {
+                        fail(o, QLatin1String(GitErrorKind::Refused),
+                             tr("Another %1 is in progress now, not the one this entry started. "
+                                "Finish or abort it first.")
+                                 .arg(abort));
+                        return;
+                    }
+                    // The abort throws away conflict edits: keep a copy first.
+                    safetySnapshot(ctx, o);
                     const GitRunResult r = ctx.act({abortVerb(abort), QStringLiteral("--abort")});
                     if (!r.ok) {
                         classify(r, tr("Abort"), o);
@@ -293,6 +302,13 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
             } else if (kind == QLatin1String("rewrite")) {
                 const QString backup = s("backup");
                 if (ctx.state() == QLatin1String("rebasing")) {
+                    if (ctx.operationHead() != backup) {
+                        fail(o, QLatin1String(GitErrorKind::Refused),
+                             tr("Another rebase is in progress now, not this rewrite. Finish or "
+                                "abort it first."));
+                        return;
+                    }
+                    safetySnapshot(ctx, o);
                     const GitRunResult r =
                         ctx.act({QStringLiteral("rebase"), QStringLiteral("--abort")});
                     if (!r.ok) {
@@ -792,15 +808,39 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
 
 void GitEngine::continueOperation(GitSource src, Done done) {
     const GitActivityEntry *origin = m_log.lastInProgress();
-    const QString originKind = origin ? origin->undoKind : QString();
-    const QJsonObject originData = origin ? origin->undoData : QJsonObject();
+    QString originKind = origin ? origin->undoKind : QString();
+    QJsonObject originData = origin ? origin->undoData : QJsonObject();
+    const QString originState = origin ? origin->leftState : QString();
+    const QString originHead = origin ? origin->headAfter.oid : QString();
     runAction(
         QStringLiteral("continue"), tr("Continue"), src,
-        [originKind, originData](GitJobContext &ctx, GitOutcome &o) {
+        [originKind, originData, originState, originHead](GitJobContext &ctx,
+                                                          GitOutcome &o) mutable {
             const QString st = ctx.state();
             if (st.isEmpty()) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Nothing is in progress."));
                 return;
+            }
+            // The newest paused entry is only this operation's start if it
+            // paused in the same kind of operation and that operation is
+            // still the one in progress; else (it was finished or aborted
+            // outside Notepatra) its starting point would be someone else's.
+            {
+                const QString opHead = ctx.operationHead();
+                const QString want = originData.value(QLatin1String("op_head")).toString();
+                const QString backup = originData.value(QLatin1String("backup")).toString();
+                bool same = !originState.isEmpty() && originState == st;
+                if (same && st == QLatin1String("rebasing"))
+                    same = opHead == (backup.isEmpty()
+                                          ? originData.value(QLatin1String("to")).toString()
+                                          : backup);
+                else if (same)
+                    same = (want.isEmpty() || want == opHead) &&
+                           originHead == ctx.before.head.oid;
+                if (!same) {
+                    originKind.clear();
+                    originData = QJsonObject();
+                }
             }
             const int left = ctx.status().conflicts().size();
             if (left > 0) {
@@ -813,7 +853,12 @@ void GitEngine::continueOperation(GitSource src, Done done) {
             const bool rewrite = originKind == QLatin1String("rewrite");
             if (rewrite)
                 backTo = originData.value(QLatin1String("backup")).toString();
-            if (backTo.isEmpty() && st == QLatin1String("merging"))
+            // A merge, or a single cherry-pick or revert (no sequencer), hasn't
+            // moved HEAD yet: where it is now is where it started.
+            if (backTo.isEmpty() &&
+                (st == QLatin1String("merging") ||
+                 ((st == QLatin1String("cherry-picking") || st == QLatin1String("reverting")) &&
+                  !QDir(ctx.gitDir()).exists(QStringLiteral("sequencer")))))
                 backTo = ctx.before.head.oid;
             if (backTo.isEmpty() && st == QLatin1String("rebasing")) {
                 QFile f(QDir(ctx.gitDir()).filePath(QStringLiteral("rebase-merge/orig-head")));
@@ -843,6 +888,7 @@ void GitEngine::continueOperation(GitSource src, Done done) {
                     {QStringLiteral("backup"), backTo},
                     {QStringLiteral("expect"), backTo},
                     {QStringLiteral("abort"), now},
+                    {QStringLiteral("op_head"), ctx.operationHead()},
                     {QStringLiteral("branch"), branch},
                     {QStringLiteral("describe"), tr("Abort and go back to how things were.")}};
                 return;

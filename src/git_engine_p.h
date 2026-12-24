@@ -87,6 +87,9 @@ class GitJobContext {
     GitRefSnapshot refs();
     GitStatus status();
     QString state(); // "", "merging", "rebasing", "cherry-picking", "reverting"
+    // The operation in progress: rebase orig-head, else MERGE_HEAD /
+    // CHERRY_PICK_HEAD / REVERT_HEAD ("" when none).
+    QString operationHead();
     bool hasLocalChanges();
     QString configGet(const QString &key, bool global = false);
     QStringList configGetAll(const QString &key, bool global);
