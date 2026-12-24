@@ -5988,6 +5988,7 @@ void MainWindow::buildMenus() {
         m_tabs->setCurrentIndex(idx);
     });
     gitAct->setObjectName(QStringLiteral("actGitIntegration"));
+    gitAct->setProperty(kFeatureActionProp, QStringLiteral("Git"));
 
     // JSON Tools (inbuilt) — opens as tab
     pluginsMenu->addAction(tr("JSON Tools (inbuilt)"), this, [this, E]() {
@@ -7323,6 +7324,9 @@ void MainWindow::buildToolbar() {
     addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Terminal")),
                        notepatraToolAccent("Terminal"), "terminal", tr("Terminal", "toolbar button"),
                        tr("Open the built-in terminal"));
+    addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Git")),
+                       notepatraToolAccent("Git"), "git", "Git",
+                       tr("Open Git: branches, history, commit, push and pull"));
     addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Compare")),
                        notepatraToolAccent("Compare"), "compare", tr("Compare", "toolbar button"),
                        tr("Open Compare"));
@@ -7354,14 +7358,6 @@ void MainWindow::buildToolbar() {
                        tr("Toggle Preview — Markdown / HTML / .ipynb / SQL cells (%1) — ON / OFF")
                            .arg(Shortcuts::nativeText(m_previewAct->shortcut())),
                        /*showCheckedState=*/true);
-    // v0.1.61 — dropped the standalone Git Integration toolbar shortcut.
-    // Full VS Code-parity Source Control integration inside Coding mode
-    // lands in v0.1.62 (agent-A roadmap: per-hunk gutter popup, stage/
-    // unstage, branch picker, sync). Until then, the Plugins menu entry
-    // (`Plugins → Git Integration (inbuilt)`) is still the way to open
-    // the existing tab-based Git panel. Removing the toolbar shortcut
-    // declutters the chrome and prevents the user from forming a habit
-    // around a button we're about to relocate.
 }
 
 void MainWindow::setupShortcuts() {
