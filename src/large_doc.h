@@ -42,13 +42,15 @@ constexpr qint64 kSessionInlineMaxBytes = 1 * kMiB;
 
 // A line longer than this opens read-only in long-line view (shown in
 // pieces). QScintilla lays out a whole line to draw any part of it, at about
-// 0.4 us per byte: a 200 MB single-line JSON took 76 s to open and over a
-// minute per key or scroll.
+// 0.4 us per byte: the first paint of a one-line JSON took 0.33 s at 1 MB,
+// 2.1 s at 4 MB, 7.1 s at 16 MB, and a 200 MB one took 76 s to open and over
+// a minute per key or scroll.
 constexpr qint64 kLongLineBytes = 1 * kMiB;
 
 // Long-line view: the length of each displayed piece of a long line. Each
 // visible piece is laid out in full when painted, so this bounds the paint
-// cost; see longLineBreakAt() in editor.cpp for where a piece ends.
+// cost: for 64 MB cut into 1 KB pieces a Page Down took 27 ms, with 4 KB
+// pieces 89 ms. Where a piece ends: Editor::loadLongLineView().
 constexpr int kLongLinePieceBytes = 1024;
 
 // Peak memory while opening, as a multiple of the file size, measured after

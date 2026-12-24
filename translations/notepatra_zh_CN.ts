@@ -4316,6 +4316,46 @@ Notepatra 可以打开它，但加载大约需要同样多的空闲内存，在�
         <source>Un&amp;comment Block</source>
         <translation type="vanished">取消注释块(&amp;K)</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>打开“%1”大约需要 %2 内存，而当前可用内存为 %3。系统可能会变慢或关闭其他程序。
+
+仍要打开吗？</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>格式化 JSON</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>将 JSON 格式化为较短的可编辑行。只有保存时文件才会改变。</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>仍然编辑</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>完整显示长行并允许编辑。编辑器可能会长时间无响应。</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>正在格式化 JSON...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON 未格式化：%1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>此文件有一行长达 %1。编辑它会非常慢，因此以只读方式显示，并切分为短行。</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>切分只存在于屏幕上：保存和复制时保留文件本身的文本。搜索找不到跨越切分处的文本。</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9208,6 +9248,14 @@ Notepatra v%1</translation>
         <location line="+1"/>
         <source>Later</source>
         <translation>稍后</translation>
+    </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>超过 %1 MB 的文件不会自动换行：换行会让编辑器卡死。</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>无法恢复标签页“%1”中未保存的文本：其恢复文件丢失。</translation>
     </message>
 </context>
 <context>

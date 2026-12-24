@@ -18,10 +18,13 @@
 #include "rustbridge.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -196,6 +199,20 @@ static void testSetTextPath() {
     p.insert(big);
     EXPECT("after a large paste: wrap off", p.wrapMode() == QsciScintilla::WrapNone);
     EXPECT("after a large paste: no whole-document word scan", noWholeDocumentScan(p));
+    // Replacing text already in a buffer (an MCP merge resolution does this)
+    // is an edit as before: the change-history margin marks its lines. Only
+    // a fresh buffer takes the bulk path, which starts with no history.
+    Editor m;
+    m.setText(QStringLiteral("before\n"));
+    QString wide;
+    while (wide.size() < 200 * 1024) wide += QString(400, QLatin1Char('w')) + QLatin1Char('\n');
+    m.setText(wide);
+    EXPECT("replacing a buffer with 200 KB: text arrives whole", m.text() == wide);
+    EXPECT("replacing a buffer with 200 KB: its lines are marked changed",
+           m.modifiedLineCount() > 0);
+    Editor f;
+    f.setText(wide);
+    EXPECT("a fresh buffer with 200 KB: no change history", f.modifiedLineCount() == 0);
 }
 
 // Counts setLexer calls (QsciScintilla::setLexer is virtual) and the text
@@ -322,6 +339,183 @@ static void testTypingCost() {
     QFile::remove(small);
 }
 
+static QByteArray fileBytes(const QString &path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+static bool writeBytes(const QString &path, const QByteArray &b) {
+    QFile f(path);
+    return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(b) == b.size();
+}
+
+static qint64 longestDisplayLine(Editor &e) {
+    qint64 best = 0;
+    const int lines = e.lines();
+    for (int i = 0; i < lines; ++i) best = qMax<qint64>(best, sci(e, QsciScintillaBase::SCI_LINELENGTH, i));
+    return best;
+}
+
+static bool bannerShown(Editor &e) {
+    auto *b = e.findChild<QWidget *>(QStringLiteral("longLineBanner"));
+    return b && b->isVisibleTo(&e);
+}
+
+static bool formatButtonShown(Editor &e) {
+    auto *b = e.findChild<QPushButton *>(QStringLiteral("longLineFormatJson"));
+    return b && b->isVisibleTo(&e) && bannerShown(e);
+}
+
+static void testLongLineView() {
+    std::printf("-- a file with a very long line opens as a read-only view in pieces\n");
+    setCfg(false);
+    // One line of JSON (strings with commas and escaped quotes), CRLF at the end.
+    QByteArray json = "[";
+    for (int i = 0; json.size() < 6 * MiB; ++i)
+        json += QByteArray(i ? "," : "") + "{\"id\":" + QByteArray::number(i) +
+                ",\"city\":\"Phoenix, AZ\",\"note\":\"a \\\"quoted, [string]\\\" here\",\"v\":0." +
+                QByteArray::number(i % 1000) + "}";
+    json += "]\r\n";
+    const QString jsonPath = g_dir->filePath("one-line.json");
+    EXPECT("6 MB one-line JSON written", writeBytes(jsonPath, json));
+    {
+        Editor e;
+        e.resize(900, 600);
+        e.show();
+        QApplication::processEvents();
+        QElapsedTimer t;
+        t.start();
+        e.loadFile(jsonPath);
+        e.viewport()->repaint();
+        const qint64 openMs = t.elapsed();
+        std::printf("     open + first paint %lld ms, longest line %lld bytes\n", (long long)openMs,
+                    (long long)e.longestLine());
+        EXPECT("the core reports the longest line", e.longestLine() == json.size() - 2);
+        EXPECT("long-line view on", e.isLongLineView());
+        EXPECT("read-only", e.isReadOnly());
+        EXPECT("not modified", !e.isModified());
+        EXPECT("banner shown", bannerShown(e));
+        EXPECT("Format JSON offered", formatButtonShown(e));
+        const qint64 longest = longestDisplayLine(e);
+        EXPECT("shown lines are short (" + QByteArray::number(longest) + " bytes)",
+               longest <= 4 * NpLargeDoc::kLongLinePieceBytes + 4);
+        EXPECT("open + first paint < 1500 ms (" + QByteArray::number(openMs) + ")", openMs < 1500);
+        t.restart();
+        sci(e, QsciScintillaBase::SCI_DOCUMENTEND);
+        e.viewport()->repaint();
+        sci(e, QsciScintillaBase::SCI_PAGEUP);
+        e.viewport()->repaint();
+        EXPECT("Ctrl+End, Page Up < 1000 ms (" + QByteArray::number(t.elapsed()) + ")",
+               t.elapsed() < 1000);
+        // The cuts fall outside strings: the view is still the same JSON.
+        const int len = int(sci(e, QsciScintillaBase::SCI_GETLENGTH));
+        QByteArray shown = e.bytes(0, len);
+        shown.truncate(len);
+        EXPECT("the view parses as JSON (no cut inside a string)",
+               !QJsonDocument::fromJson(shown).isNull());
+        EXPECT("documentBytes() is the file without the cuts", e.documentBytes() == json);
+        // Copy across a cut gives the file's own text.
+        const int cut = shown.indexOf('\n');
+        EXPECT("there is a cut", cut > 0 && cut < len - 2);
+        if (cut > 0) {
+            e.SendScintilla(QsciScintillaBase::SCI_SETSEL, (unsigned long)(cut - 20), long(cut + 20));
+            QApplication::clipboard()->clear();
+            e.copy();
+            const QByteArray want = json.mid(cut - 20, 39);
+            EXPECT("copy() across a cut leaves the cut out",
+                   QApplication::clipboard()->text().toUtf8() == want);
+            QApplication::clipboard()->clear();
+            e.setFocus();
+            QTest::keyClick(&e, Qt::Key_C, Qt::ControlModifier);
+            EXPECT("Ctrl+C across a cut leaves the cut out",
+                   QApplication::clipboard()->text().toUtf8() == want);
+        }
+        // Save writes the file's bytes.
+        const QString copyPath = g_dir->filePath("one-line-saved.json");
+        EXPECT("Save As works", e.saveFile(copyPath));
+        EXPECT("saved bytes are the file's, byte for byte", fileBytes(copyPath) == json);
+        QFile::remove(copyPath);
+        // Edit anyway: the text whole and editable.
+        e.editLongLineAnyway();
+        EXPECT("Edit anyway: view off", !e.isLongLineView());
+        EXPECT("Edit anyway: editable", !e.isReadOnly());
+        EXPECT("Edit anyway: input methods on again (Hindi, CJK typing)",
+               e.testAttribute(Qt::WA_InputMethodEnabled));
+        EXPECT("Edit anyway: banner gone", !bannerShown(e));
+        EXPECT("Edit anyway: the text is the file's", e.documentBytes() == json);
+        EXPECT("Edit anyway: not modified", !e.isModified());
+    }
+    {
+        Editor e;
+        e.resize(900, 600);
+        e.show();
+        e.loadFile(jsonPath);
+        bool done = false, ok = false;
+        QObject::connect(&e, &Editor::formatJsonFinished, [&](bool r) {
+            done = true;
+            ok = r;
+        });
+        e.formatLongLineJson();
+        EXPECT("Format JSON runs in the background (the call returns at once)",
+               e.isFormattingJson() || done);
+        QElapsedTimer t;
+        t.start();
+        while (!done && t.elapsed() < 60000) {
+            QApplication::processEvents(QEventLoop::AllEvents, 50);
+            QTest::qWait(10);
+        }
+        EXPECT("Format JSON finished and succeeded", done && ok);
+        EXPECT("formatted: view off, editable", !e.isLongLineView() && !e.isReadOnly());
+        EXPECT("formatted: an unsaved change", e.isModified());
+        EXPECT("formatted: banner gone", !bannerShown(e));
+        // The file's CRLF line ends are kept.
+        EXPECT("formatted: pretty-printed with CRLF (" + e.documentBytes(0, 10).toPercentEncoding() +
+                   ")",
+               e.documentBytes(0, 10) == QByteArray("[\r\n    {\r\n"));
+        EXPECT("formatted: short lines", longestDisplayLine(e) < 200);
+        EXPECT("formatted: the file itself is unchanged", fileBytes(jsonPath) == json);
+    }
+    QFile::remove(jsonPath);
+
+    // No separators at all: Devanagari and base64-like text in one line.
+    QByteArray blob;
+    const QByteArray namaste = "\xe0\xa4\xa8\xe0\xa4\xae\xe0\xa4\xb8\xe0\xa5\x8d\xe0\xa4\xa4\xe0\xa5\x87";
+    while (blob.size() < 3 * MiB) blob += namaste + "QUJDREVGR0hJSktM";
+    blob += "\n";
+    const QString blobPath = g_dir->filePath("blob.txt");
+    writeBytes(blobPath, blob);
+    {
+        Editor e;
+        e.resize(900, 600);
+        e.show();
+        e.loadFile(blobPath);
+        EXPECT("separator-free line: view on", e.isLongLineView());
+        EXPECT("not JSON: no Format JSON button", bannerShown(e) && !formatButtonShown(e));
+        const int len = int(sci(e, QsciScintillaBase::SCI_GETLENGTH));
+        QByteArray shown = e.bytes(0, len);
+        shown.truncate(len);
+        EXPECT("no cut inside a UTF-8 sequence", QString::fromUtf8(shown).toUtf8() == shown);
+        EXPECT("shown lines are short", longestDisplayLine(e) <= 4 * NpLargeDoc::kLongLinePieceBytes + 4);
+        const QString copyPath = g_dir->filePath("blob-saved.txt");
+        EXPECT("saved bytes are the file's", e.saveFile(copyPath) && fileBytes(copyPath) == blob);
+        QFile::remove(copyPath);
+        // A small text replaces the view (MCP, session restore): editable again.
+        e.setText(QStringLiteral("short\n"));
+        EXPECT("new text ends the view", !e.isLongLineView() && !e.isReadOnly() && !bannerShown(e));
+    }
+    QFile::remove(blobPath);
+
+    // Just under the limit: a normal tab.
+    const QString under = g_dir->filePath("under.json");
+    writeBytes(under, "[" + QByteArray(int(NpLargeDoc::kLongLineBytes - 16), '1') + "]\n");
+    {
+        Editor e;
+        e.loadFile(under);
+        EXPECT("a line just under the limit: normal tab", !e.isLongLineView() && !e.isReadOnly());
+    }
+    QFile::remove(under);
+}
+
 static void testEncodingsRoundTrip() {
     std::printf("-- bytes survive open + save exactly (BOM, CRLF, UTF-16, Latin-1)\n");
     setCfg(true);
@@ -433,6 +627,7 @@ int main(int argc, char *argv[]) {
     testWrapRatio();
     testTypingCost();
     testEncodingsRoundTrip();
+    testLongLineView();
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
