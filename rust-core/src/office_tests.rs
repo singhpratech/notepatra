@@ -1472,3 +1472,49 @@ fn ods_error_results_read_as_the_error() {
     assert_eq!(ch["old"], "#DIV/0!");
     assert_eq!(ch["new"], "#VALUE!");
 }
+
+/// Excel stores control characters in strings as _xHHHH_ and a literal
+/// "_xHHHH_" as "_x005F_xHHHH_" (ECMA-376 ST_Xstring). Values must read
+/// decoded, and the same text written another way must compare equal.
+#[test]
+fn xlsx_xstring_escapes_are_decoded() {
+    let rows = r#"<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="inlineStr"><is><t>tab_x0009_in</t></is></c><c r="E1" t="str"><f>A1&amp;""</f><v>line1_x000D_
+line2</v></c><c r="F1" t="s"><v>3</v></c><c r="G1" t="s"><v>4</v></c></row>"#;
+    let a = xlsx(
+        &[("S", rows)],
+        &[
+            "<t xml:space=\"preserve\">line1_x000D_\nline2</t>".to_string(),
+            si("literal _x005F_x0041_ text"),
+            si("ctl_x0001_char"),
+            si("not escapes: _x12_ _xZZZZ_ _x0041"),
+            si("emoji _xD83D__xDE00_ pair"),
+        ],
+    );
+    let v = read(&a);
+    ok(&v);
+    let cells = cells_of(&v, 0);
+    let val = |r: &str| cell(&cells, r).unwrap().1.clone();
+    assert_eq!(val("A1"), "line1\r\nline2");
+    assert_eq!(val("B1"), "literal _x0041_ text");
+    assert_eq!(val("C1"), "ctl\u{1}char");
+    assert_eq!(val("D1"), "tab\tin");
+    assert_eq!(val("E1"), "line1\r\nline2");
+    assert_eq!(val("F1"), "not escapes: _x12_ _xZZZZ_ _x0041");
+    assert_eq!(val("G1"), "emoji \u{1F600} pair");
+
+    // The same text with a character reference instead of the escape
+    // (another tool's way of writing it): no change.
+    let b = xlsx(
+        &[("S", rows)],
+        &[
+            "<t xml:space=\"preserve\">line1&#13;\nline2</t>".to_string(),
+            si("literal _x005F_x0041_ text"),
+            "<t>ctl&#1;char</t>".to_string(),
+            si("not escapes: _x12_ _xZZZZ_ _x0041"),
+            si("emoji \u{1F600} pair"),
+        ],
+    );
+    let d = diff(&a, &b);
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}

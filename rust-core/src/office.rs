@@ -939,6 +939,10 @@ fn parse_sst(x: &mut XmlIn<'_>) -> Result<SharedStrings, OfficeError> {
                     in_si = false;
                     in_t = false;
                     rph = 0;
+                    if let Cow::Owned(d) = decode_xstring(&sst.text[start..]) {
+                        sst.text.truncate(start);
+                        sst.text.push_str(&d);
+                    }
                     let o = u32::try_from(start).map_err(|_| too_large("shared strings"))?;
                     let l = u32::try_from(sst.text.len() - start)
                         .map_err(|_| too_large("shared strings"))?;
@@ -957,6 +961,56 @@ fn parse_sst(x: &mut XmlIn<'_>) -> Result<SharedStrings, OfficeError> {
         }
     }
     Ok(sst)
+}
+
+fn hex4(b: &[u8]) -> Option<u32> {
+    if b.len() != 4 || !b.iter().all(u8::is_ascii_hexdigit) {
+        return None;
+    }
+    u32::from_str_radix(std::str::from_utf8(b).ok()?, 16).ok()
+}
+
+/// Decode the `_xHHHH_` escapes Excel writes in strings and formulas
+/// (ECMA-376 ST_Xstring): control characters such as `_x000D_`, and a
+/// literal "_xHHHH_" written as "_x005F_xHHHH_". Anything else is kept.
+pub(crate) fn decode_xstring(s: &str) -> Cow<'_, str> {
+    if !s.contains("_x") {
+        return Cow::Borrowed(s);
+    }
+    let b = s.as_bytes();
+    let mut out = String::with_capacity(s.len());
+    let (mut i, mut last) = (0usize, 0usize);
+    while i + 7 <= b.len() {
+        if b[i] == b'_' && b[i + 1] == b'x' && b[i + 6] == b'_' {
+            if let Some(cp) = hex4(&b[i + 2..i + 6]) {
+                let low = if (0xD800..0xDC00).contains(&cp)
+                    && i + 14 <= b.len()
+                    && b[i + 7] == b'_'
+                    && b[i + 8] == b'x'
+                    && b[i + 13] == b'_'
+                {
+                    hex4(&b[i + 9..i + 13]).filter(|l| (0xDC00..0xE000).contains(l))
+                } else {
+                    None
+                };
+                let decoded = match low {
+                    Some(l) => char::from_u32(0x10000 + ((cp - 0xD800) << 10) + (l - 0xDC00))
+                        .map(|c| (c, 14)),
+                    None => char::from_u32(cp).map(|c| (c, 7)),
+                };
+                if let Some((c, n)) = decoded {
+                    out.push_str(&s[last..i]);
+                    out.push(c);
+                    i += n;
+                    last = i;
+                    continue;
+                }
+            }
+        }
+        i += 1;
+    }
+    out.push_str(&s[last..]);
+    Cow::Owned(out)
 }
 
 /// "AB12" → (row 12, col 28). Columns A..XFD, rows 1..1048576.
@@ -1120,6 +1174,11 @@ fn finish_xlsx_cell(
     budget: &Budget,
 ) -> Result<(), OfficeError> {
     let bool_text;
+    let (is_text, v_text, f_text) = (
+        decode_xstring(&c.is_text),
+        decode_xstring(&c.v),
+        decode_xstring(&c.f),
+    );
     let val = match c.t.as_str() {
         "s" => match c.v.trim().parse::<u32>() {
             Ok(i) => Val::Shared(i),
@@ -1133,15 +1192,16 @@ fn finish_xlsx_cell(
             };
             Val::Text(bool_text)
         }
-        "inlineStr" => Val::Text(&c.is_text),
+        "inlineStr" => Val::Text(&is_text),
+        "str" => Val::Text(&v_text),
         _ => Val::Text(&c.v),
     };
     let shifted;
-    let formula: Option<&str> = if !c.f.is_empty() {
+    let formula: Option<&str> = if !f_text.is_empty() {
         if let Some(si) = c.shared_si {
-            masters.insert(si, (c.row, c.col, c.f.clone()));
+            masters.insert(si, (c.row, c.col, f_text.to_string()));
         }
-        Some(&c.f)
+        Some(&f_text)
     } else if let Some((mr, mc, mf)) = c.shared_si.and_then(|si| masters.get(&si)) {
         shifted = shift_formula(
             mf,

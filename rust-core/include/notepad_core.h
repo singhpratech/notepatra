@@ -226,7 +226,8 @@ int npc_translit_load_pack(const char *scheme_id, const char *path);
  * once the JSON reaches 32 MB; every count stays complete.
  *
  * Values are as stored: numbers and date serials as written in the file,
- * booleans TRUE/FALSE, errors like #DIV/0!. Formulas have no leading '='
+ * booleans TRUE/FALSE, errors like #DIV/0!; Excel's _xHHHH_ string escapes
+ * are decoded (_x000D_ is a carriage return). Formulas have no leading '='
  * (xlsx: "SUM(A1:A3)", ods: "SUM([.A1:.A3])"); shared formulas are expanded
  * per cell. Document items: "p" paragraph, "h" heading (+ "level" 1..9),
  * "li" list item, "row" table row (cells joined with " | ", paragraphs in
