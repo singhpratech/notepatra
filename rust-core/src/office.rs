@@ -1917,12 +1917,20 @@ fn odf_inline(
     Ok(())
 }
 
-/// Elements whose text is not part of the visible body.
-fn odf_skipped(name: &str) -> bool {
-    matches!(
-        name,
-        "annotation" | "note" | "tracked-changes" | "sequence-decls" | "variable-decls"
-    )
+/// Elements whose text is not part of the visible body: by local name, or
+/// by qualified name where the local name is shared with visible content
+/// (svg:title / svg:desc are a frame's alt text; text:title is a field).
+fn odf_skipped(qname: &str) -> bool {
+    matches!(qname, "svg:title" | "svg:desc")
+        || matches!(
+            split_local(qname),
+            "annotation"
+                | "note"
+                | "tracked-changes"
+                | "sequence-decls"
+                | "variable-decls"
+                | "binary-data"
+        )
 }
 
 /// ODF paragraph styles: name → (parent, heading level of its own).
@@ -2006,7 +2014,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
                         }
                         continue;
                     }
-                    if odf_skipped(n) {
+                    if odf_skipped(qn.as_ref()) {
                         if !empty {
                             skip = Some(d);
                         }
@@ -2131,7 +2139,7 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                     let empty = matches!(ev, Event::Empty(_));
                     let qn = e.name();
                     let n = split_local(qn.as_ref());
-                    if odf_skipped(n) {
+                    if odf_skipped(qn.as_ref()) {
                         if !empty {
                             skip = Some(d);
                         }

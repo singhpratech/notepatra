@@ -1676,3 +1676,43 @@ fn docx_any_namespace_prefix_reads_the_same() {
         assert_eq!(d["change_count"], 0, "prefix {prefix:?}: {d}");
     }
 }
+
+/// A frame's or shape's svg:title / svg:desc is its alt text, not visible
+/// text (LibreOffice writes Word's text-box description there). The
+/// text:title field, which shows the document title, is visible.
+#[test]
+fn odf_alt_text_is_not_body_text() {
+    let svg = "xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\"";
+    let shape = |alt: &str| {
+        format!(
+            r#"<draw:custom-shape {svg} draw:name="Text Box 1"><svg:title>{alt} title</svg:title><svg:desc>{alt} description</svg:desc><text:p>Boxed note</text:p></draw:custom-shape>"#
+        )
+    };
+    let doc = |alt: &str| {
+        odt(&format!(
+            "<text:p>Covers {}the quarter of <text:title>Report</text:title>.</text:p>",
+            shape(alt)
+        ))
+    };
+    let v = read(&doc("Alt"));
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [(
+            "p".to_string(),
+            "Covers Boxed note the quarter of Report.".to_string()
+        )],
+        "{v}"
+    );
+    // Changing only the alt text is not a text change.
+    let d = diff(&doc("Alt"), &doc("Other"));
+    assert_eq!(d["change_count"], 0, "{d}");
+
+    let sheet = ods(&format!(
+        r#"<table:table table:name="S"><table:table-row><table:table-cell office:value-type="string"><text:p>cell</text:p>{}</table:table-cell></table:table-row></table:table>"#,
+        shape("Alt")
+    ));
+    let v = read(&sheet);
+    ok(&v);
+    assert_eq!(cells_of(&v, 0)[0].1, "cell\nBoxed note", "{v}");
+}
