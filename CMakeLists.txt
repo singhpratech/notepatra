@@ -4728,6 +4728,42 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_translit_ffi.cpp")
     message(STATUS "Regression test enabled — target: test_translit_ffi")
 endif()
 
+# Word / Excel / OpenDocument compare through the C++ bridge (Rust office.rs).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_office_diff.cpp")
+    add_executable(test_office_diff
+        test_office_diff.cpp
+        src/rustbridge.cpp
+    )
+    add_dependencies(test_office_diff rust_core)
+    target_include_directories(test_office_diff PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+    )
+    target_link_libraries(test_office_diff PRIVATE
+        Qt5::Core
+        ${RUST_LIB}
+    )
+    if(WIN32)
+        target_link_libraries(test_office_diff PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32
+        )
+    elseif(APPLE)
+        target_link_libraries(test_office_diff PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_office_diff PRIVATE pthread dl m)
+    endif()
+    add_test(NAME test_office_diff COMMAND $<TARGET_FILE:test_office_diff>)
+    set_tests_properties(test_office_diff PROPERTIES
+        LABELS "regression;office"
+        TIMEOUT 120
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+    message(STATUS "Regression test enabled — target: test_office_diff")
+endif()
+
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_htmlfmt.cpp")
     add_executable(test_htmlfmt
         test_htmlfmt.cpp
