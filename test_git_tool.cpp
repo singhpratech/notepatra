@@ -307,6 +307,24 @@ static QTreeWidgetItem *topActivity() {
     return tree && tree->topLevelItemCount() > 0 ? tree->topLevelItem(0) : nullptr;
 }
 
+// Every button the user can see explains itself; icon-only ones also have a name.
+static QStringList unexplainedButtons(QWidget *root) {
+    QStringList out;
+    for (QAbstractButton *b : root->findChildren<QAbstractButton *>()) {
+        bool skip = !b->isVisibleTo(root);
+        for (QWidget *p = b->parentWidget(); p && p != root && !skip; p = p->parentWidget())
+            skip = p->inherits("TerminalWidget") || p->inherits("QDialog");
+        if (skip || qobject_cast<QCheckBox *>(b) || qobject_cast<QRadioButton *>(b))
+            continue;
+        const QString id = b->objectName().isEmpty() ? b->text() : b->objectName();
+        if (b->toolTip().isEmpty())
+            out << id + " (no tooltip)";
+        if (b->text().isEmpty() && b->accessibleName().isEmpty())
+            out << id + " (no accessible name)";
+    }
+    return out;
+}
+
 static QString head(const QString &repo, const QString &fmt = "%s") {
     return git(repo, {"log", "-1", "--format=" + fmt}).out;
 }
@@ -404,6 +422,11 @@ int main(int argc, char **argv) {
     });
     waitFor([&shared]() { return shared != nullptr; });
     check("the tool uses the registry's shared engine", shared == eng);
+
+    {
+        const QStringList bad = unexplainedButtons(g_tool);
+        check("every button has a tooltip and a name", bad.isEmpty(), bad.join(", "));
+    }
 
     std::printf("== guide: identity ==\n");
     check("guide step 1 starts open", !g_tool->guideStepsDone().contains("1"),
@@ -512,6 +535,10 @@ int main(int argc, char **argv) {
         if (w->property("path").toString() == "a.txt")
             row = w;
     check("a.txt has a conflict row", row != nullptr);
+    if (banner) {
+        const QStringList bad = unexplainedButtons(banner);
+        check("the conflict buttons have tooltips", bad.isEmpty(), bad.join(", "));
+    }
     if (row) {
         auto *mine = row->findChild<QPushButton *>("keepMine");
         o = act([mine]() { mine->click(); });
@@ -531,6 +558,8 @@ int main(int argc, char **argv) {
     auto *cd = g_tool->findChild<GitConnectDialog *>("gitConnectDialog");
     check("Add remote opens the connect dialog", cd != nullptr);
     if (cd) {
+        const QStringList bad = unexplainedButtons(cd);
+        check("the connect dialog's buttons have tooltips", bad.isEmpty(), bad.join(", "));
         cd->findChild<QLineEdit *>("remoteUrl")->setText("https://gitlab.com/me/demo.git");
         check("the host is detected live",
               cd->findChild<QLabel *>("hostDetected")->text().contains("GitLab"));
