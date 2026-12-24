@@ -1132,8 +1132,9 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
 
 void GitEngine::finishAction(GitOutcome o, const GitRefSnapshot &after, Done done,
                              const QString &undoneId) {
-    // Logged when it ran a command; validation refusals are not.
-    if (!o.entry.commands.isEmpty()) {
+    // Logged when it ran a command; validation refusals are not. A
+    // successful undo always is, so it can't be done twice.
+    if (!o.entry.commands.isEmpty() || (o.ok && !undoneId.isEmpty())) {
         o.entryId = o.entry.id;
         if (o.entry.action == QLatin1String("clone") || o.entry.action == QLatin1String("init")) {
             if (o.ok) {
