@@ -7,6 +7,7 @@
 #include <QByteArray>
 #include <QVector>
 #include <QStringList>
+#include <QJsonObject>
 #include <notepad_core.h>
 
 /**
@@ -152,6 +153,23 @@ struct TranslitScheme {
 QVector<TranslitScheme> translitSchemes();
 QStringList translitConvert(const QString &scheme, const QString &input, bool nativeDigits,
                             QString *exact = nullptr);
+
+// Word / Excel / OpenDocument compare (rust-core office.rs). The JSON shapes
+// are documented in notepad_core.h above npc_office_diff. Never fails hard:
+// problems come back as {"ok":false,"code":"...","error":"..."} (codes:
+// empty, encrypted, legacy_format, not_office, unsupported, too_large,
+// malformed, kind_mismatch, internal). Either diff side may be empty (the
+// file did not exist in that version). Pass the raw file bytes, e.g. the
+// stdout of `git show <rev>:<path>`.
+enum class OfficeKind { Auto = 0, Spreadsheet = 1, Document = 2 };
+QJsonObject officeDiff(const QByteArray &oldBytes, const QByteArray &newBytes,
+                       OfficeKind kind = OfficeKind::Auto);
+// One version: every sheet with its cells, or every paragraph. maxItems caps
+// the cells/items listed (0 = 200000; "truncated" says when it cut).
+QJsonObject officeRead(const QByteArray &bytes, OfficeKind kind = OfficeKind::Auto,
+                       int maxItems = 0);
+// True for .xlsx/.xlsm/.ods (Spreadsheet) and .docx/.docm/.odt (Document).
+bool officeKindForPath(const QString &path, OfficeKind *kind = nullptr);
 
 } // namespace RustCore
 

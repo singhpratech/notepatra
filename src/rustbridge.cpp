@@ -9,6 +9,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <limits>
 #include <vector>
 
 namespace RustCore {
@@ -423,6 +424,63 @@ QStringList translitConvert(const QString &scheme, const QString &input, bool na
         out << v.toString();
     if (exact) *exact = o.value(QStringLiteral("exact")).toString();
     return out;
+}
+
+// ── Word / Excel / OpenDocument compare ──
+
+static QJsonObject officeError(const QString &code, const QString &message) {
+    QJsonObject o;
+    o.insert(QStringLiteral("ok"), false);
+    o.insert(QStringLiteral("code"), code);
+    o.insert(QStringLiteral("error"), message);
+    return o;
+}
+
+// Parse the core's JSON straight from its buffer (no QString round trip),
+// then free it.
+static QJsonObject officeJson(TextResult r) {
+    if (!r.text || r.text_len == 0)
+        return officeError(QStringLiteral("internal"), QStringLiteral("no result"));
+    if (r.text_len > size_t(std::numeric_limits<int>::max())) {
+        npc_free_text_result(r);
+        return officeError(QStringLiteral("too_large"), QStringLiteral("result too large"));
+    }
+    QJsonParseError err{};
+    const QJsonDocument doc =
+        QJsonDocument::fromJson(QByteArray::fromRawData(r.text, int(r.text_len)), &err);
+    npc_free_text_result(r);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return officeError(QStringLiteral("internal"), err.errorString());
+    return doc.object();
+}
+
+QJsonObject officeDiff(const QByteArray &oldBytes, const QByteArray &newBytes, OfficeKind kind) {
+    return officeJson(npc_office_diff(oldBytes.constData(), size_t(oldBytes.size()),
+                                      newBytes.constData(), size_t(newBytes.size()),
+                                      int(kind)));
+}
+
+QJsonObject officeRead(const QByteArray &bytes, OfficeKind kind, int maxItems) {
+    return officeJson(npc_office_read(bytes.constData(), size_t(bytes.size()), int(kind),
+                                      size_t(qMax(0, maxItems))));
+}
+
+bool officeKindForPath(const QString &path, OfficeKind *kind) {
+    const int dot = path.lastIndexOf(QLatin1Char('.'));
+    const int slash = qMax(path.lastIndexOf(QLatin1Char('/')), path.lastIndexOf(QLatin1Char('\\')));
+    if (dot <= slash + 1) return false;
+    const QString ext = path.mid(dot + 1).toLower();
+    OfficeKind k;
+    if (ext == QLatin1String("xlsx") || ext == QLatin1String("xlsm") ||
+        ext == QLatin1String("ods"))
+        k = OfficeKind::Spreadsheet;
+    else if (ext == QLatin1String("docx") || ext == QLatin1String("docm") ||
+             ext == QLatin1String("odt"))
+        k = OfficeKind::Document;
+    else
+        return false;
+    if (kind) *kind = k;
+    return true;
 }
 
 } // namespace RustCore
