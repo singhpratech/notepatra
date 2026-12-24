@@ -174,8 +174,9 @@ int main(int argc, char *argv[]) {
     EXPECT("View > Zoom In found", zoomIn && zoomReset);
     if (zoomIn) zoomIn->trigger();
     EXPECT("after Zoom In: big tab still unwrapped", bigEd->wrapMode() == QsciScintilla::WrapNone);
-    EXPECT("after Zoom In: no word completion",
-           bigEd->autoCompletionSource() == QsciScintilla::AcsNone);
+    EXPECT("after Zoom In: no whole-document word scan",
+           bigEd->autoCompletionSource() != QsciScintilla::AcsAll &&
+               bigEd->autoCompletionSource() != QsciScintilla::AcsDocument);
     EXPECT("after Zoom In: no indent guides", !bigEd->indentationGuides());
     EXPECT("after Zoom In: no edge line", bigEd->edgeMode() == QsciScintilla::EdgeNone);
     if (zoomReset) zoomReset->trigger();

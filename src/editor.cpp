@@ -505,9 +505,15 @@ void Editor::applyConfig() {
     // the setting survives a restart.
     applySymbolSettings();
 
-    // Wrap, indent guides, edge line, word completion, brace matching: as
-    // configured, within this document's size limits. Zoom, Preferences and
-    // theme changes all come through here, so a big tab never gets them back.
+    // Word completion as configured; applySizeLimits() holds back
+    // QScintilla's whole-document word scan on a big document.
+    setAutoCompletionSource(cfg.autoComplete ? QsciScintilla::AcsAll : QsciScintilla::AcsNone);
+    setAutoCompletionThreshold(cfg.autoComplete ? qMax(1, cfg.autoCompleteThreshold) : -1);
+    m_heldCompletion = -1;
+
+    // Wrap, indent guides, edge line, brace matching: as configured, within
+    // this document's size limits. Zoom, Preferences and theme changes all
+    // come through here, so a big tab never gets them back.
     applySizeLimits();
 
     // Line-number margin
@@ -563,9 +569,24 @@ void Editor::applySizeLimitsFor(qint64 bytes) {
     const QsciScintilla::WrapMode wm = wrap ? QsciScintilla::WrapWord : QsciScintilla::WrapNone;
     if (wrapMode() != wm) setWrapMode(wm);
 
-    const bool complete = cfg.autoComplete && bytes <= NpLargeDoc::kAutoCompleteMaxBytes;
-    setAutoCompletionSource(complete ? QsciScintilla::AcsAll : QsciScintilla::AcsNone);
-    setAutoCompletionThreshold(complete ? qMax(1, cfg.autoCompleteThreshold) : -1);
+    // QScintilla's AcsAll / AcsDocument read the whole document on every
+    // key past the threshold (its own scan, not a virtual we can bound).
+    // Over the limit the source becomes AcsAPIs: no word scan, while the
+    // editor's own word completion (showUnicodeWordCompletion, a bounded
+    // read per key) keeps working. Back as it was when the text is small
+    // again. Only ever held back, never chosen here: the source itself is
+    // the editor's setting (applyConfig, or a caller's own).
+    const QsciScintilla::AutoCompletionSource src = autoCompletionSource();
+    if (bytes > NpLargeDoc::kAutoCompleteMaxBytes) {
+        if (src == QsciScintilla::AcsAll || src == QsciScintilla::AcsDocument) {
+            m_heldCompletion = int(src);
+            setAutoCompletionSource(QsciScintilla::AcsAPIs);
+        }
+    } else if (m_heldCompletion >= 0) {
+        if (src == QsciScintilla::AcsAPIs)
+            setAutoCompletionSource(QsciScintilla::AutoCompletionSource(m_heldCompletion));
+        m_heldCompletion = -1;
+    }
 
     setIndentationGuides(cfg.showIndentGuides && !large);
     if (cfg.showEdge && !large) {

@@ -24,7 +24,8 @@ constexpr qint64 kWrapMaxBytes = 2 * kMiB;
 
 // QScintilla's own word completion (AcsAll / AcsDocument) reads the whole
 // document on every key once a word reaches the threshold: about 13 ms per
-// key at 2 MB, 30-40 ms at 5-8 MB, 100-150 ms at 16-20 MB. Off above this.
+// key at 2 MB, 30-40 ms at 5-8 MB, 100-150 ms at 16-20 MB. Held back above
+// this; the editor's own word completion, a bounded read per key, stays on.
 constexpr qint64 kAutoCompleteMaxBytes = 2 * kMiB;
 
 // Above this a document is "large": plain text (no lexer), no brace

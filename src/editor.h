@@ -331,6 +331,7 @@ private:
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
     int m_sizeClass = 0;  // see sizeClass()
+    int m_heldCompletion = -1;  // completion source applySizeLimitsFor() held back
     static int sizeClassFor(qint64 bytes);
     void applySizeLimitsFor(qint64 bytes);
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the

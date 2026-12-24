@@ -99,10 +99,17 @@ static long sci(Editor &e, unsigned int msg, unsigned long w = 0, long l = 0) {
     return e.SendScintilla(msg, w, l);
 }
 
+// QScintilla's own word completion (AcsAll / AcsDocument) reads the whole
+// document on every key; the editor's bounded completion may stay on.
+static bool noWholeDocumentScan(Editor &e) {
+    return e.autoCompletionSource() != QsciScintilla::AcsAll &&
+           e.autoCompletionSource() != QsciScintilla::AcsDocument;
+}
+
 // Heavy features are all off, the caret is at the top.
 static void expectLargeState(Editor &e, const QByteArray &what) {
     EXPECT(what + ": word wrap off", e.wrapMode() == QsciScintilla::WrapNone);
-    EXPECT(what + ": word completion off", e.autoCompletionSource() == QsciScintilla::AcsNone);
+    EXPECT(what + ": no whole-document word scan", noWholeDocumentScan(e));
     EXPECT(what + ": indent guides off", !e.indentationGuides());
     EXPECT(what + ": edge line off", e.edgeMode() == QsciScintilla::EdgeNone);
     EXPECT(what + ": brace matching off", e.braceMatching() == QsciScintilla::NoBraceMatch);
@@ -149,13 +156,12 @@ static void testMiddleSizes() {
     EXPECT("medium file opens", e.loadFile(mid));
     EXPECT("medium: C++ lexer", e.lexer() && QByteArray(e.lexer()->language()) == "C++");
     EXPECT("medium: wrap off", e.wrapMode() == QsciScintilla::WrapNone);
-    EXPECT("medium: word completion off", e.autoCompletionSource() == QsciScintilla::AcsNone);
+    EXPECT("medium: no whole-document word scan", noWholeDocumentScan(e));
     EXPECT("medium: brace matching on", e.braceMatching() != QsciScintilla::NoBraceMatch);
     EXPECT("medium: indent guides as configured", e.indentationGuides());
     e.applyConfig();
     EXPECT("medium after applyConfig: wrap still off", e.wrapMode() == QsciScintilla::WrapNone);
-    EXPECT("medium after applyConfig: completion still off",
-           e.autoCompletionSource() == QsciScintilla::AcsNone);
+    EXPECT("medium after applyConfig: still no whole-document word scan", noWholeDocumentScan(e));
 
     const QString small = writeCode("small.cpp", MiB / 2);
     Editor s;
@@ -189,8 +195,7 @@ static void testSetTextPath() {
     p.SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
     p.insert(big);
     EXPECT("after a large paste: wrap off", p.wrapMode() == QsciScintilla::WrapNone);
-    EXPECT("after a large paste: completion off",
-           p.autoCompletionSource() == QsciScintilla::AcsNone);
+    EXPECT("after a large paste: no whole-document word scan", noWholeDocumentScan(p));
 }
 
 // Counts setLexer calls (QsciScintilla::setLexer is virtual) and the text
@@ -280,9 +285,7 @@ static void testTypingCost() {
         e.resize(900, 600);
         e.show();
         e.loadFile(five);
-        EXPECT("5 MB: QScintilla's whole-document completion is off",
-               e.autoCompletionSource() != QsciScintilla::AcsAll &&
-                   e.autoCompletionSource() != QsciScintilla::AcsDocument);
+        EXPECT("5 MB: QScintilla's whole-document completion is off", noWholeDocumentScan(e));
         e.SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
         e.setFocus();
         const qint64 before = e.completionStats().bytesRead;
