@@ -1536,11 +1536,17 @@ struct Para {
 }
 
 impl Para {
-    fn sep(&mut self) {
+    /// After a text box's words, one space before `next` unless either
+    /// side already has white space there.
+    fn sep_before(&mut self, next: &str) {
         if self.need_space {
             self.need_space = false;
-            if !self.text.is_empty() && !self.text.ends_with(char::is_whitespace) {
+            if !self.text.is_empty()
+                && !self.text.ends_with(char::is_whitespace)
+                && !next.starts_with(char::is_whitespace)
+            {
                 self.text.push(' ');
+                self.last_space = true;
             }
         }
     }
@@ -1568,6 +1574,8 @@ struct DocBuilder<'l> {
     paras: Vec<Para>,
     tables: Vec<TableState>,
     lim: &'l Limits,
+    /// ODF text: white space collapses (Para::last_space is tracked).
+    odf: bool,
 }
 
 impl<'l> DocBuilder<'l> {
@@ -1577,6 +1585,7 @@ impl<'l> DocBuilder<'l> {
             paras: Vec::new(),
             tables: Vec::new(),
             lim,
+            odf: false,
         }
     }
 
@@ -1602,8 +1611,9 @@ impl<'l> DocBuilder<'l> {
             // A text box inside a paragraph: keep its words with the paragraph.
             if !p.text.trim().is_empty() {
                 parent.need_space = true;
-                parent.sep();
+                parent.sep_before(&p.text);
                 parent.text.push_str(&p.text);
+                parent.last_space = self.odf && p.text.ends_with(' ');
                 parent.need_space = true;
             }
         } else if let Some(t) = self.tables.last_mut() {
@@ -1831,8 +1841,15 @@ fn parse_docx_body(
             ref other => {
                 if in_t {
                     if let Some(p) = b.paras.last_mut() {
-                        p.sep();
-                        push_text(other, &mut p.text);
+                        if p.need_space {
+                            let mut t = String::new();
+                            push_text(other, &mut t);
+                            p.sep_before(&t);
+                            p.text.push_str(&t);
+                            p.last_space = false;
+                        } else {
+                            push_text(other, &mut p.text);
+                        }
                     }
                 }
             }
@@ -1873,7 +1890,7 @@ fn check_odf_encryption(
 /// ODF collapses runs of white space inside a paragraph into one space;
 /// <text:s/>, <text:tab/> and <text:line-break/> are the literal forms.
 fn push_odf_text(p: &mut Para, s: &str) {
-    p.sep();
+    p.sep_before(s);
     for ch in s.chars() {
         if matches!(ch, ' ' | '\t' | '\n' | '\r') {
             if !p.text.is_empty() && !p.last_space {
@@ -1985,6 +2002,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
     let items = with_part(zip, "content.xml", budget, lim, |x| {
         let budget = x.budget;
         let mut b = DocBuilder::new(lim);
+        b.odf = true;
         let mut list_depth = 0usize;
         let mut skip: Option<usize> = None;
         let mut in_body = false;

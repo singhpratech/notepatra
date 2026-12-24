@@ -1716,3 +1716,41 @@ fn odf_alt_text_is_not_body_text() {
     ok(&v);
     assert_eq!(cells_of(&v, 0)[0].1, "cell\nBoxed note", "{v}");
 }
+
+/// A text box's words are joined to its anchor paragraph with one space,
+/// not two when the following text already starts with a space.
+#[test]
+fn text_box_join_uses_one_space() {
+    let box_docx = |after: &str| {
+        docx(&format!(
+            r#"<w:p><w:r><w:t xml:space="preserve">Covers </w:t></w:r><w:r><w:pict><v:textbox xmlns:v="urn:schemas-microsoft-com:vml"><w:txbxContent>{}</w:txbxContent></v:textbox></w:pict></w:r><w:r><w:t xml:space="preserve">{after}</w:t></w:r></w:p>"#,
+            wp("Boxed note")
+        ))
+    };
+    let box_odt = |after: &str| {
+        odt(&format!(
+            r#"<text:p>Covers <draw:frame xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"><draw:text-box><text:p>Boxed note</text:p></draw:text-box></draw:frame>{after}</text:p>"#
+        ))
+    };
+    for (after, want) in [
+        (" the quarter.", "Covers Boxed note the quarter."),
+        ("the quarter.", "Covers Boxed note the quarter."),
+    ] {
+        for v in [read(&box_docx(after)), read(&box_odt(after))] {
+            ok(&v);
+            assert_eq!(v["items"][0]["text"], want, "{v}");
+        }
+    }
+}
+
+/// DOCX keeps a paragraph's trailing space after a text box join.
+#[test]
+fn docx_trailing_space_after_text_box_is_kept() {
+    let d = docx(&format!(
+        r#"<w:p><w:r><w:t>Covers</w:t></w:r><w:r><w:pict><v:textbox xmlns:v="urn:schemas-microsoft-com:vml"><w:txbxContent>{}</w:txbxContent></v:textbox></w:pict></w:r><w:r><w:t xml:space="preserve">end </w:t></w:r></w:p>"#,
+        wp("Box ")
+    ));
+    let v = read(&d);
+    ok(&v);
+    assert_eq!(v["items"][0]["text"], "Covers Box end ", "{v}");
+}
