@@ -203,6 +203,7 @@ class GitToolWidget : public QWidget {
     QString m_dir;
     Mode m_mode = Full;
     GitStatus m_status;
+    bool m_statusFailed = false; // the last status couldn't be read
     QVector<GitBranchInfo> m_branches;
     QVector<GitRemoteInfo> m_remotes;
     QVector<GitTagInfo> m_tags;

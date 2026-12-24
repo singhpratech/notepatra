@@ -1336,6 +1336,7 @@ void GitToolWidget::openFolder(const QString &dirIn) {
     m_remotes.clear();
     m_tags.clear();
     m_stashes.clear();
+    m_statusFailed = false;
     m_detailsOid.clear();
     m_simpleOid.clear();
     if (dir.isEmpty()) {
@@ -1490,6 +1491,7 @@ void GitToolWidget::refreshStatus() {
         --self->m_refreshPending;
         if (gen == self->m_refreshGen) {
             self->m_status = st;
+            self->m_statusFailed = !st.ok;
             self->applyStatus();
         }
         if (self->m_refreshPending == 0)
@@ -1598,14 +1600,23 @@ void GitToolWidget::applyStatus() {
     fillConflicts();
     updateGuide();
     const int n = m_status.entries.size();
-    if (m_status.unborn)
+    if (m_statusFailed) {
+        // Moved, deleted or broken: say so instead of "nothing changed".
+        const QString why = m_status.error.trimmed().section(QLatin1Char('\n'), 0, 0);
+        const QString text =
+            why.isEmpty()
+                ? tr("Git couldn't read this repository. Was the folder moved or deleted?")
+                : tr("Git couldn't read this repository: %1").arg(why);
+        setMessage(text, QStringLiteral("error"));
+        m_simpleState->setText(text);
+    } else if (m_status.unborn)
         m_simpleState->setText(tr("No versions saved yet. Press Save a version to keep the "
                                   "first one."));
     else if (n == 0)
         m_simpleState->setText(tr("Nothing changed since the last version."));
     else
         m_simpleState->setText(tr("%n file(s) changed since the last version.", nullptr, n));
-    m_saveVersionBtn->setEnabled(n > 0 || m_status.unborn);
+    m_saveVersionBtn->setEnabled(!m_statusFailed && (n > 0 || m_status.unborn));
     const QString root = m_engine ? m_engine->root() : m_dir;
     m_simpleTitle->setText(tr("Versions of %1").arg(QFileInfo(root).fileName()));
     m_simpleTitle->setToolTip(QDir::toNativeSeparators(root));
@@ -1763,8 +1774,9 @@ void GitToolWidget::fillChanges() {
             it->setToolTip(0, tr("Renamed from %1").arg(e.origPath));
     }
     const int n = m_changes->topLevelItemCount();
-    m_changesTitle->setText(n == 0 ? tr("Changes: none, everything is saved")
-                                   : tr("Changes (%1)").arg(n));
+    m_changesTitle->setText(m_statusFailed ? tr("Changes: couldn't be read")
+                            : n == 0       ? tr("Changes: none, everything is saved")
+                                           : tr("Changes (%1)").arg(n));
     m_fillingChanges = false;
     m_commitBtn->setEnabled(n > 0 && m_status.state.isEmpty());
     m_commitPushBtn->setEnabled(n > 0 && m_status.state.isEmpty());

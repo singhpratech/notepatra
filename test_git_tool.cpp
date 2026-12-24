@@ -928,6 +928,38 @@ int main(int argc, char **argv) {
           gitTabRoot() == QDir::cleanPath(nested), gitTabRoot());
     // ---- end section ----
 
+    // ---- section: unreadable-repo ----
+    std::printf("== a repository removed from under the tool ==\n");
+    g2->openFolder(inner);
+    check("the inner repo opens", waitFor([g2]() { return g2->engine() != nullptr; }, 10000));
+    waitFor([g2]() { return g2->engine() && g2->engine()->pendingJobs() == 0; }, 30000);
+    pump(100);
+    put(inner, "y.txt", "new, not open in the editor\n");
+    QDir(inner).rename(".git", ".git-gone");
+    {
+        QSignalSpy refreshed(g2, &GitToolWidget::refreshed);
+        g2->refreshAll();
+        waitFor([&refreshed]() { return refreshed.count() >= 1; }, 15000);
+        pump(100);
+    }
+    QString changesTitle;
+    for (QLabel *l : g2->findChildren<QLabel *>())
+        if (l->text().startsWith(QApplication::translate("GitToolWidget", "Changes")))
+            changesTitle = l->text();
+    check("it is not shown as \"everything is saved\"",
+          !changesTitle.contains(QApplication::translate("GitToolWidget",
+                                                         "Changes: none, everything is saved")),
+          changesTitle);
+    check("an error says the repository can't be read",
+          g2->findChild<QLabel *>("messageLabel")->property("kind").toString() == "error" &&
+              !g2->lastMessage().isEmpty(),
+          g2->lastMessage());
+    QDir(inner).rename(".git-gone", ".git");
+    g2->refreshAll();
+    waitFor([g2]() { return g2->engine() && g2->engine()->pendingJobs() == 0; }, 30000);
+    pump(100);
+    // ---- end section ----
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
     return g_fail == 0 ? 0 : 1;
