@@ -51,9 +51,10 @@ struct GitRunResult {
 
 // Snapshot of uncommitted work saved as a commit (see GitJobContext::snapshot).
 struct GitWorkSnapshot {
-    QString commit;    // tree = files incl. untracked; protected by a ref
-    QString indexTree; // the index as it was
-    QString head;      // HEAD at the time ("" unborn)
+    QString commit;      // tree = files incl. untracked; protected by a ref
+    QString indexTree;   // the index as it was
+    QString head;        // HEAD at the time ("" unborn)
+    QStringList skipped; // big untracked files left out
     bool isNull() const {
         return commit.isEmpty();
     }
@@ -94,13 +95,19 @@ class GitJobContext {
 
     // refs/notepatra/undo/<id>/<name> -> oid, keeping it from gc.
     bool protect(const QString &id, const QString &name, const QString &oid);
-    // Saves the working tree (untracked files too, minus big ones) and the
-    // index as a commit under refs/notepatra/undo/<id>/<name>. Empty paths =
-    // everything. Returns a null snapshot when there is nothing to save.
+    // Same for many oids at once: refs/notepatra/undo/<id>/<prefix><n>.
+    void protectMany(const QString &id, const QString &prefix, const QStringList &oids);
+    // Saves the working tree (untracked files too) and the index as a
+    // commit under refs/notepatra/undo/<id>/<name>. Empty paths = everything.
+    // Untracked files over 64 MB are left out unless includeLarge (set it
+    // when the action itself deletes or overwrites untracked files).
+    // Returns a null snapshot when there is nothing to save.
     GitWorkSnapshot snapshot(const QString &id, const QString &name,
-                             const QStringList &paths = QStringList(), QString *err = nullptr);
+                             const QStringList &paths = QStringList(), QString *err = nullptr,
+                             bool includeLarge = false);
     // Puts files and index back as the snapshot had them. Empty paths =
-    // everything (untracked files the snapshot didn't have are deleted).
+    // everything (untracked files the snapshot didn't have are deleted,
+    // except big ones it skipped or couldn't have held).
     bool restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths, QString *err);
     // Index entries ("mode oid stage\tpath") for paths, for an exact restore.
     QJsonArray indexEntries(const QStringList &paths);

@@ -80,7 +80,7 @@ bool checkoutBack(GitJobContext &ctx, GitOutcome &o, const QString &ref, const Q
 // Moves the current branch back to `to` with reset --keep after the checks
 // every local "move back" shares.
 void resetKeepBack(GitJobContext &ctx, GitOutcome &o, const QString &to, const QString &expect,
-                   const QString &branch) {
+                   const QString &branch, bool wasOnServer) {
     const QString head = ctx.revParse(QStringLiteral("HEAD"));
     if (head == to) {
         o.entry.explanation = GitEngine::tr("Already back at %1.").arg(shortOid(to));
@@ -97,7 +97,7 @@ void resetKeepBack(GitJobContext &ctx, GitOutcome &o, const QString &to, const Q
                            "first."));
         return;
     }
-    if (ctx.pushedCount(to, expect) > 0) {
+    if (!wasOnServer && ctx.isPushed(expect)) {
         fail(o, QLatin1String(GitErrorKind::Refused),
              GitEngine::tr("These commits are already on the server, so they can't be taken back "
                            "quietly. Use Revert instead."));
@@ -280,7 +280,8 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                         return;
                     }
                 }
-                resetKeepBack(ctx, o, s("to"), s("expect"), s("branch"));
+                resetKeepBack(ctx, o, s("to"), s("expect"), s("branch"),
+                              d.value(QLatin1String("was_on_server")).toBool());
             } else if (kind == QLatin1String("rewrite")) {
                 const QString backup = s("backup");
                 if (ctx.state() == QLatin1String("rebasing")) {
@@ -295,7 +296,8 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                         return;
                     }
                 }
-                resetKeepBack(ctx, o, backup, s("new_tip"), s("branch"));
+                resetKeepBack(ctx, o, backup, s("new_tip"), s("branch"),
+                              d.value(QLatin1String("was_on_server")).toBool());
                 if (o.ok)
                     o.entry.explanation = tr("History is back as it was before the rewrite (%1).")
                                               .arg(shortOid(backup));
@@ -710,7 +712,8 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 for (const GitRefChange &c : changes) {
                     const bool current = c.ref == hb.ref && !hb.ref.isEmpty();
                     if (current && !c.before.isEmpty()) {
-                        resetKeepBack(ctx, o, c.before, c.after, hb.branch());
+                        // Checked above with pushedCount.
+                        resetKeepBack(ctx, o, c.before, c.after, hb.branch(), true);
                         if (!o.ok)
                             return;
                         continue;
@@ -812,6 +815,7 @@ void GitEngine::continueOperation(GitSource src, Done done) {
                             {QStringLiteral("backup"), backTo},
                             {QStringLiteral("expect"), head},
                             {QStringLiteral("new_tip"), head},
+                            {QStringLiteral("was_on_server"), ctx.isPushed(head)},
                             {QStringLiteral("branch"), cur},
                             {QStringLiteral("describe"),
                              tr("Go back to %1, before it all started.").arg(shortOid(backTo))}};
@@ -1148,8 +1152,7 @@ QString GitEngine::recordExternal(const QString &commandLine, GitSource src,
         const QString id = e.id;
         enqueue([this, core, id, oids]() {
             GitJobContext ctx(this, core);
-            for (int i = 0; i < oids.size(); ++i)
-                ctx.protect(id, QStringLiteral("r%1").arg(i), oids.at(i));
+            ctx.protectMany(id, QStringLiteral("r"), oids);
         });
     }
     m_log.append(e);
