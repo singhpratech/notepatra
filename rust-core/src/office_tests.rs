@@ -1340,3 +1340,107 @@ fn large_document_is_fast() {
     assert_eq!(v["unchanged"], 19_800);
     assert!(t.elapsed() < Duration::from_secs(20), "{:?}", t.elapsed());
 }
+
+// ── Expansion and output bounds ────────────────────────────
+
+/// Repeated ODS cells, ODF space runs and shared formulas multiply a few
+/// bytes of XML into far more text than the file holds. That text is
+/// charged against `max_text`, so a tiny file cannot make the reader
+/// allocate gigabytes (an allocation failure aborts the whole app, it is
+/// not a catchable panic).
+#[test]
+fn expanded_text_is_bounded() {
+    let lim = Limits::default();
+    // 1 KB string repeated over 400 000 cells: 400 MB of text from 2 KB of XML.
+    let ods_rep = ods(&format!(
+        r#"<table:table table:name="A"><table:table-row table:number-rows-repeated="100"><table:table-cell office:value-type="string" table:number-columns-repeated="4000"><text:p>{}</text:p></table:table-cell></table:table-row></table:table>"#,
+        "q".repeat(1000)
+    ));
+    let t = Instant::now();
+    assert_eq!(code(&read_with(&ods_rep, 0, 0, &lim)), "too_large");
+    assert!(t.elapsed() < Duration::from_secs(10), "{:?}", t.elapsed());
+
+    // <text:s text:c="1024"/> x 400 000: 400 MB of spaces.
+    let odt_s = odt(&format!(
+        "<text:p>{}</text:p>",
+        r#"<text:s text:c="1024"/>"#.repeat(400_000)
+    ));
+    assert_eq!(code(&read_with(&odt_s, 0, 0, &lim)), "too_large");
+
+    // A 1 KB shared formula copied into 400 000 follower cells.
+    let f = vec!["A1"; 333].join("+");
+    let mut rows = format!(
+        r#"<row r="1"><c r="B1"><f t="shared" ref="B1:B400000" si="0">{f}</f><v>0</v></c></row>"#
+    );
+    for r in 2..=400_000 {
+        rows.push_str(&format!(
+            r#"<row r="{r}"><c r="B{r}"><f t="shared" si="0"/></c></row>"#
+        ));
+    }
+    let shared = xlsx(&[("S", &rows)], &[]);
+    assert_eq!(code(&read_with(&shared, 0, 0, &lim)), "too_large");
+
+    // Ordinary repeats stay well inside the budget.
+    let small = ods(
+        r#"<table:table table:name="A"><table:table-row table:number-rows-repeated="1000"><table:table-cell office:value-type="string" table:number-columns-repeated="100"><text:p>n/a</text:p></table:table-cell></table:table-row></table:table>"#,
+    );
+    let v = read_with(&small, 0, 0, &lim);
+    ok(&v);
+    assert_eq!(v["cell_count"], 100_000);
+}
+
+/// One long shared string referenced by many cells is stored once, but the
+/// JSON would repeat it per cell: listing stops at `max_output` bytes.
+#[test]
+fn output_is_bounded_by_bytes() {
+    let lim = Limits::default();
+    let long = "w".repeat(64 * 1024);
+    let rows = |t: &str| {
+        let mut s = String::new();
+        for r in 1..=1000 {
+            s.push_str(&format!(
+                r#"<row r="{r}"><c r="A{r}" t="{t}"><v>0</v></c></row>"#
+            ));
+        }
+        s
+    };
+    let a = xlsx(&[("S", &rows("s"))], &[si(&long)]);
+    let raw = read_json(&a, 0, 0, &lim);
+    assert!(
+        raw.len() <= lim.max_output + 2 * long.len() + 4096,
+        "{} bytes",
+        raw.len()
+    );
+    let v = parse_out(&raw);
+    ok(&v);
+    assert_eq!(v["truncated"], true);
+    assert_eq!(v["cell_count"], 1000);
+
+    // Every cell changes from the long string to a number.
+    let b = xlsx(&[("S", &rows("n"))], &[]);
+    let raw = diff_json(&a, &b, 0, &lim);
+    assert!(
+        raw.len() <= lim.max_output + 2 * long.len() + 4096,
+        "{} bytes",
+        raw.len()
+    );
+    let v = parse_out(&raw);
+    ok(&v);
+    assert_eq!(v["truncated"], true);
+    assert_eq!(v["change_count"], 1000);
+    assert!(v["listed"].as_u64().unwrap() < 1000);
+
+    // Documents: 1000 paragraphs of 64 KB.
+    let paras: Vec<String> = (0..1000).map(|i| format!("{i} {long}")).collect();
+    let refs: Vec<&str> = paras.iter().map(String::as_str).collect();
+    let d = docx_paras(&refs);
+    let raw = diff_json(&[], &d, 0, &lim);
+    assert!(
+        raw.len() <= lim.max_output + 2 * long.len() + 4096,
+        "{} bytes",
+        raw.len()
+    );
+    let v = parse_out(&raw);
+    assert_eq!(v["truncated"], true);
+    assert_eq!(v["added"], 1000);
+}

@@ -60,6 +60,15 @@ pub struct Limits {
     pub max_doc_entries: usize,
     /// Wall-clock budget for the paragraph-level and word-level diffs.
     pub diff_time: Duration,
+    /// Text kept for one file after expansion: cell values and formulas
+    /// (a shared formula is copied into every cell it covers, a repeated
+    /// ODS cell into every position) and ODF space runs. A few bytes of
+    /// XML can otherwise expand into gigabytes.
+    pub max_text: u64,
+    /// JSON size at which listing stops (the result says truncated; all
+    /// counts stay complete). One long string referenced by many cells
+    /// would otherwise be written out once per cell.
+    pub max_output: usize,
 }
 
 impl Default for Limits {
@@ -74,6 +83,8 @@ impl Default for Limits {
             max_changes: 5_000,
             max_doc_entries: 50_000,
             diff_time: Duration::from_secs(5),
+            max_text: 256 << 20,
+            max_output: 32 << 20,
         }
     }
 }
@@ -188,22 +199,14 @@ impl Sheet {
         Ok((off, len))
     }
 
+    /// Store a cell; `admit_cell` must have accepted it first.
     fn push(
         &mut self,
         row: u32,
         col: u32,
         val: Val<'_>,
         formula: Option<&str>,
-        count: &mut usize,
-        lim: &Limits,
     ) -> Result<(), OfficeError> {
-        *count += 1;
-        if *count > lim.max_cells {
-            return Err(too_large(format!(
-                "more than {} cells; too large to compare",
-                lim.max_cells
-            )));
-        }
         let mut flags = 0u8;
         let (v_off, v_len) = match val {
             Val::Shared(i) => {
@@ -250,6 +253,29 @@ impl Sheet {
         let a = c.f_off as usize;
         self.arena.get(a..a + c.f_len as usize)
     }
+}
+
+/// Count one more cell and charge the text it will keep (value and formula,
+/// shared strings excluded: they are stored once). Fails past the limits.
+fn admit_cell(
+    count: &mut usize,
+    lim: &Limits,
+    budget: &Budget,
+    val: &Val<'_>,
+    formula: Option<&str>,
+) -> Result<(), OfficeError> {
+    *count += 1;
+    if *count > lim.max_cells {
+        return Err(too_large(format!(
+            "more than {} cells; too large to compare",
+            lim.max_cells
+        )));
+    }
+    let text = match val {
+        Val::Text(s) => s.len(),
+        Val::Shared(_) => 0,
+    };
+    budget.charge_text(text + formula.map_or(0, str::len))
 }
 
 #[derive(Default)]
@@ -345,6 +371,9 @@ struct Budget {
     left: StdCell<u64>,
     exceeded: StdCell<bool>,
     total: u64,
+    /// Expanded text still allowed (Limits::max_text).
+    text_left: StdCell<u64>,
+    text_total: u64,
 }
 
 impl Budget {
@@ -353,7 +382,26 @@ impl Budget {
             left: StdCell::new(total),
             exceeded: StdCell::new(false),
             total,
+            text_left: StdCell::new(u64::MAX),
+            text_total: u64::MAX,
         }
+    }
+    fn with_text(mut self, max_text: u64) -> Self {
+        self.text_left.set(max_text);
+        self.text_total = max_text;
+        self
+    }
+    /// Charge `n` bytes of text about to be kept in memory.
+    fn charge_text(&self, n: usize) -> Result<(), OfficeError> {
+        let left = self.text_left.get();
+        if n as u64 > left {
+            return Err(too_large(format!(
+                "more than {} MB of text once repeated cells and formulas are expanded; too large to compare",
+                self.text_total >> 20
+            )));
+        }
+        self.text_left.set(left - n as u64);
+        Ok(())
     }
     fn error(&self) -> OfficeError {
         too_large(format!(
@@ -711,7 +759,7 @@ fn rels_path(part: &str) -> String {
 
 fn parse(data: &[u8], lim: &Limits) -> Result<Parsed, OfficeError> {
     let mut zip = open_zip(data, lim)?;
-    let budget = Budget::new(lim.max_total);
+    let budget = Budget::new(lim.max_total).with_text(lim.max_text);
 
     if let Some(mime) = small_entry(&mut zip, "mimetype", 256)? {
         let mime = String::from_utf8_lossy(&mime);
@@ -958,6 +1006,7 @@ fn parse_xlsx_sheet(
     let mut rph = 0usize;
     // Shared formulas: si → (row, col, formula text of the master cell).
     let mut masters: HashMap<u32, (u32, u32, String)> = HashMap::new();
+    let budget = x.budget;
 
     loop {
         let (ev, _) = x.next()?;
@@ -1014,7 +1063,7 @@ fn parse_xlsx_sheet(
                     rph = 0;
                     if active {
                         active = false;
-                        finish_xlsx_cell(&cb, sheet, &mut masters, count, lim)?;
+                        finish_xlsx_cell(&cb, sheet, &mut masters, count, lim, budget)?;
                     }
                 }
                 _ => {}
@@ -1052,6 +1101,7 @@ fn finish_xlsx_cell(
     masters: &mut HashMap<u32, (u32, u32, String)>,
     count: &mut usize,
     lim: &Limits,
+    budget: &Budget,
 ) -> Result<(), OfficeError> {
     let bool_text;
     let val = match c.t.as_str() {
@@ -1093,7 +1143,8 @@ fn finish_xlsx_cell(
     if empty_val && formula.is_none() {
         return Ok(());
     }
-    sheet.push(c.row, c.col, val, formula, count, lim)
+    admit_cell(count, lim, budget, &val, formula)?;
+    sheet.push(c.row, c.col, val, formula)
 }
 
 /// Rewrite the relative references of a shared formula for a cell `dr`
@@ -1706,13 +1757,19 @@ fn push_odf_text(p: &mut Para, s: &str) {
 }
 
 /// Handle the inline ODF elements shared by ODT paragraphs and ODS cells.
-fn odf_inline(p: &mut Para, name: &str, e: &BytesStart<'_>) {
+fn odf_inline(
+    p: &mut Para,
+    name: &str,
+    e: &BytesStart<'_>,
+    budget: &Budget,
+) -> Result<(), OfficeError> {
     match name {
         "s" => {
             let n = attr(e, "c")
                 .and_then(|c| c.trim().parse::<usize>().ok())
                 .unwrap_or(1)
                 .min(1024);
+            budget.charge_text(n)?;
             p.text.extend(std::iter::repeat_n(' ', n));
             p.last_space = false;
         }
@@ -1726,6 +1783,7 @@ fn odf_inline(p: &mut Para, name: &str, e: &BytesStart<'_>) {
         }
         _ => {}
     }
+    Ok(())
 }
 
 /// Elements whose text is not part of the visible body.
@@ -1786,6 +1844,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
     })?
     .unwrap_or_default();
     let items = with_part(zip, "content.xml", budget, lim, |x| {
+        let budget = x.budget;
         let mut b = DocBuilder::new(lim);
         let mut list_depth = 0usize;
         let mut skip: Option<usize> = None;
@@ -1849,7 +1908,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
                         }
                         other => {
                             if let Some(p) = b.paras.last_mut() {
-                                odf_inline(p, other, e);
+                                odf_inline(p, other, e, budget)?;
                             }
                         }
                     }
@@ -1913,6 +1972,7 @@ fn ods_repeat(e: &BytesStart<'_>, name: &str) -> u64 {
 fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workbook, OfficeError> {
     check_odf_encryption(zip, budget, lim)?;
     let sheets = with_part(zip, "content.xml", budget, lim, |x| {
+        let budget = x.budget;
         let mut sheets: Vec<Sheet> = Vec::new();
         let mut cur: Option<Sheet> = None;
         let mut table_depth = 0usize; // > 1: a table nested in a cell, ignored
@@ -1984,7 +2044,7 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                         }
                         other => {
                             if let Some(p) = para.as_mut() {
-                                odf_inline(p, other, e);
+                                odf_inline(p, other, e, budget)?;
                             }
                         }
                     }
@@ -2005,7 +2065,7 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                     }
                     "table-row" => {
                         if let Some(sh) = cur.as_mut() {
-                            emit_ods_row(sh, row, row_repeat, &row_cells, &mut count, lim)?;
+                            emit_ods_row(sh, row, row_repeat, &row_cells, &mut count, lim, budget)?;
                             row_cells.clear();
                             row = row.saturating_add(row_repeat);
                         }
@@ -2109,6 +2169,7 @@ fn emit_ods_row(
     cells: &[OdsCell],
     count: &mut usize,
     lim: &Limits,
+    budget: &Budget,
 ) -> Result<(), OfficeError> {
     if cells.is_empty() {
         return Ok(());
@@ -2133,14 +2194,9 @@ fn emit_ods_row(
                 let Ok(cc) = u32::try_from(c.col + k + 1) else {
                     break;
                 };
-                sh.push(
-                    rr,
-                    cc,
-                    Val::Text(&c.value),
-                    c.formula.as_deref(),
-                    count,
-                    lim,
-                )?;
+                let val = Val::Text(&c.value);
+                admit_cell(count, lim, budget, &val, c.formula.as_deref())?;
+                sh.push(rr, cc, val, c.formula.as_deref())?;
             }
         }
     }
@@ -2240,7 +2296,7 @@ fn read_json_inner(
                 );
                 let mut first = true;
                 for c in &sh.cells {
-                    if listed >= max {
+                    if listed >= max || out.len() >= lim.max_output {
                         truncated = true;
                         break;
                     }
@@ -2266,7 +2322,7 @@ fn read_json_inner(
         Parsed::Doc(doc) => {
             let _ = write!(out, ",\"item_count\":{},\"items\":[", doc.items.len());
             for (i, it) in doc.items.iter().enumerate() {
-                if listed >= max {
+                if listed >= max || out.len() >= lim.max_output {
                     truncated = true;
                     break;
                 }
@@ -2392,6 +2448,8 @@ struct ChangeSink<'o> {
     out: &'o mut String,
     listed: usize,
     max: usize,
+    /// Stop listing once the JSON is this long (Limits::max_output).
+    max_out: usize,
     truncated: bool,
     first_in_sheet: bool,
 }
@@ -2418,7 +2476,7 @@ struct CellView<'a> {
 
 impl ChangeSink<'_> {
     fn change(&mut self, kind: &str, old: Option<&CellView<'_>>, new: Option<&CellView<'_>>) {
-        if self.listed >= self.max {
+        if self.listed >= self.max || self.out.len() >= self.max_out {
             self.truncated = true;
             return;
         }
@@ -2583,6 +2641,7 @@ fn diff_books(wo: &Workbook, wn: &Workbook, lim: &Limits, out: &mut String) {
         out,
         listed: 0,
         max: lim.max_changes,
+        max_out: lim.max_output,
         truncated: false,
         first_in_sheet: true,
     };
@@ -2754,6 +2813,8 @@ struct DocSink<'o> {
     out: &'o mut String,
     listed: usize,
     max: usize,
+    /// Stop listing once the JSON is this long (Limits::max_output).
+    max_out: usize,
     truncated: bool,
     added: usize,
     removed: usize,
@@ -2763,7 +2824,7 @@ struct DocSink<'o> {
 
 impl DocSink<'_> {
     fn begin(&mut self) -> bool {
-        if self.listed >= self.max {
+        if self.listed >= self.max || self.out.len() >= self.max_out {
             self.truncated = true;
             return false;
         }
@@ -2902,6 +2963,7 @@ fn diff_docs(old: &[Item], new: &[Item], lim: &Limits, out: &mut String) {
         out,
         listed: 0,
         max: lim.max_doc_entries,
+        max_out: lim.max_output,
         truncated: false,
         added: 0,
         removed: 0,
